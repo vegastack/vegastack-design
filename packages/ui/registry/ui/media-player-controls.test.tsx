@@ -7,7 +7,10 @@ import {
   MediaPlayerControls,
   clampTime,
   formatDefaultTime,
+  formatPlaybackRate,
   getMediaDuration,
+  parseStoryboardVtt,
+  speedMenuRates,
   useMediaShortcuts,
 } from "./media-player-controls";
 
@@ -327,24 +330,59 @@ test("runs only the letter shortcuts in the controls scope", async () => {
   expect(spaceEvent.defaultPrevented).toBe(false);
 });
 
-test("cycles playback rate and reports it", async () => {
+test("the speed menu lists a default outside the list, starts there, and reports a change once", async () => {
   const onPlaybackRateChange = vi.fn();
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(
     <Host
       mediaRef={mediaRef}
-      playbackRates={[1, 1.5, 0.5]}
+      defaultPlaybackRate={1.2}
       onPlaybackRateChange={onPlaybackRateChange}
     />,
   );
   const compact = compactLayout(screen.container);
-  const speed = () =>
-    within(compact, 'button[aria-label^="Change playback speed"]');
+  const speed = () => within(compact, 'button[aria-label^="Playback speed"]');
 
-  expect(speed().textContent).toBe("1x");
+  await expect.poll(() => speed().textContent).toBe("1.2×");
+  expect(mediaRef.current?.playbackRate).toBeCloseTo(1.2);
+  onPlaybackRateChange.mockClear();
+
   await userEvent.click(speed());
+  const items = await vi.waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+    ];
+    if (!found.length) throw new Error("menu not open");
+    return found;
+  });
+  expect(items.map((item) => item.textContent)).toEqual([
+    "0.75×",
+    "Normal",
+    "1.2×",
+    "1.25×",
+    "1.5×",
+    "1.75×",
+    "2×",
+  ]);
+  expect(
+    items
+      .find((item) => item.textContent === "1.2×")
+      ?.getAttribute("aria-checked"),
+  ).toBe("true");
+  await userEvent.click(items.find((item) => item.textContent === "1.5×")!);
   expect(mediaRef.current?.playbackRate).toBe(1.5);
-  expect(onPlaybackRateChange).toHaveBeenLastCalledWith(1.5);
+  await expect.poll(() => onPlaybackRateChange.mock.calls).toEqual([[1.5]]);
+  await expect.poll(() => speed().textContent).toBe("1.5×");
+});
+
+test("formatPlaybackRate and speedMenuRates", () => {
+  expect(formatPlaybackRate(1)).toBe("1×");
+  expect(formatPlaybackRate(1.2)).toBe("1.2×");
+  expect(formatPlaybackRate(1.25)).toBe("1.25×");
+  expect(formatPlaybackRate(0.75)).toBe("0.75×");
+  expect(speedMenuRates([1, 2, 1.5], 1.2, 1, undefined, Number.NaN)).toEqual([
+    1, 1.2, 1.5, 2,
+  ]);
 });
 
 test("renders overlay chrome on the theme-invariant media tokens (B4-01, D16)", async () => {
@@ -375,47 +413,378 @@ test("renders overlay chrome on the theme-invariant media tokens (B4-01, D16)", 
   );
   expect(surface.className).toContain("bg-media-scrim-strong");
 
-  // Overlay-only chrome: fullscreen + the settings menu.
+  // Overlay chrome: fullscreen and the speed menu. The gear holds only Quality, so without
+  // renditions to switch there is no gear at all.
   expect(
     group.querySelector('button[aria-label="Fullscreen Demo media"]'),
   ).not.toBeNull();
   expect(
-    group.querySelector('button[aria-label="Demo media settings"]'),
+    group.querySelector('button[aria-label="Playback speed, 1×"]'),
+  ).not.toBeNull();
+  expect(
+    group.querySelector('button[aria-label="Demo media quality"]'),
+  ).toBeNull();
+});
+
+test("the quality gear appears only with renditions to switch", async () => {
+  const screen = await render(
+    <Host variant="overlay" qualityOptions={["720p", "1080p"]} />,
+  );
+  expect(
+    screen.container.querySelector('button[aria-label="Demo media quality"]'),
   ).not.toBeNull();
 });
 
-test("marks each moment with a dot above the rail, on the media's clock", async () => {
+/** Give the media a duration so the rail can place things on it. */
+async function withDuration(
+  mediaRef: React.RefObject<HTMLMediaElement | null>,
+  seconds: number,
+  currentTime = 0,
+) {
+  const media = mediaRef.current!;
+  setMediaState(media, { duration: seconds, currentTime });
+  media.dispatchEvent(new Event("durationchange"));
+  media.dispatchEvent(new Event("loadedmetadata"));
+  return media;
+}
+
+/** The pins as rendered, in one layout. */
+function pins(root: Element): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-slot="media-player-markers"] [data-media-marker]',
+    ),
+  ];
+}
+
+test("pins each comment and reaction above the rail, on the media's clock", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        markers={[
+          { at_ms: 30_000, label: "Ana: this part", count: 2, id: "t1" },
+          { at_ms: 90_000, label: "👍 Ravi, Ana", emoji: "👍", count: 2 },
+          // Off the rail: drawn nowhere.
+          { at_ms: -1_000, label: "before" },
+          { at_ms: 121_000, label: "after" },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 120);
+  await expect
+    .poll(() => pins(screen.container).map((pin) => pin.style.insetInlineStart))
+    .toEqual(["25%", "75%"]);
+  const [comment, reaction] = pins(screen.container);
+  // A comment pin shows its count; a reaction pin its emoji. Both name who and when.
+  expect(comment!.textContent).toBe("2");
+  expect(comment!.getAttribute("aria-label")).toBe("Ana: this part · 0:30");
+  expect(comment!.getAttribute("data-kind")).toBe("comment");
+  expect(reaction!.textContent).toBe("👍");
+  expect(reaction!.getAttribute("aria-label")).toBe("👍 Ravi, Ana · 1:30");
+  const layer = within(screen.container, '[data-slot="media-player-markers"]');
+  expect(layer.getAttribute("role")).toBe("toolbar");
+});
+
+test("pressing a pin seeks to it and hands back its marker", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onMarkerSelect={onMarkerSelect}
+        markers={[{ at_ms: 45_000, label: "Ana: look", id: "thread-1" }]}
+      />
+    </div>,
+  );
+  const media = await withDuration(mediaRef, 120);
+  const [pin] = await vi.waitFor(() => {
+    const found = pins(screen.container);
+    if (!found.length) throw new Error("no pins yet");
+    return found;
+  });
+  await userEvent.click(pin!);
+  expect(media.currentTime).toBe(45);
+  expect(onMarkerSelect).toHaveBeenCalledWith(
+    expect.objectContaining({ id: "thread-1", at_ms: 45_000 }),
+  );
+});
+
+test("pins that sit together share one, which opens the comment over the reaction", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onMarkerSelect={onMarkerSelect}
+        markers={[
+          { at_ms: 60_000, label: "🎉 Ana", emoji: "🎉" },
+          { at_ms: 60_400, label: "Ravi: here", id: "thread-2" },
+          { at_ms: 61_000, label: "Mo: same", id: "thread-3" },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 600);
+  await expect.poll(() => pins(screen.container).length).toBe(1);
+  const [pin] = pins(screen.container);
+  expect(pin!.textContent).toBe("2");
+  await userEvent.click(pin!);
+  expect(onMarkerSelect).toHaveBeenCalledWith(
+    expect.objectContaining({ id: "thread-2" }),
+  );
+});
+
+test("the pins are one tab stop; arrows, Home and End move between them", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        markers={[
+          { at_ms: 10_000, label: "one" },
+          { at_ms: 50_000, label: "two" },
+          { at_ms: 100_000, label: "three" },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 120);
+  await expect.poll(() => pins(screen.container).length).toBe(3);
+  const all = pins(screen.container);
+  expect(all.map((pin) => pin.tabIndex)).toEqual([0, -1, -1]);
+  all[0]!.focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(document.activeElement).toBe(pins(screen.container)[1]);
+  await userEvent.keyboard("{End}");
+  expect(document.activeElement).toBe(pins(screen.container)[2]);
+  expect(pins(screen.container).map((pin) => pin.tabIndex)).toEqual([
+    -1, -1, 0,
+  ]);
+  await userEvent.keyboard("{Home}");
+  expect(document.activeElement).toBe(pins(screen.container)[0]);
+  // The arrows moved focus, not the playhead.
+  expect(mediaRef.current!.currentTime).toBe(0);
+});
+
+test("chapters split the rail into segments and the current one opens the chapter list", async () => {
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(
     <Host
       mediaRef={mediaRef}
       variant="overlay"
-      markers={[
-        { at_ms: 30_000, label: "Ana: this part" },
-        { at_ms: 90_000, label: "Ravi: and here" },
-        // Off the rail: drawn nowhere.
-        { at_ms: -1_000, label: "before" },
-        { at_ms: 121_000, label: "after" },
+      chapters={[
+        { start_ms: 0, title: "Intro" },
+        { start_ms: 30_000, title: "Sidebar modules" },
+        { start_ms: 90_000, title: "Launches page" },
       ]}
     />,
   );
-  const media = mediaRef.current!;
-  setMediaState(media, { duration: 120 });
-  media.dispatchEvent(new Event("durationchange"));
-  media.dispatchEvent(new Event("loadedmetadata"));
+  const media = await withDuration(mediaRef, 120, 40);
+  media.dispatchEvent(new Event("timeupdate"));
+  const progress = within(
+    screen.container,
+    '[data-slot="media-player-progress"]',
+  );
   await expect
-    .poll(() =>
-      [
-        ...screen.container.querySelectorAll<HTMLElement>(
-          '[data-slot="media-player-markers"] span',
-        ),
-      ].map((dot) => dot.style.insetInlineStart),
-    )
-    .toEqual(["25%", "75%"]);
-  // Never a target of its own, and hidden from assistive tech (the comment's own link plays it).
-  const layer = within(screen.container, '[data-slot="media-player-markers"]');
-  expect(layer.getAttribute("aria-hidden")).toBe("true");
-  expect(layer.className).toContain("pointer-events-none");
+    .poll(() => progress.style.getPropertyValue("--media-chapter-gaps"))
+    .toContain("transparent calc(25.000% - 1.5px)");
+  // The first chapter at 0 makes no break.
+  expect(progress.style.getPropertyValue("--media-chapter-gaps")).not.toContain(
+    "0.000%",
+  );
+  expect(progress.style.getPropertyValue("--media-chapter-gaps")).toContain(
+    "75.000%",
+  );
+  expect(progress.className).toContain("mask-image:var(--media-chapter-gaps)");
+
+  const chapter = within(
+    screen.container,
+    '[data-slot="media-player-chapter"]',
+  );
+  await expect.poll(() => chapter.textContent).toBe("Sidebar modules");
+  await userEvent.click(chapter);
+  const launch = await vi.waitFor(() => {
+    const item = [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+    ].find((node) => node.textContent?.startsWith("Launches page"));
+    if (!item) throw new Error("chapter list not open");
+    return item;
+  });
+  await userEvent.click(launch);
+  expect(media.currentTime).toBe(90);
+});
+
+test("the hover card names the chapter and time, with the storyboard tile", async () => {
+  const vtt = [
+    "WEBVTT",
+    "",
+    "00:00:00.000 --> 00:00:30.000",
+    "sheet-0.jpg#xywh=0,0,160,90",
+    "",
+    "00:00:30.000 --> 00:01:00.000",
+    "sheet-0.jpg#xywh=160,0,160,90",
+    "",
+    "00:01:00.000 --> 00:02:00.000",
+    "sheet-1.jpg#xywh=0,90,160,90",
+  ].join("\n");
+  const fetchSpy = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response(vtt, { status: 200 }));
+  try {
+    const mediaRef = React.createRef<HTMLMediaElement>();
+    const screen = await render(
+      <div style={{ width: 600 }}>
+        <Host
+          mediaRef={mediaRef}
+          variant="overlay"
+          chapters={[
+            { start_ms: 0, title: "Intro" },
+            { start_ms: 60_000, title: "Pricing" },
+          ]}
+          storyboard={{ src: "https://cdn.test/r/1/storyboard.vtt" }}
+        />
+      </div>,
+    );
+    await withDuration(mediaRef, 120);
+    const progress = within(
+      screen.container,
+      '[data-slot="media-player-progress"]',
+    );
+    // The rail seeks once the duration is known.
+    await expect
+      .poll(() => progress.querySelector('[data-slot="slider"][data-disabled]'))
+      .toBeNull();
+    const box = progress.getBoundingClientRect();
+    // 75% along: 1:30, in "Pricing", on the sheet-1 tile. Dispatched rather than driven: the rail
+    // has no painted height in this lane's stylesheet, so the harness pointer can't land on it.
+    const at = {
+      clientX: box.left + box.width * 0.75,
+      clientY: box.top,
+      bubbles: true,
+    };
+    progress.dispatchEvent(new PointerEvent("pointerover", at));
+    progress.dispatchEvent(new PointerEvent("pointermove", at));
+    const card = await vi.waitFor(() =>
+      within(screen.container, '[data-slot="media-player-seek-preview"]'),
+    );
+    await expect.poll(() => card.textContent).toBe("Pricing1:30");
+    const tile = await vi.waitFor(() =>
+      within(card, '[data-slot="media-player-seek-thumbnail"]'),
+    );
+    const sprite = tile.firstElementChild as HTMLElement;
+    expect(sprite.style.backgroundImage).toContain(
+      "https://cdn.test/r/1/sheet-1.jpg",
+    );
+    expect(sprite.style.backgroundPosition).toBe("0px -90px");
+    expect(sprite.style.width).toBe("160px");
+    // The box takes the tile's size times the small-player scale.
+    expect(tile.style.width).toBe("calc(160px * var(--media-tile-scale, 1))");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    fetchSpy.mockRestore();
+  }
+});
+
+test("parseStoryboardVtt reads sprite tiles and skips broken cues", () => {
+  const cues = parseStoryboardVtt(
+    [
+      "WEBVTT",
+      "",
+      "1",
+      "00:02.000 --> 00:04.000",
+      "sprites/a.jpg#xywh=160,0,160,90",
+      "",
+      "00:04.000 --> 00:03.000",
+      "sprites/a.jpg#xywh=0,0,160,90",
+      "",
+      "00:00:06.000 --> 00:00:08.000",
+      "no-fragment.jpg",
+      "",
+      "01:00:00.000 --> 01:00:05.000",
+      "https://other.test/b.jpg#xywh=0,90,160,90",
+    ].join("\r\n"),
+    "https://cdn.test/r/1/storyboard.vtt",
+  );
+  expect(cues).toEqual([
+    {
+      start: 2,
+      end: 4,
+      url: "https://cdn.test/r/1/sprites/a.jpg",
+      x: 160,
+      y: 0,
+      width: 160,
+      height: 90,
+    },
+    {
+      start: 3600,
+      end: 3605,
+      url: "https://other.test/b.jpg",
+      x: 0,
+      y: 90,
+      width: 160,
+      height: 90,
+    },
+  ]);
+});
+
+test("has no accessibility violations with chapters and pins", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        chapters={[
+          { start_ms: 0, title: "Intro" },
+          { start_ms: 30_000, title: "Main" },
+        ]}
+        markers={[
+          { at_ms: 20_000, label: "Ana: here", count: 1 },
+          { at_ms: 80_000, label: "🎉 Ravi", emoji: "🎉" },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 120);
+  await expect.poll(() => pins(screen.container).length).toBe(2);
+  await expectNoA11yViolations(screen.container);
+});
+
+test("on the page, pins get their own row inside the card", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <Host
+      mediaRef={mediaRef}
+      seekVariant="waveform"
+      waveformPeaks={[0.2, 0.8, 0.5]}
+      markers={[{ at_ms: 10_000, label: "Ana: here" }]}
+      chapters={[
+        { start_ms: 0, title: "One" },
+        { start_ms: 30_000, title: "Two" },
+      ]}
+    />,
+  );
+  await withDuration(mediaRef, 60);
+  const compact = compactLayout(screen.container);
+  await expect.poll(() => pins(compact).length).toBe(1);
+  const progress = within(compact, '[data-slot="media-player-progress"]');
+  expect(progress.className).toContain("pt-6");
+  expect(
+    within(compact, '[data-slot="media-player-markers"]').className,
+  ).toContain("top-0");
+  // Chapter breaks reach the waveform's bar layers too.
+  expect(progress.className).toContain(
+    "[&_[data-slot=media-player-waveform-layers]]:[mask-image:var(--media-chapter-gaps)]",
+  );
 });
 
 test("renders no fullscreen control without a handler", async () => {
@@ -646,10 +1015,10 @@ test("control chrome portals into the fullscreen element (OVL-14)", async () => 
     expect(tip.textContent).toContain("Fullscreen (F)");
     expect(frame.contains(tip)).toBe(true);
 
-    // The settings menu, which is the other portaled surface the gap swallowed.
+    // The speed menu, which is the other portaled surface the gap swallowed.
     await userEvent.click(
       frame.querySelector(
-        'button[aria-label="Demo media settings"]',
+        'button[aria-label="Playback speed, 1×"]',
       ) as HTMLElement,
     );
     const menu = await vi.waitFor(() => {

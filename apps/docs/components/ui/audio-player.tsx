@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.1 sha256-B2v5mZp/9EnKtNa2r4jFm5OZP7KyXNAZ86g5HAehg1M=
+// @vegastack audio-player@0.143.1 sha256-2eRfWuH5On9PTn+BGrIPQRlyy8cGWO2EMKmLYyz/eks=
 
 "use client";
 
@@ -19,8 +19,12 @@ import {
   MediaPlayerControls,
   clampTime,
   formatDefaultTime,
+  formatPlaybackRate,
   getMediaDuration,
+  type MediaChapter,
+  type MediaMarker,
   type MediaPlayerControlsProps,
+  speedMenuRates,
   useExclusivePlayback,
 } from "@/components/ui/media-player-controls";
 import {
@@ -44,10 +48,8 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
-// Audio's tappable speed control cycles these in order, starting at 1x:
-// 1 → 1.25 → 1.5 → 2 → 0.5 → back to 1. Deliberately not sorted — the cycle
-// follows array order, and 0.5 sits last so a tap from 1x speeds up first.
-const DEFAULT_AUDIO_PLAYBACK_RATES = [1, 1.25, 1.5, 2, 0.5] as const;
+// One speed list for audio and video: the speed menu lists these (and a default outside them).
+const DEFAULT_AUDIO_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 // Number of amplitude bars sampled from decoded audio for the waveform seek.
 // Denser bars read as thinner lines than a coarse count at the same width.
@@ -293,16 +295,34 @@ export interface AudioPlayerProps extends Omit<
    */
   skipSeconds?: MediaPlayerControlsProps["skipSeconds"];
   /**
-   * Playback rates cycled by the tappable speed control, in tap order. Each tap
-   * advances to the next entry and wraps past the end.
-   * @default [1, 1.25, 1.5, 2, 0.5]
+   * Playback rates in the speed menu (plus `defaultPlaybackRate` when it is outside them).
+   * @default [0.75, 1, 1.25, 1.5, 1.75, 2]
    */
   playbackRates?: MediaPlayerControlsProps["playbackRates"];
   /**
-   * Initial playback rate applied when the audio element mounts.
+   * The rate playback starts at (a recording's default speed, or the listener's own); applied on
+   * mount and whenever it changes.
    * @default 1
    */
   defaultPlaybackRate?: MediaPlayerControlsProps["defaultPlaybackRate"];
+  /**
+   * Chapters, `start_ms` on the audio's clock: one scrubber segment per chapter, the title in the
+   * hover card and, on a wide player, the current chapter's title, which opens the chapter list.
+   * Not shown by `floating`.
+   * @default undefined
+   */
+  chapters?: readonly MediaChapter[];
+  /**
+   * Comment threads and emoji reactions, `at_ms` on the audio's clock: pins above the scrubber.
+   * Pressing one seeks there and calls `onMarkerSelect`. Not shown by `floating`.
+   * @default undefined
+   */
+  markers?: readonly MediaMarker[];
+  /**
+   * Called after a pin is pressed and playback has moved to it.
+   * @default undefined
+   */
+  onMarkerSelect?: MediaPlayerControlsProps["onMarkerSelect"];
   /**
    * Format elapsed and duration labels.
    * @default mm:ss / h:mm:ss
@@ -477,6 +497,9 @@ export function AudioPlayer({
   onTimeChange,
   onPlaybackRateChange,
   onTranscriptClick,
+  chapters,
+  markers,
+  onMarkerSelect,
   variant = "default",
   preload = "metadata",
   docked = false,
@@ -977,6 +1000,9 @@ export function AudioPlayer({
           onTimeChange={onTimeChange}
           onPlaybackRateChange={onPlaybackRateChange}
           onTranscriptClick={onTranscriptClick}
+          chapters={chapters}
+          markers={markers}
+          onMarkerSelect={onMarkerSelect}
           seekVariant={showWaveform ? "waveform" : "slider"}
           waveformPeaks={waveformPeaks}
           waveformFlatPeaks={WAVEFORM_FLAT_BARS}
@@ -1342,7 +1368,11 @@ function FloatingTransport({
   };
   const skip = (delta: number) =>
     seekTo((mediaRef.current?.currentTime ?? 0) + delta);
-  const sortedRates = [...playbackRates].sort((a, b) => a - b);
+  const sortedRates = speedMenuRates(
+    playbackRates,
+    defaultPlaybackRate,
+    media.rate,
+  );
   const volume = media.muted ? 0 : media.volume;
 
   return (
@@ -1430,17 +1460,17 @@ function FloatingTransport({
               render={
                 <Button
                   variant="ghost"
-                  aria-label={`Playback speed, ${media.rate}x`}
+                  aria-label={`Playback speed, ${formatPlaybackRate(media.rate)}`}
                   className="h-8 min-w-11 shrink-0 px-2 text-xs font-medium tabular-nums"
                 />
               }
             >
-              {media.rate}x
+              {formatPlaybackRate(media.rate)}
             </DropdownMenuTrigger>
           </FloatingTip>
           <DropdownMenuContent align="end" side="top" className="min-w-24">
             <DropdownMenuRadioGroup
-              value={String(media.rate)}
+              value={String(Math.round(media.rate * 100) / 100)}
               onValueChange={(value) => {
                 const el = mediaRef.current;
                 if (el) el.playbackRate = Number(value);
@@ -1448,7 +1478,7 @@ function FloatingTransport({
             >
               {sortedRates.map((rate) => (
                 <DropdownMenuRadioItem key={rate} value={String(rate)}>
-                  {rate}x
+                  {rate === 1 ? "Normal" : formatPlaybackRate(rate)}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

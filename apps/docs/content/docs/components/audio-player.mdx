@@ -1,6 +1,6 @@
 ---
 title: Audio Player
-description: A custom audio transport with play/pause, skip, seek, a tappable speed control, and keyboard shortcuts — single-line on a wide player, two lines on mobile.
+description: A custom audio transport with play/pause, skip, seek, a speed menu, chapters, pins and keyboard shortcuts — single-line on a wide player, two lines on mobile.
 audience: public
 registry: audio-player
 status: stable
@@ -37,8 +37,8 @@ import { AudioPlayer } from "@/components/ui/audio-player";
 ### Basic
 
 A single-line transport rendered statically on a card. Left to right: play/pause, rewind and
-forward (±15s), the combined `elapsed / duration` readout, a flexible seek bar, and a tappable
-speed control. Every transport control is a `ghost` Button, so the chrome stays quiet against the
+forward (±15s), the combined `elapsed / duration` readout, a flexible seek bar, and the speed
+menu. Every transport control is a `ghost` Button, so the chrome stays quiet against the
 card.
 The docs preview uses a 90-second local audio fixture, so it can play without network access.
 
@@ -52,7 +52,7 @@ The docs preview uses a 90-second local audio fixture, so it can play without ne
 Below the `@sm` container width the transport reflows to two lines while staying compact. The top
 line carries the seek bar with `elapsed` and `duration` pinned to either edge in a smaller font;
 the bottom line centres play/pause with rewind and forward flanking it, a transcript control on the
-leading edge, and the tappable speed on the trailing edge. The transcript control renders only when
+leading edge, and the speed menu on the trailing edge. The transcript control renders only when
 `onTranscriptClick` is supplied — wire it to open your app's transcript. The example is width-limited
 so the mobile layout is visible on a desktop screen.
 
@@ -315,11 +315,23 @@ const media = React.useRef<HTMLAudioElement>(null);
 
 ### Playback rates
 
-Pass `playbackRates` and `defaultPlaybackRate` to control the options the tappable speed
-control cycles through. Each tap advances to the next rate in order and wraps past the end.
+Pass `playbackRates` to set the speed menu's list and `defaultPlaybackRate` for the rate it starts
+at; a default outside the list is listed too.
 
 <ComponentPreview
   name="audioPlayerPlaybackRates"
+  file="components/preview/audio-player.tsx"
+/>
+
+### Chapters and pins
+
+`chapters` split the scrubber (or the waveform) into segments and name the chapter in the hover
+card; a wide player also shows the current chapter's title, which opens the chapter list. `markers`
+pin comment threads (their `count`) and reactions (their `emoji`) above it; pressing one seeks there
+and calls `onMarkerSelect`.
+
+<ComponentPreview
+  name="audioPlayerChapters"
   file="components/preview/audio-player.tsx"
 />
 
@@ -385,8 +397,8 @@ Every `AudioPlayer` prop, auto-generated from its TypeScript types.
 - The seek rail composes `Slider`, so keyboard and screen-reader slider semantics stay intact.
 - Icon-only transport buttons are `Button size="icon"`, each carrying its own `aria-label`.
 - Tooltips expose the primary keyboard shortcuts for pointer and keyboard users.
-- Playback speed is a single tappable button that cycles the rates; its accessible name always
-  announces the current speed.
+- Playback speed is a menu whose button names the current speed ("Playback speed, 1.2×").
+- Pins are a toolbar with one tab stop: ←/→ move between them, Enter or Space seeks to one.
 - Rewind and forward are visible buttons on both layouts (inline on a wide player; flanking
   play/pause on the second line of a narrow, mobile-width player) and keyboard shortcuts anywhere
   inside the player (J / L).

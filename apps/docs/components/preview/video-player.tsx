@@ -130,3 +130,50 @@ export function videoPlayerHls(): ReactNode {
     </Wrapper>
   );
 }
+
+const DEMO_CHAPTERS = [
+  { start_ms: 0, title: "Intro" },
+  { start_ms: 24_000, title: "Sidebar modules" },
+  { start_ms: 58_000, title: "Launches page" },
+];
+
+const DEMO_MARKERS = [
+  {
+    at_ms: 16_000,
+    label: "Priya Raman: Can we keep this bit?",
+    count: 2,
+    id: "t1",
+  },
+  { at_ms: 41_000, label: "🎉 Mahesh KN, Anita Shah", emoji: "🎉", count: 2 },
+  {
+    at_ms: 66_000,
+    label: "Anita Shah: Which page is this?",
+    count: 1,
+    id: "t2",
+  },
+];
+
+/**
+ * A recording: chapters split the scrubber into segments, comments and reactions pin above it,
+ * the hover card shows a storyboard thumbnail, and it starts at the creator's 1.2× default.
+ */
+export function videoPlayerChapters(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-full max-w-2xl">
+        <VideoPlayer
+          src={SAMPLE_VIDEO}
+          poster={POSTER}
+          label="Walkthrough"
+          chapters={DEMO_CHAPTERS}
+          markers={DEMO_MARKERS}
+          storyboard={{
+            src: "/preview/video-player-storyboard/storyboard.vtt",
+          }}
+          defaultPlaybackRate={1.2}
+          controlsVisible
+        />
+      </div>
+    </Wrapper>
+  );
+}

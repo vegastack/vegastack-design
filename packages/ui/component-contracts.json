@@ -30259,7 +30259,7 @@
       "name": "media-player-controls",
       "registryType": "registry:ui",
       "title": "Media Player Controls",
-      "summary": "The shared media transport — play/pause, skip, seek, elapsed/duration, mute + volume, playback speed, and one keyboard shortcut map (useMediaShortcuts) — composed by Audio Player and Video Player.",
+      "summary": "The shared media transport — play/pause, skip, a chapter-segmented scrubber with comment and reaction pins and storyboard thumbnails, elapsed/duration, mute + volume, a speed menu, and one keyboard shortcut map (useMediaShortcuts) — composed by Audio Player and Video Player.",
       "status": "stable",
       "since": "0.7.0",
       "family": "media",
@@ -30383,6 +30383,51 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "formatPlaybackRate",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "speedMenuRates",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "parseStoryboardVtt",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "MediaStoryboard",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaStoryboardCue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -30419,9 +30464,12 @@
             "playback-rate",
             "quality",
             "fullscreen",
-            "transcript"
+            "transcript",
+            "chapters",
+            "markers",
+            "storyboard"
           ],
-          "evidence": "Observed from media event handlers, the shared useMediaShortcuts map, the volume panel, settings submenus, and state attributes."
+          "evidence": "Observed from media event handlers, the shared useMediaShortcuts map, the volume panel, the speed, chapter and quality menus, the pins toolbar, the storyboard hover card, and state attributes."
         },
         "accessibility": {
           "status": "observed",
@@ -30490,10 +30538,15 @@
         "MediaPlayerControls": {
           "attributes": [
             {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "media-player-actions",
                 "media-player-actions-compact",
+                "media-player-chapter",
                 "media-player-controls",
                 "media-player-controls-layout",
                 "media-player-seek",

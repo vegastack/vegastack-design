@@ -426,3 +426,31 @@ export function audioPlayerWaveformStill(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * A voice note: the waveform split into chapters, a comment and a reaction pinned above it, and a
+ * default speed outside the stock list.
+ */
+export function audioPlayerChapters(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-full max-w-3xl">
+        <AudioPlayer
+          src={SAMPLE_WAVEFORM_AUDIO}
+          label="Q4 pricing thoughts"
+          variant="waveform"
+          skipSeconds={10}
+          defaultPlaybackRate={1.2}
+          chapters={[
+            { start_ms: 0, title: "Hold the base price" },
+            { start_ms: 4_000, title: "Annual discount" },
+          ]}
+          markers={[
+            { at_ms: 2_000, label: "Priya Raman: Agreed", id: "c1" },
+            { at_ms: 6_000, label: "👀 Mahesh KN", emoji: "👀" },
+          ]}
+        />
+      </div>
+    </Wrapper>
+  );
+}

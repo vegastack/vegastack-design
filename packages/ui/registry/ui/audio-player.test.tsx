@@ -347,7 +347,7 @@ test("supports the M shortcut while a child control is focused", async () => {
   expect(mediaRef.current?.muted).toBe(true);
 });
 
-test("cycles playback speed through the tappable control", async () => {
+test("changes playback speed from the speed menu", async () => {
   const onPlaybackRateChange = vi.fn();
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(
@@ -355,30 +355,61 @@ test("cycles playback speed through the tappable control", async () => {
       mediaRef={mediaRef}
       src={SOURCE}
       label="Demo audio"
-      playbackRates={[1, 1.5, 0.5]}
       onPlaybackRateChange={onPlaybackRateChange}
     />,
   );
   const compact = compactLayout(screen.container);
 
-  const speed = () =>
-    within(compact, 'button[aria-label^="Change playback speed"]');
-  // Starts at 1x.
-  expect(speed().textContent).toBe("1x");
+  const speed = () => within(compact, 'button[aria-label^="Playback speed"]');
+  expect(speed().textContent).toBe("1×");
 
-  // Each tap advances to the next rate in order, wrapping past the end.
   await userEvent.click(speed());
+  const fast = await vi.waitFor(() => {
+    const item = [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+    ].find((node) => node.textContent === "1.5×");
+    if (!item) throw new Error("speed menu not open");
+    return item;
+  });
+  await userEvent.click(fast);
   expect(mediaRef.current?.playbackRate).toBe(1.5);
-  expect(onPlaybackRateChange).toHaveBeenLastCalledWith(1.5);
-  await vi.waitFor(() => expect(speed().textContent).toBe("1.5x"));
+  await expect.poll(() => onPlaybackRateChange.mock.lastCall).toEqual([1.5]);
+  await vi.waitFor(() => expect(speed().textContent).toBe("1.5×"));
+});
 
-  await userEvent.click(speed());
-  expect(mediaRef.current?.playbackRate).toBe(0.5);
-  await vi.waitFor(() => expect(speed().textContent).toBe("0.5x"));
-
-  await userEvent.click(speed());
-  expect(mediaRef.current?.playbackRate).toBe(1);
-  await vi.waitFor(() => expect(speed().textContent).toBe("1x"));
+test("passes chapters and pins to the waveform", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLAudioElement>();
+  const screen = await render(
+    <AudioPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Demo audio"
+      variant="waveform"
+      peaks={[0.2, 0.9, 0.4, 0.7]}
+      chapters={[
+        { start_ms: 0, title: "Opening" },
+        { start_ms: 20_000, title: "Numbers" },
+      ]}
+      markers={[{ at_ms: 30_000, label: "Ana: check", id: "c1" }]}
+      onMarkerSelect={onMarkerSelect}
+    />,
+  );
+  const media = mediaRef.current!;
+  Object.defineProperty(media, "duration", { configurable: true, value: 60 });
+  media.dispatchEvent(new Event("durationchange"));
+  const compact = compactLayout(screen.container);
+  const pin = await vi.waitFor(() => within(compact, "[data-media-marker]"));
+  expect(
+    within(
+      compact,
+      '[data-slot="media-player-progress"]',
+    ).style.getPropertyValue("--media-chapter-gaps"),
+  ).toContain("33.333%");
+  await userEvent.click(pin);
+  expect(onMarkerSelect).toHaveBeenCalledWith(
+    expect.objectContaining({ id: "c1" }),
+  );
 });
 
 test("renders the waveform seek variant and seeks against media time", async () => {
