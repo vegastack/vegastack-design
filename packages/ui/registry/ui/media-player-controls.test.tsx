@@ -542,55 +542,6 @@ test("pins that sit together share one, which opens the comment over the reactio
   );
 });
 
-test("merged pins never sit closer than a pin, and a reaction pin opens what it shows", async () => {
-  const onMarkerSelect = vi.fn();
-  const mediaRef = React.createRef<HTMLMediaElement>();
-  const screen = await render(
-    <div style={{ width: 1016 }}>
-      <Host
-        mediaRef={mediaRef}
-        variant="overlay"
-        onMarkerSelect={onMarkerSelect}
-        markers={[
-          // A reaction then two comments a hair apart: the pins' final places must not overlap.
-          { at_ms: 0, label: "👍 Ana", emoji: "👍" },
-          { at_ms: 2_000, label: "Ravi: one", id: "c1" },
-          { at_ms: 2_300, label: "Mo: two", id: "c2" },
-          // Two reactions together: the pin shows and opens the one most people gave.
-          { at_ms: 60_000, label: "👍 Ana", emoji: "👍", count: 1, id: "r1" },
-          {
-            at_ms: 60_100,
-            label: "❤️ ten people",
-            emoji: "❤️",
-            count: 10,
-            id: "r2",
-          },
-        ]}
-      />
-    </div>,
-  );
-  await withDuration(mediaRef, 100);
-  // The reaction and both comments as one pin (at the comment), the two reactions as another.
-  await expect.poll(() => pins(screen.container).length).toBe(2);
-  await expect
-    .poll(() => {
-      const places = pins(screen.container).map((pin) =>
-        parseFloat(pin.style.insetInlineStart),
-      );
-      return places.every(
-        (place, index) => index === 0 || place - places[index - 1]! >= 2.2,
-      );
-    })
-    .toBe(true);
-  const heart = pins(screen.container).find((pin) => pin.textContent === "❤️")!;
-  expect(heart.style.insetInlineStart).toBe("60.1%");
-  await userEvent.click(heart);
-  expect(mediaRef.current!.currentTime).toBeCloseTo(60.1);
-  expect(onMarkerSelect).toHaveBeenLastCalledWith(
-    expect.objectContaining({ id: "r2" }),
-  );
-});
-
 test("wide pins keep their own width apart", async () => {
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(

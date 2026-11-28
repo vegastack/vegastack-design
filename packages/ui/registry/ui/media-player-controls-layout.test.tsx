@@ -1,0 +1,181 @@
+/**
+ * MediaPlayerControls — layout measured with COMPILED CSS (like `transcript.test.tsx`): pins
+ * never overlap and the time never runs under the controls, at the page's real font size. The
+ * behaviour suite (`media-player-controls.test.tsx`) runs without the compiled theme on purpose.
+ */
+import "../../test/geometry.css";
+import * as React from "react";
+import { render } from "vitest-browser-react";
+import { afterEach, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { MediaPlayerControls, type MediaMarker } from "./media-player-controls";
+
+const SOURCE =
+  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
+
+afterEach(() => {
+  document.documentElement.style.fontSize = "";
+});
+
+function Overlay({
+  width,
+  mediaRef,
+  ...props
+}: Partial<React.ComponentProps<typeof MediaPlayerControls>> & {
+  width: number;
+  mediaRef: React.RefObject<HTMLMediaElement | null>;
+}) {
+  return (
+    <div style={{ width }}>
+      <audio
+        ref={mediaRef as React.Ref<HTMLAudioElement>}
+        src={SOURCE}
+        className="hidden"
+      />
+      <MediaPlayerControls
+        mediaRef={mediaRef}
+        label="Demo"
+        variant="overlay"
+        {...props}
+      />
+    </div>
+  );
+}
+
+async function withDuration(media: HTMLMediaElement, seconds: number, at = 0) {
+  Object.defineProperty(media, "duration", {
+    configurable: true,
+    value: seconds,
+  });
+  let time = at;
+  Object.defineProperty(media, "currentTime", {
+    configurable: true,
+    get: () => time,
+    set: (next: number) => {
+      time = next;
+    },
+  });
+  media.dispatchEvent(new Event("durationchange"));
+  media.dispatchEvent(new Event("timeupdate"));
+}
+
+const pins = (root: Element) => [
+  ...root.querySelectorAll<HTMLElement>(
+    '[data-slot="media-player-markers"] [data-media-marker]',
+  ),
+];
+
+function expectApart(root: Element) {
+  const boxes = pins(root).map((pin) => pin.getBoundingClientRect());
+  for (let i = 1; i < boxes.length; i += 1)
+    expect(boxes[i]!.left).toBeGreaterThanOrEqual(boxes[i - 1]!.right);
+}
+
+for (const rootFont of [16, 20]) {
+  test(`wide pins never overlap at a ${rootFont}px root font`, async () => {
+    document.documentElement.style.fontSize = `${rootFont}px`;
+    const mediaRef = React.createRef<HTMLMediaElement>();
+    const screen = await render(<Overlay width={1016} mediaRef={mediaRef} />);
+    await withDuration(mediaRef.current!, 1000);
+    const rail = screen.container
+      .querySelector<HTMLElement>('[data-slot="media-player-progress"]')!
+      .getBoundingClientRect().width;
+    // Two "99+" pins 36px apart: a 16px root draws them ~31px wide (two pins), a 20px root ~38px
+    // (they would overlap, so they share one).
+    const seconds = (px: number) => (px / rail) * 1000;
+    const markers: MediaMarker[] = [
+      { at_ms: 100_000, label: "one", count: 100, id: "a" },
+      {
+        at_ms: Math.round((100 + seconds(36)) * 1000),
+        label: "two",
+        count: 100,
+        id: "b",
+      },
+    ];
+    await screen.rerender(
+      <Overlay width={1016} mediaRef={mediaRef} markers={markers} />,
+    );
+    await expect
+      .poll(() => pins(screen.container).length)
+      .toBe(rootFont === 16 ? 2 : 1);
+    expectApart(screen.container);
+  });
+}
+
+for (const [width, rootFont, full] of [
+  [320, 20, false],
+  [400, 16, false],
+  [400, 20, false],
+  [900, 16, true],
+] as const) {
+  test(`at ${width}px (${rootFont}px root) an hour-long time never runs under the controls`, async () => {
+    document.documentElement.style.fontSize = `${rootFont}px`;
+    const mediaRef = React.createRef<HTMLMediaElement>();
+    const screen = await render(
+      <Overlay
+        width={width}
+        mediaRef={mediaRef}
+        chapters={[
+          { start_ms: 0, title: "Intro" },
+          { start_ms: 600_000, title: "Main" },
+        ]}
+        qualityOptions={["720p", "1080p"]}
+        onCaptionsToggle={() => {}}
+        onFullscreenToggle={() => {}}
+        onPictureInPictureToggle={() => {}}
+      />,
+    );
+    await withDuration(mediaRef.current!, 7200, 3600);
+    const time = () =>
+      screen.container.querySelector<HTMLElement>(
+        '[data-slot="media-player-time"]',
+      )!;
+    await expect
+      .poll(() => time().firstChild?.textContent)
+      .toBe(full ? "1:00:00 / 2:00:00" : "1:00:00");
+    const controls = screen.container
+      .querySelector<HTMLElement>('[data-slot="media-player-actions"]')!
+      .children[1]!.getBoundingClientRect();
+    expect(time().getBoundingClientRect().right).toBeLessThanOrEqual(
+      controls.left,
+    );
+  });
+}
+
+test("merged pins never sit closer than a pin, and a reaction pin opens what it shows", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <Overlay
+      width={1016}
+      mediaRef={mediaRef}
+      onMarkerSelect={onMarkerSelect}
+      markers={[
+        // A reaction then two comments a hair apart: the pins' final places must not overlap.
+        { at_ms: 0, label: "👍 Ana", emoji: "👍" },
+        { at_ms: 2_000, label: "Ravi: one", id: "c1" },
+        { at_ms: 2_300, label: "Mo: two", id: "c2" },
+        // Two reactions together: the pin shows and opens the one most people gave.
+        { at_ms: 60_000, label: "👍 Ana", emoji: "👍", count: 1, id: "r1" },
+        {
+          at_ms: 60_100,
+          label: "❤️ ten people",
+          emoji: "❤️",
+          count: 10,
+          id: "r2",
+        },
+      ]}
+    />,
+  );
+  await withDuration(mediaRef.current!, 100);
+  // The reaction and both comments as one pin (at the comment), the two reactions as another.
+  await expect.poll(() => pins(screen.container).length).toBe(2);
+  expectApart(screen.container);
+  const heart = pins(screen.container).find((pin) => pin.textContent === "❤️")!;
+  expect(heart.style.insetInlineStart).toBe("60.1%");
+  await userEvent.click(heart);
+  expect(mediaRef.current!.currentTime).toBeCloseTo(60.1);
+  expect(onMarkerSelect).toHaveBeenLastCalledWith(
+    expect.objectContaining({ id: "r2" }),
+  );
+});

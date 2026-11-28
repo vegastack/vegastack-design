@@ -179,15 +179,15 @@ export function videoPlayerChapters(): ReactNode {
 }
 
 /**
- * Small players (320, 375 and 448px) with every control on: the elapsed time stands alone below
- * 384px, the chapter list sits behind an icon below 448px, and volume and picture in picture step
- * aside on the smallest, so nothing runs over the time.
+ * Small players (320, 375, 400 and 448px) with every control on: the time shows elapsed alone
+ * whenever "elapsed / length" would not fit (measured), the chapter list sits behind an icon below
+ * 448px, and volume and picture in picture step aside on the smallest.
  */
 export function videoPlayerSmall(): ReactNode {
   return (
     <Wrapper>
       <div className="flex w-full flex-col items-start gap-6">
-        {[320, 375, 448].map((width) => (
+        {[320, 375, 400, 448].map((width) => (
           <div key={width} className="w-full" style={{ maxWidth: width }}>
             <VideoPlayer
               src={SAMPLE_VIDEO}

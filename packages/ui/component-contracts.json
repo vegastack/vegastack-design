@@ -30524,7 +30524,10 @@
         "@vegastack/design@^0.34.0",
         "@vegastack/design-tokens@^0.33.0"
       ],
-      "testFiles": ["packages/ui/registry/ui/media-player-controls.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/media-player-controls.test.tsx",
+        "packages/ui/registry/ui/media-player-controls-layout.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "required",
@@ -30555,6 +30558,7 @@
                 "media-player-time",
                 "media-player-time-duration",
                 "media-player-time-elapsed",
+                "media-player-time-ruler",
                 "media-player-transport",
                 "media-player-volume",
                 "media-player-volume-panel",

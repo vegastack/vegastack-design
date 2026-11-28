@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.1 sha256-8Dn8TMviML+XNcTpqVKqV9hu1My+PNUI02s1X6hiwWU=
+// @vegastack media-player-controls@0.143.1 sha256-ISXH+x6aNC4FA1jEVYO2U1phIxupWVXlMQD+SeU0nXw=
 
 "use client";
 
@@ -784,14 +784,11 @@ const CHAPTER_GAP_HALF_PX = 1.5;
 const MARKER_GAP_PX = 2;
 
 /**
- * A pin's drawn width in px, from what it shows: 20px for an emoji or one digit, growing with a
- * longer count ("99+" is about 31px: 4px padding a side, a hairline border, Geist's figures at
- * 12px). Generous by a pixel so two pins never touch.
+ * The box a pin draws, minus its fill: the ruler that measures pin widths wears exactly these, so
+ * a measurement follows the page's font size, the font and the padding instead of guessing them.
  */
-function pinWidth(content: string): number {
-  const glyphs = [...content].length;
-  return Math.max(20, 10 + glyphs * 7.5);
-}
+const PIN_BOX_CLASS =
+  "h-5 min-w-5 border px-1 text-xs leading-none font-medium whitespace-nowrap tabular-nums";
 
 /**
  * The rail as chapter segments: a mask with a small transparent break at every chapter start after
@@ -832,6 +829,7 @@ function clusterMarkers(
   markers: readonly RailMarker[],
   max: number,
   width: number,
+  pinWidth: (content: string) => number,
 ): MarkerCluster[] {
   const sorted = [...markers].sort((a, b) => a.at - b.at);
   const secondsPerPx = width > 0 ? max / width : 0;
@@ -939,7 +937,8 @@ function MarkerPin({
         onClick={() => onSelect(cluster)}
         onFocus={onFocus}
         className={cn(
-          "absolute bottom-0 h-5 w-auto min-w-5 -translate-x-1/2 rounded-capsule px-1 text-xs leading-none tabular-nums rtl:translate-x-1/2",
+          "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
+          PIN_BOX_CLASS,
           // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
           "before:absolute before:-inset-0.5 before:content-['']",
           !isComment && surface === "overlay" && "bg-media-foreground",
@@ -973,22 +972,49 @@ function MediaMarkerPins({
   onSelect: (cluster: MarkerCluster) => void;
 }) {
   const layerRef = React.useRef<HTMLDivElement | null>(null);
-  const [width, setWidth] = React.useState(0);
+  // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
+  // fixed "99+" so a change of font or root size (which resizes it) measures everything again.
+  const rulerRef = React.useRef<HTMLSpanElement | null>(null);
+  const fontRef = React.useRef<HTMLSpanElement | null>(null);
+  const [layout, setLayout] = React.useState({ width: 0, font: 0 });
   React.useLayoutEffect(() => {
     const layer = layerRef.current;
-    if (!layer) return;
-    setWidth(layer.getBoundingClientRect().width);
+    const font = fontRef.current;
+    if (!layer || !font) return;
+    const read = () =>
+      setLayout((current) => {
+        const next = {
+          width: layer.getBoundingClientRect().width,
+          font: font.getBoundingClientRect().width,
+        };
+        return next.width === current.width && next.font === current.font
+          ? current
+          : next;
+      });
+    read();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(entry.contentRect.width);
-    });
+    const observer = new ResizeObserver(read);
     observer.observe(layer);
+    observer.observe(font);
     return () => observer.disconnect();
   }, []);
-  const clusters = React.useMemo(
-    () => clusterMarkers(markers, max, width),
-    [markers, max, width],
-  );
+  const [clusters, setClusters] = React.useState<MarkerCluster[]>([]);
+  // Clustered over MEASURED widths, before paint: the pins are never drawn overlapping.
+  React.useLayoutEffect(() => {
+    const ruler = rulerRef.current;
+    if (!ruler) return;
+    const widths = new Map<string, number>();
+    const measure = (content: string) => {
+      let found = widths.get(content);
+      if (found === undefined) {
+        ruler.textContent = content;
+        found = ruler.getBoundingClientRect().width;
+        widths.set(content, found);
+      }
+      return found;
+    };
+    setClusters(clusterMarkers(markers, max, layout.width, measure));
+  }, [markers, max, layout]);
   const [active, setActive] = React.useState(0);
   const activeIndex = Math.min(active, clusters.length - 1);
 
@@ -1024,6 +1050,24 @@ function MediaMarkerPins({
         surface === "overlay" ? "bottom-full mb-1.5" : "top-0",
       )}
     >
+      <span
+        ref={rulerRef}
+        aria-hidden="true"
+        className={cn(
+          "invisible absolute start-0 top-0 inline-flex",
+          PIN_BOX_CLASS,
+        )}
+      />
+      <span
+        ref={fontRef}
+        aria-hidden="true"
+        className={cn(
+          "invisible absolute start-0 top-0 inline-flex",
+          PIN_BOX_CLASS,
+        )}
+      >
+        99+
+      </span>
       {clusters.map((cluster, index) => (
         <MarkerPin
           key={`${cluster.at}-${cluster.primary.id ?? index}`}
@@ -2085,23 +2129,84 @@ export function MediaPlayerControls({
     </MediaSeekRail>
   );
 
+  /*
+    Over video the readout shows "elapsed / length" while it fits, and the elapsed time alone
+    when it doesn't (the length stays in the seek rail's spoken value, "1:23 of 4:56"). Fitting is
+    MEASURED, not guessed from a breakpoint: an invisible copy of the full readout against the
+    space the left group has after the play button, read before paint whenever the row resizes
+    or the text changes. The readout also clips rather than ever painting under the controls.
+  */
+  const fullTime = `${formatTime(currentTime)} / ${formatTime(displayedDuration)}`;
+  const leftGroupRef = React.useRef<HTMLDivElement | null>(null);
+  const timeRulerRef = React.useRef<HTMLSpanElement | null>(null);
+  const [timeFits, setTimeFits] = React.useState(true);
+  const elapsedRulerRef = React.useRef<HTMLSpanElement | null>(null);
+  /*
+    When even the elapsed time has no room (a phone-sized frame at a large root font), the row
+    sheds its least-needed controls, one at a time, until it fits: the quality gear, then the
+    captions button (C still toggles them), then the chapter icon. A wider row starts again from
+    none shed.
+  */
+  const [shed, setShed] = React.useState(0);
+  const MAX_SHED = 3;
+  const [rowWidth, setRowWidth] = React.useState(0);
+  React.useLayoutEffect(() => setShed(0), [rowWidth]);
+  React.useLayoutEffect(() => {
+    // The whole row, not the left group: shedding a control widens the left group, and keying the
+    // reset on that would undo the shed it just made.
+    const row = leftGroupRef.current?.parentElement;
+    if (!isOverlay || !row || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() =>
+      setRowWidth(row.getBoundingClientRect().width),
+    );
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [isOverlay]);
+  React.useLayoutEffect(() => {
+    const group = leftGroupRef.current;
+    const ruler = timeRulerRef.current;
+    if (!isOverlay || !group || !ruler) return;
+    const play = group.firstElementChild?.getBoundingClientRect().width ?? 0;
+    const gap = parseFloat(getComputedStyle(group).columnGap) || 0;
+    const room = group.getBoundingClientRect().width - play - gap;
+    setTimeFits(ruler.getBoundingClientRect().width <= room);
+    const elapsed = elapsedRulerRef.current?.getBoundingClientRect().width ?? 0;
+    if (elapsed > room) setShed((current) => Math.min(current + 1, MAX_SHED));
+  }, [isOverlay, fullTime, rowWidth, shed]);
   const timeReadout = (
     <span
       data-slot="media-player-time"
       className={cn(
-        "shrink-0 tabular-nums",
-        isOverlay ? "text-base" : "text-xs",
+        "tabular-nums",
+        isOverlay
+          ? cn(
+              "relative overflow-hidden text-base whitespace-nowrap",
+              // While the full readout fits, the chapter title gives way before it does.
+              timeFits ? "shrink-0" : "min-w-0",
+            )
+          : "shrink-0 text-xs",
       )}
     >
-      {formatTime(currentTime)}
-      {/* A small player shows the elapsed time alone, so the controls never run over it; the
-          length stays in the seek rail's spoken value ("1:23 of 4:56"). */}
-      <span
-        className={isOverlay ? "hidden @sm/media-controls:inline" : undefined}
-      >
-        {" "}
-        / {formatTime(displayedDuration)}
-      </span>
+      {isOverlay && !timeFits ? formatTime(currentTime) : fullTime}
+      {isOverlay ? (
+        <span
+          ref={timeRulerRef}
+          aria-hidden="true"
+          data-slot="media-player-time-ruler"
+          className="invisible absolute start-0 top-0 whitespace-nowrap"
+        >
+          {fullTime}
+        </span>
+      ) : null}
+      {isOverlay ? (
+        <span
+          ref={elapsedRulerRef}
+          aria-hidden="true"
+          className="invisible absolute start-0 top-0 whitespace-nowrap"
+        >
+          {formatTime(currentTime)}
+        </span>
+      ) : null}
     </span>
   );
 
@@ -2359,7 +2464,10 @@ export function MediaPlayerControls({
               data-slot="media-player-actions"
               className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
             >
-              <div className="flex min-w-0 items-center gap-2">
+              <div
+                ref={leftGroupRef}
+                className="flex min-w-0 items-center gap-2"
+              >
                 {playButton}
                 {timeReadout}
                 {chapterMenu ? (
@@ -2375,14 +2483,14 @@ export function MediaPlayerControls({
                 <div className="hidden @xs/media-controls:flex">
                   {volumeControl}
                 </div>
-                {chapterMenuCompact ? (
+                {chapterMenuCompact && shed < 3 ? (
                   <div className="flex @md/media-controls:hidden">
                     {chapterMenuCompact}
                   </div>
                 ) : null}
-                {captionsControl}
+                {shed < 2 ? captionsControl : null}
                 {speedMenu}
-                {settingsMenu}
+                {shed < 1 ? settingsMenu : null}
                 {pictureInPictureControl ? (
                   <div className="hidden @sm/media-controls:flex">
                     {pictureInPictureControl}
