@@ -1,4 +1,4 @@
-// @vegastack transcript@0.143.1 sha256-8uyapcKozNaSsfYlzw+TQJ0MMF/g8EmyvlEDl8MWKBw=
+// @vegastack transcript@0.143.1 sha256-BTva1oISa5rxiqjQq7tVn7FAqokYW7pwTZIkTufhR+4=
 
 "use client";
 
@@ -485,7 +485,9 @@ function wordIndexAt(
       lo = mid + 1;
     } else hi = mid - 1;
   }
-  // Between two words the earlier one stays marked, so the highlight never flickers off.
+  // Between two words the earlier one stays marked, so the highlight never flickers off; past
+  // the line's last word (a pause before the next line) none is.
+  if (found === words.length - 1 && time > words[found]!.end) return -1;
   return found;
 }
 
@@ -952,31 +954,55 @@ function Highlighted({
 }
 
 /**
- * A line's words, the one playing washed in the mark ink (a highlight that reads as "here", never
- * an underline, and never a box that moves the words around it).
+ * Where each word sits in the line's own text, in order, or null when one can't be found (the
+ * words and the text disagree): the line then shows its text with no highlight, so the words
+ * never rewrite what it says — spacing, punctuation and scripts without spaces stay exactly as
+ * written.
+ */
+function wordRanges(
+  text: string,
+  words: readonly TranscriptWord[],
+): Array<[number, number]> | null {
+  const ranges: Array<[number, number]> = [];
+  let cursor = 0;
+  for (const word of words) {
+    const token = word.text.trim();
+    if (!token) return null;
+    const at = text.indexOf(token, cursor);
+    if (at < 0) return null;
+    ranges.push([at, at + token.length]);
+    cursor = at + token.length;
+  }
+  return ranges;
+}
+
+/**
+ * A line's text with the word playing washed in the mark ink (a highlight that reads as "here",
+ * never an underline, and never a box that moves the words around it).
  */
 function Words({
-  words,
+  text,
+  ranges,
   current,
 }: {
-  words: readonly TranscriptWord[];
+  text: string;
+  ranges: ReadonlyArray<[number, number]>;
   current: number;
 }) {
-  return words.map((word, index) => (
-    <React.Fragment key={index}>
-      {index > 0 ? " " : null}
-      {index === current ? (
-        <mark
-          data-slot="transcript-current-word"
-          className="rounded-mark bg-mark text-foreground [box-decoration-break:clone]"
-        >
-          {word.text}
-        </mark>
-      ) : (
-        word.text
-      )}
-    </React.Fragment>
-  ));
+  const range = ranges[current];
+  if (!range) return text;
+  return (
+    <>
+      {text.slice(0, range[0])}
+      <mark
+        data-slot="transcript-current-word"
+        className="rounded-mark bg-mark text-foreground [box-decoration-break:clone]"
+      >
+        {text.slice(range[0], range[1])}
+      </mark>
+      {text.slice(range[1])}
+    </>
+  );
 }
 
 interface RowProps {
@@ -1019,7 +1045,12 @@ const TranscriptRow = React.memo(function TranscriptRow({
   speakerNameMaxLengthMessage,
 }: RowProps) {
   const active = useIsActive(activeStore, segment.id);
-  const words = needle ? undefined : segment.words;
+  const ranges = React.useMemo(
+    () =>
+      segment.words?.length ? wordRanges(segment.text, segment.words) : null,
+    [segment.text, segment.words],
+  );
+  const words = needle || !ranges ? undefined : segment.words;
   const wordIndex = useWordIndex(wordStore, words, active);
   return (
     <Item
@@ -1084,8 +1115,8 @@ const TranscriptRow = React.memo(function TranscriptRow({
           </ItemTitle>
         </div>
         <p data-slot="transcript-text" className="text-sm text-foreground">
-          {words?.length ? (
-            <Words words={words} current={wordIndex} />
+          {words?.length && ranges ? (
+            <Words text={segment.text} ranges={ranges} current={wordIndex} />
           ) : (
             <Highlighted
               text={segment.text}

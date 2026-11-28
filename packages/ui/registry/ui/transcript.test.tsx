@@ -888,6 +888,12 @@ test("the word playing in the current line is highlighted, and only that one", a
     .poll(() => currentWord(screen.container)?.textContent)
     .toBe("for");
 
+  // A pause after the line's last word: none is marked, though the line is still current.
+  await screen.rerender(
+    <Harness segments={wordSegments()} currentTime={0} currentWordTime={10} />,
+  );
+  await expect.poll(() => currentWord(screen.container)).toBeNull();
+
   // The next line: its word, and the first line keeps none.
   await screen.rerender(
     <Harness
@@ -922,4 +928,67 @@ test("a search shows the line's text with its matches, not the word highlight", 
   await expect
     .poll(() => screen.container.querySelector("mark")?.textContent)
     .toBe("joining");
+});
+
+test("the words never rewrite the line: its own spacing, punctuation and script stay", async () => {
+  const segments: TranscriptSegment[] = [
+    {
+      id: "z0",
+      start: 0,
+      end: 5,
+      speaker: "ana",
+      text: "你好世界。",
+      words: [
+        { start: 0, end: 1, text: "你好" },
+        { start: 1, end: 2, text: "世界" },
+        { start: 2, end: 2.2, text: "。" },
+      ],
+    },
+    {
+      id: "z1",
+      start: 5,
+      speaker: "raj",
+      text: "Yes — of course.",
+      words: [
+        { start: 5, end: 5.4, text: "Yes" },
+        { start: 5.5, end: 5.8, text: "of" },
+        { start: 5.9, end: 6.4, text: "course." },
+      ],
+    },
+  ];
+  const textOf = (id: string, root: Element) =>
+    rowOf(root, id).querySelector('[data-slot="transcript-text"]')!.textContent;
+  const screen = await render(
+    <Harness segments={segments} currentTime={0} currentWordTime={1.5} />,
+  );
+  await expect
+    .poll(() => currentWord(screen.container)?.textContent)
+    .toBe("世界");
+  expect(textOf("z0", screen.container)).toBe("你好世界。");
+  await screen.rerender(
+    <Harness segments={segments} currentTime={5} currentWordTime={5.6} />,
+  );
+  await expect
+    .poll(() => currentWord(screen.container)?.textContent)
+    .toBe("of");
+  expect(textOf("z1", screen.container)).toBe("Yes — of course.");
+});
+
+test("words that don't match the text leave it unmarked rather than rewritten", async () => {
+  const segments: TranscriptSegment[] = [
+    {
+      id: "m0",
+      start: 0,
+      speaker: "ana",
+      text: "Thanks everyone.",
+      words: [{ start: 0, end: 1, text: "Hello" }],
+    },
+  ];
+  const screen = await render(
+    <Harness segments={segments} currentTime={0} currentWordTime={0.5} />,
+  );
+  await expect
+    .poll(() => rowOf(screen.container, "m0").textContent)
+    .toContain("Thanks everyone.");
+  expect(currentWord(screen.container)).toBeNull();
 });
