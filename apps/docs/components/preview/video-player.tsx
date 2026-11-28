@@ -177,3 +177,36 @@ export function videoPlayerChapters(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * Small players (320, 375 and 448px) with every control on: the elapsed time stands alone below
+ * 384px, the chapter list sits behind an icon below 448px, and volume and picture in picture step
+ * aside on the smallest, so nothing runs over the time.
+ */
+export function videoPlayerSmall(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex w-full flex-col items-start gap-6">
+        {[320, 375, 448].map((width) => (
+          <div key={width} className="w-full" style={{ maxWidth: width }}>
+            <VideoPlayer
+              src={SAMPLE_VIDEO}
+              poster={POSTER}
+              label={`${width}px walkthrough`}
+              chapters={DEMO_CHAPTERS}
+              markers={DEMO_MARKERS}
+              captions={{
+                src: "/preview/video-player-hls/captions.vtt",
+                label: "English",
+                srclang: "en",
+              }}
+              qualityOptions={["720p", "1080p"]}
+              defaultPlaybackRate={1.2}
+              controlsVisible
+            />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}

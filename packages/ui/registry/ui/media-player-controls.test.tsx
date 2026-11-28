@@ -591,6 +591,33 @@ test("merged pins never sit closer than a pin, and a reaction pin opens what it 
   );
 });
 
+test("wide pins keep their own width apart", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 1016 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        markers={[
+          // Two "99+" pins (about 31px each) 23px apart on a ~1000px rail: they would overlap.
+          { at_ms: 10_000, label: "busy one", count: 100, id: "a" },
+          { at_ms: 12_300, label: "busy two", count: 100, id: "b" },
+          // Far enough apart for two wide pins: they stay two.
+          { at_ms: 50_000, label: "three", count: 100, id: "c" },
+          { at_ms: 54_000, label: "four", count: 100, id: "d" },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 100);
+  await expect.poll(() => pins(screen.container).length).toBe(3);
+  const drawn = pins(screen.container).map((pin) =>
+    pin.getBoundingClientRect(),
+  );
+  for (let index = 1; index < drawn.length; index += 1)
+    expect(drawn[index]!.left).toBeGreaterThanOrEqual(drawn[index - 1]!.right);
+});
+
 test("a small player keeps chapter navigation behind an icon", async () => {
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(

@@ -154,6 +154,17 @@ a pin's width share one. Pressing a pin seeks there and calls `onMarkerSelect` w
 comment, when a comment and a reaction share a pin) — open the thread there. The pins are one tab
 stop; the arrow keys move between them.
 
+### Small players
+
+On a small player the elapsed time stands alone (the length stays in the seek rail's spoken value),
+the chapter list sits behind an icon, and volume and picture in picture step aside, so the controls
+never run over the time.
+
+<ComponentPreview
+  name="videoPlayerSmall"
+  file="components/preview/video-player.tsx"
+/>
+
 ### Default speed
 
 `defaultPlaybackRate` is the rate playback starts at — a recording's default, or the viewer's own —

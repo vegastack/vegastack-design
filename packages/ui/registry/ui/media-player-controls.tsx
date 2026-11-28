@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.1 sha256-skHny9qakrLBdSBNhVGRL4QPOBX6KJeJndvLjXf7zlY=
+// @vegastack media-player-controls@0.143.1 sha256-8Dn8TMviML+XNcTpqVKqV9hu1My+PNUI02s1X6hiwWU=
 
 "use client";
 
@@ -780,8 +780,18 @@ interface RailMarker {
 
 /** Half the gap between two chapter segments, in px: segments read as separate at a glance. */
 const CHAPTER_GAP_HALF_PX = 1.5;
-/** Pins closer than this many px share one pin. */
-const MARKER_CLUSTER_PX = 22;
+/** Space kept between two pins, in px. */
+const MARKER_GAP_PX = 2;
+
+/**
+ * A pin's drawn width in px, from what it shows: 20px for an emoji or one digit, growing with a
+ * longer count ("99+" is about 31px: 4px padding a side, a hairline border, Geist's figures at
+ * 12px). Generous by a pixel so two pins never touch.
+ */
+function pinWidth(content: string): number {
+  const glyphs = [...content].length;
+  return Math.max(20, 10 + glyphs * 7.5);
+}
 
 /**
  * The rail as chapter segments: a mask with a small transparent break at every chapter start after
@@ -824,18 +834,24 @@ function clusterMarkers(
   width: number,
 ): MarkerCluster[] {
   const sorted = [...markers].sort((a, b) => a.at - b.at);
-  const tolerance = width > 0 ? (MARKER_CLUSTER_PX / width) * max : 0;
-  // One pin per marker to start, then neighbours whose pins would sit closer than a pin's width
-  // merge, again and again until no two pins overlap. Distances are between the pins' FINAL
-  // places (each cluster sits at its representative), so a merge can never leave a neighbour
-  // overlapping it.
+  const secondsPerPx = width > 0 ? max / width : 0;
+  // One pin per marker to start, then neighbours whose pins would overlap merge, again and again
+  // until none do. Distances are between the pins' FINAL places (each cluster sits at its
+  // representative) and their FINAL widths (a merge can grow a count to "99+"), so a merge can
+  // never leave a neighbour overlapping it.
   let clusters = sorted.map((item) => toCluster([item]));
   for (let merged = true; merged;) {
     merged = false;
     for (let index = 1; index < clusters.length; index += 1) {
       const before = clusters[index - 1]!;
       const after = clusters[index]!;
-      if (after.at - before.at > tolerance) continue;
+      const apart =
+        ((pinWidth(pinContent(before.items.map((item) => item.marker))) +
+          pinWidth(pinContent(after.items.map((item) => item.marker)))) /
+          2 +
+          MARKER_GAP_PX) *
+        secondsPerPx;
+      if (after.at - before.at >= apart) continue;
       clusters = [
         ...clusters.slice(0, index - 1),
         toCluster([...before.items, ...after.items]),
@@ -870,6 +886,21 @@ function toCluster(items: RailMarker[]): {
   return { at: representative.at, primary: representative.marker, items };
 }
 
+/** What a pin shows for these markers: the comments' count ("99+" past 99), else the emoji. */
+function pinContent(markers: readonly MediaMarker[]): string {
+  const comments = markers.filter((marker) => marker.emoji == null);
+  if (comments.length > 0) {
+    const count = comments.reduce(
+      (total, marker) => total + Math.max(marker.count ?? 1, 1),
+      0,
+    );
+    return count > 99 ? "99+" : String(count);
+  }
+  return (
+    [...markers].sort((a, b) => (b.count ?? 1) - (a.count ?? 1))[0]?.emoji ?? ""
+  );
+}
+
 function MarkerPin({
   cluster,
   max,
@@ -887,13 +918,7 @@ function MarkerPin({
   onSelect: (cluster: MarkerCluster) => void;
   onFocus: () => void;
 }) {
-  const comments = cluster.markers.filter((marker) => marker.emoji == null);
-  const isComment = comments.length > 0;
-  const count = comments.reduce(
-    (total, marker) => total + Math.max(marker.count ?? 1, 1),
-    0,
-  );
-  const emoji = isComment ? undefined : cluster.primary.emoji;
+  const isComment = cluster.markers.some((marker) => marker.emoji == null);
   const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
 
   return (
@@ -921,7 +946,7 @@ function MarkerPin({
         )}
         style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
       >
-        {isComment ? (count > 99 ? "99+" : count) : emoji}
+        {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
       </Button>
     </MediaControlTooltip>
   );
@@ -2068,7 +2093,15 @@ export function MediaPlayerControls({
         isOverlay ? "text-base" : "text-xs",
       )}
     >
-      {formatTime(currentTime)} / {formatTime(displayedDuration)}
+      {formatTime(currentTime)}
+      {/* A small player shows the elapsed time alone, so the controls never run over it; the
+          length stays in the seek rail's spoken value ("1:23 of 4:56"). */}
+      <span
+        className={isOverlay ? "hidden @sm/media-controls:inline" : undefined}
+      >
+        {" "}
+        / {formatTime(displayedDuration)}
+      </span>
     </span>
   );
 
