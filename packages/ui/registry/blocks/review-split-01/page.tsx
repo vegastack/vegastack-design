@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.143.1 sha256-khcpj5ewVp7joa4/k+n3JVmz3B3tggwzq5LLjtk7gH0=
+// @vegastack review-split-01@0.143.2 sha256-OEtlsQ3i+iIFvcWPfXkCG6ZtR8zIxnlNNdeltwvkzKQ=
 
 import { ShellPage } from "@/components/ui/shell";
 import { PageHeader } from "@/components/ui/page-header";

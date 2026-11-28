@@ -1,4 +1,4 @@
-// @vegastack context-ring@0.143.1 sha256-A7uMTm7eHNk9apedDy0x+ODoop1jUbvDpxOqiAnPSKI=
+// @vegastack context-ring@0.143.2 sha256-wY9H4+Bb6IkqzD0fM/qOrtOcetIsFmm5Y+nnBXpZjvE=
 
 "use client";
 

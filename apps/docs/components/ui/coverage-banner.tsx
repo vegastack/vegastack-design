@@ -1,4 +1,4 @@
-// @vegastack coverage-banner@0.143.1 sha256-zKYufO9cvhByYOPx7QJ6bd+JWKb4ONFmJ3iE2X9b6UQ=
+// @vegastack coverage-banner@0.143.2 sha256-sKxWMNq8MY0ACe33wAakvx6bv624lpdKBDD4ap8jJp8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

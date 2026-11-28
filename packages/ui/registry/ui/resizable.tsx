@@ -1,4 +1,4 @@
-// @vegastack resizable@0.143.1 sha256-Nj2NetCd/337ojjecniYn6DgIpK8unhFI1xHP1OvhSs=
+// @vegastack resizable@0.143.2 sha256-WIawui3BUiQaJmmFWNwsXzkrkPu8q3vjuahwQhDTuhk=
 
 "use client";
 

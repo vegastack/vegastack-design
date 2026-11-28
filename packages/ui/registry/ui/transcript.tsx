@@ -1,4 +1,4 @@
-// @vegastack transcript@0.143.1 sha256-gn8Mg/RVX6GjmqYEjZzJZOqqMUgl9dwR479OqAeDy24=
+// @vegastack transcript@0.143.2 sha256-TgtiBd0z0xwZiqyexjiH1wtNydWMQU2fyO5QF6zQPlc=
 
 "use client";
 

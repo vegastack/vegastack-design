@@ -1,4 +1,4 @@
-// @vegastack chat-question-card@0.143.1 sha256-xtdCrITg3T2UoY4hLJDqgD/gxT5vWUOXepmaMeH7ANY=
+// @vegastack chat-question-card@0.143.2 sha256-+RXypaiLrdJfMmcgDheOcsAU7S1qcL2pgcBgXGoIFF0=
 
 "use client";
 

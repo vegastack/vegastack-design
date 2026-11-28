@@ -1,4 +1,4 @@
-// @vegastack record-list@0.143.1 sha256-jYdhhxjDl4XX4xpFxANz9XVXsESqlkBaXpSeFbvJIxA=
+// @vegastack record-list@0.143.2 sha256-rui78f3qWbUgGcDrfSVdioJGLbpdmhBLtuOQUnUf36M=
 
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
