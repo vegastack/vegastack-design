@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.1 sha256-KLBY7a8Hs7SS0B3QMZtV5Q1Us/d1l4zLRwbh4tuSGpY=
+// @vegastack media-player-controls@0.143.1 sha256-skHny9qakrLBdSBNhVGRL4QPOBX6KJeJndvLjXf7zlY=
 
 "use client";
 
@@ -7,6 +7,7 @@ import {
   AudioLines,
   Captions,
   ChevronRight,
+  ListVideo,
   CaptionsOff,
   Maximize,
   Minimize,
@@ -823,23 +824,50 @@ function clusterMarkers(
   width: number,
 ): MarkerCluster[] {
   const sorted = [...markers].sort((a, b) => a.at - b.at);
-  const clusters: Array<{ at: number; items: RailMarker[] }> = [];
   const tolerance = width > 0 ? (MARKER_CLUSTER_PX / width) * max : 0;
-  for (const item of sorted) {
-    const last = clusters.at(-1);
-    if (last && item.at - last.at <= tolerance) last.items.push(item);
-    else clusters.push({ at: item.at, items: [item] });
+  // One pin per marker to start, then neighbours whose pins would sit closer than a pin's width
+  // merge, again and again until no two pins overlap. Distances are between the pins' FINAL
+  // places (each cluster sits at its representative), so a merge can never leave a neighbour
+  // overlapping it.
+  let clusters = sorted.map((item) => toCluster([item]));
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let index = 1; index < clusters.length; index += 1) {
+      const before = clusters[index - 1]!;
+      const after = clusters[index]!;
+      if (after.at - before.at > tolerance) continue;
+      clusters = [
+        ...clusters.slice(0, index - 1),
+        toCluster([...before.items, ...after.items]),
+        ...clusters.slice(index + 1),
+      ];
+      merged = true;
+      break;
+    }
   }
-  return clusters.map(({ items }) => {
-    // A comment thread is the more useful thing to open than a reaction at the same spot.
-    const primary =
-      items.find((item) => item.marker.emoji == null) ?? items[0]!;
-    return {
-      at: primary.at,
-      primary: primary.marker,
-      markers: items.map((item) => item.marker),
-    };
-  });
+  return clusters.map(({ at, primary, items }) => ({
+    at,
+    primary,
+    markers: items.map((item) => item.marker),
+  }));
+}
+
+/**
+ * A cluster's representative, chosen once and used to draw, seek and report: a comment thread
+ * (the more useful thing to open than a reaction at the same spot), else the reaction most
+ * people gave.
+ */
+function toCluster(items: RailMarker[]): {
+  at: number;
+  primary: MediaMarker;
+  items: RailMarker[];
+} {
+  const representative =
+    items.find((item) => item.marker.emoji == null) ??
+    [...items].sort(
+      (a, b) => (b.marker.count ?? 1) - (a.marker.count ?? 1),
+    )[0]!;
+  return { at: representative.at, primary: representative.marker, items };
 }
 
 function MarkerPin({
@@ -865,10 +893,7 @@ function MarkerPin({
     (total, marker) => total + Math.max(marker.count ?? 1, 1),
     0,
   );
-  const emoji = isComment
-    ? undefined
-    : [...cluster.markers].sort((a, b) => (b.count ?? 1) - (a.count ?? 1))[0]
-        ?.emoji;
+  const emoji = isComment ? undefined : cluster.primary.emoji;
   const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
 
   return (
@@ -1928,24 +1953,40 @@ export function MediaPlayerControls({
   // The current chapter's title, which opens the chapter list. Truncates; the container query
   // that places it hides it where the row has no room.
   const currentChapter = displayChapters?.[currentChapterIndex];
-  const chapterMenu =
+  // `compact` is the icon-only trigger a small player shows where the title has no room.
+  const renderChapterMenu = (compact: boolean) =>
     displayChapters?.length && currentChapter ? (
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="sm"
-              data-slot="media-player-chapter"
-              aria-label={`Chapters, now ${currentChapter.title}`}
-              className={cn(
-                "min-w-0 max-w-full shrink justify-start gap-0.5 px-1.5",
-                isOverlay && "h-8 text-sm",
-              )}
-            >
-              <span className="min-w-0 truncate">{currentChapter.title}</span>
-              <ChevronRight data-icon="inline-end" className="rtl:rotate-180" />
-            </Button>
+            compact ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                data-slot="media-player-chapter-compact"
+                aria-label={`Chapters, now ${currentChapter.title}`}
+                className={MEDIA_ACTION_ICON_CLASS}
+              >
+                <ListVideo />
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                data-slot="media-player-chapter"
+                aria-label={`Chapters, now ${currentChapter.title}`}
+                className={cn(
+                  "min-w-0 max-w-full shrink justify-start gap-0.5 px-1.5",
+                  isOverlay && "h-8 text-sm",
+                )}
+              >
+                <span className="min-w-0 truncate">{currentChapter.title}</span>
+                <ChevronRight
+                  data-icon="inline-end"
+                  className="rtl:rotate-180"
+                />
+              </Button>
+            )
           }
         />
         <DropdownMenuContent
@@ -1971,6 +2012,8 @@ export function MediaPlayerControls({
         </DropdownMenuContent>
       </DropdownMenu>
     ) : null;
+  const chapterMenu = renderChapterMenu(false);
+  const chapterMenuCompact = renderChapterMenu(true);
 
   const seekTarget = seekVariant === "waveform" ? "waveform" : "slider";
   const seekValueText = `${formatTime(currentTime)} of ${formatTime(displayedDuration)}`;
@@ -2299,6 +2342,11 @@ export function MediaPlayerControls({
                 <div className="hidden @xs/media-controls:flex">
                   {volumeControl}
                 </div>
+                {chapterMenuCompact ? (
+                  <div className="flex @md/media-controls:hidden">
+                    {chapterMenuCompact}
+                  </div>
+                ) : null}
                 {captionsControl}
                 {speedMenu}
                 {settingsMenu}
@@ -2368,9 +2416,14 @@ export function MediaPlayerControls({
             {seekControl}
           </div>
           {chapterMenu ? (
-            <div className="hidden max-w-40 min-w-0 @2xl/media-controls:flex">
-              {chapterMenu}
-            </div>
+            <>
+              <div className="hidden max-w-40 min-w-0 @2xl/media-controls:flex">
+                {chapterMenu}
+              </div>
+              <div className="flex @2xl/media-controls:hidden">
+                {chapterMenuCompact}
+              </div>
+            </>
           ) : null}
           {volumeControl}
           {speedMenu}
@@ -2415,6 +2468,7 @@ export function MediaPlayerControls({
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div className="flex items-center justify-self-start">
               {transcriptButton}
+              {chapterMenuCompact}
               {volumeControl}
             </div>
             <div
