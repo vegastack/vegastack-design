@@ -257,7 +257,6 @@ test("uses larger video actions and a sans time readout", async () => {
   for (const name of [
     "Play Demo video",
     "Mute Demo video",
-    "Demo video settings",
     "Fullscreen Demo video",
   ]) {
     await expect
@@ -601,7 +600,7 @@ test("keeps shortcuts active after the controls fade and unmount", async () => {
   }
 });
 
-test("cycles playback speed", async () => {
+test("starts at the default speed and changes it from the speed menu", async () => {
   const onPlaybackRateChange = vi.fn();
   const mediaRef = React.createRef<HTMLVideoElement>();
   const screen = await render(
@@ -609,31 +608,28 @@ test("cycles playback speed", async () => {
       mediaRef={mediaRef}
       src={SOURCE}
       label="Demo video"
-      playbackRates={[1, 1.5]}
+      defaultPlaybackRate={1.2}
       onPlaybackRateChange={onPlaybackRateChange}
     />,
   );
 
   await showVideoControls(screen.container);
-  await screen.getByRole("button", { name: "Demo video settings" }).click();
-  await page.getByRole("menuitem", { name: /Playback speed/ }).hover();
-  await page.getByRole("menuitemradio", { name: "1.5x" }).click();
+  await expect.poll(() => mediaRef.current?.playbackRate).toBeCloseTo(1.2);
+  await screen.getByRole("button", { name: "Playback speed, 1.2×" }).click();
+  await page.getByRole("menuitemradio", { name: "1.5×" }).click();
   expect(mediaRef.current?.playbackRate).toBe(1.5);
-  expect(onPlaybackRateChange).toHaveBeenLastCalledWith(1.5);
+  await expect.poll(() => onPlaybackRateChange.mock.lastCall).toEqual([1.5]);
 });
 
-test("has no quality entry unless qualities are passed", async () => {
+test("has no quality control unless qualities are passed", async () => {
   const screen = await render(<VideoPlayer src={SOURCE} label="Demo video" />);
   await showVideoControls(screen.container);
-  await screen.getByRole("button", { name: "Demo video settings" }).click();
-  await expect
-    .element(page.getByRole("menuitem", { name: /Playback speed/ }))
-    .toBeVisible();
-  expect(document.body.textContent).not.toMatch(/Quality/);
-  await userEvent.keyboard("{Escape}");
+  expect(
+    screen.container.querySelector('button[aria-label="Demo video quality"]'),
+  ).toBeNull();
 });
 
-test("selects video quality from the settings submenu", async () => {
+test("selects video quality from the quality menu", async () => {
   const onQualityChange = vi.fn();
   const screen = await render(
     <VideoPlayer
@@ -645,8 +641,7 @@ test("selects video quality from the settings submenu", async () => {
   );
 
   await showVideoControls(screen.container);
-  await screen.getByRole("button", { name: "Demo video settings" }).click();
-  await page.getByRole("menuitem", { name: /Quality/ }).hover();
+  await screen.getByRole("button", { name: "Demo video quality" }).click();
   await page.getByRole("menuitemradio", { name: "1080p" }).click();
   expect(onQualityChange).toHaveBeenLastCalledWith("1080p");
 });
@@ -1014,7 +1009,7 @@ test("on a coarse pointer (touch) the controls, and the play button, are always 
     );
   await expect.poll(() => overlay()?.dataset.state).toBe("visible");
   await expect
-    .element(screen.getByRole("button", { name: /^Play/ }))
+    .element(screen.getByRole("button", { name: /^Play / }))
     .toBeInTheDocument();
 });
 

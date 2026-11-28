@@ -1,4 +1,4 @@
-// @vegastack video-player@0.143.1 sha256-E8jYOFd6qE1mjhTc02gvymBHiq/ZSAYUuYmx9y1YWi4=
+// @vegastack video-player@0.143.1 sha256-WDlLJWY9XELuh+kZzQAxK0K6VwRBswOnpVnqyngk0ng=
 
 "use client";
 
@@ -14,6 +14,7 @@ import {
   type MediaChapter,
   type MediaMarker,
   type MediaPlayerControlsProps,
+  type MediaStoryboard,
   type MediaTimeline,
   useExclusivePlayback,
   useMediaShortcuts,
@@ -184,17 +185,28 @@ export interface VideoPlayerBaseProps extends Omit<
    */
   skipRanges?: ReadonlyArray<readonly [number, number]>;
   /**
-   * Chapters, `start_ms` on the media's own clock: ticks on the scrubber, the title over the rail on
-   * hover, and a Chapters menu.
+   * Chapters, `start_ms` on the media's own clock: one scrubber segment per chapter, the title in
+   * the hover card, and the current chapter's title in the controls, which opens the chapter list.
    * @default undefined
    */
   chapters?: readonly MediaChapter[];
   /**
-   * Marked moments (comments at a time), `at_ms` on the media's own clock: dots above the scrubber
-   * and the moment's label over the rail on hover.
+   * Comment threads and emoji reactions, `at_ms` on the media's own clock: pins above the
+   * scrubber (a count or the emoji). Pressing one seeks there and calls `onMarkerSelect`.
    * @default undefined
    */
   markers?: readonly MediaMarker[];
+  /**
+   * Called after a pin is pressed and playback has moved to it. Open the comment thread here.
+   * @default undefined
+   */
+  onMarkerSelect?: MediaPlayerControlsProps["onMarkerSelect"];
+  /**
+   * Thumbnails in the scrubber's hover card, from a WebVTT sprite storyboard fetched on the first
+   * hover. Its host must allow the page's origin (CORS) for the `.vtt`.
+   * @default undefined
+   */
+  storyboard?: MediaStoryboard;
   /**
    * A WebVTT captions track and a CC control (C). The viewer's choice is remembered on the device.
    * The video loads with `crossOrigin="anonymous"`, so the track's host must send CORS headers.
@@ -276,12 +288,14 @@ export interface VideoPlayerBaseProps extends Omit<
    */
   skipSeconds?: MediaPlayerControlsProps["skipSeconds"];
   /**
-   * Playback rates in the speed menu; `<` and `>` step through them.
+   * Playback rates in the speed menu (plus `defaultPlaybackRate` when it is outside them); `<`
+   * and `>` step through them.
    * @default [0.75, 1, 1.25, 1.5, 1.75, 2]
    */
   playbackRates?: MediaPlayerControlsProps["playbackRates"];
   /**
-   * Initial playback rate applied when the video element mounts.
+   * The rate playback starts at (a recording's default speed, or the viewer's own); applied on
+   * mount and whenever it changes.
    * @default 1
    */
   defaultPlaybackRate?: MediaPlayerControlsProps["defaultPlaybackRate"];
@@ -393,6 +407,8 @@ export function VideoPlayer({
   skipRanges,
   chapters,
   markers,
+  onMarkerSelect,
+  storyboard,
   captions,
   onTimeUpdate,
   controllerRef,
@@ -1448,6 +1464,8 @@ export function VideoPlayer({
               timeline={timeline}
               chapters={chapters}
               markers={markers}
+              onMarkerSelect={onMarkerSelect}
+              storyboard={storyboard}
               arrowSkipSeconds={arrowSkipSeconds}
               captionsEnabled={captionsOn}
               onCaptionsToggle={captions ? toggleCaptions : undefined}
