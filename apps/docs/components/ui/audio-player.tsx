@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.3 sha256-EcSI6ZnFEEpoGPtSrekZOaaWmKkJo7cNWIBkdf+GZyI=
+// @vegastack audio-player@0.143.3 sha256-jpcNKZfqdEYYja+inN/xQmf5I6SGlGHylgIAwwm3Tn0=
 
 "use client";
 
@@ -17,6 +17,7 @@ import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import {
   MediaPlayerControls,
+  applyDefaultPlaybackRate,
   clampTime,
   formatDefaultTime,
   formatPlaybackRate,
@@ -708,6 +709,14 @@ export function AudioPlayer({
   // Too big to decode and no peaks given: a plain seek slider rather than a flat, fake waveform.
   const showWaveform = isWaveform && (hasPeaks || !decoded.tooLarge);
 
+  // The starting speed applies to the audio itself, so a play before the controls mount (the
+  // deferred facade, `actionsRef`, the global keys) starts at it too.
+  React.useEffect(() => {
+    const media = internalMediaRef.current;
+    if (media && variant !== "floating")
+      applyDefaultPlaybackRate(media, defaultPlaybackRate ?? 1);
+  }, [defaultPlaybackRate, variant]);
+
   // ── Imperative seek ──────────────────────────────────────────────────────
 
   React.useEffect(() => {
@@ -1193,7 +1202,8 @@ function useMediaState(
   React.useEffect(() => {
     const media = mediaRef.current;
     if (!media) return;
-    if (defaultPlaybackRate) media.playbackRate = defaultPlaybackRate;
+    if (defaultPlaybackRate)
+      applyDefaultPlaybackRate(media, defaultPlaybackRate);
     const read = () => {
       const duration = getMediaDuration(media);
       const ranges = media.buffered;
@@ -1219,8 +1229,12 @@ function useMediaState(
         getMediaDuration(media),
       );
     };
+    // `ratechange` also fires for `defaultPlaybackRate`: report the playing rate once per change.
+    let reportedRate = media.playbackRate;
     const onRate = () => {
       read();
+      if (media.playbackRate === reportedRate) return;
+      reportedRate = media.playbackRate;
       callbacksRef.current.onPlaybackRateChange?.(media.playbackRate);
     };
     const events: [string, () => void][] = [

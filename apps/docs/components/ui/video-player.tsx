@@ -1,4 +1,4 @@
-// @vegastack video-player@0.143.3 sha256-ByxNzZfiDbVUc6OODpBQUThrVUlIljxpSvgfPmwJRWE=
+// @vegastack video-player@0.143.3 sha256-knvqKW+t/cVgNqQYax9Ga/FccjSY0FBrSf5N0hc+Rak=
 
 "use client";
 
@@ -10,6 +10,7 @@ import { TextSpinner } from "@/components/ui/text-spinner";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   MediaPlayerControls,
+  applyDefaultPlaybackRate,
   clampTime,
   type MediaChapter,
   type MediaMarker,
@@ -1172,6 +1173,14 @@ export function VideoPlayer({
     media.addEventListener("timeupdate", report);
     return () => media.removeEventListener("timeupdate", report);
   }, []);
+  // The starting speed applies to the video itself, before its controls exist: they mount only
+  // once someone points at the frame, and a video started another way (the page's Play, a link at
+  // a time) must start at it too.
+  React.useEffect(() => {
+    const media = internalMediaRef.current;
+    if (media) applyDefaultPlaybackRate(media, defaultPlaybackRate ?? 1);
+  }, [defaultPlaybackRate]);
+
   React.useImperativeHandle(
     controllerRef,
     () => ({

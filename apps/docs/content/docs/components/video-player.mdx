@@ -171,7 +171,9 @@ never run over the time.
 
 `defaultPlaybackRate` is the rate playback starts at — a recording's default, or the viewer's own —
 and it is listed in the speed menu even when it is outside `playbackRates`. `onPlaybackRateChange`
-reports each change once; keep the viewer's choice for their session with it.
+reports each change once; keep the viewer's choice for their session with it. The default applies to
+the video itself, so playback started before anyone points at it (the page's Play, a link at a
+time) starts at it too, and a speed the viewer picked is never reset when the controls hide.
 
 ### Captions
 

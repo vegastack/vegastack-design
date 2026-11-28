@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.3 sha256-o7HGvJWQBaPWenBod1PU1mMeOaLdVnYQDuKuUYMO5x8=
+// @vegastack media-player-controls@0.143.3 sha256-8CFlHRYwHfkCZroX7v+cIws5H0uBxVmNmrZRhlbhs7Y=
 
 "use client";
 
@@ -204,6 +204,34 @@ export function useExclusivePlayback(exclusive = true): {
   return { [EXCLUSIVE_ATTRIBUTE]: exclusive ? "" : undefined } as {
     "data-exclusive-playback": "" | undefined;
   };
+}
+
+/**
+ * Starts `media` at `rate` — once per rate. The rate is recorded on the element, so a remount of
+ * the controls (the video overlay unmounts them while they are hidden) never resets a speed the
+ * viewer picked since, and a player that applies it before its controls exist (a video nobody has
+ * pointed at yet) and the controls agree. `defaultPlaybackRate` is set too, so a source reload (a
+ * renewed playlist) keeps it.
+ *
+ * @example
+ * React.useEffect(() => { if (mediaRef.current) applyDefaultPlaybackRate(mediaRef.current, 1.2); }, []);
+ */
+export function applyDefaultPlaybackRate(
+  media: HTMLMediaElement,
+  rate: number,
+): boolean {
+  const key = String(rate);
+  if (media.dataset.defaultRate === key) return false;
+  media.dataset.defaultRate = key;
+  media.defaultPlaybackRate = rate;
+  media.playbackRate = rate;
+  return true;
+}
+
+/** The viewer picked `rate`: it plays at it, and keeps it through a source reload. */
+function choosePlaybackRate(media: HTMLMediaElement, rate: number) {
+  media.defaultPlaybackRate = rate;
+  media.playbackRate = rate;
 }
 
 /** Duration in seconds, or `0` while the media element has not reported a finite one. */
@@ -582,7 +610,7 @@ export function useMediaShortcuts({
           : [...sorted]
               .reverse()
               .find((rate) => rate < media.playbackRate - 1e-6);
-      if (next != null) media.playbackRate = next;
+      if (next != null) choosePlaybackRate(media, next);
     },
     [mediaRef, rateSteps],
   );
@@ -1727,8 +1755,12 @@ export function MediaPlayerControls({
       setMuted(media.muted);
       setVolume(media.volume);
     };
+    // `ratechange` also fires for `defaultPlaybackRate`: report the playing rate once per change.
+    let reportedRate = media.playbackRate;
     const handleRateChange = () => {
       setPlaybackRate(media.playbackRate);
+      if (media.playbackRate === reportedRate) return;
+      reportedRate = media.playbackRate;
       callbacksRef.current.onPlaybackRateChange?.(media.playbackRate);
     };
 
@@ -1753,12 +1785,13 @@ export function MediaPlayerControls({
     };
   }, [mediaRef, syncFromMedia, syncPlaying]);
 
-  // Applying the default rate is a SEPARATE effect keyed on the default itself, so it runs on
-  // mount and when the prop genuinely changes — never as a side effect of a listener rebind.
+  // Applying the default rate is a SEPARATE effect keyed on the default itself, and it applies a
+  // given default once per element (`applyDefaultPlaybackRate`): the overlay remounting these
+  // controls never snaps a speed the viewer picked back to the default.
   React.useEffect(() => {
     const media = mediaRef.current;
     if (!media) return;
-    media.playbackRate = defaultPlaybackRate;
+    applyDefaultPlaybackRate(media, defaultPlaybackRate);
     setPlaybackRate(media.playbackRate);
   }, [defaultPlaybackRate, mediaRef]);
 
@@ -1797,7 +1830,7 @@ export function MediaPlayerControls({
 
       // The media's `ratechange` reports it, once — never here as well.
       const nextRate = parsePlaybackRate(value);
-      media.playbackRate = nextRate;
+      choosePlaybackRate(media, nextRate);
       setPlaybackRate(nextRate);
     },
     [mediaRef],

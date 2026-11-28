@@ -1201,3 +1201,18 @@ test("skip ranges jump playback past each range and the scrubber shows the edite
     .element(screen.getByRole("slider", { name: "Clip seek" }))
     .toHaveAttribute("aria-valuetext", "1:00 of 9:20");
 });
+
+test("starts at the default speed before its controls ever mount", async () => {
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  await render(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Demo video"
+      defaultPlaybackRate={1.2}
+    />,
+  );
+  // Nobody pointed at the frame: no controls, and the video still starts at 1.2×.
+  await expect.poll(() => mediaRef.current?.playbackRate).toBeCloseTo(1.2);
+  expect(mediaRef.current!.defaultPlaybackRate).toBeCloseTo(1.2);
+});

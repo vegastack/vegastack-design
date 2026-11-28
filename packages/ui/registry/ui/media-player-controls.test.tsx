@@ -1136,3 +1136,46 @@ test("the vertical volume rail releases upstream's 160px floor", async () => {
   expect(root.className).not.toMatch(/(^|\s)h-20(\s|$)/);
   expect(root.className).not.toContain("h-[calc(2.5rem");
 });
+
+test("a remount of the controls keeps the speed the viewer picked", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  function Toggle({ shown }: { shown: boolean }) {
+    return (
+      <div>
+        <audio
+          ref={mediaRef as React.Ref<HTMLAudioElement>}
+          src={SOURCE}
+          className="hidden"
+        />
+        {shown ? (
+          <MediaPlayerControls
+            mediaRef={mediaRef}
+            label="Demo media"
+            defaultPlaybackRate={1.2}
+          />
+        ) : null}
+      </div>
+    );
+  }
+  const screen = await render(<Toggle shown />);
+  await expect.poll(() => mediaRef.current?.playbackRate).toBeCloseTo(1.2);
+  // The viewer picks 1.5× (a source reload keeps it too).
+  const compact = compactLayout(screen.container);
+  await userEvent.click(
+    within(compact, 'button[aria-label^="Playback speed"]'),
+  );
+  const item = await vi.waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+    ].find((node) => node.textContent === "1.5×");
+    if (!found) throw new Error("menu not open");
+    return found;
+  });
+  await userEvent.click(item);
+  expect(mediaRef.current!.playbackRate).toBe(1.5);
+  expect(mediaRef.current!.defaultPlaybackRate).toBe(1.5);
+  // The overlay hides its controls (unmount) and shows them again (mount): still 1.5×.
+  await screen.rerender(<Toggle shown={false} />);
+  await screen.rerender(<Toggle shown />);
+  await expect.poll(() => mediaRef.current!.playbackRate).toBe(1.5);
+});
