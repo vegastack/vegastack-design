@@ -52584,6 +52584,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "TranscriptWord",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/transcript.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -52609,7 +52618,8 @@
             "empty",
             "loading",
             "note",
-            "marked-note"
+            "marked-note",
+            "current-word"
           ],
           "evidence": "packages/ui/registry/ui/transcript.tsx + packages/ui/registry/ui/transcript.test.tsx"
         },

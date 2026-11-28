@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { AudioPlayer } from "@/components/ui/audio-player";
+import { Button } from "@/components/ui/button";
 // Copied INTO apps/docs via `shadcn add @vegastack/transcript` → auto-scanned.
 import {
   Transcript,
@@ -245,6 +246,61 @@ export function transcriptSpeakers(): ReactNode {
   return (
     <Wrapper>
       <TranscriptRenameDemo />
+    </Wrapper>
+  );
+}
+
+/** Word timings for the first line: the demo marks the word playing as its clock moves. */
+const WORD_SEGMENTS: TranscriptSegment[] = SEGMENTS.map((segment, index) => {
+  if (index > 2) return segment;
+  const tokens = segment.text.split(" ");
+  const step = 7.5 / tokens.length;
+  return {
+    ...segment,
+    words: tokens.map((text, i) => ({
+      start: segment.start + i * step,
+      end: segment.start + (i + 1) * step,
+      text,
+    })),
+  };
+});
+
+function TranscriptCurrentWordDemo(): ReactNode {
+  const [time, setTime] = useState(7.5);
+  const [playing, setPlaying] = useState(false);
+  // A stand-in clock: Play moves it a tenth of a second at a time, as a player would.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(
+      () => setTime((t) => (t >= 22.5 ? 0 : Math.round((t + 0.1) * 10) / 10)),
+      100,
+    );
+    return () => clearInterval(timer);
+  }, [playing]);
+  return (
+    <div className="flex w-full max-w-lg flex-col items-start gap-3">
+      <Button variant="outline" size="sm" onClick={() => setPlaying((p) => !p)}>
+        {playing ? "Pause" : "Play"}
+      </Button>
+      <Transcript
+        aria-label="Budget review transcript"
+        segments={WORD_SEGMENTS}
+        speakerName={speakerName}
+        currentTime={time}
+        currentWordTime={time}
+        onSeek={setTime}
+        className="h-80 w-full rounded-card border border-border"
+      >
+        <TranscriptList />
+      </Transcript>
+    </div>
+  );
+}
+
+export function transcriptCurrentWord(): ReactNode {
+  return (
+    <Wrapper>
+      <TranscriptCurrentWordDemo />
     </Wrapper>
   );
 }

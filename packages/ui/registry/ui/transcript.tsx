@@ -1,4 +1,4 @@
-// @vegastack transcript@0.143.2 sha256-TgtiBd0z0xwZiqyexjiH1wtNydWMQU2fyO5QF6zQPlc=
+// @vegastack transcript@0.143.2 sha256-DUUSLnUCE7zSiSN07sWOPRqVPVkGeM9sOLumOsDpz5Y=
 
 "use client";
 
@@ -73,6 +73,23 @@ export type TranscriptSegment = {
   /** Speaker id; `speakerName` turns it into the displayed name. */
   speaker: string;
   /** What was said. */
+  text: string;
+  /**
+   * The line's words with their times (seconds, sorted). With them the row shows these words, and
+   * the one playing at `currentWordTime` is highlighted; without them, `text`. A search shows
+   * `text` with its matches marked.
+   * @default undefined
+   */
+  words?: readonly TranscriptWord[];
+};
+
+/** One timed word of a segment. */
+export type TranscriptWord = {
+  /** Start, in seconds. */
+  start: number;
+  /** End, in seconds. */
+  end: number;
+  /** The word as written, punctuation included. */
   text: string;
 };
 
@@ -158,6 +175,13 @@ export interface TranscriptProps extends Omit<
    * @default undefined — no row is current
    */
   currentTime?: number;
+  /**
+   * The playback position in seconds, for the word highlight: the current row's word playing at
+   * this time is marked (a highlight, never an underline). Pass it as finely as the words change;
+   * only the current row re-renders as it moves.
+   * @default undefined — no word is marked
+   */
+  currentWordTime?: number;
   /**
    * Called with a segment's `start` when its timestamp is activated. Without it, timestamps are
    * plain text and no row has a button.
@@ -422,6 +446,63 @@ function useActiveId(store: ActiveStore) {
   );
 }
 
+/** The word-highlight time, in a store only the current row reads. */
+function createTimeStore(initial: number | undefined) {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    initial,
+    get: () => value,
+    set(next: number | undefined) {
+      if (next === value) return;
+      value = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+type TimeStore = ReturnType<typeof createTimeStore>;
+
+/** The index of the word playing at the store's time, or -1; a primitive, so a row re-renders
+ * only when the word changes. */
+function wordIndexAt(
+  words: readonly TranscriptWord[],
+  time: number | undefined,
+) {
+  if (time === undefined) return -1;
+  let lo = 0;
+  let hi = words.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (words[mid]!.start <= time) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  // Between two words the earlier one stays marked, so the highlight never flickers off; past
+  // the line's last word (a pause before the next line) none is.
+  if (found === words.length - 1 && time > words[found]!.end) return -1;
+  return found;
+}
+
+function useWordIndex(
+  store: TimeStore,
+  words: readonly TranscriptWord[] | undefined,
+  enabled: boolean,
+) {
+  const select = () =>
+    enabled && words?.length ? wordIndexAt(words, store.get()) : -1;
+  return React.useSyncExternalStore(store.subscribe, select, () =>
+    enabled && words?.length ? wordIndexAt(words, store.initial) : -1,
+  );
+}
+
 interface TranscriptContextValue {
   segments: TranscriptSegment[];
   /** Segments and notes in time order. */
@@ -429,6 +510,7 @@ interface TranscriptContextValue {
   noteLabel: string;
   markedNoteLabel: string;
   activeStore: ActiveStore;
+  wordStore: TimeStore;
   following: boolean;
   setFollowing: (next: boolean) => void;
   /** The trimmed, lower-cased needle the matches were computed from. */
@@ -568,6 +650,7 @@ export function Transcript({
   batchSize = 100,
   speakerName = identity,
   currentTime,
+  currentWordTime,
   onSeek,
   follow,
   defaultFollow = true,
@@ -596,6 +679,12 @@ export function Transcript({
   React.useLayoutEffect(() => {
     activeStore.set(activeId);
   }, [activeStore, activeId]);
+  const wordStoreRef = React.useRef<TimeStore | null>(null);
+  wordStoreRef.current ??= createTimeStore(currentWordTime);
+  const wordStore = wordStoreRef.current;
+  React.useLayoutEffect(() => {
+    wordStore.set(currentWordTime);
+  }, [wordStore, currentWordTime]);
 
   // Event callbacks are read through refs, so an inline handler never re-renders the list.
   const callbacks = React.useRef({ onSeek, onFollowChange, onQueryChange });
@@ -739,6 +828,7 @@ export function Transcript({
       noteLabel,
       markedNoteLabel,
       activeStore,
+      wordStore,
       following,
       setFollowing,
       query: needle,
@@ -774,6 +864,7 @@ export function Transcript({
       noteLabel,
       markedNoteLabel,
       activeStore,
+      wordStore,
       following,
       setFollowing,
       needle,
@@ -862,9 +953,62 @@ function Highlighted({
   return parts;
 }
 
+/**
+ * Where each word sits in the line's own text, in order, or null when one can't be found (the
+ * words and the text disagree): the line then shows its text with no highlight, so the words
+ * never rewrite what it says — spacing, punctuation and scripts without spaces stay exactly as
+ * written.
+ */
+function wordRanges(
+  text: string,
+  words: readonly TranscriptWord[],
+): Array<[number, number]> | null {
+  const ranges: Array<[number, number]> = [];
+  let cursor = 0;
+  for (const word of words) {
+    const token = word.text.trim();
+    if (!token) return null;
+    const at = text.indexOf(token, cursor);
+    if (at < 0) return null;
+    ranges.push([at, at + token.length]);
+    cursor = at + token.length;
+  }
+  return ranges;
+}
+
+/**
+ * A line's text with the word playing washed in the mark ink (a highlight that reads as "here",
+ * never an underline, and never a box that moves the words around it).
+ */
+function Words({
+  text,
+  ranges,
+  current,
+}: {
+  text: string;
+  ranges: ReadonlyArray<[number, number]>;
+  current: number;
+}) {
+  const range = ranges[current];
+  if (!range) return text;
+  return (
+    <>
+      {text.slice(0, range[0])}
+      <mark
+        data-slot="transcript-current-word"
+        className="rounded-mark bg-mark text-foreground [box-decoration-break:clone]"
+      >
+        {text.slice(range[0], range[1])}
+      </mark>
+      {text.slice(range[1])}
+    </>
+  );
+}
+
 interface RowProps {
   segment: TranscriptSegment;
   activeStore: ActiveStore;
+  wordStore: TimeStore;
   speaker: string;
   dot: string;
   time: string;
@@ -885,6 +1029,7 @@ interface RowProps {
 const TranscriptRow = React.memo(function TranscriptRow({
   segment,
   activeStore,
+  wordStore,
   speaker,
   dot,
   time,
@@ -900,6 +1045,13 @@ const TranscriptRow = React.memo(function TranscriptRow({
   speakerNameMaxLengthMessage,
 }: RowProps) {
   const active = useIsActive(activeStore, segment.id);
+  const ranges = React.useMemo(
+    () =>
+      segment.words?.length ? wordRanges(segment.text, segment.words) : null,
+    [segment.text, segment.words],
+  );
+  const words = needle || !ranges ? undefined : segment.words;
+  const wordIndex = useWordIndex(wordStore, words, active);
   return (
     <Item
       size="sm"
@@ -963,11 +1115,15 @@ const TranscriptRow = React.memo(function TranscriptRow({
           </ItemTitle>
         </div>
         <p data-slot="transcript-text" className="text-sm text-foreground">
-          <Highlighted
-            text={segment.text}
-            needle={needle}
-            current={currentOccurrence}
-          />
+          {words?.length && ranges ? (
+            <Words text={segment.text} ranges={ranges} current={wordIndex} />
+          ) : (
+            <Highlighted
+              text={segment.text}
+              needle={needle}
+              current={currentOccurrence}
+            />
+          )}
         </p>
       </ItemContent>
     </Item>
@@ -1164,6 +1320,7 @@ export function TranscriptList({
     noteLabel,
     markedNoteLabel,
     activeStore,
+    wordStore,
     setFollowing,
     matches,
     matchIndex,
@@ -1217,6 +1374,7 @@ export function TranscriptList({
             key={`segment:${segment.id}`}
             segment={segment}
             activeStore={activeStore}
+            wordStore={wordStore}
             speaker={speakerName(segment.speaker)}
             dot={speakerDot(segment.speaker)}
             time={time}
@@ -1241,6 +1399,7 @@ export function TranscriptList({
       markedNoteLabel,
       renderedCount,
       activeStore,
+      wordStore,
       formatTime,
       speakerName,
       speakerDot,
