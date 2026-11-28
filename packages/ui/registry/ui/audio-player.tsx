@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.3 sha256-jpcNKZfqdEYYja+inN/xQmf5I6SGlGHylgIAwwm3Tn0=
+// @vegastack audio-player@0.143.3 sha256-TStaJE7x+idWkwJqu0DgHBWKz9XRY50MzSDhNyk43c0=
 
 "use client";
 
@@ -1199,11 +1199,11 @@ function useMediaState(
     };
   });
 
+  // Listeners bind once per element; the default speed applies in its own effect below, AFTER
+  // them, so a default that changes is reported like any other change.
   React.useEffect(() => {
     const media = mediaRef.current;
     if (!media) return;
-    if (defaultPlaybackRate)
-      applyDefaultPlaybackRate(media, defaultPlaybackRate);
     const read = () => {
       const duration = getMediaDuration(media);
       const ranges = media.buffered;
@@ -1254,6 +1254,11 @@ function useMediaState(
     return () => {
       for (const [name, fn] of events) media.removeEventListener(name, fn);
     };
+  }, [mediaRef]);
+  React.useEffect(() => {
+    const media = mediaRef.current;
+    if (media && defaultPlaybackRate)
+      applyDefaultPlaybackRate(media, defaultPlaybackRate);
   }, [mediaRef, defaultPlaybackRate]);
 
   return state;
