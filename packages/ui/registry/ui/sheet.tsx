@@ -1,4 +1,4 @@
-// @vegastack sheet@0.143.1 sha256-0meoCcxgOkyhLb9vqv4SshNMBN/+78llsNVmsx0fAyo=
+// @vegastack sheet@0.143.2 sha256-QE8bZsuSol1miKTqaAGuDdgInSgzYTYRdDHCa/H1aQ8=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.1 sha256-CVvqyiA71dAKpfL7dVGr6SPXZ7cpBgli/HvqhftKz4o=
+// @vegastack media-player-controls@0.143.2 sha256-I6Dv0PGBBc2onGngY5C2EfLxocqn1gYDkBC5Sr7Twt0=
 
 "use client";
 
@@ -6,6 +6,9 @@ import * as React from "react";
 import {
   AudioLines,
   Captions,
+  ChevronRight,
+  Ellipsis,
+  ListVideo,
   CaptionsOff,
   Maximize,
   Minimize,
@@ -21,6 +24,7 @@ import {
 import { TIMINGS, cn, mergeRefs } from "@vegastack/design";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -102,7 +106,8 @@ import {
  * the controls, the media helpers, and `useMediaShortcuts` — one shortcut map, two scopes.
  * ----------------------------------------------------------------------------------------------*/
 
-const DEFAULT_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
+/** One speed list for every player, audio and video (the speed menu adds a default outside it). */
+const DEFAULT_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 const DEFAULT_SKIP_SECONDS = 15;
 const MEDIA_ACTION_ICON_CLASS = "[&_svg:not([class*='size-'])]:size-5";
 // One icon step up (`size-5` 20px → `size-6` 24px) for the
@@ -143,9 +148,10 @@ const MEDIA_SUBMENU_RADIO_ITEM_CLASS =
  */
 const MEDIA_OVERLAY_CHROME_CLASS = cn(
   "text-media-foreground",
-  "[&_button]:hover:bg-media-foreground/10 [&_button]:hover:text-media-foreground",
-  "[&_button]:active:bg-media-foreground/15 [&_button]:active:text-media-foreground",
-  "[&_button]:aria-expanded:bg-media-foreground/15 [&_button]:aria-expanded:text-media-foreground",
+  // Pins keep their own fills (a comment pin is the accent, a reaction pin a light bubble).
+  "[&_button:not([data-media-marker])]:hover:bg-media-foreground/10 [&_button:not([data-media-marker])]:hover:text-media-foreground",
+  "[&_button:not([data-media-marker])]:active:bg-media-foreground/15 [&_button:not([data-media-marker])]:active:text-media-foreground",
+  "[&_button:not([data-media-marker])]:aria-expanded:bg-media-foreground/15 [&_button:not([data-media-marker])]:aria-expanded:text-media-foreground",
 );
 
 /**
@@ -227,8 +233,31 @@ export function formatDefaultTime(value: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-function formatPlaybackRate(value: number): string {
-  return `${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2).replace(/0$/, "")}x`;
+/**
+ * A playback rate as people read it: `1×`, `1.2×`, `1.25×`, `0.75×`. Shared by every speed control
+ * so the transport, the speed menu and the floating pill never disagree.
+ *
+ * @example
+ * formatPlaybackRate(1.2); // "1.2×"
+ */
+export function formatPlaybackRate(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  return `${String(rounded)}×`;
+}
+
+/**
+ * The rates a speed menu lists: `rates`, plus any `extra` rate outside them (a recording's default
+ * of 1.2×, say), sorted and without duplicates.
+ */
+export function speedMenuRates(
+  rates: readonly number[],
+  ...extra: ReadonlyArray<number | undefined>
+): number[] {
+  const all = [...rates, ...extra].filter(
+    (rate): rate is number => rate != null && Number.isFinite(rate) && rate > 0,
+  );
+  const rounded = all.map((rate) => Math.round(rate * 100) / 100);
+  return [...new Set(rounded)].sort((a, b) => a - b);
 }
 
 function parsePlaybackRate(value: string): number {
@@ -300,10 +329,161 @@ export interface MediaChapter {
   title: string;
 }
 
-/** A moment someone marked (a comment at a time): where, in the media's own milliseconds, and what. */
+/**
+ * A moment people marked — a comment thread or an emoji reaction at a time — drawn as a pin above
+ * the scrubber. Pins are buttons: pressing one seeks to it and calls `onMarkerSelect`.
+ */
 export interface MediaMarker {
+  /** Where, in the media's own milliseconds. */
   at_ms: number;
+  /** What the pin says to a screen reader and in its tooltip ("Priya Raman: Looks good"). */
   label: string;
+  /** The consumer's id, handed back through `onMarkerSelect`. */
+  id?: string;
+  /** An emoji reaction: the pin shows the emoji. */
+  emoji?: string;
+  /** How many comments or people the pin stands for; a comment pin shows it. @default 1 */
+  count?: number;
+}
+
+/**
+ * A storyboard: thumbnails of the media for the scrubber's hover card. `src` is a WebVTT file whose
+ * cues each name one sprite tile (`sheet.jpg#xywh=x,y,w,h`), the format Media Chrome and Video.js
+ * read. Sprite URLs resolve against `src`.
+ */
+export interface MediaStoryboard {
+  /** The `storyboard.vtt` URL. Fetched once, on the first hover. */
+  src: string;
+  /**
+   * The storyboard was cut from a different clock than the media's — an edited version rendered
+   * from the source the storyboard covers. Maps media seconds to storyboard seconds.
+   * @default identity
+   */
+  toStoryboardTime?: (mediaSeconds: number) => number;
+}
+
+/** One storyboard tile: the seconds it covers on the storyboard's clock and where it sits. */
+export interface MediaStoryboardCue {
+  start: number;
+  end: number;
+  url: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function parseVttTime(value: string): number {
+  const parts = value.trim().split(":").map(Number);
+  if (parts.some((part) => !Number.isFinite(part))) return Number.NaN;
+  return parts.reduce((total, part) => total * 60 + part, 0);
+}
+
+/**
+ * Read a storyboard WebVTT file into tiles. Each cue's text is `sheet.jpg#xywh=x,y,w,h`; relative
+ * sheet URLs resolve against `baseUrl`. Cues without a valid tile are skipped.
+ *
+ * @example
+ * parseStoryboardVtt("WEBVTT\n\n00:00.000 --> 00:02.000\nsheet-0.jpg#xywh=0,0,160,90", "https://cdn/x/storyboard.vtt");
+ */
+export function parseStoryboardVtt(
+  text: string,
+  baseUrl: string,
+): MediaStoryboardCue[] {
+  const cues: MediaStoryboardCue[] = [];
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    const timing = lines[index]?.match(/^\s*([\d:.]+)\s+-->\s+([\d:.]+)/);
+    if (!timing) continue;
+    const target = lines[index + 1]?.trim() ?? "";
+    const tile = target.match(/^(.*)#xywh=(\d+),(\d+),(\d+),(\d+)$/);
+    const start = parseVttTime(timing[1]!);
+    const end = parseVttTime(timing[2]!);
+    if (!tile || !Number.isFinite(start) || !(end > start)) continue;
+    let url: string;
+    try {
+      url = new URL(tile[1]!, baseUrl).href;
+    } catch {
+      continue;
+    }
+    cues.push({
+      start,
+      end,
+      url,
+      x: Number(tile[2]),
+      y: Number(tile[3]),
+      width: Number(tile[4]),
+      height: Number(tile[5]),
+    });
+    index += 1;
+  }
+  return cues;
+}
+
+/* One fetch per storyboard URL for the page: both audio layouts and a re-mounted player share it. */
+const storyboardCache = new Map<string, Promise<MediaStoryboardCue[]>>();
+
+function loadStoryboard(src: string): Promise<MediaStoryboardCue[]> {
+  const cached = storyboardCache.get(src);
+  if (cached) return cached;
+  const base =
+    typeof window === "undefined"
+      ? src
+      : new URL(src, window.location.href).href;
+  const loading = fetch(src, { credentials: "same-origin" })
+    .then((response) => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.text();
+    })
+    .then((text) => parseStoryboardVtt(text, base))
+    .catch(() => {
+      // A storyboard that fails to load leaves the hover card without a thumbnail; a later
+      // player may try again.
+      storyboardCache.delete(src);
+      return [];
+    });
+  storyboardCache.set(src, loading);
+  return loading;
+}
+
+/** The storyboard's tiles once `enabled` (the first hover); empty until then. */
+function useStoryboardCues(
+  src: string | undefined,
+  enabled: boolean,
+): readonly MediaStoryboardCue[] {
+  const [loaded, setLoaded] = React.useState<{
+    src: string;
+    cues: MediaStoryboardCue[];
+  }>();
+  React.useEffect(() => {
+    if (!src || !enabled) return;
+    let live = true;
+    void loadStoryboard(src).then((cues) => {
+      if (live) setLoaded({ src, cues });
+    });
+    return () => {
+      live = false;
+    };
+  }, [src, enabled]);
+  return loaded && loaded.src === src ? loaded.cues : NO_CUES;
+}
+
+const NO_CUES: readonly MediaStoryboardCue[] = [];
+
+function findCue(
+  cues: readonly MediaStoryboardCue[],
+  seconds: number,
+): MediaStoryboardCue | undefined {
+  let low = 0;
+  let high = cues.length - 1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    const cue = cues[mid]!;
+    if (seconds < cue.start) high = mid - 1;
+    else if (seconds >= cue.end) low = mid + 1;
+    else return cue;
+  }
+  return cues.at(-1) && seconds >= cues.at(-1)!.end ? cues.at(-1) : undefined;
 }
 
 const IDENTITY_TIMELINE: MediaTimeline = {
@@ -587,67 +767,451 @@ function useSliderValueText(
   });
 }
 
-function MediaProgressSlider({
-  value,
+/** A chapter on the displayed timeline: where it starts (seconds shown and on the media) and its title. */
+interface RailChapter {
+  start: number;
+  media: number;
+  title: string;
+}
+
+/** A marker on the displayed timeline, in seconds shown. */
+interface RailMarker {
+  at: number;
+  marker: MediaMarker;
+}
+
+/** Half the gap between two chapter segments, in px: segments read as separate at a glance. */
+const CHAPTER_GAP_HALF_PX = 1.5;
+/** Space kept between two pins, in px. */
+const MARKER_GAP_PX = 2;
+
+/**
+ * The box a pin draws, minus its fill: the ruler that measures pin widths wears exactly these, so
+ * a measurement follows the page's font size, the font and the padding instead of guessing them.
+ */
+const PIN_BOX_CLASS =
+  "h-5 min-w-5 border px-1 text-xs leading-none font-medium whitespace-nowrap tabular-nums";
+
+/**
+ * The rail as chapter segments: a mask with a small transparent break at every chapter start after
+ * the first. A mask, not drawn gaps, so the track, the played fill and the waveform bars all break
+ * in the same place over any background (video included), and `Slider` stays upstream's file.
+ */
+function chapterGapMask(
+  ratios: readonly number[],
+  direction: "right" | "left",
+): string | undefined {
+  if (!ratios.length) return undefined;
+  const stops = ["black 0"];
+  for (const ratio of ratios) {
+    const at = `${(ratio * 100).toFixed(3)}%`;
+    stops.push(
+      `black calc(${at} - ${CHAPTER_GAP_HALF_PX}px)`,
+      `transparent calc(${at} - ${CHAPTER_GAP_HALF_PX}px)`,
+      `transparent calc(${at} + ${CHAPTER_GAP_HALF_PX}px)`,
+      `black calc(${at} + ${CHAPTER_GAP_HALF_PX}px)`,
+    );
+  }
+  stops.push("black 100%");
+  return `linear-gradient(to ${direction}, ${stops.join(", ")})`;
+}
+
+const CHAPTER_GAP_CLASS =
+  "[&_[data-slot=slider-track]]:[mask-image:var(--media-chapter-gaps)] [&_[data-slot=media-player-waveform-layers]]:[mask-image:var(--media-chapter-gaps)] " +
+  "rtl:[&_[data-slot=slider-track]]:[mask-image:var(--media-chapter-gaps-rtl)] rtl:[&_[data-slot=media-player-waveform-layers]]:[mask-image:var(--media-chapter-gaps-rtl)]";
+
+/** Markers that sit close together on the rail share one pin. */
+interface MarkerCluster {
+  at: number;
+  primary: MediaMarker;
+  markers: MediaMarker[];
+}
+
+function clusterMarkers(
+  markers: readonly RailMarker[],
+  max: number,
+  width: number,
+  pinWidth: (content: string) => number,
+): MarkerCluster[] {
+  const sorted = [...markers].sort((a, b) => a.at - b.at);
+  const secondsPerPx = width > 0 ? max / width : 0;
+  // One pin per marker to start, then neighbours whose pins would overlap merge, again and again
+  // until none do. Distances are between the pins' FINAL places (each cluster sits at its
+  // representative) and their FINAL widths (a merge can grow a count to "99+"), so a merge can
+  // never leave a neighbour overlapping it.
+  let clusters = sorted.map((item) => toCluster([item]));
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let index = 1; index < clusters.length; index += 1) {
+      const before = clusters[index - 1]!;
+      const after = clusters[index]!;
+      const apart =
+        ((pinWidth(pinContent(before.items.map((item) => item.marker))) +
+          pinWidth(pinContent(after.items.map((item) => item.marker)))) /
+          2 +
+          MARKER_GAP_PX) *
+        secondsPerPx;
+      if (after.at - before.at >= apart) continue;
+      clusters = [
+        ...clusters.slice(0, index - 1),
+        toCluster([...before.items, ...after.items]),
+        ...clusters.slice(index + 1),
+      ];
+      merged = true;
+      break;
+    }
+  }
+  return clusters.map(({ at, primary, items }) => ({
+    at,
+    primary,
+    markers: items.map((item) => item.marker),
+  }));
+}
+
+/**
+ * A cluster's representative, chosen once and used to draw, seek and report: a comment thread
+ * (the more useful thing to open than a reaction at the same spot), else the reaction most
+ * people gave.
+ */
+function toCluster(items: RailMarker[]): {
+  at: number;
+  primary: MediaMarker;
+  items: RailMarker[];
+} {
+  const representative =
+    items.find((item) => item.marker.emoji == null) ??
+    [...items].sort(
+      (a, b) => (b.marker.count ?? 1) - (a.marker.count ?? 1),
+    )[0]!;
+  return { at: representative.at, primary: representative.marker, items };
+}
+
+/** What a pin shows for these markers: the comments' count ("99+" past 99), else the emoji. */
+function pinContent(markers: readonly MediaMarker[]): string {
+  const comments = markers.filter((marker) => marker.emoji == null);
+  if (comments.length > 0) {
+    const count = comments.reduce(
+      (total, marker) => total + Math.max(marker.count ?? 1, 1),
+      0,
+    );
+    return count > 99 ? "99+" : String(count);
+  }
+  return (
+    [...markers].sort((a, b) => (b.count ?? 1) - (a.count ?? 1))[0]?.emoji ?? ""
+  );
+}
+
+function MarkerPin({
+  cluster,
+  max,
+  surface,
+  tabIndex,
+  formatTime,
+  onSelect,
+  onFocus,
+}: {
+  cluster: MarkerCluster;
+  max: number;
+  surface: "overlay" | "page";
+  tabIndex: number;
+  formatTime: (seconds: number) => string;
+  onSelect: (cluster: MarkerCluster) => void;
+  onFocus: () => void;
+}) {
+  const isComment = cluster.markers.some((marker) => marker.emoji == null);
+  const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
+
+  return (
+    <MediaControlTooltip content={label}>
+      <Button
+        data-media-marker=""
+        data-kind={isComment ? "comment" : "reaction"}
+        variant={
+          isComment
+            ? "default"
+            : surface === "overlay"
+              ? "secondary"
+              : "outline"
+        }
+        size="icon-xs"
+        tabIndex={tabIndex}
+        aria-label={label}
+        onClick={() => onSelect(cluster)}
+        onFocus={onFocus}
+        className={cn(
+          "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
+          PIN_BOX_CLASS,
+          // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
+          "before:absolute before:-inset-0.5 before:content-['']",
+          !isComment && surface === "overlay" && "bg-media-foreground",
+        )}
+        style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
+      >
+        {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
+      </Button>
+    </MediaControlTooltip>
+  );
+}
+
+/**
+ * The pins above the rail. One tab stop for all of them (a toolbar with a roving tab index): Tab
+ * reaches the pins once, ←/→ move between them, Home/End jump to the ends, Enter or Space opens one.
+ */
+function MediaMarkerPins({
+  markers,
+  max,
+  surface,
+  label,
+  formatTime,
+  onSelect,
+}: {
+  /** Over video the pins float above the rail; on the page they sit in a row the rail reserves. */
+  markers: readonly RailMarker[];
+  max: number;
+  surface: "overlay" | "page";
+  label: string;
+  formatTime: (seconds: number) => string;
+  onSelect: (cluster: MarkerCluster) => void;
+}) {
+  const layerRef = React.useRef<HTMLDivElement | null>(null);
+  // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
+  // fixed "99+" so a change of font or root size (which resizes it) measures everything again.
+  const rulerRef = React.useRef<HTMLSpanElement | null>(null);
+  const fontRef = React.useRef<HTMLSpanElement | null>(null);
+  const [layout, setLayout] = React.useState({ width: 0, font: 0 });
+  React.useLayoutEffect(() => {
+    const layer = layerRef.current;
+    const font = fontRef.current;
+    if (!layer || !font) return;
+    const read = () =>
+      setLayout((current) => {
+        const next = {
+          width: layer.getBoundingClientRect().width,
+          font: font.getBoundingClientRect().width,
+        };
+        return next.width === current.width && next.font === current.font
+          ? current
+          : next;
+      });
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(layer);
+    observer.observe(font);
+    return () => observer.disconnect();
+  }, []);
+  const [clusters, setClusters] = React.useState<MarkerCluster[]>([]);
+  // Clustered over MEASURED widths, before paint: the pins are never drawn overlapping.
+  React.useLayoutEffect(() => {
+    const ruler = rulerRef.current;
+    if (!ruler) return;
+    const widths = new Map<string, number>();
+    const measure = (content: string) => {
+      let found = widths.get(content);
+      if (found === undefined) {
+        ruler.textContent = content;
+        found = ruler.getBoundingClientRect().width;
+        widths.set(content, found);
+      }
+      return found;
+    };
+    setClusters(clusterMarkers(markers, max, layout.width, measure));
+  }, [markers, max, layout]);
+  const [active, setActive] = React.useState(0);
+  const activeIndex = Math.min(active, clusters.length - 1);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const backward = rtl ? "ArrowRight" : "ArrowLeft";
+    let next: number | null = null;
+    if (event.key === forward)
+      next = Math.min(activeIndex + 1, clusters.length - 1);
+    else if (event.key === backward) next = Math.max(activeIndex - 1, 0);
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = clusters.length - 1;
+    if (next == null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setActive(next);
+    event.currentTarget
+      .querySelectorAll<HTMLElement>("[data-media-marker]")
+      [next]?.focus();
+  };
+
+  return (
+    <div
+      ref={layerRef}
+      role="toolbar"
+      aria-label={`${label} comments and reactions`}
+      aria-orientation="horizontal"
+      data-slot="media-player-markers"
+      onKeyDown={handleKeyDown}
+      className={cn(
+        "pointer-events-none absolute inset-x-0 h-5 [&_[data-media-marker]]:pointer-events-auto",
+        surface === "overlay" ? "bottom-full mb-1.5" : "top-0",
+      )}
+    >
+      <span
+        ref={rulerRef}
+        aria-hidden="true"
+        className={cn(
+          "invisible absolute start-0 top-0 inline-flex",
+          PIN_BOX_CLASS,
+        )}
+      />
+      <span
+        ref={fontRef}
+        aria-hidden="true"
+        className={cn(
+          "invisible absolute start-0 top-0 inline-flex",
+          PIN_BOX_CLASS,
+        )}
+      >
+        99+
+      </span>
+      {clusters.map((cluster, index) => (
+        <MarkerPin
+          key={`${cluster.at}-${cluster.primary.id ?? index}`}
+          cluster={cluster}
+          max={max}
+          surface={surface}
+          tabIndex={index === activeIndex ? 0 : -1}
+          formatTime={formatTime}
+          onSelect={onSelect}
+          onFocus={() => setActive(index)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The storyboard tile at its own size, cut from its sprite sheet. */
+function StoryboardTile({ cue }: { cue: MediaStoryboardCue }) {
+  // A small player shows the tile at 60%: a full 160px tile would not fit above a phone-sized
+  // frame. The box takes the scaled size; the sprite inside is scaled from its corner.
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="media-player-seek-thumbnail"
+      className="relative block shrink-0 overflow-hidden rounded-inline bg-media-scrim"
+      style={{
+        width: `calc(${cue.width}px * var(--media-tile-scale, 1))`,
+        height: `calc(${cue.height}px * var(--media-tile-scale, 1))`,
+      }}
+    >
+      <span
+        className="absolute start-0 top-0 block origin-top-left [scale:var(--media-tile-scale,1)] bg-no-repeat rtl:origin-top-right"
+        style={{
+          width: cue.width,
+          height: cue.height,
+          backgroundImage: `url("${cue.url.replace(/"/g, "%22")}")`,
+          backgroundPosition: `-${cue.x}px -${cue.y}px`,
+        }}
+      />
+    </span>
+  );
+}
+
+/**
+ * The seek rail's decorations, shared by the slider and the waveform: chapter segments, the pins of
+ * marked moments, and the hover card (chapter title, time and, with a storyboard, a thumbnail).
+ */
+function MediaSeekRail({
+  surface,
   max,
   disabled,
   label,
-  onValueChange,
-  variant,
-  valueText,
   chapters,
   markers,
+  storyboard,
+  timeline,
   formatTime,
+  onMarkerSelect,
+  onSeek,
+  children,
 }: {
-  value: number;
+  surface: "overlay" | "page";
   max: number;
   disabled: boolean;
   label: string;
-  onValueChange: (value: number | readonly number[]) => void;
-  variant: "default" | "overlay";
-  valueText?: string;
-  /** Chapter starts on the displayed timeline, in seconds. */
-  chapters?: ReadonlyArray<{ start: number; title: string }>;
-  /** Marked moments on the displayed timeline, in seconds. */
-  markers?: ReadonlyArray<{ at: number; label: string }>;
+  chapters?: readonly RailChapter[];
+  markers?: readonly RailMarker[];
+  storyboard?: MediaStoryboard;
+  timeline: MediaTimeline;
   formatTime: (seconds: number) => string;
+  onMarkerSelect?: (marker: MediaMarker) => void;
+  /** Seek to seconds on the displayed timeline. */
+  onSeek: (displaySeconds: number) => void;
+  children: React.ReactNode;
 }) {
-  const rootRef = React.useRef<HTMLDivElement | null>(null);
-  useSliderValueText(rootRef, valueText);
-  // Where the pointer is over the rail, as a ratio, while it hovers (video only): the label above
-  // the rail says the time there and, with chapters, the chapter's title.
+  // Where the pointer is over the rail, as a ratio, while it hovers.
   const [hoverRatio, setHoverRatio] = React.useState<number | null>(null);
-  const showHover = variant === "overlay" && !disabled;
+  const [hovered, setHovered] = React.useState(false);
+  const cues = useStoryboardCues(storyboard?.src, hovered && !disabled);
+  const showHover = !disabled && hoverRatio != null;
   const hoverTime = hoverRatio == null ? 0 : hoverRatio * max;
   const hoverChapter =
     hoverRatio == null || !chapters?.length
       ? undefined
       : [...chapters].reverse().find((chapter) => chapter.start <= hoverTime);
-  // Only moments on the rail draw or name themselves; one within 1.5 % of the rail under the
-  // pointer names itself in the label.
+  const hoverCue = React.useMemo(() => {
+    if (!showHover || !cues.length) return undefined;
+    const media = timeline.toMedia(hoverTime);
+    const toStoryboard = storyboard?.toStoryboardTime;
+    return findCue(cues, toStoryboard ? toStoryboard(media) : media);
+  }, [cues, hoverTime, showHover, storyboard, timeline]);
+
   const shownMarkers =
     max > 0
-      ? markers?.filter(
-          (marker) =>
-            Number.isFinite(marker.at) && marker.at >= 0 && marker.at <= max,
-        )
+      ? markers?.filter((item) => item.at >= 0 && item.at <= max)
       : undefined;
-  const hoverMarker =
-    hoverRatio == null || !shownMarkers?.length
-      ? undefined
-      : shownMarkers.find(
-          (marker) => Math.abs(marker.at - hoverTime) <= max * 0.015,
-        );
+  const gapRatios =
+    max > 0 && chapters?.length
+      ? chapters
+          .filter((chapter) => chapter.start > 0 && chapter.start < max)
+          .map((chapter) => chapter.start / max)
+      : [];
+
+  const selectCluster = (cluster: MarkerCluster) => {
+    onSeek(cluster.at);
+    onMarkerSelect?.(cluster.primary);
+  };
+
+  // Half the card's width, so the card stays inside the rail at either end.
+  const cardHalf = hoverCue ? hoverCue.width / 2 + 4 : 48;
 
   return (
     <div
-      ref={rootRef}
       data-slot="media-player-progress"
-      data-variant={variant}
-      className="relative"
+      data-variant={surface === "overlay" ? "overlay" : "default"}
+      className={cn(
+        "relative",
+        gapRatios.length > 0 && CHAPTER_GAP_CLASS,
+        // On the page the pins get their own row above the rail, inside the card.
+        surface === "page" && shownMarkers?.length && "pt-6",
+      )}
+      style={
+        gapRatios.length
+          ? ({
+              "--media-chapter-gaps": chapterGapMask(gapRatios, "right"),
+              "--media-chapter-gaps-rtl": chapterGapMask(gapRatios, "left"),
+            } as React.CSSProperties)
+          : undefined
+      }
+      onPointerEnter={() => setHovered(true)}
       onPointerMove={
-        showHover
-          ? (event) => {
+        disabled
+          ? undefined
+          : (event) => {
+              // A pin names itself in its own tooltip; the card would cover it.
+              if (
+                event.target instanceof Element &&
+                event.target.closest("[data-media-marker]")
+              ) {
+                setHoverRatio(null);
+                return;
+              }
               const box = event.currentTarget.getBoundingClientRect();
               if (box.width <= 0) return;
               const fromLeft = Math.min(
@@ -659,10 +1223,81 @@ function MediaProgressSlider({
                 getComputedStyle(event.currentTarget).direction === "rtl";
               setHoverRatio(rtl ? 1 - fromLeft : fromLeft);
             }
-          : undefined
       }
-      onPointerLeave={showHover ? () => setHoverRatio(null) : undefined}
+      onPointerLeave={() => setHoverRatio(null)}
+      onFocusCapture={() => setHovered(true)}
     >
+      {children}
+      {shownMarkers?.length ? (
+        <MediaMarkerPins
+          markers={shownMarkers}
+          max={max}
+          surface={surface}
+          label={label}
+          formatTime={formatTime}
+          onSelect={selectCluster}
+        />
+      ) : null}
+      {showHover ? (
+        <div
+          aria-hidden="true"
+          data-slot="media-player-seek-preview"
+          className={cn(
+            "pointer-events-none absolute bottom-full z-10 flex -translate-x-1/2 flex-col items-center gap-1 rounded-item p-1 text-xs whitespace-nowrap rtl:translate-x-1/2",
+            // The tile is 60% on a small player, full size on a larger one, and left out on a
+            // phone-sized frame, which has no room above the rail for it.
+            "[--media-tile-scale:0.6] @md/media-controls:[--media-tile-scale:1]",
+            "[&_[data-slot=media-player-seek-thumbnail]]:hidden @xs/media-controls:[&_[data-slot=media-player-seek-thumbnail]]:block",
+            // Over video, clear of the pins that float above the rail.
+            surface === "overlay" && shownMarkers?.length ? "mb-8" : "mb-2",
+            surface === "overlay"
+              ? "bg-media-scrim-strong text-media-foreground"
+              : "border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
+          )}
+          style={{
+            insetInlineStart: `clamp(${cardHalf}px, ${hoverRatio * 100}%, calc(100% - ${cardHalf}px))`,
+            maxWidth: "15rem",
+          }}
+        >
+          {hoverCue ? <StoryboardTile cue={hoverCue} /> : null}
+          <span className="flex max-w-full min-w-0 items-center gap-1.5 px-1">
+            {hoverChapter ? (
+              <span className="min-w-0 truncate font-medium">
+                {hoverChapter.title}
+              </span>
+            ) : null}
+            <span className="shrink-0 tabular-nums">
+              {formatTime(hoverTime)}
+            </span>
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MediaProgressSlider({
+  value,
+  max,
+  disabled,
+  label,
+  onValueChange,
+  variant,
+  valueText,
+}: {
+  value: number;
+  max: number;
+  disabled: boolean;
+  label: string;
+  onValueChange: (value: number | readonly number[]) => void;
+  variant: "default" | "overlay";
+  valueText?: string;
+}) {
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  useSliderValueText(rootRef, valueText);
+
+  return (
+    <div ref={rootRef} data-slot="media-player-seek-slider">
       <Slider
         // The seek thumb is hidden at rest on hover-capable devices and shown on
         // hover/focus/drag — but it stays VISIBLE on touch, where there is no
@@ -686,63 +1321,6 @@ function MediaProgressSlider({
         aria-label={`${label} seek`}
         onValueChange={onValueChange}
       />
-      {chapters?.length && max > 0 ? (
-        /* Chapter starts as small breaks in the rail, never a target of their own: the rail
-           (and the chapter menu) is how you get there. The first chapter at 0 draws nothing. */
-        <div
-          aria-hidden="true"
-          data-slot="media-player-chapter-ticks"
-          className="pointer-events-none absolute inset-0"
-        >
-          {chapters
-            .filter((chapter) => chapter.start > 0 && chapter.start < max)
-            .map((chapter) => (
-              <span
-                key={chapter.start}
-                className="absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-media-scrim-strong rtl:translate-x-1/2"
-                style={{ insetInlineStart: `${(chapter.start / max) * 100}%` }}
-              />
-            ))}
-        </div>
-      ) : null}
-      {shownMarkers?.length ? (
-        /* Marked moments as dots just above the rail, never a target of their own: the rail, or
-           the moment's own link where it is listed, is how you get there. */
-        <div
-          aria-hidden="true"
-          data-slot="media-player-markers"
-          className="pointer-events-none absolute inset-x-0 bottom-full h-2"
-        >
-          {shownMarkers.map((marker, index) => (
-            <span
-              key={`${marker.at}-${index}`}
-              className={cn(
-                "absolute bottom-0.5 size-1.5 -translate-x-1/2 rounded-full rtl:translate-x-1/2",
-                // Over video, the theme-invariant media ink; on the page, the accent.
-                variant === "overlay" ? "bg-media-foreground" : "bg-primary",
-              )}
-              style={{ insetInlineStart: `${(marker.at / max) * 100}%` }}
-            />
-          ))}
-        </div>
-      ) : null}
-      {showHover && hoverRatio != null ? (
-        <div
-          aria-hidden="true"
-          data-slot="media-player-seek-preview"
-          className="pointer-events-none absolute bottom-full mb-2 flex max-w-60 -translate-x-1/2 items-center gap-1.5 rounded-item bg-media-scrim-strong px-2 py-1 text-xs whitespace-nowrap text-media-foreground rtl:translate-x-1/2"
-          style={{
-            insetInlineStart: `clamp(3rem, ${hoverRatio * 100}%, calc(100% - 3rem))`,
-          }}
-        >
-          {hoverMarker || hoverChapter ? (
-            <span className="min-w-0 truncate font-medium">
-              {hoverMarker ? hoverMarker.label : hoverChapter!.title}
-            </span>
-          ) : null}
-          <span className="shrink-0 tabular-nums">{formatTime(hoverTime)}</span>
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -755,6 +1333,7 @@ function MediaWaveformSeek({
   peaks,
   flatPeaks,
   onValueChange,
+  valueText,
 }: {
   value: number;
   max: number;
@@ -763,7 +1342,10 @@ function MediaWaveformSeek({
   peaks: readonly number[];
   flatPeaks: readonly number[];
   onValueChange: (value: number | readonly number[]) => void;
+  valueText?: string;
 }) {
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  useSliderValueText(rootRef, valueText);
   const ratio = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
   const bars = peaks.length > 0 ? peaks : flatPeaks;
   // Both layers render the identical bar set so they overlay pixel-for-pixel; the
@@ -793,6 +1375,7 @@ function MediaWaveformSeek({
   );
   return (
     <div
+      ref={rootRef}
       data-slot="media-player-waveform"
       className="relative h-12 w-full min-w-0 hover:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground focus-within:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground has-[[data-slot=slider-thumb][data-dragging]]:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground"
     >
@@ -806,15 +1389,20 @@ function MediaWaveformSeek({
         Two aligned layers make the progress edge smooth: a muted base under a
         `muted-foreground` played copy clipped to the exact played ratio. The clip
         boundary moves continuously (sub-bar), so the fill glides instead of
-        flipping a whole bar at a time.
+        flipping a whole bar at a time. Chapter breaks mask both layers together.
       */}
-      {renderBars("bg-muted", "media-player-waveform-bars")}
       <div
-        data-slot="media-player-waveform-played"
-        className="absolute inset-0 [clip-path:inset(0_calc(100%_-_var(--played))_0_0)]"
-        style={{ "--played": `${ratio * 100}%` } as React.CSSProperties}
+        data-slot="media-player-waveform-layers"
+        className="absolute inset-0"
       >
-        {renderBars("bg-muted-foreground")}
+        {renderBars("bg-muted", "media-player-waveform-bars")}
+        <div
+          data-slot="media-player-waveform-played"
+          className="absolute inset-0 [clip-path:inset(0_calc(100%_-_var(--played))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%_-_var(--played)))]"
+          style={{ "--played": `${ratio * 100}%` } as React.CSSProperties}
+        >
+          {renderBars("bg-muted-foreground")}
+        </div>
       </div>
       <Slider
         /*
@@ -855,12 +1443,14 @@ export interface MediaPlayerControlsProps extends Omit<
    */
   skipSeconds?: number;
   /**
-   * Playback rates cycled by the rate control.
-   * @default [0.75, 1, 1.25, 1.5, 2]
+   * Playback rates listed in the speed menu. A `defaultPlaybackRate` outside them (a recording's
+   * 1.2×) is listed too.
+   * @default [0.75, 1, 1.25, 1.5, 1.75, 2]
    */
   playbackRates?: readonly number[];
   /**
-   * Initial playback rate applied when the media element mounts.
+   * The rate playback starts at: a recording's default speed, or the viewer's own. Applied when
+   * the media element mounts and whenever it changes; the viewer can still pick another.
    * @default 1
    */
   defaultPlaybackRate?: number;
@@ -890,7 +1480,8 @@ export interface MediaPlayerControlsProps extends Omit<
    */
   onTimeChange?: (currentTime: number, duration: number) => void;
   /**
-   * Called whenever the playback rate changes.
+   * Called once whenever the playback rate changes — from the speed menu, a shortcut, or the media
+   * element itself. Keep the viewer's choice for the session with it.
    * @default undefined
    */
   onPlaybackRateChange?: (playbackRate: number) => void;
@@ -958,17 +1549,31 @@ export interface MediaPlayerControlsProps extends Omit<
    */
   timeline?: MediaTimeline;
   /**
-   * Chapters, in the media's own milliseconds: ticks on the scrubber, the chapter's title over the
-   * rail on hover, and a Chapters entry in the settings menu (`overlay` variant).
+   * Chapters, in the media's own milliseconds: the scrubber splits into one segment per chapter,
+   * the hover card names the chapter under the pointer, and the current chapter's title opens a
+   * chapter menu (over video, and on a wide audio player).
    * @default undefined
    */
   chapters?: readonly MediaChapter[];
   /**
-   * Marked moments (comments at a time), in the media's own milliseconds: dots above the rail, and
-   * the moment's label over the rail on hover (`overlay` variant).
+   * Marked moments — comment threads and emoji reactions — in the media's own milliseconds: pins
+   * above the scrubber. A pin shows its count (comments) or its emoji (reactions); pressing one
+   * seeks there and calls `onMarkerSelect`. Pins closer than a pin's width share one.
    * @default undefined
    */
   markers?: readonly MediaMarker[];
+  /**
+   * Called after a pin is pressed and playback has moved to it, with the marker it stands for (a
+   * comment thread before a reaction, when they share a pin). Open the thread here.
+   * @default undefined
+   */
+  onMarkerSelect?: (marker: MediaMarker) => void;
+  /**
+   * Thumbnails for the scrubber's hover card: a WebVTT sprite storyboard, fetched on the first
+   * hover.
+   * @default undefined
+   */
+  storyboard?: MediaStoryboard;
   /**
    * Called when the captions control is pressed. When omitted, the control is not rendered.
    * @default undefined
@@ -1037,6 +1642,8 @@ export function MediaPlayerControls({
   timeline = IDENTITY_TIMELINE,
   chapters,
   markers,
+  onMarkerSelect,
+  storyboard,
   onCaptionsToggle,
   captionsEnabled = false,
   onPictureInPictureToggle,
@@ -1188,30 +1795,13 @@ export function MediaPlayerControls({
       const media = mediaRef.current;
       if (!media) return;
 
+      // The media's `ratechange` reports it, once — never here as well.
       const nextRate = parsePlaybackRate(value);
       media.playbackRate = nextRate;
       setPlaybackRate(nextRate);
-      onPlaybackRateChange?.(nextRate);
     },
-    [mediaRef, onPlaybackRateChange],
+    [mediaRef],
   );
-
-  // Tappable speed control (audio): advance to the next rate in `playbackRates`
-  // order, wrapping past the end. If the current rate is not in the list (idx
-  // -1), start at the first entry.
-  const cyclePlaybackRate = React.useCallback(() => {
-    const media = mediaRef.current;
-    if (!media) return;
-    const list =
-      playbackRates.length > 0 ? playbackRates : DEFAULT_PLAYBACK_RATES;
-    const idx = list.findIndex(
-      (rate) => Math.abs(rate - media.playbackRate) < 1e-6,
-    );
-    const nextRate = list[(idx + 1) % list.length] ?? list[0] ?? 1;
-    media.playbackRate = nextRate;
-    setPlaybackRate(nextRate);
-    onPlaybackRateChange?.(nextRate);
-  }, [mediaRef, playbackRates, onPlaybackRateChange]);
 
   const setQualityValue = React.useCallback(
     (value: string) => {
@@ -1276,8 +1866,11 @@ export function MediaPlayerControls({
   const seekMax = Math.max(duration, 1);
   const canSeek = duration > 0;
   const displayedDuration = duration > 0 ? duration : 0;
-  const rates =
-    playbackRates.length > 0 ? playbackRates : DEFAULT_PLAYBACK_RATES;
+  const rates = speedMenuRates(
+    playbackRates.length > 0 ? playbackRates : DEFAULT_PLAYBACK_RATES,
+    defaultPlaybackRate,
+    playbackRate,
+  );
   const qualities = qualityOptions?.length ? qualityOptions : [];
   const selectedQuality = quality || defaultQuality || qualities[0] || "";
   const isOverlay = variant === "overlay";
@@ -1309,7 +1902,7 @@ export function MediaPlayerControls({
       markers
         ?.filter((marker) => {
           if (!Number.isFinite(marker.at_ms) || marker.at_ms < 0) return false;
-          // A moment inside a skipped range isn't on the displayed timeline: no dot.
+          // A moment inside a skipped range isn't on the displayed timeline: no pin.
           const media = marker.at_ms / 1000;
           return (
             Math.abs(timeline.toMedia(timeline.toDisplay(media)) - media) < 1e-6
@@ -1317,7 +1910,7 @@ export function MediaPlayerControls({
         })
         .map((marker) => ({
           at: timeline.toDisplay(marker.at_ms / 1000),
-          label: marker.label,
+          marker,
         })),
     [markers, timeline],
   );
@@ -1339,150 +1932,431 @@ export function MediaPlayerControls({
     [displayChapters, mediaRef, syncFromMedia],
   );
 
-  const settingsMenu = (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            aria-label={`${label} settings`}
-            size="icon"
-            variant="ghost"
-            className={MEDIA_ACTION_ICON_CLASS}
+  // Quality is the only thing left behind the gear: speed and chapters have their own controls.
+  const settingsMenu =
+    qualities.length > 0 ? (
+      <DropdownMenu>
+        <MediaControlTooltip content="Quality">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                aria-label={`${label} quality`}
+                size="icon"
+                variant="ghost"
+                className={MEDIA_ACTION_ICON_CLASS}
+              >
+                <Settings />
+              </Button>
+            }
+          />
+        </MediaControlTooltip>
+        <DropdownMenuContent
+          align="end"
+          className={cn("min-w-40", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
+          container={portalContainer}
+        >
+          <DropdownMenuRadioGroup
+            value={selectedQuality}
+            onValueChange={setQualityValue}
           >
-            <Settings />
-          </Button>
-        }
-      />
+            <DropdownMenuLabel>Quality</DropdownMenuLabel>
+            {qualities.map((option) => (
+              <DropdownMenuRadioItem key={option} value={option}>
+                {option}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+
+  // The speed control says the rate it plays at ("1.2×") and opens the list. `sizeClass` pins a
+  // fixed width where the row must not shift as the label changes.
+  const renderSpeedMenu = (sizeClass: string) => (
+    <DropdownMenu>
+      <MediaControlTooltip
+        content={isOverlay ? "Playback speed (< and >)" : "Playback speed"}
+      >
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`Playback speed, ${formatPlaybackRate(playbackRate)}`}
+              className={cn(
+                "shrink-0 justify-center font-mono text-xs tabular-nums",
+                isOverlay && "h-8 text-sm",
+                sizeClass,
+              )}
+            >
+              {formatPlaybackRate(playbackRate)}
+            </Button>
+          }
+        />
+      </MediaControlTooltip>
       <DropdownMenuContent
         align="end"
-        className="min-w-52"
+        side="top"
+        className={cn("min-w-36", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
         container={portalContainer}
       >
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <span className="min-w-0 flex-1 truncate">Playback speed</span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {playbackRate === 1 ? "Normal" : formatPlaybackRate(playbackRate)}
-            </span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent
-            className={cn("min-w-40", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
-            container={portalContainer}
-          >
-            <DropdownMenuRadioGroup
-              value={String(playbackRate)}
-              onValueChange={setPlaybackRateValue}
-            >
-              <DropdownMenuLabel>Playback speed</DropdownMenuLabel>
-              {rates.map((rate) => (
-                <DropdownMenuRadioItem key={rate} value={String(rate)}>
-                  {rate === 1 ? "Normal" : formatPlaybackRate(rate)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-
-        {isOverlay && displayChapters?.length ? (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <span className="min-w-0 flex-1 truncate">Chapters</span>
-              <span className="max-w-32 truncate text-xs text-muted-foreground">
-                {displayChapters[currentChapterIndex]?.title}
+        <DropdownMenuRadioGroup
+          value={String(Math.round(playbackRate * 100) / 100)}
+          onValueChange={setPlaybackRateValue}
+        >
+          <DropdownMenuLabel>Playback speed</DropdownMenuLabel>
+          {rates.map((rate) => (
+            <DropdownMenuRadioItem key={rate} value={String(rate)}>
+              <span className="tabular-nums">
+                {rate === 1 ? "Normal" : formatPlaybackRate(rate)}
               </span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent
-              className={cn(
-                "max-w-80 min-w-56",
-                MEDIA_SUBMENU_RADIO_ITEM_CLASS,
-              )}
-              container={portalContainer}
-            >
-              <DropdownMenuRadioGroup
-                value={String(currentChapterIndex)}
-                onValueChange={seekToChapter}
-              >
-                <DropdownMenuLabel>Chapters</DropdownMenuLabel>
-                {displayChapters.map((chapter, index) => (
-                  <DropdownMenuRadioItem key={index} value={String(index)}>
-                    <span className="min-w-0 flex-1 truncate">
-                      {chapter.title}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {formatTime(chapter.start)}
-                    </span>
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        ) : null}
-
-        {qualities.length > 0 ? (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <span className="min-w-0 flex-1 truncate">Quality</span>
-              <span className="font-mono text-xs text-muted-foreground">
-                {selectedQuality}
-              </span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent
-              className={cn("min-w-40", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
-              container={portalContainer}
-            >
-              <DropdownMenuRadioGroup
-                value={selectedQuality}
-                onValueChange={setQualityValue}
-              >
-                <DropdownMenuLabel>Quality</DropdownMenuLabel>
-                {qualities.map((option) => (
-                  <DropdownMenuRadioItem key={option} value={option}>
-                    {option}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        ) : null}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
+  const speedMenu = renderSpeedMenu(
+    isOverlay ? "min-w-10 px-1.5" : "w-14 px-0",
+  );
+  const speedMenuCompact = renderSpeedMenu("");
 
-  const seekControl =
-    seekVariant === "waveform" ? (
-      <MediaWaveformSeek
-        value={Math.min(currentTime, seekMax)}
-        max={seekMax}
-        disabled={!canSeek}
-        label={label}
-        peaks={waveformPeaks ?? []}
-        flatPeaks={waveformFlatPeaks ?? []}
-        onValueChange={seekTo}
-      />
-    ) : (
-      <MediaProgressSlider
-        value={Math.min(currentTime, seekMax)}
-        max={seekMax}
-        disabled={!canSeek}
-        label={label}
-        onValueChange={seekTo}
-        variant={variant}
-        valueText={`${formatTime(currentTime)} of ${formatTime(displayedDuration)}`}
-        chapters={displayChapters}
-        markers={displayMarkers}
-        formatTime={formatTime}
-      />
-    );
+  // The current chapter's title, which opens the chapter list. Truncates; the container query
+  // that places it hides it where the row has no room.
+  const currentChapter = displayChapters?.[currentChapterIndex];
+  // `compact` is the icon-only trigger a small player shows where the title has no room.
+  const renderChapterMenu = (compact: boolean) =>
+    displayChapters?.length && currentChapter ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            compact ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                data-slot="media-player-chapter-compact"
+                aria-label={`Chapters, now ${currentChapter.title}`}
+                className={MEDIA_ACTION_ICON_CLASS}
+              >
+                <ListVideo />
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                data-slot="media-player-chapter"
+                aria-label={`Chapters, now ${currentChapter.title}`}
+                className={cn(
+                  "min-w-0 max-w-full shrink justify-start gap-0.5 px-1.5",
+                  isOverlay && "h-8 text-sm",
+                )}
+              >
+                <span className="min-w-0 truncate">{currentChapter.title}</span>
+                <ChevronRight
+                  data-icon="inline-end"
+                  className="rtl:rotate-180"
+                />
+              </Button>
+            )
+          }
+        />
+        <DropdownMenuContent
+          align="start"
+          side="top"
+          className={cn("max-w-80 min-w-56", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
+          container={portalContainer}
+        >
+          <DropdownMenuRadioGroup
+            value={String(currentChapterIndex)}
+            onValueChange={seekToChapter}
+          >
+            <DropdownMenuLabel>Chapters</DropdownMenuLabel>
+            {displayChapters.map((chapter, index) => (
+              <DropdownMenuRadioItem key={index} value={String(index)}>
+                <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {formatTime(chapter.start)}
+                </span>
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+  const chapterMenu = renderChapterMenu(false);
+  const chapterMenuCompact = renderChapterMenu(true);
+
+  const seekTarget = seekVariant === "waveform" ? "waveform" : "slider";
+  const seekValueText = `${formatTime(currentTime)} of ${formatTime(displayedDuration)}`;
+  const seekToDisplay = React.useCallback(
+    (displaySeconds: number) => seekTo(displaySeconds),
+    [seekTo],
+  );
+  const seekControl = (
+    <MediaSeekRail
+      surface={isOverlay ? "overlay" : "page"}
+      max={seekMax}
+      disabled={!canSeek}
+      label={label}
+      chapters={displayChapters}
+      markers={displayMarkers}
+      storyboard={storyboard}
+      timeline={timeline}
+      formatTime={formatTime}
+      onMarkerSelect={onMarkerSelect}
+      onSeek={seekToDisplay}
+    >
+      {seekTarget === "waveform" ? (
+        <MediaWaveformSeek
+          value={Math.min(currentTime, seekMax)}
+          max={seekMax}
+          disabled={!canSeek}
+          label={label}
+          peaks={waveformPeaks ?? []}
+          flatPeaks={waveformFlatPeaks ?? []}
+          onValueChange={seekTo}
+          valueText={seekValueText}
+        />
+      ) : (
+        <MediaProgressSlider
+          value={Math.min(currentTime, seekMax)}
+          max={seekMax}
+          disabled={!canSeek}
+          label={label}
+          onValueChange={seekTo}
+          variant={variant}
+          valueText={seekValueText}
+        />
+      )}
+    </MediaSeekRail>
+  );
+
+  /*
+    Over video the readout shows "elapsed / length" while it fits, and the elapsed time alone
+    when it doesn't (the length stays in the seek rail's spoken value, "1:23 of 4:56"). Fitting is
+    MEASURED, not guessed from a breakpoint: an invisible copy of the full readout against the
+    space the left group has after the play button, read before paint whenever the row resizes
+    or the text changes. The readout also clips rather than ever painting under the controls.
+  */
+  const fullTime = `${formatTime(currentTime)} / ${formatTime(displayedDuration)}`;
+  const leftGroupRef = React.useRef<HTMLDivElement | null>(null);
+  const timeRulerRef = React.useRef<HTMLSpanElement | null>(null);
+  const [timeFits, setTimeFits] = React.useState(true);
+  const elapsedRulerRef = React.useRef<HTMLSpanElement | null>(null);
+  /*
+    When even the elapsed time has no room (a phone-sized frame at a large root font), controls
+    fold into one More menu, a step at a time, until it fits: quality and captions first, then the
+    chapter list, then speed. Nothing a viewer can do on a wide player disappears; it moves into
+    More. The row unfolds again only when it grows.
+  */
+  const [shed, setShed] = React.useState(0);
+  const MAX_SHED = 3;
+  const rightGroupRef = React.useRef<HTMLDivElement | null>(null);
+  // Bumped whenever something the fit depends on resizes: the left group's room, the right group,
+  // the rulers (a web font arriving). Never resets the fold.
+  const [fitTick, setFitTick] = React.useState(0);
+  const rowWidthRef = React.useRef(0);
+  React.useLayoutEffect(() => {
+    const row = leftGroupRef.current?.parentElement;
+    if (!isOverlay || !row || typeof ResizeObserver === "undefined") return;
+    const observed = [
+      row,
+      leftGroupRef.current,
+      rightGroupRef.current,
+      timeRulerRef.current,
+      elapsedRulerRef.current,
+    ].filter((node): node is HTMLElement => node != null);
+    const observer = new ResizeObserver(() => {
+      // Only the row GROWING unfolds: folding widens the left group, so keying on that would
+      // undo the fold it just made.
+      const width = row.getBoundingClientRect().width;
+      if (width > rowWidthRef.current + 0.5) setShed(0);
+      rowWidthRef.current = width;
+      setFitTick((tick) => tick + 1);
+    });
+    for (const node of observed) observer.observe(node);
+    return () => observer.disconnect();
+  }, [isOverlay]);
+  React.useLayoutEffect(() => {
+    const group = leftGroupRef.current;
+    const ruler = timeRulerRef.current;
+    if (!isOverlay || !group || !ruler) return;
+    const play = group.firstElementChild?.getBoundingClientRect().width ?? 0;
+    const gap = parseFloat(getComputedStyle(group).columnGap) || 0;
+    const room = group.getBoundingClientRect().width - play - gap;
+    setTimeFits(ruler.getBoundingClientRect().width <= room);
+    const elapsed = elapsedRulerRef.current?.getBoundingClientRect().width ?? 0;
+    if (elapsed > room) setShed((current) => Math.min(current + 1, MAX_SHED));
+  }, [
+    isOverlay,
+    fullTime,
+    fitTick,
+    shed,
+    // The control set: a change adds or removes buttons on the right.
+    qualities.length,
+    !!onCaptionsToggle,
+    !!onFullscreenToggle,
+    !!onPictureInPictureToggle,
+    displayChapters?.length,
+  ]);
+  // The folded controls (`shed`), in one menu: what folded at each step, in the row's order.
+  const folded = {
+    chapters: shed >= 2 && !!displayChapters?.length,
+    captions: shed >= 1 && !!onCaptionsToggle,
+    speed: shed >= 3,
+    quality: shed >= 1 && qualities.length > 0,
+  };
+  const moreMenu =
+    isOverlay &&
+    (folded.chapters || folded.captions || folded.speed || folded.quality) ? (
+      <DropdownMenu>
+        <MediaControlTooltip content="More">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                aria-label={`More ${label} controls`}
+                size="icon"
+                variant="ghost"
+                data-slot="media-player-more"
+                className={MEDIA_ACTION_ICON_CLASS}
+              >
+                <Ellipsis />
+              </Button>
+            }
+          />
+        </MediaControlTooltip>
+        <DropdownMenuContent
+          align="end"
+          side="top"
+          className="min-w-52"
+          container={portalContainer}
+        >
+          {folded.chapters && displayChapters ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="min-w-0 flex-1 truncate">Chapters</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent
+                className={cn(
+                  "max-w-80 min-w-56",
+                  MEDIA_SUBMENU_RADIO_ITEM_CLASS,
+                )}
+                container={portalContainer}
+              >
+                <DropdownMenuRadioGroup
+                  value={String(currentChapterIndex)}
+                  onValueChange={seekToChapter}
+                >
+                  {displayChapters.map((chapter, index) => (
+                    <DropdownMenuRadioItem key={index} value={String(index)}>
+                      <span className="min-w-0 flex-1 truncate">
+                        {chapter.title}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {formatTime(chapter.start)}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+          {folded.captions ? (
+            <DropdownMenuCheckboxItem
+              checked={captionsEnabled}
+              onCheckedChange={() => onCaptionsToggle?.()}
+            >
+              Captions
+            </DropdownMenuCheckboxItem>
+          ) : null}
+          {folded.speed ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="min-w-0 flex-1 truncate">Playback speed</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {formatPlaybackRate(playbackRate)}
+                </span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent
+                className={cn("min-w-36", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
+                container={portalContainer}
+              >
+                <DropdownMenuRadioGroup
+                  value={String(Math.round(playbackRate * 100) / 100)}
+                  onValueChange={setPlaybackRateValue}
+                >
+                  {rates.map((rate) => (
+                    <DropdownMenuRadioItem key={rate} value={String(rate)}>
+                      {rate === 1 ? "Normal" : formatPlaybackRate(rate)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+          {folded.quality ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="min-w-0 flex-1 truncate">Quality</span>
+                <span className="text-xs text-muted-foreground">
+                  {selectedQuality}
+                </span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent
+                className={cn("min-w-40", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
+                container={portalContainer}
+              >
+                <DropdownMenuRadioGroup
+                  value={selectedQuality}
+                  onValueChange={setQualityValue}
+                >
+                  {qualities.map((option) => (
+                    <DropdownMenuRadioItem key={option} value={option}>
+                      {option}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
 
   const timeReadout = (
     <span
       data-slot="media-player-time"
       className={cn(
-        "shrink-0 tabular-nums",
-        isOverlay ? "text-base" : "text-xs",
+        "tabular-nums",
+        isOverlay
+          ? cn(
+              "relative overflow-hidden text-base whitespace-nowrap",
+              // While the full readout fits, the chapter title gives way before it does.
+              timeFits ? "shrink-0" : "min-w-0",
+            )
+          : "shrink-0 text-xs",
       )}
     >
-      {formatTime(currentTime)} / {formatTime(displayedDuration)}
+      {isOverlay && !timeFits ? formatTime(currentTime) : fullTime}
+      {isOverlay ? (
+        <span
+          ref={timeRulerRef}
+          aria-hidden="true"
+          data-slot="media-player-time-ruler"
+          className="invisible absolute start-0 top-0 whitespace-nowrap"
+        >
+          {fullTime}
+        </span>
+      ) : null}
+      {isOverlay ? (
+        <span
+          ref={elapsedRulerRef}
+          aria-hidden="true"
+          className="invisible absolute start-0 top-0 whitespace-nowrap"
+        >
+          {formatTime(currentTime)}
+        </span>
+      ) : null}
     </span>
   );
 
@@ -1574,31 +2448,6 @@ export function MediaPlayerControls({
       </Button>
     </MediaControlTooltip>
   ) : null;
-
-  // Tappable playback-speed control — audio (default variant) only. One setting,
-  // so no menu: each tap advances to the next rate. Video keeps the settings
-  // dropdown because it also owns quality. `sizeClass` is where the single-line
-  // wide layout pins a fixed width (so the row never shifts as the label changes
-  // between `1x` → `1.25x` → `1.5x`); the two-line narrow layout drops it and
-  // lets the pill size to its label in its own grid cell.
-  const renderSpeedButton = (sizeClass: string) => (
-    <MediaControlTooltip content="Playback speed">
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`Change playback speed (currently ${formatPlaybackRate(playbackRate)})`}
-        onClick={cyclePlaybackRate}
-        className={cn(
-          "shrink-0 justify-center font-mono text-xs tabular-nums",
-          sizeClass,
-        )}
-      >
-        {formatPlaybackRate(playbackRate)}
-      </Button>
-    </MediaControlTooltip>
-  );
-  const speedButton = renderSpeedButton("w-14 px-0");
-  const speedButtonCompact = renderSpeedButton("");
 
   /*
     Mute + volume, now in BOTH variants and BOTH audio layouts (audit B4-04 —
@@ -1763,20 +2612,44 @@ export function MediaPlayerControls({
 
             <div
               data-slot="media-player-actions"
-              className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-2"
+              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
             >
-              <div className="flex min-w-0 items-center gap-2">
+              <div
+                ref={leftGroupRef}
+                className="flex min-w-0 items-center gap-2"
+              >
                 {playButton}
                 {timeReadout}
+                {chapterMenu ? (
+                  <div className="hidden min-w-0 @md/media-controls:flex">
+                    {chapterMenu}
+                  </div>
+                ) : null}
               </div>
 
-              <div aria-hidden="true" />
-
-              <div className="flex justify-self-end">
-                {volumeControl}
-                {captionsControl}
-                {settingsMenu}
-                {pictureInPictureControl}
+              {/* A small frame (a phone) drops volume, which the device's own buttons own,
+                  and picture in picture, so the time never runs under the controls. */}
+              <div
+                ref={rightGroupRef}
+                className="flex items-center justify-self-end"
+              >
+                <div className="hidden @xs/media-controls:flex">
+                  {volumeControl}
+                </div>
+                {chapterMenuCompact && shed < 2 ? (
+                  <div className="flex @md/media-controls:hidden">
+                    {chapterMenuCompact}
+                  </div>
+                ) : null}
+                {shed < 1 ? captionsControl : null}
+                {shed < 3 ? speedMenu : null}
+                {shed < 1 ? settingsMenu : null}
+                {moreMenu}
+                {pictureInPictureControl ? (
+                  <div className="hidden @sm/media-controls:flex">
+                    {pictureInPictureControl}
+                  </div>
+                ) : null}
                 {fullscreenControl}
               </div>
             </div>
@@ -1814,7 +2687,8 @@ export function MediaPlayerControls({
 
       WIDE (`@sm` and up) — a single line. Sequence, left to right:
       play/pause → rewind/forward → elapsed·duration → seek (the only flex-1
-      child, so the bar absorbs the slack) → mute/volume → tappable speed.
+      child, so the bar absorbs the slack) → current chapter (wide enough
+      players only) → mute/volume → speed menu.
       `px-2` + the row `gap-2` keep ≥16px between the seek track's ends and the
       flanking controls, so the seek thumb's 24px hit area at either extreme
       never falls under the speed button — the 320px effective-target contract
@@ -1836,8 +2710,18 @@ export function MediaPlayerControls({
           <div data-slot="media-player-seek" className="min-w-0 flex-1 px-2">
             {seekControl}
           </div>
+          {chapterMenu ? (
+            <>
+              <div className="hidden max-w-40 min-w-0 @2xl/media-controls:flex">
+                {chapterMenu}
+              </div>
+              <div className="flex @2xl/media-controls:hidden">
+                {chapterMenuCompact}
+              </div>
+            </>
+          ) : null}
           {volumeControl}
-          {speedButton}
+          {speedMenu}
         </div>
 
         {/*
@@ -1879,6 +2763,7 @@ export function MediaPlayerControls({
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div className="flex items-center justify-self-start">
               {transcriptButton}
+              {chapterMenuCompact}
               {volumeControl}
             </div>
             <div
@@ -1889,7 +2774,7 @@ export function MediaPlayerControls({
               {playButtonCompact}
               {forwardButton}
             </div>
-            <div className="flex justify-self-end">{speedButtonCompact}</div>
+            <div className="flex justify-self-end">{speedMenuCompact}</div>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-// @vegastack accent@0.143.1 sha256-t3ZT2HvHikG+bg0ZHTHD+ewUCEMFiwcSd4WK8KhF7To=
+// @vegastack accent@0.143.2 sha256-7F7ptqffwwX+z1BfRDKYXqZFW3y7ioeplIOPkjJq5Dc=
 
 import * as React from "react";
 import { Inbox, ListTodo } from "lucide-react";

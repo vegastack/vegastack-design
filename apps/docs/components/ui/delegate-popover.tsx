@@ -1,4 +1,4 @@
-// @vegastack delegate-popover@0.143.1 sha256-2/Ohp8rEadaUmeIpq9j4tZoyjkCTrMljJQq+vsO6wMw=
+// @vegastack delegate-popover@0.143.2 sha256-03ARiEbYFH0jYJFwyeBzb0wvmS9uQkC4VYxcQDAKsAw=
 
 "use client";
 

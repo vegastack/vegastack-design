@@ -130,3 +130,83 @@ export function videoPlayerHls(): ReactNode {
     </Wrapper>
   );
 }
+
+const DEMO_CHAPTERS = [
+  { start_ms: 0, title: "Intro" },
+  { start_ms: 24_000, title: "Sidebar modules" },
+  { start_ms: 58_000, title: "Launches page" },
+];
+
+const DEMO_MARKERS = [
+  {
+    at_ms: 16_000,
+    label: "Priya Raman: Can we keep this bit?",
+    count: 2,
+    id: "t1",
+  },
+  { at_ms: 41_000, label: "🎉 Mahesh KN, Anita Shah", emoji: "🎉", count: 2 },
+  {
+    at_ms: 66_000,
+    label: "Anita Shah: Which page is this?",
+    count: 1,
+    id: "t2",
+  },
+];
+
+/**
+ * A recording: chapters split the scrubber into segments, comments and reactions pin above it,
+ * the hover card shows a storyboard thumbnail, and it starts at the creator's 1.2× default.
+ */
+export function videoPlayerChapters(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-full max-w-2xl">
+        <VideoPlayer
+          src={SAMPLE_VIDEO}
+          poster={POSTER}
+          label="Walkthrough"
+          chapters={DEMO_CHAPTERS}
+          markers={DEMO_MARKERS}
+          storyboard={{
+            src: "/preview/video-player-storyboard/storyboard.vtt",
+          }}
+          defaultPlaybackRate={1.2}
+          controlsVisible
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * Small players (320, 375, 400 and 448px) with every control on: the time shows elapsed alone
+ * whenever "elapsed / length" would not fit (measured), the chapter list sits behind an icon below
+ * 448px, and volume and picture in picture step aside on the smallest.
+ */
+export function videoPlayerSmall(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex w-full flex-col items-start gap-6">
+        {[320, 375, 400, 448].map((width) => (
+          <div key={width} className="w-full" style={{ maxWidth: width }}>
+            <VideoPlayer
+              src={SAMPLE_VIDEO}
+              poster={POSTER}
+              label={`${width}px walkthrough`}
+              chapters={DEMO_CHAPTERS}
+              markers={DEMO_MARKERS}
+              captions={{
+                src: "/preview/video-player-hls/captions.vtt",
+                label: "English",
+                srclang: "en",
+              }}
+              qualityOptions={["720p", "1080p"]}
+              defaultPlaybackRate={1.2}
+              controlsVisible
+            />
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}

@@ -10,6 +10,18 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.143.2] — November 28, 2026
+
+### 🔧 Changed components
+
+- Media players (MediaPlayerControls, VideoPlayer, AudioPlayer): chapters split the scrubber (and the waveform) into segments, and the current chapter's title opens a chapter list. `markers` are now clickable pins — a comment's count or a reaction's emoji, one tab stop with arrow keys between them — that seek and call the new `onMarkerSelect`; pins that sit together share one. The hover card shows a storyboard thumbnail from a WebVTT sprite track (`storyboard`, with `toStoryboardTime` for an edited version) on every variant. Speed is a menu on every player ("1.2×", 0.75–2× by default) that lists a `defaultPlaybackRate` outside the list; `onPlaybackRateChange` fires once per change. The gear holds only Quality and appears only with `qualityOptions`. New exports: `formatPlaybackRate`, `speedMenuRates`, `parseStoryboardVtt`, `MediaStoryboard`, `MediaStoryboardCue`.
+  [`52abea0`](https://github.com/VegaStack/vegastack-design/commit/52abea0)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.35.0`** (was `0.34.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.143.1 → 0.143.2.
+
 ## [0.143.1] — November 28, 2026
 
 ### 🔧 Changed components

@@ -32,11 +32,11 @@ import { VideoPlayer } from "@/components/ui/video-player";
 ### Basic
 
 The video surface owns a hover-revealed overlay transport: a thin media progress rail that expands
-smoothly on hover or focus, then play/pause, time, volume, settings, and fullscreen in the lower row.
+smoothly on hover or focus, then play/pause, time, volume, speed, and fullscreen in the lower row.
 `poster` shows in the frame until playback starts — store one at upload with `probeVideo` from the
-`media-probe` lib — and the player never autoplays. Settings holds playback speed; a Quality entry
-appears only when you pass `qualityOptions` (and switch renditions in `onQualityChange`), since a
-single stored file has one. The docs preview uses a 90-second local MP4 fixture, so it can play
+`media-probe` lib — and the player never autoplays. The speed control says the rate ("1.2×") and
+opens the list; a Quality gear appears only when you pass `qualityOptions` (and switch renditions
+in `onQualityChange`), since a single stored file has one. The docs preview uses a 90-second local MP4 fixture, so it can play
 without network access.
 
 <ComponentPreview
@@ -134,16 +134,44 @@ The `src` and `onSourceExpired` contract for files is unchanged.
 
 ### Chapters
 
-`chapters` (`start_ms` on the media's own clock) draws a small break in the scrubber at each
-chapter start, names the chapter over the rail while the pointer hovers it, and adds a Chapters
-entry to the settings menu that jumps to a chapter.
+`chapters` (`start_ms` on the media's own clock) splits the scrubber into one segment per chapter,
+names the chapter in the hover card, and puts the current chapter's title beside the time; pressing
+it opens the chapter list. `storyboard` adds a thumbnail to the hover card: a WebVTT file whose cues
+name sprite tiles (`sheet.jpg#xywh=x,y,w,h`), fetched on the first hover. When the video is an
+edited version of the source the storyboard was cut from, `storyboard.toStoryboardTime` maps the
+video's seconds to the storyboard's.
+
+<ComponentPreview
+  name="videoPlayerChapters"
+  file="components/preview/video-player.tsx"
+/>
 
 ### Markers
 
-`markers` (`at_ms` on the media's own clock, and a `label`) marks moments people pointed at, such as
-comments made at a time: a small dot above the scrubber at each one, and its label over the rail
-when the pointer is near it. Markers are never targets of their own: the moment's own link, where
-it's listed, plays from there.
+`markers` (`at_ms` on the media's own clock and a `label`) pins comment threads and emoji reactions
+above the scrubber: a comment pin shows its `count`, a reaction pin its `emoji`, and pins closer than
+a pin's width share one. Pressing a pin seeks there and calls `onMarkerSelect` with its marker (the
+comment, when a comment and a reaction share a pin) — open the thread there. The pins are one tab
+stop; the arrow keys move between them.
+
+### Small players
+
+On a small player the time shows elapsed alone whenever "elapsed / length" would not fit — measured,
+so it follows the font size and an hour-long recording (the length stays in the seek rail's spoken
+value) —
+the chapter list sits behind an icon, and volume and picture in picture step aside, so the controls
+never run over the time.
+
+<ComponentPreview
+  name="videoPlayerSmall"
+  file="components/preview/video-player.tsx"
+/>
+
+### Default speed
+
+`defaultPlaybackRate` is the rate playback starts at — a recording's default, or the viewer's own —
+and it is listed in the speed menu even when it is outside `playbackRates`. `onPlaybackRateChange`
+reports each change once; keep the viewer's choice for their session with it.
 
 ### Captions
 
@@ -203,22 +231,22 @@ Every `VideoPlayer` prop, auto-generated from its TypeScript types.
 
 ## Accessibility
 
-| Key                                 | Action                                                                     |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>                      | Move through play/pause, seek, volume, captions, settings, PiP, fullscreen |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused button                                                |
-| <kbd>Space</kbd>                    | Play or pause when the player is focused                                   |
-| <kbd>K</kbd>                        | Play or pause                                                              |
-| <kbd>←</kbd> / <kbd>→</kbd>         | Back or forward `arrowSkipSeconds` (default `skipSeconds`) when focused    |
-| <kbd>J</kbd> / <kbd>L</kbd>         | Back or forward `skipSeconds` (default 15)                                 |
-| <kbd>0</kbd>–<kbd>9</kbd>           | Jump to 0–90 % of the video                                                |
-| <kbd>&lt;</kbd> / <kbd>&gt;</kbd>   | Slower or faster (Shift+, and Shift+.)                                     |
-| <kbd>↑</kbd> / <kbd>↓</kbd>         | Volume up or down when the player is focused                               |
-| <kbd>M</kbd>                        | Toggle mute                                                                |
-| <kbd>C</kbd>                        | Toggle captions, when there are captions                                   |
-| <kbd>P</kbd>                        | Toggle picture in picture, where the browser supports it                   |
-| <kbd>F</kbd>                        | Toggle fullscreen when the player is focused                               |
-| <kbd>Home</kbd> / <kbd>End</kbd>    | Seek to the beginning or the end while the scrubber is focused             |
+| Key                                 | Action                                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                      | Move through pins, seek, play/pause, chapter, volume, captions, speed, PiP, fullscreen |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused button                                                            |
+| <kbd>Space</kbd>                    | Play or pause when the player is focused                                               |
+| <kbd>K</kbd>                        | Play or pause                                                                          |
+| <kbd>←</kbd> / <kbd>→</kbd>         | Back or forward `arrowSkipSeconds` (default `skipSeconds`) when focused                |
+| <kbd>J</kbd> / <kbd>L</kbd>         | Back or forward `skipSeconds` (default 15)                                             |
+| <kbd>0</kbd>–<kbd>9</kbd>           | Jump to 0–90 % of the video                                                            |
+| <kbd>&lt;</kbd> / <kbd>&gt;</kbd>   | Slower or faster (Shift+, and Shift+.)                                                 |
+| <kbd>↑</kbd> / <kbd>↓</kbd>         | Volume up or down when the player is focused                                           |
+| <kbd>M</kbd>                        | Toggle mute                                                                            |
+| <kbd>C</kbd>                        | Toggle captions, when there are captions                                               |
+| <kbd>P</kbd>                        | Toggle picture in picture, where the browser supports it                               |
+| <kbd>F</kbd>                        | Toggle fullscreen when the player is focused                                           |
+| <kbd>Home</kbd> / <kbd>End</kbd>    | Seek to the beginning or the end while the scrubber is focused                         |
 
 - The scrubber says where it is as "1:23 of 4:56" (`aria-valuetext`), on the edited timeline when
   there are skip ranges.
@@ -228,8 +256,11 @@ Every `VideoPlayer` prop, auto-generated from its TypeScript types.
 - Icon-only transport buttons are `Button size="icon"`, each carrying its own `aria-label`.
 - Tooltips expose the primary keyboard shortcuts for pointer and keyboard users.
 - The volume slider is exposed from the mute control and keeps slider keyboard semantics.
-- Playback speed (and quality, when `qualityOptions` are passed) live in settings submenus with
-  radio selection.
+- Playback speed, chapters and quality (when `qualityOptions` are passed) are menus with radio
+  selection; the speed and chapter controls name the current value.
+- Pins are a toolbar with one tab stop: ←/→ move between pins, Home/End jump to the ends, Enter or
+  Space seeks and opens one. Each pin names who and when ("Priya Raman: Can we keep this bit? ·
+  0:16"), and has a 24px target.
 - A video that cannot play announces "Can’t play this video here" as an alert, and its Download
   button is a real link with the `download` attribute.
 - Rewind and forward are keyboard shortcuts rather than visible buttons.

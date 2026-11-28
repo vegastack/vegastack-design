@@ -1,4 +1,4 @@
-// @vegastack questionnaire@0.143.1 sha256-J2XdcCeNMzwVR26jH6b9JcKfS360vSUjMTk4NXGYiOc=
+// @vegastack questionnaire@0.143.2 sha256-QXqe09b0F4Z/TbRejHDBOjhOpmq2he63FoEqmE4WSUA=
 
 "use client";
 
