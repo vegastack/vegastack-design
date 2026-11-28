@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.1 sha256-ISXH+x6aNC4FA1jEVYO2U1phIxupWVXlMQD+SeU0nXw=
+// @vegastack media-player-controls@0.143.1 sha256-kjdciUUvJOkO5ZrniqiMn3Stl274R1dqHSeflyBrBaE=
 
 "use client";
 
@@ -7,6 +7,7 @@ import {
   AudioLines,
   Captions,
   ChevronRight,
+  Ellipsis,
   ListVideo,
   CaptionsOff,
   Maximize,
@@ -23,6 +24,7 @@ import {
 import { TIMINGS, cn, mergeRefs } from "@vegastack/design";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -2142,24 +2144,37 @@ export function MediaPlayerControls({
   const [timeFits, setTimeFits] = React.useState(true);
   const elapsedRulerRef = React.useRef<HTMLSpanElement | null>(null);
   /*
-    When even the elapsed time has no room (a phone-sized frame at a large root font), the row
-    sheds its least-needed controls, one at a time, until it fits: the quality gear, then the
-    captions button (C still toggles them), then the chapter icon. A wider row starts again from
-    none shed.
+    When even the elapsed time has no room (a phone-sized frame at a large root font), controls
+    fold into one More menu, a step at a time, until it fits: quality and captions first, then the
+    chapter list, then speed. Nothing a viewer can do on a wide player disappears; it moves into
+    More. The row unfolds again only when it grows.
   */
   const [shed, setShed] = React.useState(0);
   const MAX_SHED = 3;
-  const [rowWidth, setRowWidth] = React.useState(0);
-  React.useLayoutEffect(() => setShed(0), [rowWidth]);
+  const rightGroupRef = React.useRef<HTMLDivElement | null>(null);
+  // Bumped whenever something the fit depends on resizes: the left group's room, the right group,
+  // the rulers (a web font arriving). Never resets the fold.
+  const [fitTick, setFitTick] = React.useState(0);
+  const rowWidthRef = React.useRef(0);
   React.useLayoutEffect(() => {
-    // The whole row, not the left group: shedding a control widens the left group, and keying the
-    // reset on that would undo the shed it just made.
     const row = leftGroupRef.current?.parentElement;
     if (!isOverlay || !row || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() =>
-      setRowWidth(row.getBoundingClientRect().width),
-    );
-    observer.observe(row);
+    const observed = [
+      row,
+      leftGroupRef.current,
+      rightGroupRef.current,
+      timeRulerRef.current,
+      elapsedRulerRef.current,
+    ].filter((node): node is HTMLElement => node != null);
+    const observer = new ResizeObserver(() => {
+      // Only the row GROWING unfolds: folding widens the left group, so keying on that would
+      // undo the fold it just made.
+      const width = row.getBoundingClientRect().width;
+      if (width > rowWidthRef.current + 0.5) setShed(0);
+      rowWidthRef.current = width;
+      setFitTick((tick) => tick + 1);
+    });
+    for (const node of observed) observer.observe(node);
     return () => observer.disconnect();
   }, [isOverlay]);
   React.useLayoutEffect(() => {
@@ -2172,7 +2187,142 @@ export function MediaPlayerControls({
     setTimeFits(ruler.getBoundingClientRect().width <= room);
     const elapsed = elapsedRulerRef.current?.getBoundingClientRect().width ?? 0;
     if (elapsed > room) setShed((current) => Math.min(current + 1, MAX_SHED));
-  }, [isOverlay, fullTime, rowWidth, shed]);
+  }, [
+    isOverlay,
+    fullTime,
+    fitTick,
+    shed,
+    // The control set: a change adds or removes buttons on the right.
+    qualities.length,
+    !!onCaptionsToggle,
+    !!onFullscreenToggle,
+    !!onPictureInPictureToggle,
+    displayChapters?.length,
+  ]);
+  // The folded controls (`shed`), in one menu: what folded at each step, in the row's order.
+  const folded = {
+    chapters: shed >= 2 && !!displayChapters?.length,
+    captions: shed >= 1 && !!onCaptionsToggle,
+    speed: shed >= 3,
+    quality: shed >= 1 && qualities.length > 0,
+  };
+  const moreMenu =
+    isOverlay &&
+    (folded.chapters || folded.captions || folded.speed || folded.quality) ? (
+      <DropdownMenu>
+        <MediaControlTooltip content="More">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                aria-label={`More ${label} controls`}
+                size="icon"
+                variant="ghost"
+                data-slot="media-player-more"
+                className={MEDIA_ACTION_ICON_CLASS}
+              >
+                <Ellipsis />
+              </Button>
+            }
+          />
+        </MediaControlTooltip>
+        <DropdownMenuContent
+          align="end"
+          side="top"
+          className="min-w-52"
+          container={portalContainer}
+        >
+          {folded.chapters && displayChapters ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="min-w-0 flex-1 truncate">Chapters</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent
+                className={cn(
+                  "max-w-80 min-w-56",
+                  MEDIA_SUBMENU_RADIO_ITEM_CLASS,
+                )}
+                container={portalContainer}
+              >
+                <DropdownMenuRadioGroup
+                  value={String(currentChapterIndex)}
+                  onValueChange={seekToChapter}
+                >
+                  {displayChapters.map((chapter, index) => (
+                    <DropdownMenuRadioItem key={index} value={String(index)}>
+                      <span className="min-w-0 flex-1 truncate">
+                        {chapter.title}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {formatTime(chapter.start)}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+          {folded.captions ? (
+            <DropdownMenuCheckboxItem
+              checked={captionsEnabled}
+              onCheckedChange={() => onCaptionsToggle?.()}
+            >
+              Captions
+            </DropdownMenuCheckboxItem>
+          ) : null}
+          {folded.speed ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="min-w-0 flex-1 truncate">Playback speed</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {formatPlaybackRate(playbackRate)}
+                </span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent
+                className={cn("min-w-36", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
+                container={portalContainer}
+              >
+                <DropdownMenuRadioGroup
+                  value={String(Math.round(playbackRate * 100) / 100)}
+                  onValueChange={setPlaybackRateValue}
+                >
+                  {rates.map((rate) => (
+                    <DropdownMenuRadioItem key={rate} value={String(rate)}>
+                      {rate === 1 ? "Normal" : formatPlaybackRate(rate)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+          {folded.quality ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="min-w-0 flex-1 truncate">Quality</span>
+                <span className="text-xs text-muted-foreground">
+                  {selectedQuality}
+                </span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent
+                className={cn("min-w-40", MEDIA_SUBMENU_RADIO_ITEM_CLASS)}
+                container={portalContainer}
+              >
+                <DropdownMenuRadioGroup
+                  value={selectedQuality}
+                  onValueChange={setQualityValue}
+                >
+                  {qualities.map((option) => (
+                    <DropdownMenuRadioItem key={option} value={option}>
+                      {option}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+
   const timeReadout = (
     <span
       data-slot="media-player-time"
@@ -2479,18 +2629,22 @@ export function MediaPlayerControls({
 
               {/* A small frame (a phone) drops volume, which the device's own buttons own,
                   and picture in picture, so the time never runs under the controls. */}
-              <div className="flex items-center justify-self-end">
+              <div
+                ref={rightGroupRef}
+                className="flex items-center justify-self-end"
+              >
                 <div className="hidden @xs/media-controls:flex">
                   {volumeControl}
                 </div>
-                {chapterMenuCompact && shed < 3 ? (
+                {chapterMenuCompact && shed < 2 ? (
                   <div className="flex @md/media-controls:hidden">
                     {chapterMenuCompact}
                   </div>
                 ) : null}
-                {shed < 2 ? captionsControl : null}
-                {speedMenu}
+                {shed < 1 ? captionsControl : null}
+                {shed < 3 ? speedMenu : null}
                 {shed < 1 ? settingsMenu : null}
+                {moreMenu}
                 {pictureInPictureControl ? (
                   <div className="hidden @sm/media-controls:flex">
                     {pictureInPictureControl}

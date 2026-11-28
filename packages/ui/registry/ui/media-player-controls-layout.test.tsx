@@ -179,3 +179,108 @@ test("merged pins never sit closer than a pin, and a reaction pin opens what it 
     expect.objectContaining({ id: "r2" }),
   );
 });
+
+test("adding quality options while paused re-fits the readout", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const props = { width: 400, mediaRef, onFullscreenToggle: () => {} };
+  const screen = await render(<Overlay {...props} />);
+  await withDuration(mediaRef.current!, 7200, 3600);
+  const time = () =>
+    screen.container.querySelector<HTMLElement>(
+      '[data-slot="media-player-time"]',
+    )!;
+  await expect
+    .poll(() => time().firstChild?.textContent)
+    .toBe("1:00:00 / 2:00:00");
+  // Nothing plays, so no time update arrives: the new buttons alone must re-fit it.
+  await screen.rerender(
+    <Overlay
+      {...props}
+      qualityOptions={["720p", "1080p"]}
+      onCaptionsToggle={() => {}}
+      onPictureInPictureToggle={() => {}}
+      chapters={[
+        { start_ms: 0, title: "Intro" },
+        { start_ms: 600_000, title: "Main" },
+      ]}
+    />,
+  );
+  await expect.poll(() => time().firstChild?.textContent).toBe("1:00:00");
+  const controls = screen.container
+    .querySelector<HTMLElement>('[data-slot="media-player-actions"]')!
+    .children[1]!.getBoundingClientRect();
+  expect(time().getBoundingClientRect().right).toBeLessThanOrEqual(
+    controls.left,
+  );
+});
+
+test("at 320px with a large font every folded action is reachable through More", async () => {
+  document.documentElement.style.fontSize = "20px";
+  const onCaptionsToggle = vi.fn();
+  const onQualityChange = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <Overlay
+      width={320}
+      mediaRef={mediaRef}
+      qualityOptions={["720p", "1080p"]}
+      onQualityChange={onQualityChange}
+      onCaptionsToggle={onCaptionsToggle}
+      onFullscreenToggle={() => {}}
+      chapters={[
+        { start_ms: 0, title: "Intro" },
+        { start_ms: 600_000, title: "Main" },
+      ]}
+    />,
+  );
+  await withDuration(mediaRef.current!, 7200, 3600);
+  const more = await vi.waitFor(() => {
+    const found = screen.container.querySelector<HTMLElement>(
+      '[data-slot="media-player-more"]',
+    );
+    if (!found) throw new Error("no More yet");
+    return found;
+  });
+  expect(more.getAttribute("aria-label")).toBe("More Demo controls");
+  // A 24px target at least.
+  const box = more.getBoundingClientRect();
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+  // Whatever left the row is in the menu.
+  const inRow = (selector: string) =>
+    screen.container.querySelector(selector) !== null;
+  await userEvent.click(more);
+  const menu = await vi.waitFor(() => {
+    const node = document.querySelector<HTMLElement>(
+      '[data-slot="dropdown-menu-content"]',
+    );
+    if (!node) throw new Error("menu not open");
+    return node;
+  });
+  const items = () => menu.textContent ?? "";
+  if (!inRow('button[aria-label="Demo quality"]'))
+    expect(items()).toContain("Quality");
+  if (!inRow('button[aria-label="Captions Demo"]'))
+    expect(items()).toContain("Captions");
+  if (!inRow('[data-slot="media-player-chapter-compact"]'))
+    expect(items()).toContain("Chapters");
+  if (!inRow('button[aria-label^="Playback speed"]'))
+    expect(items()).toContain("Playback speed");
+  // And it works from the keyboard: the captions item toggles.
+  const captions = [
+    ...menu.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]'),
+  ].find((node) => node.textContent?.includes("Captions"));
+  if (captions) {
+    captions.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onCaptionsToggle).toHaveBeenCalled();
+  }
+  await userEvent.keyboard("{Escape}");
+  // Still nothing under the controls.
+  const time = screen.container.querySelector<HTMLElement>(
+    '[data-slot="media-player-time"]',
+  )!;
+  const controls = screen.container
+    .querySelector<HTMLElement>('[data-slot="media-player-actions"]')!
+    .children[1]!.getBoundingClientRect();
+  expect(time.getBoundingClientRect().right).toBeLessThanOrEqual(controls.left);
+});
