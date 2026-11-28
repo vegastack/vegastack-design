@@ -1,4 +1,4 @@
-// @vegastack destination-picker@0.143.2 sha256-DBQ8dx15Hj03IKJw1i9AVZ5tD6/Ra9AB77w1f/JRrKM=
+// @vegastack destination-picker@0.143.3 sha256-c0x2dlOP5kjvuIKAnjkv4mXJmruKZKClurk/kXCZ7ME=
 
 "use client";
 

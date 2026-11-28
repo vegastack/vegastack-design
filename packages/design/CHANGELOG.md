@@ -1,5 +1,11 @@
 # @vegastack/design
 
+## 0.36.0
+
+### Minor Changes
+
+- [#1101](https://github.com/vegastack/vegastack-design/pull/1101) [`d8d95a1`](https://github.com/vegastack/vegastack-design/commit/d8d95a16ac888ff1aec6be6acfb3eafb55d3c113) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Transcript: segments take optional `words` (`TranscriptWord`: start, end, text) and the new `currentWordTime` prop marks the word playing in the current line — a highlight in the mark ink, not an underline; only the current row re-renders as the word moves, and a search shows the line's text with its matches.
+
 ## 0.35.0
 
 ### Minor Changes

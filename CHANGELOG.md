@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.143.3] — November 28, 2026
+
+<!-- assembled from 1 changeset: 3a13c0d9e085 -->
+
+### 🔧 Changed components
+
+- Transcript: segments take optional `words` (`TranscriptWord`: start, end, text) and the new `currentWordTime` prop marks the word playing in the current line — a highlight in the mark ink, not an underline; only the current row re-renders as the word moves, and a search shows the line's text with its matches.
+  [`d8d95a1`](https://github.com/VegaStack/vegastack-design/commit/d8d95a1)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.36.0`** (was `0.35.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.143.2 → 0.143.3.
+
 ## [0.143.2] — November 28, 2026
 
 <!-- assembled from 1 changeset: 9ff80210369e -->

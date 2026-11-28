@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.143.2 sha256-npiscqjRSxluh6VZ7x+LtvUqXFZ72V/qba2ay6HXQ5Q=
+// @vegastack sortable-list@0.143.3 sha256-pKtlSwix2bG+1uC01aYIvcwCcBj1eUm/8U1NIoGPZyg=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack input-otp@0.143.2 sha256-WNbryoJWW8xSXkGNLAUj3eQ8ftq1atdAeYrA2D6rPbE=
+// @vegastack input-otp@0.143.3 sha256-2J+fLmfhinmt1xEfET+SuO1R/TZhF0b9WqWGawLnYg0=
 
 "use client";
 

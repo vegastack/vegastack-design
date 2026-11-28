@@ -1,4 +1,4 @@
-// @vegastack health-indicator@0.143.2 sha256-gft7H+uK4lglgHyPmWtuKRhmC28hwvs67niU5E5G+vo=
+// @vegastack health-indicator@0.143.3 sha256-D4oTeyhPRXOEdZeyrtXrvZz6T61tZudqi+SyiiT59r0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

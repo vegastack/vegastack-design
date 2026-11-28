@@ -1,4 +1,4 @@
-// @vegastack input@0.143.2 sha256-rdMDP1Vi7ClwkHLTpKSQpU0W9yEGMsJDkwqjx717ADI=
+// @vegastack input@0.143.3 sha256-CngpxwNh4bbYxZA0LLqgj4TdWh5krk+ALt7aEDVW9nA=
 
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
