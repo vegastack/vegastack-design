@@ -79,6 +79,19 @@ estimate lands past its line once the real rows render; laying them all out cost
 
 <ComponentPreview name="transcript" file="components/preview/transcript.tsx" />
 
+### Current word
+
+Give a segment its `words` (each `{ start, end, text }` in seconds) and pass `currentWordTime`: the
+current line marks the word playing in the mark ink — a highlight, never an underline, and nothing
+around it moves. Between two words the earlier one stays marked. Only the current row re-renders as
+the word changes, so pass the time as finely as your words change. A search shows the line's
+`text` with its matches instead.
+
+<ComponentPreview
+  name="transcriptCurrentWord"
+  file="components/preview/transcript.tsx"
+/>
+
 ### With audio
 
 Read `currentTime` from the player's `<audio>` element on `timeupdate`, and set it in `onSeek`.

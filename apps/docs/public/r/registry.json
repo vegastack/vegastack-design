@@ -17184,7 +17184,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.143.1",
-        "integrity": "sha256-gn8Mg/RVX6GjmqYEjZzJZOqqMUgl9dwR479OqAeDy24="
+        "integrity": "sha256-8uyapcKozNaSsfYlzw+TQJ0MMF/g8EmyvlEDl8MWKBw="
       }
     },
     {

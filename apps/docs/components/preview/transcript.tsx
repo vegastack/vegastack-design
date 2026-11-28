@@ -248,3 +248,43 @@ export function transcriptSpeakers(): ReactNode {
     </Wrapper>
   );
 }
+
+/** Word timings for the first line: the demo marks the word playing as its clock moves. */
+const WORD_SEGMENTS: TranscriptSegment[] = SEGMENTS.map((segment, index) => {
+  if (index > 2) return segment;
+  const tokens = segment.text.split(" ");
+  const step = 7.5 / tokens.length;
+  return {
+    ...segment,
+    words: tokens.map((text, i) => ({
+      start: segment.start + i * step,
+      end: segment.start + (i + 1) * step,
+      text,
+    })),
+  };
+});
+
+function TranscriptCurrentWordDemo(): ReactNode {
+  const [time, setTime] = useState(9.2);
+  return (
+    <Transcript
+      aria-label="Budget review transcript"
+      segments={WORD_SEGMENTS}
+      speakerName={speakerName}
+      currentTime={time}
+      currentWordTime={time}
+      onSeek={setTime}
+      className="h-80 w-full max-w-lg rounded-card border border-border"
+    >
+      <TranscriptList />
+    </Transcript>
+  );
+}
+
+export function transcriptCurrentWord(): ReactNode {
+  return (
+    <Wrapper>
+      <TranscriptCurrentWordDemo />
+    </Wrapper>
+  );
+}

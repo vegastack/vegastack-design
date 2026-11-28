@@ -814,3 +814,112 @@ test("speakerNameMaxLength: a speaker's name is never cut; past the limit it doe
   await userEvent.type(field, "Anna{Enter}");
   expect(onSpeakerRename).toHaveBeenCalledWith("ana", "Anna");
 });
+
+// ── current word ──────────────────────────────────────────────────────────────────────────────
+
+/** Two segments with word timings: "Thanks for joining." 0–1.5 s, "Good morning everyone." 12–14 s. */
+function wordSegments(): TranscriptSegment[] {
+  return [
+    {
+      id: "w0",
+      start: 0,
+      end: 12,
+      speaker: "ana",
+      text: "Thanks for joining.",
+      words: [
+        { start: 0, end: 0.4, text: "Thanks" },
+        { start: 0.5, end: 0.7, text: "for" },
+        { start: 0.8, end: 1.5, text: "joining." },
+      ],
+    },
+    {
+      id: "w1",
+      start: 12,
+      speaker: "raj",
+      text: "Good morning everyone.",
+      words: [
+        { start: 12, end: 12.3, text: "Good" },
+        { start: 12.4, end: 12.9, text: "morning" },
+        { start: 13, end: 14, text: "everyone." },
+      ],
+    },
+  ];
+}
+
+const currentWord = (root: Element) =>
+  root.querySelector<HTMLElement>('[data-slot="transcript-current-word"]');
+
+test("the word playing in the current line is highlighted, and only that one", async () => {
+  const screen = await render(
+    <Harness
+      segments={wordSegments()}
+      currentTime={0}
+      currentWordTime={0.55}
+    />,
+  );
+  await expect
+    .poll(() => currentWord(screen.container)?.textContent)
+    .toBe("for");
+  expect(screen.container.querySelectorAll("mark")).toHaveLength(1);
+  expect(
+    currentWord(screen.container)!.closest('[data-message-id="w0"]'),
+  ).not.toBeNull();
+  // A highlight in the mark ink, never an underline.
+  expect(currentWord(screen.container)!.className).toContain("bg-mark");
+  expect(
+    getComputedStyle(currentWord(screen.container)!).textDecorationLine,
+  ).toBe("none");
+  // The words read as the line does.
+  expect(
+    rowOf(screen.container, "w0").querySelector(
+      '[data-slot="transcript-text"]',
+    )!.textContent,
+  ).toBe("Thanks for joining.");
+
+  // Between two words the earlier one stays marked.
+  await screen.rerender(
+    <Harness
+      segments={wordSegments()}
+      currentTime={0}
+      currentWordTime={0.75}
+    />,
+  );
+  await expect
+    .poll(() => currentWord(screen.container)?.textContent)
+    .toBe("for");
+
+  // The next line: its word, and the first line keeps none.
+  await screen.rerender(
+    <Harness
+      segments={wordSegments()}
+      currentTime={12}
+      currentWordTime={12.5}
+    />,
+  );
+  await expect
+    .poll(() => currentWord(screen.container)?.textContent)
+    .toBe("morning");
+  expect(
+    currentWord(screen.container)!.closest('[data-message-id="w1"]'),
+  ).not.toBeNull();
+  await expectNoA11yViolations(screen.container);
+});
+
+test("a search shows the line's text with its matches, not the word highlight", async () => {
+  const screen = await render(
+    <Harness
+      search
+      segments={wordSegments()}
+      currentTime={0}
+      currentWordTime={0.55}
+    />,
+  );
+  await userEvent.type(
+    screen.getByRole("searchbox", { name: "Search transcript" }),
+    "joining",
+  );
+  await expect.poll(() => currentWord(screen.container)).toBeNull();
+  await expect
+    .poll(() => screen.container.querySelector("mark")?.textContent)
+    .toBe("joining");
+});
