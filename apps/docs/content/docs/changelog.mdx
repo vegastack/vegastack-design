@@ -10,6 +10,18 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.143.4] — November 29, 2026
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.36.1`** (was `0.36.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.143.3 → 0.143.4.
+
+### 🐛 Fixed
+
+- Media players: a video starts at its `defaultPlaybackRate` even before anyone points at it (the overlay's controls mount only then), and a speed the viewer picks is no longer reset to the default when the overlay hides and shows its controls again; the chosen speed survives a source reload, and `onPlaybackRateChange` still fires once per change. New export: `applyDefaultPlaybackRate`.
+  [`a4a5234`](https://github.com/VegaStack/vegastack-design/commit/a4a5234)
+
 ## [0.143.3] — November 28, 2026
 
 ### 🔧 Changed components

@@ -1,5 +1,11 @@
 # @vegastack/design
 
+## 0.36.1
+
+### Patch Changes
+
+- [#1102](https://github.com/vegastack/vegastack-design/pull/1102) [`a4a5234`](https://github.com/vegastack/vegastack-design/commit/a4a5234c19876ce040e9b2f90df88cb22e8adede) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Media players: a video starts at its `defaultPlaybackRate` even before anyone points at it (the overlay's controls mount only then), and a speed the viewer picks is no longer reset to the default when the overlay hides and shows its controls again; the chosen speed survives a source reload, and `onPlaybackRateChange` still fires once per change. New export: `applyDefaultPlaybackRate`.
+
 ## 0.36.0
 
 ### Minor Changes
