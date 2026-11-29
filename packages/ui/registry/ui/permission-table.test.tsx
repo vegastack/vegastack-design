@@ -403,6 +403,8 @@ test("groups nest at any depth, and a search keeps a matching group's targets or
   await expect.element(page.getByText("Deep roadmap")).not.toBeInTheDocument();
   await search.fill("plan");
   await expect.element(page.getByText("Deep roadmap")).toBeVisible();
+  await search.fill("plans");
+  await expect.element(page.getByText("Deep roadmap")).toBeVisible();
   // A fold toggle points at its panel only while the panel is there.
   await search.fill("");
   for (const toggle of screen.container.querySelectorAll(

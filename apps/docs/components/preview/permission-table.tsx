@@ -8,6 +8,7 @@ import {
   PermissionTable,
   PermissionTableSkeleton,
   type PermissionTableOption,
+  type PermissionTableProps,
   type PermissionTableRow,
 } from "@/components/ui/permission-table";
 
@@ -131,88 +132,94 @@ function apply(
   });
 }
 
-const ORIGINAL = new Map<string, Level>();
-(function index(rows: PermissionTableRow<Level>[]) {
-  for (const row of rows) {
-    ORIGINAL.set(row.id, row.value);
-    if (row.children) index(row.children);
-  }
-})(ROWS);
-
-/** "Use the default": the row's own rules go and it follows its default again. */
+/**
+ * "Use the default": the row's own rules go and it follows the level above it again — a target its
+ * group's answer, a group or a top-level row "Every document".
+ */
 function reset(
   rows: PermissionTableRow<Level>[],
   id: string,
+  above?: Level,
 ): PermissionTableRow<Level>[] {
+  const top = rows.find((row) => row.id === "all")?.value;
   return rows.map((row) => {
+    const fallback = above ?? (row.id === "all" ? undefined : top);
     const next: PermissionTableRow<Level> =
       row.id === id
         ? {
             ...row,
             rules: undefined,
-            value: ORIGINAL.get(row.id) ?? row.value,
+            value: fallback ?? row.value,
             inherited: true,
             inheritedFrom: row.defaultFrom ?? row.inheritedFrom,
           }
         : row;
     return next.children
-      ? { ...next, children: reset(next.children, id) }
+      ? { ...next, children: reset(next.children, id, next.value) }
       : next;
   });
 }
 
-/** Changes one rule of one row: `null` removes it. */
-function editRule(
+/** Applies `change` to the rules of one row. */
+function mapRules(
   rows: PermissionTableRow<Level>[],
   rowId: string,
-  ruleKey: string,
-  change: { locked: boolean } | null,
+  change: (
+    rules: NonNullable<PermissionTableRow<Level>["rules"]>,
+    row: PermissionTableRow<Level>,
+  ) => PermissionTableRow<Level>["rules"],
 ): PermissionTableRow<Level>[] {
   return rows.map((row) => {
-    const next: PermissionTableRow<Level> =
-      row.id === rowId
-        ? {
-            ...row,
-            rules: (row.rules ?? []).flatMap((rule) =>
-              rule.key !== ruleKey
-                ? [rule]
-                : change
-                  ? [{ ...rule, ...change }]
-                  : [],
+    const next =
+      row.id === rowId ? { ...row, rules: change(row.rules ?? [], row) } : row;
+    return next.children
+      ? { ...next, children: mapRules(next.children, rowId, change) }
+      : next;
+  });
+}
+
+let ruleCount = 0;
+
+/** The rows as state, with every handler the table offers wired to them. */
+function useRows(initial: PermissionTableRow<Level>[], admin = false) {
+  const [rows, setRows] = useState(initial);
+  return {
+    rows,
+    onChange: (id: string, change: { value?: Level; locked?: boolean }) =>
+      setRows((current) => apply(current, id, change)),
+    onUseDefault: (id: string) => setRows((current) => reset(current, id)),
+    // A fixed example condition stands in for the caller's condition editor.
+    onAddRule: (id: string) =>
+      setRows((current) =>
+        mapRules(current, id, (rules, row) => [
+          ...rules,
+          {
+            key: `added-${++ruleCount}`,
+            value: row.value,
+            condition: "Only in working hours",
+            editable: true,
+          },
+        ]),
+      ),
+    onRemoveRule: (id: string, key: string) =>
+      setRows((current) =>
+        mapRules(current, id, (rules) =>
+          rules.filter((rule) => rule.key !== key),
+        ),
+      ),
+    ...(admin
+      ? {
+          onRuleLockChange: (id: string, key: string, locked: boolean) =>
+            setRows((current) =>
+              mapRules(current, id, (rules) =>
+                rules.map((rule) =>
+                  rule.key === key ? { ...rule, locked } : rule,
+                ),
+              ),
             ),
-          }
-        : row;
-    return next.children
-      ? { ...next, children: editRule(next.children, rowId, ruleKey, change) }
-      : next;
-  });
-}
-
-/** "Add a condition": a fixed example condition stands in for the caller's editor. */
-function addRule(
-  rows: PermissionTableRow<Level>[],
-  rowId: string,
-): PermissionTableRow<Level>[] {
-  return rows.map((row) => {
-    const next: PermissionTableRow<Level> =
-      row.id === rowId
-        ? {
-            ...row,
-            rules: [
-              ...(row.rules ?? []),
-              {
-                key: `${row.id}-${(row.rules?.length ?? 0) + 1}`,
-                value: row.value,
-                condition: "Only in working hours",
-                editable: true,
-              },
-            ],
-          }
-        : row;
-    return next.children
-      ? { ...next, children: addRule(next.children, rowId) }
-      : next;
-  });
+        }
+      : {}),
+  };
 }
 
 function Column({
@@ -229,18 +236,16 @@ function Column({
   );
 }
 
+const lockable = (
+  row: PermissionTableRow<Level>,
+): PermissionTableRow<Level> => ({
+  ...row,
+  lockable: !row.locked || row.locked.by === "you",
+  ...(row.children ? { children: row.children.map(lockable) } : {}),
+});
+
 function Live({ admin = false, width }: { admin?: boolean; width?: string }) {
-  const [rows, setRows] = useState<PermissionTableRow<Level>[]>(() =>
-    admin
-      ? ROWS.map(function lockable(row): PermissionTableRow<Level> {
-          return {
-            ...row,
-            lockable: !row.locked || row.locked.by === "you",
-            children: row.children?.map(lockable),
-          };
-        })
-      : ROWS,
-  );
+  const table = useRows(admin ? ROWS.map(lockable) : ROWS, admin);
   return (
     <Column width={width}>
       <PermissionTable
@@ -251,21 +256,30 @@ function Live({ admin = false, width }: { admin?: boolean; width?: string }) {
         meta="12 documents"
         note="New documents follow Every document."
         options={OPTIONS}
-        rows={rows}
-        onChange={(id, change) =>
-          setRows((current) => apply(current, id, change))
-        }
-        onUseDefault={(id) => setRows((current) => reset(current, id))}
-        onAddRule={(id) => setRows((current) => addRule(current, id))}
-        onRemoveRule={(id, key) =>
-          setRows((current) => editRule(current, id, key, null))
-        }
-        onRuleLockChange={
-          admin
-            ? (id, key, locked) =>
-                setRows((current) => editRule(current, id, key, { locked }))
-            : undefined
-        }
+        {...table}
+      />
+    </Column>
+  );
+}
+
+/** One stateful table, for the smaller examples. */
+function Example({
+  title,
+  rows,
+  labels,
+}: {
+  title: string;
+  rows: PermissionTableRow<Level>[];
+  labels?: PermissionTableProps<Level>["labels"];
+}) {
+  const table = useRows(rows);
+  return (
+    <Column>
+      <PermissionTable
+        title={title}
+        options={OPTIONS}
+        {...(labels ? { labels } : {})}
+        {...table}
       />
     </Column>
   );
@@ -295,58 +309,41 @@ export function permissionTableReadOnly(): ReactNode {
 
 export function permissionTableMixed(): ReactNode {
   return (
-    <Column>
-      <PermissionTable
-        title="Team drive"
-        options={OPTIONS}
-        rows={[{ ...ROWS[0]!, mixed: true }, ...ROWS.slice(1)]}
-        onChange={() => undefined}
-      />
-    </Column>
+    <Example
+      title="Team drive"
+      rows={[{ ...ROWS[0]!, mixed: true }, ...ROWS.slice(1)]}
+    />
   );
 }
 
+const MANY: PermissionTableRow<Level>[] = [
+  {
+    id: "folder:archive",
+    label: "Archive · 88",
+    value: "view",
+    inherited: true,
+    inheritedFrom: "the workspace",
+    children: Array.from({ length: 88 }, (_, index) =>
+      doc(`archive-${index}`, `Archived report ${index + 1}`),
+    ),
+  },
+];
+
 export function permissionTableMany(): ReactNode {
-  const many: PermissionTableRow<Level>[] = [
-    {
-      id: "folder:archive",
-      label: "Archive · 88",
-      value: "view",
-      inherited: true,
-      inheritedFrom: "the workspace",
-      children: Array.from({ length: 88 }, (_, index) =>
-        doc(`archive-${index}`, `Archived report ${index + 1}`),
-      ),
-    },
-  ];
-  return (
-    <Column>
-      <PermissionTable
-        title="Archive"
-        options={OPTIONS}
-        rows={many}
-        onChange={() => undefined}
-      />
-    </Column>
-  );
+  return <Example title="Archive" rows={MANY} />;
 }
 
 export function permissionTableLabels(): ReactNode {
   return (
-    <Column>
-      <PermissionTable
-        title="Team drive"
-        options={OPTIONS}
-        rows={ROWS.slice(0, 2)}
-        labels={{
-          inheritedFrom: (from) => `Inherited from ${from}`,
-          reset: "Inherit again",
-          resetDescription: (from) => `Matches ${from}.`,
-        }}
-        onChange={() => undefined}
-        onUseDefault={() => undefined}
-      />
-    </Column>
+    <Example
+      title="Team drive"
+      rows={ROWS.slice(0, 2)}
+      labels={{
+        inheritedFrom: (from) => `Inherited from ${from}`,
+        reset: "Inherit again",
+        resetDescription: (from) => `Matches ${from}.`,
+      }}
+    />
   );
 }
 

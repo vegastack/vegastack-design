@@ -597,8 +597,13 @@ function Group<Value extends string>({
   shared: Shared<Value>;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
-  // Folded during a search: the query it was folded at. A new query opens it again.
+  // Folded during a search: the query it was folded at. Any change to the query opens it again.
   const [foldedAt, setFoldedAt] = React.useState<string | null>(null);
+  const [seenQuery, setSeenQuery] = React.useState(query);
+  if (seenQuery !== query) {
+    setSeenQuery(query);
+    setFoldedAt(null);
+  }
   const [all, setAll] = React.useState(false);
   const panelId = React.useId();
   const { labels } = shared;
