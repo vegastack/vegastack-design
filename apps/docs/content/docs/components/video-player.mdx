@@ -34,7 +34,9 @@ import { VideoPlayer } from "@/components/ui/video-player";
 The video surface owns a hover-revealed overlay transport: a thin media progress rail that expands
 smoothly on hover or focus, then play/pause, time, volume, speed, and fullscreen in the lower row.
 `poster` shows in the frame until playback starts — store one at upload with `probeVideo` from the
-`media-probe` lib — and the player never autoplays. The speed control says the rate ("1.2×") and
+`media-probe` lib — under a play button, so a still never reads as a finished picture. A video with
+no poster and no loaded frame shows the button over a quiet frame with its `label` under it, never a
+bare grey box. The player never autoplays. The speed control says the rate ("1.2×") and
 opens the list; a Quality gear appears only when you pass `qualityOptions` (and switch renditions
 in `onQualityChange`), since a single stored file has one. The docs preview uses a 90-second local MP4 fixture, so it can play
 without network access.

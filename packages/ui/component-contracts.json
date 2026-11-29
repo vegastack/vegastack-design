@@ -53910,7 +53910,9 @@
                 "video-player-frame",
                 "video-player-header",
                 "video-player-loading",
-                "video-player-media"
+                "video-player-media",
+                "video-player-start",
+                "video-player-start-label"
               ]
             },
             {
