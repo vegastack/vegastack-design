@@ -1,4 +1,4 @@
-// @vegastack video-player@0.144.0 sha256-jBJviquZ4yj6tpzOrBtg8kpV46IELDminh+ANbyo5vk=
+// @vegastack video-player@0.144.0 sha256-MTinXs8iSYnq7ksSBI70AT65DAO4Bq71mSMppc9R3qE=
 
 "use client";
 
@@ -1137,6 +1137,10 @@ export function VideoPlayer({
       if (media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
         setHasFrame(true);
     };
+    // A new source begins again; a renewed address for the same video (still playing, or past its
+    // start) reads as started at once, in the same commit.
+    setStarted(false);
+    setHasFrame(false);
     start();
     frame();
     media.addEventListener("play", start);
@@ -1149,7 +1153,7 @@ export function VideoPlayer({
       media.removeEventListener("timeupdate", start);
       media.removeEventListener("loadeddata", frame);
     };
-  }, []);
+  }, [sourceKey]);
 
   React.useImperativeHandle(
     controllerRef,

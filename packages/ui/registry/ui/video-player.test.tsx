@@ -894,6 +894,27 @@ test("offers a play button before the first play, naming a video that has no pos
   await vi.waitFor(() => expect(start()).toBeNull());
 });
 
+test("a new source starts with the play button again", async () => {
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  const screen = await render(
+    <VideoPlayer mediaRef={mediaRef} src={SOURCE} poster="/a.jpg" label="A" />,
+  );
+  const start = () =>
+    screen.container.querySelector("[data-slot=video-player-start]");
+  start()!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  await vi.waitFor(() => expect(start()).toBeNull());
+  mediaRef.current!.pause();
+  await screen.rerender(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      src={`${SOURCE}#b`}
+      poster="/b.jpg"
+      label="B"
+    />,
+  );
+  await vi.waitFor(() => expect(start()).not.toBeNull());
+});
+
 test("a video with no poster shows its name under the play button, not a bare frame", async () => {
   // Nothing loads before the press (a public link's page): no poster and no frame to look at.
   const screen = await render(
