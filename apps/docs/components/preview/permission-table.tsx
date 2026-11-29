@@ -131,6 +131,15 @@ function apply(
   });
 }
 
+const ORIGINAL = new Map<string, Level>();
+(function index(rows: PermissionTableRow<Level>[]) {
+  for (const row of rows) {
+    ORIGINAL.set(row.id, row.value);
+    if (row.children) index(row.children);
+  }
+})(ROWS);
+
+/** "Use the default": the row's own rules go and it follows its default again. */
 function reset(
   rows: PermissionTableRow<Level>[],
   id: string,
@@ -141,12 +150,67 @@ function reset(
         ? {
             ...row,
             rules: undefined,
+            value: ORIGINAL.get(row.id) ?? row.value,
             inherited: true,
             inheritedFrom: row.defaultFrom ?? row.inheritedFrom,
           }
         : row;
     return next.children
       ? { ...next, children: reset(next.children, id) }
+      : next;
+  });
+}
+
+/** Changes one rule of one row: `null` removes it. */
+function editRule(
+  rows: PermissionTableRow<Level>[],
+  rowId: string,
+  ruleKey: string,
+  change: { locked: boolean } | null,
+): PermissionTableRow<Level>[] {
+  return rows.map((row) => {
+    const next: PermissionTableRow<Level> =
+      row.id === rowId
+        ? {
+            ...row,
+            rules: (row.rules ?? []).flatMap((rule) =>
+              rule.key !== ruleKey
+                ? [rule]
+                : change
+                  ? [{ ...rule, ...change }]
+                  : [],
+            ),
+          }
+        : row;
+    return next.children
+      ? { ...next, children: editRule(next.children, rowId, ruleKey, change) }
+      : next;
+  });
+}
+
+/** "Add a condition": a fixed example condition stands in for the caller's editor. */
+function addRule(
+  rows: PermissionTableRow<Level>[],
+  rowId: string,
+): PermissionTableRow<Level>[] {
+  return rows.map((row) => {
+    const next: PermissionTableRow<Level> =
+      row.id === rowId
+        ? {
+            ...row,
+            rules: [
+              ...(row.rules ?? []),
+              {
+                key: `${row.id}-${(row.rules?.length ?? 0) + 1}`,
+                value: row.value,
+                condition: "Only in working hours",
+                editable: true,
+              },
+            ],
+          }
+        : row;
+    return next.children
+      ? { ...next, children: addRule(next.children, rowId) }
       : next;
   });
 }
@@ -192,10 +256,16 @@ function Live({ admin = false, width }: { admin?: boolean; width?: string }) {
           setRows((current) => apply(current, id, change))
         }
         onUseDefault={(id) => setRows((current) => reset(current, id))}
-        onAddRule={() => undefined}
-        onEditRule={() => undefined}
-        onRemoveRule={() => undefined}
-        onRuleLockChange={admin ? () => undefined : undefined}
+        onAddRule={(id) => setRows((current) => addRule(current, id))}
+        onRemoveRule={(id, key) =>
+          setRows((current) => editRule(current, id, key, null))
+        }
+        onRuleLockChange={
+          admin
+            ? (id, key, locked) =>
+                setRows((current) => editRule(current, id, key, { locked }))
+            : undefined
+        }
       />
     </Column>
   );

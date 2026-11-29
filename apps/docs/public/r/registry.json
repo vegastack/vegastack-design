@@ -19644,7 +19644,7 @@
         "whenToUse": "Setting an answer per target for many targets at once — access levels, policies or permissions per resource, grouped, with inherited and locked values and rules.",
         "whenNotToUse": "One person's access on a sharing row (PermissionMenu), or an agent's tools in the chat family (ToolPermissionList).",
         "version": "0.146.1",
-        "integrity": "sha256-FzzE2JMh5zZ5LTt2Hx8sKwIqSFb/S1Uo2UhqT5pQy8g="
+        "integrity": "sha256-++TXlO7H4qivbBUhiHHEWiOZG2WdpNoanWjm4pi1HOo="
       }
     },
     {

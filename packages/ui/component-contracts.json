@@ -36697,8 +36697,11 @@
               "values": [
                 "permission-table",
                 "permission-table-empty",
+                "permission-table-header",
                 "permission-table-icon",
-                "permission-table-note"
+                "permission-table-meta",
+                "permission-table-note",
+                "permission-table-title"
               ]
             }
           ],

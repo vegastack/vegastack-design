@@ -1,4 +1,4 @@
-// @vegastack permission-table@0.146.1 sha256-FzzE2JMh5zZ5LTt2Hx8sKwIqSFb/S1Uo2UhqT5pQy8g=
+// @vegastack permission-table@0.146.1 sha256-++TXlO7H4qivbBUhiHHEWiOZG2WdpNoanWjm4pi1HOo=
 
 "use client";
 
@@ -535,6 +535,56 @@ function Row<Value extends string>({
   );
 }
 
+/**
+ * The rows a search keeps: a row whose label matches keeps everything under it; a group whose
+ * label doesn't match keeps only the descendants that do.
+ */
+function narrow<Value extends string>(
+  rows: PermissionTableRow<Value>[],
+  query: string,
+): PermissionTableRow<Value>[] {
+  return rows.flatMap((row) => {
+    if (row.label.toLowerCase().includes(query)) return [row];
+    if (!row.children) return [];
+    const children = narrow(row.children, query);
+    return children.length ? [{ ...row, children }] : [];
+  });
+}
+
+/** One level of rows: groups fold (at any depth); a leaf beside groups lines up with their labels. */
+function RowItems<Value extends string>({
+  rows,
+  query,
+  defaultOpen,
+  shared,
+}: {
+  rows: PermissionTableRow<Value>[];
+  query: string;
+  defaultOpen: boolean;
+  shared: Shared<Value>;
+}) {
+  const hasGroups = rows.some(isGroup);
+  return rows.map((row) =>
+    isGroup(row) ? (
+      <Group
+        key={row.id}
+        row={row}
+        query={query}
+        defaultOpen={defaultOpen}
+        shared={shared}
+      />
+    ) : (
+      <li
+        key={row.id}
+        // Past the groups' ›, so every label at this level starts at one x.
+        className={cn("min-w-0", hasGroups && "ps-7")}
+      >
+        <Row row={row} shared={shared} />
+      </li>
+    ),
+  );
+}
+
 function Group<Value extends string>({
   row,
   query,
@@ -547,13 +597,14 @@ function Group<Value extends string>({
   shared: Shared<Value>;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
+  // Folded during a search: the query it was folded at. A new query opens it again.
+  const [foldedAt, setFoldedAt] = React.useState<string | null>(null);
   const [all, setAll] = React.useState(false);
   const panelId = React.useId();
   const { labels } = shared;
-  const children = (row.children ?? []).filter(
-    (child) => !query || child.label.toLowerCase().includes(query),
-  );
-  const shown = open || Boolean(query);
+  // `row` arrives already narrowed to the search (`narrow`).
+  const children = row.children ?? [];
+  const shown = query ? foldedAt !== query : open;
   const visible = all || query ? children : children.slice(0, FIRST);
   return (
     <li
@@ -567,12 +618,16 @@ function Group<Value extends string>({
             size="icon-xs"
             variant="ghost"
             aria-expanded={shown}
-            aria-controls={panelId}
+            aria-controls={shown ? panelId : undefined}
             aria-label={
               shown ? labels.hideGroup(row.label) : labels.showGroup(row.label)
             }
             className="mt-2 shrink-0 aria-expanded:bg-transparent"
-            onClick={() => setOpen((value) => !value)}
+            onClick={() =>
+              query
+                ? setFoldedAt(shown ? query : null)
+                : setOpen((value) => !value)
+            }
           >
             <ChevronRight
               aria-hidden
@@ -596,11 +651,12 @@ function Group<Value extends string>({
           aria-label={row.label}
           className="flex min-w-0 flex-col ps-7"
         >
-          {visible.map((child) => (
-            <li key={child.id} className="min-w-0">
-              <Row row={child} shared={shared} />
-            </li>
-          ))}
+          <RowItems
+            rows={visible}
+            query={query}
+            defaultOpen={defaultOpen}
+            shared={shared}
+          />
           {!all && !query && children.length > FIRST ? (
             <li>
               <Button
@@ -715,13 +771,7 @@ export function PermissionTable<Value extends string = string>({
     readOnly,
     lockColumn: anyLockable(rows),
   };
-  const matches = (row: PermissionTableRow<Value>) =>
-    row.label.toLowerCase().includes(query) ||
-    (row.children ?? []).some((child) =>
-      child.label.toLowerCase().includes(query),
-    );
-  const shownRows = query ? rows.filter(matches) : rows;
-  const hasGroups = rows.some(isGroup);
+  const shownRows = query ? narrow(rows, query) : rows;
   return (
     <section
       data-slot="permission-table"
@@ -730,7 +780,10 @@ export function PermissionTable<Value extends string = string>({
       {...props}
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        <header
+          data-slot="permission-table-header"
+          className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2"
+        >
           <div className="flex min-w-0 flex-1 basis-48 items-center gap-2">
             {icon ? (
               <span
@@ -742,12 +795,16 @@ export function PermissionTable<Value extends string = string>({
             ) : null}
             <h3
               id={titleId}
+              data-slot="permission-table-title"
               className="min-w-0 truncate text-sm font-semibold text-foreground"
             >
               {title}
             </h3>
             {meta ? (
-              <span className="min-w-0 truncate text-xs text-muted-foreground">
+              <span
+                data-slot="permission-table-meta"
+                className="min-w-0 truncate text-xs text-muted-foreground"
+              >
                 {meta}
               </span>
             ) : null}
@@ -787,25 +844,12 @@ export function PermissionTable<Value extends string = string>({
         </p>
       ) : (
         <ul className="flex min-w-0 flex-col divide-y divide-border">
-          {shownRows.map((row) =>
-            isGroup(row) ? (
-              <Group
-                key={row.id}
-                row={row}
-                query={query}
-                defaultOpen={defaultExpanded ?? total <= OPEN_UP_TO}
-                shared={shared}
-              />
-            ) : (
-              <li
-                key={row.id}
-                // A leaf beside groups lines its label up with theirs, past their ›.
-                className={cn("min-w-0", hasGroups && "ps-7")}
-              >
-                <Row row={row} shared={shared} />
-              </li>
-            ),
-          )}
+          <RowItems
+            rows={shownRows}
+            query={query}
+            defaultOpen={defaultExpanded ?? total <= OPEN_UP_TO}
+            shared={shared}
+          />
         </ul>
       )}
     </section>

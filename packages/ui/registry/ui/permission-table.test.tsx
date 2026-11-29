@@ -369,3 +369,54 @@ test("a locked row's rules can't be edited or removed", async () => {
     .element(page.getByRole("button", { name: "Remove" }))
     .not.toBeInTheDocument();
 });
+
+test("groups nest at any depth, and a search keeps a matching group's targets or the matching descendants", async () => {
+  const screen = await render(
+    <PermissionTable
+      title="Drive"
+      options={OPTIONS}
+      searchable
+      rows={[
+        {
+          ...leaf("folder:a", "Team"),
+          children: [
+            {
+              ...leaf("folder:b", "Plans"),
+              children: [leaf("doc:deep", "Deep roadmap")],
+            },
+            leaf("doc:notes", "Notes"),
+          ],
+        },
+      ]}
+      onChange={vi.fn()}
+    />,
+  );
+  await expect.element(page.getByText("Deep roadmap")).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Search Drive" });
+  await search.fill("deep");
+  await expect.element(page.getByText("Deep roadmap")).toBeVisible();
+  await expect.element(page.getByText("Notes")).not.toBeInTheDocument();
+  await search.fill("plans");
+  await expect.element(page.getByText("Deep roadmap")).toBeVisible();
+  // Folding works during a search; a new query opens it again.
+  await page.getByRole("button", { name: "Hide Plans" }).click();
+  await expect.element(page.getByText("Deep roadmap")).not.toBeInTheDocument();
+  await search.fill("plan");
+  await expect.element(page.getByText("Deep roadmap")).toBeVisible();
+  // A fold toggle points at its panel only while the panel is there.
+  await search.fill("");
+  for (const toggle of screen.container.querySelectorAll(
+    "button[aria-controls]",
+  )) {
+    expect(
+      document.getElementById(toggle.getAttribute("aria-controls")!),
+    ).not.toBeNull();
+  }
+  await page.getByRole("button", { name: "Hide Team" }).click();
+  expect(
+    page
+      .getByRole("button", { name: "Show Team" })
+      .element()
+      .hasAttribute("aria-controls"),
+  ).toBe(false);
+});
