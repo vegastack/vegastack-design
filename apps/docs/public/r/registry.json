@@ -538,7 +538,7 @@
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (Sheet side=\"bottom\").",
         "version": "0.143.3",
-        "integrity": "sha256-9swploL7tu+V2kNz2NHQdQ2ry+85qfcorxz0/xbfbSc="
+        "integrity": "sha256-Uo+WeRl7UbFhhXBbjevYCOtA8s9SRMKgM1h2+kFOUOs="
       }
     },
     {

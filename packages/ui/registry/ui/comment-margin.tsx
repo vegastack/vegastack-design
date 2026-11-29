@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.143.3 sha256-9swploL7tu+V2kNz2NHQdQ2ry+85qfcorxz0/xbfbSc=
+// @vegastack comment-margin@0.143.3 sha256-Uo+WeRl7UbFhhXBbjevYCOtA8s9SRMKgM1h2+kFOUOs=
 
 "use client";
 
@@ -234,6 +234,12 @@ export interface CommentPopoverProps {
   container?: HTMLElement | null;
   /** Its accessible name. @default "Comment thread" */
   label?: string;
+  /**
+   * The element the anchor sits in (a media player), so the popover follows it when one of its
+   * scroll containers scrolls or it resizes, not only when the window does.
+   * @default undefined
+   */
+  anchorElement?: Element | null;
   /** Classes for the popup. @default undefined */
   className?: string;
 }
@@ -261,6 +267,7 @@ export function CommentPopover({
   align = "start",
   container,
   label = "Comment thread",
+  anchorElement,
   className,
 }: CommentPopoverProps) {
   const themeScope = useInternalThemeScope();
@@ -280,8 +287,9 @@ export function CommentPopover({
           ? at()
           : (at ?? new DOMRect(0, 0, 0, 0));
       },
+      contextElement: anchorElement ?? undefined,
     }),
-    [],
+    [anchorElement],
   );
   return (
     <PopoverPrimitive.Root

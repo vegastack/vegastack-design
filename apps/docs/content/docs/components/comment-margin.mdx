@@ -72,7 +72,7 @@ each for its exit.
 
 On a media scrubber, anchor it to a moment: `side="top"` and `align="center"` open it above the spot,
 `anchorRect` may be a function read every time it positions (so it follows the page as it scrolls),
-and `container` keeps it inside a fullscreen player. `onOpenChange` hands back Base UI's change
+`container` keeps it inside a fullscreen player, and `anchorElement` (the player) lets it follow the scroll containers around it. `onOpenChange` hands back Base UI's change
 details: call `details.cancel()` on an `outside-press` that landed on the scrubber, which chooses the
 stretch a comment is about rather than closing it. `label` names it ("Comment at 1:04").
 
