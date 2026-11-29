@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.144.0] — November 29, 2026
+
+<!-- assembled from 1 changeset: 4f110c4385be -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.143.5 → 0.144.0.
+
+### 🐛 Fixed
+
+- `AudioPlayer` takes `skipRanges` (as `VideoPlayer` does) for previewing an edit before it renders — best effort, not a way to hide content: the player goes silent shortly before a range and jumps past it, playback starting inside a range or ranges added while it plays jump out at once, and the scrubber, readout, keyboard and floating pill run on the time left. The person's own mute and the `muted` prop are kept apart from that silence. A global track takes `skipRanges`, `onTimeChange` and `onPlayStateChange` (told `false` when the recording is closed or replaced while it plays), and opening the same recording again updates them in place. `maxDecodeBytes={0}` never downloads the file to decode it: flat bars until stored `peaks` arrive. Pins too close to draw apart open a list of every comment and reaction they hold, each with its time. New exports: `useMediaSkipRanges`, `isMediaMuted`, `setMediaMuted`.
+  [`dde286c`](https://github.com/VegaStack/vegastack-design/commit/dde286c)
+
 ## [0.143.5] — November 29, 2026
 
 <!-- assembled from 1 changeset: 26beeeee574a -->
