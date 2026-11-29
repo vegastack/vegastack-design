@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.146.2] — November 29, 2026
+
+<!-- assembled from 1 changeset: 258f13f83670 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.146.1 → 0.146.2.
+
+### 🐛 Fixed
+
+- `AudioWaveform` fits its 3px bars inside its padding, so a card's `px-4` keeps its margins instead of filling with bars.
+  [`aa704c6`](https://github.com/VegaStack/vegastack-design/commit/aa704c6)
+
 ## [0.146.1] — November 29, 2026
 
 <!-- assembled from 1 changeset: 90726aa753fd -->

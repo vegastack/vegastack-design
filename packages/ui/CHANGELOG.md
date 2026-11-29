@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.146.2
+
+### Patch Changes
+
+- [#1108](https://github.com/vegastack/vegastack-design/pull/1108) [`aa704c6`](https://github.com/vegastack/vegastack-design/commit/aa704c6f9c6121e06dbd3a79e7cbeb431454dfba) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `AudioWaveform` fits its 3px bars inside its padding, so a card's `px-4` keeps its margins instead of filling with bars.
+
 ## 0.146.1
 
 ### Patch Changes
