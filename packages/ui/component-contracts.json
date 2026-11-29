@@ -13051,6 +13051,15 @@
           }
         },
         {
+          "name": "CommentPopoverAnchor",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comment-margin.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "CommentPopoverProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/comment-margin.tsx",
@@ -30325,6 +30334,33 @@
           }
         },
         {
+          "name": "MediaRange",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "playheadAnchor",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "useKeepsSpace",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
           "name": "useMediaShortcuts",
           "kind": "hook",
           "source": "packages/ui/registry/ui/media-player-controls.tsx",
@@ -30554,6 +30590,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/person-avatar",
         "@vegastack/slider",
         "@vegastack/spinner",
         "@vegastack/tooltip"

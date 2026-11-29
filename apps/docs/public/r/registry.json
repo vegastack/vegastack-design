@@ -538,7 +538,7 @@
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (Sheet side=\"bottom\").",
         "version": "0.143.3",
-        "integrity": "sha256-h/TD4K8KhT1DK5HxxjILAGgHGGCq6nxNimY/c1LqDSY="
+        "integrity": "sha256-9swploL7tu+V2kNz2NHQdQ2ry+85qfcorxz0/xbfbSc="
       }
     },
     {
@@ -899,7 +899,7 @@
         "whenToUse": "A single audio asset that needs a compact, branded transport with rewind/forward, a tappable speed control, keyboard shortcuts, and a two-line mobile layout with an optional transcript control; `docked` pins a closable player to the bottom of a scroll column, a function `src` resolves a signed URL on first play, `actionsRef` seeks it from a transcript or chapter list, and `peaks` draws a stored waveform without downloading the file.",
         "whenNotToUse": "Playlists, queue management, waveform editing, audio recording, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.144.0",
-        "integrity": "sha256-VWsjcf/Bwwu7labcMfpeSPnetPN8aO3u9X+/DNoVoUk="
+        "integrity": "sha256-iARmWEDJSlJKnjO/wim77NiYgQkHZwq2toNmJGJJLhU="
       }
     },
     {
@@ -17016,6 +17016,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/person-avatar",
         "@vegastack/slider",
         "@vegastack/spinner",
         "@vegastack/tooltip"
@@ -17031,7 +17032,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.144.0",
-        "integrity": "sha256-Z8/yXpcp1Xy7el/ptCQcYLPXfnynTYmWHHohW4RiwNA="
+        "integrity": "sha256-heLtqYko6Dikd2kCpomkM/7x1NdUaCL2WjwpEN+vgTM="
       }
     },
     {
@@ -21297,7 +21298,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.144.0",
-        "integrity": "sha256-s662yOcZWONUZ77ehhwOrI+YA5XlJPFubc7n2xwBnhg="
+        "integrity": "sha256-epY70ZLyabmv7iJJGZt+BTlMHQBHMg4kmE5GyrQgLpo="
       }
     },
     {

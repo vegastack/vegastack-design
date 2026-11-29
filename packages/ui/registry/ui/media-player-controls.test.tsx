@@ -6,6 +6,7 @@ import { expectNoA11yViolations } from "../../test/a11y";
 import {
   MediaPlayerControls,
   clampTime,
+  playheadAnchor,
   formatDefaultTime,
   formatPlaybackRate,
   getMediaDuration,
@@ -479,11 +480,12 @@ test("pins each comment and reaction above the rail, on the media's clock", asyn
     .poll(() => pins(screen.container).map((pin) => pin.style.insetInlineStart))
     .toEqual(["25%", "75%"]);
   const [comment, reaction] = pins(screen.container);
-  // A comment pin shows its count; a reaction pin its emoji. Both name who and when.
+  // A comment pin shows its count; a reaction pin its emoji and how many reacted. Both name who
+  // and when.
   expect(comment!.textContent).toBe("2");
   expect(comment!.getAttribute("aria-label")).toBe("Ana: this part · 0:30");
   expect(comment!.getAttribute("data-kind")).toBe("comment");
-  expect(reaction!.textContent).toBe("👍");
+  expect(reaction!.textContent).toBe("👍 2");
   expect(reaction!.getAttribute("aria-label")).toBe("👍 Ravi, Ana · 1:30");
   const layer = within(screen.container, '[data-slot="media-player-markers"]');
   expect(layer.getAttribute("role")).toBe("toolbar");
@@ -512,7 +514,13 @@ test("pressing a pin seeks to it and hands back its marker", async () => {
   expect(media.currentTime).toBe(45);
   expect(onMarkerSelect).toHaveBeenCalledWith(
     expect.objectContaining({ id: "thread-1", at_ms: 45_000 }),
+    expect.any(DOMRect),
   );
+  // The anchor is the pin's own box: a popover opens right above it.
+  const anchor = onMarkerSelect.mock.calls[0]![1] as DOMRect;
+  const box = pin!.getBoundingClientRect();
+  expect(anchor.left).toBeCloseTo(box.left, 0);
+  expect(anchor.top).toBeCloseTo(box.top, 0);
 });
 
 test("pins that sit together share one, which lists each of them to open", async () => {
@@ -1252,4 +1260,213 @@ test("a remount of the controls keeps the speed the viewer picked", async () => 
   await screen.rerender(<Toggle shown={false} />);
   await screen.rerender(<Toggle shown />);
   await expect.poll(() => mediaRef.current!.playbackRate).toBe(1.5);
+});
+
+test("a comment pin shows its author's avatar, two at most with a count, and steps back once resolved", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        markers={[
+          {
+            at_ms: 10_000,
+            label: "Ana: one",
+            id: "a",
+            author: { name: "Ana Ruiz" },
+          },
+          {
+            at_ms: 10_100,
+            label: "Ravi: two",
+            id: "b",
+            author: { name: "Ravi Iyer" },
+          },
+          {
+            at_ms: 10_200,
+            label: "Mo: three",
+            id: "c",
+            author: { name: "Mo Chen" },
+          },
+          {
+            at_ms: 500_000,
+            label: "Ana: done (resolved)",
+            id: "d",
+            author: { name: "Ana Ruiz" },
+            resolved: true,
+          },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 600);
+  await expect.poll(() => pins(screen.container).length).toBe(2);
+  const [stack, resolved] = pins(screen.container);
+  expect(stack!.querySelectorAll('[data-slot="person-avatar"]').length).toBe(2);
+  expect(
+    within(stack!, '[data-slot="media-player-pin-count"]').textContent,
+  ).toBe("+1");
+  expect(resolved!.hasAttribute("data-resolved")).toBe(true);
+  expect(resolved!.querySelectorAll('[data-slot="person-avatar"]').length).toBe(
+    1,
+  );
+  await expectNoA11yViolations(screen.container);
+});
+
+test("a range comment's pin shows its stretch on the rail while hovered", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        markers={[
+          {
+            at_ms: 30_000,
+            end_ms: 60_000,
+            label: "Ana: this stretch",
+            id: "t",
+          },
+        ]}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 120);
+  const [pin] = await vi.waitFor(() => {
+    const found = pins(screen.container);
+    if (!found.length) throw new Error("no pins yet");
+    return found;
+  });
+  expect(
+    screen.container.querySelector('[data-slot="media-player-range"]'),
+  ).toBeNull();
+  await userEvent.hover(pin!);
+  const band = await vi.waitFor(() =>
+    within(screen.container, '[data-slot="media-player-range"]'),
+  );
+  expect(band.style.insetInlineStart).toBe("25%");
+  expect(band.style.width).toBe("25%");
+});
+
+test("the hover card offers + Comment at the moment under the pointer", async () => {
+  const onCommentAt = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host mediaRef={mediaRef} variant="overlay" onCommentAt={onCommentAt} />
+    </div>,
+  );
+  await withDuration(mediaRef, 100);
+  const area = within(screen.container, '[data-slot="media-player-seek-area"]');
+  const box = area.getBoundingClientRect();
+  await userEvent.hover(area, {
+    position: { x: box.width / 2, y: box.height / 2 },
+  });
+  const button = await vi.waitFor(() =>
+    within(document.body, '[data-slot="media-player-comment-at"]'),
+  );
+  // The pointer's way in; C and the surface's own button are the keyboard's.
+  expect(button.tabIndex).toBe(-1);
+  await userEvent.click(button);
+  expect(onCommentAt).toHaveBeenCalledTimes(1);
+  const [ms, anchor] = onCommentAt.mock.calls[0]! as [number, DOMRect];
+  expect(ms).toBeGreaterThan(45_000);
+  expect(ms).toBeLessThan(55_000);
+  expect(anchor.left).toBeCloseTo(box.left + box.width / 2, -1);
+});
+
+test("C comments at the playhead, anchored to the thumb, instead of toggling captions", async () => {
+  const onCommentAt = vi.fn();
+  const onCaptionsToggle = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onCommentAt={onCommentAt}
+        onCaptionsToggle={onCaptionsToggle}
+      />
+    </div>,
+  );
+  await withDuration(mediaRef, 100, 40);
+  const play = screen.container.querySelector<HTMLElement>(
+    "button[aria-pressed]",
+  )!;
+  play.focus();
+  await userEvent.keyboard("c");
+  expect(onCaptionsToggle).not.toHaveBeenCalled();
+  expect(onCommentAt).toHaveBeenCalledWith(40_000, expect.any(DOMRect));
+  expect(playheadAnchor(screen.container)).not.toBeNull();
+});
+
+test("while choosing a stretch, a drag on the rail selects it and a press clears it", async () => {
+  const onRangeChange = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onRangeChange={onRangeChange}
+      />
+    </div>,
+  );
+  const media = await withDuration(mediaRef, 100, 10);
+  const layer = await vi.waitFor(() =>
+    within(screen.container, '[data-slot="media-player-range-select"]'),
+  );
+  const box = layer.getBoundingClientRect();
+  const y = box.top + box.height / 2;
+  const at = (ratio: number) => box.left + box.width * ratio;
+  const fire = (type: string, x: number) =>
+    layer.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        clientX: x,
+        clientY: y,
+        pointerId: 1,
+        button: 0,
+      }),
+    );
+  fire("pointerdown", at(0.2));
+  fire("pointermove", at(0.4));
+  fire("pointerup", at(0.4));
+  const [range] = onRangeChange.mock.calls.at(-1)! as [
+    { start_ms: number; end_ms: number },
+  ];
+  expect(range.start_ms).toBeCloseTo(20_000, -3);
+  expect(range.end_ms).toBeCloseTo(40_000, -3);
+  // Choosing a stretch never moves the playhead.
+  expect(media.currentTime).toBe(10);
+  fire("pointerdown", at(0.6));
+  fire("pointerup", at(0.6));
+  expect(onRangeChange).toHaveBeenLastCalledWith(null);
+});
+
+test("Space on a control the pointer pressed plays or pauses instead of pressing it again", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(<Host mediaRef={mediaRef} skipSeconds={10} />);
+  const media = await withDuration(mediaRef, 100, 50);
+  const play = vi.spyOn(media, "play").mockResolvedValue(undefined);
+  const back = within(
+    compactLayout(screen.container),
+    'button[aria-label="Rewind 10 seconds"]',
+  );
+  await userEvent.click(back);
+  // Safari leaves focus where it was after a click; every engine has the button focused here.
+  back.focus();
+  expect(media.currentTime).toBe(40);
+  await userEvent.keyboard(" ");
+  // Played, not rewound again.
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(media.currentTime).toBe(40);
+  // Reached by keyboard, Space is the button's own.
+  play.mockClear();
+  await userEvent.tab({ shift: true });
+  await userEvent.tab();
+  expect(document.activeElement).toBe(back);
+  await userEvent.keyboard(" ");
+  expect(play).not.toHaveBeenCalled();
+  expect(media.currentTime).toBe(30);
 });

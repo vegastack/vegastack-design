@@ -70,6 +70,12 @@ keeps its own border inside the popover's, so show a comment in a `CommentThread
 A host may drop the rect and the content in the same render as `open`: the popover keeps the last of
 each for its exit.
 
+On a media scrubber, anchor it to a moment: `side="top"` and `align="center"` open it above the spot,
+`anchorRect` may be a function read every time it positions (so it follows the page as it scrolls),
+and `container` keeps it inside a fullscreen player. `onOpenChange` hands back Base UI's change
+details: call `details.cancel()` on an `outside-press` that landed on the scrubber, which chooses the
+stretch a comment is about rather than closing it. `label` names it ("Comment at 1:04").
+
 <ComponentPreview
   name="commentMarginPopover"
   file="components/preview/comment-margin.tsx"
@@ -99,8 +105,8 @@ that draw their own column.
 
 - The margin is a plain column: each card brings its own semantics (`CommentThread` is an
   `article`). Cards follow their highlights' order in the DOM, so reading order matches the page.
-- `CommentPopover` is a Base UI popover named "Comment thread": focus moves into it, <kbd>Esc</kbd>
-  closes it and focus returns.
+- `CommentPopover` is a Base UI popover named "Comment thread" (or its `label`): focus moves into
+  it, <kbd>Esc</kbd> closes it and focus returns.
 
 | Key            | Action                                    |
 | -------------- | ----------------------------------------- |

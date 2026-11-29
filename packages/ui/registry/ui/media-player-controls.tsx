@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.144.0 sha256-Z8/yXpcp1Xy7el/ptCQcYLPXfnynTYmWHHohW4RiwNA=
+// @vegastack media-player-controls@0.144.0 sha256-heLtqYko6Dikd2kCpomkM/7x1NdUaCL2WjwpEN+vgTM=
 
 "use client";
 
@@ -15,6 +15,7 @@ import {
   Pause,
   PictureInPicture2,
   Play,
+  Plus,
   RotateCcw,
   RotateCw,
   Settings,
@@ -36,6 +37,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import {
+  PERSON_AVATAR_STACK_RING,
+  PersonAvatar,
+  type Person,
+} from "@/components/ui/person-avatar";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -324,6 +330,11 @@ export interface UseMediaShortcutsOptions {
   arrowSkipSeconds?: number;
   /** Captions toggle for C. When omitted, C is not handled. @default undefined */
   onCaptionsToggle?: () => void;
+  /**
+   * Comment at the playhead, for C. Where a surface takes comments, C comments and captions keep
+   * their button. @default undefined
+   */
+  onComment?: () => void;
   /** Picture in picture toggle for P. When omitted, P is not handled. @default undefined */
   onPictureInPictureToggle?: () => void;
   /**
@@ -373,6 +384,139 @@ export interface MediaMarker {
   emoji?: string;
   /** How many comments or people the pin stands for; a comment pin shows it. @default 1 */
   count?: number;
+  /**
+   * Where a range ends (a comment about a whole stretch), in the media's own milliseconds: the
+   * stretch shows on the scrubber while the pin is hovered or focused. @default undefined
+   */
+  end_ms?: number;
+  /** Who wrote it: a comment pin shows their avatar instead of a count. @default undefined */
+  author?: Pick<Person, "name" | "image" | "hue">;
+  /** A resolved thread: its pin steps back. @default false */
+  resolved?: boolean;
+}
+
+/** A stretch of the media, in its own milliseconds (a range comment being written). */
+export interface MediaRange {
+  start_ms: number;
+  end_ms: number;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Who owns Space
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Text entry: every key is the field's. */
+const TEXT_ENTRY_SELECTOR =
+  "input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=image]), textarea, select, [contenteditable='true'], [contenteditable=''], [role=textbox], [role=searchbox], [role=combobox], [role=spinbutton]";
+/** Controls Space presses or toggles natively. */
+const SPACE_CONTROL_SELECTOR =
+  "button, summary, input, [role=button], [role=checkbox], [role=switch], [role=radio], [role=tab], [role=option], [role^=menuitem]";
+/** Surfaces that keep the keyboard while open: a dialog, a menu, a list of options. */
+const KEY_TRAP_SELECTOR =
+  "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+/** A focus change this soon after a press or a navigation key is that input's. */
+const FOCUS_CAUSE_MS = 500;
+
+/** Elements whose last focus came from a pointer press (not Tab, the arrows, or a script). */
+const pointerFocused = new WeakSet<Element>();
+let focusSourceWatched = false;
+
+/**
+ * Watches how focus moves, once per document: a focus a press caused marks its element; one a
+ * navigation key caused clears it; a script's focus (a popover handing focus back) keeps what the
+ * element had, so a button clicked earlier still lets Space play.
+ */
+function watchFocusSource() {
+  if (focusSourceWatched || typeof document === "undefined") return;
+  focusSourceWatched = true;
+  let pressAt = Number.NEGATIVE_INFINITY;
+  let navigateAt = Number.NEGATIVE_INFINITY;
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      pressAt = event.timeStamp;
+      // Safari never focuses a pressed button: the press marks it, for when focus reaches it.
+      const control =
+        event.target instanceof Element
+          ? event.target.closest(SPACE_CONTROL_SELECTOR)
+          : null;
+      if (control) pointerFocused.add(control);
+    },
+    true,
+  );
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.key === "Tab" ||
+        event.key.startsWith("Arrow") ||
+        event.key === "Home" ||
+        event.key === "End"
+      )
+        navigateAt = event.timeStamp;
+    },
+    true,
+  );
+  document.addEventListener(
+    "focusin",
+    (event) => {
+      if (!(event.target instanceof Element)) return;
+      const now = event.timeStamp;
+      const pressed = now - pressAt < FOCUS_CAUSE_MS;
+      const navigated = now - navigateAt < FOCUS_CAUSE_MS;
+      if (pressed && (!navigated || pressAt > navigateAt))
+        pointerFocused.add(event.target);
+      else if (navigated) pointerFocused.delete(event.target);
+    },
+    true,
+  );
+}
+
+/**
+ * Whether Space belongs to what `target` is — so a media surface leaves it alone — rather than to
+ * play/pause: text entry; a dialog, menu or option list; or a control Space presses that was
+ * reached by keyboard. A control the pointer pressed last (Back 10 s, a speed, a tab) gives Space
+ * back to play/pause, so Space never presses the last clicked button again.
+ */
+function keepsSpace(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest(TEXT_ENTRY_SELECTOR) || target.closest(KEY_TRAP_SELECTOR))
+    return true;
+  const control = target.closest(SPACE_CONTROL_SELECTOR);
+  return control !== null && !pointerFocused.has(control);
+}
+
+/**
+ * `useKeepsSpace` — the rule every media surface uses for Space (and the page around a player):
+ * returns `keepsSpace(target)`, true when Space is the focused element's own (text entry, a
+ * dialog or menu, a control reached by keyboard), false when Space should play or pause. Starts
+ * watching how focus moves when first mounted.
+ *
+ * @example
+ * const keepsSpace = useKeepsSpace();
+ * onKeyDown={(event) => { if (event.key === " " && !keepsSpace(event.target)) toggle(); }}
+ */
+export function useKeepsSpace(): (target: EventTarget | null) => boolean {
+  React.useEffect(watchFocusSource, []);
+  return keepsSpace;
+}
+
+/**
+ * The playhead's box on the seek rail under `root` (a player, or anything holding one), in
+ * viewport coordinates: the anchor for a popover about the moment playing (a comment composer).
+ * Null when `root` holds no rail.
+ *
+ * @example
+ * const anchor = playheadAnchor(document.getElementById("player"));
+ */
+export function playheadAnchor(root: Element | null): DOMRect | null {
+  const rail = root?.querySelector<HTMLElement>(
+    "[data-slot=media-player-progress]",
+  );
+  if (!rail) return null;
+  const thumb = rail.querySelector<HTMLElement>("[data-slot=slider-thumb]");
+  const box = (thumb ?? rail).getBoundingClientRect();
+  return thumb ? box : new DOMRect(box.left, box.top, 0, box.height);
 }
 
 /**
@@ -741,7 +885,8 @@ export interface UseMediaShortcutsResult {
 
 /**
  * `useMediaShortcuts` — THE media keyboard map (audit B4-02). Space/K play, J/L skip, ←/→ skip,
- * M mute, F fullscreen; for video, opt in to C captions, P picture in picture, `<`/`>` speed, 0–9
+ * M mute, F fullscreen, C comment where the surface takes comments; for video, opt in to C captions
+ * (when nothing comments), P picture in picture, `<`/`>` speed, 0–9
  * jump to 0–90 % and ↑/↓ volume. It used to exist twice — once inside the controls and once in the video
  * frame plus a document-level listener — which is how the two drifted apart (the controls copy
  * never handled F).
@@ -758,6 +903,7 @@ export function useMediaShortcuts({
   onTimeChange,
   arrowSkipSeconds = skipSeconds,
   onCaptionsToggle,
+  onComment,
   onPictureInPictureToggle,
   rateSteps,
   videoKeys = false,
@@ -889,6 +1035,11 @@ export function useMediaShortcuts({
           onFullscreenToggle();
           return true;
         case "c":
+          // A surface that takes comments comments on C; captions keep their button.
+          if (onComment) {
+            onComment();
+            return true;
+          }
           if (!onCaptionsToggle) return false;
           onCaptionsToggle();
           return true;
@@ -904,6 +1055,7 @@ export function useMediaShortcuts({
       arrowSkipSeconds,
       jumpToPercent,
       onCaptionsToggle,
+      onComment,
       onFullscreenToggle,
       onPictureInPictureToggle,
       rateSteps,
@@ -1016,13 +1168,26 @@ interface RailChapter {
 /** A marker on the displayed timeline, in seconds shown. */
 interface RailMarker {
   at: number;
+  /** Where its range ends on the displayed timeline, when it is one. */
+  end?: number;
   marker: MediaMarker;
+}
+
+/** A stretch on the displayed timeline, in seconds. */
+interface RailRange {
+  start: number;
+  end: number;
 }
 
 /** Half the gap between two chapter segments, in px: segments read as separate at a glance. */
 const CHAPTER_GAP_HALF_PX = 1.5;
 /** Space kept between two pins, in px. */
 const MARKER_GAP_PX = 2;
+/** A comment pin's avatar (`PersonAvatar` `xs`), and how much the next one in a stack covers. */
+const PIN_AVATAR_PX = 20;
+const PIN_AVATAR_OVERLAP_PX = 6;
+/** The most avatars one pin stacks; the rest are a "+N". */
+const PIN_AVATARS_MAX = 2;
 
 /**
  * The box a pin draws, minus its fill: the ruler that measures pin widths wears exactly these, so
@@ -1068,17 +1233,62 @@ interface MarkerCluster {
   items: RailMarker[];
 }
 
+/**
+ * What a pin draws for its markers: comments show their authors' avatars (at most two, then
+ * "+N"), or their count when nobody is named; reactions alone show the emoji most people gave and
+ * how many reacted.
+ */
+interface PinShape {
+  avatars: Array<Pick<Person, "name" | "image" | "hue">>;
+  text: string;
+}
+
+function pinShape(markers: readonly MediaMarker[]): PinShape {
+  const comments = markers.filter((marker) => marker.emoji == null);
+  if (comments.length > 0) {
+    const total = comments.reduce(
+      (sum, marker) => sum + Math.max(marker.count ?? 1, 1),
+      0,
+    );
+    const authors: PinShape["avatars"] = [];
+    for (const marker of comments) {
+      if (!marker.author) continue;
+      if (authors.some((a) => a.name === marker.author!.name)) continue;
+      authors.push(marker.author);
+      if (authors.length === PIN_AVATARS_MAX) break;
+    }
+    // Avatars only when every comment names its author: a count never undercounts.
+    if (authors.length > 0 && comments.every((marker) => marker.author)) {
+      const more = total - authors.length;
+      return {
+        avatars: authors,
+        text: more > 0 ? `+${more > 99 ? "99" : more}` : "",
+      };
+    }
+    return { avatars: [], text: total > 99 ? "99+" : String(total) };
+  }
+  const top = [...markers].sort((a, b) => (b.count ?? 1) - (a.count ?? 1))[0];
+  const people = markers.reduce(
+    (sum, marker) => sum + Math.max(marker.count ?? 1, 1),
+    0,
+  );
+  return {
+    avatars: [],
+    text: `${top?.emoji ?? ""}${people > 1 ? ` ${people > 99 ? "99+" : people}` : ""}`,
+  };
+}
+
 function clusterMarkers(
   markers: readonly RailMarker[],
   max: number,
   width: number,
-  pinWidth: (content: string) => number,
+  pinWidth: (shape: PinShape) => number,
 ): MarkerCluster[] {
   const sorted = [...markers].sort((a, b) => a.at - b.at);
   const secondsPerPx = width > 0 ? max / width : 0;
   // One pin per marker to start, then neighbours whose pins would overlap merge, again and again
   // until none do. Distances are between the pins' FINAL places (each cluster sits at its
-  // representative) and their FINAL widths (a merge can grow a count to "99+"), so a merge can
+  // representative) and their FINAL widths (a merge can grow a count or a stack), so a merge can
   // never leave a neighbour overlapping it.
   let clusters = sorted.map((item) => toCluster([item]));
   for (let merged = true; merged;) {
@@ -1087,8 +1297,8 @@ function clusterMarkers(
       const before = clusters[index - 1]!;
       const after = clusters[index]!;
       const apart =
-        ((pinWidth(pinContent(before.items.map((item) => item.marker))) +
-          pinWidth(pinContent(after.items.map((item) => item.marker)))) /
+        ((pinWidth(pinShape(before.items.map((item) => item.marker))) +
+          pinWidth(pinShape(after.items.map((item) => item.marker)))) /
           2 +
           MARKER_GAP_PX) *
         secondsPerPx;
@@ -1128,19 +1338,12 @@ function toCluster(items: RailMarker[]): {
   return { at: representative.at, primary: representative.marker, items };
 }
 
-/** What a pin shows for these markers: the comments' count ("99+" past 99), else the emoji. */
-function pinContent(markers: readonly MediaMarker[]): string {
-  const comments = markers.filter((marker) => marker.emoji == null);
-  if (comments.length > 0) {
-    const count = comments.reduce(
-      (total, marker) => total + Math.max(marker.count ?? 1, 1),
-      0,
-    );
-    return count > 99 ? "99+" : String(count);
-  }
-  return (
-    [...markers].sort((a, b) => (b.count ?? 1) - (a.count ?? 1))[0]?.emoji ?? ""
+/** The range a cluster stands for while its pin is hovered or focused: its first range comment's. */
+function clusterRange(cluster: MarkerCluster): RailRange | null {
+  const ranged = cluster.items.find(
+    (item) => item.end != null && item.end > item.at,
   );
+  return ranged ? { start: ranged.at, end: ranged.end! } : null;
 }
 
 function MarkerPin({
@@ -1151,45 +1354,110 @@ function MarkerPin({
   formatTime,
   onSelect,
   onFocus,
+  onPreview,
 }: {
   cluster: MarkerCluster;
   max: number;
   surface: "overlay" | "page";
   tabIndex: number;
   formatTime: (seconds: number) => string;
-  onSelect: (at: number, marker: MediaMarker) => void;
+  onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
   onFocus: () => void;
+  /** The pin is hovered or focused (its range shows on the rail), or no longer. */
+  onPreview: (range: RailRange | null) => void;
 }) {
   const isComment = cluster.markers.some((marker) => marker.emoji == null);
+  const resolved =
+    isComment &&
+    cluster.markers.every((marker) => marker.emoji != null || marker.resolved);
   const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
   const container = React.useContext(MediaPortalContainerContext);
+  const pinRef = React.useRef<HTMLButtonElement | null>(null);
   // Several moments share the pin: it opens a list of them, so each one stays reachable.
   const several = cluster.items.length > 1;
+  const shape = pinShape(cluster.markers);
+  const avatars = shape.avatars.length > 0;
+  const anchor = () =>
+    pinRef.current?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
+  const range = clusterRange(cluster);
 
   const pin = (
     <Button
+      ref={pinRef}
       data-media-marker=""
       data-kind={isComment ? "comment" : "reaction"}
+      data-resolved={resolved ? "" : undefined}
       variant={
-        isComment ? "default" : surface === "overlay" ? "secondary" : "outline"
+        avatars
+          ? "ghost"
+          : isComment
+            ? "default"
+            : surface === "overlay"
+              ? "secondary"
+              : "outline"
       }
       size="icon-xs"
       tabIndex={tabIndex}
       aria-label={several ? `${label}. Choose one` : label}
       onClick={
-        several ? undefined : () => onSelect(cluster.at, cluster.primary)
+        several
+          ? undefined
+          : () => onSelect(cluster.at, cluster.primary, anchor())
       }
-      onFocus={onFocus}
+      onFocus={() => {
+        onFocus();
+        onPreview(range);
+      }}
+      onBlur={() => onPreview(null)}
+      onPointerEnter={() => onPreview(range)}
+      onPointerLeave={() => onPreview(null)}
       className={cn(
         "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
         PIN_BOX_CLASS,
         // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
         "before:absolute before:-inset-0.5 before:content-['']",
         !isComment && surface === "overlay" && "bg-media-foreground",
+        // An avatar pin is the avatars: no box of its own, the count beside them on the surface.
+        avatars &&
+          cn(
+            "gap-0 border-0 p-0 hover:bg-transparent",
+            surface === "overlay"
+              ? "text-media-foreground [&_[data-slot=media-player-pin-count]]:bg-media-scrim-strong"
+              : "text-foreground [&_[data-slot=media-player-pin-count]]:bg-muted",
+          ),
+        // A resolved thread steps back; it still opens.
+        resolved && "opacity-60 hover:opacity-100 focus-visible:opacity-100",
       )}
       style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
     >
-      {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
+      {avatars ? (
+        <>
+          <span className="flex items-center -space-x-1.5 rtl:space-x-reverse">
+            {shape.avatars.map((author, index) => (
+              <PersonAvatar
+                key={`${author.name}-${index}`}
+                person={author}
+                size="xs"
+                aria-hidden="true"
+                className={cn(
+                  shape.avatars.length > 1 && PERSON_AVATAR_STACK_RING,
+                  surface === "overlay" && "ring-2 ring-media-scrim",
+                )}
+              />
+            ))}
+          </span>
+          {shape.text ? (
+            <span
+              data-slot="media-player-pin-count"
+              className="ms-0.5 flex h-5 items-center rounded-capsule px-1"
+            >
+              {shape.text}
+            </span>
+          ) : null}
+        </>
+      ) : (
+        shape.text
+      )}
     </Button>
   );
   if (!several)
@@ -1209,12 +1477,18 @@ function MarkerPin({
           <DropdownMenuItem
             key={item.marker.id ?? index}
             data-slot="media-player-marker-choice"
-            onClick={() => onSelect(item.at, item.marker)}
+            onClick={() => onSelect(item.at, item.marker, anchor())}
           >
             {item.marker.emoji != null ? (
               <span aria-hidden="true" className="shrink-0">
                 {item.marker.emoji}
               </span>
+            ) : item.marker.author ? (
+              <PersonAvatar
+                person={item.marker.author}
+                size="2xs"
+                aria-hidden="true"
+              />
             ) : null}
             <span className="min-w-0 flex-1 truncate">{item.marker.label}</span>
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -1238,6 +1512,7 @@ function MediaMarkerPins({
   label,
   formatTime,
   onSelect,
+  onPreview,
 }: {
   /** Over video the pins float above the rail; on the page they sit in a row the rail reserves. */
   markers: readonly RailMarker[];
@@ -1245,7 +1520,8 @@ function MediaMarkerPins({
   surface: "overlay" | "page";
   label: string;
   formatTime: (seconds: number) => string;
-  onSelect: (at: number, marker: MediaMarker) => void;
+  onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
+  onPreview: (range: RailRange | null) => void;
 }) {
   const layerRef = React.useRef<HTMLDivElement | null>(null);
   // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
@@ -1280,16 +1556,23 @@ function MediaMarkerPins({
     const ruler = rulerRef.current;
     if (!ruler) return;
     const widths = new Map<string, number>();
-    const measure = (content: string) => {
-      let found = widths.get(content);
+    const measure = (text: string) => {
+      let found = widths.get(text);
       if (found === undefined) {
-        ruler.textContent = content;
+        ruler.textContent = text;
         found = ruler.getBoundingClientRect().width;
-        widths.set(content, found);
+        widths.set(text, found);
       }
       return found;
     };
-    setClusters(clusterMarkers(markers, max, layout.width, measure));
+    // An avatar pin is its stack plus the count's own box; the others are their text's box.
+    const pinWidth = (shape: PinShape) =>
+      shape.avatars.length > 0
+        ? shape.avatars.length * PIN_AVATAR_PX -
+          (shape.avatars.length - 1) * PIN_AVATAR_OVERLAP_PX +
+          (shape.text ? measure(shape.text) : 0)
+        : measure(shape.text);
+    setClusters(clusterMarkers(markers, max, layout.width, pinWidth));
   }, [markers, max, layout]);
   const [active, setActive] = React.useState(0);
   const activeIndex = Math.min(active, clusters.length - 1);
@@ -1354,6 +1637,7 @@ function MediaMarkerPins({
           formatTime={formatTime}
           onSelect={onSelect}
           onFocus={() => setActive(index)}
+          onPreview={onPreview}
         />
       ))}
     </div>
@@ -1387,9 +1671,15 @@ function StoryboardTile({ cue }: { cue: MediaStoryboardCue }) {
   );
 }
 
+/** How long the hover card waits for the pointer to cross the gap to it ("+ Comment"). */
+const HOVER_CARD_GRACE_MS = 250;
+/** A press that moves less than this is a click, not a drag (range select). */
+const RANGE_DRAG_MIN_PX = 4;
+
 /**
  * The seek rail's decorations, shared by the slider and the waveform: chapter segments, the pins of
- * marked moments, and the hover card (chapter title, time and, with a storyboard, a thumbnail).
+ * marked moments, a highlighted stretch (a range comment), and the hover card (chapter title, time
+ * and, with a storyboard, a thumbnail; with `onCommentAt`, "+ Comment").
  */
 function MediaSeekRail({
   surface,
@@ -1403,6 +1693,9 @@ function MediaSeekRail({
   formatTime,
   onMarkerSelect,
   onSeek,
+  onCommentAt,
+  range,
+  onRangeChange,
   children,
 }: {
   surface: "overlay" | "page";
@@ -1414,14 +1707,33 @@ function MediaSeekRail({
   storyboard?: MediaStoryboard;
   timeline: MediaTimeline;
   formatTime: (seconds: number) => string;
-  onMarkerSelect?: (marker: MediaMarker) => void;
+  onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
   /** Seek to seconds on the displayed timeline. */
   onSeek: (displaySeconds: number) => void;
+  /** "+ Comment" on the hover card: the displayed seconds under the pointer and that spot's box. */
+  onCommentAt?: (displaySeconds: number, anchor: DOMRect) => void;
+  /** A stretch shown on the rail, in displayed seconds. */
+  range?: RailRange | null;
+  /** While set, a drag on the rail selects a stretch (no seek); a press without a drag clears it. */
+  onRangeChange?: (range: RailRange | null) => void;
   children: React.ReactNode;
 }) {
   // Where the pointer is over the rail, as a ratio, while it hovers.
   const [hoverRatio, setHoverRatio] = React.useState<number | null>(null);
   const [hovered, setHovered] = React.useState(false);
+  // A pin hovered or focused: its range on the rail.
+  const [previewRange, setPreviewRange] = React.useState<RailRange | null>(
+    null,
+  );
+  // A stretch being dragged out (range select), before it is handed over.
+  const [dragRange, setDragRange] = React.useState<RailRange | null>(null);
+  const dragRef = React.useRef<{
+    x: number;
+    ratio: number;
+    moved: boolean;
+  } | null>(null);
+  const areaRef = React.useRef<HTMLDivElement | null>(null);
+  const hideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const cues = useStoryboardCues(storyboard?.src, hovered && !disabled);
   const showHover = !disabled && hoverRatio != null;
   const hoverTime = hoverRatio == null ? 0 : hoverRatio * max;
@@ -1435,6 +1747,8 @@ function MediaSeekRail({
     const toStoryboard = storyboard?.toStoryboardTime;
     return findCue(cues, toStoryboard ? toStoryboard(media) : media);
   }, [cues, hoverTime, showHover, storyboard, timeline]);
+  // The card offers "+ Comment" (and so takes the pointer) unless a stretch is being chosen.
+  const actionable = onCommentAt != null && onRangeChange == null;
 
   const shownMarkers =
     max > 0
@@ -1447,18 +1761,53 @@ function MediaSeekRail({
           .map((chapter) => chapter.start / max)
       : [];
 
-  const selectMarker = (at: number, marker: MediaMarker) => {
+  const selectMarker = (at: number, marker: MediaMarker, anchor: DOMRect) => {
     onSeek(at);
-    onMarkerSelect?.(marker);
+    onMarkerSelect?.(marker, anchor);
   };
 
+  const clearHideTimer = () => {
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = null;
+  };
+  React.useEffect(() => clearHideTimer, []);
+
+  /** The ratio under `clientX` on the seek area (from the inline start: right to left in RTL). */
+  const ratioAt = (element: HTMLElement, clientX: number): number | null => {
+    const box = element.getBoundingClientRect();
+    if (box.width <= 0) return null;
+    const fromLeft = Math.min(Math.max((clientX - box.left) / box.width, 0), 1);
+    return getComputedStyle(element).direction === "rtl"
+      ? 1 - fromLeft
+      : fromLeft;
+  };
+  /** The box of the spot at `ratio` on the seek area, for a popover anchored there. */
+  const spotAt = (ratio: number): DOMRect => {
+    const area = areaRef.current;
+    if (!area) return new DOMRect(0, 0, 0, 0);
+    const box = area.getBoundingClientRect();
+    const rtl = getComputedStyle(area).direction === "rtl";
+    const x = box.left + box.width * (rtl ? 1 - ratio : ratio);
+    return new DOMRect(x, box.top, 0, box.height);
+  };
+
+  const shownRange = dragRange ?? range ?? previewRange;
+  const rangeStyle =
+    shownRange && max > 0
+      ? {
+          insetInlineStart: `${(Math.max(0, Math.min(shownRange.start, shownRange.end)) / max) * 100}%`,
+          width: `${(Math.abs(shownRange.end - shownRange.start) / max) * 100}%`,
+        }
+      : null;
+
   // Half the card's width, so the card stays inside the rail at either end.
-  const cardHalf = hoverCue ? hoverCue.width / 2 + 4 : 48;
+  const cardHalf = hoverCue ? hoverCue.width / 2 + 4 : actionable ? 72 : 48;
 
   return (
     <div
       data-slot="media-player-progress"
       data-variant={surface === "overlay" ? "overlay" : "default"}
+      data-selecting={onRangeChange ? "" : undefined}
       className={cn(
         "relative",
         gapRatios.length > 0 && CHAPTER_GAP_CLASS,
@@ -1473,35 +1822,100 @@ function MediaSeekRail({
             } as React.CSSProperties)
           : undefined
       }
-      onPointerEnter={() => setHovered(true)}
+      onPointerEnter={() => {
+        setHovered(true);
+        clearHideTimer();
+      }}
       onPointerMove={
         disabled
           ? undefined
           : (event) => {
+              const target =
+                event.target instanceof Element ? event.target : null;
+              // Over the card itself: it stays where it is, so its button can be pressed.
+              if (target?.closest("[data-slot=media-player-seek-preview]"))
+                return;
               // A pin names itself in its own tooltip; the card would cover it.
-              if (
-                event.target instanceof Element &&
-                event.target.closest("[data-media-marker]")
-              ) {
+              if (target?.closest("[data-media-marker]")) {
                 setHoverRatio(null);
                 return;
               }
-              const box = event.currentTarget.getBoundingClientRect();
-              if (box.width <= 0) return;
-              const fromLeft = Math.min(
-                Math.max((event.clientX - box.left) / box.width, 0),
-                1,
-              );
-              // The rail fills from the inline start: right to left in RTL.
-              const rtl =
-                getComputedStyle(event.currentTarget).direction === "rtl";
-              setHoverRatio(rtl ? 1 - fromLeft : fromLeft);
+              clearHideTimer();
+              const ratio = ratioAt(event.currentTarget, event.clientX);
+              if (ratio != null) setHoverRatio(ratio);
             }
       }
-      onPointerLeave={() => setHoverRatio(null)}
+      onPointerLeave={() => {
+        // The card with "+ Comment" waits a moment for the pointer to cross the gap to it.
+        if (!actionable) {
+          setHoverRatio(null);
+          return;
+        }
+        clearHideTimer();
+        hideTimerRef.current = setTimeout(() => {
+          hideTimerRef.current = null;
+          setHoverRatio(null);
+        }, HOVER_CARD_GRACE_MS);
+      }}
       onFocusCapture={() => setHovered(true)}
     >
-      {children}
+      <div
+        ref={areaRef}
+        data-slot="media-player-seek-area"
+        className="relative"
+      >
+        {children}
+        {rangeStyle ? (
+          <div
+            aria-hidden="true"
+            data-slot="media-player-range"
+            className="pointer-events-none absolute inset-y-0 rounded-inline border-x-2 border-primary bg-primary/20"
+            style={rangeStyle}
+          />
+        ) : null}
+        {onRangeChange && !disabled ? (
+          <div
+            aria-hidden="true"
+            data-slot="media-player-range-select"
+            className="absolute inset-0 z-10 cursor-col-resize touch-none"
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              const ratio = ratioAt(event.currentTarget, event.clientX);
+              if (ratio == null) return;
+              event.preventDefault();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              dragRef.current = { x: event.clientX, ratio, moved: false };
+            }}
+            onPointerMove={(event) => {
+              const drag = dragRef.current;
+              if (!drag) return;
+              if (
+                !drag.moved &&
+                Math.abs(event.clientX - drag.x) < RANGE_DRAG_MIN_PX
+              )
+                return;
+              drag.moved = true;
+              const ratio = ratioAt(event.currentTarget, event.clientX);
+              if (ratio == null) return;
+              const [a, b] = [drag.ratio * max, ratio * max];
+              setDragRange({ start: Math.min(a, b), end: Math.max(a, b) });
+            }}
+            onPointerUp={(event) => {
+              const drag = dragRef.current;
+              dragRef.current = null;
+              if (event.currentTarget.hasPointerCapture(event.pointerId))
+                event.currentTarget.releasePointerCapture(event.pointerId);
+              const chosen = dragRange;
+              setDragRange(null);
+              onRangeChange(drag?.moved && chosen ? chosen : null);
+            }}
+            onPointerCancel={() => {
+              dragRef.current = null;
+              setDragRange(null);
+            }}
+          />
+        ) : null}
+      </div>
       {shownMarkers?.length ? (
         <MediaMarkerPins
           markers={shownMarkers}
@@ -1510,14 +1924,18 @@ function MediaSeekRail({
           label={label}
           formatTime={formatTime}
           onSelect={selectMarker}
+          onPreview={setPreviewRange}
         />
       ) : null}
       {showHover ? (
         <div
           aria-hidden="true"
           data-slot="media-player-seek-preview"
+          onPointerEnter={clearHideTimer}
+          onPointerLeave={() => setHoverRatio(null)}
           className={cn(
-            "pointer-events-none absolute bottom-full z-10 flex -translate-x-1/2 flex-col items-center gap-1 rounded-item p-1 text-xs whitespace-nowrap rtl:translate-x-1/2",
+            "absolute bottom-full z-10 flex -translate-x-1/2 flex-col items-center gap-1 rounded-item p-1 text-xs whitespace-nowrap rtl:translate-x-1/2",
+            actionable ? "pointer-events-auto" : "pointer-events-none",
             // The tile is 60% on a small player, full size on a larger one, and left out on a
             // phone-sized frame, which has no room above the rail for it.
             "[--media-tile-scale:0.6] @md/media-controls:[--media-tile-scale:1]",
@@ -1543,6 +1961,25 @@ function MediaSeekRail({
             <span className="shrink-0 tabular-nums">
               {formatTime(hoverTime)}
             </span>
+            {actionable ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                // The pointer's way in: the keyboard's are C and the surface's own button.
+                tabIndex={-1}
+                data-slot="media-player-comment-at"
+                className="-me-0.5 shrink-0"
+                onClick={() => {
+                  const ratio = hoverRatio ?? 0;
+                  clearHideTimer();
+                  setHoverRatio(null);
+                  onCommentAt?.(ratio * max, spotAt(ratio));
+                }}
+              >
+                <Plus data-icon="inline-start" />
+                Comment
+              </Button>
+            ) : null}
           </span>
         </div>
       ) : null}
@@ -1838,10 +2275,31 @@ export interface MediaPlayerControlsProps extends Omit<
   markers?: readonly MediaMarker[];
   /**
    * Called after a pin is pressed and playback has moved to it, with the marker it stands for (a
-   * comment thread before a reaction, when they share a pin). Open the thread here.
+   * comment thread before a reaction, when they share a pin) and the pin's box in viewport
+   * coordinates, to anchor the thread's popover to. Open the thread here.
    * @default undefined
    */
-  onMarkerSelect?: (marker: MediaMarker) => void;
+  onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
+  /**
+   * Comment at a moment: the scrubber's hover card offers "+ Comment" and C comments at the
+   * playhead. Called with the moment in the media's own milliseconds and the box of that spot on
+   * the scrubber (viewport coordinates), to anchor a composer to. When set, C no longer toggles
+   * captions (their button still does).
+   * @default undefined
+   */
+  onCommentAt?: (mediaMs: number, anchor: DOMRect) => void;
+  /**
+   * A stretch highlighted on the scrubber, in the media's own milliseconds (the range a comment
+   * being written is about).
+   * @default undefined
+   */
+  range?: MediaRange | null;
+  /**
+   * While set, dragging on the scrubber chooses a stretch instead of seeking, and a press without a
+   * drag clears it (`null`). Set it while a comment is being written.
+   * @default undefined
+   */
+  onRangeChange?: (range: MediaRange | null) => void;
   /**
    * Thumbnails for the scrubber's hover card: a WebVTT sprite storyboard, fetched on the first
    * hover.
@@ -1917,6 +2375,9 @@ export function MediaPlayerControls({
   chapters,
   markers,
   onMarkerSelect,
+  onCommentAt,
+  range,
+  onRangeChange,
   storyboard,
   onCaptionsToggle,
   captionsEnabled = false,
@@ -2043,12 +2504,34 @@ export function MediaPlayerControls({
 
   // ONE shortcut map — the same hook the video frame and its document listener
   // use, so a key can never mean two things depending on where focus sits.
+  // The transport's own root: the fullscreen portal check (OVL-14, below) and C's anchor.
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const keepsSpace = useKeepsSpace();
+  const commentAtPlayhead = React.useMemo(
+    () =>
+      onCommentAt
+        ? () => {
+            const media = mediaRef.current;
+            if (!media) return;
+            const root = rootRef.current;
+            onCommentAt(
+              Math.round(media.currentTime * 1000),
+              playheadAnchor(root) ??
+                root?.getBoundingClientRect() ??
+                new DOMRect(0, 0, 0, 0),
+            );
+          }
+        : undefined,
+    [mediaRef, onCommentAt],
+  );
+
   const shortcuts = useMediaShortcuts({
     mediaRef,
     skipSeconds,
     arrowSkipSeconds,
     onFullscreenToggle,
     onCaptionsToggle,
+    onComment: commentAtPlayhead,
     onPictureInPictureToggle,
     rateSteps: variant === "overlay" ? playbackRates : undefined,
     videoKeys: variant === "overlay",
@@ -2137,9 +2620,23 @@ export function MediaPlayerControls({
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
       if (event.defaultPrevented) return;
+      // A control the pointer pressed last gives Space back to play/pause: Space never presses
+      // the last clicked button (Back 10 s, a pin, the speed) again (`useKeepsSpace`).
+      if (
+        event.key === " " &&
+        !event.repeat &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !keepsSpace(event.target)
+      ) {
+        event.preventDefault();
+        togglePlayback();
+        return;
+      }
       if (shortcuts.runShortcut(event.key, "controls")) event.preventDefault();
     },
-    [onKeyDown, shortcuts],
+    [keepsSpace, onKeyDown, shortcuts, togglePlayback],
   );
 
   const seekMax = Math.max(duration, 1);
@@ -2159,7 +2656,6 @@ export function MediaPlayerControls({
     element the browser is painting fullscreen actually contains these controls. `ref` is the
     consumer's; both land on the same node.
   */
-  const rootRef = React.useRef<HTMLDivElement | null>(null);
   const mergedRef = React.useMemo(() => mergeRefs(ref, rootRef), [ref]);
   const portalContainer = useFullscreenPortalContainer(rootRef);
 
@@ -2189,9 +2685,50 @@ export function MediaPlayerControls({
         })
         .map((marker) => ({
           at: timeline.toDisplay(marker.at_ms / 1000),
+          end:
+            marker.end_ms != null && marker.end_ms > marker.at_ms
+              ? timeline.toDisplay(marker.end_ms / 1000)
+              : undefined,
           marker,
         })),
     [markers, timeline],
+  );
+  // The stretch shown on the scrubber, and the one chosen there, on the displayed timeline.
+  const displayRange = React.useMemo(
+    () =>
+      range && range.end_ms > range.start_ms
+        ? {
+            start: timeline.toDisplay(range.start_ms / 1000),
+            end: timeline.toDisplay(range.end_ms / 1000),
+          }
+        : null,
+    [range, timeline],
+  );
+  const chooseRange = React.useMemo(
+    () =>
+      onRangeChange
+        ? (chosen: RailRange | null) =>
+            onRangeChange(
+              chosen
+                ? {
+                    start_ms: Math.round(timeline.toMedia(chosen.start) * 1000),
+                    end_ms: Math.round(timeline.toMedia(chosen.end) * 1000),
+                  }
+                : null,
+            )
+        : undefined,
+    [onRangeChange, timeline],
+  );
+  const commentAtSpot = React.useMemo(
+    () =>
+      onCommentAt
+        ? (displaySeconds: number, anchor: DOMRect) =>
+            onCommentAt(
+              Math.round(timeline.toMedia(displaySeconds) * 1000),
+              anchor,
+            )
+        : undefined,
+    [onCommentAt, timeline],
   );
   const currentChapterIndex = displayChapters
     ? displayChapters.reduce(
@@ -2384,6 +2921,9 @@ export function MediaPlayerControls({
       formatTime={formatTime}
       onMarkerSelect={onMarkerSelect}
       onSeek={seekToDisplay}
+      onCommentAt={commentAtSpot}
+      range={displayRange}
+      onRangeChange={chooseRange}
     >
       {seekTarget === "waveform" ? (
         <MediaWaveformSeek
@@ -2826,7 +3366,15 @@ export function MediaPlayerControls({
 
   const captionsControl = onCaptionsToggle ? (
     <MediaControlTooltip
-      content={captionsEnabled ? "Turn off captions (C)" : "Captions (C)"}
+      content={
+        onCommentAt
+          ? captionsEnabled
+            ? "Turn off captions"
+            : "Captions"
+          : captionsEnabled
+            ? "Turn off captions (C)"
+            : "Captions (C)"
+      }
     >
       <Button
         aria-label={`Captions ${label}`}

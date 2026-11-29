@@ -1217,3 +1217,66 @@ test("starts at the default speed before its controls ever mount", async () => {
   await expect.poll(() => mediaRef.current?.playbackRate).toBeCloseTo(1.2);
   expect(mediaRef.current!.defaultPlaybackRate).toBeCloseTo(1.2);
 });
+
+test("while the controls step aside, marked moments stay as dots along the frame", async () => {
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  const screen = await render(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Demo video"
+      markers={[
+        { at_ms: 30_000, label: "Ana: here", id: "t" },
+        { at_ms: 90_000, label: "🎉 Ravi", emoji: "🎉" },
+      ]}
+    />,
+  );
+  const media = mediaRef.current!;
+  setMediaState(media, { duration: 120 });
+  media.dispatchEvent(new Event("durationchange"));
+  const strip = await vi.waitFor(() => {
+    const found = screen.container.querySelector<HTMLElement>(
+      '[data-slot="video-player-marker-dots"]',
+    );
+    if (!found) throw new Error("no dots yet");
+    return found;
+  });
+  // Before the first play the controls are away: the dots show, each where its moment is.
+  expect(strip.dataset.state).toBe("visible");
+  const dots = [...strip.children] as HTMLElement[];
+  expect(
+    dots.map((dot) => [dot.dataset.kind, dot.style.insetInlineStart]),
+  ).toEqual([
+    ["comment", "25%"],
+    ["reaction", "75%"],
+  ]);
+  // With the controls up, the pins are the moments and the dots step back.
+  await showVideoControls(screen.container);
+  expect(strip.dataset.state).toBe("hidden");
+});
+
+test("C on the frame comments at the playhead when the player takes comments", async () => {
+  const onCommentAt = vi.fn();
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  const screen = await render(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Demo video"
+      onCommentAt={onCommentAt}
+      captions={{
+        src: "data:text/vtt,WEBVTT",
+        label: "English",
+        srclang: "en",
+      }}
+    />,
+  );
+  const media = mediaRef.current!;
+  setMediaState(media, { currentTime: 12, duration: 120 });
+  const frame = screen.container.querySelector<HTMLElement>(
+    '[data-slot="video-player-frame"]',
+  )!;
+  frame.focus();
+  await userEvent.keyboard("c");
+  expect(onCommentAt).toHaveBeenCalledWith(12_000, expect.any(DOMRect));
+});

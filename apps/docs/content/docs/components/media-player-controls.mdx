@@ -59,10 +59,20 @@ container query, so a narrow sidebar gets the mobile layout on a wide viewport.
 ### Scrubber
 
 `chapters` split the rail into segments with a small gap between them (a mask, so the track, the
-played fill and the waveform bars all break together). `markers` pin comments (a count) and
-reactions (an emoji) above the rail as buttons: pressing one seeks there and calls `onMarkerSelect`.
-Pins too close to draw apart share one; pressing a shared pin opens a list of every comment and
-reaction it holds, each with its time, so none is out of reach.
+played fill and the waveform bars all break together). `markers` pin comments and reactions above
+the rail as buttons: a comment shows its `author`'s avatar (two at most, then "+N"; a count when
+nobody is named), a reaction its emoji and how many reacted, a `resolved` thread steps back, and a
+comment with an `end_ms` shows its stretch on the rail while its pin is hovered or focused. Pressing
+a pin seeks there and calls `onMarkerSelect` with the marker and the pin's box, to anchor a
+`CommentPopover` to. Pins too close to draw apart share one; pressing a shared pin opens a list of
+every comment and reaction it holds, each with its time, so none is out of reach.
+
+`onCommentAt` turns on commenting from the player: the hover card offers "+ Comment" at the moment
+under the pointer, and <kbd>C</kbd> comments at the playhead (captions keep their button). Both call
+it with the moment in media milliseconds and the box of that spot on the rail (`playheadAnchor`
+reads the playhead's from outside). While a comment is written, `range` highlights the stretch it is
+about and `onRangeChange` lets a drag on the rail choose one instead of seeking; a press without a
+drag clears it.
 The hover card names the chapter and time and, with a `storyboard`, shows its thumbnail.
 `parseStoryboardVtt`, `formatPlaybackRate` and `speedMenuRates` are exported for a surface that
 needs the same reading, and `useMediaSkipRanges` for a player that skips ranges of its media (it
@@ -93,17 +103,19 @@ already owns the arrows — claims only the letter shortcuts.
 
 ## Accessibility
 
-| Key                                 | Action                                                    |
-| ----------------------------------- | --------------------------------------------------------- |
-| <kbd>Tab</kbd>                      | Move through play/pause, skip, pins, seek, mute, speed    |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused control                              |
-| <kbd>K</kbd>                        | Play or pause                                             |
-| <kbd>J</kbd> / <kbd>L</kbd>         | Rewind / forward by `skipSeconds`                         |
-| <kbd>M</kbd>                        | Toggle mute                                               |
-| <kbd>F</kbd>                        | Toggle fullscreen (when `onFullscreenToggle` is supplied) |
-| <kbd>←</kbd> / <kbd>→</kbd>         | Seek by one step while the seek rail is focused           |
-| <kbd>↑</kbd> / <kbd>↓</kbd>         | Change volume while the volume rail is focused\*          |
-| <kbd>Home</kbd> / <kbd>End</kbd>    | Seek to the beginning / end                               |
+| Key                                   | Action                                                    |
+| ------------------------------------- | --------------------------------------------------------- |
+| <kbd>Tab</kbd>                        | Move through play/pause, skip, pins, seek, mute, speed    |
+| <kbd>Enter</kbd> / <kbd>Space</kbd>   | Activate the focused control                              |
+| <kbd>Space</kbd> on a pressed control | Play or pause (a control reached by keyboard keeps it)    |
+| <kbd>K</kbd>                          | Play or pause                                             |
+| <kbd>C</kbd>                          | Comment at the playhead (when `onCommentAt` is supplied)  |
+| <kbd>J</kbd> / <kbd>L</kbd>           | Rewind / forward by `skipSeconds`                         |
+| <kbd>M</kbd>                          | Toggle mute                                               |
+| <kbd>F</kbd>                          | Toggle fullscreen (when `onFullscreenToggle` is supplied) |
+| <kbd>←</kbd> / <kbd>→</kbd>           | Seek by one step while the seek rail is focused           |
+| <kbd>↑</kbd> / <kbd>↓</kbd>           | Change volume while the volume rail is focused\*          |
+| <kbd>Home</kbd> / <kbd>End</kbd>      | Seek to the beginning / end                               |
 
 \* The volume rail is a native range in `writing-mode: vertical-lr`, so which arrow walks which
 way is the platform's call rather than this component's; the suite drives it through the native
@@ -123,6 +135,11 @@ setter for that reason.
   accepted and unused.
 - Pins are one tab stop (a toolbar with a roving tab index): ←/→ move between them, Home/End jump to
   the ends. Each is a 20px pin with an invisible 24px target, named "who · when".
+- **Who owns Space** (`useKeepsSpace`, the rule a page around a player uses too): text entry, a
+  dialog or menu, and a control reached by keyboard keep Space as their own; a control the pointer
+  pressed last gives it back to play/pause, so Space never presses the last clicked button again.
+- "+ Comment" in the hover card is the pointer's way in (`tabIndex={-1}` inside the card, which is
+  `aria-hidden`); <kbd>C</kbd> and the surface's own button are the keyboard's.
 - Tooltips name the keyboard shortcut alongside the action, **and they appear in fullscreen**. The
   browser paints only the subtree passed to `requestFullscreen()`, so a portal to `<body>` would be
   invisible there; decision OVL-14 gives `TooltipContent` and `DropdownMenuContent` a `container`

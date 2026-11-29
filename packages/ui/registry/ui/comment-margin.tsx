@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.143.3 sha256-h/TD4K8KhT1DK5HxxjILAGgHGGCq6nxNimY/c1LqDSY=
+// @vegastack comment-margin@0.143.3 sha256-9swploL7tu+V2kNz2NHQdQ2ry+85qfcorxz0/xbfbSc=
 
 "use client";
 
@@ -193,25 +193,55 @@ export function CommentMargin({
  * CommentPopover — the same thread beside a highlight, on screens too narrow for a margin
  * ----------------------------------------------------------------------------------------------*/
 
+/**
+ * Where a `CommentPopover` anchors, in viewport coordinates: a box, or a function read every time
+ * it positions — for a spot that moves with the page (a moment on a media scrubber).
+ */
+export type CommentPopoverAnchor = DOMRect | (() => DOMRect);
+
 /** Props for `CommentPopover`. */
 export interface CommentPopoverProps {
   /**
-   * The highlight's box in viewport coordinates — the popover anchors to it. `null` closes it.
+   * The highlight's box in viewport coordinates (or a function returning it, read live) — the
+   * popover anchors to it. `null` closes it.
    */
-  anchorRect: DOMRect | null;
+  anchorRect: CommentPopoverAnchor | null;
   /** Whether it shows. */
   open: boolean;
-  /** Called when it opens or closes (Escape, a click outside). */
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Called when it opens or closes (Escape, a click outside), with Base UI's change details: their
+   * `reason` (`escape-key`, `outside-press`, …) and `cancel()`, which keeps it open — a host whose
+   * anchor takes presses of its own (a media scrubber) keeps it open for those.
+   */
+  onOpenChange: (
+    open: boolean,
+    details: PopoverPrimitive.Root.ChangeEventDetails,
+  ) => void;
   /** The content — a `CommentThread`, usually. */
   children: React.ReactNode;
+  /**
+   * Which side of the anchor it opens on: below a highlight in text, above a media scrubber.
+   * @default "bottom"
+   */
+  side?: "top" | "bottom";
+  /** How it lines up with the anchor. @default "start" */
+  align?: "start" | "center" | "end";
+  /**
+   * Where its portal goes. Pass the fullscreen element while one holds the anchor (a fullscreen
+   * player paints only its own subtree).
+   * @default document.body
+   */
+  container?: HTMLElement | null;
+  /** Its accessible name. @default "Comment thread" */
+  label?: string;
   /** Classes for the popup. @default undefined */
   className?: string;
 }
 
 /**
  * `CommentPopover` — a comment thread in a popover anchored to its highlight, for widths where no
- * margin fits beside the text. On touch-sized screens use `Sheet side="bottom"` instead. It draws
+ * margin fits beside the text — or to a moment on a media scrubber (`side="top"`, `align="center"`):
+ * a composer or a thread about that moment, right where it is. On touch-sized screens use `Sheet side="bottom"` instead. It draws
  * the floating surface every popover has, so a `CommentThread` in it gives up its own border, fill
  * and shadow; a `CommentComposer` keeps its border, its focus cue, and the popup draws none. Closing
  * may drop `anchorRect` and `children` with `open`: it keeps the last of each for its exit.
@@ -227,6 +257,10 @@ export function CommentPopover({
   open,
   onOpenChange,
   children,
+  side = "bottom",
+  align = "start",
+  container,
+  label = "Comment thread",
   className,
 }: CommentPopoverProps) {
   const themeScope = useInternalThemeScope();
@@ -240,26 +274,31 @@ export function CommentPopover({
   if (live) contentRef.current = children;
   const anchor = React.useMemo(
     () => ({
-      getBoundingClientRect: () => rectRef.current ?? new DOMRect(0, 0, 0, 0),
+      getBoundingClientRect: () => {
+        const at = rectRef.current;
+        return typeof at === "function"
+          ? at()
+          : (at ?? new DOMRect(0, 0, 0, 0));
+      },
     }),
     [],
   );
   return (
     <PopoverPrimitive.Root
       open={live}
-      onOpenChange={(next) => onOpenChange(next)}
+      onOpenChange={(next, details) => onOpenChange(next, details)}
     >
-      <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Portal container={container ?? undefined}>
         <PopoverPrimitive.Positioner
           anchor={anchor}
-          side="bottom"
-          align="start"
+          side={side}
+          align={align}
           sideOffset={6}
           className={cn("isolate z-50", themeScope)}
         >
           <PopoverPrimitive.Popup
             data-slot="comment-popover"
-            aria-label="Comment thread"
+            aria-label={label}
             className={cn(
               "z-50 w-80 max-w-[calc(100vw-1rem)] origin-(--transform-origin) outline-hidden duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
               // `PopoverContent`'s surface: a thread's card in the margin is see-through on purpose.
