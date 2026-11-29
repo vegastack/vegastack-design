@@ -1397,14 +1397,19 @@ test("the hover card offers + Comment at the moment under the pointer", async ()
   );
   await withDuration(mediaRef, 100);
   const rail = within(screen.container, '[data-slot="media-player-progress"]');
+  // The rail seeks (and hovers) once the duration is known.
+  await expect
+    .poll(() => rail.querySelector('[data-slot="slider"][data-disabled]'))
+    .toBeNull();
   const box = rail.getBoundingClientRect();
-  rail.dispatchEvent(
-    new PointerEvent("pointermove", {
-      bubbles: true,
-      clientX: box.left + box.width / 2,
-      clientY: box.top,
-    }),
-  );
+  // Dispatched: the rail has no painted height in this lane's stylesheet.
+  const at = {
+    clientX: box.left + box.width / 2,
+    clientY: box.top,
+    bubbles: true,
+  };
+  rail.dispatchEvent(new PointerEvent("pointerover", at));
+  rail.dispatchEvent(new PointerEvent("pointermove", at));
   const button = await vi.waitFor(() =>
     within(screen.container, "[data-media-comment-at]"),
   );

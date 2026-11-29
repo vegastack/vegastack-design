@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.145.0 sha256-o7i6tDmsNiuvN3D8JG5/63T3pszhfeCxcntZ0Nj06Vw=
+// @vegastack media-player-controls@0.145.0 sha256-ulPO4piGn0sCdJBXJC9iHmwaqP0usKtMARV7oguvi5c=
 
 "use client";
 
@@ -1711,9 +1711,12 @@ function MediaSeekRail({
   onCommentAt,
   range,
   onRangeChange,
+  waveform = false,
   children,
 }: {
   surface: "overlay" | "page";
+  /** The seek control is the waveform: a stretch tints its full height, not just the track. */
+  waveform?: boolean;
   max: number;
   disabled: boolean;
   label: string;
@@ -1886,7 +1889,14 @@ function MediaSeekRail({
           <div
             aria-hidden="true"
             data-slot="media-player-range"
-            className="pointer-events-none absolute inset-y-0 rounded-inline border-x-2 border-primary bg-primary/20"
+            className={cn(
+              "pointer-events-none absolute",
+              // On the waveform the stretch tints the bars' height; on a slider it is a band on
+              // the track, a step brighter than the track and never covering the thumb's row.
+              waveform
+                ? "inset-y-0 rounded-inline bg-primary/15"
+                : "top-1/2 h-1.5 -translate-y-1/2 rounded-capsule bg-primary/45",
+            )}
             style={rangeStyle}
           />
         ) : null}
@@ -2058,6 +2068,23 @@ function MediaProgressSlider({
   );
 }
 
+/** The room one waveform bar takes, its 1px gap included: about 2px of bar per 3px. */
+const WAVEFORM_BAR_PITCH_PX = 3;
+
+/** `levels` as at most `count` bars, each the loudest level of its span. */
+function fitBars(levels: readonly number[], count: number): readonly number[] {
+  if (levels.length <= count) return levels;
+  const out: number[] = [];
+  for (let bar = 0; bar < count; bar += 1) {
+    const end = Math.floor(((bar + 1) * levels.length) / count);
+    let loudest = 0;
+    for (let i = Math.floor((bar * levels.length) / count); i < end; i += 1)
+      if (levels[i]! > loudest) loudest = levels[i]!;
+    out.push(loudest);
+  }
+  return out;
+}
+
 function MediaWaveformSeek({
   value,
   max,
@@ -2080,7 +2107,31 @@ function MediaWaveformSeek({
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   useSliderValueText(rootRef, valueText);
   const ratio = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
-  const bars = peaks.length > 0 ? peaks : flatPeaks;
+  // As many bars as the width holds (a bar and its 1px gap each take `WAVEFORM_BAR_PITCH_PX`),
+  // each the loudest of its span: a thousand levels in a 400px player would leave every bar
+  // narrower than its gap, and nothing would show.
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const read = () => setWidth(root.getBoundingClientRect().width);
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+  const source = peaks.length > 0 ? peaks : flatPeaks;
+  const bars = React.useMemo(
+    () =>
+      fitBars(
+        source,
+        width > 0
+          ? Math.max(1, Math.floor(width / WAVEFORM_BAR_PITCH_PX))
+          : source.length,
+      ),
+    [source, width],
+  );
   // Both layers render the identical bar set so they overlay pixel-for-pixel; the
   // colour class is all that differs. `data-slot` is carried by the base layer
   // only so it stays the single queryable bars node.
@@ -2119,7 +2170,7 @@ function MediaWaveformSeek({
         `BARE_SLIDER` above describes: a transparent rail and no painted thumb,
         still focusable so arrow/Home/End seeking works.
 
-        Two aligned layers make the progress edge smooth: a muted base under a
+        Two aligned layers make the progress edge smooth: a faint (`muted-foreground`/30) base under a
         `muted-foreground` played copy clipped to the exact played ratio. The clip
         boundary moves continuously (sub-bar), so the fill glides instead of
         flipping a whole bar at a time. Chapter breaks mask both layers together.
@@ -2128,7 +2179,7 @@ function MediaWaveformSeek({
         data-slot="media-player-waveform-layers"
         className="absolute inset-0"
       >
-        {renderBars("bg-muted", "media-player-waveform-bars")}
+        {renderBars("bg-muted-foreground/30", "media-player-waveform-bars")}
         <div
           data-slot="media-player-waveform-played"
           className="absolute inset-0 [clip-path:inset(0_calc(100%_-_var(--played))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%_-_var(--played)))]"
@@ -2950,6 +3001,7 @@ export function MediaPlayerControls({
       onCommentAt={commentAtSpot}
       range={displayRange}
       onRangeChange={chooseRange}
+      waveform={seekTarget === "waveform"}
     >
       {seekTarget === "waveform" ? (
         <MediaWaveformSeek
