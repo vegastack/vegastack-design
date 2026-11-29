@@ -15,7 +15,7 @@
   "ask-card": "sha256-ulDjNhqu0+4RkHJHId1m7hI9/nTdA5gLYwG3rZMe8jU=",
   "aspect-ratio": "sha256-bPOoYVubLC41x839YXRP+7p9Hum0yncqMLfKz+qT1gU=",
   "attachment": "sha256-SYVPhWRqhC00ko3jqTaLMzdTcCj137cKDLWtQ8yTCgg=",
-  "audio-player": "sha256-QEgs8Im/W/HBNVYRxH98RW+glwREdaiBaCReAQRaoYo=",
+  "audio-player": "sha256-D6Vd7St44PxAER/LmREyqP6M5xu71pabqeHM+R3CSvQ=",
   "auto-save-input": "sha256-np1AXLoYwklyLFJwuyPKsfLQdwhD321beYMnaRC3Jx4=",
   "avatar": "sha256-iviWunDhdJHTAC85VRZhrLSj4rlMrRKMu9v7MHOpXl0=",
   "avatar-picker": "sha256-8+aC/d4E6z5iXgIW3jHU38cD7Gkxa/lHxBGwp2OlCaA=",
@@ -679,7 +679,7 @@
   "markdown-view": "sha256-eKiUMY35b6QiYZzQbeJtwgEXIMDMHGcVGIXqDXgwC2s=",
   "marker": "sha256-UJbQDrfTsma2mtam6MgsJ9ZGx4Np4g2owzpjRIQmugo=",
   "media-card": "sha256-ibLddCKlb8uPdMRAQt8Jip4p70z60FoZMb3sePIombo=",
-  "media-player-controls": "sha256-/TA+tM0+hYGBjceHWyZ3YD7KDllKxS617ApYw/0znrU=",
+  "media-player-controls": "sha256-KNcD69dDC0097wBuXmg72nc9tj0vYqN6ROcqeeHNXgY=",
   "media-probe": "sha256-0zON9xVw7qOuesU2Dxzv+0ebcSSn7Aj7XEu9b7x+MXs=",
   "meeting-icon": "sha256-oqfmKaYe+m59E5BnWK6zJ7DfOBvDAicLbjjF/SsE+G0=",
   "member-list": "sha256-huwPYh6UDlExzVXHIuqCC5TQtxWtH/OkPVLcwzskx1k=",
@@ -824,6 +824,6 @@
   "value-change": "sha256-937naV7iUIK+LvOjJsCUDn0M/cprm1XrLUEYh0AkuA8=",
   "version-compare": "sha256-cxCRrMlhuN188oI6CjG0y2LM6xLMOaIlEo9hA9mxJWw=",
   "version-list": "sha256-GYXmXZCe7FnQcpp5Do9eSIVHWfW1MiJgFyrI5SRoXl0=",
-  "video-player": "sha256-K/7zQy5vJnRNLfH97KiEbiebV9s3dDkeRGHbR3ltq6k=",
+  "video-player": "sha256-9Flc91dcm2vjcjJ1XrNIiLjCqvWje1VZnolpw+EaOFA=",
   "view-tabs": "sha256-5agvQE73lmXk17V2UALXQD9ynZQ803BekKzA2xQlevM="
 }

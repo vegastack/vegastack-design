@@ -1,4 +1,4 @@
-// @vegastack video-player@0.143.4 sha256-K/7zQy5vJnRNLfH97KiEbiebV9s3dDkeRGHbR3ltq6k=
+// @vegastack video-player@0.143.4 sha256-9Flc91dcm2vjcjJ1XrNIiLjCqvWje1VZnolpw+EaOFA=
 
 "use client";
 
@@ -16,9 +16,9 @@ import {
   type MediaMarker,
   type MediaPlayerControlsProps,
   type MediaStoryboard,
-  type MediaTimeline,
   useExclusivePlayback,
   useMediaShortcuts,
+  useMediaSkipRanges,
 } from "@/components/ui/media-player-controls";
 import { attachHls, playsHlsNatively } from "@/components/ui/video-player-hls";
 
@@ -34,41 +34,6 @@ const VIDEO_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 // No quality menu unless the caller has renditions to switch between: a single stored file has one.
 const NO_QUALITIES: readonly string[] = [];
 const CAPTIONS_STORAGE_KEY = "vegastack:video-player:captions";
-
-/** Merge skip ranges (milliseconds) into sorted, non-overlapping second ranges. */
-function normalizeSkipRanges(
-  ranges: ReadonlyArray<readonly [number, number]> | undefined,
-): Array<[number, number]> {
-  if (!ranges?.length) return [];
-  const sorted = ranges
-    .map(([from, to]) => [from / 1000, to / 1000] as [number, number])
-    .filter(([from, to]) => Number.isFinite(from) && to > from)
-    .sort((a, b) => a[0] - b[0]);
-  const merged: Array<[number, number]> = [];
-  for (const range of sorted) {
-    const last = merged.at(-1);
-    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
-    else merged.push([Math.max(range[0], 0), range[1]]);
-  }
-  return merged;
-}
-
-/** The displayed timeline of a source with `ranges` skipped. */
-function skipTimeline(ranges: ReadonlyArray<[number, number]>): MediaTimeline {
-  return {
-    toDisplay: (seconds) =>
-      ranges.reduce(
-        (shown, [from, to]) =>
-          seconds > from ? shown - (Math.min(seconds, to) - from) : shown,
-        seconds,
-      ),
-    toMedia: (seconds) =>
-      ranges.reduce(
-        (media, [from, to]) => (media >= from ? media + (to - from) : media),
-        seconds,
-      ),
-  };
-}
 
 type WebkitVideo = HTMLVideoElement & {
   webkitEnterFullscreen?: () => void;
@@ -1079,57 +1044,7 @@ export function VideoPlayer({
   }, [captionsOn, captionsSrc]);
 
   // ── Skip ranges ──────────────────────────────────────────────────────────
-  const skipKey = skipRanges ? JSON.stringify(skipRanges) : "";
-  const ranges = React.useMemo(
-    () => normalizeSkipRanges(skipRanges),
-    // Keyed on the values, so an inline array doesn't rebuild the timeline every render.
-    [skipKey],
-  );
-  const timeline = React.useMemo(
-    () => (ranges.length ? skipTimeline(ranges) : undefined),
-    [ranges],
-  );
-  React.useEffect(() => {
-    const media = internalMediaRef.current as WebkitVideo | null;
-    if (!media || !ranges.length) return;
-    const skip = () => {
-      const t = media.currentTime;
-      const range = ranges.find(([from, to]) => t >= from && t < to - 0.01);
-      if (range) media.currentTime = clampTime(media, range[1]);
-    };
-    // `timeupdate` fires about four times a second; a frame callback catches a range within a
-    // frame where the browser has one. One chain at a time: paused stops it, play restarts it.
-    const frames = typeof media.requestVideoFrameCallback === "function";
-    let frameHandle: number | null = null;
-    let disposed = false;
-    const stopFrames = () => {
-      if (frameHandle !== null) media.cancelVideoFrameCallback(frameHandle);
-      frameHandle = null;
-    };
-    const onFrame = () => {
-      frameHandle = null;
-      if (disposed) return;
-      skip();
-      if (!media.paused) frameHandle = media.requestVideoFrameCallback(onFrame);
-    };
-    const startFrames = () => {
-      if (frames && frameHandle === null && !disposed)
-        frameHandle = media.requestVideoFrameCallback(onFrame);
-    };
-    media.addEventListener("timeupdate", skip);
-    media.addEventListener("seeked", skip);
-    media.addEventListener("play", startFrames);
-    media.addEventListener("pause", stopFrames);
-    if (!media.paused) startFrames();
-    return () => {
-      disposed = true;
-      media.removeEventListener("timeupdate", skip);
-      media.removeEventListener("seeked", skip);
-      media.removeEventListener("play", startFrames);
-      media.removeEventListener("pause", stopFrames);
-      stopFrames();
-    };
-  }, [ranges]);
+  const timeline = useMediaSkipRanges(internalMediaRef, skipRanges);
 
   // ── Loading ──────────────────────────────────────────────────────────────
   const [waiting, setWaiting] = React.useState(false);

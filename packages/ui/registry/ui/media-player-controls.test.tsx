@@ -515,7 +515,7 @@ test("pressing a pin seeks to it and hands back its marker", async () => {
   );
 });
 
-test("pins that sit together share one, which opens the comment over the reaction", async () => {
+test("pins that sit together share one, which lists each of them to open", async () => {
   const onMarkerSelect = vi.fn();
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(
@@ -532,13 +532,32 @@ test("pins that sit together share one, which opens the comment over the reactio
       />
     </div>,
   );
-  await withDuration(mediaRef, 600);
+  const media = await withDuration(mediaRef, 600);
   await expect.poll(() => pins(screen.container).length).toBe(1);
   const [pin] = pins(screen.container);
+  // It shows the comments' count and draws the comment, not the reaction.
   expect(pin!.textContent).toBe("2");
   await userEvent.click(pin!);
+  // Every thread stays reachable: the pin opens a list of what it holds, each with its time.
+  const choices = await vi.waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="media-player-marker-choice"]',
+      ),
+    ];
+    if (found.length !== 3) throw new Error("no list yet");
+    return found;
+  });
+  expect(choices.map((choice) => choice.textContent)).toEqual([
+    "🎉🎉 Ana1:00",
+    "Ravi: here1:00",
+    "Mo: same1:01",
+  ]);
+  expect(onMarkerSelect).not.toHaveBeenCalled();
+  await userEvent.click(choices[2]!);
+  expect(media.currentTime).toBe(61);
   expect(onMarkerSelect).toHaveBeenCalledWith(
-    expect.objectContaining({ id: "thread-2" }),
+    expect.objectContaining({ id: "thread-3" }),
   );
 });
 

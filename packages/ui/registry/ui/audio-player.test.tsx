@@ -497,6 +497,116 @@ test("a file over maxDecodeBytes is never decoded and shows the plain seek slide
   await expectNoA11yViolations(screen.container);
 });
 
+test("maxDecodeBytes={0} never downloads the file and keeps the waveform's flat bars", async () => {
+  const fetchSpy = vi.spyOn(window, "fetch");
+  try {
+    const screen = await render(
+      <AudioPlayer
+        src="/never-fetched.mp3"
+        label="Demo audio"
+        variant="waveform"
+        maxDecodeBytes={0}
+      />,
+    );
+    const compact = compactLayout(screen.container);
+    expect(
+      compact.querySelector('[data-slot="media-player-waveform-bars"]'),
+    ).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(
+      fetchSpy.mock.calls.some(([input]) =>
+        String(input).includes("never-fetched"),
+      ),
+    ).toBe(false);
+  } finally {
+    fetchSpy.mockRestore();
+  }
+});
+
+test("skipRanges are never heard, and the readout runs on the time people hear", async () => {
+  const mediaRef = React.createRef<HTMLAudioElement>();
+  const onTimeChange = vi.fn();
+  const screen = await render(
+    <AudioPlayer
+      src={SOURCE}
+      label="Demo audio"
+      mediaRef={mediaRef}
+      onTimeChange={onTimeChange}
+      skipRanges={[[10_000, 20_000]]}
+    />,
+  );
+  const media = mediaRef.current!;
+  setMediaState(media, { duration: 60, currentTime: 12 });
+  media.dispatchEvent(new Event("durationchange"));
+  media.dispatchEvent(new Event("loadedmetadata"));
+  media.dispatchEvent(new Event("timeupdate"));
+  // Inside the range: straight to its end.
+  expect(media.currentTime).toBe(20);
+  media.dispatchEvent(new Event("timeupdate"));
+  // 20 s of media is 10 s heard; 60 s of media is 50 s heard.
+  const compact = compactLayout(screen.container);
+  await expect
+    .poll(() => compact.textContent)
+    .toMatch(/0:10.*0:50|0:10[\s\S]*0:50/);
+  // The host still hears the media's own clock.
+  expect(onTimeChange).toHaveBeenLastCalledWith(20, 60);
+});
+
+test("a global track hears its time and every stop, closing included", async () => {
+  const onTimeChange = vi.fn();
+  const onPlayStateChange = vi.fn();
+  function Controls() {
+    const player = useGlobalPlayer();
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            player.open(
+              {
+                id: "m1",
+                src: SOURCE,
+                title: "Weekly sync",
+                onTimeChange,
+                onPlayStateChange,
+              },
+              { play: false },
+            )
+          }
+        >
+          Open
+        </button>
+        <button type="button" onClick={() => player.close()}>
+          Dismiss
+        </button>
+      </>
+    );
+  }
+  const screen = await render(
+    <AudioPlayerProvider>
+      <Controls />
+      <GlobalAudioPlayer />
+    </AudioPlayerProvider>,
+  );
+  await screen.getByRole("button", { name: "Open" }).click();
+  const media = await vi.waitFor(() => {
+    const element = screen.container.querySelector<HTMLAudioElement>("audio");
+    if (!element) throw new Error("no player yet");
+    return element;
+  });
+  setMediaState(media, { duration: 60, currentTime: 5, paused: false });
+  media.dispatchEvent(new Event("play"));
+  media.dispatchEvent(new Event("timeupdate"));
+  await expect.poll(() => onPlayStateChange.mock.calls.at(-1)?.[0]).toBe(true);
+  await expect.poll(() => onTimeChange.mock.calls.at(-1)?.[0]).toBe(5);
+  await screen.getByRole("button", { name: "Dismiss" }).click();
+  // Closed while it played: the track hears it stop, once.
+  await expect.poll(() => onPlayStateChange.mock.calls.at(-1)?.[0]).toBe(false);
+  expect(
+    onPlayStateChange.mock.calls.filter(([p]) => p === false),
+  ).toHaveLength(1);
+});
+
 test("forwards refs to the root and media element", async () => {
   const rootRef = React.createRef<HTMLDivElement>();
   const mediaRef = React.createRef<HTMLAudioElement>();

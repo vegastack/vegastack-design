@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-QEgs8Im/W/HBNVYRxH98RW+glwREdaiBaCReAQRaoYo=
+// @vegastack audio-player@0.143.4 sha256-D6Vd7St44PxAER/LmREyqP6M5xu71pabqeHM+R3CSvQ=
 
 "use client";
 
@@ -25,8 +25,10 @@ import {
   type MediaChapter,
   type MediaMarker,
   type MediaPlayerControlsProps,
+  type MediaTimeline,
   speedMenuRates,
   useExclusivePlayback,
+  useMediaSkipRanges,
 } from "@/components/ui/media-player-controls";
 import {
   DropdownMenu,
@@ -460,10 +462,21 @@ export interface AudioPlayerProps extends Omit<
   peaks?: readonly number[];
   /**
    * Without `peaks`, the `waveform` variant downloads and decodes the file itself — only up to
-   * this many bytes. A larger file shows the plain seek slider instead.
+   * this many bytes. A larger file shows the plain seek slider instead. `0` never downloads it:
+   * the waveform keeps its flat placeholder bars (still a working seek) until `peaks` arrive —
+   * for a host that reads stored peaks, so a long recording is never decoded in the browser.
    * @default 20971520 (20 MB)
    */
   maxDecodeBytes?: number;
+  /**
+   * Ranges of the media to skip, `[from, to]` in milliseconds of the media's own clock — an edit
+   * previewed before it is rendered. They are never heard; the scrubber, the readout and the
+   * keyboard move through the time people hear, and `chapters` and `markers` stay on the media's
+   * clock (a marker inside a skipped range has no pin). `onTimeChange` still reports the media's
+   * own time. Pass `peaks` for the displayed timeline (the skipped spans left out).
+   * @default undefined
+   */
+  skipRanges?: ReadonlyArray<readonly [number, number]>;
 }
 
 /**
@@ -517,6 +530,7 @@ export function AudioPlayer({
   actionsRef,
   peaks,
   maxDecodeBytes = DEFAULT_MAX_DECODE_BYTES,
+  skipRanges,
   exclusive = true,
   deferControls = false,
   ref,
@@ -698,9 +712,10 @@ export function AudioPlayer({
   const hasPeaks = peaks != null && peaks.length > 0;
   const decoded = useAudioPeaks(
     audioSrc ?? "",
-    isWaveform && !hasPeaks && !facade,
+    isWaveform && !hasPeaks && !facade && maxDecodeBytes > 0,
     maxDecodeBytes,
   );
+  const timeline = useMediaSkipRanges(controlsMediaRef, skipRanges);
   const givenPeaks = React.useMemo(
     () => (peaks?.length ? normalizePeaks(peaks) : null),
     [peaks],
@@ -963,6 +978,7 @@ export function AudioPlayer({
           onPlaybackRateChange={onPlaybackRateChange}
           closeButton={closeButton}
           loading={showSpinner}
+          timeline={timeline}
         />
       ) : facade ? (
         <div
@@ -1016,6 +1032,7 @@ export function AudioPlayer({
           waveformPeaks={waveformPeaks}
           waveformFlatPeaks={WAVEFORM_FLAT_BARS}
           loading={showSpinner}
+          timeline={timeline}
         />
       )}
 
@@ -1353,6 +1370,7 @@ function FloatingTransport({
   onPlaybackRateChange,
   closeButton,
   loading,
+  timeline,
 }: Pick<
   AudioPlayerProps,
   | "skipSeconds"
@@ -1367,6 +1385,8 @@ function FloatingTransport({
   formatTime?: (seconds: number) => string;
   closeButton: React.ReactNode;
   loading: boolean;
+  /** The displayed timeline when the player skips ranges of its media. */
+  timeline?: MediaTimeline;
 }) {
   const media = useMediaState(mediaRef, {
     onPlayStateChange,
@@ -1381,12 +1401,20 @@ function FloatingTransport({
     if (el.paused) void el.play().catch(() => {});
     else el.pause();
   };
-  const seekTo = (seconds: number) => {
+  // Everything shown and every seek is on the time people hear (`timeline`); the media's own clock
+  // underneath.
+  const shown = (seconds: number) =>
+    timeline ? timeline.toDisplay(seconds) : seconds;
+  const seekTo = (displaySeconds: number) => {
     const el = mediaRef.current;
-    if (el) el.currentTime = clampTime(el, seconds);
+    if (el)
+      el.currentTime = clampTime(
+        el,
+        timeline ? timeline.toMedia(displaySeconds) : displaySeconds,
+      );
   };
   const skip = (delta: number) =>
-    seekTo((mediaRef.current?.currentTime ?? 0) + delta);
+    seekTo(shown(mediaRef.current?.currentTime ?? 0) + delta);
   const sortedRates = speedMenuRates(
     playbackRates,
     defaultPlaybackRate,
@@ -1458,18 +1486,18 @@ function FloatingTransport({
       </div>
 
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-        {formatTime(media.time)}
+        {formatTime(shown(media.time))}
       </span>
       <FloatingSeek
         label={label}
-        time={media.time}
-        duration={media.duration}
-        buffered={media.buffered}
+        time={shown(media.time)}
+        duration={shown(media.duration)}
+        buffered={shown(media.buffered)}
         formatTime={formatTime}
         onSeek={seekTo}
       />
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-        {formatTime(media.duration)}
+        {formatTime(shown(media.duration))}
       </span>
 
       <div className="flex shrink-0 items-center gap-0.5">

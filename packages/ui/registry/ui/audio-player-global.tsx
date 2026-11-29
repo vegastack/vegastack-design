@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-QEgs8Im/W/HBNVYRxH98RW+glwREdaiBaCReAQRaoYo=
+// @vegastack audio-player@0.143.4 sha256-D6Vd7St44PxAER/LmREyqP6M5xu71pabqeHM+R3CSvQ=
 
 "use client";
 
@@ -45,6 +45,18 @@ export interface GlobalPlayerTrack {
   label?: string;
   /** Renews an expired signed URL; see `AudioPlayerProps.onSourceExpired`. */
   onSourceExpired?: () => Promise<string>;
+  /** Ranges never heard (`AudioPlayerProps.skipRanges`, milliseconds of the media's own clock). */
+  skipRanges?: AudioPlayerProps["skipRanges"];
+  /**
+   * The position as it plays, in seconds of the media's own clock — for the page that opened it
+   * to keep counting listens after the reader leaves it.
+   */
+  onTimeChange?: (seconds: number) => void;
+  /**
+   * Playing or not. Called with `false` when the recording stops for any reason, closing the
+   * player and opening another recording in it included.
+   */
+  onPlayStateChange?: (playing: boolean) => void;
 }
 
 /** Options for `useGlobalPlayer().open` and `.seek`. */
@@ -289,6 +301,17 @@ export function GlobalAudioPlayer({
     };
   }, [track, root]);
 
+  // The track's own listeners hear every stop: a recording closed, or replaced by another, while
+  // playing reports `false` once.
+  const playingRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!track) return;
+    return () => {
+      if (playingRef.current) track.onPlayStateChange?.(false);
+      playingRef.current = false;
+    };
+  }, [track]);
+
   // A newly opened recording starts where `open` asked, once the player has mounted.
   React.useEffect(() => {
     if (!track || !root) return;
@@ -322,9 +345,18 @@ export function GlobalAudioPlayer({
         title={title}
         skipSeconds={skipSeconds}
         onSourceExpired={track.onSourceExpired}
+        skipRanges={track.skipRanges}
         actionsRef={actionsRef}
-        onPlayStateChange={setPlaying}
-        onTimeChange={(seconds) => setTime(seconds)}
+        onPlayStateChange={(playing) => {
+          setPlaying(playing);
+          if (playing === playingRef.current) return;
+          playingRef.current = playing;
+          track.onPlayStateChange?.(playing);
+        }}
+        onTimeChange={(seconds) => {
+          setTime(seconds);
+          track.onTimeChange?.(seconds);
+        }}
         open
         onOpenChange={(next) => {
           if (!next) close();

@@ -185,7 +185,8 @@ so the server that hosts the track (and the video) must send CORS headers.
 
 `skipRanges` previews an edit before it is rendered: `[from, to]` pairs in milliseconds of the
 media's own clock. Playback jumps past each range (on `timeupdate` and, where the browser has it,
-on every frame through `requestVideoFrameCallback`), and the scrubber, the readout, chapters and the
+on every frame through `requestVideoFrameCallback`; elsewhere a timer set for the next range's
+start), and the scrubber, the readout, chapters and the
 0–9 jumps all use the edited time, so the duration matches the rendered version. `onTimeUpdate`
 and `controllerRef` stay on the media's own clock, so a transcript can follow along with
 timestamps it already has.

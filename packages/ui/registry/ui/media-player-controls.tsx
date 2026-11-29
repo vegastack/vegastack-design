@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.4 sha256-/TA+tM0+hYGBjceHWyZ3YD7KDllKxS617ApYw/0znrU=
+// @vegastack media-player-controls@0.143.4 sha256-KNcD69dDC0097wBuXmg72nc9tj0vYqN6ROcqeeHNXgY=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -519,6 +520,146 @@ const IDENTITY_TIMELINE: MediaTimeline = {
   toMedia: (seconds) => seconds,
 };
 
+/** Merge skip ranges (milliseconds) into sorted, non-overlapping second ranges. */
+function normalizeSkipRanges(
+  ranges: ReadonlyArray<readonly [number, number]> | undefined,
+): Array<[number, number]> {
+  if (!ranges?.length) return [];
+  const sorted = ranges
+    .map(([from, to]) => [from / 1000, to / 1000] as [number, number])
+    .filter(([from, to]) => Number.isFinite(from) && to > from)
+    .sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const range of sorted) {
+    const last = merged.at(-1);
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+    else merged.push([Math.max(range[0], 0), range[1]]);
+  }
+  return merged;
+}
+
+/** The displayed timeline of a source with `ranges` (seconds) skipped. */
+function skipTimeline(ranges: ReadonlyArray<[number, number]>): MediaTimeline {
+  return {
+    toDisplay: (seconds) =>
+      ranges.reduce(
+        (shown, [from, to]) =>
+          seconds > from ? shown - (Math.min(seconds, to) - from) : shown,
+        seconds,
+      ),
+    toMedia: (seconds) =>
+      ranges.reduce(
+        (media, [from, to]) => (media >= from ? media + (to - from) : media),
+        seconds,
+      ),
+  };
+}
+
+/**
+ * `useMediaSkipRanges` — plays `mediaRef` without the given ranges (`[from, to]`, milliseconds of
+ * the media's own clock: an edit previewed before it is rendered) and returns the displayed
+ * timeline for `MediaPlayerControls` (undefined without ranges). The jump lands on time: a video
+ * checks every frame where the browser offers frame callbacks; otherwise a timer is set for the next
+ * range's start (at the current speed), with `timeupdate` and `seeked` as the backstop — so even a
+ * short filler is not heard.
+ *
+ * @example
+ * const timeline = useMediaSkipRanges(mediaRef, [[1200, 1650]]);
+ * <MediaPlayerControls mediaRef={mediaRef} timeline={timeline} label="Recording" />
+ */
+export function useMediaSkipRanges(
+  mediaRef: React.RefObject<HTMLMediaElement | null>,
+  skipRanges: ReadonlyArray<readonly [number, number]> | undefined,
+): MediaTimeline | undefined {
+  const skipKey = skipRanges ? JSON.stringify(skipRanges) : "";
+  const ranges = React.useMemo(
+    () => normalizeSkipRanges(skipRanges),
+    // Keyed on the values, so an inline array doesn't rebuild the timeline every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [skipKey],
+  );
+  const timeline = React.useMemo(
+    () => (ranges.length ? skipTimeline(ranges) : undefined),
+    [ranges],
+  );
+  React.useEffect(() => {
+    const media = mediaRef.current as
+      | (HTMLMediaElement &
+          Partial<
+            Pick<
+              HTMLVideoElement,
+              "requestVideoFrameCallback" | "cancelVideoFrameCallback"
+            >
+          >)
+      | null;
+    if (!media || !ranges.length) return;
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let frameHandle: number | null = null;
+    const frames = typeof media.requestVideoFrameCallback === "function";
+    const stopTimer = () => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+    };
+    const stopFrames = () => {
+      if (frameHandle !== null) media.cancelVideoFrameCallback?.(frameHandle);
+      frameHandle = null;
+    };
+    // Waits for the next range's start while it plays (audio, and video without frame callbacks).
+    const arm = () => {
+      stopTimer();
+      if (disposed || media.paused || frames) return;
+      const t = media.currentTime;
+      const next = ranges.find(([from]) => from > t);
+      if (!next) return;
+      const rate = media.playbackRate > 0 ? media.playbackRate : 1;
+      timer = setTimeout(skip, Math.max(0, ((next[0] - t) / rate) * 1000));
+    };
+    function skip() {
+      if (disposed || !media) return;
+      const t = media.currentTime;
+      const range = ranges.find(
+        ([from, to]) => t >= from - 0.02 && t < to - 0.01,
+      );
+      if (range) media.currentTime = clampTime(media, range[1]);
+      arm();
+    }
+    const onFrame = () => {
+      frameHandle = null;
+      if (disposed) return;
+      skip();
+      if (!media.paused && media.requestVideoFrameCallback)
+        frameHandle = media.requestVideoFrameCallback(onFrame);
+    };
+    const onPlay = () => {
+      if (frames && frameHandle === null && !disposed)
+        frameHandle = media.requestVideoFrameCallback!(onFrame);
+      arm();
+    };
+    const onPause = () => {
+      stopFrames();
+      stopTimer();
+    };
+    media.addEventListener("timeupdate", skip);
+    media.addEventListener("seeked", skip);
+    media.addEventListener("ratechange", arm);
+    media.addEventListener("play", onPlay);
+    media.addEventListener("pause", onPause);
+    if (!media.paused) onPlay();
+    return () => {
+      disposed = true;
+      media.removeEventListener("timeupdate", skip);
+      media.removeEventListener("seeked", skip);
+      media.removeEventListener("ratechange", arm);
+      media.removeEventListener("play", onPlay);
+      media.removeEventListener("pause", onPause);
+      stopFrames();
+      stopTimer();
+    };
+  }, [mediaRef, ranges]);
+  return timeline;
+}
+
 /** The transport actions plus the single key map, shared by every media surface. */
 export interface UseMediaShortcutsResult {
   togglePlayback: () => void;
@@ -853,6 +994,8 @@ interface MarkerCluster {
   at: number;
   primary: MediaMarker;
   markers: MediaMarker[];
+  /** Each marker with its own place on the displayed timeline, in order. */
+  items: RailMarker[];
 }
 
 function clusterMarkers(
@@ -893,6 +1036,7 @@ function clusterMarkers(
     at,
     primary,
     markers: items.map((item) => item.marker),
+    items,
   }));
 }
 
@@ -943,41 +1087,73 @@ function MarkerPin({
   surface: "overlay" | "page";
   tabIndex: number;
   formatTime: (seconds: number) => string;
-  onSelect: (cluster: MarkerCluster) => void;
+  onSelect: (at: number, marker: MediaMarker) => void;
   onFocus: () => void;
 }) {
   const isComment = cluster.markers.some((marker) => marker.emoji == null);
   const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
+  const container = React.useContext(MediaPortalContainerContext);
+  // Several moments share the pin: it opens a list of them, so each one stays reachable.
+  const several = cluster.items.length > 1;
 
+  const pin = (
+    <Button
+      data-media-marker=""
+      data-kind={isComment ? "comment" : "reaction"}
+      variant={
+        isComment ? "default" : surface === "overlay" ? "secondary" : "outline"
+      }
+      size="icon-xs"
+      tabIndex={tabIndex}
+      aria-label={several ? `${label}. Choose one` : label}
+      onClick={
+        several ? undefined : () => onSelect(cluster.at, cluster.primary)
+      }
+      onFocus={onFocus}
+      className={cn(
+        "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
+        PIN_BOX_CLASS,
+        // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
+        "before:absolute before:-inset-0.5 before:content-['']",
+        !isComment && surface === "overlay" && "bg-media-foreground",
+      )}
+      style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
+    >
+      {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
+    </Button>
+  );
+  if (!several)
+    return <MediaControlTooltip content={label}>{pin}</MediaControlTooltip>;
   return (
-    <MediaControlTooltip content={label}>
-      <Button
-        data-media-marker=""
-        data-kind={isComment ? "comment" : "reaction"}
-        variant={
-          isComment
-            ? "default"
-            : surface === "overlay"
-              ? "secondary"
-              : "outline"
-        }
-        size="icon-xs"
-        tabIndex={tabIndex}
-        aria-label={label}
-        onClick={() => onSelect(cluster)}
-        onFocus={onFocus}
-        className={cn(
-          "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
-          PIN_BOX_CLASS,
-          // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
-          "before:absolute before:-inset-0.5 before:content-['']",
-          !isComment && surface === "overlay" && "bg-media-foreground",
-        )}
-        style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
+    <DropdownMenu>
+      <MediaControlTooltip content={label}>
+        <DropdownMenuTrigger render={pin} />
+      </MediaControlTooltip>
+      <DropdownMenuContent
+        align="center"
+        side="top"
+        className="max-w-72"
+        container={container}
       >
-        {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
-      </Button>
-    </MediaControlTooltip>
+        {cluster.items.map((item, index) => (
+          <DropdownMenuItem
+            key={item.marker.id ?? index}
+            data-slot="media-player-marker-choice"
+            onClick={() => onSelect(item.at, item.marker)}
+          >
+            {item.marker.emoji != null ? (
+              <span aria-hidden="true" className="shrink-0">
+                {item.marker.emoji}
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate">{item.marker.label}</span>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              {formatTime(item.at)}
+            </span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -999,7 +1175,7 @@ function MediaMarkerPins({
   surface: "overlay" | "page";
   label: string;
   formatTime: (seconds: number) => string;
-  onSelect: (cluster: MarkerCluster) => void;
+  onSelect: (at: number, marker: MediaMarker) => void;
 }) {
   const layerRef = React.useRef<HTMLDivElement | null>(null);
   // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
@@ -1201,9 +1377,9 @@ function MediaSeekRail({
           .map((chapter) => chapter.start / max)
       : [];
 
-  const selectCluster = (cluster: MarkerCluster) => {
-    onSeek(cluster.at);
-    onMarkerSelect?.(cluster.primary);
+  const selectMarker = (at: number, marker: MediaMarker) => {
+    onSeek(at);
+    onMarkerSelect?.(marker);
   };
 
   // Half the card's width, so the card stays inside the rail at either end.
@@ -1263,7 +1439,7 @@ function MediaSeekRail({
           surface={surface}
           label={label}
           formatTime={formatTime}
-          onSelect={selectCluster}
+          onSelect={selectMarker}
         />
       ) : null}
       {showHover ? (

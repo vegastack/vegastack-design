@@ -115,11 +115,24 @@ It is decorative (`aria-hidden`): the card's title names the recording.
   file="components/preview/audio-player.tsx"
 />
 
+### Skip ranges
+
+`skipRanges` previews an edit before it is rendered, as on `VideoPlayer`: `[from, to]` pairs in
+milliseconds of the media's own clock that are never heard. A timer set for the next range's start
+(at the current speed) makes the jump on time, so even a short filler is skipped cleanly. The
+scrubber, the readout, the keyboard and the floating pill all run on the time people hear;
+`chapters`, `markers` and `onTimeChange` stay on the media's clock. Pass `peaks` for the time people
+hear (the skipped spans left out). A global track takes the same `skipRanges`.
+
 ### Decode limit
 
 Without `peaks`, the waveform variant decodes the file itself only up to `maxDecodeBytes` (20 MB).
 A larger file — by its `Content-Length`, or as soon as the download passes the limit — is never
 decoded, and the player shows the plain seek slider instead of a flat, fake waveform.
+
+`maxDecodeBytes={0}` never downloads the file: the waveform keeps its flat placeholder bars, still a
+working seek, until `peaks` arrive. Use it when the host reads stored peaks, so a long recording is
+never decoded in the browser while they load.
 
 <ComponentPreview
   name="audioPlayerDecodeLimit"
