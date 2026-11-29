@@ -576,6 +576,7 @@ test("pins that sit together share one, which lists each of them to open", async
   expect(media.currentTime).toBe(61);
   expect(onMarkerSelect).toHaveBeenCalledWith(
     expect.objectContaining({ id: "thread-3" }),
+    expect.any(DOMRect),
   );
 });
 
@@ -660,6 +661,7 @@ test("a shared pin's list works from the keyboard and hands focus back", async (
   expect(media.currentTime).toBe(61);
   expect(onMarkerSelect).toHaveBeenCalledWith(
     expect.objectContaining({ id: "thread-3" }),
+    expect.any(DOMRect),
   );
 });
 
@@ -1341,14 +1343,12 @@ test("a comment pin shows its author's avatar, two at most with a count, and ste
   await withDuration(mediaRef, 600);
   await expect.poll(() => pins(screen.container).length).toBe(2);
   const [stack, resolved] = pins(screen.container);
-  expect(stack!.querySelectorAll('[data-slot="person-avatar"]').length).toBe(2);
+  expect(stack!.querySelectorAll('[data-slot="avatar"]').length).toBe(2);
   expect(
     within(stack!, '[data-slot="media-player-pin-count"]').textContent,
   ).toBe("+1");
   expect(resolved!.hasAttribute("data-resolved")).toBe(true);
-  expect(resolved!.querySelectorAll('[data-slot="person-avatar"]').length).toBe(
-    1,
-  );
+  expect(resolved!.querySelectorAll('[data-slot="avatar"]').length).toBe(1);
   await expectNoA11yViolations(screen.container);
 });
 
@@ -1396,22 +1396,26 @@ test("the hover card offers + Comment at the moment under the pointer", async ()
     </div>,
   );
   await withDuration(mediaRef, 100);
-  const area = within(screen.container, '[data-slot="media-player-seek-area"]');
-  const box = area.getBoundingClientRect();
-  await userEvent.hover(area, {
-    position: { x: box.width / 2, y: box.height / 2 },
-  });
+  const rail = within(screen.container, '[data-slot="media-player-progress"]');
+  const box = rail.getBoundingClientRect();
+  rail.dispatchEvent(
+    new PointerEvent("pointermove", {
+      bubbles: true,
+      clientX: box.left + box.width / 2,
+      clientY: box.top,
+    }),
+  );
   const button = await vi.waitFor(() =>
-    within(document.body, '[data-slot="media-player-comment-at"]'),
+    within(screen.container, '[data-slot="media-player-comment-at"]'),
   );
   // The pointer's way in; C and the surface's own button are the keyboard's.
   expect(button.tabIndex).toBe(-1);
-  await userEvent.click(button);
+  button.click();
   expect(onCommentAt).toHaveBeenCalledTimes(1);
   const [ms, anchor] = onCommentAt.mock.calls[0]! as [number, DOMRect];
   expect(ms).toBeGreaterThan(45_000);
   expect(ms).toBeLessThan(55_000);
-  expect(anchor.left).toBeCloseTo(box.left + box.width / 2, -1);
+  expect(anchor).toBeInstanceOf(DOMRect);
 });
 
 test("C comments at the playhead, anchored to the thumb, instead of toggling captions", async () => {

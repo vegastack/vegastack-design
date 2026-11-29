@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.145.0 sha256-3j978oGDXF2AGtaQz3ThmYLzPahIKzovCWLdQwXYgW8=
+// @vegastack media-player-controls@0.145.0 sha256-KSRKoFLdEprU6BxlJhMFI+ea9taSxT4nl491seINVdo=
 
 "use client";
 
@@ -1268,10 +1268,10 @@ function pinShape(markers: readonly MediaMarker[]): PinShape {
     return { avatars: [], text: total > 99 ? "99+" : String(total) };
   }
   const top = [...markers].sort((a, b) => (b.count ?? 1) - (a.count ?? 1))[0];
-  const people = markers.reduce(
-    (sum, marker) => sum + Math.max(marker.count ?? 1, 1),
-    0,
-  );
+  // How many gave the emoji the pin shows (the tooltip names every emoji the pin holds).
+  const people = markers
+    .filter((marker) => marker.emoji === top?.emoji)
+    .reduce((sum, marker) => sum + Math.max(marker.count ?? 1, 1), 0);
   return {
     avatars: [],
     text: `${top?.emoji ?? ""}${people > 1 ? ` ${people > 99 ? "99+" : people}` : ""}`,
@@ -1746,6 +1746,8 @@ function MediaSeekRail({
     x: number;
     ratio: number;
     moved: boolean;
+    /** The stretch so far: read on release (the state may not have rendered yet). */
+    range: RailRange | null;
   } | null>(null);
   const areaRef = React.useRef<HTMLDivElement | null>(null);
   const hideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1899,7 +1901,12 @@ function MediaSeekRail({
               if (ratio == null) return;
               event.preventDefault();
               event.currentTarget.setPointerCapture(event.pointerId);
-              dragRef.current = { x: event.clientX, ratio, moved: false };
+              dragRef.current = {
+                x: event.clientX,
+                ratio,
+                moved: false,
+                range: null,
+              };
             }}
             onPointerMove={(event) => {
               const drag = dragRef.current;
@@ -1913,16 +1920,16 @@ function MediaSeekRail({
               const ratio = ratioAt(event.currentTarget, event.clientX);
               if (ratio == null) return;
               const [a, b] = [drag.ratio * max, ratio * max];
-              setDragRange({ start: Math.min(a, b), end: Math.max(a, b) });
+              drag.range = { start: Math.min(a, b), end: Math.max(a, b) };
+              setDragRange(drag.range);
             }}
             onPointerUp={(event) => {
               const drag = dragRef.current;
               dragRef.current = null;
               if (event.currentTarget.hasPointerCapture(event.pointerId))
                 event.currentTarget.releasePointerCapture(event.pointerId);
-              const chosen = dragRange;
               setDragRange(null);
-              onRangeChange(drag?.moved && chosen ? chosen : null);
+              onRangeChange(drag?.moved && drag.range ? drag.range : null);
             }}
             onPointerCancel={() => {
               dragRef.current = null;

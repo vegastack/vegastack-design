@@ -409,6 +409,7 @@ test("passes chapters and pins to the waveform", async () => {
   await userEvent.click(pin);
   expect(onMarkerSelect).toHaveBeenCalledWith(
     expect.objectContaining({ id: "c1" }),
+    expect.any(DOMRect),
   );
 });
 

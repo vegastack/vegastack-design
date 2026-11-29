@@ -120,7 +120,12 @@ test("CommentPopover shows its thread anchored to the highlight and closes on Es
   (popup as HTMLElement).dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
-  await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  await vi.waitFor(() =>
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "escape-key" }),
+    ),
+  );
 });
 
 /** The compiled tokens and utilities, so a test reads real computed styles. */
