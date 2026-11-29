@@ -2,7 +2,9 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { renderToString } from "react-dom/server";
 import { AudioPlayer } from "./audio-player";
+import { VideoPlayer } from "./video-player";
 import { isMediaMuted } from "./media-player-controls";
 
 // `skipRanges` on real playback (best-effort preview, not a content guard): a generated tone plays
@@ -198,4 +200,15 @@ test("a muted prop changed during a range's silence stands after it", async () =
   // Past the range the silence lifts, but the person's mute (the prop) stays.
   expect(samples.filter((s) => !s.muted)).toEqual([]);
   expect(isMediaMuted(media)).toBe(true);
+});
+
+test("server markup keeps a muted player muted (muted autoplay stays muted before hydration)", () => {
+  const audio = renderToString(
+    <AudioPlayer src={SOURCE} label="Tone" muted autoPlay />,
+  );
+  expect(audio).toMatch(/<audio[^>]*\smuted=""/);
+  const video = renderToString(
+    <VideoPlayer src="/clip.mp4" label="Clip" muted autoPlay />,
+  );
+  expect(video).toMatch(/<video[^>]*\smuted=""/);
 });

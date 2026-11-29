@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-GQxLSH2Wl0umfp7vgWyAbYHy1s/E00ZZLEUTsWjAoTE=
+// @vegastack audio-player@0.143.4 sha256-iHbwgyDNbbaIn0qLtZI55BVNiWDmYzqhtjj14f1bb40=
 
 "use client";
 
@@ -722,7 +722,10 @@ export function AudioPlayer({
     maxDecodeBytes,
   );
   const timeline = useMediaSkipRanges(controlsMediaRef, skipRanges);
-  // `muted` is the person's own mute: kept apart from a skip range's silence (`setMediaMuted`).
+  // `muted` is the person's own mute: the first value is the native attribute (server markup and
+  // first paint, so muted autoplay stays muted and eligible); later changes go through
+  // `setMediaMuted`, kept apart from a skip range's silence.
+  const [initialMuted] = React.useState(muted);
   React.useLayoutEffect(() => {
     const media = internalMediaRef.current;
     if (media && muted !== undefined) setMediaMuted(media, muted);
@@ -933,6 +936,7 @@ export function AudioPlayer({
 
       <audio
         {...props}
+        muted={initialMuted}
         {...exclusiveProps}
         ref={setAudioRef}
         src={audioSrc}

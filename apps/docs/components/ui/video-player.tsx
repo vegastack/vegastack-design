@@ -1,4 +1,4 @@
-// @vegastack video-player@0.143.4 sha256-NFuoqXFoyH5wRJZ/pxRB0GlBzI4+UMdXnWIU+PmcwWU=
+// @vegastack video-player@0.143.4 sha256-aQzg/fLD8uzlUb+XcnOIlmzFaVE1PQbomM3IJ9BuPyw=
 
 "use client";
 
@@ -411,7 +411,10 @@ export function VideoPlayer({
 }: VideoPlayerProps) {
   const exclusiveProps = useExclusivePlayback(exclusive);
   const internalMediaRef = React.useRef<HTMLVideoElement | null>(null);
-  // `muted` is the person's own mute: kept apart from a skip range's silence (`setMediaMuted`).
+  // `muted` is the person's own mute: the first value is the native attribute (server markup and
+  // first paint, so muted autoplay stays muted and eligible); later changes go through
+  // `setMediaMuted`, kept apart from a skip range's silence.
+  const [initialMuted] = React.useState(muted);
   React.useLayoutEffect(() => {
     const media = internalMediaRef.current;
     if (media && muted !== undefined) setMediaMuted(media, muted);
@@ -1297,6 +1300,7 @@ export function VideoPlayer({
       >
         <video
           {...props}
+          muted={initialMuted}
           {...exclusiveProps}
           ref={setVideoRef}
           src={videoSrc}
