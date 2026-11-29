@@ -4360,7 +4360,10 @@
         "@vegastack/design@^0.36.0",
         "@vegastack/design-tokens@^0.33.0"
       ],
-      "testFiles": ["packages/ui/registry/ui/audio-player.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/audio-player.test.tsx",
+        "packages/ui/registry/ui/audio-player-skip.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "required",
@@ -30436,6 +30439,33 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "useMediaSkipRanges",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isMediaMuted",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "setMediaMuted",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

@@ -142,7 +142,7 @@ for (const [width, rootFont, full] of [
   });
 }
 
-test("merged pins never sit closer than a pin, and a reaction pin opens what it shows", async () => {
+test("merged pins never sit closer than a pin, and a shared reaction pin lists what it holds", async () => {
   const onMarkerSelect = vi.fn();
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(
@@ -155,7 +155,7 @@ test("merged pins never sit closer than a pin, and a reaction pin opens what it 
         { at_ms: 0, label: "👍 Ana", emoji: "👍" },
         { at_ms: 2_000, label: "Ravi: one", id: "c1" },
         { at_ms: 2_300, label: "Mo: two", id: "c2" },
-        // Two reactions together: the pin shows and opens the one most people gave.
+        // Two reactions together: the pin shows the one most people gave and lists both.
         { at_ms: 60_000, label: "👍 Ana", emoji: "👍", count: 1, id: "r1" },
         {
           at_ms: 60_100,
@@ -174,6 +174,16 @@ test("merged pins never sit closer than a pin, and a reaction pin opens what it 
   const heart = pins(screen.container).find((pin) => pin.textContent === "❤️")!;
   expect(heart.style.insetInlineStart).toBe("60.1%");
   await userEvent.click(heart);
+  const choices = await vi.waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="media-player-marker-choice"]',
+      ),
+    ];
+    if (found.length !== 2) throw new Error("no list yet");
+    return found;
+  });
+  await userEvent.click(choices.find((c) => c.textContent?.includes("ten"))!);
   expect(mediaRef.current!.currentTime).toBeCloseTo(60.1);
   expect(onMarkerSelect).toHaveBeenLastCalledWith(
     expect.objectContaining({ id: "r2" }),

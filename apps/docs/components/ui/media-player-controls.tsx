@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.4 sha256-/TA+tM0+hYGBjceHWyZ3YD7KDllKxS617ApYw/0znrU=
+// @vegastack media-player-controls@0.143.4 sha256-vznkexfChIxE89B1AK4b6gDhxkoQQQEv01btng8QuA8=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -519,6 +520,216 @@ const IDENTITY_TIMELINE: MediaTimeline = {
   toMedia: (seconds) => seconds,
 };
 
+/** Merge skip ranges (milliseconds) into sorted, non-overlapping second ranges. */
+function normalizeSkipRanges(
+  ranges: ReadonlyArray<readonly [number, number]> | undefined,
+): Array<[number, number]> {
+  if (!ranges?.length) return [];
+  const sorted = ranges
+    .map(([from, to]) => [from / 1000, to / 1000] as [number, number])
+    .filter(([from, to]) => Number.isFinite(from) && to > from)
+    .sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const range of sorted) {
+    const last = merged.at(-1);
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+    else merged.push([Math.max(range[0], 0), range[1]]);
+  }
+  return merged;
+}
+
+/** The displayed timeline of a source with `ranges` (seconds) skipped. */
+function skipTimeline(ranges: ReadonlyArray<[number, number]>): MediaTimeline {
+  return {
+    toDisplay: (seconds) =>
+      ranges.reduce(
+        (shown, [from, to]) =>
+          seconds > from ? shown - (Math.min(seconds, to) - from) : shown,
+        seconds,
+      ),
+    toMedia: (seconds) =>
+      ranges.reduce(
+        (media, [from, to]) => (media >= from ? media + (to - from) : media),
+        seconds,
+      ),
+  };
+}
+
+/**
+ * Whether the person muted `media`. While `useMediaSkipRanges` silences the element around a skipped
+ * range it is muted underneath, but the person's own choice is what controls show and change.
+ */
+export function isMediaMuted(media: HTMLMediaElement): boolean {
+  const own = media.dataset.skipMuted;
+  return own === undefined ? media.muted : own === "1";
+}
+
+/** Mute or unmute `media` as the person's choice (kept apart from a skip's own silence). */
+export function setMediaMuted(media: HTMLMediaElement, muted: boolean): void {
+  if (media.dataset.skipMuted !== undefined)
+    media.dataset.skipMuted = muted ? "1" : "0";
+  else media.muted = muted;
+}
+
+/**
+ * Seconds of media silenced before a range starts while the page is visible (frame-checked, with
+ * room for a realistic main-thread stall)…
+ */
+const SKIP_LEAD_VISIBLE = 0.25;
+/** …and while it is hidden, where frames stop and only `timeupdate` (about 4 a second) runs. */
+const SKIP_LEAD_HIDDEN = 0.4;
+/** Past a range's end, so the landing position is outside it however the clock rounds. */
+const SKIP_LAND_EPSILON = 0.001;
+
+/**
+ * `useMediaSkipRanges` — plays `mediaRef` without the given ranges (`[from, to]`, milliseconds of
+ * the media's own clock, half-open: an edit previewed before it is rendered) and returns the
+ * displayed timeline for `MediaPlayerControls` (undefined without ranges).
+ *
+ * Best-effort preview playback, not a way to hide content: the browser plays the whole file, and a
+ * check delayed past a range (a long main-thread stall, a throttled background tab) can let some of
+ * it through. Serve an edited file for anything people must not hear. The element is silenced from
+ * shortly before a range starts until the seek past it lands, so ordinary timing jitter is covered;
+ * the position is checked on every frame while it plays (`requestVideoFrameCallback`, else
+ * `requestAnimationFrame`), on `timeupdate`, `seeked`, `play` and speed changes, and when the
+ * ranges change — a position inside a range (playback starting there, a seek into one, ranges
+ * added where it plays) jumps to its end at once. The person's own mute is kept apart
+ * (`isMediaMuted`, `setMediaMuted`).
+ *
+ * @example
+ * const timeline = useMediaSkipRanges(mediaRef, [[1200, 1650]]);
+ * <MediaPlayerControls mediaRef={mediaRef} timeline={timeline} label="Recording" />
+ */
+export function useMediaSkipRanges(
+  mediaRef: React.RefObject<HTMLMediaElement | null>,
+  skipRanges: ReadonlyArray<readonly [number, number]> | undefined,
+): MediaTimeline | undefined {
+  const skipKey = skipRanges ? JSON.stringify(skipRanges) : "";
+  const ranges = React.useMemo(
+    () => normalizeSkipRanges(skipRanges),
+    // Keyed on the values, so an inline array doesn't rebuild the timeline every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [skipKey],
+  );
+  const timeline = React.useMemo(
+    () => (ranges.length ? skipTimeline(ranges) : undefined),
+    [ranges],
+  );
+  // A layout effect: ranges that change while it plays apply in the same commit, before a frame.
+  React.useLayoutEffect(() => {
+    const media = mediaRef.current as
+      | (HTMLMediaElement &
+          Partial<
+            Pick<
+              HTMLVideoElement,
+              "requestVideoFrameCallback" | "cancelVideoFrameCallback"
+            >
+          >)
+      | null;
+    if (!media || !ranges.length) return;
+    let disposed = false;
+    let frameHandle: number | null = null;
+    let rafHandle: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const frames = typeof media.requestVideoFrameCallback === "function";
+
+    const silence = () => {
+      if (media.dataset.skipMuted !== undefined) return;
+      media.dataset.skipMuted = media.muted ? "1" : "0";
+      media.muted = true;
+    };
+    const restore = () => {
+      const own = media.dataset.skipMuted;
+      if (own === undefined) return;
+      delete media.dataset.skipMuted;
+      media.muted = own === "1";
+    };
+    const lead = () =>
+      (typeof document !== "undefined" && document.hidden
+        ? SKIP_LEAD_HIDDEN
+        : SKIP_LEAD_VISIBLE) * Math.max(media.playbackRate || 1, 1);
+
+    const check = () => {
+      if (disposed) return;
+      const t = media.currentTime;
+      const inside = ranges.find(([from, to]) => t >= from && t < to);
+      if (inside) {
+        // Silent until the seek lands (`seeked` checks again and restores the sound).
+        silence();
+        media.currentTime = clampTime(media, inside[1] + SKIP_LAND_EPSILON);
+        return;
+      }
+      const next = ranges.find(([from]) => from > t);
+      if (!media.paused && next && next[0] - t <= lead()) silence();
+      else if (!media.seeking) restore();
+      armTimer(next, t);
+    };
+    // A backstop for when frames stop (a hidden tab): wake at the next range's lead-in.
+    const armTimer = (next: [number, number] | undefined, t: number) => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+      if (!next || media.paused) return;
+      const rate = media.playbackRate > 0 ? media.playbackRate : 1;
+      const wait = Math.max(0, (next[0] - t - lead()) / rate) * 1000;
+      timer = setTimeout(check, wait);
+    };
+    const onFrame = () => {
+      frameHandle = null;
+      rafHandle = null;
+      if (disposed) return;
+      check();
+      loop();
+    };
+    const loop = () => {
+      if (disposed || media.paused) return;
+      if (frames) {
+        if (frameHandle === null)
+          frameHandle = media.requestVideoFrameCallback!(onFrame);
+      } else if (
+        rafHandle === null &&
+        typeof requestAnimationFrame === "function"
+      )
+        rafHandle = requestAnimationFrame(onFrame);
+    };
+    const stopLoop = () => {
+      if (frameHandle !== null) media.cancelVideoFrameCallback?.(frameHandle);
+      if (rafHandle !== null) cancelAnimationFrame(rafHandle);
+      if (timer !== null) clearTimeout(timer);
+      frameHandle = null;
+      rafHandle = null;
+      timer = null;
+    };
+    const onPlay = () => {
+      check();
+      loop();
+    };
+    const onPause = () => {
+      stopLoop();
+      check();
+    };
+    const events = ["timeupdate", "seeked", "ratechange", "loadedmetadata"];
+    for (const name of events) media.addEventListener(name, check);
+    media.addEventListener("play", onPlay);
+    media.addEventListener("playing", onPlay);
+    media.addEventListener("pause", onPause);
+    document.addEventListener("visibilitychange", check);
+    // Ranges installed (or changed) now: a position inside one moves out of it at once.
+    check();
+    loop();
+    return () => {
+      disposed = true;
+      for (const name of events) media.removeEventListener(name, check);
+      media.removeEventListener("play", onPlay);
+      media.removeEventListener("playing", onPlay);
+      media.removeEventListener("pause", onPause);
+      document.removeEventListener("visibilitychange", check);
+      stopLoop();
+      restore();
+    };
+  }, [mediaRef, ranges]);
+  return timeline;
+}
+
 /** The transport actions plus the single key map, shared by every media surface. */
 export interface UseMediaShortcutsResult {
   togglePlayback: () => void;
@@ -582,7 +793,7 @@ export function useMediaShortcuts({
   const toggleMuted = React.useCallback(() => {
     const media = mediaRef.current;
     if (!media) return;
-    media.muted = !media.muted;
+    setMediaMuted(media, !isMediaMuted(media));
   }, [mediaRef]);
 
   const jumpToPercent = React.useCallback(
@@ -623,7 +834,7 @@ export function useMediaShortcuts({
         Math.max(Math.round((media.volume + delta) * 100) / 100, 0),
         1,
       );
-      media.muted = media.volume === 0;
+      setMediaMuted(media, media.volume === 0);
     },
     [mediaRef],
   );
@@ -853,6 +1064,8 @@ interface MarkerCluster {
   at: number;
   primary: MediaMarker;
   markers: MediaMarker[];
+  /** Each marker with its own place on the displayed timeline, in order. */
+  items: RailMarker[];
 }
 
 function clusterMarkers(
@@ -893,6 +1106,7 @@ function clusterMarkers(
     at,
     primary,
     markers: items.map((item) => item.marker),
+    items,
   }));
 }
 
@@ -943,41 +1157,73 @@ function MarkerPin({
   surface: "overlay" | "page";
   tabIndex: number;
   formatTime: (seconds: number) => string;
-  onSelect: (cluster: MarkerCluster) => void;
+  onSelect: (at: number, marker: MediaMarker) => void;
   onFocus: () => void;
 }) {
   const isComment = cluster.markers.some((marker) => marker.emoji == null);
   const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
+  const container = React.useContext(MediaPortalContainerContext);
+  // Several moments share the pin: it opens a list of them, so each one stays reachable.
+  const several = cluster.items.length > 1;
 
+  const pin = (
+    <Button
+      data-media-marker=""
+      data-kind={isComment ? "comment" : "reaction"}
+      variant={
+        isComment ? "default" : surface === "overlay" ? "secondary" : "outline"
+      }
+      size="icon-xs"
+      tabIndex={tabIndex}
+      aria-label={several ? `${label}. Choose one` : label}
+      onClick={
+        several ? undefined : () => onSelect(cluster.at, cluster.primary)
+      }
+      onFocus={onFocus}
+      className={cn(
+        "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
+        PIN_BOX_CLASS,
+        // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
+        "before:absolute before:-inset-0.5 before:content-['']",
+        !isComment && surface === "overlay" && "bg-media-foreground",
+      )}
+      style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
+    >
+      {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
+    </Button>
+  );
+  if (!several)
+    return <MediaControlTooltip content={label}>{pin}</MediaControlTooltip>;
   return (
-    <MediaControlTooltip content={label}>
-      <Button
-        data-media-marker=""
-        data-kind={isComment ? "comment" : "reaction"}
-        variant={
-          isComment
-            ? "default"
-            : surface === "overlay"
-              ? "secondary"
-              : "outline"
-        }
-        size="icon-xs"
-        tabIndex={tabIndex}
-        aria-label={label}
-        onClick={() => onSelect(cluster)}
-        onFocus={onFocus}
-        className={cn(
-          "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
-          PIN_BOX_CLASS,
-          // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
-          "before:absolute before:-inset-0.5 before:content-['']",
-          !isComment && surface === "overlay" && "bg-media-foreground",
-        )}
-        style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
+    <DropdownMenu>
+      <MediaControlTooltip content={label}>
+        <DropdownMenuTrigger render={pin} />
+      </MediaControlTooltip>
+      <DropdownMenuContent
+        align="center"
+        side="top"
+        className="max-w-72"
+        container={container}
       >
-        {isComment ? pinContent(cluster.markers) : cluster.primary.emoji}
-      </Button>
-    </MediaControlTooltip>
+        {cluster.items.map((item, index) => (
+          <DropdownMenuItem
+            key={item.marker.id ?? index}
+            data-slot="media-player-marker-choice"
+            onClick={() => onSelect(item.at, item.marker)}
+          >
+            {item.marker.emoji != null ? (
+              <span aria-hidden="true" className="shrink-0">
+                {item.marker.emoji}
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate">{item.marker.label}</span>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              {formatTime(item.at)}
+            </span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -999,7 +1245,7 @@ function MediaMarkerPins({
   surface: "overlay" | "page";
   label: string;
   formatTime: (seconds: number) => string;
-  onSelect: (cluster: MarkerCluster) => void;
+  onSelect: (at: number, marker: MediaMarker) => void;
 }) {
   const layerRef = React.useRef<HTMLDivElement | null>(null);
   // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
@@ -1201,9 +1447,9 @@ function MediaSeekRail({
           .map((chapter) => chapter.start / max)
       : [];
 
-  const selectCluster = (cluster: MarkerCluster) => {
-    onSeek(cluster.at);
-    onMarkerSelect?.(cluster.primary);
+  const selectMarker = (at: number, marker: MediaMarker) => {
+    onSeek(at);
+    onMarkerSelect?.(marker);
   };
 
   // Half the card's width, so the card stays inside the rail at either end.
@@ -1263,7 +1509,7 @@ function MediaSeekRail({
           surface={surface}
           label={label}
           formatTime={formatTime}
-          onSelect={selectCluster}
+          onSelect={selectMarker}
         />
       ) : null}
       {showHover ? (
@@ -1742,7 +1988,7 @@ export function MediaPlayerControls({
 
     syncFromMedia();
     syncPlaying(!media.paused);
-    setMuted(media.muted);
+    setMuted(isMediaMuted(media));
     setVolume(media.volume);
 
     const handleTimeUpdate = () => syncFromMedia();
@@ -1752,7 +1998,7 @@ export function MediaPlayerControls({
     const handlePause = () => syncPlaying(false);
     const handleEnded = () => syncPlaying(false);
     const handleVolumeChange = () => {
-      setMuted(media.muted);
+      setMuted(isMediaMuted(media));
       setVolume(media.volume);
     };
     // `ratechange` also fires for `defaultPlaybackRate`: report the playing rate once per change.
@@ -1851,9 +2097,9 @@ export function MediaPlayerControls({
       const next = Array.isArray(value) ? value[0] : value;
       const normalized = Math.min(Math.max(next / 100, 0), 1);
       media.volume = normalized;
-      media.muted = normalized === 0;
+      setMediaMuted(media, normalized === 0);
       setVolume(normalized);
-      setMuted(media.muted);
+      setMuted(isMediaMuted(media));
     },
     [mediaRef],
   );

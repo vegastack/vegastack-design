@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-QEgs8Im/W/HBNVYRxH98RW+glwREdaiBaCReAQRaoYo=
+// @vegastack audio-player@0.143.4 sha256-iHbwgyDNbbaIn0qLtZI55BVNiWDmYzqhtjj14f1bb40=
 
 "use client";
 
@@ -45,6 +45,18 @@ export interface GlobalPlayerTrack {
   label?: string;
   /** Renews an expired signed URL; see `AudioPlayerProps.onSourceExpired`. */
   onSourceExpired?: () => Promise<string>;
+  /** Ranges skipped, best effort (`AudioPlayerProps.skipRanges`: an editor's preview, not a way to hide content). */
+  skipRanges?: AudioPlayerProps["skipRanges"];
+  /**
+   * The position as it plays, in seconds of the media's own clock — for the page that opened it
+   * to keep counting listens after the reader leaves it.
+   */
+  onTimeChange?: (seconds: number) => void;
+  /**
+   * Playing or not. Called with `false` when the recording stops for any reason, closing the
+   * player and opening another recording in it included.
+   */
+  onPlayStateChange?: (playing: boolean) => void;
 }
 
 /** Options for `useGlobalPlayer().open` and `.seek`. */
@@ -147,6 +159,9 @@ export function AudioPlayerProvider({
         const play = opts?.play ?? true;
         const current = trackRef.current;
         if (current && current.id === next.id && actionsRef.current) {
+          // The same recording keeps playing in place, with what this opener passed now (its
+          // skip ranges and listeners: the page may have changed since it last opened it).
+          if (current !== next) setTrack(next);
           if (opts?.at !== undefined)
             actionsRef.current.seek(opts.at, { play });
           else if (play) actionsRef.current.play();
@@ -289,6 +304,24 @@ export function GlobalAudioPlayer({
     };
   }, [track, root]);
 
+  // The track's own listeners hear every stop: a recording closed, or replaced by another, while
+  // playing reports `false` once. The same recording opened again with new listeners hands over:
+  // the old ones hear it stop, the new ones that it plays.
+  const playingRef = React.useRef(false);
+  const playingIdRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const id = track?.id ?? null;
+    if (id !== playingIdRef.current) {
+      playingIdRef.current = id;
+      playingRef.current = false;
+    }
+    if (!track) return;
+    if (playingRef.current) track.onPlayStateChange?.(true);
+    return () => {
+      if (playingRef.current) track.onPlayStateChange?.(false);
+    };
+  }, [track]);
+
   // A newly opened recording starts where `open` asked, once the player has mounted.
   React.useEffect(() => {
     if (!track || !root) return;
@@ -322,9 +355,18 @@ export function GlobalAudioPlayer({
         title={title}
         skipSeconds={skipSeconds}
         onSourceExpired={track.onSourceExpired}
+        skipRanges={track.skipRanges}
         actionsRef={actionsRef}
-        onPlayStateChange={setPlaying}
-        onTimeChange={(seconds) => setTime(seconds)}
+        onPlayStateChange={(playing) => {
+          setPlaying(playing);
+          if (playing === playingRef.current) return;
+          playingRef.current = playing;
+          track.onPlayStateChange?.(playing);
+        }}
+        onTimeChange={(seconds) => {
+          setTime(seconds);
+          track.onTimeChange?.(seconds);
+        }}
         open
         onOpenChange={(next) => {
           if (!next) close();

@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-QEgs8Im/W/HBNVYRxH98RW+glwREdaiBaCReAQRaoYo=
+// @vegastack audio-player@0.143.4 sha256-iHbwgyDNbbaIn0qLtZI55BVNiWDmYzqhtjj14f1bb40=
 
 "use client";
 
@@ -25,8 +25,12 @@ import {
   type MediaChapter,
   type MediaMarker,
   type MediaPlayerControlsProps,
+  type MediaTimeline,
   speedMenuRates,
   useExclusivePlayback,
+  isMediaMuted,
+  setMediaMuted,
+  useMediaSkipRanges,
 } from "@/components/ui/media-player-controls";
 import {
   DropdownMenu,
@@ -460,10 +464,24 @@ export interface AudioPlayerProps extends Omit<
   peaks?: readonly number[];
   /**
    * Without `peaks`, the `waveform` variant downloads and decodes the file itself — only up to
-   * this many bytes. A larger file shows the plain seek slider instead.
+   * this many bytes. A larger file shows the plain seek slider instead. `0` never downloads it:
+   * the waveform keeps its flat placeholder bars (still a working seek) until `peaks` arrive —
+   * for a host that reads stored peaks, so a long recording is never decoded in the browser.
    * @default 20971520 (20 MB)
    */
   maxDecodeBytes?: number;
+  /**
+   * Ranges of the media to skip, `[from, to]` in milliseconds of the media's own clock — an edit
+   * previewed before it is rendered. Best-effort preview playback, not a way to hide content: the
+   * whole file still plays underneath, and a long stall can let part of a range through; serve an
+   * edited file for anything people must not hear. The player goes silent shortly before a range
+   * and jumps past it; the scrubber, the readout and the keyboard move through the time left, and
+   * `chapters` and `markers` stay on the media's clock (a marker inside a skipped range has no
+   * pin). `onTimeChange` still reports the media's own time. Pass `peaks` for the displayed
+   * timeline (the skipped spans left out).
+   * @default undefined
+   */
+  skipRanges?: ReadonlyArray<readonly [number, number]>;
 }
 
 /**
@@ -517,8 +535,10 @@ export function AudioPlayer({
   actionsRef,
   peaks,
   maxDecodeBytes = DEFAULT_MAX_DECODE_BYTES,
+  skipRanges,
   exclusive = true,
   deferControls = false,
+  muted,
   ref,
   ...props
 }: AudioPlayerProps) {
@@ -698,9 +718,18 @@ export function AudioPlayer({
   const hasPeaks = peaks != null && peaks.length > 0;
   const decoded = useAudioPeaks(
     audioSrc ?? "",
-    isWaveform && !hasPeaks && !facade,
+    isWaveform && !hasPeaks && !facade && maxDecodeBytes > 0,
     maxDecodeBytes,
   );
+  const timeline = useMediaSkipRanges(controlsMediaRef, skipRanges);
+  // `muted` is the person's own mute: the first value is the native attribute (server markup and
+  // first paint, so muted autoplay stays muted and eligible); later changes go through
+  // `setMediaMuted`, kept apart from a skip range's silence.
+  const [initialMuted] = React.useState(muted);
+  React.useLayoutEffect(() => {
+    const media = internalMediaRef.current;
+    if (media && muted !== undefined) setMediaMuted(media, muted);
+  }, [muted]);
   const givenPeaks = React.useMemo(
     () => (peaks?.length ? normalizePeaks(peaks) : null),
     [peaks],
@@ -907,6 +936,7 @@ export function AudioPlayer({
 
       <audio
         {...props}
+        muted={initialMuted}
         {...exclusiveProps}
         ref={setAudioRef}
         src={audioSrc}
@@ -963,6 +993,7 @@ export function AudioPlayer({
           onPlaybackRateChange={onPlaybackRateChange}
           closeButton={closeButton}
           loading={showSpinner}
+          timeline={timeline}
         />
       ) : facade ? (
         <div
@@ -1016,6 +1047,7 @@ export function AudioPlayer({
           waveformPeaks={waveformPeaks}
           waveformFlatPeaks={WAVEFORM_FLAT_BARS}
           loading={showSpinner}
+          timeline={timeline}
         />
       )}
 
@@ -1215,7 +1247,7 @@ function useMediaState(
         buffered,
         rate: media.playbackRate,
         volume: media.volume,
-        muted: media.muted,
+        muted: isMediaMuted(media),
       });
     };
     const onPlay = () => {
@@ -1353,6 +1385,7 @@ function FloatingTransport({
   onPlaybackRateChange,
   closeButton,
   loading,
+  timeline,
 }: Pick<
   AudioPlayerProps,
   | "skipSeconds"
@@ -1367,6 +1400,8 @@ function FloatingTransport({
   formatTime?: (seconds: number) => string;
   closeButton: React.ReactNode;
   loading: boolean;
+  /** The displayed timeline when the player skips ranges of its media. */
+  timeline?: MediaTimeline;
 }) {
   const media = useMediaState(mediaRef, {
     onPlayStateChange,
@@ -1381,12 +1416,20 @@ function FloatingTransport({
     if (el.paused) void el.play().catch(() => {});
     else el.pause();
   };
-  const seekTo = (seconds: number) => {
+  // Everything shown and every seek is on the time people hear (`timeline`); the media's own clock
+  // underneath.
+  const shown = (seconds: number) =>
+    timeline ? timeline.toDisplay(seconds) : seconds;
+  const seekTo = (displaySeconds: number) => {
     const el = mediaRef.current;
-    if (el) el.currentTime = clampTime(el, seconds);
+    if (el)
+      el.currentTime = clampTime(
+        el,
+        timeline ? timeline.toMedia(displaySeconds) : displaySeconds,
+      );
   };
   const skip = (delta: number) =>
-    seekTo((mediaRef.current?.currentTime ?? 0) + delta);
+    seekTo(shown(mediaRef.current?.currentTime ?? 0) + delta);
   const sortedRates = speedMenuRates(
     playbackRates,
     defaultPlaybackRate,
@@ -1458,18 +1501,18 @@ function FloatingTransport({
       </div>
 
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-        {formatTime(media.time)}
+        {formatTime(shown(media.time))}
       </span>
       <FloatingSeek
         label={label}
-        time={media.time}
-        duration={media.duration}
-        buffered={media.buffered}
+        time={shown(media.time)}
+        duration={shown(media.duration)}
+        buffered={shown(media.buffered)}
         formatTime={formatTime}
         onSeek={seekTo}
       />
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-        {formatTime(media.duration)}
+        {formatTime(shown(media.duration))}
       </span>
 
       <div className="flex shrink-0 items-center gap-0.5">
@@ -1534,7 +1577,7 @@ function FloatingTransport({
               className={FLOATING_ICON_BUTTON}
               onClick={() => {
                 const el = mediaRef.current;
-                if (el) el.muted = !el.muted;
+                if (el) setMediaMuted(el, !isMediaMuted(el));
               }}
             >
               {volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
@@ -1552,7 +1595,7 @@ function FloatingTransport({
                   (Array.isArray(value) ? (value[0] ?? 0) : (value as number)) /
                   100;
                 el.volume = next;
-                el.muted = next === 0;
+                setMediaMuted(el, next === 0);
               }}
             />
           </PopoverContent>

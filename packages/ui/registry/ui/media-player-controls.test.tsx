@@ -515,7 +515,7 @@ test("pressing a pin seeks to it and hands back its marker", async () => {
   );
 });
 
-test("pins that sit together share one, which opens the comment over the reaction", async () => {
+test("pins that sit together share one, which lists each of them to open", async () => {
   const onMarkerSelect = vi.fn();
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(
@@ -532,13 +532,87 @@ test("pins that sit together share one, which opens the comment over the reactio
       />
     </div>,
   );
-  await withDuration(mediaRef, 600);
+  const media = await withDuration(mediaRef, 600);
   await expect.poll(() => pins(screen.container).length).toBe(1);
   const [pin] = pins(screen.container);
+  // It shows the comments' count and draws the comment, not the reaction.
   expect(pin!.textContent).toBe("2");
   await userEvent.click(pin!);
+  // Every thread stays reachable: the pin opens a list of what it holds, each with its time.
+  const choices = await vi.waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="media-player-marker-choice"]',
+      ),
+    ];
+    if (found.length !== 3) throw new Error("no list yet");
+    return found;
+  });
+  expect(choices.map((choice) => choice.textContent)).toEqual([
+    "🎉🎉 Ana1:00",
+    "Ravi: here1:00",
+    "Mo: same1:01",
+  ]);
+  expect(onMarkerSelect).not.toHaveBeenCalled();
+  await userEvent.click(choices[2]!);
+  expect(media.currentTime).toBe(61);
   expect(onMarkerSelect).toHaveBeenCalledWith(
-    expect.objectContaining({ id: "thread-2" }),
+    expect.objectContaining({ id: "thread-3" }),
+  );
+});
+
+test("a shared pin's list works from the keyboard and hands focus back", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onMarkerSelect={onMarkerSelect}
+        markers={[
+          { at_ms: 60_000, label: "Ravi: here", id: "thread-2" },
+          { at_ms: 61_000, label: "Mo: same", id: "thread-3" },
+        ]}
+      />
+    </div>,
+  );
+  const media = await withDuration(mediaRef, 600);
+  await expect.poll(() => pins(screen.container).length).toBe(1);
+  const [pin] = pins(screen.container);
+  // Its name says what it holds and that it opens a choice.
+  expect(pin!.getAttribute("aria-label")).toBe(
+    "Ravi: here; Mo: same · 1:00. Choose one",
+  );
+  const items = () => [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-slot="media-player-marker-choice"]',
+    ),
+  ];
+  pin!.focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => items().length).toBe(2);
+  expect(items().map((item) => item.getAttribute("role"))).toEqual([
+    "menuitem",
+    "menuitem",
+  ]);
+  // Escape closes it and focus goes back to the pin.
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => items().length).toBe(0);
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(pins(screen.container)[0]);
+  // Opened again: the arrows move through the list and Enter opens the one chosen.
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => items().length).toBe(2);
+  await userEvent.keyboard("{ArrowDown}");
+  await expect
+    .poll(() => document.activeElement?.textContent ?? "")
+    .toContain("Mo: same");
+  await userEvent.keyboard("{Enter}");
+  expect(media.currentTime).toBe(61);
+  expect(onMarkerSelect).toHaveBeenCalledWith(
+    expect.objectContaining({ id: "thread-3" }),
   );
 });
 
