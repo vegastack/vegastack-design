@@ -394,6 +394,12 @@
       "source": "Operator brief 2026-10-01 (Regent access, spaces and sharing \u2014 Phase DS, implementation.md \u00a74) \u2014 approved by MK 2026-10-01 (A11: DS patch releases approved)",
       "rationale": "Upstream ships no access-level menu. A recipe over upstream dropdown-menu (radio items with ItemTitle + ItemDescription, API-19) and button, with a read-only text mode; no patch."
     },
+    "permission-table": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "VegaStack agent platform overhaul \u2014 Regent operator go-dark approval (\"Approve, go dark\"), promoting the web app's permission table into the registry",
+      "rationale": "Upstream ships no permission table. Folding groups of targets, each answered through permission-menu with caller-given options and allowed values, with inherited, mixed, locked, overridden, lock-column and rule lines; composes button, dropdown-menu, permission-menu, search-input, skeleton, toggle and tooltip; no patch."
+    },
     "person-avatar": {
       "disposition": "keep",
       "family": "data",

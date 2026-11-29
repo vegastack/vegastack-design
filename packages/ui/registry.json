@@ -16086,6 +16086,39 @@
       }
     },
     {
+      "name": "permission-table",
+      "type": "registry:ui",
+      "title": "Permission Table",
+      "description": "Targets in folding groups, each answered with one of the caller's options through a permission menu: inherited, mixed, locked and overridden states, a lock column, warnings, rules under their rows, search past 50 targets and rewordable labels.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.33.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/permission-menu",
+        "@vegastack/search-input",
+        "@vegastack/skeleton",
+        "@vegastack/toggle",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/permission-table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/permission-table.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Setting an answer per target for many targets at once — access levels, policies or permissions per resource, grouped, with inherited and locked values and rules.",
+        "whenNotToUse": "One person's access on a sharing row (PermissionMenu), or an agent's tools in the chat family (ToolPermissionList).",
+        "version": "0.146.1"
+      }
+    },
+    {
       "name": "tool-permission-list",
       "type": "registry:ui",
       "title": "Tool Permission List",

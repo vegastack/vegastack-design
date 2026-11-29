@@ -1,0 +1,171 @@
+---
+title: Permission Table
+description: Targets in folding groups, each answered with one of your options — inherited, mixed, locked and overridden states, a lock column and rules.
+audience: public
+registry: permission-table
+status: stable
+since: 0.147.0
+a11y: named region; labelled answer menus; folding groups
+preview: permissionTable
+---
+
+## Install
+
+<InstallSteps name="permission-table" />
+
+## Usage
+
+```tsx
+import { PermissionTable } from "@/components/ui/permission-table";
+
+<PermissionTable
+  title="Team drive"
+  meta="12 documents"
+  note="New documents follow Every document."
+  options={[
+    {
+      value: "edit",
+      label: "Can edit",
+      description: "Change, comment and share.",
+    },
+    { value: "view", label: "Can view", description: "Read only." },
+    { value: "none", label: "No access" },
+  ]}
+  rows={rows}
+  onChange={(rowId, change) => save(rowId, change)}
+  onUseDefault={(rowId) => clearOwn(rowId)}
+  onAddRule={(rowId) => openConditionEditor(rowId)}
+  onEditRule={(rowId, ruleKey) => openConditionEditor(rowId, ruleKey)}
+  onRemoveRule={removeRule}
+/>;
+```
+
+One table per set of targets. You choose the answers (`options`, in order, each with a label and an
+optional description) and the rows: a row with `children` is a group that folds, its targets under
+it; a row without is one target. Rows draw in the order given, and a leaf beside groups lines its
+label up with theirs. Each row's menu offers every option, narrowed by its `allowedValues`. The table
+keeps no answers of its own: a menu pick is `onChange(rowId, { value })`, the lock toggle
+`onChange(rowId, { locked })`, and the caller's rows come back.
+
+`labels` rewords every word the table draws ("From …", "Use the default", "Mixed", the search and
+empty lines, the accessible names), merged over the defaults, so a product phrases it in its own
+vocabulary. `actions` puts extra controls on a row, before the lock column.
+
+<ComponentPreview
+  name="permissionTable"
+  file="components/preview/permission-table.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="permission-table" />
+
+## Examples
+
+### Inherited, overridden, warnings and rules
+
+An `inherited` answer is muted with `From {inheritedFrom}`. While a row holds its own rules, its menu
+ends with "Use the default" after a separator, described `Follows {defaultFrom}.` (`onUseDefault`). A row
+whose target gets another answer because something above it decides sets `overriddenBy`: "Applies as
+No access: set by the folder's owner", in the warning ink. `warning` shows a line under the row while
+its answer is the named value. The rules at this level list under their row with their condition and
+note, and Lock, Edit or Remove when `editable` (whichever handlers you pass).
+
+### Locks
+
+A `locked` row is read-only: a lock and the answer, with "Locked by {by}" in a tooltip. `lockable`
+rows show a lock toggle; when any row is lockable every row keeps the lock column, so the answers
+line up. `onRuleLockChange` adds Lock and Unlock to a rule's actions.
+
+<ComponentPreview
+  name="permissionTableAdmin"
+  file="components/preview/permission-table.tsx"
+/>
+
+### Mixed
+
+A row whose targets don't share one answer sets `mixed`: its menu reads "Mixed" and checks nothing;
+picking an answer sets it for the whole row.
+
+<ComponentPreview
+  name="permissionTableMixed"
+  file="components/preview/permission-table.tsx"
+/>
+
+### Read-only
+
+`readOnly` shows every answer as text, with no menus, toggles or rule actions.
+
+<ComponentPreview
+  name="permissionTableReadOnly"
+  file="components/preview/permission-table.tsx"
+/>
+
+### Many targets
+
+Past 50 targets a search box appears (`searchable` overrides it). A group with over 50 targets shows
+the first 50, then "Show all 88". Groups start open at 12 targets or fewer (`defaultExpanded`
+overrides it).
+
+<ComponentPreview
+  name="permissionTableMany"
+  file="components/preview/permission-table.tsx"
+/>
+
+### Your own words
+
+<ComponentPreview
+  name="permissionTableLabels"
+  file="components/preview/permission-table.tsx"
+/>
+
+### Loading and empty
+
+`PermissionTableSkeleton` holds the table's shape while it loads; a table with no rows says "Nothing
+to set".
+
+<ComponentPreview
+  name="permissionTableStates"
+  file="components/preview/permission-table.tsx"
+/>
+
+### On a phone
+
+At 390px labels truncate and the answer stays at the row's end.
+
+<ComponentPreview
+  name="permissionTableNarrow"
+  file="components/preview/permission-table.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/permission-table.tsx"
+  name="PermissionTableProps"
+/>
+
+## Accessibility
+
+- The table is a region named by its title.
+- Each answer is a labelled menu (“Roadmap: Can comment”) offering only the allowed answers, then
+  “Use the default” while the row holds its own rules.
+- A group's fold toggle is a button with `aria-expanded` and `aria-controls`.
+- The lock toggle is a pressed or unpressed button named for its row (“Lock Roadmap”).
+- A row's rules are a list named for it (“Rules for Roadmap”).
+
+| Key                                 | Action                                   |
+| ----------------------------------- | ---------------------------------------- |
+| <kbd>Tab</kbd>                      | Move between toggles, menus and buttons  |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open a menu, fold a group, toggle a lock |
+| <kbd>↑</kbd> / <kbd>↓</kbd>         | Move through a menu's answers            |
+| <kbd>Esc</kbd>                      | Close the menu                           |
+
+<StatesTested name="permission-table" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass each row's allowedValues and rules from the server, and keep your product's words in labels."
+  dont="Use it for one person's access on a sharing row: that is PermissionMenu on its own."
+/>

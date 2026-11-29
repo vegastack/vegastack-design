@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "f47e43a093dd158d8161dbb35a39cafb9397db5d39c12633f0c1e9a78a912cd6",
+  "contractSha256": "71d072dac8b1a9c9f511ebf17d169da3c0b95cd57aaa598268919ee1acf24d87",
   "expectedCounts": {
-    "totalRegistryItems": 827,
-    "components": 237,
+    "totalRegistryItems": 828,
+    "components": 238,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -1709,6 +1709,17 @@
         "packages/ui/registry/ui/permission-menu.tsx"
       ],
       "docsSlug": "/docs/components/permission-menu",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "permission-table",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/permission-table.tsx"
+      ],
+      "docsSlug": "/docs/components/permission-table",
       "contractStatus": "reconciled"
     },
     {
