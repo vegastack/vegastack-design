@@ -1,10 +1,10 @@
-// @vegastack video-player@0.144.0 sha256-s662yOcZWONUZ77ehhwOrI+YA5XlJPFubc7n2xwBnhg=
+// @vegastack video-player@0.144.0 sha256-jBJviquZ4yj6tpzOrBtg8kpV46IELDminh+ANbyo5vk=
 
 "use client";
 
 import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, PlayIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { useMediaQuery } from "@/components/ui/use-media-query";
@@ -1107,6 +1107,50 @@ export function VideoPlayer({
     if (media) applyDefaultPlaybackRate(media, defaultPlaybackRate ?? 1);
   }, [defaultPlaybackRate]);
 
+  // Play from outside the controls (the controller, the start button): an HLS source that isn't
+  // attached yet attaches and starts as soon as it is ready.
+  const playMedia = React.useCallback(() => {
+    const media = internalMediaRef.current;
+    if (!media) return Promise.resolve();
+    if (isHls && !sourceReadyRef.current) {
+      wantPlayRef.current = true;
+      setAttached(true);
+      return Promise.resolve();
+    }
+    return media.play();
+  }, [isHls]);
+
+  // Before the first play the frame offers one: a play button over the poster (or over a quiet
+  // placeholder with the video's name when there is neither poster nor frame), so a still never reads as a finished
+  // picture and a frame with no poster is never a bare grey box. Any start ends it — the button,
+  // the controls, a seek, the page's own Play.
+  const [started, setStarted] = React.useState(false);
+  // The video's own first frame stands in for a poster once it has loaded.
+  const [hasFrame, setHasFrame] = React.useState(false);
+  React.useEffect(() => {
+    const media = internalMediaRef.current;
+    if (!media) return;
+    const start = () => {
+      if (media.currentTime > 0 || !media.paused) setStarted(true);
+    };
+    const frame = () => {
+      if (media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+        setHasFrame(true);
+    };
+    start();
+    frame();
+    media.addEventListener("play", start);
+    media.addEventListener("seeked", start);
+    media.addEventListener("timeupdate", start);
+    media.addEventListener("loadeddata", frame);
+    return () => {
+      media.removeEventListener("play", start);
+      media.removeEventListener("seeked", start);
+      media.removeEventListener("timeupdate", start);
+      media.removeEventListener("loadeddata", frame);
+    };
+  }, []);
+
   React.useImperativeHandle(
     controllerRef,
     () => ({
@@ -1114,16 +1158,7 @@ export function VideoPlayer({
         const media = internalMediaRef.current;
         if (media) media.currentTime = clampTime(media, ms / 1000);
       },
-      play: () => {
-        const media = internalMediaRef.current;
-        if (!media) return Promise.resolve();
-        if (isHls && !sourceReadyRef.current) {
-          wantPlayRef.current = true;
-          setAttached(true);
-          return Promise.resolve();
-        }
-        return media.play();
-      },
+      play: playMedia,
       pause: () => {
         wantPlayRef.current = false;
         if (pendingSeekRef.current) pendingSeekRef.current.play = false;
@@ -1328,6 +1363,32 @@ export function VideoPlayer({
             />
           ) : null}
         </video>
+
+        {!started && !loadFailed ? (
+          // A pointer affordance, not a control: the controls' own play button (and the keyboard)
+          // are what assistive technology uses, so this adds no second "Play" to the page.
+          <div
+            data-slot="video-player-start"
+            aria-hidden="true"
+            onClick={() => {
+              attachOnInteraction();
+              void playMedia().catch(() => {});
+            }}
+            className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-3 p-4"
+          >
+            <span className="flex size-14 items-center justify-center rounded-capsule bg-media-scrim-strong text-media-foreground">
+              <PlayIcon className="size-6 fill-current" />
+            </span>
+            {poster || hasFrame ? null : (
+              <span
+                data-slot="video-player-start-label"
+                className="max-w-full truncate text-sm text-muted-foreground"
+              >
+                {label}
+              </span>
+            )}
+          </div>
+        ) : null}
 
         {showLoading && !loadFailed ? (
           <div

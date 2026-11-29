@@ -160,6 +160,16 @@ test("renders the transport as a labelled group", async () => {
   expect(group?.hasAttribute("tabindex")).toBe(false);
 });
 
+test("reads the elapsed time alone until the length is known, never 0:00 / 0:00", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(<Host mediaRef={mediaRef} />);
+  const readout = () =>
+    within(screen.container, '[data-slot="media-player-time"]').textContent;
+  expect(readout()).toBe("0:00");
+  await withDuration(mediaRef, 600);
+  await expect.poll(readout).toBe("0:00 / 10:00");
+});
+
 test("plays and pauses through the shared transport", async () => {
   const onPlayStateChange = vi.fn();
   const mediaRef = React.createRef<HTMLMediaElement>();
@@ -549,7 +559,7 @@ test("pins that sit together share one, which lists each of them to open", async
     return found;
   });
   expect(choices.map((choice) => choice.textContent)).toEqual([
-    "🎉🎉 Ana1:00",
+    "🎉 Ana1:00",
     "Ravi: here1:00",
     "Mo: same1:01",
   ]);
@@ -559,6 +569,35 @@ test("pins that sit together share one, which lists each of them to open", async
   expect(onMarkerSelect).toHaveBeenCalledWith(
     expect.objectContaining({ id: "thread-3" }),
   );
+});
+
+test("reactions alone share one pin that is one press, with each name in its tooltip", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onMarkerSelect={onMarkerSelect}
+        markers={[
+          { at_ms: 60_000, label: "Ana, Ravi", emoji: "🎉", count: 2 },
+          { at_ms: 60_300, label: "Mo", emoji: "👍" },
+        ]}
+      />
+    </div>,
+  );
+  const media = await withDuration(mediaRef, 600);
+  await expect.poll(() => pins(screen.container).length).toBe(1);
+  const [pin] = pins(screen.container);
+  // The emoji shows once, in front of each label that lacks it; nothing to choose between.
+  expect(pin!.getAttribute("aria-label")).toBe("🎉 Ana, Ravi; 👍 Mo · 1:00");
+  await userEvent.click(pin!);
+  expect(
+    document.querySelectorAll('[data-slot="media-player-marker-choice"]'),
+  ).toHaveLength(0);
+  expect(media.currentTime).toBe(60);
+  expect(onMarkerSelect).toHaveBeenCalledTimes(1);
 });
 
 test("a shared pin's list works from the keyboard and hands focus back", async () => {

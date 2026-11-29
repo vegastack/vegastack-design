@@ -38,7 +38,8 @@ than inverting in dark.
 ### Default
 
 Wide players lay the transport out on a single line: play/pause, rewind and forward, the
-elapsed·duration readout, the seek rail, mute + volume, and the speed menu.
+elapsed·duration readout, the seek rail, mute + volume, and the speed menu. Until the length is
+known the readout is the elapsed time alone, never "0:00 / 0:00".
 
 <ComponentPreview
   name="mediaPlayerControls"
@@ -62,7 +63,9 @@ container query, so a narrow sidebar gets the mobile layout on a wide viewport.
 played fill and the waveform bars all break together). `markers` pin comments (a count) and
 reactions (an emoji) above the rail as buttons: pressing one seeks there and calls `onMarkerSelect`.
 Pins too close to draw apart share one; pressing a shared pin opens a list of every comment and
-reaction it holds, each with its time, so none is out of reach.
+reaction it holds, each with its time, so none is out of reach. A pin of reactions alone has nothing
+to choose between: one press seeks there, and its tooltip names everyone who reacted, with each
+emoji once.
 The hover card names the chapter and time and, with a `storyboard`, shows its thumbnail.
 `parseStoryboardVtt`, `formatPlaybackRate` and `speedMenuRates` are exported for a surface that
 needs the same reading, and `useMediaSkipRanges` for a player that skips ranges of its media (it
