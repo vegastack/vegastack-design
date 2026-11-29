@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.145.0 sha256-KSRKoFLdEprU6BxlJhMFI+ea9taSxT4nl491seINVdo=
+// @vegastack media-player-controls@0.145.0 sha256-o7i6tDmsNiuvN3D8JG5/63T3pszhfeCxcntZ0Nj06Vw=
 
 "use client";
 
@@ -1989,7 +1989,7 @@ function MediaSeekRail({
                 size="xs"
                 // The pointer's way in: the keyboard's are C and the surface's own button.
                 tabIndex={-1}
-                data-slot="media-player-comment-at"
+                data-media-comment-at=""
                 className="-me-0.5 shrink-0"
                 onClick={() => {
                   const ratio = hoverRatio ?? 0;

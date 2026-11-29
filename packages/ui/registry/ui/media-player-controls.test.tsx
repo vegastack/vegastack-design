@@ -1406,7 +1406,7 @@ test("the hover card offers + Comment at the moment under the pointer", async ()
     }),
   );
   const button = await vi.waitFor(() =>
-    within(screen.container, '[data-slot="media-player-comment-at"]'),
+    within(screen.container, "[data-media-comment-at]"),
   );
   // The pointer's way in; C and the surface's own button are the keyboard's.
   expect(button.tabIndex).toBe(-1);
