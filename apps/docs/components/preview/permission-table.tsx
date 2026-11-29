@@ -134,7 +134,8 @@ function apply(
 
 /**
  * "Use the default": the row's own rules go and it follows the level above it again — a target its
- * group's answer, a group or a top-level row "Every document".
+ * group's answer, a group or a top-level row "Every document", and "Every document" the workspace's
+ * Can view.
  */
 function reset(
   rows: PermissionTableRow<Level>[],
@@ -143,7 +144,8 @@ function reset(
 ): PermissionTableRow<Level>[] {
   const top = rows.find((row) => row.id === "all")?.value;
   return rows.map((row) => {
-    const fallback = above ?? (row.id === "all" ? undefined : top);
+    // The workspace answers Can view for anything nothing else answers.
+    const fallback = above ?? (row.id === "all" ? undefined : top) ?? "view";
     const next: PermissionTableRow<Level> =
       row.id === id
         ? {
