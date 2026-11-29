@@ -124,7 +124,7 @@ test("WorkLog: notes clamp to two lines until opened; Verbose opens them and sho
     },
     {
       type: "dynamic-tool",
-      toolName: "subagent",
+      toolName: "vegastack__start_subagent",
       toolCallId: "s1",
       state: "input-available" as const,
     },

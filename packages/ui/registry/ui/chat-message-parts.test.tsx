@@ -23,7 +23,7 @@ const tool = (
 
 const subagent = (callId: string, status: string, title: string) => ({
   type: "dynamic-tool",
-  toolName: "subagent",
+  toolName: "vegastack__start_subagent",
   toolCallId: callId,
   state: status === "running" ? "input-available" : "output-available",
   input: { title },

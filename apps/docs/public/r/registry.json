@@ -20451,7 +20451,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.143.3",
-        "integrity": "sha256-u7NWzZ3aY8DDyZ0mss+C2XVbgpXrEAG4RjyioL1rqt8="
+        "integrity": "sha256-8VP663UnLvgej1upk55tVcjIPD+Yo9wtmzxoehrLZPY="
       }
     },
     {
