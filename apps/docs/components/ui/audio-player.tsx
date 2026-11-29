@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.146.0 sha256-GXc5cpmlZjUCIQKoz94R1uaQu2P2uQD7k0pHNBggOxw=
+// @vegastack audio-player@0.146.0 sha256-1ZiuEgUJem2yJQC64bUUbmCZth2nwg+7tfMdSGHOOXU=
 
 "use client";
 
@@ -1110,8 +1110,8 @@ export interface AudioWaveformProps extends Omit<
   peaks: readonly number[];
   /**
    * The most bars drawn. Longer `peaks` are reduced to this many, each the loudest of its
-   * stretch, so a card-width waveform keeps its gaps. Fewer are drawn when the width cannot fit
-   * them at 3px a bar and a 2px gap, so a narrow waveform never thins to nothing.
+   * stretch. Fewer are drawn when the width cannot fit them at 3px a bar and a 2px gap, so a narrow
+   * waveform never thins to nothing; when the width holds more, the bars are centred.
    * @default 48
    */
   bars?: number;
@@ -1173,7 +1173,7 @@ export function AudioWaveform({
       aria-hidden="true"
       data-slot="audio-waveform"
       className={cn(
-        "flex h-12 w-full min-w-0 items-center gap-0.5 overflow-hidden",
+        "flex h-12 w-full min-w-0 items-center justify-center gap-0.5 overflow-hidden",
         className,
       )}
       {...props}
@@ -1182,7 +1182,7 @@ export function AudioWaveform({
       {drawn.map((peak, index) => (
         <span
           key={index}
-          className="h-[var(--wave-peak)] min-w-0 flex-1 rounded-full bg-muted-foreground"
+          className="h-[var(--wave-peak)] w-0.75 shrink-0 rounded-full bg-muted-foreground"
           style={
             {
               "--wave-peak": `${Math.round(Math.max(peak, 0.12) * 100)}%`,

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.146.0 sha256-i2TAABHdz3wXKEd4L6sKlgUPg4Y/+H2NIGfYW1KScbU=
+// @vegastack media-player-controls@0.146.0 sha256-6uL85NPi3VqbOx3hUAW/VhUnmsUfkyxELIuJ0wFmc+s=
 
 "use client";
 
@@ -2078,9 +2078,17 @@ const WAVEFORM_BAR_PITCH_PX = 5;
 /** The quietest bar's height: a small rounded dot, never a hairline. */
 const WAVEFORM_MIN_PEAK = 0.12;
 
-/** `levels` as at most `count` bars, each the loudest level of its span. */
+/**
+ * `levels` as exactly `count` bars: each the loudest level of its span when there are more levels,
+ * each level repeated across its span when there are fewer, so every bar keeps the 3px width.
+ */
 function fitBars(levels: readonly number[], count: number): readonly number[] {
-  if (levels.length <= count) return levels;
+  if (levels.length === count || levels.length === 0) return levels;
+  if (levels.length < count)
+    return Array.from(
+      { length: count },
+      (_, bar) => levels[Math.floor((bar * levels.length) / count)]!,
+    );
   const out: number[] = [];
   for (let bar = 0; bar < count; bar += 1) {
     const end = Math.floor(((bar + 1) * levels.length) / count);
@@ -2114,9 +2122,9 @@ function MediaWaveformSeek({
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   useSliderValueText(rootRef, valueText);
   const ratio = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
-  // As many bars as the width holds (a bar and its gap take `WAVEFORM_BAR_PITCH_PX`), each the
-  // loudest of its span: a thousand levels in a 400px player would leave every bar narrower than
-  // its gap, and nothing would show.
+  // Exactly as many bars as the width holds (a bar and its gap take `WAVEFORM_BAR_PITCH_PX`), so
+  // the bars stay 3px whatever the count of levels: a thousand levels in a 400px player would
+  // leave every bar narrower than its gap, and a hundred in a wide one would draw them fat.
   const [width, setWidth] = React.useState(0);
   React.useLayoutEffect(() => {
     const root = rootRef.current;
