@@ -48,7 +48,7 @@ const PARTS = [
   },
   {
     type: "dynamic-tool",
-    toolName: "slack_search",
+    toolName: "slack__search_messages",
     toolCallId: "c3",
     state: "output-error" as const,
     input: { query: "from:" },

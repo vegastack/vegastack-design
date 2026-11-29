@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.143.3 sha256-6J+JmhiAScAUpCx0ARbkdcr/CI3Gt+LEVB5TYCpitwY=
+// @vegastack chat-message-parts@0.143.3 sha256-sKU4z3mvOKM4CEGHHbXD8qkH8Cp/AXawr3BRoA7NOXY=
 
 "use client";
 
@@ -44,6 +44,8 @@ import { fileNameOf, type FilePartLike } from "@/lib/file-kind";
  * input. A person's own toggle wins until the setting changes.
  * ----------------------------------------------------------------------------------------------*/
 
+/** The tool an agent hands work to another agent with (the app's `vegastack__hand_off`). */
+const HAND_OFF_TOOL = "vegastack__hand_off";
 /** The turn's facts, under `metadata.turn` (the chat contract's `ChatMetadata`). */
 export interface ChatTurn {
   state?: "running" | "paused" | "done" | "stopped" | "failed";
@@ -188,7 +190,7 @@ function waitingWords(turn: ChatTurn, parts: readonly ChatPart[]) {
     case "agents": {
       const asked = parts
         .filter(isToolPart)
-        .filter((p) => toolNameOf(p) === "delegate" && isToolRunning(p))
+        .filter((p) => toolNameOf(p) === HAND_OFF_TOOL && isToolRunning(p))
         .map((p) => wordsOf(p).subject)
         .filter((name): name is string => !!name);
       return asked.length === 1

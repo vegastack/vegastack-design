@@ -77,7 +77,7 @@ const subagent = (
   state = "output-available",
 ) => ({
   type: "dynamic-tool",
-  toolName: "subagent",
+  toolName: "vegastack__start_subagent",
   toolCallId: callId,
   state,
   input: { title },

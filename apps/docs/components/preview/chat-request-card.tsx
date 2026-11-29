@@ -16,7 +16,7 @@ const COLUMN = "flex-col flex-nowrap items-stretch gap-3 bg-background";
 
 const EMAIL: RequestData = {
   interactionId: "i-email",
-  kind: "gmail_send",
+  kind: "gmail__send_email",
   title: "Email sm@vegastack.com",
   detail: "“Indian makers like Regent — comparison”",
   preview: { label: "Preview", href: "#chat-request-card" },
@@ -167,7 +167,7 @@ export function chatRequestCardLines(): ReactNode {
         data={{
           ...EMAIL,
           interactionId: "i-share",
-          kind: "drive_share",
+          kind: "google_drive__share_file",
           title: "Share “Comparison” with sm@vegastack.com",
           state: "refused",
           refusal: {
@@ -183,7 +183,7 @@ export function chatRequestCardLines(): ReactNode {
 
 const SLACK_DM: RequestData = {
   interactionId: "i-dm",
-  kind: "slack_dm",
+  kind: "slack__send_dm",
   title: "Message Ravi Kumar in Slack",
   detail: "“The revised delivery dates are in the sheet.”",
   offer: {

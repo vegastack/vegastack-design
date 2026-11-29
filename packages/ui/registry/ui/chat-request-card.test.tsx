@@ -13,7 +13,7 @@ import {
 const agent = { name: "William" };
 const EMAIL: RequestData = {
   interactionId: "i1",
-  kind: "gmail_send",
+  kind: "gmail__send_email",
   title: "Email sm@vegastack.com",
   detail: "Weekly summary",
   offer: {
