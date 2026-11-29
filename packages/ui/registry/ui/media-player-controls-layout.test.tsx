@@ -171,7 +171,10 @@ test("merged pins never sit closer than a pin, and a shared reaction pin lists w
   // The reaction and both comments as one pin (at the comment), the two reactions as another.
   await expect.poll(() => pins(screen.container).length).toBe(2);
   expectApart(screen.container);
-  const heart = pins(screen.container).find((pin) => pin.textContent === "❤️")!;
+  // The emoji most people gave, and how many gave it.
+  const heart = pins(screen.container).find(
+    (pin) => pin.textContent === "❤️ 10",
+  )!;
   expect(heart.style.insetInlineStart).toBe("60.1%");
   await userEvent.click(heart);
   const choices = await vi.waitFor(() => {
@@ -187,6 +190,7 @@ test("merged pins never sit closer than a pin, and a shared reaction pin lists w
   expect(mediaRef.current!.currentTime).toBeCloseTo(60.1);
   expect(onMarkerSelect).toHaveBeenLastCalledWith(
     expect.objectContaining({ id: "r2" }),
+    expect.any(DOMRect),
   );
 });
 

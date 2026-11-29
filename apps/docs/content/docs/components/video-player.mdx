@@ -151,10 +151,16 @@ video's seconds to the storyboard's.
 ### Markers
 
 `markers` (`at_ms` on the media's own clock and a `label`) pins comment threads and emoji reactions
-above the scrubber: a comment pin shows its `count`, a reaction pin its `emoji`, and pins closer than
-a pin's width share one. Pressing a pin seeks there and calls `onMarkerSelect` with its marker (the
-comment, when a comment and a reaction share a pin) — open the thread there. The pins are one tab
-stop; the arrow keys move between them.
+above the scrubber: a comment pin shows its `author`'s avatar (or its `count`), a reaction pin its
+`emoji` and how many reacted, and pins closer than a pin's width share one. Pressing a pin seeks
+there and calls `onMarkerSelect` with its marker and the pin's box (the comment, when a comment and a
+reaction share a pin) — open the thread there, in a `CommentPopover`. The pins are one tab stop; the
+arrow keys move between them. While the controls step aside during playback the pins shrink to dots
+along the frame's bottom edge, so marked moments never vanish.
+
+`onCommentAt`, `range` and `onRangeChange` pass through to the controls: "+ Comment" in the hover
+card, <kbd>C</kbd> at the playhead (anchored where the scrubber's thumb is, or along the frame when
+the controls are away), and a drag on the scrubber that chooses the stretch a comment is about.
 
 ### Small players
 

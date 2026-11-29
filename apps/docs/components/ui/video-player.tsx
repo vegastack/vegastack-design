@@ -1,4 +1,4 @@
-// @vegastack video-player@0.145.0 sha256-2SXNv/wD70VqBCz94GQhqERpoZ5PJz7MU/DoR7lufxM=
+// @vegastack video-player@0.145.0 sha256-bFzqZnU1Yjx4q41m2SHofIScs49RmDSbNkdv75446e0=
 
 "use client";
 
@@ -15,8 +15,12 @@ import {
   type MediaChapter,
   type MediaMarker,
   type MediaPlayerControlsProps,
+  type MediaTimeline,
   type MediaStoryboard,
+  getMediaDuration,
+  playheadAnchor,
   useExclusivePlayback,
+  useKeepsSpace,
   useMediaShortcuts,
   setMediaMuted,
   useMediaSkipRanges,
@@ -35,6 +39,9 @@ const VIDEO_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 // No quality menu unless the caller has renditions to switch between: a single stored file has one.
 const NO_QUALITIES: readonly string[] = [];
 const CAPTIONS_STORAGE_KEY = "vegastack:video-player:captions";
+// The controls overlay's inset plus its own padding: where the scrubber runs along the frame, so
+// the marker dots sit where the pins were.
+const MARKER_DOTS_INSET_PX = 16;
 
 type WebkitVideo = HTMLVideoElement & {
   webkitEnterFullscreen?: () => void;
@@ -165,10 +172,28 @@ export interface VideoPlayerBaseProps extends Omit<
    */
   markers?: readonly MediaMarker[];
   /**
-   * Called after a pin is pressed and playback has moved to it. Open the comment thread here.
+   * Called after a pin is pressed and playback has moved to it, with the pin's box to anchor the
+   * thread's popover to. Open the comment thread here.
    * @default undefined
    */
   onMarkerSelect?: MediaPlayerControlsProps["onMarkerSelect"];
+  /**
+   * Comment at a moment: "+ Comment" in the scrubber's hover card, and C at the playhead (captions
+   * keep their button). Called with the moment (media milliseconds) and the box of that spot on the
+   * scrubber, to anchor a composer to.
+   * @default undefined
+   */
+  onCommentAt?: MediaPlayerControlsProps["onCommentAt"];
+  /**
+   * A stretch highlighted on the scrubber (media milliseconds): the range a comment is about.
+   * @default undefined
+   */
+  range?: MediaPlayerControlsProps["range"];
+  /**
+   * While set, dragging on the scrubber chooses a stretch instead of seeking.
+   * @default undefined
+   */
+  onRangeChange?: MediaPlayerControlsProps["onRangeChange"];
   /**
    * Thumbnails in the scrubber's hover card, from a WebVTT sprite storyboard fetched on the first
    * hover. Its host must allow the page's origin (CORS) for the `.vtt`.
@@ -376,6 +401,9 @@ export function VideoPlayer({
   chapters,
   markers,
   onMarkerSelect,
+  onCommentAt,
+  range,
+  onRangeChange,
   storyboard,
   captions,
   onTimeUpdate,
@@ -421,6 +449,21 @@ export function VideoPlayer({
   }, [muted]);
   const frameRef = React.useRef<HTMLDivElement | null>(null);
   const keyboardActiveRef = React.useRef(false);
+  const keepsSpace = useKeepsSpace();
+  // The media's length, for the marker dots drawn while the controls step aside.
+  const [mediaDuration, setMediaDuration] = React.useState(0);
+  React.useEffect(() => {
+    const media = internalMediaRef.current;
+    if (!media) return;
+    const read = () => setMediaDuration(getMediaDuration(media));
+    read();
+    media.addEventListener("loadedmetadata", read);
+    media.addEventListener("durationchange", read);
+    return () => {
+      media.removeEventListener("loadedmetadata", read);
+      media.removeEventListener("durationchange", read);
+    };
+  }, []);
   const hideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const unmountTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -1181,12 +1224,45 @@ export function VideoPlayer({
     implemented twice — here and inside the controls — and the two had already
     drifted: the controls copy never handled F.
   */
+  // C comments at the playhead: anchored to the scrubber's thumb, or (the controls stepped aside)
+  // where it sits along the frame's bottom edge.
+  const commentAtPlayhead = React.useMemo(
+    () =>
+      onCommentAt
+        ? () => {
+            const media = internalMediaRef.current;
+            const frame = frameRef.current;
+            if (!media || !frame) return;
+            showControls();
+            let anchor = playheadAnchor(frame);
+            if (!anchor) {
+              const box = frame.getBoundingClientRect();
+              const duration = getMediaDuration(media);
+              const ratio = duration > 0 ? media.currentTime / duration : 0;
+              const rtl = getComputedStyle(frame).direction === "rtl";
+              const inner = Math.max(box.width - 2 * MARKER_DOTS_INSET_PX, 0);
+              anchor = new DOMRect(
+                box.left +
+                  MARKER_DOTS_INSET_PX +
+                  inner * (rtl ? 1 - ratio : ratio),
+                box.bottom - MARKER_DOTS_INSET_PX,
+                0,
+                0,
+              );
+            }
+            onCommentAt(Math.round(media.currentTime * 1000), anchor);
+          }
+        : undefined,
+    [onCommentAt, showControls],
+  );
+
   const { runShortcut } = useMediaShortcuts({
     mediaRef: controlsMediaRef,
     skipSeconds,
     arrowSkipSeconds,
     onFullscreenToggle: toggleFullscreen,
     onCaptionsToggle: captions ? toggleCaptions : undefined,
+    onComment: commentAtPlayhead,
     onPictureInPictureToggle: pipSupported ? togglePictureInPicture : undefined,
     rateSteps: playbackRates,
     videoKeys: true,
@@ -1247,6 +1323,8 @@ export function VideoPlayer({
         !frame ||
         event.defaultPrevented ||
         isTextEntryTarget(event.target) ||
+        // Space stays with a control reached by keyboard, a dialog or a menu (`useKeepsSpace`).
+        (event.key === " " && keepsSpace(event.target)) ||
         (event.target instanceof Node && frame.contains(event.target))
       ) {
         return;
@@ -1266,7 +1344,7 @@ export function VideoPlayer({
       document.removeEventListener("focusin", handleFocusIn, true);
       document.removeEventListener("keydown", handleDocumentKeyDown);
     };
-  }, [runShortcut, scheduleControlsHide, showControls]);
+  }, [keepsSpace, runShortcut, scheduleControlsHide, showControls]);
 
   React.useEffect(() => {
     return () => {
@@ -1438,6 +1516,15 @@ export function VideoPlayer({
           )}
         />
 
+        {markers?.length && !loadFailed ? (
+          <MarkerDots
+            markers={markers}
+            duration={mediaDuration}
+            timeline={timeline}
+            visible={!controlsVisible}
+          />
+        ) : null}
+
         {controlsRendered && !loadFailed ? (
           <div
             data-slot="video-player-controls-overlay"
@@ -1466,6 +1553,9 @@ export function VideoPlayer({
               chapters={chapters}
               markers={markers}
               onMarkerSelect={onMarkerSelect}
+              onCommentAt={onCommentAt}
+              range={range}
+              onRangeChange={onRangeChange}
               storyboard={storyboard}
               arrowSkipSeconds={arrowSkipSeconds}
               captionsEnabled={captionsOn}
@@ -1479,6 +1569,66 @@ export function VideoPlayer({
           </div>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/**
+ * While the controls step aside during playback, the pins shrink to dots along the frame's bottom
+ * edge, so marked moments never vanish: a comment is the accent, a reaction a light dot. Decorative
+ * (the pins and their toolbar are the accessible form, back with the controls).
+ */
+function MarkerDots({
+  markers,
+  duration,
+  timeline,
+  visible,
+}: {
+  markers: readonly MediaMarker[];
+  duration: number;
+  /** The displayed timeline (skip ranges); none: the media's own. */
+  timeline?: MediaTimeline;
+  visible: boolean;
+}) {
+  const toDisplay = timeline?.toDisplay ?? ((seconds: number) => seconds);
+  const toMedia = timeline?.toMedia ?? ((seconds: number) => seconds);
+  const shown = toDisplay(duration);
+  if (!(shown > 0)) return null;
+  const dots = markers.flatMap((marker) => {
+    const media = marker.at_ms / 1000;
+    if (!Number.isFinite(media) || media < 0 || media > duration) return [];
+    // A moment inside a skipped range isn't on the displayed timeline.
+    if (Math.abs(toMedia(toDisplay(media)) - media) > 1e-6) return [];
+    return [
+      {
+        ratio: toDisplay(media) / shown,
+        comment: marker.emoji == null,
+        marker,
+      },
+    ];
+  });
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="video-player-marker-dots"
+      data-state={visible ? "visible" : "hidden"}
+      className={cn(
+        // `inset-x-4`: the controls overlay's inset plus its padding (`MARKER_DOTS_INSET_PX`).
+        "pointer-events-none absolute inset-x-4 bottom-2 z-10 h-1.5 transition-opacity duration-fast ease-standard",
+        visible ? "opacity-100" : "opacity-0",
+      )}
+    >
+      {dots.map((dot, index) => (
+        <span
+          key={dot.marker.id ?? `${dot.marker.at_ms}-${index}`}
+          data-kind={dot.comment ? "comment" : "reaction"}
+          className={cn(
+            "absolute top-0 size-1.5 -translate-x-1/2 rounded-capsule shadow-sm rtl:translate-x-1/2",
+            dot.comment ? "bg-primary" : "bg-media-foreground",
+          )}
+          style={{ insetInlineStart: `${dot.ratio * 100}%` }}
+        />
+      ))}
     </div>
   );
 }

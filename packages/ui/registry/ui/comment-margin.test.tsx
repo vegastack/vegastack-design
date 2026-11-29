@@ -120,7 +120,12 @@ test("CommentPopover shows its thread anchored to the highlight and closes on Es
   (popup as HTMLElement).dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
-  await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  await vi.waitFor(() =>
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "escape-key" }),
+    ),
+  );
 });
 
 /** The compiled tokens and utilities, so a test reads real computed styles. */
@@ -413,4 +418,49 @@ test("quote={false} hides each card's quote, and a thread header left with nothi
   expect(shown(header("a"))).toBe(false);
   expect(shown(header("b"))).toBe(true);
   await expectNoA11yViolations(screen.container);
+});
+
+test("CommentPopover opens above a live anchor and hands back why it would close", async () => {
+  let at = new DOMRect(200, 300, 0, 20);
+  const onOpenChange = vi.fn(
+    (open: boolean, details: { reason: string; cancel: () => void }) => {
+      if (!open && details.reason === "outside-press") details.cancel();
+    },
+  );
+  const screen = await render(
+    <CommentPopover
+      open
+      side="top"
+      align="center"
+      label="Comment at 1:04"
+      onOpenChange={onOpenChange}
+      anchorRect={() => at}
+    >
+      <p>Composer</p>
+    </CommentPopover>,
+  );
+  await expect.element(screen.getByText("Composer")).toBeVisible();
+  const box = () => popup().getBoundingClientRect();
+  // Above the spot, centred on it.
+  await vi.waitFor(() => expect(box().bottom).toBeLessThanOrEqual(300));
+  expect(box().left + box().width / 2).toBeCloseTo(200, 0);
+  expect(popup().getAttribute("aria-label")).toBe("Comment at 1:04");
+  // The anchor is read again when the popover positions: it follows the spot.
+  at = new DOMRect(260, 320, 0, 20);
+  window.dispatchEvent(new Event("resize"));
+  await vi.waitFor(() =>
+    expect(box().left + box().width / 2).toBeCloseTo(260, 0),
+  );
+  // An outside press it was told to keep open (a press on a scrubber) leaves it open.
+  document.body.dispatchEvent(
+    new PointerEvent("pointerdown", { bubbles: true }),
+  );
+  document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  await vi.waitFor(() =>
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "outside-press" }),
+    ),
+  );
+  expect(popup()).not.toBeNull();
 });

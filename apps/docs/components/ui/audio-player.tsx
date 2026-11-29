@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.144.0 sha256-VWsjcf/Bwwu7labcMfpeSPnetPN8aO3u9X+/DNoVoUk=
+// @vegastack audio-player@0.144.0 sha256-iARmWEDJSlJKnjO/wim77NiYgQkHZwq2toNmJGJJLhU=
 
 "use client";
 
@@ -324,10 +324,28 @@ export interface AudioPlayerProps extends Omit<
    */
   markers?: readonly MediaMarker[];
   /**
-   * Called after a pin is pressed and playback has moved to it.
+   * Called after a pin is pressed and playback has moved to it, with the pin's box to anchor the
+   * thread's popover to.
    * @default undefined
    */
   onMarkerSelect?: MediaPlayerControlsProps["onMarkerSelect"];
+  /**
+   * Comment at a moment: "+ Comment" in the scrubber's hover card and C at the playhead. Called
+   * with the moment (milliseconds on the audio's clock) and the box of that spot on the scrubber.
+   * Not shown by `floating`.
+   * @default undefined
+   */
+  onCommentAt?: MediaPlayerControlsProps["onCommentAt"];
+  /**
+   * A stretch highlighted on the scrubber (milliseconds): the range a comment is about.
+   * @default undefined
+   */
+  range?: MediaPlayerControlsProps["range"];
+  /**
+   * While set, dragging on the scrubber chooses a stretch instead of seeking.
+   * @default undefined
+   */
+  onRangeChange?: MediaPlayerControlsProps["onRangeChange"];
   /**
    * Format elapsed and duration labels.
    * @default mm:ss / h:mm:ss
@@ -519,6 +537,9 @@ export function AudioPlayer({
   chapters,
   markers,
   onMarkerSelect,
+  onCommentAt,
+  range,
+  onRangeChange,
   variant = "default",
   preload = "metadata",
   docked = false,
@@ -1043,6 +1064,9 @@ export function AudioPlayer({
           chapters={chapters}
           markers={markers}
           onMarkerSelect={onMarkerSelect}
+          onCommentAt={onCommentAt}
+          range={range}
+          onRangeChange={onRangeChange}
           seekVariant={showWaveform ? "waveform" : "slider"}
           waveformPeaks={waveformPeaks}
           waveformFlatPeaks={WAVEFORM_FLAT_BARS}
