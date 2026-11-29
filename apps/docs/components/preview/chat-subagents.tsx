@@ -13,7 +13,7 @@ const subagent = (
   state: ChatToolPart["state"] = "output-available",
 ): ChatToolPart => ({
   type: "dynamic-tool",
-  toolName: "subagent",
+  toolName: "vegastack__start_subagent",
   toolCallId: callId,
   state,
   input: { title },

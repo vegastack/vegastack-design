@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.143.5] — November 29, 2026
+
+<!-- assembled from 1 changeset: 26beeeee574a -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.143.4 → 0.143.5.
+
+### 🐛 Fixed
+
+- `ChatWorkLog` and `ChatMessageParts` recognise a Subagent call by `vegastack__start_subagent` and the agents a turn waits on by `vegastack__hand_off`, the app's renamed tools (tool naming convention, D1), instead of `subagent` and `delegate`.
+  [`e6984e1`](https://github.com/VegaStack/vegastack-design/commit/e6984e1)
+
 ## [0.143.4] — November 29, 2026
 
 <!-- assembled from 1 changeset: 270c56d2cccd -->

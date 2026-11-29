@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.143.3 sha256-wtcZZzL1815/5xW0fPbskufK/LRf6KPQaXhTHf6G/vE=
+// @vegastack chat-request-card@0.143.5 sha256-imX703AuN+dWTnIX+BD94dawjAglSl2v06S9KCnQ0e0=
 
 "use client";
 
@@ -48,7 +48,7 @@ export type RequestChoice =
 export type RequestData = {
   /** The interaction this request answers. */
   interactionId: string;
-  /** The permission kind ("gmail_send", "web_open"); picks the subject's icon. */
+  /** The permission kind ("gmail__send_email", "web_open"); picks the subject's icon. */
   kind: string;
   /** What the agent wants to do, as a sentence start: "Email sm@vegastack.com". */
   title: string;

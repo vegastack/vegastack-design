@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.143.3 sha256-u7NWzZ3aY8DDyZ0mss+C2XVbgpXrEAG4RjyioL1rqt8=
+// @vegastack chat-work-log@0.143.5 sha256-Hz9Qw0wZ2z+18ghuhPhM1asjsif8v6hDaBjTLLDptCk=
 
 "use client";
 
@@ -101,9 +101,12 @@ function toolNameOf(part: ChatToolPart): string {
   return part.toolName ?? part.type.replace(/^tool-/, "");
 }
 
+/** The tool an agent starts a Subagent with (the app's `vegastack__start_subagent`). */
+const SUBAGENT_TOOL = "vegastack__start_subagent";
+
 /** A Subagent call: its own block, never a work row. */
 function isSubagentPart(part: ChatPart): part is ChatToolPart {
-  return isToolPart(part) && toolNameOf(part) === "subagent";
+  return isToolPart(part) && toolNameOf(part) === SUBAGENT_TOOL;
 }
 
 function vegastackOf(meta: ChatProviderMetadata | undefined): ChatWords {

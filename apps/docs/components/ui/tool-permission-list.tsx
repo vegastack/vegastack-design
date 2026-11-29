@@ -1,4 +1,4 @@
-// @vegastack tool-permission-list@0.143.3 sha256-0QTyiv6qV968rqYSdD4fKnGkWDcQqDT9lcd38QEpj04=
+// @vegastack tool-permission-list@0.143.5 sha256-qN+zQE90FZTxvsqTJTz8mwLbrCb0er0hXI/GHTTdBVg=
 
 "use client";
 
@@ -71,7 +71,7 @@ export type ToolRuleView = {
 
 /** What every row carries, whatever its kind. */
 type ToolPermissionRowBase = {
-  /** Stable key: "all" | "class:write" | "tool:gmail_send" | "tool:create:task". */
+  /** Stable key: "all" | "class:write" | "tool:gmail__send_email" | "tool:vegastack__create:task". */
   id: string;
   /** "All tools", "Gmail › Send", "Write · 31". */
   label: string;

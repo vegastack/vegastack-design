@@ -19644,8 +19644,8 @@
       "meta": {
         "whenToUse": "Setting an agent's or the workspace's answers for a connected source's tools.",
         "whenNotToUse": "Sharing a record with people (ShareDialog), or a person's access level on one row (PermissionMenu).",
-        "version": "0.143.3",
-        "integrity": "sha256-0QTyiv6qV968rqYSdD4fKnGkWDcQqDT9lcd38QEpj04="
+        "version": "0.143.5",
+        "integrity": "sha256-qN+zQE90FZTxvsqTJTz8mwLbrCb0er0hXI/GHTTdBVg="
       }
     },
     {
@@ -20187,8 +20187,8 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.143.3",
-        "integrity": "sha256-6J+JmhiAScAUpCx0ARbkdcr/CI3Gt+LEVB5TYCpitwY="
+        "version": "0.143.5",
+        "integrity": "sha256-38jVwUU+9/UHJyz4+cmDBWW3o0gKjw6EJReoSVen024="
       }
     },
     {
@@ -20450,8 +20450,8 @@
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.143.3",
-        "integrity": "sha256-u7NWzZ3aY8DDyZ0mss+C2XVbgpXrEAG4RjyioL1rqt8="
+        "version": "0.143.5",
+        "integrity": "sha256-Hz9Qw0wZ2z+18ghuhPhM1asjsif8v6hDaBjTLLDptCk="
       }
     },
     {
@@ -20614,8 +20614,8 @@
       "meta": {
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
-        "version": "0.143.3",
-        "integrity": "sha256-wtcZZzL1815/5xW0fPbskufK/LRf6KPQaXhTHf6G/vE="
+        "version": "0.143.5",
+        "integrity": "sha256-imX703AuN+dWTnIX+BD94dawjAglSl2v06S9KCnQ0e0="
       }
     },
     {
