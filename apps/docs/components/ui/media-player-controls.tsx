@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.144.0 sha256-heLtqYko6Dikd2kCpomkM/7x1NdUaCL2WjwpEN+vgTM=
+// @vegastack media-player-controls@0.145.0 sha256-3j978oGDXF2AGtaQz3ThmYLzPahIKzovCWLdQwXYgW8=
 
 "use client";
 
@@ -1346,6 +1346,17 @@ function clusterRange(cluster: MarkerCluster): RailRange | null {
   return ranged ? { start: ranged.at, end: ranged.end! } : null;
 }
 
+/**
+ * What a marker says in a tooltip or a list: its label, with a reaction's emoji in front once (a
+ * label may already start with it, or just name who reacted).
+ */
+function markerText(marker: MediaMarker): string {
+  const { emoji, label } = marker;
+  return emoji != null && !label.startsWith(emoji)
+    ? `${emoji} ${label}`
+    : label;
+}
+
 function MarkerPin({
   cluster,
   max,
@@ -1370,11 +1381,17 @@ function MarkerPin({
   const resolved =
     isComment &&
     cluster.markers.every((marker) => marker.emoji != null || marker.resolved);
-  const label = `${cluster.markers.map((marker) => marker.label).join("; ")} · ${formatTime(cluster.at)}`;
+  const label = `${cluster.markers.map(markerText).join("; ")} · ${formatTime(cluster.at)}`;
   const container = React.useContext(MediaPortalContainerContext);
   const pinRef = React.useRef<HTMLButtonElement | null>(null);
-  // Several moments share the pin: it opens a list of them, so each one stays reachable.
-  const several = cluster.items.length > 1;
+  // Several moments share the pin: it opens a list of them, so each one stays reachable. Reactions
+  // alone, none with an id to hand back, have nothing to choose between — each is the moment
+  // itself — so that pin is one press, with everyone who reacted named in its tooltip.
+  const several =
+    cluster.items.length > 1 &&
+    cluster.items.some(
+      (item) => item.marker.emoji == null || item.marker.id != null,
+    );
   const shape = pinShape(cluster.markers);
   const avatars = shape.avatars.length > 0;
   const anchor = () =>
@@ -1479,18 +1496,16 @@ function MarkerPin({
             data-slot="media-player-marker-choice"
             onClick={() => onSelect(item.at, item.marker, anchor())}
           >
-            {item.marker.emoji != null ? (
-              <span aria-hidden="true" className="shrink-0">
-                {item.marker.emoji}
-              </span>
-            ) : item.marker.author ? (
+            {item.marker.emoji == null && item.marker.author ? (
               <PersonAvatar
                 person={item.marker.author}
                 size="2xs"
                 aria-hidden="true"
               />
             ) : null}
-            <span className="min-w-0 flex-1 truncate">{item.marker.label}</span>
+            <span className="min-w-0 flex-1 truncate">
+              {markerText(item.marker)}
+            </span>
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {formatTime(item.at)}
             </span>
@@ -2642,6 +2657,8 @@ export function MediaPlayerControls({
   const seekMax = Math.max(duration, 1);
   const canSeek = duration > 0;
   const displayedDuration = duration > 0 ? duration : 0;
+  // Until the length is known the readout is the elapsed time alone: never "0:00 / 0:00".
+  const durationKnown = displayedDuration > 0;
   const rates = speedMenuRates(
     playbackRates.length > 0 ? playbackRates : DEFAULT_PLAYBACK_RATES,
     defaultPlaybackRate,
@@ -2903,7 +2920,9 @@ export function MediaPlayerControls({
   const chapterMenuCompact = renderChapterMenu(true);
 
   const seekTarget = seekVariant === "waveform" ? "waveform" : "slider";
-  const seekValueText = `${formatTime(currentTime)} of ${formatTime(displayedDuration)}`;
+  const seekValueText = durationKnown
+    ? `${formatTime(currentTime)} of ${formatTime(displayedDuration)}`
+    : formatTime(currentTime);
   const seekToDisplay = React.useCallback(
     (displaySeconds: number) => seekTo(displaySeconds),
     [seekTo],
@@ -2957,7 +2976,9 @@ export function MediaPlayerControls({
     space the left group has after the play button, read before paint whenever the row resizes
     or the text changes. The readout also clips rather than ever painting under the controls.
   */
-  const fullTime = `${formatTime(currentTime)} / ${formatTime(displayedDuration)}`;
+  const fullTime = durationKnown
+    ? `${formatTime(currentTime)} / ${formatTime(displayedDuration)}`
+    : formatTime(currentTime);
   const leftGroupRef = React.useRef<HTMLDivElement | null>(null);
   const timeRulerRef = React.useRef<HTMLSpanElement | null>(null);
   const [timeFits, setTimeFits] = React.useState(true);
@@ -3584,7 +3605,7 @@ export function MediaPlayerControls({
               data-slot="media-player-time-duration"
               className="shrink-0 text-xs tabular-nums"
             >
-              {formatTime(displayedDuration)}
+              {durationKnown ? formatTime(displayedDuration) : null}
             </span>
           </div>
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">

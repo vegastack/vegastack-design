@@ -17031,8 +17031,8 @@
       "meta": {
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
-        "version": "0.144.0",
-        "integrity": "sha256-heLtqYko6Dikd2kCpomkM/7x1NdUaCL2WjwpEN+vgTM="
+        "version": "0.145.0",
+        "integrity": "sha256-3j978oGDXF2AGtaQz3ThmYLzPahIKzovCWLdQwXYgW8="
       }
     },
     {
@@ -21297,8 +21297,8 @@
       "meta": {
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
-        "version": "0.144.0",
-        "integrity": "sha256-epY70ZLyabmv7iJJGZt+BTlMHQBHMg4kmE5GyrQgLpo="
+        "version": "0.145.0",
+        "integrity": "sha256-bFzqZnU1Yjx4q41m2SHofIScs49RmDSbNkdv75446e0="
       }
     },
     {
