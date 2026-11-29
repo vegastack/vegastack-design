@@ -1,5 +1,16 @@
 # @vegastack/ui
 
+## 0.147.0
+
+### Minor Changes
+
+- [#1109](https://github.com/vegastack/vegastack-design/pull/1109) [`fca7484`](https://github.com/vegastack/vegastack-design/commit/fca7484fe84efbdb13f0aec787e506096f6096ea) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 `PermissionTable` (new): targets in folding groups, each answered with one of the caller's options through a `PermissionMenu` chip — inherited ("From …"), mixed, locked, overridden and lockable rows with a lock column that keeps every answer lined up, a warning on a chosen value, rules under their rows with Lock, Edit and Remove, "Use the default", search past 50 targets and "Show all" past 50 in a group. Every word it draws is rewordable through `labels`, and `actions` puts extra controls on a row. `PermissionTableSkeleton` holds its shape while it loads.
+
+### Patch Changes
+
+- Updated dependencies [[`fca7484`](https://github.com/vegastack/vegastack-design/commit/fca7484fe84efbdb13f0aec787e506096f6096ea)]:
+  - @vegastack/design@0.36.2
+
 ## 0.146.2
 
 ### Patch Changes
