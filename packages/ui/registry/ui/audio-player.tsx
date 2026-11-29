@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.146.1 sha256-KLKJdWw2BaI3DhhvrdtVnCo0zxKQaXS5pkyJ5Zz/MGg=
+// @vegastack audio-player@0.146.1 sha256-V/6vRX0zFTtwTeTWVjPIJ7v+qsw/+4jX9TulP3Bfzok=
 
 "use client";
 
@@ -1148,7 +1148,12 @@ export function AudioWaveform({
     observerRef.current = null;
     if (!element || typeof ResizeObserver === "undefined") return;
     const measure = () => {
-      const width = element.clientWidth;
+      // The content box: a card's `px-4` stays clear of the fixed-width bars.
+      const style = getComputedStyle(element);
+      const width =
+        element.clientWidth -
+        (parseFloat(style.paddingLeft) || 0) -
+        (parseFloat(style.paddingRight) || 0);
       if (width > 0) setFit(Math.max(1, Math.floor((width + 2) / 5)));
     };
     measure();
