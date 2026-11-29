@@ -151,6 +151,7 @@ export * from "./brand-logo";
 export * from "./person-hover-card";
 export * from "./members-stack";
 export * from "./permission-menu";
+export * from "./permission-table";
 export * from "./responsive-dialog";
 export * from "./space-picker";
 export * from "./info-hint";

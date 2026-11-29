@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 827,
-    "components": 237,
+    "totalRegistryItems": 828,
+    "components": 238,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 39,
     "Navigation/layout": 27,
     "Overlays": 23,
-    "Data display": 52,
+    "Data display": 53,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -178,6 +178,7 @@
       "members-stack",
       "person-hover-card",
       "property-list",
+      "permission-table",
       "reactions",
       "record-aside",
       "record-list",
@@ -36501,6 +36502,213 @@
             {
               "name": "data-variant",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "permission-table",
+      "registryType": "registry:ui",
+      "title": "Permission Table",
+      "summary": "Targets in folding groups, each answered with one of the caller's options through a permission menu: inherited, mixed, locked and overridden states, a lock column, warnings, rules under their rows, search past 50 targets and rewordable labels.",
+      "status": "stable",
+      "since": "0.147.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/permission-table.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PermissionTable",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableOption",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableRule",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PermissionTableLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/permission-table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One table; its modes are props (readOnly, searchable, defaultExpanded)."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fills its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "groups",
+            "inherited",
+            "use-the-default",
+            "note",
+            "locked",
+            "lockable",
+            "lock-column",
+            "narrowed-answers",
+            "mixed",
+            "overridden",
+            "warning",
+            "rules",
+            "rule-lock",
+            "labels",
+            "actions",
+            "read-only",
+            "search",
+            "no-match",
+            "show-all",
+            "empty",
+            "skeleton"
+          ],
+          "evidence": "packages/ui/registry/ui/permission-table.tsx + packages/ui/registry/ui/permission-table.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "named-region",
+            "labelled-answer-menus",
+            "group-toggle-expanded",
+            "lock-toggle-pressed",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/permission-table.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["group-rows", "leaf-rows", "rules", "skeleton"],
+          "evidence": "packages/ui/registry/ui/permission-table.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "Labels truncate with their full text as a title; the answer stays at the row's end; the search box goes full width on a phone."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/permission-table",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/permission-menu",
+        "@vegastack/search-input",
+        "@vegastack/skeleton",
+        "@vegastack/toggle",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.33.0",
+        "@vegastack/design@^0.36.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/permission-table.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "permission-table",
+      "dataAttributes": {
+        "PermissionTable": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "permission-table",
+                "permission-table-empty",
+                "permission-table-icon",
+                "permission-table-note"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PermissionTableSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["permission-table-skeleton"]
             }
           ],
           "cssVariables": []
