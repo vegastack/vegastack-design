@@ -1184,3 +1184,32 @@ test("a cancelled lazy request's late rejection cannot cancel a newer play", asy
     nativePlay.mockRestore();
   }
 });
+
+test("the floating player reports a default speed that changes", async () => {
+  const onPlaybackRateChange = vi.fn();
+  const mediaRef = React.createRef<HTMLAudioElement>();
+  const screen = await render(
+    <AudioPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Demo audio"
+      variant="floating"
+      defaultPlaybackRate={1.2}
+      onPlaybackRateChange={onPlaybackRateChange}
+    />,
+  );
+  await expect.poll(() => mediaRef.current?.playbackRate).toBeCloseTo(1.2);
+  onPlaybackRateChange.mockClear();
+  await screen.rerender(
+    <AudioPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Demo audio"
+      variant="floating"
+      defaultPlaybackRate={1.5}
+      onPlaybackRateChange={onPlaybackRateChange}
+    />,
+  );
+  await expect.poll(() => mediaRef.current?.playbackRate).toBe(1.5);
+  await expect.poll(() => onPlaybackRateChange.mock.calls).toEqual([[1.5]]);
+});

@@ -899,7 +899,7 @@
         "whenToUse": "A single audio asset that needs a compact, branded transport with rewind/forward, a tappable speed control, keyboard shortcuts, and a two-line mobile layout with an optional transcript control; `docked` pins a closable player to the bottom of a scroll column, a function `src` resolves a signed URL on first play, `actionsRef` seeks it from a transcript or chapter list, and `peaks` draws a stored waveform without downloading the file.",
         "whenNotToUse": "Playlists, queue management, waveform editing, audio recording, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.143.3",
-        "integrity": "sha256-EcSI6ZnFEEpoGPtSrekZOaaWmKkJo7cNWIBkdf+GZyI="
+        "integrity": "sha256-TStaJE7x+idWkwJqu0DgHBWKz9XRY50MzSDhNyk43c0="
       }
     },
     {
@@ -17031,7 +17031,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.143.3",
-        "integrity": "sha256-o7HGvJWQBaPWenBod1PU1mMeOaLdVnYQDuKuUYMO5x8="
+        "integrity": "sha256-8CFlHRYwHfkCZroX7v+cIws5H0uBxVmNmrZRhlbhs7Y="
       }
     },
     {
@@ -21297,7 +21297,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.143.3",
-        "integrity": "sha256-ByxNzZfiDbVUc6OODpBQUThrVUlIljxpSvgfPmwJRWE="
+        "integrity": "sha256-knvqKW+t/cVgNqQYax9Ga/FccjSY0FBrSf5N0hc+Rak="
       }
     },
     {

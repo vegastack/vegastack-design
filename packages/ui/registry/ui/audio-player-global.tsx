@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.3 sha256-EcSI6ZnFEEpoGPtSrekZOaaWmKkJo7cNWIBkdf+GZyI=
+// @vegastack audio-player@0.143.3 sha256-TStaJE7x+idWkwJqu0DgHBWKz9XRY50MzSDhNyk43c0=
 
 "use client";
 

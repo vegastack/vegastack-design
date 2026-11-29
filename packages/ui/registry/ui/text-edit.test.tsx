@@ -8808,9 +8808,12 @@ test("the image toolbar: four 28px buttons at most, Download and Copy link in �
   expect(buttons.length).toBeLessThanOrEqual(5);
   for (const button of buttons)
     expect(button.getBoundingClientRect().height).toBe(28);
-  await userEvent.click(
-    bar.querySelector<HTMLElement>('[data-slot="block-toolbar-menu"]')!,
-  );
+  // The ⋯ is found again at the moment it is pressed — the toolbar can re-render while the pointer
+  // moves from the image onto it, and a node held from before may be gone — and the menu is
+  // awaited open (its trigger says so) before its items are read.
+  const more = screen.getByRole("button", { name: "More image actions" });
+  await userEvent.click(more);
+  await expect.element(more).toHaveAttribute("aria-expanded", "true");
   await vi.waitFor(() =>
     expect(
       [...document.querySelectorAll('[role="menuitem"]')].map(
