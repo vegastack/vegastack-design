@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.146.0] — November 29, 2026
+
+<!-- assembled from 1 changeset: d4b4ea6a3ce0 -->
+
+### 🔧 Changed components
+
+- Comments on the player. `MediaPlayerControls`, `VideoPlayer` and `AudioPlayer` take `onCommentAt`: the scrubber's hover card offers "+ Comment" at the moment under the pointer and <kbd>C</kbd> comments at the playhead (captions keep their button), each with the moment and the spot's box to anchor a composer to. `range` highlights the stretch a comment is about and `onRangeChange` lets a drag on the scrubber choose one. Comment pins show their author's avatar (two at most, then "+N"), reactions their emoji and how many reacted, a resolved thread steps back, a range comment shows its stretch while its pin is hovered, and `onMarkerSelect` also gets the pin's box. Over video, the pins shrink to dots while the controls step aside. Space on a control the pointer pressed plays or pauses instead of pressing it again (a control reached by keyboard keeps Space); `useKeepsSpace` gives a page the same rule, and `playheadAnchor` the playhead's box. `CommentPopover` takes `side`, `align`, `container`, `label`, a live `anchorRect` function, and hands its change details to `onOpenChange`. The waveform draws as many bars as its width holds (each the loudest of its span), so a long recording's stored peaks are never squeezed into bars narrower than their gaps, and unplayed bars are visible in both themes.
+  [`ba597f3`](https://github.com/VegaStack/vegastack-design/commit/ba597f3)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.145.0 → 0.146.0.
+
 ## [0.145.0] — November 29, 2026
 
 <!-- assembled from 1 changeset: 93050b9ade62 -->
