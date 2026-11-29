@@ -352,3 +352,39 @@ test("a text-only turn shows no work line once it answers", async () => {
     screen.container.querySelector('[data-slot="message-work"]'),
   ).toBeNull();
 });
+
+const handOff = (callId: string, agent: string): ChatToolPart => ({
+  type: "dynamic-tool",
+  toolName: "vegastack__hand_off",
+  toolCallId: callId,
+  state: "input-available",
+  input: { agent },
+  callProviderMetadata: { vegastack: { verb: "Asking", subject: agent } },
+});
+
+test("a turn waiting on agents it handed work to names them: one by name, several by count", async () => {
+  const quiet = {
+    waitingOn: "agents",
+    lastEventAt: new Date(Date.now() - 120_000).toISOString(),
+  };
+  const one = await render(
+    <MessageParts
+      message={message([handOff("h1", "BOQ Intake")], quiet)}
+      detail="normal"
+      live
+    />,
+  );
+  await expect.element(one.getByText(/Waiting on BOQ Intake/)).toBeVisible();
+  await one.unmount();
+  const two = await render(
+    <MessageParts
+      message={message(
+        [handOff("h1", "BOQ Intake"), handOff("h2", "Datasheets")],
+        quiet,
+      )}
+      detail="normal"
+      live
+    />,
+  );
+  await expect.element(two.getByText(/Waiting on 2 agents/)).toBeVisible();
+});
