@@ -167,7 +167,7 @@ export function chatRequestCardLines(): ReactNode {
         data={{
           ...EMAIL,
           interactionId: "i-share",
-          kind: "drive_share",
+          kind: "google_drive__share_file",
           title: "Share “Comparison” with sm@vegastack.com",
           state: "refused",
           refusal: {
