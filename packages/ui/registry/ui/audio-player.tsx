@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-y5cc7kx+yqPHz+QY5IbpRWC1Zpd967uaFN74Y9LBe6o=
+// @vegastack audio-player@0.143.4 sha256-GQxLSH2Wl0umfp7vgWyAbYHy1s/E00ZZLEUTsWjAoTE=
 
 "use client";
 
@@ -472,10 +472,13 @@ export interface AudioPlayerProps extends Omit<
   maxDecodeBytes?: number;
   /**
    * Ranges of the media to skip, `[from, to]` in milliseconds of the media's own clock — an edit
-   * previewed before it is rendered. They are never heard; the scrubber, the readout and the
-   * keyboard move through the time people hear, and `chapters` and `markers` stay on the media's
-   * clock (a marker inside a skipped range has no pin). `onTimeChange` still reports the media's
-   * own time. Pass `peaks` for the displayed timeline (the skipped spans left out).
+   * previewed before it is rendered. Best-effort preview playback, not a way to hide content: the
+   * whole file still plays underneath, and a long stall can let part of a range through; serve an
+   * edited file for anything people must not hear. The player goes silent shortly before a range
+   * and jumps past it; the scrubber, the readout and the keyboard move through the time left, and
+   * `chapters` and `markers` stay on the media's clock (a marker inside a skipped range has no
+   * pin). `onTimeChange` still reports the media's own time. Pass `peaks` for the displayed
+   * timeline (the skipped spans left out).
    * @default undefined
    */
   skipRanges?: ReadonlyArray<readonly [number, number]>;
@@ -535,6 +538,7 @@ export function AudioPlayer({
   skipRanges,
   exclusive = true,
   deferControls = false,
+  muted,
   ref,
   ...props
 }: AudioPlayerProps) {
@@ -718,6 +722,11 @@ export function AudioPlayer({
     maxDecodeBytes,
   );
   const timeline = useMediaSkipRanges(controlsMediaRef, skipRanges);
+  // `muted` is the person's own mute: kept apart from a skip range's silence (`setMediaMuted`).
+  React.useLayoutEffect(() => {
+    const media = internalMediaRef.current;
+    if (media && muted !== undefined) setMediaMuted(media, muted);
+  }, [muted]);
   const givenPeaks = React.useMemo(
     () => (peaks?.length ? normalizePeaks(peaks) : null),
     [peaks],

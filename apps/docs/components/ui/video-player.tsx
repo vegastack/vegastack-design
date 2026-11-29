@@ -1,4 +1,4 @@
-// @vegastack video-player@0.143.4 sha256-9Flc91dcm2vjcjJ1XrNIiLjCqvWje1VZnolpw+EaOFA=
+// @vegastack video-player@0.143.4 sha256-NFuoqXFoyH5wRJZ/pxRB0GlBzI4+UMdXnWIU+PmcwWU=
 
 "use client";
 
@@ -18,6 +18,7 @@ import {
   type MediaStoryboard,
   useExclusivePlayback,
   useMediaShortcuts,
+  setMediaMuted,
   useMediaSkipRanges,
 } from "@/components/ui/media-player-controls";
 import { attachHls, playsHlsNatively } from "@/components/ui/video-player-hls";
@@ -145,8 +146,9 @@ export interface VideoPlayerBaseProps extends Omit<
   attach?: "visible" | "interaction";
   /**
    * Ranges of the media to skip, `[from, to]` in milliseconds of the media's own clock — an edit
-   * previewed before it is rendered. Playback jumps past each range, and the scrubber and readout
-   * show the edited time.
+   * previewed before it is rendered. Best-effort preview playback, not a way to hide content (serve
+   * an edited file for that): playback goes silent shortly before each range and jumps past it, and
+   * the scrubber and readout show the edited time.
    * @default undefined
    */
   skipRanges?: ReadonlyArray<readonly [number, number]>;
@@ -403,11 +405,17 @@ export function VideoPlayer({
   preload = "metadata",
   playsInline = true,
   exclusive = true,
+  muted,
   ref,
   ...props
 }: VideoPlayerProps) {
   const exclusiveProps = useExclusivePlayback(exclusive);
   const internalMediaRef = React.useRef<HTMLVideoElement | null>(null);
+  // `muted` is the person's own mute: kept apart from a skip range's silence (`setMediaMuted`).
+  React.useLayoutEffect(() => {
+    const media = internalMediaRef.current;
+    if (media && muted !== undefined) setMediaMuted(media, muted);
+  }, [muted]);
   const frameRef = React.useRef<HTMLDivElement | null>(null);
   const keyboardActiveRef = React.useRef(false);
   const hideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);

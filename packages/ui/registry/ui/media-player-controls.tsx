@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.4 sha256-YpOpuHrdMI9VJhmF+YAip9asnhWGrdg1slhiHFv8+vg=
+// @vegastack media-player-controls@0.143.4 sha256-vznkexfChIxE89B1AK4b6gDhxkoQQQEv01btng8QuA8=
 
 "use client";
 
@@ -571,8 +571,11 @@ export function setMediaMuted(media: HTMLMediaElement, muted: boolean): void {
   else media.muted = muted;
 }
 
-/** Seconds of media silenced before a range starts while the page is visible (frame-checked)… */
-const SKIP_LEAD_VISIBLE = 0.06;
+/**
+ * Seconds of media silenced before a range starts while the page is visible (frame-checked, with
+ * room for a realistic main-thread stall)…
+ */
+const SKIP_LEAD_VISIBLE = 0.25;
 /** …and while it is hidden, where frames stop and only `timeupdate` (about 4 a second) runs. */
 const SKIP_LEAD_HIDDEN = 0.4;
 /** Past a range's end, so the landing position is outside it however the clock rounds. */
@@ -583,8 +586,10 @@ const SKIP_LAND_EPSILON = 0.001;
  * the media's own clock, half-open: an edit previewed before it is rendered) and returns the
  * displayed timeline for `MediaPlayerControls` (undefined without ranges).
  *
- * A skipped range is never heard. The element is silenced from just before a range starts until the
- * seek past it lands, so a late check (a busy main thread, a hidden tab) still plays nothing of it;
+ * Best-effort preview playback, not a way to hide content: the browser plays the whole file, and a
+ * check delayed past a range (a long main-thread stall, a throttled background tab) can let some of
+ * it through. Serve an edited file for anything people must not hear. The element is silenced from
+ * shortly before a range starts until the seek past it lands, so ordinary timing jitter is covered;
  * the position is checked on every frame while it plays (`requestVideoFrameCallback`, else
  * `requestAnimationFrame`), on `timeupdate`, `seeked`, `play` and speed changes, and when the
  * ranges change — a position inside a range (playback starting there, a seek into one, ranges

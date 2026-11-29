@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-y5cc7kx+yqPHz+QY5IbpRWC1Zpd967uaFN74Y9LBe6o=
+// @vegastack audio-player@0.143.4 sha256-GQxLSH2Wl0umfp7vgWyAbYHy1s/E00ZZLEUTsWjAoTE=
 
 "use client";
 
@@ -45,7 +45,7 @@ export interface GlobalPlayerTrack {
   label?: string;
   /** Renews an expired signed URL; see `AudioPlayerProps.onSourceExpired`. */
   onSourceExpired?: () => Promise<string>;
-  /** Ranges never heard (`AudioPlayerProps.skipRanges`, milliseconds of the media's own clock). */
+  /** Ranges skipped, best effort (`AudioPlayerProps.skipRanges`: an editor's preview, not a way to hide content). */
   skipRanges?: AudioPlayerProps["skipRanges"];
   /**
    * The position as it plays, in seconds of the media's own clock — for the page that opened it

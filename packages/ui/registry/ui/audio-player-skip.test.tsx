@@ -3,10 +3,13 @@ import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { AudioPlayer } from "./audio-player";
+import { isMediaMuted } from "./media-player-controls";
 
-// `skipRanges` on real playback: a generated tone plays in Chromium and its position is sampled
-// on every frame and every `timeupdate`. Inside a range, the element is always silent (and the
-// position leaves the range); outside, the sound comes back.
+// `skipRanges` on real playback (best-effort preview, not a content guard): a generated tone plays
+// in Chromium and the element's position and mute state are sampled on every frame and every
+// `timeupdate`. These check what the hook controls — a position inside a range is only ever sampled
+// while the element is muted, the position leaves the range, and the mute is lifted after it — not
+// what reaches the speakers.
 
 /** A mono 16-bit WAV of a 440 Hz tone, as a data URL. */
 function tone(seconds: number, rate = 8000): string {
@@ -45,9 +48,11 @@ type Sample = { t: number; muted: boolean };
 function Host({
   mediaRef,
   skipRanges,
+  muted,
 }: {
   mediaRef: React.RefObject<HTMLAudioElement | null>;
   skipRanges?: Array<[number, number]>;
+  muted?: boolean;
 }) {
   return (
     <>
@@ -59,6 +64,7 @@ function Host({
         label="Tone"
         mediaRef={mediaRef}
         skipRanges={skipRanges}
+        muted={muted}
       />
     </>
   );
@@ -95,12 +101,13 @@ function sample(media: HTMLAudioElement, until: number, limitMs = 4000) {
   });
 }
 
-function expectNeverHeard(samples: Sample[], from: number, to: number) {
-  const heard = samples.filter((s) => s.t >= from && s.t < to && !s.muted);
-  expect(heard).toEqual([]);
+/** Every sampled position inside `[from, to)` was sampled with the element muted. */
+function expectMutedInside(samples: Sample[], from: number, to: number) {
+  const unmuted = samples.filter((s) => s.t >= from && s.t < to && !s.muted);
+  expect(unmuted).toEqual([]);
 }
 
-test("a range in the middle is silent from its start to its end, and the sound comes back", async () => {
+test("in a middle range, positions are sampled only muted, it jumps past, and the mute lifts", async () => {
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(
     <Host mediaRef={mediaRef} skipRanges={[[300, 700]]} />,
@@ -109,14 +116,14 @@ test("a range in the middle is silent from its start to its end, and the sound c
   await ready(media);
   await userEvent.click(screen.getByRole("button", { name: "Start" }));
   const samples = await sample(media, 1.0);
-  expectNeverHeard(samples, 0.3, 0.7);
+  expectMutedInside(samples, 0.3, 0.7);
   // It played on past the range, and audibly there.
   expect(samples.some((s) => s.t >= 0.7 && !s.muted)).toBe(true);
   // The range's end is outside it: nothing in [0.3, 0.7) but the landing at 0.7+.
   expect(samples.filter((s) => s.t >= 0.35 && s.t < 0.7)).toEqual([]);
 });
 
-test("a cut under 20 ms is never heard", async () => {
+test("a range under 20 ms: positions inside are sampled only muted, and the mute lifts after", async () => {
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(
     <Host mediaRef={mediaRef} skipRanges={[[500, 515]]} />,
@@ -125,11 +132,11 @@ test("a cut under 20 ms is never heard", async () => {
   await ready(media);
   await userEvent.click(screen.getByRole("button", { name: "Start" }));
   const samples = await sample(media, 0.8);
-  expectNeverHeard(samples, 0.5, 0.515);
+  expectMutedInside(samples, 0.5, 0.515);
   expect(samples.some((s) => s.t >= 0.6 && !s.muted)).toBe(true);
 });
 
-test("playback that starts inside a range starts at its end", async () => {
+test("playback that starts inside a range moves to its end before sampling unmuted", async () => {
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(
     <Host mediaRef={mediaRef} skipRanges={[[0, 400]]} />,
@@ -138,11 +145,11 @@ test("playback that starts inside a range starts at its end", async () => {
   await ready(media);
   await userEvent.click(screen.getByRole("button", { name: "Start" }));
   const samples = await sample(media, 0.6);
-  expectNeverHeard(samples, 0, 0.4);
+  expectMutedInside(samples, 0, 0.4);
   expect(samples.some((s) => s.t >= 0.4 && !s.muted)).toBe(true);
 });
 
-test("ranges added while it plays inside one move it out at once", async () => {
+test("ranges added while it plays inside one move the position out at once", async () => {
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(<Host mediaRef={mediaRef} />);
   const media = mediaRef.current!;
@@ -153,7 +160,7 @@ test("ranges added while it plays inside one move it out at once", async () => {
     .toBeGreaterThan(0.2);
   await screen.rerender(<Host mediaRef={mediaRef} skipRanges={[[0, 900]]} />);
   const samples = await sample(media, 1.1);
-  expectNeverHeard(samples, 0, 0.9);
+  expectMutedInside(samples, 0, 0.9);
   expect(samples.some((s) => s.t >= 0.9 && !s.muted)).toBe(true);
 });
 
@@ -169,4 +176,26 @@ test("the person's own mute is kept apart from a range's silence", async () => {
   const samples = await sample(media, 0.9);
   // Muted all the way through: the range's end doesn't unmute what the person muted.
   expect(samples.every((s) => s.muted)).toBe(true);
+});
+
+test("a muted prop changed during a range's silence stands after it", async () => {
+  const mediaRef = React.createRef<HTMLAudioElement>();
+  const screen = await render(
+    <Host mediaRef={mediaRef} skipRanges={[[700, 1000]]} muted={false} />,
+  );
+  const media = mediaRef.current!;
+  await ready(media);
+  await userEvent.click(screen.getByRole("button", { name: "Start" }));
+  // Silenced in the lead-in before the range.
+  await expect
+    .poll(() => media.muted && media.currentTime < 0.7, { timeout: 3000 })
+    .toBe(true);
+  await screen.rerender(
+    <Host mediaRef={mediaRef} skipRanges={[[700, 1000]]} muted />,
+  );
+  const samples = await sample(media, 1.3);
+  expect(samples.filter((s) => s.t >= 1).length).toBeGreaterThan(0);
+  // Past the range the silence lifts, but the person's mute (the prop) stays.
+  expect(samples.filter((s) => !s.muted)).toEqual([]);
+  expect(isMediaMuted(media)).toBe(true);
 });
