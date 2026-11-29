@@ -1181,7 +1181,8 @@ test("skip ranges jump playback past each range and the scrubber shows the edite
   await vi.waitFor(() => expect(video.readyState).toBeGreaterThan(0));
   video.currentTime = 12;
   video.dispatchEvent(new Event("timeupdate"));
-  expect(video.currentTime).toBe(20);
+  // Just past the range's end (it is half-open: 20 s itself is kept).
+  expect(video.currentTime).toBeCloseTo(20.001);
 
   // A relative seek moves through the edited time: back 5 s from 0:21 (0:11 shown) is 0:06.
   video.currentTime = 21;

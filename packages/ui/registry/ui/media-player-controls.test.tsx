@@ -561,6 +561,61 @@ test("pins that sit together share one, which lists each of them to open", async
   );
 });
 
+test("a shared pin's list works from the keyboard and hands focus back", async () => {
+  const onMarkerSelect = vi.fn();
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onMarkerSelect={onMarkerSelect}
+        markers={[
+          { at_ms: 60_000, label: "Ravi: here", id: "thread-2" },
+          { at_ms: 61_000, label: "Mo: same", id: "thread-3" },
+        ]}
+      />
+    </div>,
+  );
+  const media = await withDuration(mediaRef, 600);
+  await expect.poll(() => pins(screen.container).length).toBe(1);
+  const [pin] = pins(screen.container);
+  // Its name says what it holds and that it opens a choice.
+  expect(pin!.getAttribute("aria-label")).toBe(
+    "Ravi: here; Mo: same · 1:00. Choose one",
+  );
+  const items = () => [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-slot="media-player-marker-choice"]',
+    ),
+  ];
+  pin!.focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => items().length).toBe(2);
+  expect(items().map((item) => item.getAttribute("role"))).toEqual([
+    "menuitem",
+    "menuitem",
+  ]);
+  // Escape closes it and focus goes back to the pin.
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => items().length).toBe(0);
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(pins(screen.container)[0]);
+  // Opened again: the arrows move through the list and Enter opens the one chosen.
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => items().length).toBe(2);
+  await userEvent.keyboard("{ArrowDown}");
+  await expect
+    .poll(() => document.activeElement?.textContent ?? "")
+    .toContain("Mo: same");
+  await userEvent.keyboard("{Enter}");
+  expect(media.currentTime).toBe(61);
+  expect(onMarkerSelect).toHaveBeenCalledWith(
+    expect.objectContaining({ id: "thread-3" }),
+  );
+});
+
 test("wide pins keep their own width apart", async () => {
   const mediaRef = React.createRef<HTMLMediaElement>();
   const screen = await render(

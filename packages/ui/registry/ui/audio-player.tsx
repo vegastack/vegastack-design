@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-D6Vd7St44PxAER/LmREyqP6M5xu71pabqeHM+R3CSvQ=
+// @vegastack audio-player@0.143.4 sha256-y5cc7kx+yqPHz+QY5IbpRWC1Zpd967uaFN74Y9LBe6o=
 
 "use client";
 
@@ -28,6 +28,8 @@ import {
   type MediaTimeline,
   speedMenuRates,
   useExclusivePlayback,
+  isMediaMuted,
+  setMediaMuted,
   useMediaSkipRanges,
 } from "@/components/ui/media-player-controls";
 import {
@@ -1232,7 +1234,7 @@ function useMediaState(
         buffered,
         rate: media.playbackRate,
         volume: media.volume,
-        muted: media.muted,
+        muted: isMediaMuted(media),
       });
     };
     const onPlay = () => {
@@ -1562,7 +1564,7 @@ function FloatingTransport({
               className={FLOATING_ICON_BUTTON}
               onClick={() => {
                 const el = mediaRef.current;
-                if (el) el.muted = !el.muted;
+                if (el) setMediaMuted(el, !isMediaMuted(el));
               }}
             >
               {volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
@@ -1580,7 +1582,7 @@ function FloatingTransport({
                   (Array.isArray(value) ? (value[0] ?? 0) : (value as number)) /
                   100;
                 el.volume = next;
-                el.muted = next === 0;
+                setMediaMuted(el, next === 0);
               }}
             />
           </PopoverContent>

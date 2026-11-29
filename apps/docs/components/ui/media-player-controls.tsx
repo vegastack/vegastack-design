@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.143.4 sha256-KNcD69dDC0097wBuXmg72nc9tj0vYqN6ROcqeeHNXgY=
+// @vegastack media-player-controls@0.143.4 sha256-YpOpuHrdMI9VJhmF+YAip9asnhWGrdg1slhiHFv8+vg=
 
 "use client";
 
@@ -556,12 +556,40 @@ function skipTimeline(ranges: ReadonlyArray<[number, number]>): MediaTimeline {
 }
 
 /**
+ * Whether the person muted `media`. While `useMediaSkipRanges` silences the element around a skipped
+ * range it is muted underneath, but the person's own choice is what controls show and change.
+ */
+export function isMediaMuted(media: HTMLMediaElement): boolean {
+  const own = media.dataset.skipMuted;
+  return own === undefined ? media.muted : own === "1";
+}
+
+/** Mute or unmute `media` as the person's choice (kept apart from a skip's own silence). */
+export function setMediaMuted(media: HTMLMediaElement, muted: boolean): void {
+  if (media.dataset.skipMuted !== undefined)
+    media.dataset.skipMuted = muted ? "1" : "0";
+  else media.muted = muted;
+}
+
+/** Seconds of media silenced before a range starts while the page is visible (frame-checked)… */
+const SKIP_LEAD_VISIBLE = 0.06;
+/** …and while it is hidden, where frames stop and only `timeupdate` (about 4 a second) runs. */
+const SKIP_LEAD_HIDDEN = 0.4;
+/** Past a range's end, so the landing position is outside it however the clock rounds. */
+const SKIP_LAND_EPSILON = 0.001;
+
+/**
  * `useMediaSkipRanges` — plays `mediaRef` without the given ranges (`[from, to]`, milliseconds of
- * the media's own clock: an edit previewed before it is rendered) and returns the displayed
- * timeline for `MediaPlayerControls` (undefined without ranges). The jump lands on time: a video
- * checks every frame where the browser offers frame callbacks; otherwise a timer is set for the next
- * range's start (at the current speed), with `timeupdate` and `seeked` as the backstop — so even a
- * short filler is not heard.
+ * the media's own clock, half-open: an edit previewed before it is rendered) and returns the
+ * displayed timeline for `MediaPlayerControls` (undefined without ranges).
+ *
+ * A skipped range is never heard. The element is silenced from just before a range starts until the
+ * seek past it lands, so a late check (a busy main thread, a hidden tab) still plays nothing of it;
+ * the position is checked on every frame while it plays (`requestVideoFrameCallback`, else
+ * `requestAnimationFrame`), on `timeupdate`, `seeked`, `play` and speed changes, and when the
+ * ranges change — a position inside a range (playback starting there, a seek into one, ranges
+ * added where it plays) jumps to its end at once. The person's own mute is kept apart
+ * (`isMediaMuted`, `setMediaMuted`).
  *
  * @example
  * const timeline = useMediaSkipRanges(mediaRef, [[1200, 1650]]);
@@ -582,7 +610,8 @@ export function useMediaSkipRanges(
     () => (ranges.length ? skipTimeline(ranges) : undefined),
     [ranges],
   );
-  React.useEffect(() => {
+  // A layout effect: ranges that change while it plays apply in the same commit, before a frame.
+  React.useLayoutEffect(() => {
     const media = mediaRef.current as
       | (HTMLMediaElement &
           Partial<
@@ -594,67 +623,103 @@ export function useMediaSkipRanges(
       | null;
     if (!media || !ranges.length) return;
     let disposed = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
     let frameHandle: number | null = null;
+    let rafHandle: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const frames = typeof media.requestVideoFrameCallback === "function";
-    const stopTimer = () => {
+
+    const silence = () => {
+      if (media.dataset.skipMuted !== undefined) return;
+      media.dataset.skipMuted = media.muted ? "1" : "0";
+      media.muted = true;
+    };
+    const restore = () => {
+      const own = media.dataset.skipMuted;
+      if (own === undefined) return;
+      delete media.dataset.skipMuted;
+      media.muted = own === "1";
+    };
+    const lead = () =>
+      (typeof document !== "undefined" && document.hidden
+        ? SKIP_LEAD_HIDDEN
+        : SKIP_LEAD_VISIBLE) * Math.max(media.playbackRate || 1, 1);
+
+    const check = () => {
+      if (disposed) return;
+      const t = media.currentTime;
+      const inside = ranges.find(([from, to]) => t >= from && t < to);
+      if (inside) {
+        // Silent until the seek lands (`seeked` checks again and restores the sound).
+        silence();
+        media.currentTime = clampTime(media, inside[1] + SKIP_LAND_EPSILON);
+        return;
+      }
+      const next = ranges.find(([from]) => from > t);
+      if (!media.paused && next && next[0] - t <= lead()) silence();
+      else if (!media.seeking) restore();
+      armTimer(next, t);
+    };
+    // A backstop for when frames stop (a hidden tab): wake at the next range's lead-in.
+    const armTimer = (next: [number, number] | undefined, t: number) => {
       if (timer !== null) clearTimeout(timer);
       timer = null;
-    };
-    const stopFrames = () => {
-      if (frameHandle !== null) media.cancelVideoFrameCallback?.(frameHandle);
-      frameHandle = null;
-    };
-    // Waits for the next range's start while it plays (audio, and video without frame callbacks).
-    const arm = () => {
-      stopTimer();
-      if (disposed || media.paused || frames) return;
-      const t = media.currentTime;
-      const next = ranges.find(([from]) => from > t);
-      if (!next) return;
+      if (!next || media.paused) return;
       const rate = media.playbackRate > 0 ? media.playbackRate : 1;
-      timer = setTimeout(skip, Math.max(0, ((next[0] - t) / rate) * 1000));
+      const wait = Math.max(0, (next[0] - t - lead()) / rate) * 1000;
+      timer = setTimeout(check, wait);
     };
-    function skip() {
-      if (disposed || !media) return;
-      const t = media.currentTime;
-      const range = ranges.find(
-        ([from, to]) => t >= from - 0.02 && t < to - 0.01,
-      );
-      if (range) media.currentTime = clampTime(media, range[1]);
-      arm();
-    }
     const onFrame = () => {
       frameHandle = null;
+      rafHandle = null;
       if (disposed) return;
-      skip();
-      if (!media.paused && media.requestVideoFrameCallback)
-        frameHandle = media.requestVideoFrameCallback(onFrame);
+      check();
+      loop();
+    };
+    const loop = () => {
+      if (disposed || media.paused) return;
+      if (frames) {
+        if (frameHandle === null)
+          frameHandle = media.requestVideoFrameCallback!(onFrame);
+      } else if (
+        rafHandle === null &&
+        typeof requestAnimationFrame === "function"
+      )
+        rafHandle = requestAnimationFrame(onFrame);
+    };
+    const stopLoop = () => {
+      if (frameHandle !== null) media.cancelVideoFrameCallback?.(frameHandle);
+      if (rafHandle !== null) cancelAnimationFrame(rafHandle);
+      if (timer !== null) clearTimeout(timer);
+      frameHandle = null;
+      rafHandle = null;
+      timer = null;
     };
     const onPlay = () => {
-      if (frames && frameHandle === null && !disposed)
-        frameHandle = media.requestVideoFrameCallback!(onFrame);
-      arm();
+      check();
+      loop();
     };
     const onPause = () => {
-      stopFrames();
-      stopTimer();
+      stopLoop();
+      check();
     };
-    media.addEventListener("timeupdate", skip);
-    media.addEventListener("seeked", skip);
-    media.addEventListener("ratechange", arm);
+    const events = ["timeupdate", "seeked", "ratechange", "loadedmetadata"];
+    for (const name of events) media.addEventListener(name, check);
     media.addEventListener("play", onPlay);
+    media.addEventListener("playing", onPlay);
     media.addEventListener("pause", onPause);
-    if (!media.paused) onPlay();
+    document.addEventListener("visibilitychange", check);
+    // Ranges installed (or changed) now: a position inside one moves out of it at once.
+    check();
+    loop();
     return () => {
       disposed = true;
-      media.removeEventListener("timeupdate", skip);
-      media.removeEventListener("seeked", skip);
-      media.removeEventListener("ratechange", arm);
+      for (const name of events) media.removeEventListener(name, check);
       media.removeEventListener("play", onPlay);
+      media.removeEventListener("playing", onPlay);
       media.removeEventListener("pause", onPause);
-      stopFrames();
-      stopTimer();
+      document.removeEventListener("visibilitychange", check);
+      stopLoop();
+      restore();
     };
   }, [mediaRef, ranges]);
   return timeline;
@@ -723,7 +788,7 @@ export function useMediaShortcuts({
   const toggleMuted = React.useCallback(() => {
     const media = mediaRef.current;
     if (!media) return;
-    media.muted = !media.muted;
+    setMediaMuted(media, !isMediaMuted(media));
   }, [mediaRef]);
 
   const jumpToPercent = React.useCallback(
@@ -764,7 +829,7 @@ export function useMediaShortcuts({
         Math.max(Math.round((media.volume + delta) * 100) / 100, 0),
         1,
       );
-      media.muted = media.volume === 0;
+      setMediaMuted(media, media.volume === 0);
     },
     [mediaRef],
   );
@@ -1918,7 +1983,7 @@ export function MediaPlayerControls({
 
     syncFromMedia();
     syncPlaying(!media.paused);
-    setMuted(media.muted);
+    setMuted(isMediaMuted(media));
     setVolume(media.volume);
 
     const handleTimeUpdate = () => syncFromMedia();
@@ -1928,7 +1993,7 @@ export function MediaPlayerControls({
     const handlePause = () => syncPlaying(false);
     const handleEnded = () => syncPlaying(false);
     const handleVolumeChange = () => {
-      setMuted(media.muted);
+      setMuted(isMediaMuted(media));
       setVolume(media.volume);
     };
     // `ratechange` also fires for `defaultPlaybackRate`: report the playing rate once per change.
@@ -2027,9 +2092,9 @@ export function MediaPlayerControls({
       const next = Array.isArray(value) ? value[0] : value;
       const normalized = Math.min(Math.max(next / 100, 0), 1);
       media.volume = normalized;
-      media.muted = normalized === 0;
+      setMediaMuted(media, normalized === 0);
       setVolume(normalized);
-      setMuted(media.muted);
+      setMuted(isMediaMuted(media));
     },
     [mediaRef],
   );

@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.143.4 sha256-D6Vd7St44PxAER/LmREyqP6M5xu71pabqeHM+R3CSvQ=
+// @vegastack audio-player@0.143.4 sha256-y5cc7kx+yqPHz+QY5IbpRWC1Zpd967uaFN74Y9LBe6o=
 
 "use client";
 
@@ -159,6 +159,9 @@ export function AudioPlayerProvider({
         const play = opts?.play ?? true;
         const current = trackRef.current;
         if (current && current.id === next.id && actionsRef.current) {
+          // The same recording keeps playing in place, with what this opener passed now (its
+          // skip ranges and listeners: the page may have changed since it last opened it).
+          if (current !== next) setTrack(next);
           if (opts?.at !== undefined)
             actionsRef.current.seek(opts.at, { play });
           else if (play) actionsRef.current.play();
@@ -302,13 +305,20 @@ export function GlobalAudioPlayer({
   }, [track, root]);
 
   // The track's own listeners hear every stop: a recording closed, or replaced by another, while
-  // playing reports `false` once.
+  // playing reports `false` once. The same recording opened again with new listeners hands over:
+  // the old ones hear it stop, the new ones that it plays.
   const playingRef = React.useRef(false);
+  const playingIdRef = React.useRef<string | null>(null);
   React.useEffect(() => {
+    const id = track?.id ?? null;
+    if (id !== playingIdRef.current) {
+      playingIdRef.current = id;
+      playingRef.current = false;
+    }
     if (!track) return;
+    if (playingRef.current) track.onPlayStateChange?.(true);
     return () => {
       if (playingRef.current) track.onPlayStateChange?.(false);
-      playingRef.current = false;
     };
   }, [track]);
 

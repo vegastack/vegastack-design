@@ -118,11 +118,14 @@ It is decorative (`aria-hidden`): the card's title names the recording.
 ### Skip ranges
 
 `skipRanges` previews an edit before it is rendered, as on `VideoPlayer`: `[from, to]` pairs in
-milliseconds of the media's own clock that are never heard. A timer set for the next range's start
-(at the current speed) makes the jump on time, so even a short filler is skipped cleanly. The
-scrubber, the readout, the keyboard and the floating pill all run on the time people hear;
-`chapters`, `markers` and `onTimeChange` stay on the media's clock. Pass `peaks` for the time people
-hear (the skipped spans left out). A global track takes the same `skipRanges`.
+milliseconds of the media's own clock (half-open) that are never heard. The player goes silent
+just before a range starts and stays silent until the jump past it lands, so a late check — a busy
+page, a hidden tab — still plays nothing of it; playback that starts inside a range, a seek into
+one and ranges added while it plays all jump out at once. The person's own mute is kept apart
+(`isMediaMuted`, `setMediaMuted`). The scrubber, the readout, the keyboard and the floating pill
+run on the time people hear; `chapters`, `markers` and `onTimeChange` stay on the media's clock.
+Pass `peaks` for the time people hear (the skipped spans left out). A global track takes the same
+`skipRanges`; opening the same recording again updates its ranges and listeners in place.
 
 ### Decode limit
 
