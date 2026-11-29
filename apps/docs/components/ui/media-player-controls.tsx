@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.146.0 sha256-6uL85NPi3VqbOx3hUAW/VhUnmsUfkyxELIuJ0wFmc+s=
+// @vegastack media-player-controls@0.146.0 sha256-N/FE1E0vOKAmDyB5nYAsNa8MetMe+fAIP/pJhknZqso=
 
 "use client";
 
@@ -2154,13 +2154,13 @@ function MediaWaveformSeek({
     <div
       aria-hidden="true"
       data-slot={slot}
-      className="absolute inset-0 flex items-center gap-0.5"
+      className="absolute inset-0 flex items-center justify-center gap-0.5 overflow-hidden"
     >
       {bars.map((peak, index) => (
         <span
           key={index}
           className={cn(
-            "h-[var(--wave-peak)] min-w-0 flex-1 rounded-full",
+            "h-[var(--wave-peak)] w-0.75 shrink-0 rounded-full",
             colorClass,
           )}
           style={
