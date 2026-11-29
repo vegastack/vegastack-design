@@ -1127,7 +1127,7 @@ test("has no accessibility violations with an error", async () => {
 test("AudioWaveform draws stored peaks as still, aria-hidden bars", async () => {
   const peaks = Array.from({ length: 200 }, (_, i) => (i === 57 ? -0.5 : 0.1));
   const screen = await render(
-    <div style={{ width: 200 }}>
+    <div style={{ width: 300 }}>
       <AudioWaveform peaks={peaks} data-testid="wave" />
       <AudioWaveform peaks={[]} bars={12} />
     </div>,

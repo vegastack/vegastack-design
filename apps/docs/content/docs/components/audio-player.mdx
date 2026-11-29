@@ -68,6 +68,10 @@ from the real audio via the Web Audio API — played bars fill as playback advan
 seek by click, drag, or keyboard just like the slider. Until decoding finishes (or if it fails),
 flat placeholder bars render and the seek stays operable.
 
+The waveform is 32px tall, level with the transport buttons. Its bars are 3px wide with 2px
+between them, rounded, so as many fit as the width holds (one per 5px), each the loudest stretch
+of the audio it covers. The quietest bar is 12% of the height, a small dot rather than a hairline.
+
 <ComponentPreview
   name="audioPlayerWaveform"
   file="components/preview/audio-player.tsx"
@@ -97,7 +101,7 @@ const { duration, peaks } = await probeAudio(file); // at upload
 `AudioWaveform` draws the same stored peaks as a still picture — the player's bars in
 `muted-foreground`, with no playback and no seek — for an audio file's card in a grid, where a
 player would be too much. It fills its width (`h-12` unless you size it) and reduces long peak
-arrays to `bars` (48) so it keeps its gaps at card width; empty peaks draw flat placeholder bars.
+arrays to `bars` (48), and to as many 3px bars with 2px gaps as its width fits; empty peaks draw flat placeholder bars.
 It is decorative (`aria-hidden`): the card's title names the recording.
 
 ```tsx

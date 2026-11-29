@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.146.0 sha256-mZzTXy8lw68JXioBKxe2GN73alsTrk9hauUg1kKH+D4=
+// @vegastack media-player-controls@0.146.0 sha256-i2TAABHdz3wXKEd4L6sKlgUPg4Y/+H2NIGfYW1KScbU=
 
 "use client";
 
@@ -2068,8 +2068,15 @@ function MediaProgressSlider({
   );
 }
 
-/** The room one waveform bar takes, its 1px gap included: about 2px of bar per 3px. */
-const WAVEFORM_BAR_PITCH_PX = 3;
+/**
+ * The room one waveform bar takes, its gap included: a 3px bar and a 2px gap (`gap-0.5`). Wide
+ * enough apart that the bars read as a waveform, not a barcode (operator, 2026-11-30); the phone
+ * app draws the same geometry.
+ */
+const WAVEFORM_BAR_PITCH_PX = 5;
+
+/** The quietest bar's height: a small rounded dot, never a hairline. */
+const WAVEFORM_MIN_PEAK = 0.12;
 
 /** `levels` as at most `count` bars, each the loudest level of its span. */
 function fitBars(levels: readonly number[], count: number): readonly number[] {
@@ -2107,9 +2114,9 @@ function MediaWaveformSeek({
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   useSliderValueText(rootRef, valueText);
   const ratio = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
-  // As many bars as the width holds (a bar and its 1px gap each take `WAVEFORM_BAR_PITCH_PX`),
-  // each the loudest of its span: a thousand levels in a 400px player would leave every bar
-  // narrower than its gap, and nothing would show.
+  // As many bars as the width holds (a bar and its gap take `WAVEFORM_BAR_PITCH_PX`), each the
+  // loudest of its span: a thousand levels in a 400px player would leave every bar narrower than
+  // its gap, and nothing would show.
   const [width, setWidth] = React.useState(0);
   React.useLayoutEffect(() => {
     const root = rootRef.current;
@@ -2139,7 +2146,7 @@ function MediaWaveformSeek({
     <div
       aria-hidden="true"
       data-slot={slot}
-      className="absolute inset-0 flex items-center gap-px"
+      className="absolute inset-0 flex items-center gap-0.5"
     >
       {bars.map((peak, index) => (
         <span
@@ -2150,7 +2157,7 @@ function MediaWaveformSeek({
           )}
           style={
             {
-              "--wave-peak": `${Math.round(Math.max(peak, 0.06) * 100)}%`,
+              "--wave-peak": `${Math.round(Math.max(peak, WAVEFORM_MIN_PEAK) * 100)}%`,
             } as React.CSSProperties
           }
         />
@@ -2161,7 +2168,7 @@ function MediaWaveformSeek({
     <div
       ref={rootRef}
       data-slot="media-player-waveform"
-      className="relative h-12 w-full min-w-0 hover:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground focus-within:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground has-[[data-slot=slider-thumb][data-dragging]]:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground"
+      className="relative h-8 w-full min-w-0 hover:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground focus-within:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground has-[[data-slot=slider-thumb][data-dragging]]:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground"
     >
       {/*
         Bars are decoration only (`aria-hidden`); the transparent Slider on top
