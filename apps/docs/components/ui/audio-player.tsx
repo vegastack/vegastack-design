@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.146.0 sha256-Hqax93O654VWdFeKshO6HHObjg9GOVU5OOAMp3gzQtw=
+// @vegastack audio-player@0.146.0 sha256-1ZiuEgUJem2yJQC64bUUbmCZth2nwg+7tfMdSGHOOXU=
 
 "use client";
 
@@ -1110,8 +1110,8 @@ export interface AudioWaveformProps extends Omit<
   peaks: readonly number[];
   /**
    * The most bars drawn. Longer `peaks` are reduced to this many, each the loudest of its
-   * stretch, so a card-width waveform keeps its gaps. Fewer are drawn when the width cannot fit
-   * them at 2px a bar and a 1px gap, so a narrow waveform never thins to nothing.
+   * stretch. Fewer are drawn when the width cannot fit them at 3px a bar and a 2px gap, so a narrow
+   * waveform never thins to nothing; when the width holds more, the bars are centred.
    * @default 48
    */
   bars?: number;
@@ -1119,7 +1119,7 @@ export interface AudioWaveformProps extends Omit<
 
 /**
  * `AudioWaveform` — a recording's waveform as a still picture: the `waveform` player's bars
- * (rounded, 1px apart, the loudest full height), in `muted-foreground`, with no playback and no
+ * (3px wide, 2px apart, rounded, the loudest full height), in `muted-foreground`, with no playback and no
  * seek. Decorative (`aria-hidden`) — name the recording beside it. For an audio file's card or
  * row, where a player would be too much; size it with `className` (it fills its width and is
  * `h-12` by default).
@@ -1140,7 +1140,7 @@ export function AudioWaveform({
   ref,
   ...props
 }: AudioWaveformProps) {
-  // How many bars the width fits (2px a bar, 1px apart); unknown until measured.
+  // How many bars the width fits (3px a bar, 2px apart); unknown until measured.
   const [fit, setFit] = React.useState<number | null>(null);
   const observerRef = React.useRef<ResizeObserver | null>(null);
   const measureRef = React.useCallback((element: HTMLDivElement | null) => {
@@ -1149,7 +1149,7 @@ export function AudioWaveform({
     if (!element || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const width = element.clientWidth;
-      if (width > 0) setFit(Math.max(1, Math.floor((width + 1) / 3)));
+      if (width > 0) setFit(Math.max(1, Math.floor((width + 2) / 5)));
     };
     measure();
     observerRef.current = new ResizeObserver(measure);
@@ -1173,7 +1173,7 @@ export function AudioWaveform({
       aria-hidden="true"
       data-slot="audio-waveform"
       className={cn(
-        "flex h-12 w-full min-w-0 items-center gap-px overflow-hidden",
+        "flex h-12 w-full min-w-0 items-center justify-center gap-0.5 overflow-hidden",
         className,
       )}
       {...props}
@@ -1182,10 +1182,10 @@ export function AudioWaveform({
       {drawn.map((peak, index) => (
         <span
           key={index}
-          className="h-[var(--wave-peak)] min-w-0 flex-1 rounded-full bg-muted-foreground"
+          className="h-[var(--wave-peak)] w-0.75 shrink-0 rounded-full bg-muted-foreground"
           style={
             {
-              "--wave-peak": `${Math.round(Math.max(peak, 0.06) * 100)}%`,
+              "--wave-peak": `${Math.round(Math.max(peak, 0.12) * 100)}%`,
             } as React.CSSProperties
           }
         />

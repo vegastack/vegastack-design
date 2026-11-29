@@ -607,10 +607,17 @@ test("audio with stored peaks plays in the waveform player", async () => {
         ?.getAttribute("data-variant"),
     ).toBe("waveform"),
   );
-  expect(
-    document.querySelector('[data-slot="media-player-waveform-bars"]')
-      ?.childElementCount,
-  ).toBe(3);
+  // The stored peaks, in order (stretched across the bars the width holds).
+  const bars = document.querySelector(
+    '[data-slot="media-player-waveform-bars"]',
+  )!;
+  expect([
+    ...new Set(
+      [...bars.children].map((bar) =>
+        (bar as HTMLElement).style.getPropertyValue("--wave-peak"),
+      ),
+    ),
+  ]).toEqual(["20%", "100%", "50%"]);
 });
 
 /** A workbook built with SheetJS itself, served as a blob URL. */
