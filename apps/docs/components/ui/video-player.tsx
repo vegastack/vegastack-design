@@ -1,4 +1,4 @@
-// @vegastack video-player@0.146.0 sha256-JwCRYKnCUWrQ0WoBBr0/cLnzI++vmfuiDmChOTfV0Pk=
+// @vegastack video-player@0.146.0 sha256-uXI1vv0lSbwR+zpgV7reaAE2VqFL3Gi+Dbm5mO8RV3s=
 
 "use client";
 
@@ -25,7 +25,11 @@ import {
   setMediaMuted,
   useMediaSkipRanges,
 } from "@/components/ui/media-player-controls";
-import { attachHls, playsHlsNatively } from "@/components/ui/video-player-hls";
+import {
+  HLS_MIME,
+  attachHls,
+  playsHlsNatively,
+} from "@/components/ui/video-player-hls";
 
 const VIDEO_CONTROLS_HIDE_DELAY_MS = 1000;
 // While the video plays, the controls step aside after this long without the pointer moving.
@@ -76,7 +80,7 @@ function isTextEntryTarget(target: EventTarget | null): boolean {
 
 /** An HLS playlist source for `VideoPlayer` (a recording served as segments). */
 export interface VideoPlayerHlsSource {
-  /** The playlist (`.m3u8`) URL. Safari and iOS play it natively; elsewhere hls.js loads lazily. */
+  /** The playlist (`.m3u8`) URL. Safari (macOS, iOS) plays it natively; elsewhere hls.js loads lazily. */
   playlistUrl: string;
   /**
    * When `playlistUrl` stops working (ISO 8601). `onExpired` runs 60 s before it; re-render with
@@ -703,7 +707,8 @@ export function VideoPlayer({
           : null);
     };
 
-    if (playsHlsNatively(media)) {
+    // The element's own HLS: the playlist is its source, its error event the failure.
+    const playNatively = () => {
       pendingSeekRef.current =
         resume || wantPlayRef.current
           ? { seconds: resume?.seconds ?? 0, play: wantPlayRef.current }
@@ -711,9 +716,15 @@ export function VideoPlayer({
       wantPlayRef.current = false;
       media.src = playlistUrl;
       return () => {
-        snapshot();
         media.removeAttribute("src");
         media.load();
+      };
+    };
+    if (playsHlsNatively(media)) {
+      const release = playNatively();
+      return () => {
+        snapshot();
+        release();
       };
     }
 
@@ -740,8 +751,15 @@ export function VideoPlayer({
     ).then(
       (release) => {
         if (controller.signal.aborted) return release?.();
-        if (!release) setLoadFailed(true);
-        else detach = release;
+        if (release) {
+          detach = release;
+          return;
+        }
+        // hls.js can't run here (its buffer or codec checks failed): the element's own HLS, where it
+        // has one, rather than the card.
+        hlsJsActiveRef.current = false;
+        if (media.canPlayType(HLS_MIME) !== "") detach = playNatively();
+        else setLoadFailed(true);
       },
       () => {
         if (!controller.signal.aborted) setLoadFailed(true);
