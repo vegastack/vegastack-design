@@ -15,7 +15,7 @@
   "ask-card": "sha256-ulDjNhqu0+4RkHJHId1m7hI9/nTdA5gLYwG3rZMe8jU=",
   "aspect-ratio": "sha256-bPOoYVubLC41x839YXRP+7p9Hum0yncqMLfKz+qT1gU=",
   "attachment": "sha256-SYVPhWRqhC00ko3jqTaLMzdTcCj137cKDLWtQ8yTCgg=",
-  "audio-player": "sha256-YSe/DNXfdpSjby15nhcv8jKPq1Dxz8MHK9qDHCBe0lE=",
+  "audio-player": "sha256-ROj8hEvHF8YXy0dDUjRb50oBK0OfbewZ5qsssRZiUDQ=",
   "auto-save-input": "sha256-np1AXLoYwklyLFJwuyPKsfLQdwhD321beYMnaRC3Jx4=",
   "avatar": "sha256-iviWunDhdJHTAC85VRZhrLSj4rlMrRKMu9v7MHOpXl0=",
   "avatar-picker": "sha256-8+aC/d4E6z5iXgIW3jHU38cD7Gkxa/lHxBGwp2OlCaA=",
@@ -825,6 +825,6 @@
   "value-change": "sha256-937naV7iUIK+LvOjJsCUDn0M/cprm1XrLUEYh0AkuA8=",
   "version-compare": "sha256-cxCRrMlhuN188oI6CjG0y2LM6xLMOaIlEo9hA9mxJWw=",
   "version-list": "sha256-GYXmXZCe7FnQcpp5Do9eSIVHWfW1MiJgFyrI5SRoXl0=",
-  "video-player": "sha256-xnjKVlk/lmqDW1qleXEXV9vB2mnAu5L23Klf6mZvtyY=",
+  "video-player": "sha256-sDZUwolspZsdPdC2A6Vkg0s4RncFNYGJNkRsXk7bvfo=",
   "view-tabs": "sha256-5agvQE73lmXk17V2UALXQD9ynZQ803BekKzA2xQlevM="
 }

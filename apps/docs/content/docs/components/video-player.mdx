@@ -201,6 +201,11 @@ on every frame through `requestVideoFrameCallback`, else `requestAnimationFrame`
 and `controllerRef` stay on the media's own clock, so a transcript can follow along with
 timestamps it already has.
 
+`timeline` is for an app that plays an edit itself (its own preview of a decision, with its own
+sound handling): `{ toDisplay, toMedia }`, seconds of the media's clock to the seconds people see
+and back. The scrubber, the readout and the pins show that clock and seeking maps back through it;
+the player skips nothing for it. It takes precedence over the time `skipRanges` shows.
+
 ### Picture in picture and fullscreen
 
 Where the browser supports it, a picture-in-picture control (and <kbd>P</kbd>) moves the video into

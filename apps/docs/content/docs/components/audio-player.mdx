@@ -133,6 +133,11 @@ left; `chapters`, `markers` and `onTimeChange` stay on the media's clock. Pass `
 time left (the skipped spans left out). A global track takes the same `skipRanges`; opening the
 same recording again updates its ranges and listeners in place.
 
+`timeline` is for an app that plays an edit itself (its own preview of a decision, with its own
+sound handling): `{ toDisplay, toMedia }`, seconds of the media's clock to the seconds people see
+and back. The scrubber, the readout and the pins show that clock and seeking maps back through it;
+the player skips nothing for it. It takes precedence over the time `skipRanges` shows.
+
 ### Decode limit
 
 Without `peaks`, the waveform variant decodes the file itself only up to `maxDecodeBytes` (20 MB).

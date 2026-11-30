@@ -1,4 +1,4 @@
-// @vegastack video-player@0.147.4 sha256-xnjKVlk/lmqDW1qleXEXV9vB2mnAu5L23Klf6mZvtyY=
+// @vegastack video-player@0.147.4 sha256-sDZUwolspZsdPdC2A6Vkg0s4RncFNYGJNkRsXk7bvfo=
 
 /**
  * The HLS engine behind `VideoPlayer`'s `hls` source: hls.js, loaded with a dynamic `import()` the

@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.146.2 sha256-YSe/DNXfdpSjby15nhcv8jKPq1Dxz8MHK9qDHCBe0lE=
+// @vegastack audio-player@0.146.2 sha256-ROj8hEvHF8YXy0dDUjRb50oBK0OfbewZ5qsssRZiUDQ=
 
 "use client";
 
@@ -500,6 +500,14 @@ export interface AudioPlayerProps extends Omit<
    * @default undefined
    */
   skipRanges?: ReadonlyArray<readonly [number, number]>;
+  /**
+   * The clock people see when the app plays an edit itself (its own preview of a decision): media
+   * seconds to displayed seconds and back, for the scrubber, the time readout and the pins. The
+   * player skips nothing for it; seeking maps back through it. Takes precedence over the time
+   * `skipRanges` shows.
+   * @default undefined
+   */
+  timeline?: MediaTimeline;
 }
 
 /**
@@ -557,6 +565,7 @@ export function AudioPlayer({
   peaks,
   maxDecodeBytes = DEFAULT_MAX_DECODE_BYTES,
   skipRanges,
+  timeline: displayTimeline,
   exclusive = true,
   deferControls = false,
   muted,
@@ -742,7 +751,8 @@ export function AudioPlayer({
     isWaveform && !hasPeaks && !facade && maxDecodeBytes > 0,
     maxDecodeBytes,
   );
-  const timeline = useMediaSkipRanges(controlsMediaRef, skipRanges);
+  const skipTimeline = useMediaSkipRanges(controlsMediaRef, skipRanges);
+  const timeline = displayTimeline ?? skipTimeline;
   // `muted` is the person's own mute: the first value is the native attribute (server markup and
   // first paint, so muted autoplay stays muted and eligible); later changes go through
   // `setMediaMuted`, kept apart from a skip range's silence.

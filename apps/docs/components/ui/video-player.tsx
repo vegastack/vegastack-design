@@ -1,4 +1,4 @@
-// @vegastack video-player@0.147.4 sha256-xnjKVlk/lmqDW1qleXEXV9vB2mnAu5L23Klf6mZvtyY=
+// @vegastack video-player@0.147.4 sha256-sDZUwolspZsdPdC2A6Vkg0s4RncFNYGJNkRsXk7bvfo=
 
 "use client";
 
@@ -163,6 +163,14 @@ export interface VideoPlayerBaseProps extends Omit<
    * @default undefined
    */
   skipRanges?: ReadonlyArray<readonly [number, number]>;
+  /**
+   * The clock people see when the app plays an edit itself (its own preview of a decision): media
+   * seconds to displayed seconds and back, for the scrubber, the time readout and the pins. The
+   * player skips nothing for it; seeking maps back through it. Takes precedence over the time
+   * `skipRanges` shows.
+   * @default undefined
+   */
+  timeline?: MediaTimeline;
   /**
    * Chapters, `start_ms` on the media's own clock: one scrubber segment per chapter, the title in
    * the hover card, and the current chapter's title in the controls, which opens the chapter list.
@@ -402,6 +410,7 @@ export function VideoPlayer({
   hlsWorkerPath,
   attach = "visible",
   skipRanges,
+  timeline: displayTimeline,
   chapters,
   markers,
   onMarkerSelect,
@@ -1116,7 +1125,8 @@ export function VideoPlayer({
   }, [captionsOn, captionsSrc]);
 
   // ── Skip ranges ──────────────────────────────────────────────────────────
-  const timeline = useMediaSkipRanges(internalMediaRef, skipRanges);
+  const skipTimeline = useMediaSkipRanges(internalMediaRef, skipRanges);
+  const timeline = displayTimeline ?? skipTimeline;
 
   // ── Loading ──────────────────────────────────────────────────────────────
   const [waiting, setWaiting] = React.useState(false);
