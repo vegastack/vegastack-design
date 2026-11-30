@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.148.0] — November 30, 2026
+
+<!-- assembled from 1 changeset: 2697862ac8af -->
+
+### 🧩 New components
+
+- `VideoPlayer` and `AudioPlayer` take a `timeline` (`{ toDisplay, toMedia }`): the clock people see when the app plays an edit itself. The scrubber, the readout and the pins show it, seeking maps back through it, and the player skips nothing for it.
+  [`2415a2a`](https://github.com/VegaStack/vegastack-design/commit/2415a2a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.147.4 → 0.148.0.
+
 ## [0.147.4] — November 30, 2026
 
 <!-- assembled from 1 changeset: 3eaad3e48400 -->

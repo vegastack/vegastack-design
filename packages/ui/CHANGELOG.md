@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.148.0
+
+### Minor Changes
+
+- [#1114](https://github.com/vegastack/vegastack-design/pull/1114) [`2415a2a`](https://github.com/vegastack/vegastack-design/commit/2415a2a3832268cd25b9e0fb68e765b56c6737b7) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 `VideoPlayer` and `AudioPlayer` take a `timeline` (`{ toDisplay, toMedia }`): the clock people see when the app plays an edit itself. The scrubber, the readout and the pins show it, seeking maps back through it, and the player skips nothing for it.
+
 ## 0.147.4
 
 ### Patch Changes
