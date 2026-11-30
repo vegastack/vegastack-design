@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.147.3] — November 30, 2026
+
+<!-- assembled from 1 changeset: 1918173d43ff -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.147.2 → 0.147.3.
+
+### 🐛 Fixed
+
+- VideoPlayer plays an `hls` source through hls.js in every browser but Apple's Safari (and one without Media Source Extensions). Chrome now answers `canPlayType` for HLS, and its own HLS ends playback on one failed segment fetch, which showed "Can’t play this video here"; hls.js retries the segment and recovers. Where hls.js can't run, the browser's own HLS plays instead of the card.
+  [`c140f94`](https://github.com/VegaStack/vegastack-design/commit/c140f94)
+
 ## [0.147.2] — November 30, 2026
 
 <!-- assembled from 1 changeset: 6c2bdc9f11ac -->

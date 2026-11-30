@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.147.3
+
+### Patch Changes
+
+- [#1112](https://github.com/vegastack/vegastack-design/pull/1112) [`c140f94`](https://github.com/vegastack/vegastack-design/commit/c140f949e166b157e7c99eed3e1bab1d4e14e3a2) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 VideoPlayer plays an `hls` source through hls.js in every browser but Apple's Safari (and one without Media Source Extensions). Chrome now answers `canPlayType` for HLS, and its own HLS ends playback on one failed segment fetch, which showed "Can’t play this video here"; hls.js retries the segment and recovers. Where hls.js can't run, the browser's own HLS plays instead of the card.
+
 ## 0.147.2
 
 ### Patch Changes

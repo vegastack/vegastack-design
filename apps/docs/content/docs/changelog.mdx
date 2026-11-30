@@ -10,6 +10,17 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.147.3] — November 30, 2026
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.147.2 → 0.147.3.
+
+### 🐛 Fixed
+
+- VideoPlayer plays an `hls` source through hls.js in every browser but Apple's Safari (and one without Media Source Extensions). Chrome now answers `canPlayType` for HLS, and its own HLS ends playback on one failed segment fetch, which showed "Can’t play this video here"; hls.js retries the segment and recovers. Where hls.js can't run, the browser's own HLS plays instead of the card.
+  [`c140f94`](https://github.com/VegaStack/vegastack-design/commit/c140f94)
+
 ## [0.147.2] — November 30, 2026
 
 ### 📦 npm
