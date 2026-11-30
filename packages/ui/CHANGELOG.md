@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.147.4
+
+### Patch Changes
+
+- [#1113](https://github.com/vegastack/vegastack-design/pull/1113) [`ef8dd56`](https://github.com/vegastack/vegastack-design/commit/ef8dd564556f81564f456536ea052d8afd1d7dfc) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 VideoPlayer: a code comment calls a paused picture of the video a frame (the products' word), not a still. No behaviour change.
+
 ## 0.147.3
 
 ### Patch Changes

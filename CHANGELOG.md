@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.147.4] — November 30, 2026
+
+<!-- assembled from 1 changeset: 3eaad3e48400 -->
+
+### 🔧 Changed components
+
+- VideoPlayer: a code comment calls a paused picture of the video a frame (the products' word), not a still. No behaviour change.
+  [`ef8dd56`](https://github.com/VegaStack/vegastack-design/commit/ef8dd56)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.147.3 → 0.147.4.
+
 ## [0.147.3] — November 30, 2026
 
 <!-- assembled from 1 changeset: 1918173d43ff -->
