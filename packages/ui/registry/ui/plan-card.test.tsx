@@ -212,7 +212,7 @@ const SETTLED: [PlanCardState, string][] = [
   ["changes_requested", "Changes asked for · by Priya"],
   ["rejected", "Plan rejected by Priya"],
   ["replaced", "Plan replaced by v3"],
-  ["expired", "Plan expired · no answer in 7 days"],
+  ["expired", "Plan expired · nobody answered, so nothing was done"],
 ];
 
 test.each(SETTLED)(
