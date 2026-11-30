@@ -1075,8 +1075,12 @@ test("on a coarse pointer (touch) the controls, and the play button, are always 
     .toBeInTheDocument();
 });
 
-/** Make this browser report native HLS for the rest of the test (the Safari path). */
+/** Make this browser report native HLS without Media Source Extensions for the rest of the test (the iPhone path). */
 function stubNativeHls() {
+  vi.stubGlobal("MediaSource", undefined);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   const original = HTMLMediaElement.prototype.canPlayType;
   const spy = vi
     .spyOn(HTMLMediaElement.prototype, "canPlayType")
@@ -1087,6 +1091,27 @@ function stubNativeHls() {
     });
   onTestFinished(() => spy.mockRestore());
 }
+
+test("a browser that answers for HLS but has Media Source Extensions plays through hls.js", async () => {
+  // Chrome answers `canPlayType` for HLS; its own HLS has no segment retry, so hls.js plays.
+  const spy = vi
+    .spyOn(HTMLMediaElement.prototype, "canPlayType")
+    .mockImplementation((type: string) =>
+      type === "application/vnd.apple.mpegurl" ? "maybe" : "",
+    );
+  onTestFinished(() => spy.mockRestore());
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  await render(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      hls={{ playlistUrl: SOURCE, onExpired: async () => SOURCE }}
+      label="Clip"
+    />,
+  );
+  await vi.waitFor(() =>
+    expect(mediaRef.current!.getAttribute("src")).toMatch(/^blob:/),
+  );
+});
 
 test("an hls source renews on failure at the same position, playing if it was", async () => {
   stubNativeHls();

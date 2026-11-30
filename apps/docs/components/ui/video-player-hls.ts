@@ -1,4 +1,4 @@
-// @vegastack video-player@0.146.0 sha256-JwCRYKnCUWrQ0WoBBr0/cLnzI++vmfuiDmChOTfV0Pk=
+// @vegastack video-player@0.146.0 sha256-Ne8pEbkVCm8ksWJWVxeAG+NtcrV6u6c4MTuI33eJ5aA=
 
 /**
  * The HLS engine behind `VideoPlayer`'s `hls` source: hls.js, loaded with a dynamic `import()` the
@@ -29,9 +29,15 @@ export interface HlsAttachOptions extends HlsAttachHandlers {
   startPosition?: number;
 }
 
-/** True when the element plays HLS itself (Safari, iOS), so hls.js is never loaded. */
+/**
+ * True when the element must play HLS itself, so hls.js is never loaded: it can, and the browser has
+ * no Media Source Extensions for hls.js (the iPhone's Safari). Wherever hls.js can run it plays,
+ * as hls.js advises: it retries a failed segment and recovers a media error, which a browser's own
+ * HLS doesn't (Chrome's answers `canPlayType` too, and one bad fetch ends its playback).
+ */
 export function playsHlsNatively(media: HTMLMediaElement): boolean {
-  return media.canPlayType("application/vnd.apple.mpegurl") !== "";
+  if (media.canPlayType("application/vnd.apple.mpegurl") === "") return false;
+  return typeof globalThis.MediaSource !== "function";
 }
 
 /**
