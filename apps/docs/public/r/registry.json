@@ -20719,7 +20719,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.143.3",
-        "integrity": "sha256-m3iqA5vSkVriKNYoh2Nari6tiuo8vezrCsJVFI8Z77A="
+        "integrity": "sha256-Syyyt6AvYWfyHRlWr5lODrPj+emeSJK3pwA5H+kIahE="
       }
     },
     {

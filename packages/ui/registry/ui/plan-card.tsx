@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.143.3 sha256-m3iqA5vSkVriKNYoh2Nari6tiuo8vezrCsJVFI8Z77A=
+// @vegastack plan-card@0.143.3 sha256-Syyyt6AvYWfyHRlWr5lODrPj+emeSJK3pwA5H+kIahE=
 
 "use client";
 
@@ -191,7 +191,7 @@ const LABELS: PlanCardLabels = {
     by ? `Changes asked for · by ${by.trim()}` : "Changes asked for",
   rejected: (by) => `Plan rejected${by}`,
   replaced: (v) => (v ? `Plan replaced by v${v}` : "Plan replaced"),
-  expired: "Plan expired · no answer in 7 days",
+  expired: "Plan expired · nobody answered, so nothing was done",
   waiting: (who) =>
     who ? `Waiting for ${who}'s answer` : "Waiting for an answer",
 };
