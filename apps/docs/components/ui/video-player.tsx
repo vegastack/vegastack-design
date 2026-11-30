@@ -1,4 +1,4 @@
-// @vegastack video-player@0.147.3 sha256-EwtSkqnKOFmEYda1GfxY3NbN12aUMgjun2xWvGUMoxg=
+// @vegastack video-player@0.147.3 sha256-eJ78bpcwC8Ipcf/OypF5MqTGlky+6XJaUrZwqnU3QCU=
 
 "use client";
 
@@ -1182,8 +1182,8 @@ export function VideoPlayer({
   }, [isHls]);
 
   // Before the first play the frame offers one: a play button over the poster (or over a quiet
-  // placeholder with the video's name when there is neither poster nor frame), so a still never reads as a finished
-  // picture and a frame with no poster is never a bare grey box. Any start ends it — the button,
+  // placeholder with the video's name when there is neither poster nor frame), so a paused first frame never
+  // reads as a finished picture and a frame with no poster is never a bare grey box. Any start ends it — the button,
   // the controls, a seek, the page's own Play.
   const [started, setStarted] = React.useState(false);
   // The video's own first frame stands in for a poster once it has loaded.

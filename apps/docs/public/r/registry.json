@@ -21334,7 +21334,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.147.3",
-        "integrity": "sha256-EwtSkqnKOFmEYda1GfxY3NbN12aUMgjun2xWvGUMoxg="
+        "integrity": "sha256-eJ78bpcwC8Ipcf/OypF5MqTGlky+6XJaUrZwqnU3QCU="
       }
     },
     {
