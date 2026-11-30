@@ -1092,6 +1092,41 @@ function stubNativeHls() {
   onTestFinished(() => spy.mockRestore());
 }
 
+/** Take WebKit's AirPlay API away for the rest of the test (a browser that isn't Safari). */
+function hideAirPlay() {
+  const g = globalThis as Record<string, unknown>;
+  if (!("WebKitPlaybackTargetAvailabilityEvent" in g)) return;
+  const kept = g.WebKitPlaybackTargetAvailabilityEvent;
+  delete g.WebKitPlaybackTargetAvailabilityEvent;
+  onTestFinished(() => {
+    g.WebKitPlaybackTargetAvailabilityEvent = kept;
+  });
+}
+
+test("Safari plays HLS natively even with Media Source Extensions", async () => {
+  const spy = vi
+    .spyOn(HTMLMediaElement.prototype, "canPlayType")
+    .mockImplementation((type: string) =>
+      type === "application/vnd.apple.mpegurl" ? "maybe" : "",
+    );
+  onTestFinished(() => spy.mockRestore());
+  vi.stubGlobal("WebKitPlaybackTargetAvailabilityEvent", class {});
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  await render(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      hls={{ playlistUrl: SOURCE, onExpired: async () => SOURCE }}
+      label="Clip"
+    />,
+  );
+  await vi.waitFor(() =>
+    expect(mediaRef.current!.getAttribute("src")).toBe(SOURCE),
+  );
+});
+
 test("a browser that answers for HLS but has Media Source Extensions plays through hls.js", async () => {
   // Chrome answers `canPlayType` for HLS; its own HLS has no segment retry, so hls.js plays.
   const spy = vi
@@ -1100,6 +1135,7 @@ test("a browser that answers for HLS but has Media Source Extensions plays throu
       type === "application/vnd.apple.mpegurl" ? "maybe" : "",
     );
   onTestFinished(() => spy.mockRestore());
+  hideAirPlay();
   const mediaRef = React.createRef<HTMLVideoElement>();
   await render(
     <VideoPlayer
