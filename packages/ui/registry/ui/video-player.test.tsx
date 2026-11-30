@@ -1326,6 +1326,45 @@ test("skip ranges jump playback past each range and the scrubber shows the edite
     .toHaveAttribute("aria-valuetext", "1:00 of 9:20");
 });
 
+test("a timeline shows the app's own clock without the player skipping anything", async () => {
+  const mediaRef = React.createRef<HTMLVideoElement>();
+  // The app plays an edit itself: 10–40 s of the media is left out, so the display is 30 s short.
+  const timeline = {
+    toDisplay: (s: number) => (s < 10 ? s : s < 40 ? 10 : s - 30),
+    toMedia: (s: number) => (s < 10 ? s : s + 30),
+  };
+  const screen = await render(
+    <VideoPlayer
+      mediaRef={mediaRef}
+      src={SOURCE}
+      label="Clip"
+      arrowSkipSeconds={5}
+      timeline={timeline}
+    />,
+  );
+  const video = mediaRef.current!;
+  await vi.waitFor(() => expect(video.readyState).toBeGreaterThan(0));
+  // Inside the left-out stretch: the player stays where the app put it.
+  video.currentTime = 12;
+  video.dispatchEvent(new Event("timeupdate"));
+  expect(video.currentTime).toBe(12);
+  video.currentTime = 100;
+  video.dispatchEvent(new Event("timeupdate"));
+  await showVideoControls(screen.container);
+  // 100 s of media is 1:10 shown; 10 min is 9:30.
+  await expect
+    .element(screen.getByRole("slider", { name: "Clip seek" }))
+    .toHaveAttribute("aria-valuetext", "1:10 of 9:30");
+  // A relative seek moves on the shown clock and maps back: 1:10 back 5 s is 1:05 shown, 95 s of media.
+  (
+    screen.container.querySelector(
+      '[data-slot="video-player-frame"]',
+    ) as HTMLElement
+  ).focus();
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(video.currentTime).toBe(95);
+});
+
 test("starts at the default speed before its controls ever mount", async () => {
   const mediaRef = React.createRef<HTMLVideoElement>();
   await render(

@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.146.2 sha256-YSe/DNXfdpSjby15nhcv8jKPq1Dxz8MHK9qDHCBe0lE=
+// @vegastack audio-player@0.146.2 sha256-ojSKlOIRnPkLav2fQMwb+j1s+z4SqOb+oU28Da+4y0Q=
 
 "use client";
 
@@ -47,6 +47,8 @@ export interface GlobalPlayerTrack {
   onSourceExpired?: () => Promise<string>;
   /** Ranges skipped, best effort (`AudioPlayerProps.skipRanges`: an editor's preview, not a way to hide content). */
   skipRanges?: AudioPlayerProps["skipRanges"];
+  /** The app's own clock for an edit it plays itself (`AudioPlayerProps.timeline`). */
+  timeline?: AudioPlayerProps["timeline"];
   /**
    * The position as it plays, in seconds of the media's own clock — for the page that opened it
    * to keep counting listens after the reader leaves it.
@@ -356,6 +358,7 @@ export function GlobalAudioPlayer({
         skipSeconds={skipSeconds}
         onSourceExpired={track.onSourceExpired}
         skipRanges={track.skipRanges}
+        timeline={track.timeline}
         actionsRef={actionsRef}
         onPlayStateChange={(playing) => {
           setPlaying(playing);
