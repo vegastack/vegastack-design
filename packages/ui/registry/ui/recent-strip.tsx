@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.143.3 sha256-0iLIhLHyLZlLbeES8zZoLwknVNfSWHJ5772OXCM7Adc=
+// @vegastack recent-strip@0.143.3 sha256-GNAGKQDS5zFlRQ5L/8+tA6EHnHwTmNSmv8xDtE0PVY0=
 
 "use client";
 
@@ -217,6 +217,7 @@ export function RecentStrip({
               children: (
                 <CollapsibleTrigger
                   data-slot="recent-strip-toggle"
+                  data-disclosure=""
                   id={headingId}
                   className="-ms-1 inline-flex h-7 min-w-0 items-center gap-1 rounded-item px-1 text-sm font-medium text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
                 >

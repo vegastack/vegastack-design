@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.143.3 sha256-dPKXOj+7YI7+QjN1Fvq50jcQAc9pFUHaEtCivwhj75Y=
+// @vegastack record-aside@0.143.3 sha256-ZwzvQVUL474S0f2UG5+2uBsN/0bSJDAVYkIR/Tt4Ol4=
 
 "use client";
 
@@ -173,6 +173,7 @@ export function RecordAsideSection({
             <CollapsibleTrigger
               render={
                 <Button
+                  data-disclosure=""
                   variant="ghost"
                   size="xs"
                   className={cn(

@@ -2745,6 +2745,10 @@
               "values": [""]
             },
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "agent-panel",
@@ -8257,6 +8261,10 @@
         "ChatGroup": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-live",
               "values": [""]
             },
@@ -10262,6 +10270,10 @@
         "ChatTaskList": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "chat-task-list",
@@ -10718,6 +10730,10 @@
         "LiveLine": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "live-line",
@@ -10735,6 +10751,10 @@
         },
         "WorkSummary": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["work-summary"]
@@ -16676,6 +16696,10 @@
         },
         "SectionToggle": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["section-row-count", "section-toggle"]
@@ -32674,6 +32698,10 @@
         "MessageSteps": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "message-steps",
@@ -32814,6 +32842,10 @@
         "MessageActivity": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-running",
               "values": [""]
             },
@@ -32848,6 +32880,10 @@
         },
         "MessageActivityStep": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [
@@ -34351,6 +34387,10 @@
         },
         "NavTreeItem": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-parent",
               "values": [""]
@@ -39773,6 +39813,10 @@
         "RecentStrip": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-loading",
               "values": [""]
             },
@@ -40135,6 +40179,10 @@
           "attributes": [
             {
               "name": "data-collapsible",
+              "values": [""]
+            },
+            {
+              "name": "data-disclosure",
               "values": [""]
             },
             {
@@ -41096,6 +41144,10 @@
         },
         "RecordPanelSection": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [
@@ -44932,6 +44984,10 @@
       "dataAttributes": {
         "ShareDialog": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-hidden",
               "values": [""]
@@ -49969,6 +50025,10 @@
         "TaskList": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-icon-tone",
               "values": [""]
             },
@@ -53461,6 +53521,10 @@
         "UploadGroup": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-expanded",
               "values": []
             },
@@ -53481,6 +53545,10 @@
         },
         "UploadPanel": {
           "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [

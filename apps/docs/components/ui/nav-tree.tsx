@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.143.3 sha256-PW53JZNh/+WOQx0VyNBgcBhsTUq5F0bPjvWtcT8qAbU=
+// @vegastack nav-tree@0.143.3 sha256-TMKO18GBF7jWHYb7tMnY4GrN7u7hTTqDSTPs0kdnZfQ=
 
 "use client";
 
@@ -326,6 +326,7 @@ export function NavTreeItem({
       ? {
           "aria-expanded": open,
           "aria-controls": groupId,
+          "data-disclosure": "",
           onClick: () => setOpen(!open),
         }
       : { onClick: onClick ?? own.onClick }),
@@ -399,6 +400,7 @@ export function NavTreeItem({
         {parent ? (
           <ButtonPrimitive
             data-slot="nav-tree-fold"
+            data-disclosure=""
             aria-label={`Show or hide ${typeof label === "string" ? label : "items"}`}
             aria-expanded={open}
             aria-controls={groupId}

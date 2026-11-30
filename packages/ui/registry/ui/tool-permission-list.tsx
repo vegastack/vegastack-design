@@ -1,4 +1,4 @@
-// @vegastack tool-permission-list@0.143.5 sha256-qN+zQE90FZTxvsqTJTz8mwLbrCb0er0hXI/GHTTdBVg=
+// @vegastack tool-permission-list@0.143.5 sha256-9n7xU8sOa9j3PNOCkv1XrrZBYifio7bBvySSM+XF+SE=
 
 "use client";
 
@@ -575,6 +575,7 @@ function ClassGroup({
             aria-expanded={shown}
             aria-controls={panelId}
             aria-label={`${shown ? "Hide" : "Show"} ${row.label}`}
+            data-disclosure=""
             className="mt-2 shrink-0 aria-expanded:bg-transparent"
             onClick={() => setOpen((value) => !value)}
           >

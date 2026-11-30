@@ -223,7 +223,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.143.3",
-        "integrity": "sha256-PW53JZNh/+WOQx0VyNBgcBhsTUq5F0bPjvWtcT8qAbU="
+        "integrity": "sha256-TMKO18GBF7jWHYb7tMnY4GrN7u7hTTqDSTPs0kdnZfQ="
       }
     },
     {
@@ -427,7 +427,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.143.3",
-        "integrity": "sha256-+5tYArHEYbQ1SZXRHjE/9aRf6eWU2yoZ6A98LvG4m0Q="
+        "integrity": "sha256-FMwqxrWYvkOJTRhkyHsE5QiD7KLiHrbQLH2gQ1Ej0r8="
       }
     },
     {
@@ -2380,7 +2380,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.143.3",
-        "integrity": "sha256-IDmEM5y+q5TDui3/El0iWb+oBUip9tPZxBXNj6yKp9c="
+        "integrity": "sha256-O8xgw90nIdSo9kA2EiyH8hM+qBW/9+6kG8ARgcRJKXg="
       }
     },
     {
@@ -2969,7 +2969,7 @@
         "whenToUse": "A ghost Button that is a CollapsibleTrigger or otherwise toggles a section open in place — put disclosureTriggerClasses in its className.",
         "whenNotToUse": "A trigger that opens a popup (menu, popover, select) — there the aria-expanded grey is the right cue.",
         "version": "0.27.0",
-        "integrity": "sha256-vdcD2hpK9N3wQAB0m5NtOj0QGTJ3l/bkukvh6dUpeAY="
+        "integrity": "sha256-tPW3jsRh6U4md9EwrtD2v7KaPMZgXUqAlSmRbAXE4ok="
       }
     },
     {
@@ -3097,7 +3097,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.143.3",
-        "integrity": "sha256-teudAyx5r+WRSGC+xbQG38q8y5VfK5ItOK5pMdYiH1I="
+        "integrity": "sha256-1zeKDf5lEzClyzC729IbiiSWlnTxOUcZdk3HExt6Pa4="
       }
     },
     {
@@ -18280,7 +18280,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.143.3",
-        "integrity": "sha256-dPKXOj+7YI7+QjN1Fvq50jcQAc9pFUHaEtCivwhj75Y="
+        "integrity": "sha256-ZwzvQVUL474S0f2UG5+2uBsN/0bSJDAVYkIR/Tt4Ol4="
       }
     },
     {
@@ -19361,7 +19361,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.143.3",
-        "integrity": "sha256-UycRwWerD0dSpGYi7DVWNf54mn0IVqXnlBSE02K34iQ="
+        "integrity": "sha256-XAQgT8zRVg3wvWv3yKBblbMC+3KqH31bCZa3ozTzq9E="
       }
     },
     {
@@ -19644,7 +19644,7 @@
         "whenToUse": "Setting an answer per target for many targets at once — access levels, policies or permissions per resource, grouped, with inherited and locked values and rules.",
         "whenNotToUse": "One person's access on a sharing row (PermissionMenu), or an agent's tools in the chat family (ToolPermissionList).",
         "version": "0.147.0",
-        "integrity": "sha256-POvMxkrhDxL6DnDfdWlNp+CxdnMtV6gPeDIcc0pLfOo="
+        "integrity": "sha256-nAqRwNst6yY5A+lr1pNS/5KCKQwQ5deAAbpxZDpLvc4="
       }
     },
     {
@@ -19682,7 +19682,7 @@
         "whenToUse": "Setting an agent's or the workspace's answers for a connected source's tools.",
         "whenNotToUse": "Sharing a record with people (ShareDialog), or a person's access level on one row (PermissionMenu).",
         "version": "0.143.5",
-        "integrity": "sha256-qN+zQE90FZTxvsqTJTz8mwLbrCb0er0hXI/GHTTdBVg="
+        "integrity": "sha256-9n7xU8sOa9j3PNOCkv1XrrZBYifio7bBvySSM+XF+SE="
       }
     },
     {
@@ -19783,7 +19783,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.143.3",
-        "integrity": "sha256-qGladkbn9M0YSDVsx/zbT8EMzJpGcbnrE/e4eGvtBAE="
+        "integrity": "sha256-9cSRLNijlhqEgN1TcgHIloZW8lkoupLc3g6POI0Ck1w="
       }
     },
     {
@@ -20190,7 +20190,7 @@
         "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
         "version": "0.143.3",
-        "integrity": "sha256-MCWTGvhszT+mxoZlkVv9I1bmN9Jc1Zw8OntlDrWI8f0="
+        "integrity": "sha256-KI0wD7MRD7YkegOkoeCCThrUPOlPBzSsyr+0Sfl1UC8="
       }
     },
     {
@@ -20420,7 +20420,7 @@
         "whenToUse": "The data-tasklist part of an agent turn.",
         "whenNotToUse": "A to-do list a person edits (Checkbox lists, Tasks).",
         "version": "0.143.3",
-        "integrity": "sha256-QiZvpybwBpGuc3JuxPMGSSflglhkOjcf0VyfTKuvQbI="
+        "integrity": "sha256-nJwTmSVumFx2qUQx28I0wVh3hdhTZAy7k5sqFfFVO68="
       }
     },
     {
@@ -20488,7 +20488,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.143.5",
-        "integrity": "sha256-Hz9Qw0wZ2z+18ghuhPhM1asjsif8v6hDaBjTLLDptCk="
+        "integrity": "sha256-WuPSCYE4dY8dk8fPz39AONTxOm5YQmNl+xo8qFEdIBo="
       }
     },
     {
@@ -20617,7 +20617,7 @@
         "whenToUse": "A plan waiting for a person's approval in an agent chat, and its approved, rejected or replaced line.",
         "whenNotToUse": "The task list a running plan becomes (TaskList); a static checklist in a document.",
         "version": "0.143.3",
-        "integrity": "sha256-yh1gsZdyDF1UxQYcVxmO54Bq1AZKfYcnQdx9wLyF6vc="
+        "integrity": "sha256-PfbRXIt2wFxB2XFkNndnoWaWsQbjThZrz/FcB4GkK5I="
       }
     },
     {
@@ -20755,7 +20755,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.143.3",
-        "integrity": "sha256-cXzR3VGM2wIVBTzCsYZRsGJyn5rQp6QXGyu6Y0cdNrk="
+        "integrity": "sha256-Xuiocdq9LCSTv8rsxkHqvEziIbxt3KludvEdXikkwls="
       }
     },
     {
@@ -20926,7 +20926,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.143.3",
-        "integrity": "sha256-D0iUbWYvVzqHQ364lKbMeeFGEQvwTmr9dE5g2aFHG6U="
+        "integrity": "sha256-DKVjh9uqgrMQ2256phrjaIbILjipW+JqeSUOjj+ucwU="
       }
     },
     {
@@ -21603,7 +21603,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.138.0",
-        "integrity": "sha256-f3NkA/V/lsf6rFHnj+C03jWSCkLH0+Jxuq8lGc7gySY="
+        "integrity": "sha256-M0Q+Hvj2UesNmO1XeV3ZpMHPR1ynICLblkfu8zn9dlc="
       }
     },
     {
@@ -24599,7 +24599,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), or choosing the agent (DelegatePopover).",
         "version": "0.143.3",
-        "integrity": "sha256-auAlVD8O8hByg+/HmnbHXeq1vum//EzFRNA3AiN0gsM="
+        "integrity": "sha256-ha/0VMD2100Q5LQ5ApAy7eXWBpp8l+a7ag2Df3rP71M="
       }
     },
     {
@@ -24811,7 +24811,7 @@
         "whenToUse": "A Recent row above a list (the Library home) or Home's Jump back in: up to six records to return to, one tap away, without pushing the main list down.",
         "whenNotToUse": "The main list of records (DataList), a grid of every item (DataList view=\"grid\"), or a record's own links (RecordChip).",
         "version": "0.143.3",
-        "integrity": "sha256-0iLIhLHyLZlLbeES8zZoLwknVNfSWHJ5772OXCM7Adc="
+        "integrity": "sha256-GNAGKQDS5zFlRQ5L/8+tA6EHnHwTmNSmv8xDtE0PVY0="
       }
     },
     {

@@ -64,11 +64,12 @@ test("an expanded section's trigger does not keep the ghost popup-open fill (dis
     .getByRole("button", { name: "Subtasks 3" })
     .element() as HTMLButtonElement;
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
-  // This lane compiles no CSS: the contract is the shared recipe's literal on the trigger,
-  // the same one SectionToggle carries.
+  // This lane compiles no CSS: the contract is the shared recipe's literal on the trigger, the
+  // same one SectionToggle carries, and the marker that keeps `state-layer`'s hover while open.
   expect(toggle.className.split(/\s+/)).toContain(
-    "aria-expanded:not-hover:bg-transparent",
+    "aria-expanded:bg-transparent",
   );
+  expect(toggle.hasAttribute("data-disclosure")).toBe(true);
 });
 
 test("an empty collapsible section is its header alone", async () => {

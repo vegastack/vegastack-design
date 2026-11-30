@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.143.3 sha256-teudAyx5r+WRSGC+xbQG38q8y5VfK5ItOK5pMdYiH1I=
+// @vegastack upload-panel@0.143.3 sha256-1zeKDf5lEzClyzC729IbiiSWlnTxOUcZdk3HExt6Pa4=
 
 "use client";
 
@@ -281,8 +281,9 @@ const percentOf = (
   return Math.min(99, Math.max(0, Math.round(((done ?? 0) / total) * 100)));
 };
 
-/** A disclosure chevron keeps the ghost rest state while open (the variant tints a menu trigger). */
-const DISCLOSURE = "aria-expanded:bg-transparent aria-expanded:state-layer";
+/** A disclosure chevron keeps the ghost rest state while open (the variant tints a menu trigger); its
+    `data-disclosure` keeps the hover layer (COL-24). */
+const DISCLOSURE = "aria-expanded:bg-transparent";
 
 /** The stem's last few characters stay beside the extension when a long name truncates. */
 const KEPT_STEM = 4;
@@ -743,6 +744,7 @@ export function UploadGroup({
             aria-expanded={expanded}
             aria-controls={expanded ? listId : undefined}
             onClick={() => setExpanded((open) => !open)}
+            data-disclosure=""
             className={DISCLOSURE}
           >
             <ChevronDownIcon
@@ -1193,6 +1195,7 @@ export function UploadPanel({
                 aria-label={collapsed ? labels.expand : labels.collapse}
                 aria-expanded={!collapsed}
                 onClick={() => onCollapsedChange?.(!collapsed)}
+                data-disclosure=""
                 className={DISCLOSURE}
               >
                 <ChevronDownIcon

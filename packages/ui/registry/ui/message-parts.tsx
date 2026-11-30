@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.143.3 sha256-D0iUbWYvVzqHQ364lKbMeeFGEQvwTmr9dE5g2aFHG6U=
+// @vegastack message-parts@0.143.3 sha256-DKVjh9uqgrMQ2256phrjaIbILjipW+JqeSUOjj+ucwU=
 
 "use client";
 
@@ -94,6 +94,7 @@ export function MessageSteps({
         data-slot="message-steps-trigger"
         render={
           <Button
+            data-disclosure=""
             variant="ghost"
             size="xs"
             className={cn(
@@ -934,6 +935,7 @@ export function MessageActivity({
         data-slot="message-activity-trigger"
         render={
           <Button
+            data-disclosure=""
             variant="ghost"
             size="sm"
             className={cn(
@@ -1305,6 +1307,7 @@ export function MessageActivityStep({
                 data-slot="message-activity-step-trigger"
                 render={
                   <Button
+                    data-disclosure=""
                     variant="ghost"
                     size="sm"
                     className={cn(
