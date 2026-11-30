@@ -8,7 +8,7 @@
   "files": [
     {
       "path": "packages/ui/registry/lib/disclosure-trigger.ts",
-      "content": "// @vegastack disclosure-trigger@0.27.0 sha256-tPW3jsRh6U4md9EwrtD2v7KaPMZgXUqAlSmRbAXE4ok=\n\n/**\n * disclosure-trigger — the ONE recipe for a ghost `Button` that expands and collapses a section in\n * place (a collapsible header, a table group toggle), shared by `RecordAsideSection`,\n * `SectionToggle`, `AgentPanel`'s header, `ShareDialog`'s audience toggle and the chat folds.\n *\n * Upstream's ghost Button paints `aria-expanded:bg-state-selected` because, on a menu or popover trigger,\n * `aria-expanded` means \"my popup is open\". On a disclosure it means \"this section is expanded\" —\n * the resting state of most sections — so the grey would make every open section look pressed.\n * A disclosure therefore takes two things together:\n *\n * - `disclosureTriggerClasses` in its `className` (through `cn`): no fill while expanded.\n * - `data-disclosure=\"\"` on the element: the `state-layer` utility keeps its hover and press layer\n *   on an expanded disclosure (COL-24), so an open section answers the pointer exactly as a closed\n *   one does. Without the marker an expanded trigger takes no hover layer, as a popup trigger must.\n *\n * Ink is the caller's: a trigger that rests on `text-muted-foreground` restates it under\n * `aria-expanded:` itself. Every class is a literal so a consumer's Tailwind scanner sees it.\n */\n\n/** Clears the ghost Button's popup-open fill on an expanded section; pair it with `data-disclosure`. */\nexport const disclosureTriggerClasses = \"aria-expanded:bg-transparent\";\n",
+      "content": "// @vegastack disclosure-trigger@0.148.1 sha256-Whv9JbM1WI6pvp052fl5l6i6YKDcJyaAK4PgFX9+SKE=\n\n/**\n * disclosure-trigger — the ONE recipe for a ghost `Button` that expands and collapses a section in\n * place (a collapsible header, a table group toggle), shared by `RecordAsideSection`,\n * `SectionToggle`, `AgentPanel`'s header, `ShareDialog`'s audience toggle and the chat folds.\n *\n * Upstream's ghost Button paints `aria-expanded:bg-state-selected` because, on a menu or popover trigger,\n * `aria-expanded` means \"my popup is open\". On a disclosure it means \"this section is expanded\" —\n * the resting state of most sections — so the grey would make every open section look pressed.\n * A disclosure therefore takes two things together:\n *\n * - `disclosureTriggerClasses` in its `className` (through `cn`): no fill while expanded.\n * - `data-disclosure=\"\"` on the element: the `state-layer` utility keeps its hover and press layer\n *   on an expanded disclosure (COL-24), so an open section answers the pointer exactly as a closed\n *   one does. Without the marker an expanded trigger takes no hover layer, as a popup trigger must.\n *\n * Ink is the caller's: a trigger that rests on `text-muted-foreground` restates it under\n * `aria-expanded:` itself. Every class is a literal so a consumer's Tailwind scanner sees it.\n */\n\n/** Clears the ghost Button's popup-open fill on an expanded section; pair it with `data-disclosure`. */\nexport const disclosureTriggerClasses = \"aria-expanded:bg-transparent\";\n",
       "type": "registry:lib",
       "target": "@lib/disclosure-trigger.ts"
     }
@@ -16,8 +16,8 @@
   "meta": {
     "whenToUse": "A ghost Button that is a CollapsibleTrigger or otherwise toggles a section open in place — put disclosureTriggerClasses in its className.",
     "whenNotToUse": "A trigger that opens a popup (menu, popover, select) — there the aria-expanded grey is the right cue.",
-    "version": "0.27.0",
-    "integrity": "sha256-tPW3jsRh6U4md9EwrtD2v7KaPMZgXUqAlSmRbAXE4ok="
+    "version": "0.148.1",
+    "integrity": "sha256-Whv9JbM1WI6pvp052fl5l6i6YKDcJyaAK4PgFX9+SKE="
   },
   "categories": [
     "data"

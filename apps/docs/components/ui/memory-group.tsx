@@ -1,4 +1,4 @@
-// @vegastack memory-group@0.143.3 sha256-nOmgeAbneKRA/mjoX8XsuM0aofRMauH4TFnQF67a7hQ=
+// @vegastack memory-group@0.148.1 sha256-SiNZJdiJ6VwdHGoKUJrf5aDjfMDfqWLtS+U8H3GPgFg=
 
 "use client";
 

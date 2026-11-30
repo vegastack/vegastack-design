@@ -6,13 +6,13 @@
   "dependencies": [
     "lucide-react@^1.47.0",
     "@vegastack/design@^0.36.0",
-    "@vegastack/design-tokens@^0.33.0"
+    "@vegastack/design-tokens@^0.36.3"
   ],
   "registryDependencies": [],
   "files": [
     {
       "path": "packages/ui/registry/ui/spinner.tsx",
-      "content": "// @vegastack spinner@0.143.3 sha256-umTlWRnqTuYTSwV2ZHCWHN2oOKVRyFrbxBlu3iI3Cw8=\n\nimport { cn } from \"@vegastack/design\";\nimport { LoaderIcon } from \"lucide-react\";\n\nfunction Spinner({ className, ...props }: React.ComponentProps<\"svg\">) {\n  return (\n    <LoaderIcon\n      data-slot=\"spinner\"\n      role=\"status\"\n      aria-label=\"Loading\"\n      className={cn(\"size-4 animate-spin\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { Spinner };\n",
+      "content": "// @vegastack spinner@0.148.1 sha256-qPTwAv9H0S80jedWG7l/u9IgKMOkMhLt3X6c/YEfnvQ=\n\nimport { cn } from \"@vegastack/design\";\nimport { LoaderIcon } from \"lucide-react\";\n\nfunction Spinner({ className, ...props }: React.ComponentProps<\"svg\">) {\n  return (\n    <LoaderIcon\n      data-slot=\"spinner\"\n      role=\"status\"\n      aria-label=\"Loading\"\n      className={cn(\"size-4 animate-spin\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { Spinner };\n",
       "type": "registry:ui",
       "target": "@ui/spinner.tsx"
     }
@@ -20,8 +20,8 @@
   "meta": {
     "whenToUse": "Signal an indeterminate, in-progress load — inside a button or a loading region.",
     "whenNotToUse": "Showing measurable progress (progress bar) or a skeleton-able layout (skeleton).",
-    "version": "0.143.3",
-    "integrity": "sha256-umTlWRnqTuYTSwV2ZHCWHN2oOKVRyFrbxBlu3iI3Cw8="
+    "version": "0.148.1",
+    "integrity": "sha256-qPTwAv9H0S80jedWG7l/u9IgKMOkMhLt3X6c/YEfnvQ="
   },
   "categories": [
     "feedback"

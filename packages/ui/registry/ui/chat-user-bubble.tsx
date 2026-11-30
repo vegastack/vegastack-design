@@ -1,4 +1,4 @@
-// @vegastack chat-user-bubble@0.143.3 sha256-HlOS82FCDgA9+capklrnarif8PHh+1FqdY5Bss8ilb4=
+// @vegastack chat-user-bubble@0.148.1 sha256-ml7d/D68CDfsETnoQMcL5cnt0ckuuXSo9nnah4g5Wl0=
 
 "use client";
 

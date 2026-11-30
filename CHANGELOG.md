@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.148.1] — November 30, 2026
+
+<!-- assembled from 1 changeset: 1f2a2e87567e -->
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.36.3`** (was `0.33.0`).
+- **`@vegastack/design`** → **`0.36.3`** (was `0.36.2`).
+- The design-system registry (`@vegastack/ui`) bumps 0.148.0 → 0.148.1.
+
+### 🐛 Fixed
+
+- An open fold now shows hover. The `state-layer` hover still skips an open menu, popover or select trigger. An inline disclosure that carries `data-disclosure` now keeps the layer while expanded. This covers `ChatGroup` ("Learned from this chat", "Remembered N things"), the chat plan, task-list and work-log folds, `MessageSteps`, `RecordAside` and record panel sections, `SectionToggle`, `AgentPanel`'s header, `ShareDialog`'s audience toggle, `RecentStrip`, `NavTree` folds, `RunTimeline`, `UploadPanel`, the tool-permission and permission-table chevrons, and the editor's toggle chevron. `disclosureTriggerClasses` is now `aria-expanded:bg-transparent` and goes with `data-disclosure`. A table row that holds an expanded disclosure is no longer painted selected.
+  [`2d73c3b`](https://github.com/VegaStack/vegastack-design/commit/2d73c3b)
+
 ## [0.148.0] — November 30, 2026
 
 <!-- assembled from 1 changeset: 2697862ac8af -->

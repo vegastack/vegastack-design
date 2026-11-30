@@ -1,4 +1,4 @@
-// @vegastack library-01@0.138.0 sha256-8iqbvyYDhRTT+BTSp1BKNsBisAGyLOQyj87xMwtM1Sc=
+// @vegastack library-01@0.148.1 sha256-Y8OXiqRmfDloi+U1YSbfZ6W/IBEspEBFcdia/76t1oc=
 
 import { Library } from "./components/library";
 

@@ -1,4 +1,4 @@
-// @vegastack status-pages-01@0.143.3 sha256-N+AzXlerqHfIvEQfSFd69ZwVVLQwCu8YPjJmqGC9F+k=
+// @vegastack status-pages-01@0.148.1 sha256-TfB7+QE+GeF+koRZbQlfpPw8fprS7lNpdn3AGpkucSs=
 
 import { Lock } from "lucide-react";
 

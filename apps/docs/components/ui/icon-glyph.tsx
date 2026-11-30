@@ -1,4 +1,4 @@
-// @vegastack icon-glyph@0.143.3 sha256-9Efl0WhqhABPu+xSn6feGYaf9irqRaKUfHQyyFsTuHk=
+// @vegastack icon-glyph@0.148.1 sha256-bG6lWJ2pNkDP2fm4mxdq3yZGnpUQVURYCiDvG9mMYjI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
