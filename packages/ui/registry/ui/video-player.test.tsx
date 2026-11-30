@@ -1338,6 +1338,7 @@ test("a timeline shows the app's own clock without the player skipping anything"
       mediaRef={mediaRef}
       src={SOURCE}
       label="Clip"
+      arrowSkipSeconds={5}
       timeline={timeline}
     />,
   );
@@ -1354,6 +1355,14 @@ test("a timeline shows the app's own clock without the player skipping anything"
   await expect
     .element(screen.getByRole("slider", { name: "Clip seek" }))
     .toHaveAttribute("aria-valuetext", "1:10 of 9:30");
+  // A relative seek moves on the shown clock and maps back: 1:10 back 5 s is 1:05 shown, 95 s of media.
+  (
+    screen.container.querySelector(
+      '[data-slot="video-player-frame"]',
+    ) as HTMLElement
+  ).focus();
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(video.currentTime).toBe(95);
 });
 
 test("starts at the default speed before its controls ever mount", async () => {
