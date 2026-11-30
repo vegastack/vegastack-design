@@ -1075,7 +1075,7 @@ test("on a coarse pointer (touch) the controls, and the play button, are always 
     .toBeInTheDocument();
 });
 
-/** Make this browser report native HLS without Media Source Extensions for the rest of the test (the iPhone path). */
+/** Make this browser report native HLS without Media Source Extensions for the rest of the test (a native path). */
 function stubNativeHls() {
   vi.stubGlobal("MediaSource", undefined);
   onTestFinished(() => {

@@ -103,10 +103,10 @@ the same contract as [`AudioPlayer`](/docs/components/audio-player)'s `onSourceE
 
 ### HLS playlists
 
-Pass `hls` instead of `src` for a recording served as segments. Wherever the browser has Media
-Source Extensions the player loads hls.js, which retries a failed segment and recovers from a media
-error, with a dynamic `import()` the first time it attaches; only a browser without them (the
-iPhone's Safari) plays the playlist natively, so a page that never plays a playlist never downloads it. `attach` decides when that
+Pass `hls` instead of `src` for a recording served as segments. Safari on macOS and iOS plays the
+playlist natively; everywhere else (Chrome too, though it answers for HLS) the player loads hls.js,
+which retries a failed segment and recovers from a media error, with a dynamic `import()` the first
+time it attaches, so a page that never plays a playlist never downloads it. `attach` decides when that
 is: once half the player is on screen (`visible`, the default) or on the first pointer or keyboard
 interaction (`interaction`); the poster shows until then. Pass `hlsWorkerPath` — a same-origin copy
 of hls.js's `dist/hls.worker.js` — so transmuxing runs in a worker under `worker-src 'self'`.
