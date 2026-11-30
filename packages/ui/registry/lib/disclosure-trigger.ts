@@ -1,21 +1,23 @@
-// @vegastack disclosure-trigger@0.27.0 sha256-vdcD2hpK9N3wQAB0m5NtOj0QGTJ3l/bkukvh6dUpeAY=
+// @vegastack disclosure-trigger@0.27.0 sha256-tPW3jsRh6U4md9EwrtD2v7KaPMZgXUqAlSmRbAXE4ok=
 
 /**
- * disclosure-trigger — the ONE class recipe for a ghost `Button` that expands and collapses a
- * section in place (a collapsible header, a table group toggle), shared by `RecordAsideSection`,
- * `SectionToggle`, `AgentPanel`'s header and `ShareDialog`'s audience toggle.
+ * disclosure-trigger — the ONE recipe for a ghost `Button` that expands and collapses a section in
+ * place (a collapsible header, a table group toggle), shared by `RecordAsideSection`,
+ * `SectionToggle`, `AgentPanel`'s header, `ShareDialog`'s audience toggle and the chat folds.
  *
  * Upstream's ghost Button paints `aria-expanded:bg-state-selected` because, on a menu or popover trigger,
  * `aria-expanded` means "my popup is open". On a disclosure it means "this section is expanded" —
  * the resting state of most sections — so the grey would make every open section look pressed.
- * `disclosureTriggerClasses` clears that fill while the pointer is elsewhere and leaves hover and
- * press to the variant. Ink is the caller's: a trigger that rests on `text-muted-foreground`
- * restates it under `aria-expanded:` itself.
+ * A disclosure therefore takes two things together:
  *
- * Pass it in the Button's `className` (through `cn`). Every class is a literal so a consumer's
- * Tailwind scanner sees it.
+ * - `disclosureTriggerClasses` in its `className` (through `cn`): no fill while expanded.
+ * - `data-disclosure=""` on the element: the `state-layer` utility keeps its hover and press layer
+ *   on an expanded disclosure (COL-24), so an open section answers the pointer exactly as a closed
+ *   one does. Without the marker an expanded trigger takes no hover layer, as a popup trigger must.
+ *
+ * Ink is the caller's: a trigger that rests on `text-muted-foreground` restates it under
+ * `aria-expanded:` itself. Every class is a literal so a consumer's Tailwind scanner sees it.
  */
 
-/** Clears the ghost Button's popup-open fill on an expanded section; hover still shows. */
-export const disclosureTriggerClasses =
-  "aria-expanded:not-hover:bg-transparent";
+/** Clears the ghost Button's popup-open fill on an expanded section; pair it with `data-disclosure`. */
+export const disclosureTriggerClasses = "aria-expanded:bg-transparent";

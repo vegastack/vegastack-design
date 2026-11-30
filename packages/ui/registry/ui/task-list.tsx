@@ -1,4 +1,4 @@
-// @vegastack task-list@0.143.3 sha256-cXzR3VGM2wIVBTzCsYZRsGJyn5rQp6QXGyu6Y0cdNrk=
+// @vegastack task-list@0.143.3 sha256-Xuiocdq9LCSTv8rsxkHqvEziIbxt3KludvEdXikkwls=
 
 "use client";
 
@@ -755,6 +755,7 @@ export function TaskList({
         data-slot="task-list-trigger"
         render={
           <Button
+            data-disclosure=""
             variant="ghost"
             size="sm"
             className={cn(

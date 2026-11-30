@@ -1,4 +1,4 @@
-// @vegastack chat-card@0.143.3 sha256-MCWTGvhszT+mxoZlkVv9I1bmN9Jc1Zw8OntlDrWI8f0=
+// @vegastack chat-card@0.143.3 sha256-KI0wD7MRD7YkegOkoeCCThrUPOlPBzSsyr+0Sfl1UC8=
 
 "use client";
 
@@ -331,6 +331,7 @@ function ChatGroup({
     >
       <CollapsibleTrigger
         data-slot="chat-group-trigger"
+        data-disclosure=""
         className="group/chat-group state-layer -mx-2 flex min-h-7 w-fit max-w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground"
       >
         {live ? <TextSpinner label="" /> : null}

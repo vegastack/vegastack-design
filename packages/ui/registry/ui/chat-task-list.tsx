@@ -1,4 +1,4 @@
-// @vegastack chat-task-list@0.143.3 sha256-QiZvpybwBpGuc3JuxPMGSSflglhkOjcf0VyfTKuvQbI=
+// @vegastack chat-task-list@0.143.3 sha256-nJwTmSVumFx2qUQx28I0wVh3hdhTZAy7k5sqFfFVO68=
 
 "use client";
 
@@ -235,6 +235,7 @@ function ChatTaskList({
       <CollapsibleTrigger
         ref={headerRef}
         data-slot="chat-task-list-header"
+        data-disclosure=""
         className="group/task-list state-layer flex min-h-7 w-full min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground tabular-nums"
       >
         <span className="min-w-0 flex-1 truncate">
@@ -313,6 +314,7 @@ function Fold({
       <CollapsibleTrigger
         id={id}
         data-slot={slot}
+        data-disclosure=""
         {...focusProps}
         className="group/fold state-layer flex min-h-7 w-full min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground tabular-nums"
       >

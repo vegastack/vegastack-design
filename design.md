@@ -2103,6 +2103,13 @@ sidebar and muted, in both themes:
 | inner tile (icon tile, count chip) | `--state-tile` (6% / 7%)                                                                                                                                | `bg-state-tile` — it composes with the row, so it stays one step above it in every state     |
 | text entry                         | `input` → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
+"Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
+`bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
+section toggle, a nav-tree fold) is expanded as its resting state and has no open fill, so it marks
+itself `data-disclosure` (with `disclosureTriggerClasses` on a ghost Button): `state-layer` keeps its
+hover and press on it while open, and a table row holding it is not painted selected (COL-24,
+amended 2026-12-01).
+
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
 Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
 (`text-check`: a near-black circle-check in light, a near-white one in dark) and never green; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed

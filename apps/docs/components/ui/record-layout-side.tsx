@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.143.3 sha256-+5tYArHEYbQ1SZXRHjE/9aRf6eWU2yoZ6A98LvG4m0Q=
+// @vegastack record-layout@0.143.3 sha256-FMwqxrWYvkOJTRhkyHsE5QiD7KLiHrbQLH2gQ1Ej0r8=
 
 "use client";
 
@@ -758,6 +758,7 @@ export function RecordPanelSection({
         <h3 className="flex min-w-0 flex-1 text-sm font-semibold">
           <CollapsibleTrigger
             data-slot="record-panel-section-trigger"
+            data-disclosure=""
             className="group/fold state-layer flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-item px-2 text-start outline-none"
           >
             <span id={headingId} className="min-w-0 truncate">

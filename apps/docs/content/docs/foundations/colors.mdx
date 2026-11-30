@@ -46,6 +46,10 @@ popover, the sidebar and a muted well, in both themes (COL-24, operator 2026-10-
 | Keyboard focus                    | `--state-focus` (info hue, 18% / 24%)                       | painted by base.css; `layer-focus` when a filled part shows a child's focus |
 | Inner tile                        | `--state-tile` (6% / 7%)                                    | `bg-state-tile` — it composes with the row, so it stays one step above it   |
 
+"Open" here is a popup trigger — a menu, popover or select. An inline disclosure (a chat fold, a
+collapsible section header, a section toggle) is expanded as its resting state and has no open
+fill, so it carries `data-disclosure`: `state-layer` keeps its hover and press on it while open.
+
 A rest fill never carries state, and an inner tile never swaps its fill when its row is hovered.
 Solid fills keep stepping their own colour (`hover:bg-primary-hover active:bg-primary-pressed`,
 `bg-destructive/10 hover:bg-destructive/20`).

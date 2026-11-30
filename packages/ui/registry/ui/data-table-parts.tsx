@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.143.3 sha256-IDmEM5y+q5TDui3/El0iWb+oBUip9tPZxBXNj6yKp9c=
+// @vegastack data-table-parts@0.143.3 sha256-O8xgw90nIdSo9kA2EiyH8hM+qBW/9+6kG8ARgcRJKXg=
 
 "use client";
 
@@ -1778,6 +1778,7 @@ export function SectionToggle({
 }: SectionToggleProps) {
   return (
     <Button
+      data-disclosure=""
       ref={ref}
       variant="ghost"
       size="xs"
@@ -1786,7 +1787,8 @@ export function SectionToggle({
       aria-expanded={expanded}
       onClick={() => onExpandedChange(!expanded)}
       // `aria-expanded` here means "this SECTION is expanded", not "a popup is open":
-      // `disclosureTriggerClasses` clears the ghost fill, and the header keeps its muted ink.
+      // `disclosureTriggerClasses` clears the ghost fill, `data-disclosure` keeps the hover layer,
+      // and the header keeps its muted ink.
       className={cn(
         // design.md "Headings": a table section row is a group label.
         "-mx-2 min-w-0 justify-start text-xs font-medium text-muted-foreground",

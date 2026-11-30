@@ -1,4 +1,4 @@
-// @vegastack chat-plan-card@0.143.3 sha256-yh1gsZdyDF1UxQYcVxmO54Bq1AZKfYcnQdx9wLyF6vc=
+// @vegastack chat-plan-card@0.143.3 sha256-PfbRXIt2wFxB2XFkNndnoWaWsQbjThZrz/FcB4GkK5I=
 
 "use client";
 
@@ -135,7 +135,10 @@ function PlanStepRow({
   return (
     <li data-slot="plan-step" data-change={change} className="min-w-0">
       <Collapsible>
-        <CollapsibleTrigger className="group/plan-step state-layer flex min-h-7 w-full min-w-0 items-baseline gap-3 rounded-item px-2 py-1 text-sm">
+        <CollapsibleTrigger
+          data-disclosure=""
+          className="group/plan-step state-layer flex min-h-7 w-full min-w-0 items-baseline gap-3 rounded-item px-2 py-1 text-sm"
+        >
           {line}
           <ChevronRight
             aria-hidden="true"

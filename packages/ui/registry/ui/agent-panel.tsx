@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.143.3 sha256-auAlVD8O8hByg+/HmnbHXeq1vum//EzFRNA3AiN0gsM=
+// @vegastack agent-panel@0.143.3 sha256-ha/0VMD2100Q5LQ5ApAy7eXWBpp8l+a7ag2Df3rP71M=
 
 "use client";
 
@@ -2689,6 +2689,7 @@ export function AgentPanel({
             <CollapsibleTrigger
               render={
                 <Button
+                  data-disclosure=""
                   variant="ghost"
                   size="sm"
                   className={cn(

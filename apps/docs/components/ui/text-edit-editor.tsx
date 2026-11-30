@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.143.3 sha256-UycRwWerD0dSpGYi7DVWNf54mn0IVqXnlBSE02K34iQ=
+// @vegastack text-edit@0.143.3 sha256-XAQgT8zRVg3wvWv3yKBblbMC+3KqH31bCZa3ozTzq9E=
 
 "use client";
 
@@ -4693,12 +4693,13 @@ function toggleView(runtime: ToggleRuntime) {
           aria-expanded={open}
           aria-label={open ? "Collapse toggle" : "Expand toggle"}
           data-slot="toggle-chevron"
+          data-disclosure=""
           // Keep the caret where it is: a click must not move the selection or blur the editor.
           onMouseDown={(event) => event.preventDefault()}
           onClick={flip}
           // Notion's triangle: ▶ closed, turning 90° to ▼ open.
-          // An open toggle is not a pressed button: no fill while open, only on hover.
-          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:bg-state-selected hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-150 group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
+          // An open toggle is not a pressed button: no fill while open; `data-disclosure` keeps the hover layer.
+          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-150 group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
         >
           <Play aria-hidden data-icon-tone="" className="size-3 fill-current" />
         </Button>

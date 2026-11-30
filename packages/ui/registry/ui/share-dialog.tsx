@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.138.0 sha256-f3NkA/V/lsf6rFHnj+C03jWSCkLH0+Jxuq8lGc7gySY=
+// @vegastack share-dialog@0.138.0 sha256-M0Q+Hvj2UesNmO1XeV3ZpMHPR1ynICLblkfu8zn9dlc=
 
 "use client";
 
@@ -921,6 +921,7 @@ export function ShareDialog({
         <CollapsibleTrigger
           render={
             <Button
+              data-disclosure=""
               variant="ghost"
               size="sm"
               className={cn(

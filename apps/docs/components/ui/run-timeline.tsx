@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.143.3 sha256-qGladkbn9M0YSDVsx/zbT8EMzJpGcbnrE/e4eGvtBAE=
+// @vegastack run-timeline@0.143.3 sha256-9cSRLNijlhqEgN1TcgHIloZW8lkoupLc3g6POI0Ck1w=
 
 "use client";
 
@@ -300,6 +300,7 @@ function StepRow({
               variant="ghost"
               aria-expanded={open}
               aria-controls={detailId}
+              data-disclosure=""
               className="-my-1 text-muted-foreground aria-expanded:bg-transparent"
               onClick={() => {
                 if (!open) onExpand?.(step.id);

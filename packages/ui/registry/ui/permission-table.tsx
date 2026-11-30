@@ -1,4 +1,4 @@
-// @vegastack permission-table@0.147.0 sha256-POvMxkrhDxL6DnDfdWlNp+CxdnMtV6gPeDIcc0pLfOo=
+// @vegastack permission-table@0.147.0 sha256-nAqRwNst6yY5A+lr1pNS/5KCKQwQ5deAAbpxZDpLvc4=
 
 "use client";
 
@@ -627,6 +627,7 @@ function Group<Value extends string>({
             aria-label={
               shown ? labels.hideGroup(row.label) : labels.showGroup(row.label)
             }
+            data-disclosure=""
             className="mt-2 shrink-0 aria-expanded:bg-transparent"
             onClick={() =>
               query

@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.143.5 sha256-Hz9Qw0wZ2z+18ghuhPhM1asjsif8v6hDaBjTLLDptCk=
+// @vegastack chat-work-log@0.143.5 sha256-WuPSCYE4dY8dk8fPz39AONTxOm5YQmNl+xo8qFEdIBo=
 
 "use client";
 
@@ -366,6 +366,7 @@ function LiveLine({
             "border-0 font-normal hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
           )}
           data-slot="live-line-trigger"
+          data-disclosure=""
         >
           {content}
         </Button>
@@ -465,6 +466,7 @@ function WorkSummary({
       aria-expanded={open}
       onClick={onToggle}
       data-slot="work-summary"
+      data-disclosure=""
       className={cn(
         LINE,
         "border-0 font-normal hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
@@ -519,6 +521,7 @@ function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
       aria-expanded={open}
       onClick={() => setOpen((value) => !value)}
       data-slot="work-note"
+      data-disclosure=""
       className="-mx-2 h-auto w-[calc(100%+1rem)] justify-start rounded-item border-0 px-2 py-0.5 text-start text-xs font-normal whitespace-pre-line text-muted-foreground hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
     >
       {body}

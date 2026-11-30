@@ -133,7 +133,11 @@
    `--state-tile` stays one step above its row in every state. Selected/current/open is the
    component's own `bg-state-selected` (8% / 7%) as a background COLOUR, and it HOLDS through hover:
    a selected, current, peeked, pressed-toggle or open part takes no hover layer, so the pointer never
-   moves "current" and secondary text keeps AA on it. The keyboard focus tint (base.css,
+   moves "current" and secondary text keeps AA on it. "Open" there is a popup trigger (a menu,
+   popover or select whose `aria-expanded` paints `bg-state-selected`). An inline disclosure (a fold,
+   a collapsible section header, a section toggle) is expanded as its resting state and has no
+   open fill, so it marks itself `data-disclosure` and keeps the hover layer while open (operator,
+   2026-12-01). The keyboard focus tint (base.css,
    `--state-focus`) replaces the hover layer while focused. A disabled control takes no layer. The
    conditions sit in `:where()`, so the utility weighs one class and a component's own
    `hover:not-focus-visible:bg-none` (an opt-out) still wins. */
@@ -155,7 +159,7 @@
         [data-peek-active],
         [aria-pressed="true"],
         [data-state="on"],
-        [aria-expanded="true"]
+        [aria-expanded="true"]:not([data-disclosure])
       )
     ) {
       background-image: linear-gradient(var(--state-hover), var(--state-hover));
@@ -213,7 +217,9 @@
    two inherited custom properties (`--row-fill-color` for selected, `--row-fill-layer` for the
    hover, pressed and focus layers), so a component with its own state (a peeked row, a drop target)
    sets `--row-fill-color` instead of painting the row; a row that is not interactive (an empty-state
-   or summary row) carries `data-row-static` and takes no hover or pressed layer. Every selector sits
+   or summary row) carries `data-row-static` and takes no hover or pressed layer. A row holding an
+   open popup trigger reads as selected; an expanded inline disclosure (`data-disclosure`, COL-24)
+   does not, so a section row keeps its hover while open. Every selector sits
    in `:where()`, so a cell's own `sticky` or `absolute` still wins. */
 @utility row-fill {
   & > :where(td, th) {
@@ -253,8 +259,8 @@
         [aria-selected="true"],
         [data-state="selected"],
         [data-peek-active],
-        [aria-expanded="true"],
-        :has([aria-expanded="true"]),
+        [aria-expanded="true"]:not([data-disclosure]),
+        :has([aria-expanded="true"]:not([data-disclosure])),
         [data-row-static]
       )
     ) {
@@ -280,7 +286,7 @@
     [data-peek-active],
     [aria-current="page"],
     [aria-current="true"],
-    :has([aria-expanded="true"])
+    :has([aria-expanded="true"]:not([data-disclosure]))
   ) {
     --row-fill-color: var(--state-selected);
   }
