@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.147.1] — November 30, 2026
+
+<!-- assembled from 1 changeset: 3295f3265ae1 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.147.0 → 0.147.1.
+
+### 📚 Docs
+
+- The Permission Table docs page builds: its `Locked by {by}` example sits in inline code, so MDX no longer reads it as an expression.
+  [`2529e5a`](https://github.com/VegaStack/vegastack-design/commit/2529e5a)
+
 ## [0.147.0] — November 29, 2026
 
 <!-- assembled from 1 changeset: 924aa6e004b1 -->

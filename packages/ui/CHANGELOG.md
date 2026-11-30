@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.147.1
+
+### Patch Changes
+
+- [#1110](https://github.com/vegastack/vegastack-design/pull/1110) [`2529e5a`](https://github.com/vegastack/vegastack-design/commit/2529e5a4c8e9e3fd4ef98b438a67022e532cf150) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📚 The Permission Table docs page builds: its `Locked by {by}` example sits in inline code, so MDX no longer reads it as an expression.
+
 ## 0.147.0
 
 ### Minor Changes
