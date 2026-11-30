@@ -17076,7 +17076,7 @@
       "meta": {
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
-        "version": "0.143.3"
+        "version": "0.147.2"
       }
     },
     {

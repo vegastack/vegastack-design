@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.147.2
+
+### Patch Changes
+
+- [#1111](https://github.com/vegastack/vegastack-design/pull/1111) [`2609179`](https://github.com/vegastack/vegastack-design/commit/2609179c6c20cdff40ddd185904dd96c856a528b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 PlanCard's expired line reads "Plan expired · nobody answered, so nothing was done". A plan lapses when its chat's work ends or after 7 days, so the line no longer names one length of time. Override it with `words.expired`.
+
 ## 0.147.1
 
 ### Patch Changes

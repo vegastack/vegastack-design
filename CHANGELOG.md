@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.147.2] — November 30, 2026
+
+<!-- assembled from 1 changeset: 6c2bdc9f11ac -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.147.1 → 0.147.2.
+
+### 🐛 Fixed
+
+- PlanCard's expired line reads "Plan expired · nobody answered, so nothing was done". A plan lapses when its chat's work ends or after 7 days, so the line no longer names one length of time. Override it with `words.expired`.
+  [`2609179`](https://github.com/VegaStack/vegastack-design/commit/2609179)
+
 ## [0.147.1] — November 30, 2026
 
 <!-- assembled from 1 changeset: 3295f3265ae1 -->
