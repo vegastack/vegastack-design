@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-dk3r/IEaDg6X8a+M0csnJOUF7V7XWGKS6UTJVLqoQmQ=
+// @vegastack chart-spec@0.148.1 sha256-8a2lhkzWahNKrPEMZqntLr//gFuDENm/GcYvj7/198I=
 
 import { z } from "zod";
 
@@ -596,15 +596,29 @@ function scanJson(
         if (Array.isArray(value)) {
           if (proto !== Array.prototype)
             stop(fail(path, "Only plain JSON values"));
-          const entries = ownData(value, path).filter(([k]) => k !== "length");
-          const length = (Reflect.getOwnPropertyDescriptor(value, "length")
-            ?.value ?? 0) as number;
-          if (entries.length !== length)
+          // Exactly the dense indices 0…length−1, nothing else, copied in index order.
+          const byKey = new Map(
+            ownData(value, path).filter(([k]) => k !== "length"),
+          );
+          const length = Reflect.getOwnPropertyDescriptor(value, "length")
+            ?.value as unknown;
+          if (
+            typeof length !== "number" ||
+            !Number.isSafeInteger(length) ||
+            byKey.size !== length
+          )
             stop(fail(path, "Only plain JSON values"));
-          if (Number.isFinite(limit) && length > CHART_LIMITS.rows + 1)
+          const n = length as number;
+          for (let i = 0; i < n; i++)
+            if (!byKey.has(String(i)))
+              stop(fail(path, "Only plain JSON values"));
+          if (Number.isFinite(limit) && n > CHART_LIMITS.rows + 1)
             stop(fail(path, "Too many items"));
-          count(2 + Math.max(0, length - 1));
-          copy = entries.map(([, v], i) => walk(v, depth + 1, `${path}[${i}]`));
+          count(2 + Math.max(0, n - 1));
+          const items: unknown[] = [];
+          for (let i = 0; i < n; i++)
+            items.push(walk(byKey.get(String(i)), depth + 1, `${path}[${i}]`));
+          copy = items;
         } else if (proto === Object.prototype || proto === null) {
           const entries = ownData(value, path).filter(
             ([, v]) => v !== undefined,

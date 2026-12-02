@@ -371,3 +371,18 @@ test("accessors and toJSON hooks are refused; what was checked is what is return
   const r = validateChartPayload(ok());
   expect(r.ok && r.value).not.toBe(ok());
 });
+
+test("an array is its dense indices only, copied in order", () => {
+  const sparse: unknown[] = [...ok().rows];
+  sparse.length = 3;
+  (sparse as unknown as Record<string, unknown>).extra = ok().rows[0];
+  expect(paths({ ...ok(), rows: sparse })).toHaveLength(1);
+  const holes: unknown[] = [];
+  holes[1] = ok().rows[0];
+  expect(paths({ ...ok(), rows: holes })).toHaveLength(1);
+  const reversed = new Proxy([...ok().rows], {
+    ownKeys: (t) => Reflect.ownKeys(t).reverse(),
+  });
+  const r = validateChartPayload({ ...ok(), rows: reversed });
+  expect(r.ok && r.value.rows).toEqual(ok().rows);
+});
