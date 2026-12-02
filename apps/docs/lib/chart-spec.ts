@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-reHKNC/ERQ35Hl8zpTx+tE0tyqGrQMsN6LNifTnARcE=
+// @vegastack chart-spec@0.148.1 sha256-dk3r/IEaDg6X8a+M0csnJOUF7V7XWGKS6UTJVLqoQmQ=
 
 import { z } from "zod";
 
@@ -521,96 +521,126 @@ function jsonStringBytes(s: string): number {
 }
 
 /**
- * A bounded walk over untrusted input before any parse: plain JSON values only (no cycles,
- * BigInt, functions, class instances, array subclasses or extra array properties), at most
- * `CHART_LIMITS.depth` deep, no reserved keys. It counts the exact UTF-8 size `JSON.stringify`
- * would produce and stops as soon as that passes the limit, so nothing large is ever serialised.
+ * A bounded walk over untrusted input that returns a fresh plain-JSON copy, read once: plain
+ * values only (no cycles, BigInt, functions, class instances, array subclasses, accessors or
+ * `toJSON` hooks, enumerable or not), at most `CHART_LIMITS.depth` deep, no reserved keys. It
+ * counts the exact UTF-8 size `JSON.stringify` would produce and stops as soon as that passes the
+ * limit. Everything after it reads the copy, so a getter or proxy can't change what was checked.
  */
 function scanJson(
   input: unknown,
   limit: number,
-): { issue: ChartIssue | null; bytes: number } {
+): { issue: ChartIssue | null; bytes: number; copy?: unknown } {
   let bytes = 0;
   const ancestors = new Set<object>();
-  const fail = (path: string, message: string) => ({ path, message });
+  const fail = (path: string, message: string): ChartIssue => ({
+    path,
+    message,
+  });
   const tooBig = () =>
     fail("(root)", `The chart is larger than ${limit} bytes`);
+  class Stop {
+    issue: ChartIssue;
+    constructor(issue: ChartIssue) {
+      this.issue = issue;
+    }
+  }
+  const stop = (issue: ChartIssue): never => {
+    throw new Stop(issue);
+  };
+  const count = (n: number) => {
+    bytes += n;
+    if (bytes > limit) stop(tooBig());
+  };
 
-  // Returns an issue, or null; `inArray` writes undefined as null, as JSON does.
-  const walk = (
-    value: unknown,
-    depth: number,
-    path: string,
-  ): ChartIssue | null => {
+  // A data property's value, or a stop for an accessor; `toJSON` of any kind is refused.
+  const ownData = (obj: object, path: string) => {
+    const out: [string, unknown][] = [];
+    for (const key of Reflect.ownKeys(obj)) {
+      const d = Reflect.getOwnPropertyDescriptor(obj, key);
+      if (!d) continue;
+      if (key === "toJSON") stop(fail(path, "Only plain JSON values"));
+      if (typeof key === "symbol" || !d.enumerable) continue;
+      if (!("value" in d)) stop(fail(path, "Only plain JSON values"));
+      out.push([key, d.value]);
+    }
+    return out;
+  };
+
+  const walk = (value: unknown, depth: number, path: string): unknown => {
     if (depth > CHART_LIMITS.depth)
-      return fail(path, "Nested too deeply for a chart");
+      stop(fail(path, "Nested too deeply for a chart"));
     switch (typeof value) {
       case "string":
-        if (value.length > limit) return tooBig();
-        bytes += jsonStringBytes(value);
-        break;
+        if (value.length > limit) stop(tooBig());
+        count(jsonStringBytes(value));
+        return value;
       case "number":
-        bytes += Number.isFinite(value) ? String(value).length : 4;
-        break;
+        count(Number.isFinite(value) ? String(value).length : 4);
+        return value;
       case "boolean":
-        bytes += value ? 4 : 5;
-        break;
+        count(value ? 4 : 5);
+        return value;
       case "undefined":
-        bytes += 4; // only reached inside arrays, where JSON writes null
-        break;
+        count(4); // only reached inside arrays, where JSON writes null
+        return null;
       case "object": {
         if (value === null) {
-          bytes += 4;
-          break;
+          count(4);
+          return null;
         }
-        if (ancestors.has(value)) return fail(path, "A value refers to itself");
+        if (ancestors.has(value)) stop(fail(path, "A value refers to itself"));
         ancestors.add(value);
         const proto = Object.getPrototypeOf(value);
+        let copy: unknown;
         if (Array.isArray(value)) {
-          if (
-            proto !== Array.prototype ||
-            Object.keys(value).length !== value.length
-          )
-            return fail(path, "Only plain JSON values");
-          if (Number.isFinite(limit) && value.length > CHART_LIMITS.rows + 1)
-            return fail(path, "Too many items");
-          bytes += 2 + Math.max(0, value.length - 1);
-          for (let i = 0; i < value.length; i++) {
-            const issue = walk(value[i], depth + 1, `${path}[${i}]`);
-            if (issue) return issue;
-            if (bytes > limit) return tooBig();
-          }
+          if (proto !== Array.prototype)
+            stop(fail(path, "Only plain JSON values"));
+          const entries = ownData(value, path).filter(([k]) => k !== "length");
+          const length = (Reflect.getOwnPropertyDescriptor(value, "length")
+            ?.value ?? 0) as number;
+          if (entries.length !== length)
+            stop(fail(path, "Only plain JSON values"));
+          if (Number.isFinite(limit) && length > CHART_LIMITS.rows + 1)
+            stop(fail(path, "Too many items"));
+          count(2 + Math.max(0, length - 1));
+          copy = entries.map(([, v], i) => walk(v, depth + 1, `${path}[${i}]`));
         } else if (proto === Object.prototype || proto === null) {
-          const entries = Object.entries(value).filter(
+          const entries = ownData(value, path).filter(
             ([, v]) => v !== undefined,
           );
           if (Number.isFinite(limit) && entries.length > 64)
-            return fail(path, "Too many keys");
-          bytes += 2 + Math.max(0, entries.length - 1);
+            stop(fail(path, "Too many keys"));
+          count(2 + Math.max(0, entries.length - 1));
+          const out: Record<string, unknown> = {};
           for (const [key, v] of entries) {
             const at = path === "(root)" ? key : `${path}.${key}`;
             if (RESERVED_FIELDS.has(key))
-              return fail(at, `"${key}" is a reserved name`);
-            bytes += jsonStringBytes(key) + 1;
-            const issue = walk(v, depth + 1, at);
-            if (issue) return issue;
-            if (bytes > limit) return tooBig();
+              stop(fail(at, `"${key}" is a reserved name`));
+            count(jsonStringBytes(key) + 1);
+            out[key] = walk(v, depth + 1, at);
           }
-        } else return fail(path, "Only plain JSON values");
+          copy = out;
+        } else stop(fail(path, "Only plain JSON values"));
         ancestors.delete(value);
-        break;
+        return copy;
       }
       default:
-        return fail(path, "Only plain JSON values");
+        return stop(fail(path, "Only plain JSON values"));
     }
-    return bytes > limit ? tooBig() : null;
   };
-  const issue = walk(input, 0, "(root)");
-  return { issue, bytes };
+  try {
+    const copy = walk(input, 0, "(root)");
+    return { issue: null, bytes, copy };
+  } catch (e) {
+    if (e instanceof Stop) return { issue: e.issue, bytes };
+    // A proxy or exotic object that throws while being read.
+    return {
+      issue: fail("(root)", "The chart's data couldn't be read"),
+      bytes,
+    };
+  }
 }
-
-const preflight = (input: unknown) =>
-  scanJson(input, CHART_LIMITS.payloadBytes).issue;
 
 /**
  * The payload's size as UTF-8 JSON, in bytes, counted without serialising; `null` when the input
@@ -680,18 +710,19 @@ function checkSpecRules(spec: ChartSpec): ChartIssue[] {
  * or field-level issues to send back so the model can fix them.
  */
 export function parseChartSpec(input: unknown): ChartResult<ChartSpec> {
-  const early = preflight(input);
-  if (early)
+  const scan = scanJson(input, CHART_LIMITS.payloadBytes);
+  if (scan.issue)
     return {
       ok: false,
       issues: [
         {
-          path: early.path === "(root)" ? "spec" : `spec.${early.path}`,
-          message: early.message,
+          path:
+            scan.issue.path === "(root)" ? "spec" : `spec.${scan.issue.path}`,
+          message: scan.issue.message,
         },
       ],
     };
-  const parsed = ChartSpecSchema.safeParse(input);
+  const parsed = ChartSpecSchema.safeParse(scan.copy);
   if (!parsed.success)
     return { ok: false, issues: issuesOf(parsed.error, ["spec"]) };
   const issues = checkSpecRules(parsed.data);
@@ -949,9 +980,9 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
 export function validateChartPayload(
   input: unknown,
 ): ChartResult<ChartPayload> {
-  const early = preflight(input);
-  if (early) return { ok: false, issues: [early] };
-  const parsed = ChartPayloadSchema.safeParse(input);
+  const scan = scanJson(input, CHART_LIMITS.payloadBytes);
+  if (scan.issue) return { ok: false, issues: [scan.issue] };
+  const parsed = ChartPayloadSchema.safeParse(scan.copy);
   if (!parsed.success) return { ok: false, issues: issuesOf(parsed.error) };
   const payload = parsed.data;
   const issues = [

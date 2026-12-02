@@ -347,3 +347,27 @@ test("one unit resolution: an unformatted comparison reads in its value's unit",
   };
   expect(paths(clash)).toContain("spec");
 });
+
+test("accessors and toJSON hooks are refused; what was checked is what is returned", () => {
+  const hooked = { ...ok(), rows: [...ok().rows] };
+  Object.defineProperty(hooked.rows, "toJSON", {
+    value: () => "x".repeat(300_000),
+    enumerable: false,
+  });
+  expect(paths(hooked)).toHaveLength(1);
+  let reads = 0;
+  const getter = { ...ok() } as Record<string, unknown>;
+  Object.defineProperty(getter, "rows", {
+    enumerable: true,
+    get: () => (reads++ ? [] : ok().rows),
+  });
+  expect(paths(getter)).toHaveLength(1);
+  const throwing = new Proxy(ok(), {
+    ownKeys() {
+      throw new Error("no");
+    },
+  });
+  expect(paths(throwing)).toEqual(["(root)"]);
+  const r = validateChartPayload(ok());
+  expect(r.ok && r.value).not.toBe(ok());
+});
