@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.148.1 sha256-89APVDtHbnDxZ58KvbBtSwmt7D5SWcSeEISprIps7k4=
+// @vegastack chart-view@0.148.1 sha256-Ok+ZgmPEXrw1uKRIm/Azwtth+qBDSNxEbVKc4AEy8cU=
 
 "use client";
 
@@ -192,7 +192,12 @@ function Mark({
   }
 }
 
-/** The legend: each item a toggle when `onToggle` is given. */
+/**
+ * The legend: each item a toggle when `onToggle` is given.
+ *
+ * @example
+ * <ChartLegendList items={scene.legend} hidden={hidden} onToggle={toggle} />
+ */
 export function ChartLegendList({
   items,
   hidden,
@@ -282,7 +287,12 @@ export function ChartLegendList({
   );
 }
 
-/** A payload's numbers as a table: the table view of every kind. */
+/**
+ * A payload's numbers as a table: the table view of every kind.
+ *
+ * @example
+ * <ChartTableView table={chartTable(payload)} />
+ */
 export function ChartTableView({
   table,
   className,
@@ -301,6 +311,7 @@ export function ChartTableView({
             {table.columns.map((c) => (
               <TableHead
                 key={c.field}
+                scope="col"
                 className={c.align === "end" ? "text-end" : undefined}
               >
                 {c.label}
