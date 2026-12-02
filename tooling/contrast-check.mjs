@@ -142,7 +142,14 @@ const BRAND_TEXT_SURFACES = NEUTRAL_SURFACES;
 // neutral surfaces ChartContainer and Card actually use. This does not claim pairwise hue
 // distinguishability: charts retain labels, legends and `accessibilityLayer` as the non-colour cue
 // 1.4.1 requires.
-const CHART_TOKENS = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`);
+// `chart-muted` (the comparison period's dashed line) and `chart-unknown` (a value with no basis) draw
+// data too, so they take the same floor. The sequential and diverging steps are fills whose value is
+// always in a tooltip and the table view; their faint steps are deliberately below it.
+const CHART_TOKENS = [
+  ...Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`),
+  "chart-muted",
+  "chart-unknown",
+];
 const CATEGORICAL_SURFACES = ["background", "card", "muted"];
 const TAG_HUES = [
   "blue",
@@ -952,5 +959,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the checked fill, 8 chart hues and 10 tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the checked fill, 8 chart hues, the comparison and unknown inks, and 10 tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

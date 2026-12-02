@@ -497,6 +497,150 @@
     "$value": "{foreground}",
     "$description": "Single-series chart ink (D29): one series is drawn in foreground ink; the categorical chart-1\u20268 hues start at two series."
   },
+  "chart-muted": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.64, 0, 0],
+      "alpha": 1
+    },
+    "$description": "Comparison ink (web app workspace-analytics plan \u00a718.2): the previous period, drawn as a dashed line in a quiet grey, never a hue. Clears the WCAG 1.4.11 3:1 floor on background, card and muted."
+  },
+  "chart-unknown": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.6, 0.08, 86],
+      "alpha": 1
+    },
+    "$description": "A value with no basis (an unpriced unit, a day not counted): a dull ochre, distinct from every categorical hue and from the comparison grey, so Unknown is never read as zero or as a series. Clears 3:1 on background, card and muted."
+  },
+  "chart-seq-1": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.905, 0.041, 252.82],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-seq-2": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.812, 0.079, 253.4],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-seq-3": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.717, 0.118, 253.58],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-seq-4": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.622, 0.161, 255.05],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-seq-5": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.527, 0.15, 255.86],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-seq-6": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.433, 0.128, 256.54],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-seq-7": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.338, 0.103, 256.88],
+      "alpha": 1
+    },
+    "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+  },
+  "chart-div-1": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.575, 0.163, 255.53],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
+  "chart-div-2": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.717, 0.118, 253.58],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
+  "chart-div-3": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.858, 0.057, 254.14],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
+  "chart-div-4": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.952, 0.004, 91.45],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
+  "chart-div-5": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.861, 0.057, 19.67],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
+  "chart-div-6": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.728, 0.127, 21.22],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
+  "chart-div-7": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.623, 0.191, 24.91],
+      "alpha": 1
+    },
+    "$description": "Diverging scale for change maps only: 1\u20133 blue (down), 4 the neutral middle, 5\u20137 red (up). Never for a plain amount; the sign is always written beside the colour."
+  },
   "brand": {
     "$type": "color",
     "$value": {

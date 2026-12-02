@@ -171,11 +171,24 @@ is no per-token foreground; use surface tokens for text and axes and never rely 
 {/* DESIGN-TOKENS:charts:END */}
 
 <Callout type="info">
-  Assign chart colors **by index in series order** (`chart-1`, `chart-2`, …),
-  not by meaning. For status semantics (success / warning / destructive) use the
-  chromatic families instead, so the same hue carries the same meaning
-  everywhere.
+  Don't pick chart colours by hand. An open list of categories takes the calm
+  order `1, 2, 7, 3, 8, 4` from `seriesTone(i)` in the **chart-tones** lib
+  (`chart-5` and `chart-6` are reds, kept for failures). A series that means
+  something takes its status tone: Finished `success`, Failed `destructive`,
+  Stopped `warning`, Needs approval `info`.
 </Callout>
+
+### Comparison, unknown and scales
+
+| Token                             | Use                                                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--chart-muted`                   | The previous period, always a dashed line. A quiet grey, never a hue; clears 3:1 on `background`, `card` and `muted`.      |
+| `--chart-unknown`                 | A value with no basis (an unpriced unit). A dull ochre, so Unknown never reads as zero or as a series; clears 3:1.         |
+| `--chart-seq-1` … `--chart-seq-7` | Sequential blue, faint to strong: heatmaps and cohort grids. Zero is the empty cell, never step 1. Dark has its own steps. |
+| `--chart-div-1` … `--chart-div-7` | Diverging, for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). The sign is always written too.      |
+
+The scale steps are fills: each cell carries its value in a tooltip and in the table view, so the
+faint steps are not text grounds and are not held to 3:1.
 
 ## Tags — the label palette
 
