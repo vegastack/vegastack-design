@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.152.0 sha256-b/W8wTxaDCorTvM376aORMvqGe/3zu6f3JKrZizgy/s=
+// @vegastack chart-card@0.152.0 sha256-uU1nlniYniYs/NrLiAZutblEk1jNbh3tSjjRRTUH5VI=
 
 "use client";
 
@@ -439,24 +439,36 @@ export function ChartFullScreen({
         data-slot="chart-full-screen"
         className="gap-4"
       >
-        <div className="flex min-w-0 flex-col gap-1 pe-10">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <DialogTitle className="min-w-0 truncate text-xl font-semibold">
-              {heading}
-            </DialogTitle>
-            {info ? (
-              <InfoHint label="How this is counted">{info}</InfoHint>
+        {/* The title, its badges and the whole takeaway on the left; Ask AI and CSV stay top
+            right beside close at every width, so on a phone they never wrap between the title
+            and the takeaway. */}
+        <div className="flex min-w-0 items-start gap-2 pe-10">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <DialogTitle className="min-w-0 text-xl font-semibold text-pretty">
+                {heading}
+              </DialogTitle>
+              {info ? (
+                <InfoHint label="How this is counted">{info}</InfoHint>
+              ) : null}
+              {shownBasis && ready ? <BasisBadge basis={shownBasis} /> : null}
+              {freshness && ready ? (
+                <span
+                  data-slot="chart-card-freshness"
+                  className="inline-flex h-5 items-center rounded-chip bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
+                >
+                  {freshness}
+                </span>
+              ) : null}
+            </div>
+            {subtitle && ready ? (
+              <DialogDescription className="max-w-prose text-pretty">
+                {subtitle}
+              </DialogDescription>
             ) : null}
-            {shownBasis && ready ? <BasisBadge basis={shownBasis} /> : null}
-            {freshness && ready ? (
-              <span
-                data-slot="chart-card-freshness"
-                className="inline-flex h-5 items-center rounded-chip bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
-              >
-                {freshness}
-              </span>
-            ) : null}
-            <div className="ms-auto flex items-center gap-1">
+          </div>
+          {askAi || csv ? (
+            <div className="flex shrink-0 items-center gap-1">
               {askAi ? (
                 <Button variant="ghost" size="sm" onClick={askAi}>
                   <Sparkles aria-hidden className="text-info" />
@@ -464,17 +476,17 @@ export function ChartFullScreen({
                 </Button>
               ) : null}
               {csv ? (
-                <Button variant="ghost" size="sm" onClick={csv}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={csv}
+                  aria-label="Download CSV"
+                >
                   <Download aria-hidden />
                   CSV
                 </Button>
               ) : null}
             </div>
-          </div>
-          {subtitle && ready ? (
-            <DialogDescription className="max-w-prose text-pretty">
-              {subtitle}
-            </DialogDescription>
           ) : null}
         </div>
         {filters ? (
