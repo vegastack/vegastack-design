@@ -21,8 +21,8 @@
 // Fail-closed: any mismatch exits 1. Runs as part of `registry:build`.
 // `--self-test` observes every rule rejecting its own failure mode, including
 // the case the old floor comparison let through, and runs in `pnpm lint`.
-import { readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
@@ -102,15 +102,22 @@ export function installedVersionsFromLock(
 // the `lib` alias (`registry:lib` — pure data/helper modules such as `drag-item`). Both resolve to
 // an item NAME, so both must be reconciled against `registryDependencies`; without the second arm
 // a `@vegastack/drag-item` dependency would read as a phantom.
-function registrySpecifier(specifier) {
+function registrySpecifier(specifier, path = "") {
   // A vendored animated icon (`@/components/ui/icons/search`) is the item `icon-search`.
   const icon = /^@\/components\/ui\/icons\/([a-z0-9-]+)$/.exec(specifier)?.[1];
   if (icon) return `icon-${icon}`;
   // A lib may import a sibling lib relatively (`./chart-check`): consumers' servers and workers
-  // load some libs without the `@/` alias (the web app's engine, drizzle-kit), so a lib another
-  // server-side lib imports is reached by a relative path.
+  // load some libs without the `@/` alias (the web app's engine, drizzle-kit). Only a file in
+  // `registry/lib/` importing `./<name>` (or `./<name>.ts`) whose `registry/lib/<name>.ts` exists;
+  // nothing else relative is read as an item.
   const sibling = /^\.\/([a-z0-9-]+)(?:\.ts)?$/.exec(specifier)?.[1];
-  if (sibling) return sibling;
+  if (sibling) {
+    const dir = dirname(path);
+    return /[\\/]registry[\\/]lib$/.test(dir) &&
+      existsSync(join(isAbsolute(dir) ? dir : join(root, dir), `${sibling}.ts`))
+      ? sibling
+      : undefined;
+  }
   return /^@\/(?:components\/ui|lib)\/([a-z0-9-]+)(?:\/|$)/.exec(
     specifier,
   )?.[1];
@@ -122,7 +129,7 @@ function importedRegistryItems(src, path) {
   const sf = ts.createSourceFile(path, src, ts.ScriptTarget.Latest, true, kind);
   function addSpecifier(node) {
     if (!node || !ts.isStringLiteralLike(node)) return;
-    const item = registrySpecifier(node.text);
+    const item = registrySpecifier(node.text, path);
     if (item) imported.add(item);
   }
   function visit(node) {
