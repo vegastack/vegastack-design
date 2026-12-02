@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 57473
-      sha256: "39ba8cd4777986deba2b40fe2185b2d4ab25942cb3ed7b0095e74dcca759f2e3"
+      bytes: 63608
+      sha256: "38e9c69c4ceb5fbe84aeec8d47532e6b5848e2c1c1555d684af85d10a87cc046"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 25508
-      sha256: "d65d102ccb803b96661470eaef4682127218c5aca3e6e59c32af226c2345c06e"
+      bytes: 31641
+      sha256: "c1412b03fbcda46338355aa750c3a711a8f4ceb6f6b57f69c7e9416f75dd5d35"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -92,10 +92,74 @@ themes:
       type: "color"
       value: "oklch(0.531 0.182 256)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
+    chart-div-1:
+      type: "color"
+      value: "oklch(0.575 0.163 255.53)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-2:
+      type: "color"
+      value: "oklch(0.717 0.118 253.58)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-3:
+      type: "color"
+      value: "oklch(0.858 0.057 254.14)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-4:
+      type: "color"
+      value: "oklch(0.952 0.004 91.45)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-5:
+      type: "color"
+      value: "oklch(0.861 0.057 19.67)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-6:
+      type: "color"
+      value: "oklch(0.728 0.127 21.22)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-7:
+      type: "color"
+      value: "oklch(0.623 0.191 24.91)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-muted:
+      type: "color"
+      value: "oklch(0.64 0 0)"
+      description: "Comparison ink (web app workspace-analytics plan §18.2): the previous period, drawn as a dashed line in a quiet grey, never a hue. Clears the WCAG 1.4.11 3:1 floor on background, card and muted."
+    chart-seq-1:
+      type: "color"
+      value: "oklch(0.905 0.041 252.82)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-2:
+      type: "color"
+      value: "oklch(0.812 0.079 253.4)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-3:
+      type: "color"
+      value: "oklch(0.717 0.118 253.58)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-4:
+      type: "color"
+      value: "oklch(0.622 0.161 255.05)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-5:
+      type: "color"
+      value: "oklch(0.527 0.15 255.86)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-6:
+      type: "color"
+      value: "oklch(0.433 0.128 256.54)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-7:
+      type: "color"
+      value: "oklch(0.338 0.103 256.88)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
     chart-single:
       type: "color"
       value: "oklch(0.145 0 0)"
       description: "Single-series chart ink (D29): one series is drawn in foreground ink; the categorical chart-1…8 hues start at two series."
+    chart-unknown:
+      type: "color"
+      value: "oklch(0.6 0.08 86)"
+      description: "A value with no basis (an unpriced unit, a day not counted): a dull ochre, distinct from every categorical hue and from the comparison grey, so Unknown is never read as zero or as a series. Clears 3:1 on background, card and muted."
     chat-card:
       type: "color"
       value: "oklch(0.145 0 0 / 0.03)"
@@ -859,10 +923,74 @@ themes:
     chart-8:
       type: "color"
       value: "oklch(0.72 0.13 256)"
+    chart-div-1:
+      type: "color"
+      value: "oklch(0.622 0.161 255.05)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-2:
+      type: "color"
+      value: "oklch(0.464 0.108 254.67)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-3:
+      type: "color"
+      value: "oklch(0.33 0.05 256.74)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-4:
+      type: "color"
+      value: "oklch(0.34 0.005 106.67)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-5:
+      type: "color"
+      value: "oklch(0.35 0.071 21.34)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-6:
+      type: "color"
+      value: "oklch(0.483 0.129 23.24)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-div-7:
+      type: "color"
+      value: "oklch(0.669 0.159 22.31)"
+      description: "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
+    chart-muted:
+      type: "color"
+      value: "oklch(0.556 0 0)"
+      description: "Comparison ink (web app workspace-analytics plan §18.2): the previous period, drawn as a dashed line in a quiet grey, never a hue. Clears the WCAG 1.4.11 3:1 floor on background, card and muted."
+    chart-seq-1:
+      type: "color"
+      value: "oklch(0.264 0.055 257.62)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-2:
+      type: "color"
+      value: "oklch(0.385 0.118 256.65)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-3:
+      type: "color"
+      value: "oklch(0.48 0.142 256.13)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-4:
+      type: "color"
+      value: "oklch(0.6 0.163 255.53)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-5:
+      type: "color"
+      value: "oklch(0.671 0.136 253.81)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-6:
+      type: "color"
+      value: "oklch(0.764 0.097 253.24)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
+    chart-seq-7:
+      type: "color"
+      value: "oklch(0.858 0.057 254.14)"
+      description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
     chart-single:
       type: "color"
       value: "oklch(0.985 0 0)"
       description: "Repeated here on purpose: an alias is resolved per run, so a light-only alias would leak the LIGHT ink into `.dark` through the cascade (the contrast gate caught exactly that)."
+    chart-unknown:
+      type: "color"
+      value: "oklch(0.62 0.08 86)"
+      description: "A value with no basis (an unpriced unit, a day not counted): a dull ochre, distinct from every categorical hue and from the comparison grey, so Unknown is never read as zero or as a series. Clears 3:1 on background, card and muted."
     chat-card:
       type: "color"
       value: "oklch(0.985 0 0 / 0.03)"
@@ -2049,21 +2177,22 @@ shadcn's `neutral` base is adopted verbatim — `background`, `foreground`, `car
 `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `radius` and the
 seven `sidebar-*` tokens all carry upstream's values. On top of it:
 
-| Family                                                                                                   | Why it exists                                                                                                                                                                                                                                                                                                                       | Gate                                                                                             |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `info` · `success` · `warning`, each `-foreground`/`-text`                                               | Upstream ships only `destructive`. A product surface needs four status families, written in upstream's own shape (COL-12)                                                                                                                                                                                                           | `contrast-check.mjs`, both themes, on every surface and tint                                     |
-| `destructive-text`                                                                                       | The page-readable half of upstream's own family. `destructive` is tuned to carry `-foreground` on top of it, not to be read as ink (A11Y-13)                                                                                                                                                                                        | same                                                                                             |
-| `chart-1 … chart-8`, `chart-single`                                                                      | shadcn's `neutral` base ships a **greyscale** chart ramp, which cannot carry a two-series chart. Kept and retuned; `chart-1…5` keep upstream's names so upstream's own chart blocks resolve unchanged (MK, 2026-09-18)                                                                                                              | 3:1 (WCAG 1.4.11) on `background`, `card` and `muted`, both themes                               |
-| `tag-<hue>` × 10, each `-subtle`/`-text`                                                                 | The decorative label palette behind `Chip`/`Tag` — categorical identity, never status                                                                                                                                                                                                                                               | `contrast-check.mjs`                                                                             |
-| `brand`, `brand-text`                                                                                    | The phosphor-green marker accent and its page-readable ink. A marker role only — never a functional state colour, and `brand` is not a text ink                                                                                                                                                                                     | `contrast-check.mjs`                                                                             |
-| `media-scrim`, `media-scrim-strong`, `media-foreground`                                                  | Chrome laid over video must not flip with the page theme. Dark scrim, light ink, identically in both themes                                                                                                                                                                                                                         | `media-chrome.browser.test.tsx` on compiled CSS                                                  |
-| `glass-ink`, `glass-ink-muted`, `glass-edge`, `glass-dim`                                                | Desktop only (operator 2026-11-14): text and edge for a window on native OS glass, read through `surface-glass`, which is transparent only under `data-native-glass` and opaque `popover` otherwise, under Reduce Transparency and under Increase Contrast. Never a CSS blur in a web page; the retired frosted glass stays retired | `contrast-check.mjs` (fallback + modelled worst-case backdrop), `surface-glass.browser.test.tsx` |
-| `popover-raised`, `popover-border`                                                                       | The fill and edge of an anchored popup or floating bar (read through `surface-popup` and `border-popover-border`), so a popup over a dialog reads as raised in dark: 0.225 L there; white in light. The edge is the `border` hairline in both themes (BRD-1, Regent F32; operator 2026-11-22)                                       | `contrast-check.mjs` § 4a (dark), `verify-theme-parity`                                          |
-| `primary-hover/-pressed/-text`, `link`, `link-hover`, `unread`, `nav-selected*`, `check`, `mark`, `ink*` | The roles an accent theme re-points (or never does: `check`, `mark`, `ink`), so one attribute recolours the product (COL-27)                                                                                                                                                                                                        | `contrast-check.mjs` § 10 (7 × 2), `verify-theme-parity` (Black unchanged)                       |
-| `duration-*`, `motion-ease-*`                                                                            | The values the `motion-*` utilities consume (MOT-6, MOT-7)                                                                                                                                                                                                                                                                          | `verify-token-references`                                                                        |
-| `chat-card`, `chat-hairline`                                                                             | The one card surface in agent UI, for what a person acts on or opens: the foreground at 3% with a 10% hairline and the `card` corner (BRD-12), the same formula in both themes, no shadow (COL-25)                                                                                                                                  | `verify-theme-parity`, `design-lint`                                                             |
-| `duration-instant … loader-dots`, `motion-ease-enter`                                                    | The chat motion set: hover, quick (menus, a check appearing), state (folds), layout (arrivals), the streamed-word fade and the loader cadences; all 0ms under reduced motion (MOT-14)                                                                                                                                               | `design-lint` `chat-motion-tokens`                                                               |
-| `font-family-*`                                                                                          | Geist Sans / Geist Mono (TYP-10)                                                                                                                                                                                                                                                                                                    | `verify-theme-parity`                                                                            |
+| Family                                                                                                   | Why it exists                                                                                                                                                                                                                                                                                                                       | Gate                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `info` · `success` · `warning`, each `-foreground`/`-text`                                               | Upstream ships only `destructive`. A product surface needs four status families, written in upstream's own shape (COL-12)                                                                                                                                                                                                           | `contrast-check.mjs`, both themes, on every surface and tint                                                                                 |
+| `destructive-text`                                                                                       | The page-readable half of upstream's own family. `destructive` is tuned to carry `-foreground` on top of it, not to be read as ink (A11Y-13)                                                                                                                                                                                        | same                                                                                                                                         |
+| `chart-1 … chart-8`, `chart-single`                                                                      | shadcn's `neutral` base ships a **greyscale** chart ramp, which cannot carry a two-series chart. Kept and retuned; `chart-1…5` keep upstream's names so upstream's own chart blocks resolve unchanged (MK, 2026-09-18)                                                                                                              | 3:1 (WCAG 1.4.11) on `background`, `card` and `muted`, both themes                                                                           |
+| `chart-muted`, `chart-unknown`, `chart-seq-1…7`, `chart-div-1…7`                                         | The comparison period (a dashed grey, never a hue), a value with no basis (never read as zero), and the sequential (heatmaps, cohort grids) and diverging (change maps) scales. Meanings and the calm order live in `chart-tones` (web app workspace-analytics plan §18.2)                                                          | 3:1 on `background`, `card` and `muted` for `chart-muted` and `chart-unknown`; scale steps carry their value in a tooltip and the table view |
+| `tag-<hue>` × 10, each `-subtle`/`-text`                                                                 | The decorative label palette behind `Chip`/`Tag` — categorical identity, never status                                                                                                                                                                                                                                               | `contrast-check.mjs`                                                                                                                         |
+| `brand`, `brand-text`                                                                                    | The phosphor-green marker accent and its page-readable ink. A marker role only — never a functional state colour, and `brand` is not a text ink                                                                                                                                                                                     | `contrast-check.mjs`                                                                                                                         |
+| `media-scrim`, `media-scrim-strong`, `media-foreground`                                                  | Chrome laid over video must not flip with the page theme. Dark scrim, light ink, identically in both themes                                                                                                                                                                                                                         | `media-chrome.browser.test.tsx` on compiled CSS                                                                                              |
+| `glass-ink`, `glass-ink-muted`, `glass-edge`, `glass-dim`                                                | Desktop only (operator 2026-11-14): text and edge for a window on native OS glass, read through `surface-glass`, which is transparent only under `data-native-glass` and opaque `popover` otherwise, under Reduce Transparency and under Increase Contrast. Never a CSS blur in a web page; the retired frosted glass stays retired | `contrast-check.mjs` (fallback + modelled worst-case backdrop), `surface-glass.browser.test.tsx`                                             |
+| `popover-raised`, `popover-border`                                                                       | The fill and edge of an anchored popup or floating bar (read through `surface-popup` and `border-popover-border`), so a popup over a dialog reads as raised in dark: 0.225 L there; white in light. The edge is the `border` hairline in both themes (BRD-1, Regent F32; operator 2026-11-22)                                       | `contrast-check.mjs` § 4a (dark), `verify-theme-parity`                                                                                      |
+| `primary-hover/-pressed/-text`, `link`, `link-hover`, `unread`, `nav-selected*`, `check`, `mark`, `ink*` | The roles an accent theme re-points (or never does: `check`, `mark`, `ink`), so one attribute recolours the product (COL-27)                                                                                                                                                                                                        | `contrast-check.mjs` § 10 (7 × 2), `verify-theme-parity` (Black unchanged)                                                                   |
+| `duration-*`, `motion-ease-*`                                                                            | The values the `motion-*` utilities consume (MOT-6, MOT-7)                                                                                                                                                                                                                                                                          | `verify-token-references`                                                                                                                    |
+| `chat-card`, `chat-hairline`                                                                             | The one card surface in agent UI, for what a person acts on or opens: the foreground at 3% with a 10% hairline and the `card` corner (BRD-12), the same formula in both themes, no shadow (COL-25)                                                                                                                                  | `verify-theme-parity`, `design-lint`                                                                                                         |
+| `duration-instant … loader-dots`, `motion-ease-enter`                                                    | The chat motion set: hover, quick (menus, a check appearing), state (folds), layout (arrivals), the streamed-word fade and the loader cadences; all 0ms under reduced motion (MOT-14)                                                                                                                                               | `design-lint` `chat-motion-tokens`                                                                                                           |
+| `font-family-*`                                                                                          | Geist Sans / Geist Mono (TYP-10)                                                                                                                                                                                                                                                                                                    | `verify-theme-parity`                                                                                                                        |
 
 **Status colour has two inks, and this is the rule most often got wrong.** `-foreground` is the ink
 **on the solid fill**. `-text` is the ink **on the page and on the family's own `/10`–`/30` tint**.

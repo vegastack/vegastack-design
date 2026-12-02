@@ -98,6 +98,11 @@ AA-gated rather than eyeballed.
   a GREYSCALE chart ramp, which cannot carry multi-series data, so our 8-hue palette is kept —
   retuned for the pure-white page and the 0.97 `muted` ground, both themes, every hue over the
   1.4.11 3:1 floor. `chart-single` is `foreground`: one series is drawn in ink.
+- **`--chart-muted`, `--chart-unknown`, `--chart-seq-1…7`, `--chart-div-1…7`** (workspace-analytics
+  plan §18.2, 02-12-2026). The comparison period's dashed grey, a value with no basis, and the
+  sequential and diverging scales. `chart-muted` and `chart-unknown` are gated at 3:1 like the hues;
+  the scale steps are fills whose value is always in a tooltip and the table view. Read meanings and
+  the calm order from the `chart-tones` lib, never by hand.
 - **`--tag-<hue>` / `-subtle` / `-text`**, ten hues. `-text` on `-subtle` and on the page at AA;
   `-<hue>` as a 3:1 non-text accent.
 - **`--brand`** is a 3:1 MARKER (dot, sparkline endpoint, prompt glyph). Brand TEXT reads

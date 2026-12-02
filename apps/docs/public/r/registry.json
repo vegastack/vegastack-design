@@ -2776,6 +2776,60 @@
       }
     },
     {
+      "name": "chart-tones",
+      "type": "registry:lib",
+      "title": "Chart Tones",
+      "description": "What chart colours mean, said once: OUTCOME_TONES (Finished success, Failed danger, Stopped warning, Needs approval info), the calm categorical order seriesTone(i) (never a red for a plain category), one hue per measure, successTone/allowanceTone thresholds, a spec tone's colour (specSeriesColors), and the sequential and diverging steps over --chart-seq-1…7 and --chart-div-1…7.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/chart",
+        "@vegastack/chart-spec"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-tones.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-tones.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
+        "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
+        "integrity": "sha256-4JdLscD3SgG3/TPxHFVKu3tx1e6hBYnaSL+zZcL89jk="
+      }
+    },
+    {
+      "name": "chart-format",
+      "type": "registry:lib",
+      "title": "Chart Format",
+      "description": "Chart and analytics numbers formatted once, at display, without losing precision: micro-USD money that never reads $0.00 for a charge, percentages rounded once (<0.1%, >99.9%), binary bytes, seconds, calendar-day axes in the workspace's date order, compact axis ticks, and chartChange for a delta in the values' own unit.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/date-time",
+        "@vegastack/chart-spec"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-format.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-format.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
+        "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
+        "integrity": "sha256-sVm0zV1+K6hP0mT6PjKoKIzSF91vRUBhGAequ5MrkHw="
+      }
+    },
+    {
       "name": "text-edit-schema",
       "type": "registry:lib",
       "title": "Text Edit Schema",

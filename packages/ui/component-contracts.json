@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 829,
+    "totalRegistryItems": 831,
     "components": 238,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 25,
+    "libs": 27,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -61750,6 +61750,494 @@
       },
       "npmDependencies": ["zod@^4.5.4"],
       "testFiles": ["packages/ui/registry/lib/chart-spec.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "chart-tones",
+      "registryType": "registry:lib",
+      "title": "Chart Tones",
+      "summary": "What chart colours mean, said once: OUTCOME_TONES (Finished success, Failed danger, Stopped warning, Needs approval info), the calm categorical order seriesTone(i) (never a red for a plain category), one hue per measure, successTone/allowanceTone thresholds, a spec tone's colour (specSeriesColors), and the sequential and diverging steps over --chart-seq-1…7 and --chart-div-1…7.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/chart-tones.ts"],
+      "publicSymbols": [
+        {
+          "name": "ALLOWANCE_THRESHOLDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "allowanceTone",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CalmTone",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "COMPARE_COLOR",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "COST_TONES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DIVERGING_COLORS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "divergingStep",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "errorRateTone",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MEASURE_TONES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OUTCOME_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OUTCOME_TONES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OutcomeBucket",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SCALE_STEPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SEQUENTIAL_COLORS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "sequentialStep",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SERIES_ORDER",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "seriesTone",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SPEC_TONE_COLORS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "specSeriesColor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "specSeriesColors",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SUCCESS_THRESHOLDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "successTone",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThresholdTone",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TOKEN_TONES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "UNKNOWN_COLOR",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/chart", "@vegastack/chart-spec"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions and constants; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM. Colour is never the only signal: charts keep labels, legends and the table view."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns token references; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/chart-tones.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "chart-format",
+      "registryType": "registry:lib",
+      "title": "Chart Format",
+      "summary": "Chart and analytics numbers formatted once, at display, without losing precision: micro-USD money that never reads $0.00 for a charge, percentages rounded once (<0.1%, >99.9%), binary bytes, seconds, calendar-day axes in the workspace's date order, compact axis ticks, and chartChange for a delta in the values' own unit.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/chart-format.ts"],
+      "publicSymbols": [
+        {
+          "name": "chartChange",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartChange",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartDateOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartFormatOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatBytes",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatChartDate",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatChartValue",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatNumber",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatPercent",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatSeconds",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatUsd",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "percentOf",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BASIS_DESCRIPTIONS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BASIS_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "roundHalfUp",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/date-time", "@vegastack/chart-spec"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions and constants; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM; returns text."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns formatted strings; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/chart-format.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",

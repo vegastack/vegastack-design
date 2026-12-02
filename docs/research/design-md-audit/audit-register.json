@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "37fafe785552e1a297853272d55365df86d10e1f96d00c1832dc7b4c6b0590fb",
+  "contractSha256": "bb418f025d06cc26a48840bec841d75d6a67068f88ee02a2a2b493778f4f9d4a",
   "expectedCounts": {
-    "totalRegistryItems": 829,
+    "totalRegistryItems": 831,
     "components": 238,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 25,
+    "libs": 27,
     "chartBlocks": 68
   },
   "records": [
@@ -8935,6 +8935,28 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/chart-spec.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "chart-tones",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/chart-tones.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "chart-format",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/chart-format.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
