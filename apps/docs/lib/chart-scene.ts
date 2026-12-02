@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.148.1 sha256-tl0KzXx1OZ8UGdBQHH2Lxbyu/RMTd5ZWcGa8WkwqKRM=
+// @vegastack chart-scene@0.148.1 sha256-Id2WdoFyHwYFoh4gOCkFeLdN2cO3OWPrG+g2krq9SYM=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -1148,6 +1148,9 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
 
 // ---------- heatmap ----------
 
+/** A heatmap row or column key: one normalization for drawing and for the duplicate check. */
+const heatKey = (v: ChartCell | undefined) => String(v ?? "");
+
 function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
   const spec = ctx.spec as Extract<ChartSpec, { kind: "heatmap" }>;
   const rows = ctx.payload.rows;
@@ -1155,8 +1158,8 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
   const rowKeys: string[] = [];
   const cells = new Map<string, { v: ChartCell | undefined; row: number }>();
   rows.forEach((r, i) => {
-    const c = String(r[spec.x] ?? "");
-    const k = String(r[spec.row] ?? "");
+    const c = heatKey(r[spec.x]);
+    const k = heatKey(r[spec.row]);
     if (!colKeys.includes(c)) colKeys.push(c);
     if (!rowKeys.includes(k)) rowKeys.push(k);
     cells.set(`${k}\u0000${c}`, { v: r[spec.y], row: i });
@@ -1177,12 +1180,18 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
   const widest = Math.max(...colLabels.map((t) => textWidth(t, 11) + 6), 12);
   const every = Math.max(1, Math.ceil(widest / cellW));
   colLabels.forEach((t, j) => {
+    const lx = labelW + cellW * j + cellW / 2;
     if (j % every === 0)
       marks.push({
         t: "text",
-        x: round1(labelW + cellW * j + cellW / 2),
+        x: round1(lx),
         y: 13,
-        text: fitText(t, cellW * every - 2, 11),
+        // Within its columns and inside the chart's own width on both sides.
+        text: fitText(
+          t,
+          Math.min(cellW * every, 2 * Math.min(lx, ctx.width - lx)) - 2,
+          11,
+        ),
         anchor: "middle",
         size: 11,
         fill: MUTED_INK,
@@ -1281,8 +1290,12 @@ export function statCards(
 
 function buildStats(ctx: Ctx): Partial<ChartScene> {
   const cards = statCards(ctx.payload, ctx.dateFormat);
-  const cols = Math.min(cards.length, ctx.width >= 600 ? 3 : 2) || 1;
   const gap = 12;
+  // As many columns as the widest value fits; one a row when even that is tight.
+  const widestValue = Math.max(0, ...cards.map((c) => textWidth(c.value, 24)));
+  let cols = Math.min(cards.length, ctx.width >= 600 ? 3 : 2) || 1;
+  while (cols > 1 && (ctx.width - gap * (cols - 1)) / cols < widestValue + 32)
+    cols--;
   const w = (ctx.width - gap * (cols - 1)) / cols;
   const h = 96;
   const marks: ChartMark[] = [];
@@ -1326,7 +1339,7 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
       t: "text",
       x: x + 16,
       y: y + 58,
-      text: c.value,
+      text: fitText(c.value, w - 32, 24),
       size: 24,
       weight: 600,
       fill: INK,
@@ -1485,15 +1498,15 @@ export function buildChartScene(
       const spec = payload.spec;
       const cells =
         spec.kind === "heatmap"
-          ? new Set(payload.rows.map((r) => String(r[spec.x]))).size *
-            new Set(payload.rows.map((r) => String(r[spec.row]))).size
+          ? new Set(payload.rows.map((r) => heatKey(r[spec.x]))).size *
+            new Set(payload.rows.map((r) => heatKey(r[spec.row]))).size
           : 0;
       // Two rows for one heatmap cell can't both be drawn: the table shows both.
       const duplicate =
         spec.kind === "heatmap" &&
         new Set(
           payload.rows.map(
-            (r) => `${String(r[spec.row])}\u0000${String(r[spec.x])}`,
+            (r) => `${heatKey(r[spec.row])}\u0000${heatKey(r[spec.x])}`,
           ),
         ).size !== payload.rows.length;
       if (negative || duplicate || cells > HEATMAP_MAX_CELLS) {
@@ -1749,7 +1762,7 @@ export function renderChartSvg(
           `<rect x="232" y="${ly - 9}" width="10" height="10" rx="2" fill="${color(l.color)}"/>`,
         );
         parts.push(
-          `<text x="250" y="${ly}" font-size="12" fill="${color(INK)}">${esc(fitText(l.label, width - 420, 12))}</text>`,
+          `<text x="250" y="${ly}" font-size="12" fill="${color(INK)}">${esc(fitText(l.label, width - 250 - (l.detail ? textWidth(l.detail, 12) + 12 : 0), 12))}</text>`,
         );
         if (l.detail)
           parts.push(
@@ -1757,6 +1770,21 @@ export function renderChartSvg(
           );
       });
       y = Math.max(y, bodyY + 24 * scene.legend.length + 8);
+    } else if (scene.drawn === "donut") {
+      // Below the ring at narrow widths: one row per slice, its value and share on the right.
+      scene.legend.forEach((l, i) => {
+        const ly = y + 24 + i * 24;
+        const detailW = l.detail ? textWidth(l.detail, 12) + 12 : 0;
+        parts.push(
+          `<rect x="0" y="${ly - 9}" width="10" height="10" rx="2" fill="${color(l.color)}"/>`,
+          `<text x="18" y="${ly}" font-size="12" fill="${color(INK)}">${esc(fitText(l.label, width - 18 - detailW, 12))}</text>`,
+        );
+        if (l.detail)
+          parts.push(
+            `<text x="${width}" y="${ly}" font-size="12" text-anchor="end" fill="${color(MUTED_INK)}" font-variant-numeric="tabular-nums">${esc(l.detail)}</text>`,
+          );
+      });
+      y += 24 * scene.legend.length + 8;
     } else {
       let lx = 0;
       y += 20;
@@ -1772,7 +1800,7 @@ export function renderChartSvg(
             : `<line ${attrs({ x1: lx, y1: y - 4, x2: lx + 14, y2: y - 4, stroke: color(l.color), "stroke-width": 2, "stroke-dasharray": l.mark === "dash" ? "4 3" : l.dash })}/>`;
         parts.push(
           swatch,
-          `<text x="${lx + 18}" y="${y}" font-size="12" fill="${color(INK)}">${esc(l.label)}</text>`,
+          `<text x="${lx + 18}" y="${y}" font-size="12" fill="${color(INK)}">${esc(fitText(l.label, width - lx - 18, 12))}</text>`,
         );
         lx += w;
       }

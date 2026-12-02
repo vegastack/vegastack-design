@@ -2857,7 +2857,7 @@
         "version": "0.148.1",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-tl0KzXx1OZ8UGdBQHH2Lxbyu/RMTd5ZWcGa8WkwqKRM="
+        "integrity": "sha256-Id2WdoFyHwYFoh4gOCkFeLdN2cO3OWPrG+g2krq9SYM="
       }
     },
     {

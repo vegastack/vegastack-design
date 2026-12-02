@@ -228,3 +228,53 @@ test("several lines differ in pattern, not only colour; exports stay valid XML",
       .querySelector("parsererror"),
   ).toBeNull();
 });
+
+test("narrow exports keep labels inside the image and slice values beside their names", () => {
+  const donut: ChartPayload = {
+    spec: {
+      version: 1,
+      kind: "donut",
+      title: "T",
+      summary: "S.",
+      x: "x",
+      y: "a",
+    },
+    columns: [
+      { field: "x", label: "X", type: "string" },
+      { field: "a", label: "A", type: "number" },
+    ],
+    rows: [
+      { x: "A very long slice name that would never fit at phone width", a: 3 },
+      { x: "B", a: 1 },
+    ],
+    meta: { basis: "measured" },
+  };
+  const { svg } = renderChartSvg(donut, { width: 320 });
+  expect(svg).toContain("75%");
+  const stats = buildChartScene(
+    {
+      spec: {
+        version: 1,
+        kind: "stats",
+        title: "T",
+        summary: "S.",
+        x: "l",
+        y: "v",
+      },
+      columns: [
+        { field: "l", label: "L", type: "string" },
+        { field: "v", label: "V", type: "number" },
+      ],
+      rows: [
+        { l: "Tokens", v: 9_123_456_789_012 },
+        { l: "Tokens", v: 8_123_456_789_012 },
+      ],
+      meta: { basis: "measured" },
+    },
+    { width: 320 },
+  );
+  for (const m of stats.marks)
+    if (m.t === "rect") expect(m.x + m.w).toBeLessThanOrEqual(320);
+  const rects = stats.marks.filter((m) => m.t === "rect");
+  expect(new Set(rects.map((m) => (m.t === "rect" ? m.x : 0))).size).toBe(1);
+});
