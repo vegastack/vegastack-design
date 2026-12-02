@@ -422,7 +422,7 @@ export function ChartFullScreen({
     );
   })();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent
         size="fullscreen"
         data-slot="chart-full-screen"

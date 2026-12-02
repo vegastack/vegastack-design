@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.152.0 sha256-lWZC4cEh5EWizuvrHtnWlsnWz6vdDeaP2jc8SpzWa0Q=
+// @vegastack chart-card@0.152.0 sha256-NYrgsDVHzfNUCbWgYSYalPDkWXigeU2AjFu2QdTtsQM=
 
 "use client";
 
@@ -422,7 +422,7 @@ export function ChartFullScreen({
     );
   })();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent
         size="fullscreen"
         data-slot="chart-full-screen"
