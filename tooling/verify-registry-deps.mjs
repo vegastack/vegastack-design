@@ -106,6 +106,11 @@ function registrySpecifier(specifier) {
   // A vendored animated icon (`@/components/ui/icons/search`) is the item `icon-search`.
   const icon = /^@\/components\/ui\/icons\/([a-z0-9-]+)$/.exec(specifier)?.[1];
   if (icon) return `icon-${icon}`;
+  // A lib may import a sibling lib relatively (`./chart-check`): consumers' servers and workers
+  // load some libs without the `@/` alias (the web app's engine, drizzle-kit), so a lib another
+  // server-side lib imports is reached by a relative path.
+  const sibling = /^\.\/([a-z0-9-]+)(?:\.ts)?$/.exec(specifier)?.[1];
+  if (sibling) return sibling;
   return /^@\/(?:components\/ui|lib)\/([a-z0-9-]+)(?:\/|$)/.exec(
     specifier,
   )?.[1];
