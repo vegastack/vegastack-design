@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.148.1 sha256-wGDFkIys3fsrKX5oJX2aEST+QIlhdbAhM4f+AdG+Pb4=
+// @vegastack chart-view@0.148.1 sha256-Ty4r83J4nz2rGvvKiDRkIDixc1O64xhDsOaUGVGIYuc=
 
 "use client";
 
@@ -15,6 +15,7 @@ import {
   buildChartScene,
   CHART_WIDTHS,
   chartTable,
+  safeChartSummary,
   statCards,
   type ChartHit,
   type ChartLegendItem,
@@ -214,24 +215,35 @@ export function ChartLegendList({
     >
       {items.map((item) => {
         const off = hidden?.has(item.key) ?? false;
-        const swatch = (
-          <span
-            aria-hidden
-            data-mark={item.mark}
-            className={cn(
-              "shrink-0",
-              item.mark === "box"
-                ? "size-2 rounded-mark"
-                : "h-0 w-3.5 border-t-2",
-              item.mark === "dash" && "border-dashed",
-            )}
-            style={
-              item.mark === "box"
-                ? { backgroundColor: item.color }
-                : { borderColor: item.color }
-            }
-          />
-        );
+        // A line's swatch is drawn with its own pattern, so the legend matches the line.
+        const swatch =
+          item.mark === "box" ? (
+            <span
+              aria-hidden
+              data-mark="box"
+              className="size-2 shrink-0 rounded-mark"
+              style={{ backgroundColor: item.color }}
+            />
+          ) : (
+            <svg
+              aria-hidden
+              data-mark={item.mark}
+              width="14"
+              height="4"
+              viewBox="0 0 14 4"
+              className="shrink-0"
+            >
+              <line
+                x1="0"
+                y1="2"
+                x2="14"
+                y2="2"
+                stroke={item.color}
+                strokeWidth="2"
+                strokeDasharray={item.mark === "dash" ? "4 3" : item.dash}
+              />
+            </svg>
+          );
         const text = (
           <>
             {swatch}
@@ -345,7 +357,7 @@ function Tip({ hit, width }: { hit: ChartHit; width: number }) {
     <div
       data-slot="chart-tooltip"
       role="presentation"
-      className="pointer-events-none absolute z-10 grid max-w-72 min-w-32 -translate-x-1/2 -translate-y-full gap-1.5 rounded-item border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
+      className="absolute z-10 grid max-w-72 min-w-32 -translate-x-1/2 -translate-y-full gap-1.5 rounded-item border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
       style={{ left, top: Math.max(hit.ay - 8, 0) }}
     >
       <div className="font-medium">{hit.title}</div>
@@ -421,15 +433,35 @@ function Plot({
   }, []);
 
   const pick = (clientX: number, clientY: number, el: SVGSVGElement) => {
-    const box = el.getBoundingClientRect();
-    const k = scene.width / (box.width || scene.width);
-    const x = (clientX - box.left) * k;
-    const y = (clientY - box.top) * k;
-    const i = scene.hits.findIndex(
-      (h) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h,
-    );
+    // Screen to viewBox units through the SVG's own matrix, whatever its drawn width.
+    const ctm = el.getScreenCTM();
+    if (!ctm) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+    const i = scene.hits.findIndex((h) => {
+      if (h.arc) {
+        // A slice is its ring sector: the radius and the angle, not a box.
+        const dx = p.x - h.arc.cx;
+        const dy = p.y - h.arc.cy;
+        const r = Math.hypot(dx, dy);
+        if (r < h.arc.r0 || r > h.arc.r1) return false;
+        let ang = Math.atan2(dy, dx);
+        while (ang < h.arc.a0) ang += Math.PI * 2;
+        return ang <= h.arc.a1;
+      }
+      return p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h;
+    });
     return i < 0 ? null : i;
   };
+
+  // The tooltip stays while it is hovered, and Escape dismisses it wherever focus is (WCAG 1.4.13).
+  React.useEffect(() => {
+    if (active === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActive(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const n = scene.hits.length;
@@ -470,6 +502,7 @@ function Plot({
     >
       <div
         className={cn("relative min-w-0", beside ? "w-52 shrink-0" : "w-full")}
+        onPointerLeave={() => setActive(null)}
       >
         <svg
           role="group"
@@ -488,7 +521,6 @@ function Plot({
           onPointerMove={(e) =>
             setActive(pick(e.clientX, e.clientY, e.currentTarget))
           }
-          onPointerLeave={() => setActive(null)}
           onClick={(e) => {
             const i = pick(e.clientX, e.clientY, e.currentTarget);
             const h = i === null ? null : scene.hits[i];
@@ -587,8 +619,7 @@ export function Chart({
   const summaryId = React.useId();
   const checked = React.useMemo(() => validateChartPayload(input), [input]);
   if (!checked.ok) {
-    const summary = (input as { spec?: { summary?: unknown } } | null)?.spec
-      ?.summary;
+    const summary = safeChartSummary(input);
     return (
       <div
         data-slot="chart-view"
@@ -596,7 +627,7 @@ export function Chart({
         className={cn("text-sm", className)}
         {...props}
       >
-        {typeof summary === "string" ? (
+        {summary ? (
           <p>{summary}</p>
         ) : (
           <p className="text-muted-foreground">This chart couldn’t be shown.</p>

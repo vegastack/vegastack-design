@@ -1,4 +1,4 @@
-// @vegastack chart-csv@0.148.1 sha256-BbRaORRiCw0U4nHSy4C4B/e4V2IUXQ1D8GIhgwKW91I=
+// @vegastack chart-csv@0.148.1 sha256-BjKIY+z0Us1zcXyzGvnS9cJ+cWu/QckyU4nl/zPDDSc=
 
 import {
   effectiveFormats,
@@ -54,9 +54,12 @@ function numberCell(
   switch (format) {
     case "usd":
       return microUsdDecimal(value);
-    case "percent":
-      // A fraction as a percent number, without float noise: 0.256 → 25.6.
-      return String(Number((value * 100).toPrecision(12)));
+    case "percent": {
+      // A fraction as a percent number by moving the decimal point, so no digit is lost or
+      // invented: 0.256 → 25.6, 0.123456789012345 → 12.3456789012345.
+      const t = String(value);
+      return String(t.includes("e") ? value * 100 : Number(`${t}e2`));
+    }
     default:
       return String(value);
   }
@@ -92,17 +95,37 @@ export function chartCsv(payload: ChartPayload): string {
     );
   });
   const lines = [header.join(",")];
+  const UNITS = new Set<unknown>([
+    "number",
+    "percent",
+    "duration",
+    "bytes",
+    "usd",
+  ]);
   for (const row of payload.rows) {
+    // A stat card's unit: its own, else the column's or the spec's, the same as on screen; the
+    // unit column says it even when the row left it out.
+    const rowUnit =
+      unitField && UNITS.has(row[unitField])
+        ? (row[unitField] as ChartValueFormat)
+        : undefined;
+    const cardUnit = (f: string) =>
+      rowUnit ?? formats.get(f) ?? columns.get(f)?.format ?? "number";
     lines.push(
       fields
         .map((f) => {
+          if (unitField && f === unitField && perCard.size)
+            return csvCell(
+              rowUnit ?? cardUnit(spec.kind === "stats" ? spec.y : f),
+              {
+                text: true,
+              },
+            );
           const v: ChartCell | undefined = row[f];
           if (v == null) return "";
           if (typeof v === "number")
             return csvCell(
-              perCard.has(f) && unitField && row[unitField] === "usd"
-                ? microUsdDecimal(v)
-                : numberCell(v, formatOf(f)),
+              numberCell(v, perCard.has(f) ? cardUnit(f) : formatOf(f)),
               { text: false },
             );
           if (typeof v === "boolean")

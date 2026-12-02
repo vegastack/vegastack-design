@@ -89,3 +89,142 @@ test("days before the number existed are marked, not drawn as zero", () => {
     scene.marks.some((m) => m.t === "rect" && m.fill === "url(#chart-hatch)"),
   ).toBe(true);
 });
+
+const twoSeries = (
+  rows: Record<string, number | string | null>[],
+  kind: "bar" | "area" = "bar",
+  stacked = false,
+): ChartPayload => ({
+  spec: {
+    version: 1,
+    kind,
+    title: "T",
+    summary: "S.",
+    x: "x",
+    series: [{ field: "a" }, { field: "b" }],
+    ...(kind === "area" ? { stacked } : {}),
+  } as ChartPayload["spec"],
+  columns: [
+    { field: "x", label: "X", type: "string" },
+    { field: "a", label: "A", type: "number" },
+    { field: "b", label: "B", type: "number" },
+  ],
+  rows,
+  meta: { basis: "measured" },
+});
+
+test("dense side-by-side bars never get a negative width", () => {
+  const rows = Array.from({ length: 500 }, (_, i) => ({
+    x: `r${i}`,
+    a: i,
+    b: i + 1,
+  }));
+  const scene = buildChartScene(twoSeries(rows));
+  for (const m of scene.marks)
+    if (m.t === "rect") expect(m.w).toBeGreaterThan(0);
+});
+
+test("a missing value breaks an area's fill; negatives stack below zero", () => {
+  const gap = buildChartScene(
+    twoSeries(
+      [
+        { x: "1", a: 1, b: 1 },
+        { x: "2", a: null, b: 1 },
+        { x: "3", a: 2, b: 1 },
+      ],
+      "area",
+    ),
+  );
+  const fill = gap.marks.find(
+    (m) => m.t === "path" && m.fill && m.series === "a",
+  );
+  expect(fill).toBeUndefined();
+  const neg = buildChartScene(
+    twoSeries(
+      [
+        { x: "1", a: 10, b: -5 },
+        { x: "2", a: 10, b: -5 },
+      ],
+      "area",
+      true,
+    ),
+  );
+  const zeroY = neg.plot.y + neg.plot.h * (10 / 15);
+  const bLine = neg.marks.find(
+    (m) => m.t === "path" && m.stroke && m.series === "b",
+  );
+  const y = Number(
+    /M[\d.]+ ([\d.]+)/.exec(bLine && bLine.t === "path" ? bLine.d : "")?.[1],
+  );
+  expect(y).toBeGreaterThan(zeroY - 1);
+});
+
+test("negatives and sparse grids draw as the table; empty donuts don't claim zero", () => {
+  const ranked = buildChartScene({
+    spec: {
+      version: 1,
+      kind: "ranked",
+      title: "T",
+      summary: "S.",
+      x: "x",
+      y: "a",
+    },
+    columns: [
+      { field: "x", label: "X", type: "string" },
+      { field: "a", label: "A", type: "number" },
+    ],
+    rows: [
+      { x: "One", a: -10 },
+      { x: "Two", a: 5 },
+    ],
+    meta: { basis: "measured" },
+  });
+  expect(ranked.drawn).toBe("table");
+  const donut = buildChartScene({
+    spec: {
+      version: 1,
+      kind: "donut",
+      title: "T",
+      summary: "S.",
+      x: "x",
+      y: "a",
+    },
+    columns: [
+      { field: "x", label: "X", type: "string" },
+      { field: "a", label: "A", type: "number" },
+    ],
+    rows: [
+      { x: "One", a: null },
+      { x: "Two", a: null },
+    ],
+    meta: { basis: "measured" },
+  });
+  expect(donut.empty).toBe(true);
+  expect(donut.legend.map((l) => l.detail)).toEqual(["—", "—"]);
+});
+
+test("several lines differ in pattern, not only colour; exports stay valid XML", () => {
+  const scene = buildChartScene(
+    twoSeries(
+      [
+        { x: "1", a: 1, b: 2 },
+        { x: "2", a: 2, b: 1 },
+      ],
+      "area",
+    ),
+  );
+  const dashes = scene.marks
+    .filter((m) => m.t === "path" && m.stroke)
+    .map((m) => (m.t === "path" ? m.dash : ""));
+  expect(new Set(dashes).size).toBe(2);
+  const svg = renderChartSvg(twoSeries([{ x: "a\u0000b", a: 1, b: 2 }])).svg;
+  expect(svg).not.toContain("\u0000");
+  expect(() =>
+    new DOMParser().parseFromString(svg, "image/svg+xml"),
+  ).not.toThrow();
+  expect(
+    new DOMParser()
+      .parseFromString(svg, "image/svg+xml")
+      .querySelector("parsererror"),
+  ).toBeNull();
+});

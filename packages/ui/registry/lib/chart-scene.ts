@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.148.1 sha256-vaJ6DeS+PjxuYs9ql+l7l21hmDl8k27LW/ZpixfDT08=
+// @vegastack chart-scene@0.148.1 sha256-UdIeM2kkdvflSHfWWOsCNlot3PNRfl59j6N6646gOGQ=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -118,6 +118,8 @@ export interface ChartLegendItem {
   label: string;
   color: string;
   mark: "line" | "dash" | "box";
+  /** A line's pattern (`SERIES_DASHES`), so the legend matches the line. */
+  dash?: string;
   /** A slice's value and share, shown beside its name. */
   detail?: string;
 }
@@ -145,6 +147,15 @@ export interface ChartHit {
   rows: ChartTipRow[];
   /** The source row, for drill-down. */
   row: number;
+  /** A donut slice's ring sector, for exact pointer targeting (radians from 12 o'clock's −π/2). */
+  arc?: {
+    cx: number;
+    cy: number;
+    r0: number;
+    r1: number;
+    a0: number;
+    a1: number;
+  };
 }
 
 /** The table view and CSV model: formatted text per cell, plus the column's unit. */
@@ -320,6 +331,19 @@ export function barPath(
     return `M${round1(X + rr)} ${Y}H${round1(X + W - rr)}Q${round1(X + W)} ${Y} ${round1(X + W)} ${round1(Y + rr)}V${round1(Y + H - rr)}Q${round1(X + W)} ${round1(Y + H)} ${round1(X + W - rr)} ${round1(Y + H)}H${round1(X + rr)}Q${X} ${round1(Y + H)} ${X} ${round1(Y + H - rr)}V${round1(Y + rr)}Q${X} ${Y} ${round1(X + rr)} ${Y}z`;
   return `M${X} ${round1(Y + H)}V${round1(Y + rr)}Q${X} ${Y} ${round1(X + rr)} ${Y}H${round1(X + W - rr)}Q${round1(X + W)} ${Y} ${round1(X + W)} ${round1(Y + rr)}V${round1(Y + H)}z`;
 }
+
+/**
+ * Line patterns by series order, so several lines differ in more than colour (WCAG 1.4.1), in the
+ * live chart, the legend and the static export alike. The comparison's "4 3" is its own.
+ */
+export const SERIES_DASHES = [
+  "",
+  "1 3",
+  "8 3",
+  "8 3 1 3",
+  "2 2",
+  "12 3",
+] as const;
 
 interface Measure {
   key: string;
@@ -625,6 +649,9 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
     const groups = stacked ? 1 : Math.max(visible.length, 1);
     const inner = Math.min(band * 0.72, 48 * groups);
     const bw = inner / groups;
+    // Side-by-side bars keep a 2px gap only while there is room; a dense chart draws hairlines,
+    // never a negative width.
+    const gap = groups > 1 && bw > 6 ? 2 : 0;
     rows.forEach((row, i) => {
       let pos = 0;
       let neg = 0;
@@ -655,9 +682,9 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
             .every((mm) => !isNum(row[mm.key]) || row[mm.key] === 0);
         marks.push({
           t: "rect",
-          x: round1(stacked ? left : left + bw * k + (groups > 1 ? 1 : 0)),
+          x: round1(stacked ? left : left + bw * k + gap / 2),
           y: round1(top),
-          w: round1(stacked ? inner : bw - (groups > 1 ? 2 : 0)),
+          w: round1(Math.max(0.5, stacked ? inner : bw - gap)),
           h: round1(h),
           fill: m.color,
           r: last ? 3 : 0,
@@ -669,33 +696,63 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       });
     });
   } else {
-    const base: number[] = rows.map(() => 0);
+    // Stacks grow up from zero for positives and down for negatives, as the scale was built.
+    const posBase: number[] = rows.map(() => 0);
+    const negBase: number[] = rows.map(() => 0);
     visible.forEach((m) => {
       const pts = rows.map((row, i) => {
         const v = row[m.key];
         if (!isNum(v)) return null;
-        const start = stacked ? base[i]! : 0;
-        if (stacked) base[i] = start + v;
+        let start = 0;
+        if (stacked) {
+          const bases = v >= 0 ? posBase : negBase;
+          start = bases[i]!;
+          bases[i] = start + v;
+        }
         return { x: cx(i), y: yOf(start + v), y0: yOf(start) };
       });
       const d = linePath(pts);
       if (spec.kind === "area") {
-        const runs = pts.filter((p): p is NonNullable<typeof p> => !!p);
-        if (runs.length > 1) {
-          const back = [...runs].reverse().map((p) => ({ x: p.x, y: p.y0 }));
-          const lower = stacked
-            ? linePath(back).replace(/^M/, "L")
-            : `L${round1(runs[runs.length - 1]!.x)} ${round1(zero)}L${round1(runs[0]!.x)} ${round1(zero)}`;
+        // One closed fill per run of values: a missing day breaks the fill as it breaks the line.
+        const runs: NonNullable<(typeof pts)[number]>[][] = [];
+        let run: NonNullable<(typeof pts)[number]>[] = [];
+        for (const p of pts) {
+          if (p) run.push(p);
+          else if (run.length) {
+            runs.push(run);
+            run = [];
+          }
+        }
+        if (run.length) runs.push(run);
+        const fill = runs
+          .filter((r) => r.length > 1)
+          .map((r) => {
+            const lower = stacked
+              ? linePath(
+                  [...r].reverse().map((p) => ({ x: p.x, y: p.y0 })),
+                ).replace(/^M/, "L")
+              : `L${round1(r[r.length - 1]!.x)} ${round1(zero)}L${round1(r[0]!.x)} ${round1(zero)}`;
+            return `${linePath(r)}${lower}Z`;
+          })
+          .join("");
+        if (fill)
           marks.push({
             t: "path",
-            d: `${linePath(runs)}${lower}Z`,
+            d: fill,
             fill: m.color,
             fillOpacity: visible.length > 1 && !stacked ? 0.08 : 0.14,
             series: m.key,
           });
-        }
       }
-      marks.push({ t: "path", d, stroke: m.color, width: 2, series: m.key });
+      const dash = SERIES_DASHES[all.indexOf(m) % SERIES_DASHES.length];
+      marks.push({
+        t: "path",
+        d,
+        stroke: m.color,
+        width: 2,
+        dash: dash || undefined,
+        series: m.key,
+      });
       // The last point gets a dot, so the line's end reads as "now".
       const lastPt = [...pts].reverse().find((p) => p);
       if (lastPt)
@@ -774,11 +831,14 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
   }));
 
   const legend: ChartLegendItem[] = [
-    ...all.map((m) => ({
+    ...all.map((m, i) => ({
       key: m.key,
       label: m.label,
       color: m.color,
       mark: bars ? ("box" as const) : ("line" as const),
+      dash: bars
+        ? undefined
+        : SERIES_DASHES[i % SERIES_DASHES.length] || undefined,
     })),
     ...(cmp
       ? [
@@ -962,6 +1022,9 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
 
 // ---------- donut ----------
 
+/** The most cells a heatmap draws; a sparser grid draws as the table. */
+export const HEATMAP_MAX_CELLS = 2000;
+
 /** The most slices a donut draws; more draws as ranked bars. */
 export const DONUT_MAX_SLICES = 6;
 
@@ -972,12 +1035,21 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
   const slices = rows.map((row, i) => ({
     key: `slice-${i}`,
     label: xText(ctx, spec.x, row[spec.x]),
-    value: isNum(row[spec.y]) ? Math.max(0, row[spec.y] as number) : 0,
+    value: isNum(row[spec.y]) ? (row[spec.y] as number) : null,
     color: colors[i]!,
     row: i,
   }));
-  const shown = slices.filter((s) => !ctx.hidden.has(s.key));
-  const total = shown.reduce((s, x) => s + x.value, 0);
+  // Slices with no value are left out of the ring and read "—"; they are never 0.
+  const shown = slices.filter(
+    (s): s is typeof s & { value: number } =>
+      s.value !== null && !ctx.hidden.has(s.key),
+  );
+  const total = shown.reduce((sum, x) => sum + x.value, 0);
+  // The centre shows the parts' total only while it is exact.
+  const exactTotal =
+    shown.length > 0 &&
+    (!shown.every((x) => Number.isInteger(x.value)) ||
+      Number.isSafeInteger(total));
   const size = 200;
   const cxp = size / 2;
   const cyp = size / 2;
@@ -1018,6 +1090,7 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
       h: 24,
       ax: round1(cxp + r1 * Math.cos(mid)),
       ay: round1(cyp + r1 * Math.sin(mid)),
+      arc: { cx: cxp, cy: cyp, r0, r1, a0: a, a1: a + sweep },
       title: s.label,
       rows: [
         {
@@ -1034,7 +1107,7 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
     t: "text",
     x: cxp,
     y: cyp + 2,
-    text: valueText(ctx, spec.y, total),
+    text: exactTotal ? valueText(ctx, spec.y, total) : "—",
     anchor: "middle",
     size: 20,
     weight: 600,
@@ -1060,9 +1133,9 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
       label: s.label,
       color: s.color,
       mark: "box" as const,
-      detail: `${valueText(ctx, spec.y, s.value)}${total && !ctx.hidden.has(s.key) ? ` · ${formatPercent(s.value / total)}` : ""}`,
+      detail: `${valueText(ctx, spec.y, s.value)}${s.value !== null && total && !ctx.hidden.has(s.key) ? ` · ${formatPercent(s.value / total)}` : ""}`,
     })),
-    empty: total === 0,
+    empty: shown.length === 0 || total === 0,
   };
 }
 
@@ -1386,17 +1459,32 @@ export function buildChartScene(
       part = buildCartesian(ctx);
       break;
     case "ranked":
-      part = buildRanked(ctx);
-      break;
     case "donut":
-      if (payload.rows.length > DONUT_MAX_SLICES) {
+    case "heatmap": {
+      // Bars from zero, slices and shaded cells can't show a negative honestly, and a sparse grid
+      // can't stay small: those draw as the table, with every number as written.
+      const fields = measuresOf(ctx).map((m) => m.key);
+      if (payload.spec.kind !== "ranked") fields.push(payload.spec.y);
+      const negative = payload.rows.some((r) =>
+        fields.some((f) => isNum(r[f]) && (r[f] as number) < 0),
+      );
+      const spec = payload.spec;
+      const cells =
+        spec.kind === "heatmap"
+          ? new Set(payload.rows.map((r) => String(r[spec.x]))).size *
+            new Set(payload.rows.map((r) => String(r[spec.row]))).size
+          : 0;
+      if (negative || cells > HEATMAP_MAX_CELLS) {
+        drawn = "table";
+        part = buildTable(ctx, table);
+      } else if (spec.kind === "ranked") part = buildRanked(ctx);
+      else if (spec.kind === "heatmap") part = buildHeatmap(ctx);
+      else if (payload.rows.length > DONUT_MAX_SLICES) {
         drawn = "ranked";
         part = buildRanked(ctx);
       } else part = buildDonut(ctx);
       break;
-    case "heatmap":
-      part = buildHeatmap(ctx);
-      break;
+    }
     case "stats":
       part = buildStats(ctx);
       break;
@@ -1470,8 +1558,13 @@ function resolver(theme: "light" | "dark") {
   };
 }
 
+/** Text made safe for XML: escaped, and characters XML forbids (controls, lone surrogates) dropped. */
 const esc = (s: string) =>
   s
+    .replace(
+      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/gu,
+      "",
+    )
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -1548,6 +1641,29 @@ function marksToSvg(
   return out.join("");
 }
 
+/**
+ * An invalid payload's summary, read without running any getter: own data properties only, a
+ * one-line string. `null` when there isn't one.
+ */
+export function safeChartSummary(input: unknown): string | null {
+  try {
+    if (!input || typeof input !== "object") return null;
+    const spec = Reflect.getOwnPropertyDescriptor(input, "spec");
+    if (
+      !spec ||
+      !("value" in spec) ||
+      !spec.value ||
+      typeof spec.value !== "object"
+    )
+      return null;
+    const summary = Reflect.getOwnPropertyDescriptor(spec.value, "summary");
+    const v = summary && "value" in summary ? summary.value : null;
+    return typeof v === "string" && v.trim() ? v.slice(0, 200) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Options for `renderChartSvg`. */
 export interface RenderChartSvgOptions {
   /** @default "page" (720) */
@@ -1575,11 +1691,7 @@ export function renderChartSvg(
   const font = `font-family="Geist, ui-sans-serif, system-ui, sans-serif"`;
   const checked = validateChartPayload(input);
   if (!checked.ok) {
-    const summary =
-      typeof (input as { spec?: { summary?: unknown } })?.spec?.summary ===
-      "string"
-        ? (input as { spec: { summary: string } }).spec.summary
-        : "This chart couldn't be drawn.";
+    const summary = safeChartSummary(input) ?? "This chart couldn't be drawn.";
     const height = 48;
     return {
       width,
@@ -1635,7 +1747,7 @@ export function renderChartSvg(
         const swatch =
           l.mark === "box"
             ? `<rect x="${lx}" y="${y - 9}" width="10" height="10" rx="2" fill="${color(l.color)}"/>`
-            : `<line x1="${lx}" y1="${y - 4}" x2="${lx + 14}" y2="${y - 4}" stroke="${color(l.color)}" stroke-width="2"${l.mark === "dash" ? ` stroke-dasharray="4 3"` : ""}/>`;
+            : `<line ${attrs({ x1: lx, y1: y - 4, x2: lx + 14, y2: y - 4, stroke: color(l.color), "stroke-width": 2, "stroke-dasharray": l.mark === "dash" ? "4 3" : l.dash })}/>`;
         parts.push(
           swatch,
           `<text x="${lx + 18}" y="${y}" font-size="12" fill="${color(INK)}">${esc(l.label)}</text>`,

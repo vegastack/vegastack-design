@@ -2857,7 +2857,7 @@
         "version": "0.148.1",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-vaJ6DeS+PjxuYs9ql+l7l21hmDl8k27LW/ZpixfDT08="
+        "integrity": "sha256-UdIeM2kkdvflSHfWWOsCNlot3PNRfl59j6N6646gOGQ="
       }
     },
     {
@@ -2883,7 +2883,7 @@
         "version": "0.148.1",
         "whenToUse": "Exporting a chart's data (the card's CSV action, a drill-down's export).",
         "whenNotToUse": "Reading CSV; the app's own reader does that.",
-        "integrity": "sha256-BbRaORRiCw0U4nHSy4C4B/e4V2IUXQ1D8GIhgwKW91I="
+        "integrity": "sha256-BjKIY+z0Us1zcXyzGvnS9cJ+cWu/QckyU4nl/zPDDSc="
       }
     },
     {
@@ -19104,7 +19104,7 @@
         "version": "0.148.1",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-wGDFkIys3fsrKX5oJX2aEST+QIlhdbAhM4f+AdG+Pb4="
+        "integrity": "sha256-Ty4r83J4nz2rGvvKiDRkIDixc1O64xhDsOaUGVGIYuc="
       }
     },
     {

@@ -25697,7 +25697,7 @@
           "attributes": [
             {
               "name": "data-mark",
-              "values": []
+              "values": ["box"]
             },
             {
               "name": "data-slot",
@@ -62738,6 +62738,33 @@
         },
         {
           "name": "STATIC_TABLE_ROWS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HEATMAP_MAX_CELLS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "safeChartSummary",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SERIES_DASHES",
           "kind": "component-constant",
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {

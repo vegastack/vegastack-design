@@ -47,3 +47,36 @@ test("money is exact dollars from micro-USD, with the unit in the header", () =>
   );
   expect(chartCsvFilename('Cost: "by person"')).toBe("Cost by person.csv");
 });
+
+test("percentages keep every digit; a stat card's unit is written even when its row left it out", () => {
+  const pct: ChartPayload = {
+    spec: { version: 1, kind: "table", title: "Share", summary: "One." },
+    columns: [
+      { field: "share", label: "Share", type: "number", format: "percent" },
+    ],
+    rows: [{ share: 0.123456789012345 }],
+    meta: { basis: "measured" },
+  };
+  expect(chartCsv(pct).split("\r\n")[1]).toBe(`"12.3456789012345"`);
+  const stats: ChartPayload = {
+    spec: {
+      version: 1,
+      kind: "stats",
+      title: "Cost",
+      summary: "One.",
+      x: "label",
+      y: "value",
+      unit: "unit",
+    },
+    columns: [
+      { field: "label", label: "Measure", type: "string" },
+      { field: "value", label: "Value", type: "number", format: "usd" },
+      { field: "unit", label: "Unit", type: "string" },
+    ],
+    rows: [{ label: "Provider cost", value: 4_200, unit: null }],
+    meta: { basis: "estimated" },
+  };
+  expect(chartCsv(stats).split("\r\n")[1]).toBe(
+    `"Provider cost","0.0042","usd"`,
+  );
+});
