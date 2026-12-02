@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.153.0] — December 2, 2026
+
+<!-- assembled from 1 changeset: 8fb11a4ad304 -->
+
+### 🧩 New components
+
+- New **Range Picker**: the analytics range control — Last 7, 30 and 90 days, This month, Last month, This quarter, Year to date and always **Custom range** (any start and end within the last 365 days), **Compare to previous period**, and the note that days are counted in the workspace's time zone. New lib **analytics-range**: `AnalyticsRange` (`{ preset, from, to, compare }` in calendar days), `resolvePreset`, `previousPeriod`, `clampRange`, `todayIn`, `formatRange` and `defaultRange` — the same object agents’ tools take, so a page, its export and the Assistant read the same days. **DateRangePicker** gains `onOpenChange`.
+  [`ac87edc`](https://github.com/VegaStack/vegastack-design/commit/ac87edc)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.152.0 → 0.153.0.
+
 ## [0.152.0] — December 2, 2026
 
 <!-- assembled from 2 changesets: 4ee0b16e234f -->

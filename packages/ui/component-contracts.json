@@ -17309,8 +17309,8 @@
         "@vegastack/relative-time"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "testFiles": ["packages/ui/registry/ui/range-picker.test.tsx"],
