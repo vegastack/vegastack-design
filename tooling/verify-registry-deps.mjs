@@ -132,19 +132,19 @@ function registrySpecifier(specifier, path = "") {
 // A shipped `lib` file: the files consumers copy into their `@/lib` and may load unbundled.
 const isRegistryLib = (path) =>
   /(?:^|[\\/])registry[\\/]lib[\\/][^\\/]+$/.test(path);
-// A relative specifier that names its file: `./x.ts`, `../y.mts`, `./z.json` …
-const hasExtension = (specifier) =>
-  /\.[a-z]+$/i.test(specifier.split("/").pop());
+// A relative specifier that names the TypeScript file itself. Not `./x.js`: TypeScript maps it to
+// `x.ts`, but Node's type stripping looks for `x.js`, which no consumer has.
+const namesTsFile = (specifier) => /\.tsx?$/.test(specifier);
 
 function importedRegistryItems(src, path) {
   const imported = new Set();
-  const extensionless = [];
+  const unnamed = [];
   const kind = path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(path, src, ts.ScriptTarget.Latest, true, kind);
   function addSpecifier(node) {
     if (!node || !ts.isStringLiteralLike(node)) return;
-    if (/^\.\.?\//.test(node.text) && !hasExtension(node.text))
-      extensionless.push(node.text);
+    if (/^\.\.?\//.test(node.text) && !namesTsFile(node.text))
+      unnamed.push(node.text);
     const item = registrySpecifier(node.text, path);
     if (item) imported.add(item);
   }
@@ -161,7 +161,7 @@ function importedRegistryItems(src, path) {
     ts.forEachChild(node, visit);
   }
   visit(sf);
-  return { imported, extensionless };
+  return { imported, unnamed };
 }
 
 /**
@@ -211,9 +211,9 @@ export function checkRegistryDeps({
       const found = importedRegistryItems(src, f.path);
       for (const name of found.imported) imported.add(owner.get(name) ?? name);
       if (isRegistryLib(f.path))
-        for (const specifier of found.extensionless)
+        for (const specifier of found.unnamed)
           problems.push(
-            `${item.name}: ${f.path} imports "${specifier}" without its extension — a registry lib names the file (\`${specifier}.ts\`) so consumers can load it unbundled`,
+            `${item.name}: ${f.path} imports "${specifier}" — a registry lib names its relative import's .ts file (\`./<name>.ts\`) so consumers can load it unbundled`,
           );
     }
     // A multi-file item may import its own sibling files — self-references are not deps.
@@ -452,9 +452,16 @@ function selfTest() {
       problems([
         lib("chart-spec", ["@vegastack/chart-check"]),
         lib("chart-check"),
-      ]).some((p) =>
-        p.includes('imports "./chart-check" without its extension'),
-      ),
+      ]).some((p) => p.includes('imports "./chart-check" —')),
+    );
+    files["packages/ui/registry/lib/chart-format.ts"] =
+      'export * from "./chart-check.js";\n';
+    claim(
+      "a registry lib's `.js` spelling of a `.ts` sibling is rejected",
+      problems([
+        lib("chart-format", ["@vegastack/chart-check"]),
+        lib("chart-check"),
+      ]).some((p) => p.includes('imports "./chart-check.js" —')),
     );
     claim(
       "a registry lib's relative import with its extension passes",
