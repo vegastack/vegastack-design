@@ -1,0 +1,136 @@
+---
+title: Data visualisation
+description: How VegaStack shows numbers — the form to pick, what colours mean, how numbers stay exact, ChartSpec, and how a new kind is added.
+audience: public
+---
+
+Charts in VegaStack are drawn from one contract, **ChartSpec v1**, by one kit, so a chart looks
+and reads the same on an analytics page, in an agent's answer, in the phone app and in an
+exported document. Pages and agents describe _what_ to show; the design system decides how it
+looks.
+
+## Pick the form first
+
+| The question                     | The form                                                                          |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| One number, or up to six         | Stat cards (`stats`, [KpiCard](/docs/components/kpi-card))                        |
+| How something changed over time  | Line or area, with the previous period dashed                                     |
+| Parts of a total over time       | Stacked bar                                                                       |
+| Shares of one whole              | Donut, six slices at most (more draws as ranked bars)                             |
+| Which items lead                 | Ranked bars; split a bar into parts with `series`                                 |
+| A value over two categories      | [Heatmap](/docs/components/heatmap)                                               |
+| How many pass each step          | [Funnel Chart](/docs/components/funnel-chart)                                     |
+| Who is still active, by start    | [Cohort Grid](/docs/components/cohort-grid)                                       |
+| How much of a limit is used      | [Meter](/docs/components/meter)                                                   |
+| Exact values people read or sort | A table (`table`, [Data Cells](/docs/components/data-cells) for bars and changes) |
+
+Never two y-axes. One chart shows one unit: cost and counts are two charts.
+
+## Colour means something
+
+- **Categories** take the calm order `1, 2, 7, 3, 8, 4` of `--chart-1…8` from `seriesTone(i)` in
+  the **chart-tones** lib. `chart-5` and `chart-6` are reds, kept for failures, so nothing else
+  looks like one.
+- **Outcomes** take their status tone everywhere (`OUTCOME_TONES`): Finished `success`, Failed
+  `danger` (drawn in `--destructive`), Stopped `warning`, Needs approval `info`, No activity
+  `neutral`.
+- **One measure keeps one hue** in tiles and charts alike: tokens `chart-1`, cost `chart-2`.
+- **The previous period** is a dashed line in `--chart-muted`, never a hue.
+- **A value with no basis** is `--chart-unknown`, never drawn as zero.
+- **ChartSpec heatmaps and cohort grids** step through `--chart-seq-1…7`; zero is the empty cell,
+  never the faintest step. (The standalone [Heatmap](/docs/components/heatmap) component keeps its
+  five steps of `--chart-single`.) **Change maps** use `--chart-div-1…7` (blue down, grey middle,
+  red up).
+- Colour is never the only signal: charts with several series have a legend and different line
+  patterns, plotted charts show values on hover and tap, every chart has a table view, and a
+  change carries its arrow and its words.
+
+Specs and agents name a meaning (`tone: "danger"`) or nothing — never a colour.
+
+## Numbers stay exact
+
+The server keeps whole numbers and the kit formats them once, at display, with the **chart-format**
+lib:
+
+- **Money** is micro-USD (1 USD = 1,000,000). It keeps its cents, and small amounts keep more
+  decimals: a charge never reads `$0.00` (`$0.0042`, `<$0.0001`).
+- **Percentages** come from whole numerators and denominators and are rounded once: a non-zero
+  share never reads `0%`, a partial one never `100%`: near either end they keep up to three
+  decimals (`0.4%`, `99.96%`), then say `<0.001%` or `>99.999%`.
+- **Bytes** use binary units with three significant figures (`469 MB`, `4.82 GB`).
+- **Durations** are seconds (`1m 30s`, `2h 15m`).
+- **Days** are calendar days in the workspace's time zone, written in its date order, never
+  shifted.
+- Charts never average or re-count what the server aggregated; stacks draw the parts they are
+  given. The one sum is a donut's centre and its shares, the total of the slices it shows (and only
+  while that total is exact). CSV exports carry the exact values with the unit in the header
+  (`Provider cost (USD)`).
+
+Every number carries its **basis** — Measured, Estimated, Billed, Included, Unknown, "Estimated,
+price missing", or Written by the agent — shown with [Basis Badge](/docs/components/basis-badge)
+when it isn't Measured, and its **freshness**: **Since Dec 2** for a number that started being
+recorded then, **As of 02:10** for a snapshot. Days before a number existed are hatched and say
+**Not recorded before Dec 2**.
+
+## What a chart carries
+
+- Always: a title in sentence case that names what is counted, and a **one-line summary** — the
+  takeaway, which is also its accessible description and its text-only fallback — and a **table
+  view**.
+- Plotted kinds (bar, line, area, stacked bar, ranked, donut, heatmap): values on hover and tap,
+  keyboard navigation with each point announced, and, with several series, legend items that hide
+  and show them.
+- In a [Chart Card](/docs/components/chart-card): **Download CSV**, **Full screen**, and **Ask AI**
+  when the page passes `onAskAi` — the last two shown on hover or focus, in the ⋯ menu on touch.
+- Where a range is chosen, the [Range Picker](/docs/components/range-picker): the presets and
+  always Custom range, Compare to previous period, and the time zone the days are counted in.
+- Under an agent's chart (`generatedByAi`): "Generated by AI · can make mistakes" and the source
+  line, `From <source> · <range>`.
+
+## ChartSpec v1
+
+A chart is two layers. The **spec** is the presentation an agent or a page writes: `kind` (`bar`,
+`stacked-bar`, `line`, `area`, `donut`, `ranked`, `heatmap`, `stats`, `table`), `title`,
+`summary` and which fields to draw. It carries no rows, colours, HTML or styles. The **payload**
+is what a renderer draws: the spec, the declared columns (type and unit), the rows and where they
+came from (`meta`: basis, source, range, since, observed at), which the server derives from the
+data — never the model.
+
+The **chart-spec** lib holds the Zod schema, `validateChartPayload` and the limits: 500 rows, 12
+columns, 8 series, 6 stat cards, 200-character cells, 256 KB, numbers within ±(2^53 − 1), 4 charts per
+answer. The JSON Schemas and shared verdict fixtures are published for the server, agents' tools
+and the phone app:
+
+- `https://design.vegastack.com/schemas/chart-spec.v1.json`
+- `https://design.vegastack.com/schemas/chart-payload.v1.json`
+- `https://design.vegastack.com/schemas/chart-fixtures.v1.json`
+
+Agents create charts, stat cards and tables with one tool, `vegastack__create_chart`, whose input
+is this spec and a reference to rows a tool returned.
+
+## Two widths, one picture
+
+[Chart View](/docs/components/chart-view) measures its container; it lays out for **chat** (560
+px) and for a page's **reading column** (720 px). `renderChartSvg` in the **chart-scene** lib
+writes the same chart as one standalone SVG — fixed size, light theme colours resolved, no scripts
+or links — for PDF and Word exports, images and email.
+
+## Words
+
+Professional, clear and direct, with the app's own names: **Ask AI**, **Full screen**, **Show as
+table**, **Download CSV**, **Since Dec 2**, **As of 02:10**, **Not recorded before Dec 2**,
+**No data.**, **Couldn't load this chart.**, **Retry**. No filler, no "yet", no exclamation marks.
+
+## Adding to the kit
+
+Everything a chart can be is a catalog entry, so adding one never means special-casing a page:
+
+- **A kind:** add it to `CHART_KINDS` and the spec union in `chart-spec` with its field rules and a
+  fixture; give `chart-scene` its geometry; give the phone app its renderer; run `pnpm gen` to
+  republish the schemas.
+- **A meaning:** add it to `CHART_SERIES_TONES` and map it in `chart-tones`.
+- **A measure's hue:** one line in `MEASURE_TONES`.
+- **A unit:** add it to `CHART_VALUE_FORMATS` and to the number or date list it belongs to
+  (`NUMBER_FORMATS` or `DATE_FORMATS`), to `INTEGER_UNITS` if its cells are whole numbers, then teach
+  `chart-format` and `chart-csv` to write it.
+- **A range preset:** one entry in `ANALYTICS_RANGE_PRESETS` and its case in `resolvePreset`.
