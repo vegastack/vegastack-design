@@ -102,6 +102,8 @@ describe("affected component closure", () => {
       "activity-feed",
       "attachment",
       "bubble",
+      // chart-card's preview shows a chart's provenance with SourceList.
+      "chart-card",
       "chat-composer",
       "chat-message-parts",
       "chat-user-bubble",

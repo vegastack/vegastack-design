@@ -6,6 +6,10 @@
   // only runner in the repo that can exercise `apps/docs`'s gallery tile, so
   // `animated-icons.test.tsx` imports it across that boundary deliberately.
   "compilerOptions": {
+    // Registry `lib` files import their siblings with the `.ts` extension (`./chart-check.ts`), so a
+    // consumer's alias-free server or worker can load them unbundled; `noEmit` (base.json) allows it.
+    // tooling/verify-registry-deps.mjs requires the extension.
+    "allowImportingTsExtensions": true,
     "paths": {
       // The geometry lane mounts the docs preview fixtures, exactly as vitest.config.ts aliases
       // them. Kept in step with that alias: a divergence would typecheck one module graph and

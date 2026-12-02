@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.156.1 sha256-KxhdIGn4wuO4BCNVXMfFLlWK1jv5hCa4xEwxHDnmQnM=
+// @vegastack chart-spec@0.156.1 sha256-R6y5V3v46uStOaEGzrJ4TBgTPd9QKj/rseliF1d63xo=
 
 import { z } from "zod";
 
@@ -52,7 +52,7 @@ import {
   scanChartJson,
   type ChartIssue,
   type ChartResult,
-} from "./chart-check";
+} from "./chart-check.ts";
 
 export {
   CHART_BASES,
@@ -65,7 +65,7 @@ export {
   chartPayloadBytes,
   effectiveFormats,
   isChartDate,
-} from "./chart-check";
+} from "./chart-check.ts";
 export type {
   ChartBasis,
   ChartColumnType,
@@ -74,7 +74,7 @@ export type {
   ChartResult,
   ChartSeriesTone,
   ChartValueFormat,
-} from "./chart-check";
+} from "./chart-check.ts";
 
 // ---------- the presentation: ChartSpec ----------
 

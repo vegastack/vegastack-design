@@ -6,8 +6,9 @@
 //   apps/docs/public/schemas/chart-payload.v1.json   what a renderer draws (spec + columns + rows + meta)
 //   apps/docs/public/schemas/chart-fixtures.v1.json  payloads and the issue paths each must produce
 // Node strips the module's types itself; `zod` resolves from packages/ui, and the registry's own
-// `@/lib/<name>` imports and a lib's relative sibling imports (chart-spec reads its constants and
-// rules from `./chart-check`) resolve to `packages/ui/registry/lib/<name>.ts`.
+// `@/lib/<name>` imports resolve to `packages/ui/registry/lib/<name>.ts`. A lib's relative sibling
+// imports carry their `.ts` extension (chart-spec reads `./chart-check.ts`), so Node resolves them
+// itself, as a consumer's alias-free server does.
 //
 //   node tooling/chart-spec-schema.mjs           write both files
 //   node tooling/chart-spec-schema.mjs --check   fail if either file is stale
@@ -20,13 +21,8 @@ const check = process.argv.includes("--check");
 const lib = new URL("../packages/ui/registry/lib/", import.meta.url);
 registerHooks({
   resolve(specifier, context, next) {
-    // `@/lib/<name>`, or a sibling lib by its relative path (`./chart-check`, how chart-spec
-    // reaches chart-check so servers without the alias load it), is the registry's `<name>.ts`.
-    const name =
-      /^@\/lib\/([a-z0-9-]+)$/.exec(specifier)?.[1] ??
-      (context.parentURL?.startsWith(lib.href)
-        ? /^\.\/([a-z0-9-]+)$/.exec(specifier)?.[1]
-        : undefined);
+    // `@/lib/<name>` is the registry's `<name>.ts`.
+    const name = /^@\/lib\/([a-z0-9-]+)$/.exec(specifier)?.[1];
     return next(name ? new URL(`${name}.ts`, lib).href : specifier, context);
   },
 });
