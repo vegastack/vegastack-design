@@ -118,26 +118,69 @@ export function bareBraces(text) {
   );
 }
 
+/** Prose with Markdown code spans removed (a run of N backticks closes only on a run of N). */
+function withoutCodeSpans(text) {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "\\") {
+      // An escaped character is literal text, never markup.
+      out += " ";
+      i += 2;
+      continue;
+    }
+    if (text[i] !== "`") {
+      out += text[i++];
+      continue;
+    }
+    let n = 0;
+    while (text[i + n] === "`") n++;
+    const fence = "`".repeat(n);
+    let k = i + n;
+    let close = -1;
+    while ((k = text.indexOf(fence, k)) !== -1) {
+      if (text[k + n] !== "`" && text[k - 1] !== "`") {
+        close = k;
+        break;
+      }
+      k += n;
+    }
+    if (close === -1) {
+      // An unmatched run is literal backticks.
+      out += fence;
+      i += n;
+    } else {
+      out += " ";
+      i = close + n;
+    }
+  }
+  return out;
+}
+
 /**
- * Unclosed `<word>` tags in prose (outside inline code spans): MDX parses them as JSX and the docs
- * build fails on the missing close. Balanced HTML such as `<kbd>…</kbd>` is fine.
+ * Tags that would break MDX in prose (outside code spans and escapes): an opening `<word>` never
+ * closed in its own paragraph or list item, or a close that doesn't match the innermost open tag.
+ * Balanced, nested HTML such as `<kbd>Esc</kbd>` and self-closing `<br />` pass.
  */
 export function bareTags(text) {
-  const prose = text.replace(/`[^`]*`/g, "");
-  const open = new Map();
-  const tags = [
-    ...prose.matchAll(/<(\/?)([A-Za-z][\w.:-]*)(?:\s[^<>\n]*)?(\/?)>/g),
-  ];
-  for (const [, closing, name, self] of tags) {
-    if (self) continue;
-    open.set(name, (open.get(name) ?? 0) + (closing ? -1 : 1));
+  const problems = [];
+  const blocks = text.split(/\n\s*\n|\n(?=\s*[-*+] |\s*\d+\. |#)/);
+  for (const block of blocks) {
+    const prose = withoutCodeSpans(block);
+    const stack = [];
+    for (const m of prose.matchAll(
+      /<(\/?)([A-Za-z][\w.:-]*)((?:\s+[^<>\n]*?)?)\s*(\/?)>/g,
+    )) {
+      const [tag, closing, name, , self] = m;
+      if (self) continue;
+      if (!closing) stack.push({ name, tag });
+      else if (stack.length && stack[stack.length - 1].name === name)
+        stack.pop();
+      else problems.push(tag);
+    }
+    problems.push(...stack.map((t) => t.tag));
   }
-  return tags
-    .filter(
-      ([, closing, name, self]) =>
-        !self && !closing && (open.get(name) ?? 0) > 0,
-    )
-    .map((m) => m[0]);
+  return problems;
 }
 
 function selfTest() {
@@ -149,6 +192,11 @@ function selfTest() {
     [],
   );
   assert.deepEqual(bareTags("press <kbd>Esc</kbd> to close"), []);
+  assert.deepEqual(bareTags('a <br /> and <img src="x.png" /> and <Foo/>'), []);
+  assert.deepEqual(bareTags("<kbd><em>Esc</kbd></em>").length > 0, true);
+  assert.deepEqual(bareTags("- one <kbd>\n- two </kbd>").length > 0, true);
+  assert.deepEqual(bareTags("``a `b` <date>`` and \\<date>"), []);
+  assert.deepEqual(bareTags("`<date>`` then <date>"), ["<date>", "<date>"]);
   assert.deepEqual(bareBraces('named "Move {label}" now'), ["{label}"]);
   assert.deepEqual(bareBraces("named `Move {label}` and `{ a, b }`"), []);
   assert.deepEqual(
