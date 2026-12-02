@@ -19146,7 +19146,7 @@
         "version": "0.148.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-8A8d++FPUkkDqpcD5RArtgvoIU8GutEZZ465HcxQpeE="
+        "integrity": "sha256-w6pzeMuQZftWVyuhinKgx6W4xZKsn2KNsPVLe1HOswc="
       }
     },
     {
@@ -19176,7 +19176,7 @@
         "version": "0.148.1",
         "whenToUse": "Allowances, quotas and limits.",
         "whenNotToUse": "A task's progress (Progress) or a number with no limit (KpiCard).",
-        "integrity": "sha256-bCblOG+QYUFGUoH9G7WHUo+4B47Z3eIQF+aorr6JeLs="
+        "integrity": "sha256-wHh25TU01RX9AQI/4WIguJPtkfmZuxozHZU4173ZeIU="
       }
     },
     {

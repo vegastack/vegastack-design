@@ -1,4 +1,4 @@
-// @vegastack meter@0.148.1 sha256-bCblOG+QYUFGUoH9G7WHUo+4B47Z3eIQF+aorr6JeLs=
+// @vegastack meter@0.148.1 sha256-wHh25TU01RX9AQI/4WIguJPtkfmZuxozHZU4173ZeIU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -33,7 +33,10 @@ export interface MeterProps extends Omit<
   label: string;
   /** The amount used, already formatted ("$45.82"). */
   value: React.ReactNode;
-  /** The limit, already formatted with its word ("of $100.00"). */
+  /**
+   * The limit, already formatted with its word ("of $100.00").
+   * @default undefined
+   */
   of?: React.ReactNode;
   /**
    * Percent used, from the server's whole numbers (may pass 100).

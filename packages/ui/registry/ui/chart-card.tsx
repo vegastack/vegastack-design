@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.148.1 sha256-8A8d++FPUkkDqpcD5RArtgvoIU8GutEZZ465HcxQpeE=
+// @vegastack chart-card@0.148.1 sha256-w6pzeMuQZftWVyuhinKgx6W4xZKsn2KNsPVLe1HOswc=
 
 "use client";
 
@@ -63,7 +63,10 @@ export interface ChartCardProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "title" | "children" | "onSelect"
 > {
-  /** The chart's title. With a payload, defaults to the spec's title. */
+  /**
+   * The chart's title.
+   * @default the payload's spec title
+   */
   title?: React.ReactNode;
   /**
    * One line under the title ("VegaStack key", "Last 30 days").
