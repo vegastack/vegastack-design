@@ -1,0 +1,52 @@
+---
+title: Cohort Grid
+description: Who is still active by when they started — a shaded table of shares per cohort and period.
+audience: public
+registry: cohort-grid
+status: stable
+since: 0.149.0
+a11y: Captioned table with row and column headers
+preview: cohortGrid
+---
+
+## Install
+
+<InstallSteps name="cohort-grid" />
+
+## Usage
+
+```tsx
+import { CohortGrid } from "@/components/ui/cohort-grid";
+
+<CohortGrid
+  caption="Still active, by the month people joined"
+  periods={["Week 1", "Week 2"]}
+  rows={[{ label: "October", size: 7, values: [1, 0.857] }]}
+/>;
+```
+
+Cells are shaded on the sequential scale (`--chart-seq-1…7`) and always show their percentage. A
+period a cohort hasn't reached is an empty cell, never 0%.
+
+<ComponentPreview name="cohortGrid" file="components/preview/cohort-grid.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/cohort-grid.tsx"
+  name="CohortGridProps"
+/>
+
+## Accessibility
+
+- A table with a caption, column headers for the periods and a row header per cohort.
+- The percentage is text; the shading only repeats it.
+
+<StatesTested name="cohort-grid" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass shares the server computed from whole numbers."
+  dont="Average shares in the app; the grid shows what it is given."
+/>

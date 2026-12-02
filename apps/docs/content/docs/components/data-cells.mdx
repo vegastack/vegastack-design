@@ -1,0 +1,56 @@
+---
+title: Data Cells
+description: Analytics cells for tables and lists — a value with an inline bar, and a change against the previous period.
+audience: public
+registry: data-cells
+status: stable
+since: 0.149.0
+a11y: Direction spelled out for screen readers
+preview: dataCells
+---
+
+## Install
+
+<InstallSteps name="data-cells" />
+
+## Usage
+
+```tsx
+import { DeltaText, InlineBar } from "@/components/ui/data-cells";
+import { chartChange } from "@/lib/chart-format";
+
+<InlineBar value={24} max={30} text="24" />;
+<DeltaText change={chartChange(31, 22, "number")} suffix="vs previous" />;
+```
+
+`InlineBar` puts a bar behind a number, scaled to the column's largest or to a fixed end (30
+days). `DeltaText` shows a change in the values' own unit; it is green when the move is good and
+red when bad, by `chartChange`'s `better` (cost and errors are better down).
+
+<ComponentPreview name="dataCells" file="components/preview/data-cells.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/data-cells.tsx"
+  name="InlineBarProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/data-cells.tsx"
+  name="DeltaTextProps"
+/>
+
+## Accessibility
+
+- The number is text; the bar is hidden from assistive technology.
+- A change reads as "Up 9" or "Down $1.20"; the arrow and the colour only repeat it.
+
+<StatesTested name="data-cells" />
+
+## Do / Don't
+
+<DoDont
+  do="Say which way is good: cost up is red."
+  dont="Colour every rise green."
+/>
