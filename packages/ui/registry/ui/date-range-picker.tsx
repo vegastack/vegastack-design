@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.150.0 sha256-xVchtAbolg5SQUsC4uXuTPzmvFM7tVEFsjGg4NqpODE=
+// @vegastack date-picker@0.150.0 sha256-wfaJJDy1N2IKwq8kFBw/WyG3OU+RtJrwUAgY8IFQw6w=
 
 "use client";
 
@@ -249,7 +249,7 @@ export function DateRangePicker({
 
     onValueChange?.(range);
     // Close only after the SECOND endpoint gesture produces a complete range.
-    if (range?.from && range.to) setOpen(false);
+    if (range?.from && range.to) handleOpenChange(false);
   };
 
   const label = value?.from
@@ -326,7 +326,7 @@ export function DateRangePicker({
                           )
                             return;
                           onValueChange?.(preset.range);
-                          setOpen(false);
+                          handleOpenChange(false);
                         }}
                       >
                         {preset.label}

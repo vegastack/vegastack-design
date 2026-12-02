@@ -2423,7 +2423,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.150.0",
-        "integrity": "sha256-xVchtAbolg5SQUsC4uXuTPzmvFM7tVEFsjGg4NqpODE="
+        "integrity": "sha256-wfaJJDy1N2IKwq8kFBw/WyG3OU+RtJrwUAgY8IFQw6w="
       }
     },
     {
@@ -19329,7 +19329,7 @@
         "version": "0.148.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-+dbem1twRo/ypWSyfWASaYMf7PsoW5vqrSxZP9vvwDs="
+        "integrity": "sha256-LR8FTVwAcagB4E+/0GPd2WWeGPfIuu2VcQqQ7ShkVFc="
       }
     },
     {

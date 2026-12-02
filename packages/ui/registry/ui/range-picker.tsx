@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.148.1 sha256-+dbem1twRo/ypWSyfWASaYMf7PsoW5vqrSxZP9vvwDs=
+// @vegastack range-picker@0.148.1 sha256-LR8FTVwAcagB4E+/0GPd2WWeGPfIuu2VcQqQ7ShkVFc=
 
 "use client";
 
@@ -157,6 +157,8 @@ export function RangePicker({
       </DropdownMenu>
       {custom ? (
         <DateRangePicker
+          // A new committed range starts a fresh selection session in the calendar too.
+          key={`${value.from}/${value.to}`}
           // Closed before the second click: the unfinished range is dropped, and today re-read.
           onOpenChange={(open) => {
             if (!open) setDraft(undefined);
