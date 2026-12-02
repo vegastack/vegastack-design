@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.155.0 sha256-T0Um0WzeEhTR9/HgE9uQBUWxyhFkGjmrwblgKE4kU8g=
+// @vegastack chart-card@0.155.0 sha256-ia6R1N14tIKnsdN9HzaPo5nL1KuVjTT2DGtYKGJAOvA=
 
 "use client";
 
@@ -439,10 +439,10 @@ export function ChartFullScreen({
         data-slot="chart-full-screen"
         className="gap-4"
       >
-        {/* The title, its badges and the whole takeaway on the left; Ask AI and CSV stay top
-            right beside close at every width, so on a phone they never wrap between the title
-            and the takeaway. */}
-        <div className="flex min-w-0 items-start gap-2 pe-10">
+        {/* The title, its badges and the whole takeaway; Ask AI and CSV top right beside close
+            from a tablet up, and on a phone their own row under the takeaway, so the words keep
+            the width. */}
+        <div className="flex min-w-0 flex-col gap-2 pe-10 sm:flex-row sm:items-start">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <DialogTitle className="min-w-0 text-xl font-semibold text-pretty">
@@ -468,7 +468,7 @@ export function ChartFullScreen({
             ) : null}
           </div>
           {askAi || csv ? (
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="-ms-2.5 flex shrink-0 items-center gap-1 sm:ms-0">
               {askAi ? (
                 <Button variant="ghost" size="sm" onClick={askAi}>
                   <Sparkles aria-hidden className="text-info" />
