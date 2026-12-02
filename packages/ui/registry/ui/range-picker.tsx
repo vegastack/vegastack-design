@@ -1,0 +1,190 @@
+// @vegastack range-picker@0.148.1 sha256-yrQkEOdSIOUtoL8lUTPIEFJTWyVjJYjGCrPjRAqxzbo=
+
+"use client";
+
+import * as React from "react";
+import { CalendarRange, ChevronDown } from "lucide-react";
+import { cn } from "@vegastack/design";
+import {
+  parseCalendarDay,
+  toCalendarDay,
+  type DateFormat,
+} from "@/lib/date-time";
+import {
+  ANALYTICS_RANGE_PRESETS,
+  clampRange,
+  earliestDay,
+  formatRange,
+  resolvePreset,
+  todayIn,
+  type AnalyticsRange,
+  type AnalyticsRangePreset,
+} from "@/lib/analytics-range";
+import { Button } from "@/components/ui/button";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
+
+/* ------------------------------------------------------------------------------------------------
+ * RangePicker — the range control every analytics page, card and drill-down uses (plan §19.3):
+ * Last 7, 30 and 90 days, This month, Last month, This quarter, Year to date, and always Custom
+ * range (any start and end within the last 365 days); Compare to previous period; and the note
+ * that days are counted in the workspace's time zone. The value is `AnalyticsRange`, the same
+ * object agents' tools take, so a page's address, its export and the Assistant agree.
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props for `RangePicker`. */
+export interface RangePickerProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "onChange" | "defaultValue"
+> {
+  /** The range (controlled). */
+  value: AnalyticsRange;
+  /** A new range was chosen. */
+  onValueChange: (range: AnalyticsRange) => void;
+  /**
+   * The workspace's time zone: decides "today" and is named in the note.
+   * @default the runtime's zone
+   */
+  timeZone?: string;
+  /**
+   * The workspace's date order, for the custom range's label.
+   * @default undefined
+   */
+  dateFormat?: DateFormat;
+  /**
+   * Show the Compare to previous period switch.
+   * @default true
+   */
+  showCompare?: boolean;
+  /**
+   * Show the time zone note.
+   * @default true
+   */
+  showTimeZone?: boolean;
+}
+
+/**
+ * The analytics range: presets, Custom range, comparison and the time zone.
+ *
+ * @example
+ * const [range, setRange] = React.useState(() => defaultRange(todayIn(zone)));
+ * <RangePicker value={range} onValueChange={setRange} timeZone={zone} />
+ */
+export function RangePicker({
+  value,
+  onValueChange,
+  timeZone,
+  dateFormat,
+  showCompare = true,
+  showTimeZone = true,
+  className,
+  ...props
+}: RangePickerProps) {
+  const compareId = React.useId();
+  const today = todayIn(timeZone);
+  const zone =
+    timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
+
+  const choose = (preset: string) => {
+    if (preset === "custom") {
+      onValueChange({ ...value, preset: "custom" });
+      return;
+    }
+    onValueChange({
+      ...value,
+      preset: preset as AnalyticsRangePreset,
+      ...resolvePreset(preset as AnalyticsRangePreset, today),
+    });
+  };
+
+  const custom = value.preset === "custom";
+  const from = parseCalendarDay(value.from);
+  const to = parseCalendarDay(value.to);
+  const earliest = parseCalendarDay(earliestDay(today));
+  const latest = parseCalendarDay(today);
+
+  return (
+    <div
+      data-slot="range-picker"
+      className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}
+      {...props}
+    >
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={`Range: ${formatRange(value, dateFormat)}`}
+            />
+          }
+        >
+          <CalendarRange aria-hidden />
+          {custom ? "Custom range" : formatRange(value, dateFormat)}
+          <ChevronDown aria-hidden className="text-muted-foreground" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="min-w-48">
+          <DropdownMenuRadioGroup value={value.preset} onValueChange={choose}>
+            {ANALYTICS_RANGE_PRESETS.map((p) => (
+              <DropdownMenuRadioItem key={p.id} value={p.id}>
+                {p.label}
+              </DropdownMenuRadioItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioItem value="custom">
+              Custom range
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {custom ? (
+        <DateRangePicker
+          aria-label="Custom range"
+          value={from && to ? { from, to } : undefined}
+          disabledDates={[
+            ...(earliest ? [{ before: earliest }] : []),
+            ...(latest ? [{ after: latest }] : []),
+          ]}
+          onValueChange={(r) => {
+            if (!r?.from || !r.to) return;
+            const next = clampRange(
+              { from: toCalendarDay(r.from), to: toCalendarDay(r.to) },
+              today,
+            );
+            if (next) onValueChange({ ...value, preset: "custom", ...next });
+          }}
+        />
+      ) : null}
+      {showCompare ? (
+        <label
+          htmlFor={compareId}
+          className="inline-flex min-h-6 items-center gap-2 text-sm"
+        >
+          <Switch
+            id={compareId}
+            size="sm"
+            checked={value.compare}
+            onCheckedChange={(compare) => onValueChange({ ...value, compare })}
+          />
+          Compare to previous period
+        </label>
+      ) : null}
+      {showTimeZone ? (
+        <span
+          data-slot="range-picker-zone"
+          className="text-xs text-muted-foreground"
+        >
+          Days in {zone.replace(/_/g, " ")}
+        </span>
+      ) : null}
+    </div>
+  );
+}

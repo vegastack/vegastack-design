@@ -42,6 +42,7 @@ export * from "./meter";
 export * from "./funnel-chart";
 export * from "./cohort-grid";
 export * from "./data-cells";
+export * from "./range-picker";
 export * from "./property-list";
 export * from "./code-block";
 export * from "./tool-call-chip";

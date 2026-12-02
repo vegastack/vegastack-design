@@ -843,6 +843,12 @@
       "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
       "rationale": "Upstream ships no analytics cells. Ours: InlineBar and DeltaText for tables and lists; no patch."
     },
+    "range-picker": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Web app workspace-analytics plan \u00a719.3 (dates and ranges everywhere) \u2014 operator 02-12-2026",
+      "rationale": "Upstream ships no analytics range control. Ours: presets, Custom range through our date-range-picker, Compare to previous period with upstream's switch, and the time zone note; no patch."
+    },
     "member-list": {
       "disposition": "keep",
       "family": "display",

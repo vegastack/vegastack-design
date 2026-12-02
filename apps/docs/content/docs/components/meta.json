@@ -39,6 +39,7 @@
     "record-picker",
     "destination-picker",
     "date-picker",
+    "range-picker",
     "time-field",
     "recurrence-picker",
     "calendar",

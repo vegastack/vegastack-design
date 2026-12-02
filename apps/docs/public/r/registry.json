@@ -2887,6 +2887,33 @@
       }
     },
     {
+      "name": "analytics-range",
+      "type": "registry:lib",
+      "title": "Analytics Range",
+      "description": "The one analytics range: the presets (Last 7, 30 and 90 days, This month, Last month, This quarter, Year to date) and custom days within the last 365, in the workspace's time zone, with the previous period of the same length. resolvePreset, previousPeriod, clampRange, todayIn, formatRange and defaultRange.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/date-time",
+        "@vegastack/chart-format"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/analytics-range.ts",
+          "type": "registry:lib",
+          "target": "@lib/analytics-range.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Resolving a page's, export's or agent tool's range to days, and its comparison period, on the server or in the browser.",
+        "whenNotToUse": "A single date or a date field in a form (DatePicker).",
+        "integrity": "sha256-pRaxc4ww9AHMoFjFdpvoeQXQHmeaqTDxyVfvUCaTndo="
+      }
+    },
+    {
       "name": "text-edit-schema",
       "type": "registry:lib",
       "title": "Text Edit Schema",
@@ -19267,6 +19294,41 @@
         "whenToUse": "Table and list columns of analytics: days active, storage, cost changes.",
         "whenNotToUse": "A chart (Chart) or a single KPI (KpiCard).",
         "integrity": "sha256-qDTGG5wrJ9DKh/6Vf1qWX6IJ6vAYBUW8MOENQwpjUDg="
+      }
+    },
+    {
+      "name": "range-picker",
+      "type": "registry:ui",
+      "title": "Range Picker",
+      "description": "The analytics range control: the presets and always Custom range (within the last 365 days), Compare to previous period, and the note that days are counted in the workspace's time zone. Its value is AnalyticsRange, the object agents' tools take.",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/date-range-picker",
+        "@vegastack/dropdown-menu",
+        "@vegastack/switch",
+        "@vegastack/analytics-range",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/range-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/range-picker.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
+        "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
+        "integrity": "sha256-yrQkEOdSIOUtoL8lUTPIEFJTWyVjJYjGCrPjRAqxzbo="
       }
     },
     {

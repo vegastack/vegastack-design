@@ -12,17 +12,17 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 840,
-    "components": 245,
+    "totalRegistryItems": 842,
+    "components": 246,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 29,
+    "libs": 30,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 23,
-    "Forms/editing": 39,
+    "Forms/editing": 40,
     "Navigation/layout": 27,
     "Overlays": 23,
     "Data display": 60,
@@ -69,6 +69,7 @@
       "color-picker",
       "combobox",
       "date-picker",
+      "range-picker",
       "dropzone",
       "editable-cell",
       "field-cell",
@@ -17216,6 +17217,117 @@
                 "date-range-picker-content",
                 "date-range-picker-trigger"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "range-picker",
+      "registryType": "registry:ui",
+      "title": "Range Picker",
+      "summary": "The analytics range control: the presets and always Custom range (within the last 365 days), Compare to previous period, and the note that days are counted in the workspace's time zone. Its value is AnalyticsRange, the object agents' tools take.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/range-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RangePicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/range-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RangePickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/range-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["preset", "custom", "compare", "time-zone"],
+          "evidence": "packages/ui/registry/ui/range-picker.tsx + packages/ui/registry/ui/range-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "menu-radio",
+            "labelled-switch",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/range-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/range-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "The controls wrap onto more lines when narrow."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/range-picker",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/date-range-picker",
+        "@vegastack/dropdown-menu",
+        "@vegastack/switch",
+        "@vegastack/analytics-range",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/range-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "range-picker",
+      "dataAttributes": {
+        "RangePicker": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["range-picker", "range-picker-zone"]
             }
           ],
           "cssVariables": []
@@ -63582,6 +63694,190 @@
       },
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/lib/chart-csv.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "analytics-range",
+      "registryType": "registry:lib",
+      "title": "Analytics Range",
+      "summary": "The one analytics range: the presets (Last 7, 30 and 90 days, This month, Last month, This quarter, Year to date) and custom days within the last 365, in the workspace's time zone, with the previous period of the same length. resolvePreset, previousPeriod, clampRange, todayIn, formatRange and defaultRange.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/analytics-range.ts"],
+      "publicSymbols": [
+        {
+          "name": "addDays",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ANALYTICS_RANGE_PRESETS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AnalyticsRange",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AnalyticsRangePreset",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "clampRange",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "defaultRange",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "earliestDay",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatRange",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MAX_RANGE_DAYS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "previousPeriod",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "rangeDays",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "resolvePreset",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "todayIn",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/analytics-range.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [
+        "@vegastack/date-time",
+        "@vegastack/chart-format"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM; returns text."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns days and labels; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/analytics-range.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",

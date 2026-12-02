@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d3706b21c21778e1a08f55b1b2e49d98a7cd9b126107553e7f8bddfc8236e6ed",
+  "contractSha256": "43d3b2172efd0dd523a1b1d8dbbc63a442f9bcfe76fd51e2d735e6c3a002c88d",
   "expectedCounts": {
-    "totalRegistryItems": 840,
-    "components": 245,
+    "totalRegistryItems": 842,
+    "components": 246,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 29,
+    "libs": 30,
     "chartBlocks": 68
   },
   "records": [
@@ -820,6 +820,17 @@
         "packages/ui/registry/ui/date-range-picker.tsx"
       ],
       "docsSlug": "/docs/components/date-picker",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "range-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/range-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/range-picker",
       "contractStatus": "reconciled"
     },
     {
@@ -9056,6 +9067,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/chart-csv.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "analytics-range",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/analytics-range.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
