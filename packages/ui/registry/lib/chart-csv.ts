@@ -1,4 +1,4 @@
-// @vegastack chart-csv@0.148.1 sha256-6T/r+woGCVPqfQkWRWjL0OuqU4+dx20F71+3mobG3xc=
+// @vegastack chart-csv@0.151.0 sha256-kalwAOhtP9eOnC4zSeMuh1kjWaJ5TPX/A/NTvSk/e8E=
 
 import {
   effectiveFormats,

@@ -2519,7 +2519,7 @@
       "title": "Chart Scene",
       "description": "The geometry of a ChartSpec payload, computed once and drawn twice: live by Chart and as a standalone SVG by renderChartSvg (fixed size, the theme's colours resolved, no scripts) for PDF and Word exports, images and email. Chat (560) and page (720) widths; buildChartScene, chartTable, statCards.",
       "categories": ["data"],
-      "dependencies": ["@vegastack/design-tokens@^0.36.3"],
+      "dependencies": ["@vegastack/design-tokens@^0.37.0"],
       "registryDependencies": [
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
@@ -2534,7 +2534,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.151.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -2555,7 +2555,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.151.0",
         "whenToUse": "Exporting a chart's data (the card's CSV action, a drill-down's export).",
         "whenNotToUse": "Reading CSV; the app's own reader does that."
       }
@@ -15561,7 +15561,7 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.150.0"
+        "version": "0.151.0"
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -15580,8 +15580,8 @@
       "description": "How a number was arrived at — Measured, Estimated, Billed, Included, Unknown, \"Estimated, price missing\" or Written by the agent — as a 20px label in a decorative tag hue, its meaning in the title. Measured shows nothing unless asked.",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-spec",
@@ -15595,7 +15595,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.151.0",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip)."
       }
@@ -15607,8 +15607,8 @@
       "description": "Chart draws a ChartSpec payload — bar, stacked bar, line, area, donut, ranked bars, heatmap, stat cards or a table — with hover and tap values, a dashed comparison, legend toggles, keyboard navigation with announcements, a table view and the summary as its accessible description; an invalid payload shows its summary. ChartTableView and ChartLegendList are its parts.",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -15626,7 +15626,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.151.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }

@@ -10,6 +10,17 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.151.0] — December 2, 2026
+
+### 🧩 New components
+
+- New **Chart View** (`Chart`): draws a ChartSpec v1 payload — bar, stacked bar, line, area, donut, ranked bars, heatmap, stat cards or a table — with values on hover and tap, the previous period as a dashed grey line, legend items that hide and show a series, keyboard navigation (←/→, Home/End, Enter opens the point via `onSelect`) with each point announced, the summary as its accessible description, `view="table"` for the same numbers as a table, and an invalid payload shown as its summary. A donut of more than six slices draws as ranked bars; days before a number was recorded are hatched with "Not recorded before <date>". New **Basis Badge**: Measured, Estimated, Billed, Included, Unknown, "Estimated, price missing" and Written by the agent as a 20px tag-hue label. **KpiCard** takes `basis` and `note` (the freshness line, such as "Since 2 Dec" or "As of 02:10"). New lib **chart-scene**: the shared geometry and `renderChartSvg`, one standalone SVG per chart (fixed size, theme colours resolved, no scripts) for PDF and Word exports at chat (560) or page (720) width. New lib **chart-csv**: `chartCsv` with exact dollars from micro-USD, units in the headers and formula-safe `csvCell`.
+  [`80e3c05`](https://github.com/VegaStack/vegastack-design/commit/80e3c05)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.150.0 → 0.151.0.
+
 ## [0.150.0] — December 2, 2026
 
 ### 🧩 New components

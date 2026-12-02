@@ -25679,8 +25679,8 @@
         "@vegastack/date-time"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "testFiles": ["packages/ui/registry/ui/chart-view.test.tsx"],
       "coverage": {
@@ -25823,8 +25823,8 @@
         "@vegastack/chart-format"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "testFiles": ["packages/ui/registry/ui/basis-badge.test.tsx"],
       "coverage": {
@@ -62821,7 +62821,7 @@
         "risks": [],
         "rationale": "No DOM of its own; consumers own layout."
       },
-      "npmDependencies": ["@vegastack/design-tokens@^0.36.3"],
+      "npmDependencies": ["@vegastack/design-tokens@^0.37.0"],
       "testFiles": ["packages/ui/registry/lib/chart-scene.test.ts"],
       "coverage": {
         "source": "required",
