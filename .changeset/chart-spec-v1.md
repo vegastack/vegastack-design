@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 New lib **chart-spec**: ChartSpec v1, the one chart contract for web, the phone app, the server and agents. `ChartSpecSchema` (Zod) is the presentation only — `kind` (`bar`, `stacked-bar`, `line`, `area`, `donut`, `ranked`, `heatmap`, `metric`, `table`), `title`, a required one-line `summary`, `x`/`y`/`series` fields, `format`, `compare` — with no rows, colours, HTML or styles; a series names a meaning (`tone: "danger"`) or nothing. `ChartPayloadSchema` is what a renderer draws: the spec, declared `columns` (type and unit), bound `rows` and server-derived `meta` (`basis` including `agent`, `source`, `range`, `countsFrom`, `observedAt`). `validateChartPayload` checks every limit in `CHART_LIMITS` (500 rows, 12 columns, 8 series, 200-character cells, 256 KB, finite numbers, whole micro-USD and bytes) and every field against its column, returning field-level `issues`; `parseChartSpec` checks a spec alone. The JSON Schemas are published at `/schemas/chart-spec.v1.json` and `/schemas/chart-payload.v1.json`. `zod` joins the sanctioned dependencies for this one file.

@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 828,
+    "totalRegistryItems": 829,
     "components": 238,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 24,
+    "libs": 25,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -61406,6 +61406,331 @@
           }
         }
       ]
+    },
+    {
+      "name": "chart-spec",
+      "registryType": "registry:lib",
+      "title": "Chart Spec",
+      "summary": "ChartSpec v1: the Zod chart contract (presentation only, no rows, colours or styles), the ChartPayload a renderer draws (spec, declared columns, bound rows, server-derived provenance), CHART_LIMITS, parseChartSpec and validateChartPayload with field-level issues, and the generated JSON Schemas under /schemas/.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/chart-spec.ts"],
+      "publicSymbols": [
+        {
+          "name": "CHART_BASES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_COLUMN_TYPES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_KINDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_LIMITS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_SERIES_TONES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_SPEC_VERSION",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_VALUE_FORMATS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartBasis",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartCell",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartColumn",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartColumnSchema",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartColumnType",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartIssue",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartJsonSchemas",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartKind",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartMeta",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartMetaSchema",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartPayload",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartPayloadBytes",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartPayloadSchema",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartResult",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartRow",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartRowSchema",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartSeriesTone",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartSpec",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartSpecSchema",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartValueFormat",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "parseChartSpec",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "validateChartPayload",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure schema and validation functions; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM. The spec's required one-line summary is every renderer's accessible description."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns parsed specs, issues and JSON Schemas; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": ["zod@^4.5.4"],
+      "testFiles": ["packages/ui/registry/lib/chart-spec.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
     },
     {
       "name": "date-time",
