@@ -18,6 +18,11 @@
 // the committed record of what `pnpm install` resolves for `packages/ui` — so an
 // item's range must admit the real version or the gate fails.
 //
+// It also holds registry `lib` files to one import rule: a relative import names its file with
+// the extension (`./chart-check.ts`). Consumers copy `lib` files verbatim and some load them
+// unbundled (the web app's agent engine runs on Node's type stripping, which resolves no
+// extensionless path), so `./chart-check` would be ENOENT there at run time.
+//
 // Fail-closed: any mismatch exits 1. Runs as part of `registry:build`.
 // `--self-test` observes every rule rejecting its own failure mode, including
 // the case the old floor comparison let through, and runs in `pnpm lint`.
@@ -106,10 +111,11 @@ function registrySpecifier(specifier, path = "") {
   // A vendored animated icon (`@/components/ui/icons/search`) is the item `icon-search`.
   const icon = /^@\/components\/ui\/icons\/([a-z0-9-]+)$/.exec(specifier)?.[1];
   if (icon) return `icon-${icon}`;
-  // A lib may import a sibling lib relatively (`./chart-check`): consumers' servers and workers
+  // A lib may import a sibling lib relatively (`./chart-check.ts`): consumers' servers and workers
   // load some libs without the `@/` alias (the web app's engine, drizzle-kit). Only a file in
-  // `registry/lib/` importing `./<name>` (or `./<name>.ts`) whose `registry/lib/<name>.ts` exists;
-  // nothing else relative is read as an item.
+  // `registry/lib/` importing `./<name>.ts` (the extensionless form is read too, so the extension
+  // rule below reports it rather than a phantom) whose `registry/lib/<name>.ts` exists; nothing
+  // else relative is read as an item.
   const sibling = /^\.\/([a-z0-9-]+)(?:\.ts)?$/.exec(specifier)?.[1];
   if (sibling) {
     const dir = dirname(path);
@@ -123,12 +129,22 @@ function registrySpecifier(specifier, path = "") {
   )?.[1];
 }
 
+// A shipped `lib` file: the files consumers copy into their `@/lib` and may load unbundled.
+const isRegistryLib = (path) =>
+  /(?:^|[\\/])registry[\\/]lib[\\/][^\\/]+$/.test(path);
+// A relative specifier that names the TypeScript file itself. Not `./x.js`: TypeScript maps it to
+// `x.ts`, but Node's type stripping looks for `x.js`, which no consumer has.
+const namesTsFile = (specifier) => /\.tsx?$/.test(specifier);
+
 function importedRegistryItems(src, path) {
   const imported = new Set();
+  const unnamed = [];
   const kind = path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(path, src, ts.ScriptTarget.Latest, true, kind);
   function addSpecifier(node) {
     if (!node || !ts.isStringLiteralLike(node)) return;
+    if (/^\.\.?\//.test(node.text) && !namesTsFile(node.text))
+      unnamed.push(node.text);
     const item = registrySpecifier(node.text, path);
     if (item) imported.add(item);
   }
@@ -145,7 +161,7 @@ function importedRegistryItems(src, path) {
     ts.forEachChild(node, visit);
   }
   visit(sf);
-  return imported;
+  return { imported, unnamed };
 }
 
 /**
@@ -192,8 +208,13 @@ export function checkRegistryDeps({
         problems.push(`${item.name}: listed file missing on disk — ${f.path}`);
         continue;
       }
-      for (const name of importedRegistryItems(src, f.path))
-        imported.add(owner.get(name) ?? name);
+      const found = importedRegistryItems(src, f.path);
+      for (const name of found.imported) imported.add(owner.get(name) ?? name);
+      if (isRegistryLib(f.path))
+        for (const specifier of found.unnamed)
+          problems.push(
+            `${item.name}: ${f.path} imports "${specifier}" — a registry lib names its relative import's .ts file (\`./<name>.ts\`) so consumers can load it unbundled`,
+          );
     }
     // A multi-file item may import its own sibling files — self-references are not deps.
     imported.delete(item.name);
@@ -403,6 +424,62 @@ function selfTest() {
       readSource: () => 'import { Button } from "@/components/ui/button";\n',
     }).some((p) => p.includes("missing registryDependency")),
   );
+
+  {
+    // A registry lib's relative import must name its file; other items' are not this rule's.
+    // Sibling names are real `registry/lib` files: the sibling arm checks the disk.
+    const files = {
+      "packages/ui/registry/lib/chart-spec.ts":
+        'export * from "./chart-check";\n',
+      "packages/ui/registry/lib/chart-check.ts": "export const B = 1;\n",
+      "packages/ui/registry/lib/chart-csv.ts":
+        'export * from "./chart-check.ts";\n',
+      "packages/ui/registry/blocks/x/page.tsx":
+        'import { L } from "./components/l";\n',
+    };
+    const lib = (name, deps) => ({
+      name,
+      files: [{ path: `packages/ui/registry/lib/${name}.ts` }],
+      registryDependencies: deps,
+    });
+    const problems = (items) =>
+      checkRegistryDeps({
+        registry: { items },
+        readSource: (path) => files[path],
+      }).problems;
+    claim(
+      "a registry lib's extensionless relative import is rejected",
+      problems([
+        lib("chart-spec", ["@vegastack/chart-check"]),
+        lib("chart-check"),
+      ]).some((p) => p.includes('imports "./chart-check" —')),
+    );
+    files["packages/ui/registry/lib/chart-format.ts"] =
+      'export * from "./chart-check.js";\n';
+    claim(
+      "a registry lib's `.js` spelling of a `.ts` sibling is rejected",
+      problems([
+        lib("chart-format", ["@vegastack/chart-check"]),
+        lib("chart-check"),
+      ]).some((p) => p.includes('imports "./chart-check.js" —')),
+    );
+    claim(
+      "a registry lib's relative import with its extension passes",
+      problems([
+        lib("chart-csv", ["@vegastack/chart-check"]),
+        lib("chart-check"),
+      ]).length === 0,
+    );
+    claim(
+      "a block's extensionless relative import is not this rule's",
+      problems([
+        {
+          name: "x",
+          files: [{ path: "packages/ui/registry/blocks/x/page.tsx" }],
+        },
+      ]).length === 0,
+    );
+  }
 
   claim(
     "a listed file that is not on disk is rejected",

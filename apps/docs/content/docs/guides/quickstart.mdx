@@ -117,6 +117,11 @@ The `${…}` placeholders are expanded by the shadcn CLI itself (from `.env.loca
 exits silently (valid JSON). A typo here otherwise surfaces only at step 6 as an
 unrelated-looking fetch error.
 
+Add one line to `tsconfig.json`'s `compilerOptions`: `"allowImportingTsExtensions": true`.
+A registry `lib` file imports its siblings with the extension (`./chart-check.ts`), so a
+server or worker can load it without a bundler; TypeScript allows that spelling only
+with this flag, which needs `noEmit` (a Next app's default).
+
 ## 5. Registry credentials (never in git)
 
 ```bash

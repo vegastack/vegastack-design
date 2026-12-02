@@ -632,6 +632,8 @@ function proveRealShadcnAdd(
           skipLibCheck: true,
           esModuleInterop: true,
           noEmit: true,
+          // Registry lib files import siblings as `./x.ts` (quickstart § 4).
+          allowImportingTsExtensions: true,
           ignoreDeprecations: "6.0",
           baseUrl: ".",
           paths: layout.tscPaths,
@@ -836,6 +838,8 @@ async function proveLayout(layout, base, manifest, itemNames, scratchRoot) {
       resolveJsonModule: true,
       isolatedModules: true,
       noEmit: true,
+      // Registry lib files import siblings as `./x.ts` (quickstart § 4).
+      allowImportingTsExtensions: true,
       ignoreDeprecations: "6.0",
       paths: layout.tscPaths,
     },
