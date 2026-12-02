@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.148.1 sha256-Ok+ZgmPEXrw1uKRIm/Azwtth+qBDSNxEbVKc4AEy8cU=
+// @vegastack chart-view@0.148.1 sha256-PVso8bJep6N7j7CwshhA1K/SPn+0K53DB5tyy1Uc34Q=
 
 "use client";
 
@@ -573,6 +573,8 @@ function Plot({
           }
           onClick={(e) => {
             const i = pick(e.clientX, e.clientY, e.currentTarget);
+            // A tap shows the point's values too: touch has no hover.
+            show(i);
             const h = i === null ? null : scene.hits[i];
             const row = h ? payload.rows[h.row] : undefined;
             if (h && row && onSelect) onSelect(row, h.row);
