@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.156.1
+
+### Patch Changes
+
+- [#1126](https://github.com/vegastack/vegastack-design/pull/1126) [`eb0fa00`](https://github.com/vegastack/vegastack-design/commit/eb0fa00421534787fdd69f55a20fa9113b4e171b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Chart Card's full screen on a phone: Ask AI and CSV sit on their own row under the takeaway, so the title and takeaway keep the screen's width instead of a narrow column beside the buttons.
+
+- [#1126](https://github.com/vegastack/vegastack-design/pull/1126) [`eb0fa00`](https://github.com/vegastack/vegastack-design/commit/eb0fa00421534787fdd69f55a20fa9113b4e171b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Chart Spec reaches Chart Check by its relative path (`./chart-check`), so a server or worker that loads chart-spec without the `@/` alias (a consuming app's agent engine, drizzle-kit loading a schema that imports it) still resolves it. `verify-registry-deps` counts a lib's relative sibling import as a registry dependency.
+
 ## 0.156.0
 
 ### Minor Changes
