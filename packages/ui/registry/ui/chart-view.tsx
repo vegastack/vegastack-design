@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.155.0 sha256-QbNGjGrMZDOMA2kOvDXqVfxrY1+UAmEmsYbv+hx0qQk=
+// @vegastack chart-view@0.155.0 sha256-1J/6+VlSWQSTsO+yfqYoQR/vphoukSBeUR/PH2H7oHw=
 
 "use client";
 
@@ -556,7 +556,8 @@ function Plot({
       )}
     >
       {/* The plot's keyboard focus is the soft tint every focusable surface takes (FOC-13): an SVG
-          paints no background, so its wrapper carries it, and the SVG itself draws no outline. */}
+          isn't rounded, so its wrapper carries it with the block corner, and the SVG itself draws neither
+          an outline nor the global tint. */}
       <div
         className={cn(
           "relative min-w-0 rounded-block has-[>svg:focus-visible]:bg-state-focus",
@@ -575,7 +576,7 @@ function Plot({
           viewBox={`0 0 ${beside ? 200 : scene.width} ${scene.height}`}
           preserveAspectRatio="xMinYMin meet"
           className={cn(
-            "block overflow-visible outline-none",
+            "block overflow-visible outline-none focus-visible:bg-none",
             onSelect && hit && "cursor-pointer",
           )}
           onPointerMove={(e) =>

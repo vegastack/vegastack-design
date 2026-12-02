@@ -34,6 +34,7 @@ export const CHART_TOKEN_KEYS = [
   "destructive",
   "info",
   "success-text",
+  "warning-text",
   "destructive-text",
   // The basis badge's tag hues.
   ...["blue", "green", "purple", "yellow", "orange"].flatMap((hue) => [

@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.155.0 sha256-Al0S0JgOM8VF9P0uctpFX5g02LfGscdLsQwALYo7bfs=
+// @vegastack kpi-card@0.155.0 sha256-3FpyNq8j3Luc1uyuTzKCjW1Fl83hNyFSlBeSCXU5cTo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -164,8 +164,9 @@ const TILE_GRID =
 
 /**
  * In a compact `KpiGrid` (`density="compact"`, a chart's stat cards) a tile has no sparkline row:
- * three lines with 6px between them, a 10px inset and a 20px value, so a pair of tiles sits
- * side by side in a chat-width card without empty height.
+ * three lines with 6px between them, 10px above and below (12px at the sides) and a 20px value,
+ * so a pair of tiles sits side by side in a chat-width card without empty height. A sparkline
+ * doesn't draw in a compact tile.
  */
 const TILE_COMPACT =
   "[[data-slot=kpi-grid][data-density=compact]>&]:row-span-3 [[data-slot=kpi-grid][data-density=compact]>&]:gap-1.5 [[data-slot=kpi-grid][data-density=compact]>&]:[--card-spacing:--spacing(2.5)]";
@@ -292,9 +293,12 @@ export function KpiCard({
         {/* The placeholders take the loaded tile's lines, so a row never shifts as tiles load. */}
         <StatSkeleton
           size="lg"
-          className="contents [&>[data-slot=stat-skeleton-label]]:row-start-1 [&>[data-slot=stat-skeleton-value]]:row-start-2"
+          className="contents [&>[data-slot=stat-skeleton-label]]:row-start-1 [&>[data-slot=stat-skeleton-value]]:row-start-2 in-data-[density=compact]:[&>[data-slot=stat-skeleton-value]]:h-7"
         />
-        <Skeleton aria-hidden className="row-start-4 h-6 w-full self-end" />
+        <Skeleton
+          aria-hidden
+          className="row-start-4 h-6 w-full self-end in-data-[density=compact]:hidden"
+        />
       </Card>
     );
   }
@@ -381,7 +385,7 @@ export function KpiCard({
                 <StatValue
                   id={`${id}-value`}
                   data-empty=""
-                  className="text-muted-foreground"
+                  className="text-muted-foreground in-data-[density=compact]:text-xl"
                 >
                   <span aria-hidden>—</span>
                   <span className="sr-only">No value</span>
@@ -437,7 +441,10 @@ export function KpiCard({
         </Stat>
         {spark && value !== null ? (
           <KpiSpark
-            className={cn("row-start-4 self-end", part)}
+            className={cn(
+              "row-start-4 self-end in-data-[density=compact]:hidden",
+              part,
+            )}
             values={spark}
             ink={
               tone !== "neutral"
