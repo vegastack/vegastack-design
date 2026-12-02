@@ -164,7 +164,12 @@ function withoutCodeSpans(text) {
  */
 export function bareTags(text) {
   const problems = [];
-  const blocks = text.split(
+  // Fenced code blocks are code, not prose: drop them before anything reads tags or list markers.
+  const prose = text.replace(
+    /^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\2[ \t]*$/gm,
+    "",
+  );
+  const blocks = prose.split(
     /\n\s*\n|\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t]|[ \t]*#)/,
   );
   for (const block of blocks) {
@@ -200,6 +205,10 @@ function selfTest() {
   assert.deepEqual(bareTags("1) one <kbd>\n2) two </kbd>").length > 0, true);
   assert.deepEqual(bareTags("-\tone <kbd>\n-\ttwo </kbd>").length > 0, true);
   assert.deepEqual(bareTags('a <img alt="a > b" />'), []);
+  assert.deepEqual(
+    bareTags("Migrate:\n\n```diff\n- <Old>\n+ <New>\n```\n"),
+    [],
+  );
   assert.deepEqual(bareTags("``a `b` <date>`` and \\<date>"), []);
   assert.deepEqual(bareTags("`<date>`` then <date>"), ["<date>", "<date>"]);
   assert.deepEqual(bareBraces('named "Move {label}" now'), ["{label}"]);
