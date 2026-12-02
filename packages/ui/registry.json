@@ -15626,7 +15626,7 @@
         }
       ],
       "meta": {
-        "version": "0.151.0",
+        "version": "0.152.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }
@@ -15638,8 +15638,8 @@
       "description": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the chart large and its numbers; and the AI disclosure and source line.",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
@@ -15665,7 +15665,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }
@@ -15677,8 +15677,8 @@
       "description": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-format",
@@ -15692,7 +15692,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Allowances, quotas and limits.",
         "whenNotToUse": "A task's progress (Progress) or a number with no limit (KpiCard)."
       }
@@ -15704,8 +15704,8 @@
       "description": "How many reach each step: one bar per step against the first, the count and the share from the step before, worked out once from whole numbers; a list that reads in full.",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-spec",
@@ -15719,7 +15719,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Steps people pass through: invited, joined, active.",
         "whenNotToUse": "Parts of one whole (a donut or stacked bar)."
       }
@@ -15731,8 +15731,8 @@
       "description": "Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-format",
@@ -15746,7 +15746,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Who is still active by when they started.",
         "whenNotToUse": "Counts over two categories (Heatmap)."
       }
@@ -15758,8 +15758,8 @@
       "description": "Analytics cells for tables and lists: InlineBar (a value with a bar scaled to its column) and DeltaText (a change against the previous period, green when good, red when bad, with an arrow and words).",
       "categories": ["display"],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": ["@vegastack/chart-format"],
@@ -15771,7 +15771,7 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Table and list columns of analytics: days active, storage, cost changes.",
         "whenNotToUse": "A chart (Chart) or a single KPI (KpiCard)."
       }

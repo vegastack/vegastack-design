@@ -25863,8 +25863,8 @@
         "@vegastack/date-time"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "testFiles": ["packages/ui/registry/ui/chart-card.test.tsx"],
@@ -25990,8 +25990,8 @@
         "@vegastack/chart-tones"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "testFiles": ["packages/ui/registry/ui/meter.test.tsx"],
       "coverage": {
@@ -26109,8 +26109,8 @@
         "@vegastack/chart-format"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "testFiles": ["packages/ui/registry/ui/funnel-chart.test.tsx"],
       "coverage": {
@@ -26224,8 +26224,8 @@
         "@vegastack/chart-tones"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "testFiles": ["packages/ui/registry/ui/cohort-grid.test.tsx"],
       "coverage": {
@@ -26345,8 +26345,8 @@
       "docsSlug": "/docs/components/data-cells",
       "registryDependencies": ["@vegastack/chart-format"],
       "npmDependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "testFiles": ["packages/ui/registry/ui/data-cells.test.tsx"],

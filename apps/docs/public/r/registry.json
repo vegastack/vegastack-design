@@ -19101,10 +19101,10 @@
         }
       ],
       "meta": {
-        "version": "0.151.0",
+        "version": "0.152.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-5B1YNTSp78dNSwjOtbYHQTWaNHi8xFT6YfnB0wHmMgI="
+        "integrity": "sha256-pxR2sIWMChgsJ1NrDG2KNBIaVP9rmy/1oa+F20ZOIak="
       }
     },
     {
@@ -19116,8 +19116,8 @@
         "display"
       ],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
@@ -19143,10 +19143,10 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-w6pzeMuQZftWVyuhinKgx6W4xZKsn2KNsPVLe1HOswc="
+        "integrity": "sha256-HEOmo/mAUSbbnvJCgtOwKIKD9S1iU9uiF6miAhI6lEo="
       }
     },
     {
@@ -19158,8 +19158,8 @@
         "display"
       ],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-format",
@@ -19173,10 +19173,10 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Allowances, quotas and limits.",
         "whenNotToUse": "A task's progress (Progress) or a number with no limit (KpiCard).",
-        "integrity": "sha256-wHh25TU01RX9AQI/4WIguJPtkfmZuxozHZU4173ZeIU="
+        "integrity": "sha256-Y/qjVYHwPE3rnYEPsqAo9PpFLeCqNRBAK2xECBBfyV8="
       }
     },
     {
@@ -19188,8 +19188,8 @@
         "display"
       ],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-spec",
@@ -19203,10 +19203,10 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Steps people pass through: invited, joined, active.",
         "whenNotToUse": "Parts of one whole (a donut or stacked bar).",
-        "integrity": "sha256-Za1O7TjSdQRtJjoyGyUHit60CoeELi9oB8hLtWrC1OE="
+        "integrity": "sha256-0GByAMsMf4qJBtRKuv25KJNiGXYA8/fE+0eNmi1JeLI="
       }
     },
     {
@@ -19218,8 +19218,8 @@
         "display"
       ],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3"
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
         "@vegastack/chart-format",
@@ -19233,10 +19233,10 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Who is still active by when they started.",
         "whenNotToUse": "Counts over two categories (Heatmap).",
-        "integrity": "sha256-PCvJBtCHAKpSbhIK6eGbnmg9mKISpKkEgAdGkCfYIcQ="
+        "integrity": "sha256-0xFMonbLrIIXXWoSasWDTHsfNzCFVDjD6Ff5o8wNOiE="
       }
     },
     {
@@ -19248,8 +19248,8 @@
         "display"
       ],
       "dependencies": [
-        "@vegastack/design@^0.36.0",
-        "@vegastack/design-tokens@^0.36.3",
+        "@vegastack/design@^0.37.0",
+        "@vegastack/design-tokens@^0.37.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
@@ -19263,10 +19263,10 @@
         }
       ],
       "meta": {
-        "version": "0.148.1",
+        "version": "0.152.0",
         "whenToUse": "Table and list columns of analytics: days active, storage, cost changes.",
         "whenNotToUse": "A chart (Chart) or a single KPI (KpiCard).",
-        "integrity": "sha256-tISfWdtZ14ZDCKEDfeDmvqkQ/7IHJbTxTtNOlz2Ocgs="
+        "integrity": "sha256-qDTGG5wrJ9DKh/6Vf1qWX6IJ6vAYBUW8MOENQwpjUDg="
       }
     },
     {

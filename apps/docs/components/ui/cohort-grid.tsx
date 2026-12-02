@@ -1,4 +1,4 @@
-// @vegastack cohort-grid@0.148.1 sha256-PCvJBtCHAKpSbhIK6eGbnmg9mKISpKkEgAdGkCfYIcQ=
+// @vegastack cohort-grid@0.152.0 sha256-0xFMonbLrIIXXWoSasWDTHsfNzCFVDjD6Ff5o8wNOiE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
