@@ -1192,12 +1192,18 @@
           }
         },
         "better": {
-          "description": "Which way is good for every card's change (cost and errors are better down)",
+          "description": "A text column holding which way is good for each card, \"up\" or \"down\" (cost and errors are better down); without it, up",
           "type": "string",
-          "enum": [
-            "up",
-            "down"
-          ]
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "not": {
+            "enum": [
+              "__proto__",
+              "constructor",
+              "prototype"
+            ]
+          }
         }
       },
       "required": [
@@ -1234,17 +1240,6 @@
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
           "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
-        },
-        "format": {
-          "description": "How the values read; must match the columns' own unit when they declare one",
-          "type": "string",
-          "enum": [
-            "number",
-            "percent",
-            "duration",
-            "bytes",
-            "usd"
-          ]
         },
         "columns": {
           "description": "Which columns, in order; omit for all",

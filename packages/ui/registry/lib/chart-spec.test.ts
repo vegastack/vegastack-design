@@ -386,3 +386,37 @@ test("an array is its dense indices only, copied in order", () => {
   const r = validateChartPayload({ ...ok(), rows: reversed });
   expect(r.ok && r.value.rows).toEqual(ok().rows);
 });
+
+test("a table carries no format; a stat card's direction is up or down", () => {
+  expect(
+    parseChartSpec({
+      version: 1,
+      kind: "table",
+      title: "T",
+      summary: "S",
+      format: "usd",
+    }).ok,
+  ).toBe(false);
+  const stats = {
+    spec: {
+      version: 1,
+      kind: "stats",
+      title: "T",
+      summary: "S",
+      x: "label",
+      y: "value",
+      better: "better",
+    },
+    columns: [
+      { field: "label", label: "Measure", type: "string" },
+      { field: "value", label: "Value", type: "number" },
+      { field: "better", label: "Better", type: "string" },
+    ],
+    rows: [
+      { label: "Errors", value: 3, better: "down" },
+      { label: "Runs", value: 9, better: "sideways" },
+    ],
+    meta: { basis: "measured" },
+  };
+  expect(paths(stats)).toEqual(["rows[1].better"]);
+});

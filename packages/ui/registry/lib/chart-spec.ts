@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-8a2lhkzWahNKrPEMZqntLr//gFuDENm/GcYvj7/198I=
+// @vegastack chart-spec@0.148.1 sha256-/K130MGw2ml2973Dn4pmVTS8GO/3ZIXI8hT4cFYC7A4=
 
 import { z } from "zod";
 
@@ -346,11 +346,10 @@ const statsSpec = z
       .describe(
         "A text column holding each card's basis; without it the chart's basis applies",
       ),
-    better: z
-      .enum(["up", "down"])
+    better: field
       .optional()
       .describe(
-        "Which way is good for every card's change (cost and errors are better down)",
+        'A text column holding which way is good for each card, "up" or "down" (cost and errors are better down); without it, up',
       ),
   })
   .strict();
@@ -358,7 +357,9 @@ const statsSpec = z
 const tableSpec = z
   .object({
     kind: z.literal("table"),
-    ...base,
+    version: base.version,
+    title: base.title,
+    summary: base.summary,
     columns: z
       .array(field)
       .min(1)
@@ -787,8 +788,9 @@ export function effectiveFormats(
     .map((f) => byField.get(f))
     .filter((c): c is ChartColumn => c?.type === "number");
   const declared = new Set(numeric.map((c) => c.format).filter(Boolean));
+  const specFormat = "format" in spec ? spec.format : undefined;
   const inherit: ChartValueFormat =
-    spec.format ??
+    specFormat ??
     (declared.size === 1 ? ([...declared][0] as ChartValueFormat) : "number");
   for (const col of numeric) out.set(col.field, col.format ?? inherit);
   return out;
@@ -846,6 +848,7 @@ function checkFields(
   if (spec.kind === "stats") {
     need(spec.unit, "spec.unit", ["string"], "a unit column");
     need(spec.basis, "spec.basis", ["string"], "a basis column");
+    need(spec.better, "spec.better", ["string"], "a direction column");
   }
 
   // The values share one unit: a chart never mixes cost and counts on one axis. Stat cards with a
@@ -864,7 +867,9 @@ function checkFields(
     });
   const clash = [...formats.keys()]
     .map((f) => columns.get(f)?.format)
-    .find((own) => spec.format && own && own !== spec.format);
+    .find(
+      (own) => "format" in spec && spec.format && own && own !== spec.format,
+    );
   if (clash)
     issues.push({
       path: "spec.format",
@@ -915,6 +920,7 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
   const spec = payload.spec;
   const unitField = spec.kind === "stats" ? spec.unit : undefined;
   const basisField = spec.kind === "stats" ? spec.basis : undefined;
+  const betterField = spec.kind === "stats" ? spec.better : undefined;
 
   payload.rows.forEach((row, r) => {
     for (const key of Object.keys(row)) {
@@ -963,6 +969,17 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
       push({
         path: `rows[${r}].${basisField}`,
         message: `A basis is one of ${CHART_BASES.join(", ")}`,
+      });
+    const rowBetter = betterField ? row[betterField] : undefined;
+    if (
+      betterField &&
+      rowBetter != null &&
+      rowBetter !== "up" &&
+      rowBetter !== "down"
+    )
+      push({
+        path: `rows[${r}].${betterField}`,
+        message: 'A direction is "up" or "down"',
       });
     // Whole numbers where the unit is money or bytes, by the format each field is read in.
     for (const [f, format] of formats) {
