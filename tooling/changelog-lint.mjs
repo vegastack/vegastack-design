@@ -103,6 +103,11 @@ export function proseProblems(text, { skipCommitShas = false } = {}) {
       `bare ${expr} outside code: the docs changelog is MDX, so it evaluates as JavaScript and ` +
         `breaks the docs build; wrap it in backticks`,
     );
+  for (const tag of bareTags(text))
+    problems.push(
+      `bare ${tag} outside code: the docs changelog is MDX, so it parses as an unclosed JSX tag ` +
+        `and breaks the docs build; wrap it in backticks`,
+    );
   return problems;
 }
 
@@ -113,7 +118,118 @@ export function bareBraces(text) {
   );
 }
 
+/** Prose with Markdown code spans removed (a run of N backticks closes only on a run of N). */
+function withoutCodeSpans(text) {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "\\") {
+      // An escaped character is literal text, never markup.
+      out += " ";
+      i += 2;
+      continue;
+    }
+    if (text[i] !== "`") {
+      out += text[i++];
+      continue;
+    }
+    let n = 0;
+    while (text[i + n] === "`") n++;
+    const fence = "`".repeat(n);
+    let k = i + n;
+    let close = -1;
+    while ((k = text.indexOf(fence, k)) !== -1) {
+      if (text[k + n] !== "`" && text[k - 1] !== "`") {
+        close = k;
+        break;
+      }
+      k += n;
+    }
+    if (close === -1) {
+      // An unmatched run is literal backticks.
+      out += fence;
+      i += n;
+    } else {
+      out += " ";
+      i = close + n;
+    }
+  }
+  return out;
+}
+
+/**
+ * Tags that would break MDX in prose (outside code spans and escapes): an opening `<word>` never
+ * closed in its own paragraph or list item, or a close that doesn't match the innermost open tag.
+ * Balanced, nested HTML such as `<kbd>Esc</kbd>` and self-closing `<br />` pass.
+ */
+export function bareTags(text) {
+  const problems = [];
+  // Fenced code blocks are code, not prose: drop them (CommonMark: a closer is the same
+  // character, at least as long, nothing after it) before anything reads tags or list markers.
+  const kept = [];
+  let fence = null;
+  for (const line of text.split("\n")) {
+    if (!fence) {
+      const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+      // A backtick fence's info string has no backtick, or the line is inline code instead.
+      if (m && !(m[1][0] === "`" && m[2].includes("`"))) fence = m[1];
+      else kept.push(line);
+    } else if (
+      new RegExp(`^ {0,3}\\${fence[0]}{${fence.length},}[ \\t]*$`).test(line)
+    )
+      fence = null;
+  }
+  const prose = kept.join("\n");
+  const blocks = prose.split(
+    /\n\s*\n|\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t]|[ \t]*#)/,
+  );
+  for (const block of blocks) {
+    const prose = withoutCodeSpans(block);
+    const stack = [];
+    for (const m of prose.matchAll(
+      /<(\/?)([A-Za-z][\w.:-]*)((?:\s+(?:[^<>"'\n]|"[^"\n]*"|'[^'\n]*')*?)?)\s*(\/?)>/g,
+    )) {
+      const [tag, closing, name, , self] = m;
+      if (self) continue;
+      if (!closing) stack.push({ name, tag });
+      else if (stack.length && stack[stack.length - 1].name === name)
+        stack.pop();
+      else problems.push(tag);
+    }
+    problems.push(...stack.map((t) => t.tag));
+  }
+  return problems;
+}
+
 function selfTest() {
+  assert.deepEqual(bareTags("```\nexample\n```~~~\n```\n\nthen <date>"), [
+    "<date>",
+  ]);
+  assert.deepEqual(bareTags("```<example>```\n\nthen <date>"), ["<date>"]);
+  assert.deepEqual(bareTags('hatched with "Not recorded before <date>".'), [
+    "<date>",
+  ]);
+  assert.deepEqual(
+    bareTags("hatched with `Not recorded before <date>`; a → b, 1 < 2 > 0"),
+    [],
+  );
+  assert.deepEqual(bareTags("press <kbd>Esc</kbd> to close"), []);
+  assert.deepEqual(bareTags('a <br /> and <img src="x.png" /> and <Foo/>'), []);
+  assert.deepEqual(bareTags("<kbd><em>Esc</kbd></em>").length > 0, true);
+  assert.deepEqual(bareTags("- one <kbd>\n- two </kbd>").length > 0, true);
+  assert.deepEqual(bareTags("1) one <kbd>\n2) two </kbd>").length > 0, true);
+  assert.deepEqual(bareTags("-\tone <kbd>\n-\ttwo </kbd>").length > 0, true);
+  assert.deepEqual(bareTags('a <img alt="a > b" />'), []);
+  assert.deepEqual(
+    bareTags("Migrate:\n\n```diff\n- <Old>\n+ <New>\n```\n"),
+    [],
+  );
+  assert.deepEqual(
+    bareTags("~~~\ncode\n~~~~\n\nthen <date>\n\n~~~\nmore\n~~~"),
+    ["<date>"],
+  );
+  assert.deepEqual(bareTags("``a `b` <date>`` and \\<date>"), []);
+  assert.deepEqual(bareTags("`<date>`` then <date>"), ["<date>", "<date>"]);
   assert.deepEqual(bareBraces('named "Move {label}" now'), ["{label}"]);
   assert.deepEqual(bareBraces("named `Move {label}` and `{ a, b }`"), []);
   assert.deepEqual(
