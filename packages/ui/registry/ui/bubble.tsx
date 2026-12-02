@@ -1,4 +1,4 @@
-// @vegastack bubble@0.148.1 sha256-mUjDQr1Q5uY0r/qRJN72XwwA7qrzCIUa16bioYmuLts=
+// @vegastack bubble@0.150.0 sha256-20DxZeaPDdBtuBb/Ny+4gG7GrTO4NGZ1AoBpksvFqog=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack marker@0.148.1 sha256-CCCKNJbX2wd5QVzYFx+cP1bORGBhD84eAumInCerZug=
+// @vegastack marker@0.150.0 sha256-w8R7txG8OVyLLrfTT1IlwKVrWrx+Ee5MM5T9lHY/RaE=
 
 "use client";
 

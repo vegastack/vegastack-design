@@ -1,5 +1,11 @@
 # @vegastack/design-tokens
 
+## 0.37.0
+
+### Minor Changes
+
+- [#1117](https://github.com/vegastack/vegastack-design/pull/1117) [`ad56894`](https://github.com/vegastack/vegastack-design/commit/ad568945eaba350a15b5a633061dca2dd94e3d89) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Chart colour and number foundations for analytics. New tokens `--chart-muted` (the comparison period's dashed grey), `--chart-unknown` (a value with no basis), `--chart-seq-1…7` (sequential, heatmaps and cohort grids) and `--chart-div-1…7` (diverging, change maps); `chart-muted` and `chart-unknown` are gated at 3:1 like the hues. New lib **chart-tones**: `OUTCOME_TONES` and `OUTCOME_LABELS` (Finished, Failed, Stopped, Needs approval), `seriesTone(i)` (the calm order 1, 2, 7, 3, 8, 4, never a red for a plain category), `MEASURE_TONES`, `TOKEN_TONES`, `COST_TONES`, `successTone`, `errorRateTone`, `allowanceTone`, `specSeriesColors` for a ChartSpec's series, and `sequentialStep`/`divergingStep`. New lib **chart-format**: `formatUsd` (micro-USD; never "$0.00" for a charge), `percentOf` and `formatPercent` (rounded once, half up on the decimal written; never 0% for a share or 100% for a part), `formatBytes`, `formatSeconds`, `formatChartDate` (calendar days in the workspace's date order), `formatChartValue` and `chartChange`, plus `BASIS_LABELS` and `BASIS_DESCRIPTIONS` (Measured, Estimated, Billed, Included, Unknown, "Estimated, price missing", Written by the agent).
+
 ## 0.36.3
 
 ### Patch Changes

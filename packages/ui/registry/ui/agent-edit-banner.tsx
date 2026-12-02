@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.148.1 sha256-4FGgP0Pm6WhBj7DcDx5bDHrQsCIqdwcUHv7zYH0E/TI=
+// @vegastack agent-edit-banner@0.150.0 sha256-0/qZg+dD763O6vuqmM0BhPGlkZeI+L8/sGO0dqEWMVA=
 
 "use client";
 

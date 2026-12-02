@@ -1,4 +1,4 @@
-// @vegastack chat-plan-card@0.148.1 sha256-UL8F4lMq+KDozm9KE1U2ioWLUTNN1YAVxK/LvmvaA8Y=
+// @vegastack chat-plan-card@0.150.0 sha256-4J54Mi0rWT/fYSZGXDcmfMIN2TcWCPndJ4dvwGO38Y8=
 
 "use client";
 

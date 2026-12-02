@@ -1,4 +1,4 @@
-// @vegastack accent@0.148.1 sha256-cHZWJJ2NCSCmXIZkUGBxm05xcrZ71ylGuBFzib/iNis=
+// @vegastack accent@0.150.0 sha256-HNyakzoumx59Jymsbs1aE9ARTALiHR/Eq/oYjFLddJY=
 
 import {
   ACCENT_COOKIE,

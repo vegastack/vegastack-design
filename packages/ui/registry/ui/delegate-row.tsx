@@ -1,4 +1,4 @@
-// @vegastack delegate-row@0.148.1 sha256-16L0Zj6OtjkWskNCYdEKhwYslcvk3vxkJ9JTpp1PMQM=
+// @vegastack delegate-row@0.150.0 sha256-DaHF3W9ArZ9RPxjb9+hW7ij3Xc6jQuVldbOwoSoUBXU=
 
 "use client";
 

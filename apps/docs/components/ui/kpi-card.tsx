@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.148.1 sha256-oqQXwk25hFO027L1TZK8A0fasmWqdJuCpIJ/Yg/hg8A=
+// @vegastack kpi-card@0.150.0 sha256-0Ziw57mM6VM5Snfltj2w6Itg+9vhRPAq1q4KSXXyz8o=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.150.0] — December 2, 2026
+
+<!-- assembled from 1 changeset: ebcfee5058ed -->
+
+### 🧩 New components
+
+- Chart colour and number foundations for analytics. New tokens `--chart-muted` (the comparison period's dashed grey), `--chart-unknown` (a value with no basis), `--chart-seq-1…7` (sequential, heatmaps and cohort grids) and `--chart-div-1…7` (diverging, change maps); `chart-muted` and `chart-unknown` are gated at 3:1 like the hues. New lib **chart-tones**: `OUTCOME_TONES` and `OUTCOME_LABELS` (Finished, Failed, Stopped, Needs approval), `seriesTone(i)` (the calm order 1, 2, 7, 3, 8, 4, never a red for a plain category), `MEASURE_TONES`, `TOKEN_TONES`, `COST_TONES`, `successTone`, `errorRateTone`, `allowanceTone`, `specSeriesColors` for a ChartSpec's series, and `sequentialStep`/`divergingStep`. New lib **chart-format**: `formatUsd` (micro-USD; never "$0.00" for a charge), `percentOf` and `formatPercent` (rounded once, half up on the decimal written; never 0% for a share or 100% for a part), `formatBytes`, `formatSeconds`, `formatChartDate` (calendar days in the workspace's date order), `formatChartValue` and `chartChange`, plus `BASIS_LABELS` and `BASIS_DESCRIPTIONS` (Measured, Estimated, Billed, Included, Unknown, "Estimated, price missing", Written by the agent).
+  [`ad56894`](https://github.com/VegaStack/vegastack-design/commit/ad56894)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.37.0`** (was `0.36.3`).
+- **`@vegastack/design`** → **`0.37.0`** (was `0.36.3`).
+- The design-system registry (`@vegastack/ui`) bumps 0.149.0 → 0.150.0.
+
 ## [0.149.0] — December 2, 2026
 
 <!-- assembled from 1 changeset: 91891e451d7e -->

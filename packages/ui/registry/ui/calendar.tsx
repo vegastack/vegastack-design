@@ -1,4 +1,4 @@
-// @vegastack calendar@0.148.1 sha256-jFekXOT5IfG+IaYEYBWYtVfNpA533Y7Ffg7R6HNqwX0=
+// @vegastack calendar@0.150.0 sha256-U9R5ttG9ObPadMYS2ageeMF8NmqtPx1M50CAbsIKI3I=
 
 "use client";
 
