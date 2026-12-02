@@ -2797,10 +2797,10 @@
         }
       ],
       "meta": {
-        "version": "0.156.1",
+        "version": "0.156.2",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
-        "integrity": "sha256-R6y5V3v46uStOaEGzrJ4TBgTPd9QKj/rseliF1d63xo="
+        "integrity": "sha256-DhoiGTMCMYI0/I+oibNTpT5tfY5NZoJ7y068ogA7A6I="
       }
     },
     {

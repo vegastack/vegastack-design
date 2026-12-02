@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.156.2] — December 2, 2026
+
+<!-- assembled from 1 changeset: 276fd7bf0d6e -->
+
+### 🔧 Changed components
+
+- Chart Spec imports Chart Check as `./chart-check.ts`, with its extension, so a consuming app that loads chart-spec unbundled (an agent engine on Node's type stripping) resolves it instead of failing with ENOENT. A consumer that typechecks a copied `lib` file needs `allowImportingTsExtensions` (allowed with `noEmit`). `verify-registry-deps` now rejects a registry `lib` file's relative import that leaves out the extension.
+  [`0201d5f`](https://github.com/VegaStack/vegastack-design/commit/0201d5f)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.156.1 → 0.156.2.
+
 ## [0.156.1] — December 2, 2026
 
 <!-- assembled from 2 changesets: b194b40858e8 -->

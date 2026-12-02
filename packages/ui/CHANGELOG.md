@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.156.2
+
+### Patch Changes
+
+- [#1127](https://github.com/vegastack/vegastack-design/pull/1127) [`0201d5f`](https://github.com/vegastack/vegastack-design/commit/0201d5f0222ef2e3aa91bf9c3d98cafb8e4d3b57) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Chart Spec imports Chart Check as `./chart-check.ts`, with its extension, so a consuming app that loads chart-spec unbundled (an agent engine on Node's type stripping) resolves it instead of failing with ENOENT. A consumer that typechecks a copied `lib` file needs `allowImportingTsExtensions` (allowed with `noEmit`). `verify-registry-deps` now rejects a registry `lib` file's relative import that leaves out the extension.
+
 ## 0.156.1
 
 ### Patch Changes
