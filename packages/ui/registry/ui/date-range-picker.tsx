@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.150.0 sha256-dTHLfqf4I3TERisvr2GsVdTSxg/ZUFgyOBN1AllnKzc=
+// @vegastack date-picker@0.150.0 sha256-wfaJJDy1N2IKwq8kFBw/WyG3OU+RtJrwUAgY8IFQw6w=
 
 "use client";
 
@@ -145,6 +145,11 @@ export interface DateRangePickerProps {
    */
   disabled?: boolean;
   /**
+   * The popover opened or closed — a parent holding an unfinished range clears it on close.
+   * @default undefined
+   */
+  onOpenChange?: (open: boolean) => void;
+  /**
    * Number of month grids to show side by side.
    * @default 2
    */
@@ -205,6 +210,7 @@ export function DateRangePicker({
   disabledDates,
   calendarProps,
   disabled,
+  onOpenChange,
   numberOfMonths,
   side = "bottom",
   align = "start",
@@ -231,6 +237,7 @@ export function DateRangePicker({
   const handleOpenChange = (nextOpen: boolean) => {
     rangeSelectionStartedRef.current = false;
     setOpen(nextOpen);
+    onOpenChange?.(nextOpen);
   };
 
   const handleSelect = (range: DateRange | undefined, triggerDate: Date) => {
@@ -242,7 +249,7 @@ export function DateRangePicker({
 
     onValueChange?.(range);
     // Close only after the SECOND endpoint gesture produces a complete range.
-    if (range?.from && range.to) setOpen(false);
+    if (range?.from && range.to) handleOpenChange(false);
   };
 
   const label = value?.from
@@ -319,7 +326,7 @@ export function DateRangePicker({
                           )
                             return;
                           onValueChange?.(preset.range);
-                          setOpen(false);
+                          handleOpenChange(false);
                         }}
                       >
                         {preset.label}

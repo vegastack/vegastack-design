@@ -153,6 +153,18 @@ export function checkRegistryDeps({
   const problems = [];
   let checked = 0;
 
+  // A file another item imports may be a sibling inside a multi-file item (date-picker ships
+  // `date-range-picker.tsx`): the dependency is the item that OWNS the file, not its basename.
+  const owner = new Map();
+  for (const item of registry.items ?? [])
+    for (const f of item.files ?? []) {
+      const base = f.path
+        .split("/")
+        .pop()
+        .replace(/\.tsx?$/, "");
+      if (!owner.has(base) || base === item.name) owner.set(base, item.name);
+    }
+
   for (const item of registry.items ?? []) {
     const componentFiles = (item.files ?? []).filter((f) =>
       /\.tsx?$/.test(f.path),
@@ -168,7 +180,8 @@ export function checkRegistryDeps({
         problems.push(`${item.name}: listed file missing on disk — ${f.path}`);
         continue;
       }
-      for (const name of importedRegistryItems(src, f.path)) imported.add(name);
+      for (const name of importedRegistryItems(src, f.path))
+        imported.add(owner.get(name) ?? name);
     }
     // A multi-file item may import its own sibling files — self-references are not deps.
     imported.delete(item.name);
@@ -279,6 +292,43 @@ function selfTest() {
       installedVersions: { "lucide-react": "1.47.0" },
     }).some((p) => p.includes("lucide-react@^0.525.0")),
   );
+
+  {
+    // A sibling file of a multi-file item resolves to the item that owns it.
+    const files = {
+      "ui/picker.tsx": "export const P = 1;\n",
+      "ui/picker-range.tsx": "export const R = 1;\n",
+      "ui/user.tsx": 'import { R } from "@/components/ui/picker-range";\n',
+    };
+    const registry = (deps) => ({
+      items: [
+        {
+          name: "picker",
+          files: [{ path: "ui/picker.tsx" }, { path: "ui/picker-range.tsx" }],
+        },
+        {
+          name: "user",
+          files: [{ path: "ui/user.tsx" }],
+          registryDependencies: deps,
+        },
+      ],
+    });
+    const readSource = (path) => files[path];
+    claim(
+      "an import of a sibling file is satisfied by its owning item",
+      checkRegistryDeps({
+        registry: registry(["@vegastack/picker"]),
+        readSource,
+      }).problems.length === 0,
+    );
+    claim(
+      "naming the sibling's basename instead of its owner is rejected",
+      checkRegistryDeps({
+        registry: registry(["@vegastack/picker-range"]),
+        readSource,
+      }).problems.length > 0,
+    );
+  }
 
   claim(
     "the same item pinned at the installed version's own range passes",

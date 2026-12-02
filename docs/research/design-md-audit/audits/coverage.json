@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d3706b21c21778e1a08f55b1b2e49d98a7cd9b126107553e7f8bddfc8236e6ed",
+  "contractSha256": "fb689b20bd54a97f9ee0c06032156c9b0bb49c354a62a5f9d31c5558044f6247",
   "inventory": {
-    "expected": 840,
-    "actual": 840,
-    "unique": 840
+    "expected": 842,
+    "actual": 842,
+    "unique": 842
   },
   "classes": {
-    "components": 245,
+    "components": 246,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 29
+    "libs": 30
   },
   "waves": {
     "Core controls": {
@@ -46,8 +46,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 39,
-      "actual": 39,
+      "expected": 40,
+      "actual": 40,
       "members": [
         "accent",
         "auto-save-input",
@@ -73,6 +73,7 @@
         "option-list-editor",
         "password-input",
         "people-picker",
+        "range-picker",
         "record-chip",
         "record-picker",
         "recurrence-picker",
@@ -894,7 +895,7 @@
       ]
     }
   },
-  "componentRoutes": 239,
+  "componentRoutes": 240,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

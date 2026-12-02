@@ -1,0 +1,71 @@
+---
+title: Range Picker
+description: "The analytics range: presets and always Custom range, Compare to previous period, and the time zone days are counted in."
+audience: public
+registry: range-picker
+status: stable
+since: 0.149.0
+a11y: Menu of ranges; labelled switch
+preview: rangePicker
+---
+
+## Install
+
+<InstallSteps name="range-picker" />
+
+## Usage
+
+```tsx
+import { RangePicker } from "@/components/ui/range-picker";
+import { defaultRange, todayIn } from "@/lib/analytics-range";
+
+const [range, setRange] = React.useState(() => defaultRange(todayIn(zone)));
+<RangePicker value={range} onValueChange={setRange} timeZone={zone} />;
+```
+
+Every analytics page, card, drill-down and export takes the same range. The value is
+`AnalyticsRange` — `{ preset, from, to, compare }` in calendar days of the workspace's time zone —
+the object agents' tools take too, so a page's address, its export and the Assistant agree.
+
+<ComponentPreview
+  name="rangePicker"
+  file="components/preview/range-picker.tsx"
+/>
+
+## Examples
+
+### Custom range
+
+Custom range is always offered. Any start and end within the last 365 days; days after today
+and before the window can't be picked.
+
+### Compare to previous period
+
+The previous period has the same length and ends the day before the range starts
+(`previousPeriod` in the `analytics-range` lib). Charts draw it as a dashed grey line.
+
+### Time zone
+
+"Today", and so every preset, is the workspace's today, and the note says which zone the days are
+counted in.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/range-picker.tsx"
+  name="RangePickerProps"
+/>
+
+## Accessibility
+
+- The trigger is a button naming the current range; the ranges are a radio group in a menu.
+- The comparison is a switch with its label.
+
+<StatesTested name="range-picker" />
+
+## Do / Don't
+
+<DoDont
+  do="Offer Custom range wherever a range is chosen."
+  dont="Offer presets only; people need the days they need."
+/>
