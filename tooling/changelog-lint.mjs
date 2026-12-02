@@ -169,15 +169,13 @@ export function bareTags(text) {
   const kept = [];
   let fence = null;
   for (const line of text.split("\n")) {
-    const m = /^ {0,3}(`{3,}|~{3,})/.exec(line);
     if (!fence) {
-      if (m) fence = m[1];
+      const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+      // A backtick fence's info string has no backtick, or the line is inline code instead.
+      if (m && !(m[1][0] === "`" && m[2].includes("`"))) fence = m[1];
       else kept.push(line);
     } else if (
-      m &&
-      m[1][0] === fence[0] &&
-      m[1].length >= fence.length &&
-      /^ {0,3}[`~]+[ \t]*$/.test(line)
+      new RegExp(`^ {0,3}\\${fence[0]}{${fence.length},}[ \\t]*$`).test(line)
     )
       fence = null;
   }
@@ -204,6 +202,10 @@ export function bareTags(text) {
 }
 
 function selfTest() {
+  assert.deepEqual(bareTags("```\nexample\n```~~~\n```\n\nthen <date>"), [
+    "<date>",
+  ]);
+  assert.deepEqual(bareTags("```<example>```\n\nthen <date>"), ["<date>"]);
   assert.deepEqual(bareTags('hatched with "Not recorded before <date>".'), [
     "<date>",
   ]);
