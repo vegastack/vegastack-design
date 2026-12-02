@@ -17301,7 +17301,7 @@
       "docsSlug": "/docs/components/range-picker",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/date-range-picker",
+        "@vegastack/date-picker",
         "@vegastack/dropdown-menu",
         "@vegastack/switch",
         "@vegastack/analytics-range",

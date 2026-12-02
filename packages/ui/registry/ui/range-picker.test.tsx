@@ -38,3 +38,44 @@ test("a preset resolves to the workspace's days; Custom range is always offered;
   );
   await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });
+
+test("an unfinished custom range is dropped when the calendar closes", async () => {
+  const today = todayIn("UTC");
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - 9 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const value: AnalyticsRange = {
+    preset: "custom",
+    from,
+    to: today,
+    compare: false,
+  };
+  const screen = await render(
+    <RangePicker
+      value={value}
+      onValueChange={() => undefined}
+      timeZone="UTC"
+    />,
+  );
+  const trigger = screen.container.querySelector<HTMLElement>(
+    '[data-slot="date-range-picker-trigger"]',
+  )!;
+  const before = trigger.textContent;
+  trigger.click();
+  const day = await vi.waitFor(() => {
+    const b = document.querySelector<HTMLButtonElement>(
+      '[data-slot="date-range-picker-content"] button[data-day]:not([disabled])',
+    );
+    if (!b) throw new Error("calendar not drawn");
+    return b;
+  });
+  day.click();
+  await vi.waitFor(() => expect(trigger.textContent).not.toBe(before));
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  (document.activeElement as HTMLElement | null)?.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  await vi.waitFor(() => expect(trigger.textContent).toBe(before));
+});

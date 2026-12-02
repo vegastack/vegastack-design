@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.148.1 sha256-8OVvv3dIkUwNDLlEWnSf8tdU7WboIMXwzaCGSwYIC9E=
+// @vegastack range-picker@0.148.1 sha256-+dbem1twRo/ypWSyfWASaYMf7PsoW5vqrSxZP9vvwDs=
 
 "use client";
 
@@ -103,6 +103,11 @@ export function RangePicker({
   const today = todayIn(timeZone);
   // The first click of a custom range is a draft until the second completes it.
   const [draft, setDraft] = React.useState<DateRange | undefined>();
+  // A new range from the parent replaces any unfinished one.
+  React.useEffect(
+    () => setDraft(undefined),
+    [value.preset, value.from, value.to],
+  );
   const zone =
     timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
 
@@ -152,6 +157,11 @@ export function RangePicker({
       </DropdownMenu>
       {custom ? (
         <DateRangePicker
+          // Closed before the second click: the unfinished range is dropped, and today re-read.
+          onOpenChange={(open) => {
+            if (!open) setDraft(undefined);
+            refresh();
+          }}
           value={draft ?? (from && to ? { from, to } : undefined)}
           // Read at the moment the calendar draws, so its bounds are never yesterday's.
           disabledDates={(date: Date) => {

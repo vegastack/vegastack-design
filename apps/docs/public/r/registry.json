@@ -2423,7 +2423,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.150.0",
-        "integrity": "sha256-dTHLfqf4I3TERisvr2GsVdTSxg/ZUFgyOBN1AllnKzc="
+        "integrity": "sha256-xVchtAbolg5SQUsC4uXuTPzmvFM7tVEFsjGg4NqpODE="
       }
     },
     {
@@ -19311,7 +19311,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/date-range-picker",
+        "@vegastack/date-picker",
         "@vegastack/dropdown-menu",
         "@vegastack/switch",
         "@vegastack/analytics-range",
@@ -19329,7 +19329,7 @@
         "version": "0.148.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-8OVvv3dIkUwNDLlEWnSf8tdU7WboIMXwzaCGSwYIC9E="
+        "integrity": "sha256-+dbem1twRo/ypWSyfWASaYMf7PsoW5vqrSxZP9vvwDs="
       }
     },
     {
