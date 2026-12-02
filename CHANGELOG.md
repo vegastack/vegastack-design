@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.149.0] — December 2, 2026
+
+<!-- assembled from 1 changeset: 91891e451d7e -->
+
+### 🧩 New components
+
+- New lib **chart-spec**: ChartSpec v1, the one contract for charts, stat cards and tables on web, in the phone app, on the server, in exports and in agents' `create_chart` tool. `ChartSpecSchema` (Zod) is the presentation only — `kind` (`bar`, `stacked-bar`, `line`, `area`, `donut`, `ranked`, `heatmap`, `stats`, `table`), `title`, a required one-line `summary`, `x`/`y`/`series` fields, `format`, `compare`; `stats` takes per-card `unit`, `basis` and `better` columns — with no rows, colours, HTML or styles; a series names a meaning (`tone: "danger"`) or nothing. `ChartPayloadSchema` is what a renderer draws: the spec, declared `columns` (type and unit), bound `rows` and server-derived `meta` (`basis` including `agent`, `source`, `range`, `countsFrom`, `observedAt`). `validateChartPayload` runs a bounded preflight (depth, cycles, reserved keys, size) and then checks every limit in `CHART_LIMITS` (500 rows, 12 columns, 8 series, 6 stat cards, 200-character cells, 256 KB, numbers within ±2^53) and every field against its column: whole micro-USD and bytes by the format each field is read in, real calendar days; it returns field-level `issues`. `parseChartSpec` checks a spec alone. The JSON Schemas and shared verdict fixtures are published at `/schemas/chart-spec.v1.json`, `/schemas/chart-payload.v1.json` and `/schemas/chart-fixtures.v1.json`. `zod` joins the sanctioned dependencies for this one file.
+  [`1075f5f`](https://github.com/VegaStack/vegastack-design/commit/1075f5f)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.148.1 → 0.149.0.
+
 ## [0.148.1] — November 30, 2026
 
 <!-- assembled from 1 changeset: 1f2a2e87567e -->

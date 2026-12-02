@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-Yi/ZweKnUdUGUMfmotnPzJg7DbHb9iT/GmG3xiInoa8=
+// @vegastack chart-spec@0.149.0 sha256-xRo6P1adTp673OYkJsD6Sv4bsPUkWmI0r5P4/AydxCU=
 
 import { z } from "zod";
 
