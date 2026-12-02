@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.148.1 sha256-Ty4r83J4nz2rGvvKiDRkIDixc1O64xhDsOaUGVGIYuc=
+// @vegastack chart-view@0.148.1 sha256-89APVDtHbnDxZ58KvbBtSwmt7D5SWcSeEISprIps7k4=
 
 "use client";
 
@@ -351,12 +351,21 @@ function useWidth(fallback: number) {
 }
 
 /** The tooltip for a hit, kept inside the plot. */
-function Tip({ hit, width }: { hit: ChartHit; width: number }) {
+function Tip({
+  hit,
+  width,
+  onEnter,
+}: {
+  hit: ChartHit;
+  width: number;
+  onEnter?: () => void;
+}) {
   const left = Math.min(Math.max(hit.ax, 80), width - 80);
   return (
     <div
       data-slot="chart-tooltip"
       role="presentation"
+      onPointerEnter={onEnter}
       className="absolute z-10 grid max-w-72 min-w-32 -translate-x-1/2 -translate-y-full gap-1.5 rounded-item border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
       style={{ left, top: Math.max(hit.ay - 8, 0) }}
     >
@@ -422,6 +431,23 @@ function Plot({
     scene.drawn,
   );
   const highlight = hit ? hit.index : (selectedIndex ?? null);
+  // The point a drill-down shows stays marked while nothing is hovered.
+  const marked =
+    hit ??
+    (selectedIndex === undefined
+      ? null
+      : (scene.hits.find((h) => h.row === selectedIndex) ?? null));
+
+  // Leaving a target waits a moment before the tooltip goes, so the pointer can cross the gap
+  // into the tooltip (WCAG 1.4.13); entering the tooltip keeps it.
+  const leaveTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  React.useEffect(() => () => clearTimeout(leaveTimer.current), []);
+  const show = (i: number | null) => {
+    clearTimeout(leaveTimer.current);
+    if (i !== null) setActive(i);
+    else leaveTimer.current = setTimeout(() => setActive(null), 250);
+  };
+  const keep = () => clearTimeout(leaveTimer.current);
 
   const toggle = React.useCallback((key: string) => {
     setHidden((prev) => {
@@ -489,6 +515,19 @@ function Plot({
 
   const legend = hideLegend ? [] : scene.legend;
   const beside = scene.drawn === "donut" && width >= 480;
+  // Data a chart can't draw honestly (negatives on bars from zero, a sparse grid, bars too dense)
+  // shows as the full table, every row reachable.
+  if (scene.drawn === "table")
+    return (
+      <div
+        ref={ref}
+        data-slot="chart-plot"
+        data-kind={scene.kind}
+        data-drawn="table"
+      >
+        <ChartTableView table={scene.table} />
+      </div>
+    );
   return (
     <div
       ref={ref}
@@ -502,7 +541,7 @@ function Plot({
     >
       <div
         className={cn("relative min-w-0", beside ? "w-52 shrink-0" : "w-full")}
-        onPointerLeave={() => setActive(null)}
+        onPointerLeave={() => show(null)}
       >
         <svg
           role="group"
@@ -519,7 +558,7 @@ function Plot({
             onSelect && hit && "cursor-pointer",
           )}
           onPointerMove={(e) =>
-            setActive(pick(e.clientX, e.clientY, e.currentTarget))
+            show(pick(e.clientX, e.clientY, e.currentTarget))
           }
           onClick={(e) => {
             const i = pick(e.clientX, e.clientY, e.currentTarget);
@@ -566,10 +605,23 @@ function Plot({
               }
             />
           ))}
-          {hit && cartesian ? (
+          {marked && scene.drawn === "heatmap" ? (
+            <rect
+              x={marked.x + 0.5}
+              y={marked.y + 0.5}
+              width={Math.max(0, marked.w - 1)}
+              height={Math.max(0, marked.h - 1)}
+              rx={3}
+              fill="none"
+              stroke="var(--foreground)"
+              strokeWidth={1.5}
+              pointerEvents="none"
+            />
+          ) : null}
+          {marked && cartesian ? (
             <line
-              x1={hit.ax}
-              x2={hit.ax}
+              x1={marked.ax}
+              x2={marked.ax}
               y1={scene.plot.y}
               y2={scene.plot.y + scene.plot.h}
               stroke="var(--chart-muted)"
@@ -578,7 +630,9 @@ function Plot({
             />
           ) : null}
         </svg>
-        {hit ? <Tip hit={hit} width={beside ? 200 : width} /> : null}
+        {hit ? (
+          <Tip hit={hit} width={beside ? 200 : width} onEnter={keep} />
+        ) : null}
         <span aria-live="polite" className="sr-only">
           {hit ? hitText(hit) : ""}
         </span>

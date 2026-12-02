@@ -1,4 +1,4 @@
-// @vegastack chart-csv@0.148.1 sha256-BjKIY+z0Us1zcXyzGvnS9cJ+cWu/QckyU4nl/zPDDSc=
+// @vegastack chart-csv@0.148.1 sha256-6T/r+woGCVPqfQkWRWjL0OuqU4+dx20F71+3mobG3xc=
 
 import {
   effectiveFormats,
@@ -40,6 +40,32 @@ export function microUsdDecimal(micro: number): string {
   return `${sign}${whole}${frac ? `.${frac}` : ""}`;
 }
 
+/** A number's written decimal with the point moved `n` places right, exactly. */
+export function shiftDecimal(x: number, n: number): string {
+  const sign = x < 0 ? "-" : "";
+  const [mant = "0", exp] = String(Math.abs(x)).split("e");
+  const [whole = "0", frac = ""] = mant.split(".");
+  const digits = `${whole}${frac}`;
+  // Position of the decimal point in `digits` after the shift.
+  const point = whole.length + (exp ? Number(exp) : 0) + n;
+  let intPart: string;
+  let fracPart: string;
+  if (point <= 0) {
+    intPart = "0";
+    fracPart = "0".repeat(-point) + digits;
+  } else if (point >= digits.length) {
+    intPart = digits + "0".repeat(point - digits.length);
+    fracPart = "";
+  } else {
+    intPart = digits.slice(0, point);
+    fracPart = digits.slice(point);
+  }
+  intPart = intPart.replace(/^0+(?=\d)/u, "");
+  fracPart = fracPart.replace(/0+$/u, "");
+  const out = fracPart ? `${intPart}.${fracPart}` : intPart;
+  return out === "0" ? "0" : sign + out;
+}
+
 const UNIT_SUFFIX: Partial<Record<ChartValueFormat, string>> = {
   usd: " (USD)",
   bytes: " (bytes)",
@@ -54,12 +80,10 @@ function numberCell(
   switch (format) {
     case "usd":
       return microUsdDecimal(value);
-    case "percent": {
-      // A fraction as a percent number by moving the decimal point, so no digit is lost or
-      // invented: 0.256 → 25.6, 0.123456789012345 → 12.3456789012345.
-      const t = String(value);
-      return String(t.includes("e") ? value * 100 : Number(`${t}e2`));
-    }
+    case "percent":
+      // A fraction as a percent number by moving the decimal point in its written digits, so no
+      // digit is lost or invented: 0.256 → 25.6, 1e-7 → 0.00001.
+      return shiftDecimal(value, 2);
     default:
       return String(value);
   }

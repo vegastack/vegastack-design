@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.148.1 sha256-UdIeM2kkdvflSHfWWOsCNlot3PNRfl59j6N6646gOGQ=
+// @vegastack chart-scene@0.148.1 sha256-tl0KzXx1OZ8UGdBQHH2Lxbyu/RMTd5ZWcGa8WkwqKRM=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -343,6 +343,8 @@ export const SERIES_DASHES = [
   "8 3 1 3",
   "2 2",
   "12 3",
+  "4 1 1 1",
+  "6 2 2 2 2 2",
 ] as const;
 
 interface Measure {
@@ -605,7 +607,12 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       t: "text",
       x: round1(cx(i)),
       y: plot.y + plot.h + 16,
-      text: fitText(t, band * every - 4, 11),
+      // Within the bands it stands for and inside the chart's own width.
+      text: fitText(
+        t,
+        Math.min(band * every, 2 * Math.min(cx(i), ctx.width - cx(i))) - 4,
+        11,
+      ),
       anchor: "middle",
       size: 11,
       fill: MUTED_INK,
@@ -1455,9 +1462,16 @@ export function buildChartScene(
     case "bar":
     case "stacked-bar":
     case "line":
-    case "area":
-      part = buildCartesian(ctx);
+    case "area": {
+      // Side-by-side bars that can't each get 2px draw as the table rather than overlap.
+      const groups = payload.spec.kind === "bar" ? measuresOf(ctx).length : 1;
+      const band = (width - 48) / Math.max(payload.rows.length, 1);
+      if (groups > 1 && (band * 0.72) / groups < 2) {
+        drawn = "table";
+        part = buildTable(ctx, table);
+      } else part = buildCartesian(ctx);
       break;
+    }
     case "ranked":
     case "donut":
     case "heatmap": {
@@ -1474,7 +1488,15 @@ export function buildChartScene(
           ? new Set(payload.rows.map((r) => String(r[spec.x]))).size *
             new Set(payload.rows.map((r) => String(r[spec.row]))).size
           : 0;
-      if (negative || cells > HEATMAP_MAX_CELLS) {
+      // Two rows for one heatmap cell can't both be drawn: the table shows both.
+      const duplicate =
+        spec.kind === "heatmap" &&
+        new Set(
+          payload.rows.map(
+            (r) => `${String(r[spec.row])}\u0000${String(r[spec.x])}`,
+          ),
+        ).size !== payload.rows.length;
+      if (negative || duplicate || cells > HEATMAP_MAX_CELLS) {
         drawn = "table";
         part = buildTable(ctx, table);
       } else if (spec.kind === "ranked") part = buildRanked(ctx);
@@ -1716,7 +1738,7 @@ export function renderChartSvg(
     y = 56;
   }
   const bodyY = y;
-  const legendBeside = scene.drawn === "donut";
+  const legendBeside = scene.drawn === "donut" && width >= 480;
   parts.push(marksToSvg(scene.marks, color, 0, bodyY));
   y += scene.height;
   if (frame && scene.legend.length) {

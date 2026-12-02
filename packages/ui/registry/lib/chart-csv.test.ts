@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { ChartPayload } from "./chart-spec";
 import {
+  shiftDecimal,
   chartCsv,
   chartCsvFilename,
   csvCell,
@@ -79,4 +80,12 @@ test("percentages keep every digit; a stat card's unit is written even when its 
   expect(chartCsv(stats).split("\r\n")[1]).toBe(
     `"Provider cost","0.0042","usd"`,
   );
+});
+
+test("moving the decimal point is exact, exponents included", () => {
+  expect(shiftDecimal(1e-7, 2)).toBe("0.00001");
+  expect(shiftDecimal(0.256, 2)).toBe("25.6");
+  expect(shiftDecimal(-0.5, 2)).toBe("-50");
+  expect(shiftDecimal(1.5e21, 2)).toBe("150000000000000000000000");
+  expect(shiftDecimal(0, 2)).toBe("0");
 });
