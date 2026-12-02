@@ -1,0 +1,1537 @@
+{
+  "$id": "https://design.vegastack.com/schemas/chart-payload.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "bar"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "xFormat": {
+              "description": "Label a date axis by day, week or month; omit for categories",
+              "type": "string",
+              "enum": [
+                "date:day",
+                "date:week",
+                "date:month"
+              ]
+            },
+            "y": {
+              "description": "The one value to draw; give y or series, not both",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "series": {
+              "description": "Several values to draw, one per column, at most 8; give y or series, not both",
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
+                  },
+                  "label": {
+                    "description": "The legend name; defaults to the column's label",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\r\\n]*$"
+                  },
+                  "tone": {
+                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "danger",
+                      "info",
+                      "neutral",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "compare": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "label": {
+                  "description": "The legend name, such as \"Previous 30 days\"",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^[^\\r\\n]*$"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stacked-bar"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "xFormat": {
+              "description": "Label a date axis by day, week or month; omit for categories",
+              "type": "string",
+              "enum": [
+                "date:day",
+                "date:week",
+                "date:month"
+              ]
+            },
+            "series": {
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
+                  },
+                  "label": {
+                    "description": "The legend name; defaults to the column's label",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\r\\n]*$"
+                  },
+                  "tone": {
+                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "danger",
+                      "info",
+                      "neutral",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              "description": "The parts, 2 to 8 columns"
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x",
+            "series"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "line"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "xFormat": {
+              "description": "Label a date axis by day, week or month; omit for categories",
+              "type": "string",
+              "enum": [
+                "date:day",
+                "date:week",
+                "date:month"
+              ]
+            },
+            "y": {
+              "description": "The one value to draw; give y or series, not both",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "series": {
+              "description": "Several values to draw, one per column, at most 8; give y or series, not both",
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
+                  },
+                  "label": {
+                    "description": "The legend name; defaults to the column's label",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\r\\n]*$"
+                  },
+                  "tone": {
+                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "danger",
+                      "info",
+                      "neutral",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "compare": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "label": {
+                  "description": "The legend name, such as \"Previous 30 days\"",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^[^\\r\\n]*$"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "area"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "xFormat": {
+              "description": "Label a date axis by day, week or month; omit for categories",
+              "type": "string",
+              "enum": [
+                "date:day",
+                "date:week",
+                "date:month"
+              ]
+            },
+            "y": {
+              "description": "The one value to draw; give y or series, not both",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "series": {
+              "description": "Several values to draw, one per column, at most 8; give y or series, not both",
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
+                  },
+                  "label": {
+                    "description": "The legend name; defaults to the column's label",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\r\\n]*$"
+                  },
+                  "tone": {
+                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "danger",
+                      "info",
+                      "neutral",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "compare": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "label": {
+                  "description": "The legend name, such as \"Previous 30 days\"",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^[^\\r\\n]*$"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "additionalProperties": false
+            },
+            "stacked": {
+              "description": "Stack the series into a total",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "donut"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The slice name column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "y": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The slice value column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ranked"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The item name column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "y": {
+              "description": "The one value to draw; give y or series, not both",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "series": {
+              "description": "Several values to draw, one per column, at most 8; give y or series, not both",
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
+                  },
+                  "label": {
+                    "description": "The legend name; defaults to the column's label",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "pattern": "^[^\\r\\n]*$"
+                  },
+                  "tone": {
+                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "danger",
+                      "info",
+                      "neutral",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "compare": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "label": {
+                  "description": "The legend name, such as \"Previous 30 days\"",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^[^\\r\\n]*$"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "heatmap"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "xFormat": {
+              "description": "Label a date axis by day, week or month; omit for categories",
+              "type": "string",
+              "enum": [
+                "date:day",
+                "date:week",
+                "date:month"
+              ]
+            },
+            "row": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The row category column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "y": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The value column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x",
+            "row",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stats"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "format": {
+              "description": "How the values read; must match the columns' own unit when they declare one",
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "duration",
+                "bytes",
+                "usd"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The card label column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "y": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "The card value column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "compare": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "label": {
+                  "description": "The legend name, such as \"Previous 30 days\"",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^[^\\r\\n]*$"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "additionalProperties": false
+            },
+            "unit": {
+              "description": "A text column holding each card's format (number, percent, duration, bytes, usd)",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "basis": {
+              "description": "A text column holding each card's basis; without it the chart's basis applies",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "better": {
+              "description": "A text column holding which way is good for each card, \"up\" or \"down\" (cost and errors are better down); without it, up",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "table"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
+            },
+            "columns": {
+              "description": "Which columns, in order; omit for all",
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "A column name from the chart's data",
+                "not": {
+                  "enum": [
+                    "__proto__",
+                    "constructor",
+                    "prototype"
+                  ]
+                }
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "title",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "columns": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "A column name from the chart's data",
+            "not": {
+              "enum": [
+                "__proto__",
+                "constructor",
+                "prototype"
+              ]
+            }
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The column's name for people"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "string",
+              "date",
+              "boolean"
+            ]
+          },
+          "format": {
+            "description": "The unit: a number format on a number column, a date format on a date column",
+            "type": "string",
+            "enum": [
+              "number",
+              "percent",
+              "duration",
+              "bytes",
+              "usd",
+              "date:day",
+              "date:week",
+              "date:month"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "number"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "date"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "date:day",
+                    "date:week",
+                    "date:month"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "string",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "format"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rows": {
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "A column name from the chart's data",
+          "not": {
+            "enum": [
+              "__proto__",
+              "constructor",
+              "prototype"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "number",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "string",
+          "enum": [
+            "measured",
+            "estimated",
+            "billed",
+            "included",
+            "missing",
+            "unknown",
+            "agent"
+          ]
+        },
+        "source": {
+          "description": "The source line: \"Tasks · Assigned to you\"",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\r\\n]*$"
+        },
+        "range": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "description": "A calendar day: YYYY-MM-DD"
+            },
+            "to": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "description": "A calendar day: YYYY-MM-DD"
+            },
+            "timeZone": {
+              "description": "The IANA zone days are counted in",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "countsFrom": {
+          "description": "The first day this number was recorded: \"Since 2 Dec\"",
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "observedAt": {
+          "description": "When a snapshot was taken: \"As of 02:10\"",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "spec",
+    "columns",
+    "rows",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "spec": {
+        "properties": {
+          "kind": {
+            "const": "stats"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "rows": {
+        "minItems": 1,
+        "maxItems": 6
+      }
+    }
+  }
+}

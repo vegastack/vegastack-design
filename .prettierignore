@@ -26,6 +26,8 @@ packages/design-tokens/src/tokens.ts
 packages/design-tokens/src/accents.ts
 docs/research/design-md-audit/audit-register.json
 docs/research/design-md-audit/audits/coverage.json
+# ChartSpec's JSON Schemas, written by `tooling/chart-spec-schema.mjs` from the Zod authority.
+apps/docs/public/schemas/
 
 # Immutable third-party research snapshots are byte-for-byte evidence. Their manifests, not the
 # repository formatter, own their serialization.

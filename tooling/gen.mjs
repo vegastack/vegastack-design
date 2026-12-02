@@ -13,6 +13,7 @@ const check = process.argv.includes("--check");
 
 const steps = [
   ["agent face spec", ["node", "tooling/agent-face-spec.mjs"]],
+  ["chart spec schemas", ["node", "tooling/chart-spec-schema.mjs"]],
   [
     "contract fields",
     ["node", "tooling/verify-component-contracts.mjs", "--write"],

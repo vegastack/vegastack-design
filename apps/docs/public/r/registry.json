@@ -2750,6 +2750,32 @@
       }
     },
     {
+      "name": "chart-spec",
+      "type": "registry:lib",
+      "title": "Chart Spec",
+      "description": "ChartSpec v1, the one chart contract for web, the phone app, the server and agents: a Zod schema for the presentation (kind, title, one-line summary, fields; no rows, colours or styles), the ChartPayload a renderer draws (spec + declared columns + bound rows + server-derived basis, source, range, since and observed-at), CHART_LIMITS, validateChartPayload with field-level issues, and the JSON Schemas published at /schemas/chart-spec.v1.json and /schemas/chart-payload.v1.json.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "zod@^4.5.4"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-spec.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-spec.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
+        "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design.",
+        "integrity": "sha256-Yi/ZweKnUdUGUMfmotnPzJg7DbHb9iT/GmG3xiInoa8="
+      }
+    },
+    {
       "name": "text-edit-schema",
       "type": "registry:lib",
       "title": "Text Edit Schema",
