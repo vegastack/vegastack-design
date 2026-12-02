@@ -27,7 +27,8 @@ import { Chart } from "@/components/ui/chart-view";
 
 `Chart` draws one **ChartSpec v1** payload: the spec (what to draw), the declared columns, the rows
 and where the numbers came from. The server builds and checks the payload (`validateChartPayload`
-in the `chart-spec` lib); `Chart` checks it again and draws it. Agents, analytics pages and Your
+in the `chart-spec` lib); `Chart` checks it again with `checkChartPayload` (the `chart-check` lib,
+the same rules without Zod) and draws it. Agents, analytics pages and Your
 activity all hand it the same shape, so a chart looks the same in a page, in a chat answer, in the
 phone app and in an exported document.
 

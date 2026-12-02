@@ -1,18 +1,20 @@
-// @vegastack chart-scene@0.151.0 sha256-gT1ZyxCGTp67ay+F9lLfjJQZmXpYeHiqsYLSMUxSbhY=
+// @vegastack chart-scene@0.151.0 sha256-yEMYN4r9tJ1yWG6yqcxqCBEPkhSrU5aFhrpPyku/iDw=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
 import {
+  checkChartPayload,
   effectiveFormats,
-  validateChartPayload,
   type ChartBasis,
-  type ChartCell,
-  type ChartColumn,
   type ChartKind,
-  type ChartPayload,
-  type ChartRow,
-  type ChartSpec,
   type ChartValueFormat,
+} from "@/lib/chart-check";
+import type {
+  ChartCell,
+  ChartColumn,
+  ChartPayload,
+  ChartRow,
+  ChartSpec,
 } from "@/lib/chart-spec";
 import {
   COMPARE_COLOR,
@@ -1744,7 +1746,7 @@ export function renderChartSvg(
   const color = resolver(options.theme ?? "light");
   const frame = options.frame ?? true;
   const font = `font-family="Geist, ui-sans-serif, system-ui, sans-serif"`;
-  const checked = validateChartPayload(input);
+  const checked = checkChartPayload(input);
   if (!checked.ok) {
     const summary = safeChartSummary(input) ?? "This chart couldn't be drawn.";
     const height = 48;

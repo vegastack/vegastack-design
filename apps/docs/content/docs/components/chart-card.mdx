@@ -29,6 +29,13 @@ the ⋯ menu with **Show as table** and **Download CSV**.
 
 <ComponentPreview name="chartCard" file="components/preview/chart-card.tsx" />
 
+## Anatomy
+
+<Anatomy name="chart-card" />
+
+`ChartCard` is the card; `ChartFullScreen` is its full-screen view, which a page can also open on
+its own.
+
 ## Examples
 
 ### In an agent's answer
@@ -38,6 +45,17 @@ and range. Values the agent wrote itself carry the **Written by the agent** basi
 
 <ComponentPreview
   name="chartCardAgent"
+  file="components/preview/chart-card.tsx"
+/>
+
+### Where the values came from
+
+`provenance` holds what the one source line can't: the pages an agent read for values it wrote
+itself, or a note on how they were compiled. It sits under the chart in the card and under the
+numbers in full screen.
+
+<ComponentPreview
+  name="chartCardProvenance"
   file="components/preview/chart-card.tsx"
 />
 
@@ -53,8 +71,22 @@ action. An error offers Retry.
 
 ### Full screen
 
-Full screen shows the chart large, its filters (`filters`), its numbers in a table, CSV and Ask
-AI. Pass `fullScreen` and `onFullScreenChange` to give it its own address.
+Full screen shows the chart large, its whole takeaway (`subtitle`), its filters (`filters`), its
+numbers in a table, its provenance, CSV and Ask AI. Pass `fullScreen` and `onFullScreenChange` to
+give it its own address. Where no card is on screen — a link or a reload names the chart — draw
+`ChartFullScreen` on its own with the same payload; it takes `state` for the moment the chart
+loads.
+
+```tsx
+import { ChartFullScreen } from "@/components/ui/chart-card";
+
+<ChartFullScreen
+  open={open}
+  onOpenChange={close}
+  payload={payload}
+  generatedByAi
+/>;
+```
 
 ### CSV
 
@@ -69,13 +101,18 @@ export on the server instead.
   name="ChartCardProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/chart-card.tsx"
+  name="ChartFullScreenProps"
+/>
+
 ## Accessibility
 
 - The card is a region named by its title.
 - Ask AI and Full screen are real buttons; hidden until hover on a pointer, they appear on focus
   too, so the keyboard reaches them.
 - On touch, every action is in the ⋯ menu.
-- Full screen is a dialog titled by the chart.
+- Full screen is a dialog titled by the chart and described by its takeaway.
 
 <StatesTested name="chart-card" />
 

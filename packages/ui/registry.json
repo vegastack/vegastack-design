@@ -2451,13 +2451,34 @@
       }
     },
     {
+      "name": "chart-check",
+      "type": "registry:lib",
+      "title": "Chart Check",
+      "description": "The Zod-free half of ChartSpec v1: the contract's constants and limits, the bounded JSON walk, effectiveFormats, isChartDate and checkChartPayload, a structural checker that mirrors ChartPayloadSchema rule for rule and returns validateChartPayload's verdict and issue paths, so drawing a chart never brings Zod into a client bundle.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": ["@vegastack/chart-spec"],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-check.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-check.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.153.1",
+        "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
+        "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload."
+      }
+    },
+    {
       "name": "chart-spec",
       "type": "registry:lib",
       "title": "Chart Spec",
       "description": "ChartSpec v1, the one chart contract for web, the phone app, the server and agents: a Zod schema for the presentation (kind, title, one-line summary, fields; no rows, colours or styles), the ChartPayload a renderer draws (spec + declared columns + bound rows + server-derived basis, source, range, since and observed-at), CHART_LIMITS, validateChartPayload with field-level issues, and the JSON Schemas published at /schemas/chart-spec.v1.json and /schemas/chart-payload.v1.json.",
       "categories": ["data"],
       "dependencies": ["zod@^4.5.4"],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/chart-check"],
       "files": [
         {
           "path": "packages/ui/registry/lib/chart-spec.ts",
@@ -2468,7 +2489,7 @@
       "meta": {
         "version": "0.149.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
-        "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design."
+        "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod."
       }
     },
     {
@@ -2521,6 +2542,7 @@
       "categories": ["data"],
       "dependencies": ["@vegastack/design-tokens@^0.37.0"],
       "registryDependencies": [
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
         "@vegastack/chart-format",
@@ -2546,7 +2568,10 @@
       "description": "A ChartSpec payload as CSV, exact and spreadsheet-safe: money as exact dollars from micro-USD, units in the headers, ISO dates, and csvCell, which makes a formula inert (the web app's writer's rule).",
       "categories": ["data"],
       "dependencies": [],
-      "registryDependencies": ["@vegastack/chart-spec"],
+      "registryDependencies": [
+        "@vegastack/chart-check",
+        "@vegastack/chart-spec"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/lib/chart-csv.ts",
@@ -15638,6 +15663,7 @@
         "@vegastack/button",
         "@vegastack/kpi-card",
         "@vegastack/table",
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
         "@vegastack/date-time"
@@ -15675,6 +15701,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-format",
         "@vegastack/chart-csv",
