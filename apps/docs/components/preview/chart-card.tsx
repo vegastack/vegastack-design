@@ -82,7 +82,7 @@ export function chartCardAgent(): ReactNode {
         generatedByAi
         onAskAi={() => undefined}
         footer={
-          <Button variant="link" size="sm" className="h-auto p-0 text-xs">
+          <Button variant="link" size="sm" className="h-6 px-0 text-xs">
             Open in Tasks
           </Button>
         }
