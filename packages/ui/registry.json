@@ -2466,7 +2466,7 @@
         }
       ],
       "meta": {
-        "version": "0.153.1",
+        "version": "0.154.0",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload."
       }
@@ -2487,7 +2487,7 @@
         }
       ],
       "meta": {
-        "version": "0.149.0",
+        "version": "0.154.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod."
       }
@@ -2556,7 +2556,7 @@
         }
       ],
       "meta": {
-        "version": "0.151.0",
+        "version": "0.154.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -2580,7 +2580,7 @@
         }
       ],
       "meta": {
-        "version": "0.151.0",
+        "version": "0.154.0",
         "whenToUse": "Exporting a chart's data (the card's CSV action, a drill-down's export).",
         "whenNotToUse": "Reading CSV; the app's own reader does that."
       }
@@ -15676,7 +15676,7 @@
         }
       ],
       "meta": {
-        "version": "0.152.0",
+        "version": "0.154.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }
@@ -15716,7 +15716,7 @@
         }
       ],
       "meta": {
-        "version": "0.152.0",
+        "version": "0.154.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }

@@ -1,4 +1,4 @@
-// @vegastack chart-csv@0.151.0 sha256-xp6SDoWmKxalUZGxmDjQ2DapnajWcs72R41CT/RdnTY=
+// @vegastack chart-csv@0.154.0 sha256-HVIxGaJGSrJd2T08VByMsfQ5WBjyk5NQduqfewZLi6g=
 
 import { effectiveFormats, type ChartValueFormat } from "@/lib/chart-check";
 import type { ChartCell, ChartPayload } from "@/lib/chart-spec";

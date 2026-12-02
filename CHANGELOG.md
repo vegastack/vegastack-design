@@ -9,6 +9,24 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.154.0] — December 2, 2026
+
+<!-- assembled from 2 changesets: 5c9bbf8b0ae2 -->
+
+### 🧩 New components
+
+- Chart Card's full screen stands on its own: `ChartFullScreen` is exported, so a page opens a chart full screen from an address with no card on screen (a link, a reload), with a `state` for the moment it loads. Full screen now shows the whole takeaway under the title (never cut to one line) and the (i). A new `provenance` prop holds where the values came from beyond the one source line — the pages an agent read for values it wrote itself, a note — under the chart in the card and under the numbers in full screen. In a narrow card (a chat beside a page) the title and the takeaway wrap to two lines instead of being cut to one.
+  [`918f467`](https://github.com/VegaStack/vegastack-design/commit/918f467)
+
+### 🔧 Changed components
+
+- Chart renderers now check every payload with `chart-check`, a new checker with no Zod in it, so drawing a chart no longer brings Zod into a client bundle. Chart View, Chart Card and the static SVG export call `checkChartPayload`. It applies every rule `validateChartPayload` does (shape, limits, types and the spec's rules) and reports issues at the same paths, though the messages may read differently. `chart-spec` keeps the Zod schemas, `parseChartSpec`, `validateChartPayload`, the JSON Schemas and the fixtures, and still exports everything it exported before, so server and tool code doesn't change.
+  [`918f467`](https://github.com/VegaStack/vegastack-design/commit/918f467)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.153.1 → 0.154.0.
+
 ## [0.153.1] — December 2, 2026
 
 <!-- assembled from 1 changeset: 2db072e71176 -->
