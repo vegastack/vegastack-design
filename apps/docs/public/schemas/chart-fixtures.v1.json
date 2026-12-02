@@ -40,6 +40,12 @@
             "format": "usd"
           },
           {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
             "field": "person",
             "label": "Person",
             "type": "string"
@@ -112,6 +118,12 @@
             "format": "usd"
           },
           {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
             "field": "person",
             "label": "Person",
             "type": "string"
@@ -181,6 +193,12 @@
             "format": "usd"
           },
           {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
             "field": "person",
             "label": "Person",
             "type": "string"
@@ -223,8 +241,7 @@
           "xFormat": "date:day",
           "y": "cost",
           "compare": {
-            "field": "previous",
-            "label": "Previous 31 days"
+            "field": "stored"
           }
         },
         "columns": [
@@ -248,6 +265,12 @@
             "label": "Provider cost",
             "type": "number",
             "format": "usd"
+          },
+          {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
           },
           {
             "field": "person",
@@ -319,6 +342,12 @@
             "format": "usd"
           },
           {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
             "field": "person",
             "label": "Person",
             "type": "string"
@@ -384,6 +413,12 @@
             "format": "usd"
           },
           {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
             "field": "person",
             "label": "Person",
             "type": "string"
@@ -446,6 +481,12 @@
             "label": "Provider cost",
             "type": "number",
             "format": "usd"
+          },
+          {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
           },
           {
             "field": "person",

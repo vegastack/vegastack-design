@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-WTG6vIYbc2F202Fj00o8DBZRrpMrcrdcIdMGGqAifkQ=
+// @vegastack chart-spec@0.148.1 sha256-reHKNC/ERQ35Hl8zpTx+tE0tyqGrQMsN6LNifTnARcE=
 
 import { z } from "zod";
 
@@ -498,84 +498,127 @@ const issuesOf = (
     message: i.message,
   }));
 
+/** The UTF-8 size of a string as JSON writes it, quotes and escapes included. */
+function jsonStringBytes(s: string): number {
+  let n = 2;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 0x22 || c === 0x5c) n += 2;
+    else if (c < 0x20)
+      n += c === 8 || c === 9 || c === 10 || c === 12 || c === 13 ? 2 : 6;
+    else if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) {
+      const next = s.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        n += 4;
+        i++;
+      } else n += 6; // a lone surrogate is written as \udxxx
+    } else if (c >= 0xdc00 && c <= 0xdfff) n += 6;
+    else n += 3;
+  }
+  return n;
+}
+
 /**
- * A bounded walk over untrusted input before any parse or serialisation: plain JSON values only
- * (no cycles, BigInt, functions, class instances), at most `CHART_LIMITS.depth` deep, no reserved
- * keys, and an upper bound of its UTF-8 JSON size that stops as soon as it passes the limit.
+ * A bounded walk over untrusted input before any parse: plain JSON values only (no cycles,
+ * BigInt, functions, class instances, array subclasses or extra array properties), at most
+ * `CHART_LIMITS.depth` deep, no reserved keys. It counts the exact UTF-8 size `JSON.stringify`
+ * would produce and stops as soon as that passes the limit, so nothing large is ever serialised.
  */
-function preflight(input: unknown): ChartIssue | null {
-  const limit = CHART_LIMITS.payloadBytes;
+function scanJson(
+  input: unknown,
+  limit: number,
+): { issue: ChartIssue | null; bytes: number } {
   let bytes = 0;
-  const stack: { value: unknown; depth: number; path: string }[] = [
-    { value: input, depth: 0, path: "(root)" },
-  ];
-  const seen = new Set<object>();
-  // A string's UTF-8 size is at most 3 bytes per UTF-16 unit, plus quotes and escapes (≤ 6 per unit).
-  const strBytes = (s: string) => 2 + s.length * 3;
-  while (stack.length) {
-    const { value, depth, path } = stack.pop()!;
+  const ancestors = new Set<object>();
+  const fail = (path: string, message: string) => ({ path, message });
+  const tooBig = () =>
+    fail("(root)", `The chart is larger than ${limit} bytes`);
+
+  // Returns an issue, or null; `inArray` writes undefined as null, as JSON does.
+  const walk = (
+    value: unknown,
+    depth: number,
+    path: string,
+  ): ChartIssue | null => {
     if (depth > CHART_LIMITS.depth)
-      return { path, message: "Nested too deeply for a chart" };
+      return fail(path, "Nested too deeply for a chart");
     switch (typeof value) {
       case "string":
-        if (value.length > limit)
-          return { path, message: "Text longer than the chart's size limit" };
-        bytes += strBytes(value);
+        if (value.length > limit) return tooBig();
+        bytes += jsonStringBytes(value);
         break;
       case "number":
-        bytes += 24;
+        bytes += Number.isFinite(value) ? String(value).length : 4;
         break;
       case "boolean":
-        bytes += 5;
+        bytes += value ? 4 : 5;
+        break;
+      case "undefined":
+        bytes += 4; // only reached inside arrays, where JSON writes null
         break;
       case "object": {
         if (value === null) {
           bytes += 4;
           break;
         }
-        if (seen.has(value))
-          return { path, message: "A value refers to itself" };
-        seen.add(value);
+        if (ancestors.has(value)) return fail(path, "A value refers to itself");
+        ancestors.add(value);
         const proto = Object.getPrototypeOf(value);
         if (Array.isArray(value)) {
-          if (value.length > CHART_LIMITS.rows + 1)
-            return { path, message: "Too many items" };
-          bytes += 2 + value.length;
-          value.forEach((v, i) =>
-            stack.push({ value: v, depth: depth + 1, path: `${path}[${i}]` }),
-          );
-        } else if (proto === Object.prototype || proto === null) {
-          const keys = Object.keys(value);
-          if (keys.length > 64) return { path, message: "Too many keys" };
-          bytes += 2;
-          for (const key of keys) {
-            if (RESERVED_FIELDS.has(key))
-              return {
-                path: `${path}.${key}`,
-                message: `"${key}" is a reserved name`,
-              };
-            bytes += strBytes(key) + 2;
-            stack.push({
-              value: (value as Record<string, unknown>)[key],
-              depth: depth + 1,
-              path: path === "(root)" ? key : `${path}.${key}`,
-            });
+          if (
+            proto !== Array.prototype ||
+            Object.keys(value).length !== value.length
+          )
+            return fail(path, "Only plain JSON values");
+          if (Number.isFinite(limit) && value.length > CHART_LIMITS.rows + 1)
+            return fail(path, "Too many items");
+          bytes += 2 + Math.max(0, value.length - 1);
+          for (let i = 0; i < value.length; i++) {
+            const issue = walk(value[i], depth + 1, `${path}[${i}]`);
+            if (issue) return issue;
+            if (bytes > limit) return tooBig();
           }
-        } else return { path, message: "Only plain JSON values" };
+        } else if (proto === Object.prototype || proto === null) {
+          const entries = Object.entries(value).filter(
+            ([, v]) => v !== undefined,
+          );
+          if (Number.isFinite(limit) && entries.length > 64)
+            return fail(path, "Too many keys");
+          bytes += 2 + Math.max(0, entries.length - 1);
+          for (const [key, v] of entries) {
+            const at = path === "(root)" ? key : `${path}.${key}`;
+            if (RESERVED_FIELDS.has(key))
+              return fail(at, `"${key}" is a reserved name`);
+            bytes += jsonStringBytes(key) + 1;
+            const issue = walk(v, depth + 1, at);
+            if (issue) return issue;
+            if (bytes > limit) return tooBig();
+          }
+        } else return fail(path, "Only plain JSON values");
+        ancestors.delete(value);
         break;
       }
-      case "undefined":
-        break;
       default:
-        return { path, message: "Only plain JSON values" };
+        return fail(path, "Only plain JSON values");
     }
-    if (bytes > limit * 3)
-      return {
-        path: "(root)",
-        message: `The chart is larger than ${limit} bytes`,
-      };
-  }
-  return null;
+    return bytes > limit ? tooBig() : null;
+  };
+  const issue = walk(input, 0, "(root)");
+  return { issue, bytes };
+}
+
+const preflight = (input: unknown) =>
+  scanJson(input, CHART_LIMITS.payloadBytes).issue;
+
+/**
+ * The payload's size as UTF-8 JSON, in bytes, counted without serialising; `null` when the input
+ * isn't plain JSON within the depth limit.
+ */
+export function chartPayloadBytes(payload: unknown): number | null {
+  const { issue, bytes } = scanJson(payload, Number.POSITIVE_INFINITY);
+  return issue ? null : bytes;
 }
 
 /** The fields a spec draws as values, with their paths, for the cross-checks. */
@@ -662,9 +705,10 @@ const DATE_TIME_CELL =
   /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,9})?)?(Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
 const DAY_CELL = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Whether `y-m-d` names a day that exists. */
+/** Whether `y-m-d` names a day that exists (years 0000–9999; `Date.UTC` would shift 0–99). */
 function realDay(y: string, m: string, d: string): boolean {
-  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+  const date = new Date(0);
+  date.setUTCFullYear(Number(y), Number(m) - 1, Number(d));
   return (
     date.getUTCFullYear() === Number(y) &&
     date.getUTCMonth() === Number(m) - 1 &&
@@ -681,8 +725,10 @@ export function isChartDate(value: string): boolean {
 }
 
 /**
- * The format each drawn field reads in: the column's own unit, else the spec's `format` (rows an
- * agent wrote carry plain numbers), else `number`.
+ * The format each drawn field reads in: the column's own unit; else the spec's `format` (rows an
+ * agent wrote carry plain numbers); else the one unit the other drawn columns declare (an
+ * unformatted comparison reads in its value's unit); else `number`. Every check and renderer uses
+ * this one resolution.
  */
 export function effectiveFormats(
   spec: ChartSpec,
@@ -692,11 +738,14 @@ export function effectiveFormats(
   const out = new Map<string, ChartValueFormat>();
   const fields = measuresOf(spec).map((m) => m.field);
   if ("compare" in spec && spec.compare) fields.push(spec.compare.field);
-  for (const f of fields) {
-    const col = byField.get(f);
-    if (col?.type === "number")
-      out.set(f, col.format ?? spec.format ?? "number");
-  }
+  const numeric = fields
+    .map((f) => byField.get(f))
+    .filter((c): c is ChartColumn => c?.type === "number");
+  const declared = new Set(numeric.map((c) => c.format).filter(Boolean));
+  const inherit: ChartValueFormat =
+    spec.format ??
+    (declared.size === 1 ? ([...declared][0] as ChartValueFormat) : "number");
+  for (const col of numeric) out.set(col.field, col.format ?? inherit);
   return out;
 }
 
@@ -756,31 +805,25 @@ function checkFields(
 
   // The values share one unit: a chart never mixes cost and counts on one axis. Stat cards with a
   // `unit` column each carry their own.
-  const units = new Set<ChartValueFormat>();
-  for (const m of measuresOf(spec)) {
-    const col = need(m.field, m.path, ["number"], "a value");
-    if (col) units.add(col.format ?? "number");
-  }
-  if ("compare" in spec && spec.compare) {
-    const col = need(
-      spec.compare.field,
-      "spec.compare.field",
-      ["number"],
-      "a comparison",
-    );
-    if (col) units.add(col.format ?? "number");
-  }
+  for (const m of measuresOf(spec))
+    need(m.field, m.path, ["number"], "a value");
+  if ("compare" in spec && spec.compare)
+    need(spec.compare.field, "spec.compare.field", ["number"], "a comparison");
+  const formats = effectiveFormats(spec, [...columns.values()]);
+  const units = new Set(formats.values());
   const perCardUnits = spec.kind === "stats" && !!spec.unit;
   if (units.size > 1 && !perCardUnits)
     issues.push({
       path: "spec",
       message: `The values mix units (${[...units].join(", ")}); show one unit per chart`,
     });
-  const declared = [...units].filter((u) => u !== "number");
-  if (spec.format && declared.length === 1 && spec.format !== declared[0])
+  const clash = [...formats.keys()]
+    .map((f) => columns.get(f)?.format)
+    .find((own) => spec.format && own && own !== spec.format);
+  if (clash)
     issues.push({
       path: "spec.format",
-      message: `The values are ${declared[0]}; format must be ${declared[0]} or left out`,
+      message: `The values are ${clash}; format must be ${clash} or left out`,
     });
   return issues;
 }
@@ -898,11 +941,6 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
   return issues;
 }
 
-/** The payload's size as UTF-8 JSON, in bytes. Run it only on input `preflight` accepted. */
-export function chartPayloadBytes(payload: unknown): number {
-  return new TextEncoder().encode(JSON.stringify(payload)).length;
-}
-
 /**
  * Checks a whole payload: a bounded preflight, the schema, every limit, the spec's fields against
  * the declared columns and every cell against its column and unit. The server runs it after
@@ -913,17 +951,6 @@ export function validateChartPayload(
 ): ChartResult<ChartPayload> {
   const early = preflight(input);
   if (early) return { ok: false, issues: [early] };
-  const size = chartPayloadBytes(input);
-  if (size > CHART_LIMITS.payloadBytes)
-    return {
-      ok: false,
-      issues: [
-        {
-          path: "(root)",
-          message: `The chart is ${size} bytes; the limit is ${CHART_LIMITS.payloadBytes}`,
-        },
-      ],
-    };
   const parsed = ChartPayloadSchema.safeParse(input);
   if (!parsed.success) return { ok: false, issues: issuesOf(parsed.error) };
   const payload = parsed.data;
@@ -970,11 +997,28 @@ function withPortableRules(
     ],
   };
   for (const variant of specs.oneOf) {
-    const kind = ((variant.properties as JsonObject).kind as { const: string })
-      .const;
-    if (["bar", "line", "area", "ranked"].includes(kind))
+    const props = variant.properties as JsonObject;
+    const kind = (props.kind as { const: string }).const;
+    if (["bar", "line", "area", "ranked"].includes(kind)) {
       Object.assign(variant, yOrSeries);
+      // A comparison goes with exactly one value.
+      variant.if = { required: ["compare"] };
+      variant.then = { properties: { series: { maxItems: 1 } } };
+    }
+    if (kind === "table" && props.columns)
+      (props.columns as JsonObject).uniqueItems = true;
   }
+  // A reserved name is never a field, wherever a field name appears (row keys included).
+  const reserve = (node: unknown) => {
+    if (Array.isArray(node)) node.forEach(reserve);
+    else if (node && typeof node === "object") {
+      const o = node as JsonObject;
+      if (o.pattern === FIELD_PATTERN.source)
+        o.not = { enum: [...RESERVED_FIELDS] };
+      Object.values(o).forEach(reserve);
+    }
+  };
+  reserve(schema);
   if (where === "payload") {
     const props = schema.properties as JsonObject;
     // A stats set holds 1 to 6 cards.
@@ -1047,6 +1091,7 @@ const fixtureBase: ChartPayload = {
     { field: "assigned", label: "Assigned", type: "number" },
     { field: "previous", label: "Previous", type: "number" },
     { field: "cost", label: "Provider cost", type: "number", format: "usd" },
+    { field: "stored", label: "Stored", type: "number", format: "bytes" },
     { field: "person", label: "Person", type: "string" },
   ],
   rows: [
@@ -1088,7 +1133,10 @@ export const CHART_FIXTURES: readonly {
   },
   {
     name: "mixed units",
-    payload: fx((p) => ({ ...p, spec: { ...p.spec, y: "cost" } })),
+    payload: fx((p) => ({
+      ...p,
+      spec: { ...p.spec, y: "cost", compare: { field: "stored" } },
+    })),
     issues: ["spec"],
   },
   {

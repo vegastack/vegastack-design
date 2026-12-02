@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   CHART_FIXTURES,
   CHART_LIMITS,
+  chartPayloadBytes,
   ChartSpecSchema,
   chartJsonSchemas,
   parseChartSpec,
@@ -127,7 +128,20 @@ describe("the payload is checked against its declared columns", () => {
   });
 
   test("a chart never mixes units, and format must match the data's unit", () => {
-    const mixed = { ...ok(), spec: { ...ok().spec, y: "cost" } };
+    const columns = [
+      ...ok().columns,
+      {
+        field: "stored",
+        label: "Stored",
+        type: "number" as const,
+        format: "bytes" as const,
+      },
+    ];
+    const mixed = {
+      ...ok(),
+      columns,
+      spec: { ...ok().spec, y: "cost", compare: { field: "stored" } },
+    };
     expect(paths(mixed)).toEqual(["spec"]);
     const usd = {
       ...ok(),
@@ -231,6 +245,14 @@ test("the published JSON Schemas are current (run `pnpm gen` after a change)", (
   ).oneOf.find((v) => v.properties.kind.const === "line");
   expect(line?.oneOf).toHaveLength(2);
   expect((payload as { then?: unknown }).then).toBeDefined();
+  const text = JSON.stringify(spec);
+  expect(text).toContain(
+    '"not":{"enum":["__proto__","constructor","prototype"]}',
+  );
+  expect(text).toContain('"uniqueItems":true');
+  expect(line).toMatchObject({
+    then: { properties: { series: { maxItems: 1 } } },
+  });
 });
 
 describe("untrusted input is bounded and exact", () => {
@@ -282,4 +304,46 @@ test("every shared fixture reaches its published verdict", () => {
   for (const f of CHART_FIXTURES)
     expect([f.name, paths(f.payload)]).toEqual([f.name, f.issues]);
   expect(fixturesFile.fixtures).toHaveLength(CHART_FIXTURES.length);
+});
+
+test("size is counted exactly, shared references are not cycles, early years are real", () => {
+  // Just under the limit passes; the exact size decides, not an estimate.
+  const cell = "y".repeat(CHART_LIMITS.cellChars);
+  const cols = [
+    ...ok().columns,
+    ...["a", "b"].map((f) => ({ field: f, label: f, type: "string" as const })),
+  ];
+  const rowsFor = (n: number) =>
+    Array.from({ length: n }, () => ({ person: cell, a: cell, b: "" }));
+  const near = { ...ok(), columns: cols, rows: rowsFor(CHART_LIMITS.rows) };
+  near.rows = near.rows.map((r, i) => (i < 120 ? r : { ...r, a: "" }));
+  const size = chartPayloadBytes(near)!;
+  expect(size).toBe(new TextEncoder().encode(JSON.stringify(near)).length);
+  expect(size).toBeLessThan(CHART_LIMITS.payloadBytes);
+  expect(paths(near)).toEqual([]);
+  const shared = { day: "2027-01-01", assigned: 1 };
+  expect(paths({ ...ok(), rows: [shared, shared] })).toEqual([]);
+  class Rows extends Array {}
+  expect(paths({ ...ok(), rows: Rows.from([]) })).toHaveLength(1);
+  const day = (d: string) => ({ ...ok(), rows: [{ day: d, assigned: 1 }] });
+  expect(paths(day("0099-01-01"))).toEqual([]);
+  expect(chartPayloadBytes({ s: "é\n\u0001😀" })).toBe(
+    new TextEncoder().encode(JSON.stringify({ s: "é\n\u0001😀" })).length,
+  );
+});
+
+test("one unit resolution: an unformatted comparison reads in its value's unit", () => {
+  const cost = {
+    ...ok(),
+    spec: { ...ok().spec, y: "cost", compare: { field: "previous" } },
+  };
+  expect(paths(cost)).toEqual([]);
+  const clash = {
+    ...ok(),
+    columns: ok().columns.map((c) =>
+      c.field === "assigned" ? { ...c, format: "number" as const } : c,
+    ),
+    spec: { ...ok().spec, format: "usd" as const },
+  };
+  expect(paths(clash)).toContain("spec");
 });

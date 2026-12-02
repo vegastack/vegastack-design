@@ -46,7 +46,14 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The category or date column along the axis"
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "xFormat": {
               "description": "Label a date axis by day, week or month; omit for categories",
@@ -62,7 +69,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "series": {
               "description": "Several values to draw, one per column, at most 8; give y or series, not both",
@@ -77,7 +91,14 @@
                     "minLength": 1,
                     "maxLength": 64,
                     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                    "description": "A column name from the chart's data"
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
                   },
                   "label": {
                     "description": "The legend name; defaults to the column's label",
@@ -113,7 +134,14 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change"
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
                 },
                 "label": {
                   "description": "The legend name, such as \"Previous 30 days\"",
@@ -158,7 +186,19 @@
                 ]
               }
             }
-          ]
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
         },
         {
           "type": "object",
@@ -201,7 +241,14 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The category or date column along the axis"
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "xFormat": {
               "description": "Label a date axis by day, week or month; omit for categories",
@@ -224,7 +271,14 @@
                     "minLength": 1,
                     "maxLength": 64,
                     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                    "description": "A column name from the chart's data"
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
                   },
                   "label": {
                     "description": "The legend name; defaults to the column's label",
@@ -305,7 +359,14 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The category or date column along the axis"
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "xFormat": {
               "description": "Label a date axis by day, week or month; omit for categories",
@@ -321,7 +382,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "series": {
               "description": "Several values to draw, one per column, at most 8; give y or series, not both",
@@ -336,7 +404,14 @@
                     "minLength": 1,
                     "maxLength": 64,
                     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                    "description": "A column name from the chart's data"
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
                   },
                   "label": {
                     "description": "The legend name; defaults to the column's label",
@@ -372,7 +447,14 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change"
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
                 },
                 "label": {
                   "description": "The legend name, such as \"Previous 30 days\"",
@@ -417,7 +499,19 @@
                 ]
               }
             }
-          ]
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
         },
         {
           "type": "object",
@@ -460,7 +554,14 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The category or date column along the axis"
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "xFormat": {
               "description": "Label a date axis by day, week or month; omit for categories",
@@ -476,7 +577,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "series": {
               "description": "Several values to draw, one per column, at most 8; give y or series, not both",
@@ -491,7 +599,14 @@
                     "minLength": 1,
                     "maxLength": 64,
                     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                    "description": "A column name from the chart's data"
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
                   },
                   "label": {
                     "description": "The legend name; defaults to the column's label",
@@ -527,7 +642,14 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change"
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
                 },
                 "label": {
                   "description": "The legend name, such as \"Previous 30 days\"",
@@ -576,7 +698,19 @@
                 ]
               }
             }
-          ]
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
         },
         {
           "type": "object",
@@ -619,14 +753,28 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The slice name column"
+              "description": "The slice name column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "y": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The slice value column"
+              "description": "The slice value column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             }
           },
           "required": [
@@ -680,14 +828,28 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The item name column"
+              "description": "The item name column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "y": {
               "description": "The one value to draw; give y or series, not both",
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "series": {
               "description": "Several values to draw, one per column, at most 8; give y or series, not both",
@@ -702,7 +864,14 @@
                     "minLength": 1,
                     "maxLength": 64,
                     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                    "description": "A column name from the chart's data"
+                    "description": "A column name from the chart's data",
+                    "not": {
+                      "enum": [
+                        "__proto__",
+                        "constructor",
+                        "prototype"
+                      ]
+                    }
                   },
                   "label": {
                     "description": "The legend name; defaults to the column's label",
@@ -738,7 +907,14 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change"
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
                 },
                 "label": {
                   "description": "The legend name, such as \"Previous 30 days\"",
@@ -783,7 +959,19 @@
                 ]
               }
             }
-          ]
+          ],
+          "if": {
+            "required": [
+              "compare"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "maxItems": 1
+              }
+            }
+          }
         },
         {
           "type": "object",
@@ -826,7 +1014,14 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The category or date column along the axis"
+              "description": "The category or date column along the axis",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "xFormat": {
               "description": "Label a date axis by day, week or month; omit for categories",
@@ -842,14 +1037,28 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The row category column"
+              "description": "The row category column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "y": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The value column"
+              "description": "The value column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             }
           },
           "required": [
@@ -904,14 +1113,28 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The card label column"
+              "description": "The card label column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "y": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The card value column"
+              "description": "The card value column",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "compare": {
               "type": "object",
@@ -921,7 +1144,14 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change"
+                  "description": "The previous period's values, drawn as a dashed grey line or shown as a change",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
                 },
                 "label": {
                   "description": "The legend name, such as \"Previous 30 days\"",
@@ -941,14 +1171,28 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "basis": {
               "description": "A text column holding each card's basis; without it the chart's basis applies",
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             },
             "better": {
               "description": "Which way is good for every card's change (cost and errors are better down)",
@@ -1015,8 +1259,16 @@
                 "minLength": 1,
                 "maxLength": 64,
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-                "description": "A column name from the chart's data"
-              }
+                "description": "A column name from the chart's data",
+                "not": {
+                  "enum": [
+                    "__proto__",
+                    "constructor",
+                    "prototype"
+                  ]
+                }
+              },
+              "uniqueItems": true
             }
           },
           "required": [
@@ -1041,7 +1293,14 @@
             "minLength": 1,
             "maxLength": 64,
             "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-            "description": "A column name from the chart's data"
+            "description": "A column name from the chart's data",
+            "not": {
+              "enum": [
+                "__proto__",
+                "constructor",
+                "prototype"
+              ]
+            }
           },
           "label": {
             "type": "string",
@@ -1155,7 +1414,14 @@
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-          "description": "A column name from the chart's data"
+          "description": "A column name from the chart's data",
+          "not": {
+            "enum": [
+              "__proto__",
+              "constructor",
+              "prototype"
+            ]
+          }
         },
         "additionalProperties": {
           "anyOf": [
