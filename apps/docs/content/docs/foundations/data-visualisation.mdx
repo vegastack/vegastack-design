@@ -116,6 +116,12 @@ px) and for a page's **reading column** (720 px). `renderChartSvg` in the **char
 writes the same chart as one standalone SVG — fixed size, light theme colours resolved, no scripts
 or links — for PDF and Word exports, images and email.
 
+The phone app draws the same scene: its Dart port of **chart-scene** returns the same marks for the
+same payload and width, and resolves each colour the scene names (`var(--chart-1)`, `var(--border)`)
+in `@vegastack/design-tokens/charts.dart` (`DesignChartColors`, light and dark), which the token
+build generates with the rest. A colour a chart starts to draw with is added to `charts.mjs` in the
+tokens package, so the phone gets it too.
+
 ## Words
 
 Professional, clear and direct, with the app's own names: **Ask AI**, **Full screen**, **Show as

@@ -39,6 +39,7 @@
     "./tokens.json": "./dist/tokens.json",
     "./corners.json": "./dist/corners.json",
     "./corners.dart": "./dist/corners.dart",
+    "./charts.dart": "./dist/charts.dart",
     "./package.json": "./package.json"
   },
   "scripts": {
