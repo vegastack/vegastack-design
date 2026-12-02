@@ -1,0 +1,127 @@
+---
+title: Chart View
+description: Draws a ChartSpec payload as a bar, line, area, donut, ranked, heatmap, stat-card or table view, with hover values, legend toggles and a keyboard.
+audience: public
+registry: chart-view
+status: stable
+since: 0.149.0
+a11y: Named, described chart; keyboard points announced
+preview: chartView
+---
+
+## Install
+
+<InstallSteps name="chart-view" />
+
+## Usage
+
+```tsx
+import { Chart } from "@/components/ui/chart-view";
+
+<Chart
+  payload={payload}
+  layout="chat"
+  onSelect={(row) => openDrillDown(row)}
+/>;
+```
+
+`Chart` draws one **ChartSpec v1** payload: the spec (what to draw), the declared columns, the rows
+and where the numbers came from. The server builds and checks the payload (`validateChartPayload`
+in the `chart-spec` lib); `Chart` checks it again and draws it. Agents, analytics pages and Your
+activity all hand it the same shape, so a chart looks the same in a page, in a chat answer, in the
+phone app and in an exported document.
+
+<ComponentPreview name="chartView" file="components/preview/chart-view.tsx" />
+
+## Anatomy
+
+<Anatomy name="chart-view" />
+
+## Examples
+
+### Parts of a whole over time
+
+A `stacked-bar` stacks the numbers it is given; it never adds or re-counts what the server sent.
+
+<ComponentPreview
+  name="chartViewStacked"
+  file="components/preview/chart-view.tsx"
+/>
+
+### Ranked, split into parts
+
+<ComponentPreview
+  name="chartViewRanked"
+  file="components/preview/chart-view.tsx"
+/>
+
+### Shares of a whole
+
+A donut shows six slices at most. With more, it draws as ranked bars, so nothing folds into an
+Other slice the data doesn't have.
+
+<ComponentPreview
+  name="chartViewDonut"
+  file="components/preview/chart-view.tsx"
+/>
+
+### Stat cards
+
+`stats` draws one to six KpiCards. Each card can carry its own unit and basis.
+
+<ComponentPreview
+  name="chartViewStats"
+  file="components/preview/chart-view.tsx"
+/>
+
+### Table view
+
+`view="table"` shows the same numbers, formatted once, as a table. Every kind has one.
+
+<ComponentPreview
+  name="chartViewTable"
+  file="components/preview/chart-view.tsx"
+/>
+
+### Exports
+
+`renderChartSvg(payload, { width: "page" })` in the `chart-scene` lib writes the same chart as one
+standalone SVG — fixed size, the theme's colours resolved, no scripts or links — for PDF and Word
+exports, images and email. The live chart and the export share one geometry.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/chart-view.tsx"
+  name="ChartProps"
+/>
+
+## Accessibility
+
+- The plot is a group named by the chart's title and described by its one-line summary, which is
+  also what an invalid payload shows instead of a chart.
+- The plot is one tab stop. Each point it moves to is announced with its values.
+- Legend items are toggle buttons (`aria-pressed`).
+- Colour is never the only signal: the table view, the tooltip and the legend carry the words.
+
+| Key               | Action                         |
+| ----------------- | ------------------------------ |
+| `Tab`             | Moves into the chart, then out |
+| `←` `→` / `↑` `↓` | Previous / next point          |
+| `Home` / `End`    | First / last point             |
+| `Enter` / `Space` | Opens the point (`onSelect`)   |
+| `Esc`             | Clears the point               |
+
+<StatesTested name="chart-view" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the payload the server built and checked; let the spec name meanings (tone: danger)."
+  dont="Re-count, sort or colour the rows in the app: the chart draws what it is given."
+/>
+
+<DoDont
+  do="Write the summary as the takeaway: 9 people were active, 2 fewer than last week."
+  dont="Repeat the title as the summary; it is the chart's description for everyone."
+/>

@@ -1,0 +1,62 @@
+---
+title: Basis Badge
+description: How a number was arrived at — Measured, Estimated, Billed, Included, Unknown, "Estimated, price missing" or Written by the agent — as a small label beside it.
+audience: public
+registry: basis-badge
+status: stable
+since: 0.149.0
+a11y: Text label with its meaning in the title
+preview: basisBadge
+---
+
+## Install
+
+<InstallSteps name="basis-badge" />
+
+## Usage
+
+```tsx
+import { BasisBadge } from "@/components/ui/basis-badge";
+
+<BasisBadge basis="estimated" />;
+```
+
+Every analytics number carries a basis. Measured is the default and shows no badge; the others say
+how the number was worked out, so nobody mistakes an estimate for a bill.
+
+<ComponentPreview name="basisBadge" file="components/preview/basis-badge.tsx" />
+
+## Examples
+
+### Every basis
+
+| Basis       | Label                    | Meaning                                              |
+| ----------- | ------------------------ | ---------------------------------------------------- |
+| `measured`  | Measured                 | Counted from our own records.                        |
+| `estimated` | Estimated                | Worked out: tokens × price, or a sampled share.      |
+| `billed`    | Billed                   | The provider reported the charge.                    |
+| `included`  | Included                 | Covered by the plan.                                 |
+| `missing`   | Estimated, price missing | No price yet; a set rate is reserved.                |
+| `unknown`   | Unknown                  | No price and nothing reserved; never shown as $0.    |
+| `agent`     | Written by the agent     | Values written by the agent, not read from a source. |
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/basis-badge.tsx"
+  name="BasisBadgeProps"
+/>
+
+## Accessibility
+
+- The label is text, so it is read with the number it sits beside; the title adds its meaning.
+- The hue is decorative: the word carries the basis.
+
+<StatesTested name="basis-badge" />
+
+## Do / Don't
+
+<DoDont
+  do="Show the basis beside every estimated, billed or unknown amount."
+  dont="Use a status Badge: Billed isn't good and Unknown isn't an error."
+/>

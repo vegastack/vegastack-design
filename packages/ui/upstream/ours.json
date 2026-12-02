@@ -801,6 +801,18 @@
       "source": "VegaStack agents overhaul P3 (observability dashboards) \u2014 operator batch approval 10-11-2026",
       "rationale": "Upstream ships no heatmap. Ours: an ARIA grid of color-mix steps of chart-single over card, bucketed by quintile, with roving focus and upstream's Tooltip on a shared handle; no patch."
     },
+    "chart-view": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream's chart is Recharts primitives with no spec. Ours: one renderer for every ChartSpec kind from chart-scene's marks (shared with the static SVG export), hover, keyboard, legend toggles, a table view; composes upstream's table and button; no patch."
+    },
+    "basis-badge": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream ships no basis label. Ours: a 20px span in a decorative tag hue per basis (plan P-4), its meaning in the title; no patch."
+    },
     "member-list": {
       "disposition": "keep",
       "family": "display",

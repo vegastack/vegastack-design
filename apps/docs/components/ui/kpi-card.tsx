@@ -1,10 +1,13 @@
-// @vegastack kpi-card@0.150.0 sha256-0Ziw57mM6VM5Snfltj2w6Itg+9vhRPAq1q4KSXXyz8o=
+// @vegastack kpi-card@0.150.0 sha256-7fWgI26pAftZHgs1U/f6qtJuFrGkGTuxHjPYFAAGPhg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Card } from "@/components/ui/card";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BasisBadge } from "@/components/ui/basis-badge";
+import type { ChartBasis } from "@/lib/chart-spec";
+import { BASIS_LABELS } from "@/lib/chart-format";
 import {
   Stat,
   StatDelta,
@@ -106,6 +109,18 @@ export interface KpiCardProps extends Omit<
    * @default false
    */
   loading?: boolean;
+  /**
+   * How the number was arrived at (plan P-4). A badge beside the change line; `measured` shows
+   * none.
+   * @default undefined
+   */
+  basis?: ChartBasis;
+  /**
+   * The freshness line: "Since 2 Dec" (when the number started being recorded) or "As of 02:10"
+   * (when a snapshot was observed). Muted, after the change and the basis.
+   * @default undefined
+   */
+  note?: React.ReactNode;
 }
 
 const TONE_CLASSES: Record<KpiCardDelta["tone"], string> = {
@@ -246,6 +261,8 @@ export function KpiCard({
   spark,
   linkRender,
   loading = false,
+  basis,
+  note,
   className,
   ref,
   ...props
@@ -279,6 +296,8 @@ export function KpiCard({
     text === null ? label : `${label}: ${text}`,
     value === null && empty ? empty : null,
     delta ? delta.text : null,
+    basis && basis !== "measured" ? BASIS_LABELS[basis] : null,
+    typeof note === "string" ? note : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -377,15 +396,35 @@ export function KpiCard({
               </StatValue>
             )}
           </div>
-          {delta ? (
-            <StatDelta
-              id={`${id}-delta`}
-              intent={delta.direction}
-              data-tone={delta.tone}
-              className={cn("row-start-3", TONE_CLASSES[delta.tone], part)}
+          {delta || (basis && basis !== "measured") || note ? (
+            // The change, the basis and the freshness share one line, wrapping when narrow.
+            <div
+              data-slot="kpi-card-meta"
+              className={cn(
+                "row-start-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+                part,
+              )}
             >
-              {delta.text}
-            </StatDelta>
+              {delta ? (
+                <StatDelta
+                  id={`${id}-delta`}
+                  intent={delta.direction}
+                  data-tone={delta.tone}
+                  className={TONE_CLASSES[delta.tone]}
+                >
+                  {delta.text}
+                </StatDelta>
+              ) : null}
+              {basis ? <BasisBadge basis={basis} /> : null}
+              {note ? (
+                <span
+                  data-slot="kpi-card-note"
+                  className="text-xs text-muted-foreground"
+                >
+                  {note}
+                </span>
+              ) : null}
+            </div>
           ) : null}
         </Stat>
         {spark && value !== null ? (

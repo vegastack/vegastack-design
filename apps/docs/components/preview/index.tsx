@@ -35,6 +35,8 @@ export * from "./tag-group";
 export * from "./stat";
 export * from "./kpi-card";
 export * from "./heatmap";
+export * from "./chart-view";
+export * from "./basis-badge";
 export * from "./property-list";
 export * from "./code-block";
 export * from "./tool-call-chip";

@@ -469,8 +469,11 @@ function importantModifierTokens(lit) {
 // (VegaStack agents overhaul P3, operator batch approval 10-11-2026).
 // `text-spinner` draws the loader's bolt as a 13-dot matrix whose rows animate on their own — a
 // dot-matrix graphic no icon can express (Regent bolt loader, operator 15-11-2026, ICO-8 amended).
+// `chart-view` draws a ChartSpec payload's marks (axes, bars, lines, slices, cells) as SVG — the
+// chart itself, not an icon (web app workspace-analytics plan §18.1, operator batch approval
+// 02-12-2026).
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|status-icon|qr-code|kpi-card|text-spinner|agent-face)\.tsx$/;
+  /(?:^|\/)(?:empty|status-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
