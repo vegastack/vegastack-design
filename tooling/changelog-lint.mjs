@@ -103,6 +103,11 @@ export function proseProblems(text, { skipCommitShas = false } = {}) {
       `bare ${expr} outside code: the docs changelog is MDX, so it evaluates as JavaScript and ` +
         `breaks the docs build; wrap it in backticks`,
     );
+  for (const tag of bareTags(text))
+    problems.push(
+      `bare ${tag} outside code: the docs changelog is MDX, so it parses as an unclosed JSX tag ` +
+        `and breaks the docs build; wrap it in backticks`,
+    );
   return problems;
 }
 
@@ -113,7 +118,37 @@ export function bareBraces(text) {
   );
 }
 
+/**
+ * Unclosed `<word>` tags in prose (outside inline code spans): MDX parses them as JSX and the docs
+ * build fails on the missing close. Balanced HTML such as `<kbd>…</kbd>` is fine.
+ */
+export function bareTags(text) {
+  const prose = text.replace(/`[^`]*`/g, "");
+  const open = new Map();
+  const tags = [
+    ...prose.matchAll(/<(\/?)([A-Za-z][\w.:-]*)(?:\s[^<>\n]*)?(\/?)>/g),
+  ];
+  for (const [, closing, name, self] of tags) {
+    if (self) continue;
+    open.set(name, (open.get(name) ?? 0) + (closing ? -1 : 1));
+  }
+  return tags
+    .filter(
+      ([, closing, name, self]) =>
+        !self && !closing && (open.get(name) ?? 0) > 0,
+    )
+    .map((m) => m[0]);
+}
+
 function selfTest() {
+  assert.deepEqual(bareTags('hatched with "Not recorded before <date>".'), [
+    "<date>",
+  ]);
+  assert.deepEqual(
+    bareTags("hatched with `Not recorded before <date>`; a → b, 1 < 2 > 0"),
+    [],
+  );
+  assert.deepEqual(bareTags("press <kbd>Esc</kbd> to close"), []);
   assert.deepEqual(bareBraces('named "Move {label}" now'), ["{label}"]);
   assert.deepEqual(bareBraces("named `Move {label}` and `{ a, b }`"), []);
   assert.deepEqual(
