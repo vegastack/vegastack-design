@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.152.0 sha256-uU1nlniYniYs/NrLiAZutblEk1jNbh3tSjjRRTUH5VI=
+// @vegastack chart-card@0.152.0 sha256-P0aK66p8q6cs2aQW9ebtp87zD6LXUWGfcavtB+4yfs4=
 
 "use client";
 
@@ -666,7 +666,7 @@ export function ChartCard({
             {heading ? (
               <h3
                 id={titleId}
-                className="min-w-0 truncate text-sm font-semibold"
+                className="min-w-0 line-clamp-2 text-sm font-semibold text-pretty"
               >
                 {heading}
               </h3>
@@ -685,7 +685,9 @@ export function ChartCard({
             ) : null}
           </div>
           {subtitle ? (
-            <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+            <p className="line-clamp-2 text-xs text-pretty text-muted-foreground">
+              {subtitle}
+            </p>
           ) : null}
         </div>
         <div
