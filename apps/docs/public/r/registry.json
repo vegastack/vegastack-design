@@ -19329,7 +19329,7 @@
         "version": "0.148.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-LR8FTVwAcagB4E+/0GPd2WWeGPfIuu2VcQqQ7ShkVFc="
+        "integrity": "sha256-+dbem1twRo/ypWSyfWASaYMf7PsoW5vqrSxZP9vvwDs="
       }
     },
     {
