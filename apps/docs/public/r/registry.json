@@ -2800,7 +2800,7 @@
         "version": "0.154.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
-        "integrity": "sha256-LHVu9SQWX7ddVb13ujIAVUe0VpWD+YZ+bqzgDLfHhgg="
+        "integrity": "sha256-sHlp3TVpEDZceAq06Bv55ARW5d9drSu4T1VlWnMKXgc="
       }
     },
     {
@@ -19205,7 +19205,7 @@
         "version": "0.155.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-T0Um0WzeEhTR9/HgE9uQBUWxyhFkGjmrwblgKE4kU8g="
+        "integrity": "sha256-ia6R1N14tIKnsdN9HzaPo5nL1KuVjTT2DGtYKGJAOvA="
       }
     },
     {
