@@ -164,11 +164,24 @@ function withoutCodeSpans(text) {
  */
 export function bareTags(text) {
   const problems = [];
-  // Fenced code blocks are code, not prose: drop them before anything reads tags or list markers.
-  const prose = text.replace(
-    /^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\2[ \t]*$/gm,
-    "",
-  );
+  // Fenced code blocks are code, not prose: drop them (CommonMark: a closer is the same
+  // character, at least as long, nothing after it) before anything reads tags or list markers.
+  const kept = [];
+  let fence = null;
+  for (const line of text.split("\n")) {
+    const m = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (!fence) {
+      if (m) fence = m[1];
+      else kept.push(line);
+    } else if (
+      m &&
+      m[1][0] === fence[0] &&
+      m[1].length >= fence.length &&
+      /^ {0,3}[`~]+[ \t]*$/.test(line)
+    )
+      fence = null;
+  }
+  const prose = kept.join("\n");
   const blocks = prose.split(
     /\n\s*\n|\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t]|[ \t]*#)/,
   );
@@ -208,6 +221,10 @@ function selfTest() {
   assert.deepEqual(
     bareTags("Migrate:\n\n```diff\n- <Old>\n+ <New>\n```\n"),
     [],
+  );
+  assert.deepEqual(
+    bareTags("~~~\ncode\n~~~~\n\nthen <date>\n\n~~~\nmore\n~~~"),
+    ["<date>"],
   );
   assert.deepEqual(bareTags("``a `b` <date>`` and \\<date>"), []);
   assert.deepEqual(bareTags("`<date>`` then <date>"), ["<date>", "<date>"]);
