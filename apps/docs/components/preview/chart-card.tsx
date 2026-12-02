@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/ui/chart-card";
+import { SourceList } from "@/components/ui/source-list";
 import type { ChartPayload } from "@/lib/chart-spec";
 
 const DAYS = Array.from({ length: 14 }, (_, i) =>
@@ -85,6 +86,56 @@ export function chartCardAgent(): ReactNode {
           <Button variant="link" size="sm" className="h-6 px-0 text-xs">
             Open in Tasks
           </Button>
+        }
+      />
+    </Wrapper>
+  );
+}
+
+const PRICES: ChartPayload = {
+  spec: {
+    version: 1,
+    kind: "bar",
+    title: "Entry plan price per seat, monthly",
+    summary:
+      "Asana's entry plan costs the most per seat; Notion and Linear match.",
+    x: "tool",
+    y: "price",
+  },
+  columns: [
+    { field: "tool", label: "Tool", type: "string" },
+    { field: "price", label: "Price", type: "number", format: "usd" },
+  ],
+  rows: [
+    { tool: "Notion", price: 10_000_000 },
+    { tool: "Linear", price: 10_000_000 },
+    { tool: "Asana", price: 10_990_000 },
+  ],
+  meta: { basis: "agent", source: "notion.com, linear.app and 1 more" },
+};
+
+export function chartCardProvenance(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <ChartCard
+        payload={PRICES}
+        layout="chat"
+        subtitle={PRICES.spec.summary}
+        generatedByAi
+        onAskAi={() => undefined}
+        provenance={
+          <div className="flex flex-col gap-1">
+            <p className="text-xs text-muted-foreground">
+              Values written by the agent
+            </p>
+            <SourceList
+              sources={[
+                { href: "https://www.notion.com/pricing", title: "Pricing" },
+                { href: "https://linear.app/pricing", title: "Pricing" },
+                { href: "https://asana.com/pricing", title: "Pricing" },
+              ]}
+            />
+          </div>
         }
       />
     </Wrapper>

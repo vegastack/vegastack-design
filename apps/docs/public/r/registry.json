@@ -19173,7 +19173,7 @@
         "version": "0.152.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-HEOmo/mAUSbbnvJCgtOwKIKD9S1iU9uiF6miAhI6lEo="
+        "integrity": "sha256-TAsZy90PM7ERaWnPgzXItPA+EIgP/w3fmAyfHKJXTPY="
       }
     },
     {

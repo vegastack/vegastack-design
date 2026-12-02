@@ -25860,7 +25860,7 @@
       "name": "chart-card",
       "registryType": "registry:ui",
       "title": "Chart Card",
-      "summary": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the chart large and its numbers; and the AI disclosure and source line.",
+      "summary": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the whole takeaway, the chart large and its numbers, also drawn on its own (ChartFullScreen); provenance; and the AI disclosure and source line.",
       "status": "stable",
       "since": "0.149.0",
       "family": "display",
@@ -25902,6 +25902,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ChartFullScreen",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartFullScreenProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -25925,6 +25943,8 @@
             "error",
             "table-view",
             "full-screen",
+            "full-screen-standalone",
+            "provenance",
             "ai-disclosure"
           ],
           "evidence": "packages/ui/registry/ui/chart-card.tsx + packages/ui/registry/ui/chart-card.test.tsx"
@@ -25991,6 +26011,21 @@
       },
       "previewModule": "chart-card",
       "dataAttributes": {
+        "ChartFullScreen": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "chart-card-filters",
+                "chart-card-freshness",
+                "chart-card-provenance",
+                "chart-card-skeleton",
+                "chart-full-screen"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
         "ChartCard": {
           "attributes": [
             {
@@ -26001,10 +26036,10 @@
                 "chart-card-body",
                 "chart-card-empty",
                 "chart-card-error",
-                "chart-card-filters",
                 "chart-card-footer",
                 "chart-card-freshness",
                 "chart-card-header",
+                "chart-card-provenance",
                 "chart-card-skeleton"
               ]
             },
