@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.148.1 sha256-fyb9ioRR19XXUyoT7YbjqD+NNZwpkjstKThTrkwL8U4=
+// @vegastack chart-view@0.148.1 sha256-wGDFkIys3fsrKX5oJX2aEST+QIlhdbAhM4f+AdG+Pb4=
 
 "use client";
 
@@ -459,6 +459,7 @@ function Plot({
   const beside = scene.drawn === "donut" && width >= 480;
   return (
     <div
+      ref={ref}
       data-slot="chart-plot"
       data-kind={scene.kind}
       data-drawn={scene.drawn}
@@ -468,7 +469,6 @@ function Plot({
       )}
     >
       <div
-        ref={ref}
         className={cn("relative min-w-0", beside ? "w-52 shrink-0" : "w-full")}
       >
         <svg

@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.148.1 sha256-lEGa62BvFlhYOFSyUwXSXnb72CIqffY6slMkAsAD3OI=
+// @vegastack chart-scene@0.148.1 sha256-vaJ6DeS+PjxuYs9ql+l7l21hmDl8k27LW/ZpixfDT08=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -230,6 +230,7 @@ function niceScale(
   min: number,
   max: number,
   format: ChartValueFormat,
+  integers = false,
   ticks = 4,
 ): { lo: number; hi: number; step: number } {
   if (max <= min) max = min + 1;
@@ -243,9 +244,12 @@ function niceScale(
   const span = (max - Math.min(0, min)) / base;
   const raw = span / ticks;
   const pow = 10 ** Math.floor(Math.log10(raw || 1));
-  const step =
-    ([1, 2, 2.5, 5, 10].map((k) => k * pow).find((s) => s >= raw) ?? 10 * pow) *
-    base;
+  // Counts step in whole numbers: no "7.5 people" tick.
+  const steps = integers && pow < 10 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10];
+  const step = Math.max(
+    (steps.map((k) => k * pow).find((s) => s >= raw) ?? 10 * pow) * base,
+    integers ? base : 0,
+  );
   const lo = min < 0 ? Math.floor(min / step) * step : 0;
   const hi = Math.max(step, Math.ceil(max / step) * step);
   return { lo, hi, step };
@@ -517,7 +521,15 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       }
     }
   }
-  const scale = niceScale(lo, hi, format);
+  const integers =
+    format === "number" &&
+    rows.every((row) =>
+      [...visible, ...(showCmp ? [showCmp] : [])].every((m) => {
+        const v = row[m.key];
+        return !isNum(v) || Number.isInteger(v);
+      }),
+    );
+  const scale = niceScale(lo, hi, format, integers);
   const ticks: number[] = [];
   for (let v = scale.lo; v <= scale.hi + scale.step / 2; v += scale.step)
     ticks.push(v);
@@ -1171,9 +1183,10 @@ export function statCards(
     const format = unit ?? formats.get(spec.y) ?? "number";
     const value = row[spec.y];
     const prev = spec.compare ? row[spec.compare.field] : undefined;
+    const better = spec.better ? row[spec.better] : undefined;
     const change =
       spec.compare && isNum(value) && isNum(prev)
-        ? chartChange(value, prev, format, spec.better)
+        ? chartChange(value, prev, format, better === "down" ? "down" : "up")
         : undefined;
     const basis = (spec.basis ? row[spec.basis] : undefined) as
       ChartBasis | undefined;
@@ -1207,14 +1220,28 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
       r: 12,
       round: "all",
     });
+    // The basis sits top right, so the label and the change keep their width.
+    const basis = c.basis !== "measured" ? BASIS_LABELS[c.basis] : "";
+    const basisW = basis ? Math.min(textWidth(basis, 11) + 4, (w - 32) / 2) : 0;
     marks.push({
       t: "text",
       x: x + 16,
       y: y + 26,
-      text: fitText(c.label, w - 32, 13),
+      text: fitText(c.label, w - 32 - basisW - (basis ? 8 : 0), 13),
       size: 13,
       fill: MUTED_INK,
     });
+    if (basis)
+      marks.push({
+        t: "text",
+        x: x + w - 16,
+        y: y + 26,
+        text: fitText(basis, basisW, 11),
+        anchor: "end",
+        size: 11,
+        weight: 500,
+        fill: MUTED_INK,
+      });
     marks.push({
       t: "text",
       x: x + 16,
@@ -1225,23 +1252,17 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
       fill: INK,
       tabular: true,
     });
-    const foot = [
-      c.change ? `${c.change.text} vs previous` : "",
-      c.basis !== "measured" ? BASIS_LABELS[c.basis] : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    if (foot)
+    if (c.change)
       marks.push({
         t: "text",
         x: x + 16,
         y: y + 80,
-        text: fitText(foot, w - 32, 12),
+        text: fitText(`${c.change.text} vs previous`, w - 32, 12),
         size: 12,
         fill:
-          c.change?.tone === "positive"
+          c.change.tone === "positive"
             ? "var(--success-text)"
-            : c.change?.tone === "negative"
+            : c.change.tone === "negative"
               ? "var(--destructive-text)"
               : MUTED_INK,
       });

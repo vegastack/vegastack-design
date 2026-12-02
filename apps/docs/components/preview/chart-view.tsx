@@ -129,6 +129,7 @@ const STATS: ChartPayload = {
     compare: { field: "previous" },
     unit: "unit",
     basis: "basis",
+    better: "better",
   },
   columns: [
     { field: "label", label: "Measure", type: "string" },
@@ -136,6 +137,7 @@ const STATS: ChartPayload = {
     { field: "previous", label: "Previous", type: "number" },
     { field: "unit", label: "Unit", type: "string" },
     { field: "basis", label: "Basis", type: "string" },
+    { field: "better", label: "Better", type: "string" },
   ],
   rows: [
     {
@@ -158,6 +160,7 @@ const STATS: ChartPayload = {
       previous: 38_100_000,
       unit: "usd",
       basis: "estimated",
+      better: "down",
     },
   ],
   meta: { basis: "measured" },
