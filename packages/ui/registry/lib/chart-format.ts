@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.148.1 sha256-MouRndLu+7PeZ1JzVxMVOwJvrtL4eOdq2ZSdm/Bn+eo=
+// @vegastack chart-format@0.148.1 sha256-xkPuHkMfpWcrKCp/yT9AJfJvr4lVS72GJlGdtpgM4jc=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -14,7 +14,7 @@ import type { ChartBasis, ChartValueFormat } from "@/lib/chart-spec";
  * whole numbers (or `percentOf(part, whole)` here). Rules:
  * - money keeps its cents, and small amounts keep more decimals: a non-zero amount never reads
  *   "$0.00" ("$0.0042", "<$0.0001");
- * - a non-zero percentage never reads "0%" or a partial one "100%" ("<0.1%", ">99.9%");
+ * - a non-zero percentage never reads "0%" or a partial one "100%" (it keeps up to three decimals);
  * - bytes use binary units with three significant figures ("469 MB", "4.82 GB");
  * - `compact` is for axis ticks only ("14.4K", "$1.2K"); tables, tooltips and CSV take the full
  *   figure;
@@ -76,22 +76,45 @@ export function percentOf(part: number, whole: number): number | null {
   return part / whole;
 }
 
-/** A fraction as a percentage: "26%", "4.2%", "<0.1%", ">99.9%". */
+/** `x` × 10^`n`, by moving the decimal point, so 0.0055 × 10² is exactly 0.55. */
+function shift(x: number, n: number): number {
+  const t = String(x);
+  return t.includes("e") ? x * 10 ** n : Number(`${t}e${n}`);
+}
+
+/** Half-up rounding at `digits` decimals, exact for the decimal the number was written as. */
+export function roundHalfUp(x: number, digits: number): number {
+  const sign = x < 0 ? -1 : 1;
+  return (sign * Math.round(shift(Math.abs(x), digits))) / 10 ** digits;
+}
+
+/**
+ * A fraction as a percentage, rounded once: "26%", "4.2%", "0.4%", "99.6%". A non-zero share
+ * never reads 0% and a partial one never 100%: near either end it keeps up to three decimals, and
+ * past that says so ("<0.001%", ">99.999%"; mirrored for negatives).
+ */
 export function formatPercent(
   fraction: number,
   options: ChartFormatOptions = {},
 ): string {
   if (!Number.isFinite(fraction)) return "";
-  const pct = fraction * 100;
+  const pct = shift(fraction, 2);
   const abs = Math.abs(pct);
   if (abs === 0) return "0%";
-  const digits = abs < 10 && !options.compact ? 1 : 0;
-  const f = 10 ** digits;
-  const rounded = Math.round(abs * f) / f;
-  const sign = pct < 0 ? "-" : "";
-  if (rounded === 0) return `${sign ? ">-" : "<"}0.1%`;
-  if (rounded >= 100 && abs < 100) return `${sign}>99.9%`;
-  return `${sign}${rounded.toLocaleString(options.locale ?? "en-US", { maximumFractionDigits: digits })}%`;
+  const neg = pct < 0;
+  let digits = abs < 10 && !options.compact ? 1 : 0;
+  let rounded = roundHalfUp(abs, digits);
+  while (digits < 3 && (rounded === 0 || (rounded === 100 && abs !== 100))) {
+    digits++;
+    rounded = roundHalfUp(abs, digits);
+  }
+  const text = (v: number) =>
+    v.toLocaleString(options.locale ?? "en-US", {
+      maximumFractionDigits: digits,
+    });
+  if (rounded === 0) return neg ? ">-0.001%" : "<0.001%";
+  if (rounded === 100 && abs !== 100) return neg ? "<-99.999%" : ">99.999%";
+  return `${neg ? "-" : ""}${text(rounded)}%`;
 }
 
 const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB", "PB"] as const;
@@ -103,20 +126,20 @@ export function formatBytes(
 ): string {
   if (!Number.isFinite(bytes)) return "";
   const sign = bytes < 0 ? "-" : "";
-  let value = Math.abs(bytes);
-  let unit = 0;
-  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  if (unit === 0) return `${sign}${Math.round(value)} B`;
-  let figure = Number(value.toPrecision(options.compact ? 2 : 3));
-  // 1023.6 KB rounds to "1020 KB"; past 1000 the next unit reads better.
+  const abs = Math.abs(bytes);
+  if (abs < 1024) return `${sign}${Math.round(abs)} B`;
+  const sig = options.compact ? 2 : 3;
+  // The unit whose rounded figure stays under 1000, from the exact value each time: one rounding.
+  let unit = Math.min(
+    BYTE_UNITS.length - 1,
+    Math.floor(Math.log(abs) / Math.log(1024)),
+  );
+  let figure = Number((abs / 1024 ** unit).toPrecision(sig));
   if (figure >= 1000 && unit < BYTE_UNITS.length - 1) {
-    figure = Number((value / 1024).toPrecision(options.compact ? 2 : 3));
     unit++;
+    figure = Number((abs / 1024 ** unit).toPrecision(sig));
   }
-  return `${sign}${figure.toLocaleString(options.locale ?? "en-US", { maximumFractionDigits: 2 })} ${BYTE_UNITS[unit]}`;
+  return `${sign}${figure.toLocaleString(options.locale ?? "en-US", { maximumSignificantDigits: sig })} ${BYTE_UNITS[unit]}`;
 }
 
 /** A count or a measure: "1,284", "12.5", compact "14.4K". */
@@ -149,14 +172,21 @@ export function formatSeconds(seconds: number): string {
   return sign + formatDuration(total);
 }
 
-const DAY = /^(\d{4})-(\d{2})-(\d{2})/;
+const DAY = /^(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:\d{2}))?$/;
 
 /** A calendar day ("2026-12-02") or ISO date-time as its date, read in UTC so it never shifts. */
 function dayOf(value: string): Date | undefined {
   const m = DAY.exec(value);
   if (!m) return undefined;
-  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  return Number.isNaN(d.getTime()) ? undefined : d;
+  const [y, mo, da] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  // Set field by field so years 0–99 stay themselves; an impossible day is refused, not rolled.
+  const d = new Date(0);
+  d.setUTCFullYear(y, mo - 1, da);
+  return d.getUTCFullYear() === y &&
+    d.getUTCMonth() === mo - 1 &&
+    d.getUTCDate() === da
+    ? d
+    : undefined;
 }
 
 /** Options for a date axis label. */
@@ -173,8 +203,13 @@ export function formatChartDate(
   format: "date:day" | "date:week" | "date:month",
   options: ChartDateOptions = {},
 ): string {
-  const d = dayOf(value);
-  if (!d) return value;
+  const day0 = dayOf(value);
+  if (!day0) return value;
+  // A week is labelled by its Monday, whatever day of it the value names.
+  const d =
+    format === "date:week"
+      ? new Date(day0.getTime() - ((day0.getUTCDay() + 6) % 7) * 86_400_000)
+      : day0;
   const style = (options.dateFormat ?? DEFAULT_DATE_FORMAT).dateStyle;
   const part = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(options.locale ?? "en-US", {
@@ -258,9 +293,18 @@ export function chartChange(
   if (diff === 0) return { direction: "flat", tone: "neutral", text: "–" };
   const direction = diff > 0 ? "up" : "down";
   // A percentage's change is in points; anything else in the values' own unit.
+  // A percentage's change is in points, from exact decimals (0.6 − 0.5995 is 0.05 points, not
+  // 0.0499…); anything else in the values' own unit.
   const amount =
     format === "percent"
-      ? `${formatNumber(Math.round(Math.abs(diff) * 1000) / 10)} pts`
+      ? `${formatNumber(
+          roundHalfUp(
+            Math.abs(
+              Math.round(shift(current, 8)) - Math.round(shift(previous, 8)),
+            ) / 1e6,
+            1,
+          ),
+        )} pts`
       : formatChartValue(Math.abs(diff), format);
   return {
     direction,

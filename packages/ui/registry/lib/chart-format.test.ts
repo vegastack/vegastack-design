@@ -29,8 +29,8 @@ test("a percentage is rounded once and never claims 0% or 100% falsely", () => {
   expect(formatPercent(0.042)).toBe("4.2%");
   expect(formatPercent(0)).toBe("0%");
   expect(formatPercent(1)).toBe("100%");
-  expect(formatPercent(0.0000_4)).toBe("<0.1%");
-  expect(formatPercent(0.9996)).toBe(">99.9%");
+  expect(formatPercent(0.0000_4)).toBe("0.004%");
+  expect(formatPercent(0.9996)).toBe("99.96%");
 });
 
 test("bytes use binary units with three significant figures", () => {
@@ -71,4 +71,31 @@ test("no value reads as a dash, never zero; changes are in the values' own unit"
   expect(chartChange(0.5, 0.42, "percent").text).toBe("↑ 8 pts");
   expect(chartChange(3, 3, "number").text).toBe("–");
   expect(chartChange(3, null, "number").text).toBe("");
+});
+
+test("percentages round half up on the decimal written, and keep precision at the ends", () => {
+  expect(formatPercent(percentOf(11, 2000)!)).toBe("0.6%");
+  expect(formatPercent(0.995)).toBe("99.5%");
+  expect(formatPercent(0.004, { compact: true })).toBe("0.4%");
+  expect(formatPercent(0.9999999)).toBe(">99.999%");
+  expect(formatPercent(-0.0000001)).toBe(">-0.001%");
+  expect(formatPercent(-0.25)).toBe("-25%");
+  expect(chartChange(0.6, 0.5995, "percent").text).toBe("↑ 0.1 pts");
+});
+
+test("bytes round once to three significant figures", () => {
+  expect(formatBytes(1_024_000)).toBe("0.977 MB");
+  expect(formatBytes(1024)).toBe("1 KB");
+});
+
+test("dates: impossible days stay as written, early years stay themselves, weeks start Monday", () => {
+  expect(formatChartDate("2026-02-30", "date:day")).toBe("2026-02-30");
+  expect(formatChartDate("2026-02-03x", "date:day")).toBe("2026-02-03x");
+  expect(formatChartDate("0099-01-01", "date:month", { long: true })).toBe(
+    "January 99",
+  );
+  expect(formatChartDate("2027-01-03", "date:week", { long: true })).toBe(
+    "Week of Dec 28",
+  );
+  expect(formatChartDate("2026-12-02T09:30:00Z", "date:day")).toBe("Dec 2");
 });

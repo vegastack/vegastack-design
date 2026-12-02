@@ -2826,7 +2826,7 @@
         "version": "0.148.1",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-MouRndLu+7PeZ1JzVxMVOwJvrtL4eOdq2ZSdm/Bn+eo="
+        "integrity": "sha256-xkPuHkMfpWcrKCp/yT9AJfJvr4lVS72GJlGdtpgM4jc="
       }
     },
     {
