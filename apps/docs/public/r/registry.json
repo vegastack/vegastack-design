@@ -2910,7 +2910,7 @@
         "version": "0.148.1",
         "whenToUse": "Resolving a page's, export's or agent tool's range to days, and its comparison period, on the server or in the browser.",
         "whenNotToUse": "A single date or a date field in a form (DatePicker).",
-        "integrity": "sha256-pRaxc4ww9AHMoFjFdpvoeQXQHmeaqTDxyVfvUCaTndo="
+        "integrity": "sha256-PIeCW+HDca6U9FFwQm1yjsT+mB3s/wXsmCShbedjBN0="
       }
     },
     {
@@ -19328,7 +19328,7 @@
         "version": "0.148.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-yrQkEOdSIOUtoL8lUTPIEFJTWyVjJYjGCrPjRAqxzbo="
+        "integrity": "sha256-akaZvpibu/HxfahpPWxcka7MyZyewzn5HxzMnmEcja0="
       }
     },
     {

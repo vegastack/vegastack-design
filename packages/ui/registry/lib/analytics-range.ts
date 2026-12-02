@@ -1,4 +1,4 @@
-// @vegastack analytics-range@0.148.1 sha256-pRaxc4ww9AHMoFjFdpvoeQXQHmeaqTDxyVfvUCaTndo=
+// @vegastack analytics-range@0.148.1 sha256-PIeCW+HDca6U9FFwQm1yjsT+mB3s/wXsmCShbedjBN0=
 
 import type { DateFormat } from "@/lib/date-time";
 import { toCalendarDay } from "@/lib/date-time";
@@ -63,6 +63,16 @@ export const todayIn = (timeZone?: string, now: number | Date = Date.now()) =>
 
 /** A preset's days, counted back from `today` (the workspace's today). */
 export function resolvePreset(
+  preset: AnalyticsRangePreset,
+  today: string,
+): { from: string; to: string } {
+  const r = presetDays(preset, today);
+  // Never more than 365 days: Year to date on Dec 31 of a leap year starts Jan 2.
+  const earliest = earliestDay(today);
+  return r.from < earliest ? { from: earliest, to: r.to } : r;
+}
+
+function presetDays(
   preset: AnalyticsRangePreset,
   today: string,
 ): { from: string; to: string } {

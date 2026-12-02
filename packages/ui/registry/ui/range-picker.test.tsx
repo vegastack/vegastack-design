@@ -20,7 +20,7 @@ test("a preset resolves to the workspace's days; Custom range is always offered;
     <RangePicker value={value} onValueChange={onChange} timeZone={zone} />,
   );
   await expect.element(screen.getByText("Days in UTC")).toBeInTheDocument();
-  await screen.getByRole("button", { name: "Range: Last 30 days" }).click();
+  await screen.getByRole("button", { name: "Last 30 days" }).click();
   await expect
     .element(screen.getByRole("menuitemradio", { name: "Custom range" }))
     .toBeInTheDocument();

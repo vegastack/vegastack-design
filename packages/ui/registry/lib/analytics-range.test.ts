@@ -70,3 +70,11 @@ test("today is the workspace's day; labels say the preset or the days", () => {
     formatRange({ preset: "custom", from: "2027-01-01", to: "2027-01-31" }),
   ).toBe("Jan 1 – Jan 31");
 });
+
+test("no preset spans more than 365 days, leap years included", () => {
+  expect(resolvePreset("year-to-date", "2028-12-31")).toEqual({
+    from: "2028-01-02",
+    to: "2028-12-31",
+  });
+  expect(rangeDays("2028-01-02", "2028-12-31")).toBe(365);
+});

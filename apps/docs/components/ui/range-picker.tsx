@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.148.1 sha256-yrQkEOdSIOUtoL8lUTPIEFJTWyVjJYjGCrPjRAqxzbo=
+// @vegastack range-picker@0.148.1 sha256-akaZvpibu/HxfahpPWxcka7MyZyewzn5HxzMnmEcja0=
 
 "use client";
 
@@ -6,9 +6,11 @@ import * as React from "react";
 import { CalendarRange, ChevronDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 import {
+  DEFAULT_DATE_FORMAT,
   parseCalendarDay,
   toCalendarDay,
   type DateFormat,
+  type DateStyle,
 } from "@/lib/date-time";
 import {
   ANALYTICS_RANGE_PRESETS,
@@ -21,7 +23,10 @@ import {
   type AnalyticsRangePreset,
 } from "@/lib/analytics-range";
 import { Button } from "@/components/ui/button";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DateRangePicker,
+  type DateRange,
+} from "@/components/ui/date-range-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +44,13 @@ import { Switch } from "@/components/ui/switch";
  * that days are counted in the workspace's time zone. The value is `AnalyticsRange`, the same
  * object agents' tools take, so a page's address, its export and the Assistant agree.
  * ----------------------------------------------------------------------------------------------*/
+
+/** The locale whose short dates follow each date order, for the custom range's own label. */
+const LOCALES: Record<DateStyle, string> = {
+  dmy: "en-GB",
+  mdy: "en-US",
+  ymd: "sv-SE",
+};
 
 /** Props for `RangePicker`. */
 export interface RangePickerProps extends Omit<
@@ -89,12 +101,19 @@ export function RangePicker({
   ...props
 }: RangePickerProps) {
   const compareId = React.useId();
+  // "Today" is read again whenever the menu or the calendar opens and on every choice, so a page
+  // left open past the workspace's midnight never resolves a preset to yesterday.
+  const [, refresh] = React.useReducer((n: number) => n + 1, 0);
   const today = todayIn(timeZone);
+  // The first click of a custom range is a draft until the second completes it.
+  const [draft, setDraft] = React.useState<DateRange | undefined>();
   const zone =
     timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
 
   const choose = (preset: string) => {
+    const today = todayIn(timeZone);
     if (preset === "custom") {
+      setDraft(undefined);
       onValueChange({ ...value, preset: "custom" });
       return;
     }
@@ -117,16 +136,8 @@ export function RangePicker({
       className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}
       {...props}
     >
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={`Range: ${formatRange(value, dateFormat)}`}
-            />
-          }
-        >
+      <DropdownMenu onOpenChange={(open) => open && refresh()}>
+        <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
           <CalendarRange aria-hidden />
           {custom ? "Custom range" : formatRange(value, dateFormat)}
           <ChevronDown aria-hidden className="text-muted-foreground" />
@@ -147,17 +158,21 @@ export function RangePicker({
       </DropdownMenu>
       {custom ? (
         <DateRangePicker
-          aria-label="Custom range"
-          value={from && to ? { from, to } : undefined}
+          locale={LOCALES[(dateFormat ?? DEFAULT_DATE_FORMAT).dateStyle]}
+          value={draft ?? (from && to ? { from, to } : undefined)}
           disabledDates={[
             ...(earliest ? [{ before: earliest }] : []),
             ...(latest ? [{ after: latest }] : []),
           ]}
           onValueChange={(r) => {
-            if (!r?.from || !r.to) return;
+            if (!r?.from || !r.to) {
+              setDraft(r);
+              return;
+            }
+            setDraft(undefined);
             const next = clampRange(
               { from: toCalendarDay(r.from), to: toCalendarDay(r.to) },
-              today,
+              todayIn(timeZone),
             );
             if (next) onValueChange({ ...value, preset: "custom", ...next });
           }}
