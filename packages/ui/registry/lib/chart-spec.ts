@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-X5XeOT9fkzmar/iU0eq3tSET1P59wYIrtf/93nNRaXg=
+// @vegastack chart-spec@0.148.1 sha256-Yi/ZweKnUdUGUMfmotnPzJg7DbHb9iT/GmG3xiInoa8=
 
 import { z } from "zod";
 
@@ -605,7 +605,9 @@ function scanJson(
           const n = length as number;
           if (Number.isFinite(limit) && n > CHART_LIMITS.rows + 1)
             stop(fail(path, "Too many items"));
-          // Exactly the dense indices 0…length−1, nothing else, copied in index order.
+          // Exactly the dense indices 0…length−1 plus `length`, nothing else, copied in order.
+          if (Reflect.ownKeys(value).length !== n + 1)
+            stop(fail(path, "Only plain JSON values"));
           const byKey = new Map(
             ownData(value, path).filter(([k]) => k !== "length"),
           );

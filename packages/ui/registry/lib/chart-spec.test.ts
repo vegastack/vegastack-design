@@ -425,3 +425,10 @@ test("an oversized array is refused by its length, before its items are read", (
   const rows = new Array(500_000).fill(null);
   expect(paths({ ...ok(), rows })).toEqual(["rows"]);
 });
+
+test("a short array with many named properties is refused before they are read", () => {
+  const rows: unknown[] = [];
+  for (let i = 0; i < 1000; i++)
+    (rows as unknown as Record<string, unknown>)[`k${i}`] = i;
+  expect(paths({ ...ok(), rows })).toHaveLength(1);
+});
