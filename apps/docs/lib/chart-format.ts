@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.148.1 sha256-xkPuHkMfpWcrKCp/yT9AJfJvr4lVS72GJlGdtpgM4jc=
+// @vegastack chart-format@0.148.1 sha256-sVm0zV1+K6hP0mT6PjKoKIzSF91vRUBhGAequ5MrkHw=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -263,6 +263,35 @@ export function formatChartValue(
   }
 }
 
+/** A finite number as the exact decimal it is written as: digits × 10^−scale. */
+function decimalOf(x: number): { digits: bigint; scale: number } {
+  const [mant = "0", exp] = String(Math.abs(x)).split("e");
+  const [whole = "0", frac = ""] = mant.split(".");
+  let scale = frac.length - (exp ? Number(exp) : 0);
+  let digits = `${whole}${frac}`;
+  if (scale < 0) {
+    digits += "0".repeat(-scale);
+    scale = 0;
+  }
+  return { digits: BigInt(digits) * (x < 0 ? -1n : 1n), scale };
+}
+
+/** |a − b| for two fractions, in percentage points, rounded half up to one decimal, exactly. */
+function pointsBetween(a: number, b: number): number {
+  const x = decimalOf(a);
+  const y = decimalOf(b);
+  const scale = Math.max(x.scale, y.scale);
+  let d =
+    x.digits * 10n ** BigInt(scale - x.scale) -
+    y.digits * 10n ** BigInt(scale - y.scale);
+  if (d < 0n) d = -d;
+  // Tenths of a point: the fraction × 1000.
+  const num = d * 1000n;
+  const den = 10n ** BigInt(scale);
+  const q = num / den + (2n * (num % den) >= den ? 1n : 0n);
+  return Number(q) / 10;
+}
+
 /** Which way a change went and whether that is good. */
 export interface ChartChange {
   direction: "up" | "down" | "flat";
@@ -293,18 +322,10 @@ export function chartChange(
   if (diff === 0) return { direction: "flat", tone: "neutral", text: "–" };
   const direction = diff > 0 ? "up" : "down";
   // A percentage's change is in points; anything else in the values' own unit.
-  // A percentage's change is in points, from exact decimals (0.6 − 0.5995 is 0.05 points, not
-  // 0.0499…); anything else in the values' own unit.
+  // A percentage's change is in points, from the exact decimals written, rounded once.
   const amount =
     format === "percent"
-      ? `${formatNumber(
-          roundHalfUp(
-            Math.abs(
-              Math.round(shift(current, 8)) - Math.round(shift(previous, 8)),
-            ) / 1e6,
-            1,
-          ),
-        )} pts`
+      ? `${formatNumber(pointsBetween(current, previous))} pts`
       : formatChartValue(Math.abs(diff), format);
   return {
     direction,

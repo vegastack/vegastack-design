@@ -99,3 +99,10 @@ test("dates: impossible days stay as written, early years stay themselves, weeks
   );
   expect(formatChartDate("2026-12-02T09:30:00Z", "date:day")).toBe("Dec 2");
 });
+
+test("a percentage change is rounded once from the exact difference", () => {
+  expect(chartChange(0.61, 0.599500001, "percent").text).toBe("↑ 1 pts");
+  expect(chartChange(0.61, 0.5995, "percent").text).toBe("↑ 1.1 pts");
+  expect(chartChange(0.61, 0.599499999, "percent").text).toBe("↑ 1.1 pts");
+  expect(chartChange(0.1, 1e-7, "percent").text).toBe("↑ 10 pts");
+});
