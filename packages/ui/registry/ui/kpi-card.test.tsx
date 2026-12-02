@@ -4,7 +4,13 @@ import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
-import { KpiCard, KpiGrid, kpiGridColumns, sparkPaths } from "./kpi-card";
+import {
+  KpiCard,
+  KpiGrid,
+  kpiGridColumns,
+  kpiGridCompactColumns,
+  sparkPaths,
+} from "./kpi-card";
 
 test("names the tile 'label: value, delta' and renders the Stat parts", async () => {
   const ref = React.createRef<HTMLDivElement>();
@@ -351,4 +357,19 @@ test("a loading tile's placeholders take the loaded tiles' lines: values line up
   expect(Math.round(bar.getBoundingClientRect().top)).toBe(
     Math.round(value.getBoundingClientRect().top),
   );
+});
+
+test("kpiGridCompactColumns: pairs from 17rem, an odd last tile spans until a full row fits", () => {
+  expect(kpiGridCompactColumns(1)).toEqual([]);
+  expect(kpiGridCompactColumns(4)).toEqual([
+    "@min-[17rem]/kpi-grid:grid-cols-2",
+    "@min-[42.25rem]/kpi-grid:grid-cols-4",
+  ]);
+  expect(kpiGridCompactColumns(3)).toEqual([
+    "@min-[17rem]/kpi-grid:grid-cols-2",
+    "@min-[17rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-2",
+    "@min-[31.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+    "@min-[31.5rem]/kpi-grid:grid-cols-3",
+  ]);
+  expect(kpiGridCompactColumns(7)).toBeNull();
 });

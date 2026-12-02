@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.155.0 sha256-fYPc9pmKvnSZJ3wyKgmhnPZ+qmRha79Df9dUdzcF+lU=
+// @vegastack chart-scene@0.156.0 sha256-t7RwdQOelgekdxqAptQ4iNwzM12V6kwqkbT0Yff1AHw=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -882,7 +882,8 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const visible = all.filter((m) => !ctx.hidden.has(m.key));
   const cmp = compareOf(ctx);
   const rowH = 28;
-  let labelW = Math.min(180, Math.round(ctx.width * 0.3));
+  const gap = 8;
+  const labels = rows.map((row) => xText(ctx, spec.x, row[spec.x]));
   const valueTexts = rows.map((row) =>
     all.length === 1 ? valueText(ctx, all[0]!.key, row[all[0]!.key]) : "",
   );
@@ -895,19 +896,25 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
     );
     return c.text ? c : null;
   });
-  // The value and the change each get the width their longest text needs, measured.
+  // The value and the change columns are as wide as their longest text (tabular figures, set
+  // flush right); the label column takes what its longest label needs from what is left, and the
+  // bars keep at least a third of it, so a long name is cut only when the bars would vanish.
+  const valueW = Math.max(0, ...valueTexts.map((t) => textWidth(t, 12)));
   const changeW = Math.max(
     0,
-    ...changes.map((c) => (c ? textWidth(c.text, 12) + 12 : 0)),
+    ...changes.map((c) => (c ? textWidth(c.text, 12) : 0)),
   );
-  const valueW =
-    Math.max(40, ...valueTexts.map((t) => textWidth(t, 12) + 8)) + changeW;
-  // Labels give way first; if the bars still can't have 40px, the table says it all.
-  if (ctx.width - labelW - 8 - valueW - 4 < 40)
-    labelW = Math.max(60, ctx.width - 8 - valueW - 4 - 40);
-  if (ctx.width - labelW - 8 - valueW - 4 < 40) return { drawn: "table" };
-  const barX = labelW + 8;
-  const barW = ctx.width - barX - valueW - 4;
+  const rightW = (valueW ? gap + valueW : 0) + (changeW ? 12 + changeW : 0);
+  const room = ctx.width - gap - rightW;
+  const longest = Math.ceil(
+    Math.max(0, ...labels.map((t) => textWidth(t, 13))),
+  );
+  let labelW = Math.min(longest, room - Math.max(40, Math.round(room / 3)));
+  if (labelW < 60) labelW = Math.min(longest, 60);
+  // If the bars still can't have 40px, the table says it all.
+  if (room - labelW < 40) return { drawn: "table" };
+  const barX = labelW + gap;
+  const barW = room - labelW;
   const totals = rows.map((row) =>
     visible.reduce(
       (s, m) => s + (isNum(row[m.key]) ? Math.max(0, row[m.key] as number) : 0),
@@ -919,12 +926,11 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const hits: ChartHit[] = [];
   rows.forEach((row, i) => {
     const y = i * rowH;
-    const name = xText(ctx, spec.x, row[spec.x]);
     marks.push({
       t: "text",
       x: 0,
       y: y + 18,
-      text: fitText(name, labelW, 13),
+      text: fitText(labels[i]!, labelW, 13),
       size: 13,
       fill: INK,
     });
@@ -960,13 +966,13 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
       });
       x += w;
     });
-    const vx = barX + barW + 8;
     if (valueTexts[i])
       marks.push({
         t: "text",
-        x: vx,
+        x: round1(barX + barW + gap + valueW),
         y: y + 18,
         text: valueTexts[i]!,
+        anchor: "end",
         size: 12,
         weight: 500,
         fill: INK,

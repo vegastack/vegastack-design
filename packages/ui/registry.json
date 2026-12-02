@@ -2556,7 +2556,7 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.156.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -15610,7 +15610,7 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.155.0"
+        "version": "0.156.0"
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -15676,7 +15676,7 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.156.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }

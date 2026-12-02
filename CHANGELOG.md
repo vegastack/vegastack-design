@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.156.0] — December 2, 2026
+
+<!-- assembled from 1 changeset: 141b4a48a8a8 -->
+
+### 🔧 Changed components
+
+- Charts read better at chat width. Chart View's plot takes the soft keyboard-focus tint on its wrapper (FOC-13) and draws no outline rectangle. A chart's stat cards sit two a row from 17rem in a new `KpiGrid density="compact"` (an odd last tile spans the row; three-line tiles, no sparkline, 10px above and below and a 20px value), so two to six cards no longer stack one a row with empty height. Ranked bars give the label column what its longest name needs from the room the value and change columns leave (both now sized to their text, set flush right in tabular figures), keeping at least a third for the bars, so "Tower Fitout 2 — handover…" is no longer cut to "Tower Fitou…"; tooltips and the table name each row in full. `charts.dart` gains `state-focus` and `warning-text`, so the phone's plot takes the same tint.
+  [`09f9fc7`](https://github.com/VegaStack/vegastack-design/commit/09f9fc7)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.38.1`** (was `0.38.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.155.0 → 0.156.0.
+
 ## [0.155.0] — December 2, 2026
 
 <!-- assembled from 1 changeset: 2fcd8fd91d97 -->

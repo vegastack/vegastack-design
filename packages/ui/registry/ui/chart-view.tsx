@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.155.0 sha256-CQACS+jhGOG9AXGYpFZN2jFuyTRM7LuEL0OluRdPgQ0=
+// @vegastack chart-view@0.156.0 sha256-DUo3ubpz5h14wL8Xnozoy1D/2fQVZRkBlM3CPKgycgs=
 
 "use client";
 
@@ -555,8 +555,14 @@ function Plot({
         beside ? "flex-row items-center" : "flex-col",
       )}
     >
+      {/* The plot's keyboard focus is the soft tint every focusable surface takes (FOC-13): an SVG
+          isn't rounded, so its wrapper carries it with the block corner, and the SVG itself draws neither
+          an outline nor the global tint. */}
       <div
-        className={cn("relative min-w-0", beside ? "w-52 shrink-0" : "w-full")}
+        className={cn(
+          "relative min-w-0 rounded-block has-[>svg:focus-visible]:bg-state-focus",
+          beside ? "w-52 shrink-0" : "w-full",
+        )}
         onPointerLeave={() => show(null)}
       >
         <svg
@@ -570,7 +576,7 @@ function Plot({
           viewBox={`0 0 ${beside ? 200 : scene.width} ${scene.height}`}
           preserveAspectRatio="xMinYMin meet"
           className={cn(
-            "block overflow-visible outline-offset-2",
+            "block overflow-visible outline-none focus-visible:bg-none",
             onSelect && hit && "cursor-pointer",
           )}
           onPointerMove={(e) =>
@@ -721,7 +727,7 @@ export function Chart({
         {payload.spec.summary}
       </p>
       {kind === "stats" && view === "chart" ? (
-        <KpiGrid aria-describedby={summaryId}>
+        <KpiGrid density="compact" aria-describedby={summaryId}>
           {statCards(payload, dateFormat).map((c, i) => (
             <KpiCard
               key={i}
