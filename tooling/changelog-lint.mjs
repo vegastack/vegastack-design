@@ -164,12 +164,14 @@ function withoutCodeSpans(text) {
  */
 export function bareTags(text) {
   const problems = [];
-  const blocks = text.split(/\n\s*\n|\n(?=\s*[-*+] |\s*\d+\. |#)/);
+  const blocks = text.split(
+    /\n\s*\n|\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t]|[ \t]*#)/,
+  );
   for (const block of blocks) {
     const prose = withoutCodeSpans(block);
     const stack = [];
     for (const m of prose.matchAll(
-      /<(\/?)([A-Za-z][\w.:-]*)((?:\s+[^<>\n]*?)?)\s*(\/?)>/g,
+      /<(\/?)([A-Za-z][\w.:-]*)((?:\s+(?:[^<>"'\n]|"[^"\n]*"|'[^'\n]*')*?)?)\s*(\/?)>/g,
     )) {
       const [tag, closing, name, , self] = m;
       if (self) continue;
@@ -195,6 +197,9 @@ function selfTest() {
   assert.deepEqual(bareTags('a <br /> and <img src="x.png" /> and <Foo/>'), []);
   assert.deepEqual(bareTags("<kbd><em>Esc</kbd></em>").length > 0, true);
   assert.deepEqual(bareTags("- one <kbd>\n- two </kbd>").length > 0, true);
+  assert.deepEqual(bareTags("1) one <kbd>\n2) two </kbd>").length > 0, true);
+  assert.deepEqual(bareTags("-\tone <kbd>\n-\ttwo </kbd>").length > 0, true);
+  assert.deepEqual(bareTags('a <img alt="a > b" />'), []);
   assert.deepEqual(bareTags("``a `b` <date>`` and \\<date>"), []);
   assert.deepEqual(bareTags("`<date>`` then <date>"), ["<date>", "<date>"]);
   assert.deepEqual(bareBraces('named "Move {label}" now'), ["{label}"]);
