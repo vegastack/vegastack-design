@@ -26,12 +26,15 @@ export const CHART_TOKEN_KEYS = [
   "border",
   "card",
   "muted",
+  // The plot's keyboard focus tint (FOC-13).
+  "state-focus",
   // Meanings (`SPEC_TONE_COLORS`) and a change's ink.
   "success",
   "warning",
   "destructive",
   "info",
   "success-text",
+  "warning-text",
   "destructive-text",
   // The basis badge's tag hues.
   ...["blue", "green", "purple", "yellow", "orange"].flatMap((hue) => [
