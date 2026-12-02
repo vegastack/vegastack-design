@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.148.1 sha256-/K130MGw2ml2973Dn4pmVTS8GO/3ZIXI8hT4cFYC7A4=
+// @vegastack chart-spec@0.148.1 sha256-X5XeOT9fkzmar/iU0eq3tSET1P59wYIrtf/93nNRaXg=
 
 import { z } from "zod";
 
@@ -597,30 +597,30 @@ function scanJson(
         if (Array.isArray(value)) {
           if (proto !== Array.prototype)
             stop(fail(path, "Only plain JSON values"));
+          // The length first, so an oversized array is refused before anything is read from it.
+          const length = Reflect.getOwnPropertyDescriptor(value, "length")
+            ?.value as unknown;
+          if (typeof length !== "number" || !Number.isSafeInteger(length))
+            stop(fail(path, "Only plain JSON values"));
+          const n = length as number;
+          if (Number.isFinite(limit) && n > CHART_LIMITS.rows + 1)
+            stop(fail(path, "Too many items"));
           // Exactly the dense indices 0…length−1, nothing else, copied in index order.
           const byKey = new Map(
             ownData(value, path).filter(([k]) => k !== "length"),
           );
-          const length = Reflect.getOwnPropertyDescriptor(value, "length")
-            ?.value as unknown;
-          if (
-            typeof length !== "number" ||
-            !Number.isSafeInteger(length) ||
-            byKey.size !== length
-          )
-            stop(fail(path, "Only plain JSON values"));
-          const n = length as number;
+          if (byKey.size !== n) stop(fail(path, "Only plain JSON values"));
           for (let i = 0; i < n; i++)
             if (!byKey.has(String(i)))
               stop(fail(path, "Only plain JSON values"));
-          if (Number.isFinite(limit) && n > CHART_LIMITS.rows + 1)
-            stop(fail(path, "Too many items"));
           count(2 + Math.max(0, n - 1));
           const items: unknown[] = [];
           for (let i = 0; i < n; i++)
             items.push(walk(byKey.get(String(i)), depth + 1, `${path}[${i}]`));
           copy = items;
         } else if (proto === Object.prototype || proto === null) {
+          if (Number.isFinite(limit) && Reflect.ownKeys(value).length > 64)
+            stop(fail(path, "Too many keys"));
           const entries = ownData(value, path).filter(
             ([, v]) => v !== undefined,
           );

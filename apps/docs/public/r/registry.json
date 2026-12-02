@@ -2772,7 +2772,7 @@
         "version": "0.148.1",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design.",
-        "integrity": "sha256-/K130MGw2ml2973Dn4pmVTS8GO/3ZIXI8hT4cFYC7A4="
+        "integrity": "sha256-X5XeOT9fkzmar/iU0eq3tSET1P59wYIrtf/93nNRaXg="
       }
     },
     {

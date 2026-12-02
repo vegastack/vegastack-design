@@ -420,3 +420,8 @@ test("a table carries no format; a stat card's direction is up or down", () => {
   };
   expect(paths(stats)).toEqual(["rows[1].better"]);
 });
+
+test("an oversized array is refused by its length, before its items are read", () => {
+  const rows = new Array(500_000).fill(null);
+  expect(paths({ ...ok(), rows })).toEqual(["rows"]);
+});
