@@ -2750,6 +2750,32 @@
       }
     },
     {
+      "name": "chart-check",
+      "type": "registry:lib",
+      "title": "Chart Check",
+      "description": "The Zod-free half of ChartSpec v1: the contract's constants and limits, the bounded JSON walk, effectiveFormats, isChartDate and checkChartPayload, a structural checker that mirrors ChartPayloadSchema rule for rule and returns validateChartPayload's verdict and issue paths, so drawing a chart never brings Zod into a client bundle.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/chart-spec"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-check.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-check.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.153.1",
+        "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
+        "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload.",
+        "integrity": "sha256-vIteYUu7X/5DGsjDKGm9cVsgx/c+EBtZ06lzwYY6R34="
+      }
+    },
+    {
       "name": "chart-spec",
       "type": "registry:lib",
       "title": "Chart Spec",
@@ -2760,7 +2786,9 @@
       "dependencies": [
         "zod@^4.5.4"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/chart-check"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/lib/chart-spec.ts",
@@ -2771,8 +2799,8 @@
       "meta": {
         "version": "0.149.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
-        "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design.",
-        "integrity": "sha256-xRo6P1adTp673OYkJsD6Sv4bsPUkWmI0r5P4/AydxCU="
+        "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
+        "integrity": "sha256-BJwcW89syMHFfzdp3Yxb1Ert0hUbtdiik+gJSCftkfs="
       }
     },
     {
@@ -2841,6 +2869,7 @@
         "@vegastack/design-tokens@^0.37.0"
       ],
       "registryDependencies": [
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
         "@vegastack/chart-format",
@@ -2857,7 +2886,7 @@
         "version": "0.151.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-gT1ZyxCGTp67ay+F9lLfjJQZmXpYeHiqsYLSMUxSbhY="
+        "integrity": "sha256-yEMYN4r9tJ1yWG6yqcxqCBEPkhSrU5aFhrpPyku/iDw="
       }
     },
     {
@@ -2870,6 +2899,7 @@
       ],
       "dependencies": [],
       "registryDependencies": [
+        "@vegastack/chart-check",
         "@vegastack/chart-spec"
       ],
       "files": [
@@ -2883,7 +2913,7 @@
         "version": "0.151.0",
         "whenToUse": "Exporting a chart's data (the card's CSV action, a drill-down's export).",
         "whenNotToUse": "Reading CSV; the app's own reader does that.",
-        "integrity": "sha256-kalwAOhtP9eOnC4zSeMuh1kjWaJ5TPX/A/NTvSk/e8E="
+        "integrity": "sha256-xp6SDoWmKxalUZGxmDjQ2DapnajWcs72R41CT/RdnTY="
       }
     },
     {
@@ -19116,6 +19146,7 @@
         "@vegastack/button",
         "@vegastack/kpi-card",
         "@vegastack/table",
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
         "@vegastack/date-time"
@@ -19131,7 +19162,7 @@
         "version": "0.152.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-pxR2sIWMChgsJ1NrDG2KNBIaVP9rmy/1oa+F20ZOIak="
+        "integrity": "sha256-TlCgPJ0nzgXG6Qgf7wjTYuoJpWIH6kTkhZIfiwkbh2g="
       }
     },
     {
@@ -19156,6 +19187,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-format",
         "@vegastack/chart-csv",
@@ -19173,7 +19205,7 @@
         "version": "0.152.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-TAsZy90PM7ERaWnPgzXItPA+EIgP/w3fmAyfHKJXTPY="
+        "integrity": "sha256-lWZC4cEh5EWizuvrHtnWlsnWz6vdDeaP2jc8SpzWa0Q="
       }
     },
     {

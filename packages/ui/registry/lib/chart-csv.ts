@@ -1,11 +1,7 @@
-// @vegastack chart-csv@0.151.0 sha256-kalwAOhtP9eOnC4zSeMuh1kjWaJ5TPX/A/NTvSk/e8E=
+// @vegastack chart-csv@0.151.0 sha256-xp6SDoWmKxalUZGxmDjQ2DapnajWcs72R41CT/RdnTY=
 
-import {
-  effectiveFormats,
-  type ChartCell,
-  type ChartPayload,
-  type ChartValueFormat,
-} from "@/lib/chart-spec";
+import { effectiveFormats, type ChartValueFormat } from "@/lib/chart-check";
+import type { ChartCell, ChartPayload } from "@/lib/chart-spec";
 
 /**
  * A chart's data as CSV, exact and safe to open in a spreadsheet. Numbers keep their precision

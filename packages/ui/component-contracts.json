@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 842,
+    "totalRegistryItems": 843,
     "components": 246,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 30,
+    "libs": 31,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -25792,6 +25792,7 @@
         "@vegastack/button",
         "@vegastack/kpi-card",
         "@vegastack/table",
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
         "@vegastack/date-time"
@@ -25989,6 +25990,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-format",
         "@vegastack/chart-csv",
@@ -62515,6 +62517,349 @@
       ]
     },
     {
+      "name": "chart-check",
+      "registryType": "registry:lib",
+      "title": "Chart Check",
+      "summary": "The Zod-free half of ChartSpec v1: the contract's constants and limits, the bounded JSON walk, effectiveFormats, isChartDate and checkChartPayload, a structural checker that mirrors ChartPayloadSchema rule for rule and returns validateChartPayload's verdict and issue paths, so drawing a chart never brings Zod into a client bundle.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/chart-check.ts"],
+      "publicSymbols": [
+        {
+          "name": "CHART_BASES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_COLUMN_TYPES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_DATE_FORMATS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_FIELD_PATTERN",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_KINDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_LIMITS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_NUMBER_FORMATS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_ONE_LINE",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_RESERVED_FIELDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_SERIES_TONES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_SPEC_VERSION",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_VALUE_FORMATS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartBasis",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartColumnType",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartDateFormat",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartIssue",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartIssuePath",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartKind",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartNumberFormat",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartPayloadBytes",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartResult",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartSeriesTone",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartValueFormat",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "checkChartPayload",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "checkChartPayloadRules",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "checkChartSpecRules",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "effectiveFormats",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isChartDate",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isChartDateFormat",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isChartNumberFormat",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "scanChartJson",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/chart-spec"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure checking functions and constants; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM. A renderer that refuses a payload shows the table, then the summary."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns a checked payload or issues; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/chart-check.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
       "name": "chart-spec",
       "registryType": "registry:lib",
       "title": "Chart Spec",
@@ -62831,7 +63176,7 @@
         }
       },
       "engines": [],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/chart-check"],
       "docsSlug": "/docs/guides/components",
       "states": {
         "behavior": {
@@ -63591,6 +63936,7 @@
       },
       "engines": [],
       "registryDependencies": [
+        "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
         "@vegastack/chart-format",
@@ -63704,7 +64050,10 @@
         }
       },
       "engines": [],
-      "registryDependencies": ["@vegastack/chart-spec"],
+      "registryDependencies": [
+        "@vegastack/chart-check",
+        "@vegastack/chart-spec"
+      ],
       "docsSlug": "/docs/guides/components",
       "states": {
         "behavior": {

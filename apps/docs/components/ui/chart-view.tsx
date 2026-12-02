@@ -1,15 +1,12 @@
-// @vegastack chart-view@0.152.0 sha256-pxR2sIWMChgsJ1NrDG2KNBIaVP9rmy/1oa+F20ZOIak=
+// @vegastack chart-view@0.152.0 sha256-TlCgPJ0nzgXG6Qgf7wjTYuoJpWIH6kTkhZIfiwkbh2g=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import type { DateFormat } from "@/lib/date-time";
-import {
-  validateChartPayload,
-  type ChartPayload,
-  type ChartRow,
-} from "@/lib/chart-spec";
+import { checkChartPayload } from "@/lib/chart-check";
+import type { ChartPayload, ChartRow } from "@/lib/chart-spec";
 import {
   barPath,
   buildChartScene,
@@ -55,7 +52,7 @@ export interface ChartProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children" | "onSelect"
 > {
-  /** The payload to draw; validated here with `validateChartPayload`. */
+  /** The payload to draw; validated here with `checkChartPayload`. */
   payload: unknown;
   /**
    * The chart, or its numbers as a table.
@@ -692,7 +689,7 @@ export function Chart({
   ...props
 }: ChartProps) {
   const summaryId = React.useId();
-  const checked = React.useMemo(() => validateChartPayload(input), [input]);
+  const checked = React.useMemo(() => checkChartPayload(input), [input]);
   if (!checked.ok) {
     const summary = safeChartSummary(input);
     return (

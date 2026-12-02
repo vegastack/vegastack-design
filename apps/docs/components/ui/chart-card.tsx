@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.152.0 sha256-TAsZy90PM7ERaWnPgzXItPA+EIgP/w3fmAyfHKJXTPY=
+// @vegastack chart-card@0.152.0 sha256-lWZC4cEh5EWizuvrHtnWlsnWz6vdDeaP2jc8SpzWa0Q=
 
 "use client";
 
@@ -13,12 +13,12 @@ import {
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { formatTimeOfDay, type DateFormat } from "@/lib/date-time";
-import {
-  validateChartPayload,
-  type ChartBasis,
-  type ChartMeta,
-  type ChartPayload,
-  type ChartRow,
+import { checkChartPayload } from "@/lib/chart-check";
+import type {
+  ChartBasis,
+  ChartMeta,
+  ChartPayload,
+  ChartRow,
 } from "@/lib/chart-spec";
 import { formatChartDate } from "@/lib/chart-format";
 import { chartCsv, chartCsvFilename } from "@/lib/chart-csv";
@@ -369,7 +369,7 @@ export function ChartFullScreen({
   onDownloadCsv,
 }: ChartFullScreenProps) {
   const checked = React.useMemo(
-    () => (input === undefined ? null : validateChartPayload(input)),
+    () => (input === undefined ? null : checkChartPayload(input)),
     [input],
   );
   const payload = checked?.ok ? checked.value : undefined;
@@ -552,7 +552,7 @@ export function ChartCard({
     onFullScreenChange?.(next);
   };
   const checked = React.useMemo(
-    () => (input === undefined ? null : validateChartPayload(input)),
+    () => (input === undefined ? null : checkChartPayload(input)),
     [input],
   );
   const payload = checked?.ok ? checked.value : undefined;

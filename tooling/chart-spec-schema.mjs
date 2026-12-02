@@ -5,15 +5,25 @@
 //   apps/docs/public/schemas/chart-spec.v1.json      the presentation a model writes
 //   apps/docs/public/schemas/chart-payload.v1.json   what a renderer draws (spec + columns + rows + meta)
 //   apps/docs/public/schemas/chart-fixtures.v1.json  payloads and the issue paths each must produce
-// Node strips the module's types itself; `zod` resolves from packages/ui.
+// Node strips the module's types itself; `zod` resolves from packages/ui, and the registry's own
+// `@/lib/<name>` imports (chart-spec reads its constants and rules from `@/lib/chart-check`)
+// resolve to `packages/ui/registry/lib/<name>.ts`, as the registry's tsconfig maps them.
 //
 //   node tooling/chart-spec-schema.mjs           write both files
 //   node tooling/chart-spec-schema.mjs --check   fail if either file is stale
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const check = process.argv.includes("--check");
+const lib = new URL("../packages/ui/registry/lib/", import.meta.url);
+registerHooks({
+  resolve(specifier, context, next) {
+    const name = /^@\/lib\/([a-z0-9-]+)$/.exec(specifier)?.[1];
+    return next(name ? new URL(`${name}.ts`, lib).href : specifier, context);
+  },
+});
 const { chartJsonSchemas, CHART_FIXTURES } = await import(
   new URL("../packages/ui/registry/lib/chart-spec.ts", import.meta.url).href
 );
