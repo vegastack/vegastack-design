@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.153.1] — December 2, 2026
+
+<!-- assembled from 1 changeset: 2db072e71176 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.153.0 → 0.153.1.
+
+### 📚 Docs
+
+- New foundations page **Data visualisation**: which form fits which question, what chart colours mean (the calm order, outcomes, one hue per measure, the comparison, unknown, sequential and diverging scales), how numbers stay exact (micro-USD, percentages rounded once, binary bytes, basis and freshness), what every chart carries, ChartSpec v1 with its published schemas and fixtures, the chat and page widths and the static export, the words charts use, and how a new kind, meaning, measure, unit or range preset is added.
+  [`837514c`](https://github.com/VegaStack/vegastack-design/commit/837514c)
+
 ## [0.153.0] — December 2, 2026
 
 <!-- assembled from 1 changeset: 8fb11a4ad304 -->
