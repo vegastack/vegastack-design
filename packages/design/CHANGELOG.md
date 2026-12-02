@@ -1,5 +1,12 @@
 # @vegastack/design
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [[`01878f4`](https://github.com/vegastack/vegastack-design/commit/01878f468c85e7424e40fabe877bf82dbe66ddfb)]:
+  - @vegastack/design-tokens@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

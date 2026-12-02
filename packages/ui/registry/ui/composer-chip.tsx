@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.150.0 sha256-xez1Qen+E0J47fist+AvRQLBmRMKp8ev5rgR5M97KCM=
+// @vegastack composer-chip@0.155.0 sha256-Q8eC9gDECJ5MeeLLcaIOFR1gAMFIoIA6G1m32clQGps=
 
 "use client";
 

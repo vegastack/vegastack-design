@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.155.0] — December 2, 2026
+
+<!-- assembled from 1 changeset: 2fcd8fd91d97 -->
+
+### 🧩 New components
+
+- `@vegastack/design-tokens/charts.dart`: the chart colours for the Flutter app, generated with the other tokens. `DesignChartColors.light` and `.dark` hold every token a chart draws with (`chart-1…8`, `chart-single`, `chart-muted`, `chart-unknown`, `chart-seq-1…7`, `chart-div-1…7`, the ink, grid, well, card and page, the status inks and the basis badge's tag hues), converted to sRGB like `accents.dart`, alpha kept; `byToken('chart-1')` looks one up by the name `chart-scene` writes, so the phone's port of the scene draws the web's exact values in both themes. The mobile app pulls it with `scripts/pull-design-corners.sh`.
+  [`01878f4`](https://github.com/VegaStack/vegastack-design/commit/01878f4)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.38.0`** (was `0.37.0`).
+- **`@vegastack/design`** → **`0.38.0`** (was `0.37.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.154.0 → 0.155.0.
+
 ## [0.154.0] — December 2, 2026
 
 <!-- assembled from 2 changesets: 5c9bbf8b0ae2 -->

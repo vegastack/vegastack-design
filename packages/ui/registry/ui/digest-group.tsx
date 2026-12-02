@@ -1,4 +1,4 @@
-// @vegastack digest-group@0.150.0 sha256-4JvJpqM/OE5r759WXpmgYnZ1peEUTDVdJmnB9jy9xcw=
+// @vegastack digest-group@0.155.0 sha256-yM2d7MXdNRW7VJX5elDIeOBZxhiS+ibStxHoyEuc8yE=
 
 "use client";
 

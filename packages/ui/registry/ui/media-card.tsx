@@ -1,4 +1,4 @@
-// @vegastack media-card@0.150.0 sha256-yd+GtQB1Crtc+wrHtwzbABCHxeNFDclp5JLg/Uwb2u8=
+// @vegastack media-card@0.155.0 sha256-33r2oShx9WbHuNSaPWD130CNvVidgmbIkOBkeMbiPZs=
 
 "use client";
 

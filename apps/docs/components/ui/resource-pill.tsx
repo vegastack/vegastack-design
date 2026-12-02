@@ -1,4 +1,4 @@
-// @vegastack resource-pill@0.150.0 sha256-WEU+PExU6E/72QDvI8P5c3/+mS+vCwFm8UPS59On4p8=
+// @vegastack resource-pill@0.155.0 sha256-TkhLoiUgqnRBYo3Lny8do3F/iaTfLQFQ5aVb5X3DF/Q=
 
 "use client";
 

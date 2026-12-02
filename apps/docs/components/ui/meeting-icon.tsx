@@ -1,4 +1,4 @@
-// @vegastack meeting-icon@0.150.0 sha256-PPGWr8nsOGBbJwUqISUej3bUfbSDjj3aJW7f4f6PZAw=
+// @vegastack meeting-icon@0.155.0 sha256-khvuJ/36jmAhctYGtaULTWqu7z8GOTraSlkdPTypqI8=
 
 import * as React from "react";
 import {

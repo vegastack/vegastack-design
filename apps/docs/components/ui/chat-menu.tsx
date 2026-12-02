@@ -1,4 +1,4 @@
-// @vegastack chat-menu@0.150.0 sha256-B5tD38ouhCEieNxCrVE9xV+XO4APV4Eol7dYlWrdYks=
+// @vegastack chat-menu@0.155.0 sha256-Mk5eoe3AybrCoP+buq0DGcksuZDR3Y6sn10CI1qFQZo=
 
 "use client";
 

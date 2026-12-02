@@ -1,4 +1,4 @@
-// @vegastack reactions@0.150.0 sha256-mnFS624asFU14Xuc+FR+m0iAy8gCI6+0OSZsW7cSNZ8=
+// @vegastack reactions@0.155.0 sha256-ehriUs84Q1nukSOv97+SYyYeIDlCc3xx3/82pt6A9XA=
 
 "use client";
 
