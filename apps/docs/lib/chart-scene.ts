@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.148.1 sha256-CdyyHuW3K+BQUtBBsdk870ff2yL7V2Ed/eEiGUUE80M=
+// @vegastack chart-scene@0.148.1 sha256-iX2a/uhuVYujUQZYAWKSbIMMtXwQ8qcrngneljbt1AU=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -623,11 +623,13 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
   const since = ctx.payload.meta.countsFrom;
   const xCol = ctx.columns.get(spec.x);
   if (since && xCol?.type === "date") {
-    const first = rows.findIndex(
+    const found = rows.findIndex(
       (r) =>
         typeof r[spec.x] === "string" &&
         (r[spec.x] as string).slice(0, 10) >= since,
     );
+    // Every day before the first recorded one: the whole range when none is recorded yet.
+    const first = found < 0 ? rows.length : found;
     if (first > 0) {
       const x1 = plot.x + band * first;
       marks.push({
@@ -1122,7 +1124,12 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
     t: "text",
     x: cxp,
     y: cyp + 2,
-    text: exactTotal ? valueText(ctx, spec.y, total) : "—",
+    // The exact total when it fits the hole, else its short form; the legend and table keep it exact.
+    text: !exactTotal
+      ? "—"
+      : textWidth(valueText(ctx, spec.y, total), 20) <= r0 * 1.7
+        ? valueText(ctx, spec.y, total)
+        : fitText(valueText(ctx, spec.y, total, true), r0 * 1.7, 20),
     anchor: "middle",
     size: 20,
     weight: 600,

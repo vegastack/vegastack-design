@@ -314,3 +314,34 @@ test("a ranked change gets the room its text needs, or the table draws", () => {
     expect(value.x + 10 * 7).toBeLessThan(change.x - change.text.length * 7);
   else expect(scene.drawn).toBe("table");
 });
+
+test("a range wholly before the first recorded day is hatched; a huge donut total fits its hole", () => {
+  const before = buildChartScene({
+    ...bars,
+    meta: { basis: "measured", countsFrom: "2027-02-01" },
+  });
+  expect(
+    before.marks.some((m) => m.t === "rect" && m.fill === "url(#chart-hatch)"),
+  ).toBe(true);
+  const donut = buildChartScene({
+    spec: {
+      version: 1,
+      kind: "donut",
+      title: "T",
+      summary: "S.",
+      x: "x",
+      y: "a",
+    },
+    columns: [
+      { field: "x", label: "X", type: "string" },
+      { field: "a", label: "A", type: "number" },
+    ],
+    rows: [
+      { x: "One", a: 600_000_000_000 },
+      { x: "Two", a: 400_000_000_000 },
+    ],
+    meta: { basis: "measured" },
+  });
+  const centre = donut.marks.find((m) => m.t === "text" && m.size === 20);
+  expect(centre && centre.t === "text" ? centre.text : "").toBe("1T");
+});
