@@ -186,3 +186,38 @@ test("ChartFullScreen opens a chart on its own, loading first", async () => {
   await screen.getByRole("button", { name: "Close" }).click();
   expect(close).toHaveBeenCalledWith(false);
 });
+
+test("full screen keeps the card's loading height and empty action", async () => {
+  const onChange = vi.fn();
+  const screen = await render(
+    <ChartCard payload={payload} fullScreen onFullScreenChange={onChange} />,
+  );
+  await screen.rerender(
+    <ChartCard
+      payload={payload}
+      state="loading"
+      height={180}
+      fullScreen
+      onFullScreenChange={onChange}
+    />,
+  );
+  const skeleton = document.querySelector<HTMLElement>(
+    '[data-slot="chart-full-screen"] [data-slot="chart-card-skeleton"]',
+  )!;
+  // offsetHeight: the dialog scales in, which a bounding box would measure.
+  expect(skeleton.offsetHeight).toBe(180);
+  await screen.rerender(
+    <ChartCard
+      payload={payload}
+      state="empty"
+      emptyText="No tasks in this range."
+      emptyAction={<button type="button">Clear filters</button>}
+      fullScreen
+      onFullScreenChange={onChange}
+    />,
+  );
+  const dialog = screen.getByRole("dialog");
+  await expect
+    .element(dialog.getByRole("button", { name: "Clear filters" }))
+    .toBeInTheDocument();
+});

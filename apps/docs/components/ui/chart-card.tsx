@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.152.0 sha256-NYrgsDVHzfNUCbWgYSYalPDkWXigeU2AjFu2QdTtsQM=
+// @vegastack chart-card@0.152.0 sha256-b/W8wTxaDCorTvM376aORMvqGe/3zu6f3JKrZizgy/s=
 
 "use client";
 
@@ -284,6 +284,11 @@ export interface ChartFullScreenProps {
    */
   emptyText?: React.ReactNode;
   /**
+   * The one action under the empty line ("Clear filters").
+   * @default undefined
+   */
+  emptyAction?: React.ReactNode;
+  /**
    * The error line.
    * @default "Couldn’t load this chart."
    */
@@ -357,6 +362,7 @@ export function ChartFullScreen({
   state = "ready",
   height = 320,
   emptyText = "No data.",
+  emptyAction,
   errorText = "Couldn’t load this chart.",
   onRetry,
   onAskAi,
@@ -395,7 +401,12 @@ export function ChartFullScreen({
         />
       );
     if (state === "empty")
-      return <p className="py-6 text-sm text-muted-foreground">{emptyText}</p>;
+      return (
+        <div className="flex flex-col items-start gap-2 py-6 text-sm text-muted-foreground">
+          <p>{emptyText}</p>
+          {emptyAction}
+        </div>
+      );
     if (state === "error")
       return (
         <div
@@ -788,7 +799,9 @@ export function ChartCard({
           info={info}
           basis={basis}
           state={state}
+          height={height}
           emptyText={emptyText}
+          emptyAction={emptyAction}
           errorText={errorText}
           onRetry={onRetry}
           onAskAi={onAskAi}
