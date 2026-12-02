@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 835,
-    "components": 240,
+    "totalRegistryItems": 840,
+    "components": 245,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 39,
     "Navigation/layout": 27,
     "Overlays": 23,
-    "Data display": 55,
+    "Data display": 60,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -187,6 +187,11 @@
       "heatmap",
       "chart-view",
       "basis-badge",
+      "chart-card",
+      "meter",
+      "funnel-chart",
+      "cohort-grid",
+      "data-cells",
       "table",
       "thumbnail",
       "version-list",
@@ -25731,6 +25736,651 @@
             },
             {
               "name": "data-view",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "chart-card",
+      "registryType": "registry:ui",
+      "title": "Chart Card",
+      "summary": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the chart large and its numbers; and the AI disclosure and source line.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/chart-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChartCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartFreshness",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartSourceLine",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "hover-actions",
+            "loading",
+            "empty",
+            "error",
+            "table-view",
+            "full-screen",
+            "ai-disclosure"
+          ],
+          "evidence": "packages/ui/registry/ui/chart-card.tsx + packages/ui/registry/ui/chart-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "region-labelled",
+            "menu",
+            "dialog",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/chart-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/chart-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Follows its container's width; text truncates or the table scrolls sideways inside its own box."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/chart-card",
+      "registryDependencies": [
+        "@vegastack/basis-badge",
+        "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/chart-view",
+        "@vegastack/dialog",
+        "@vegastack/dropdown-menu",
+        "@vegastack/info-hint",
+        "@vegastack/skeleton",
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format",
+        "@vegastack/chart-csv",
+        "@vegastack/chart-scene",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/chart-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "chart-card",
+      "dataAttributes": {
+        "ChartCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "chart-card",
+                "chart-card-actions",
+                "chart-card-body",
+                "chart-card-empty",
+                "chart-card-error",
+                "chart-card-filters",
+                "chart-card-footer",
+                "chart-card-freshness",
+                "chart-card-header",
+                "chart-card-skeleton"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "meter",
+      "registryType": "registry:ui",
+      "title": "Meter",
+      "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/meter.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Meter",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MeterProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MeterTone",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "attention", "reached", "over"],
+          "evidence": "packages/ui/registry/ui/meter.tsx + packages/ui/registry/ui/meter.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["role-meter", "value-text", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/meter.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/meter.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Follows its container's width; text truncates or the table scrolls sideways inside its own box."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/meter",
+      "registryDependencies": [
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "testFiles": ["packages/ui/registry/ui/meter.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "meter",
+      "dataAttributes": {
+        "Meter": {
+          "attributes": [
+            {
+              "name": "data-over",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["meter", "meter-fill"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "funnel-chart",
+      "registryType": "registry:ui",
+      "title": "Funnel Chart",
+      "summary": "How many reach each step: one bar per step against the first, the count and the share from the step before, worked out once from whole numbers; a list that reads in full.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/funnel-chart.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FunnelChart",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/funnel-chart.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FunnelChartProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/funnel-chart.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FunnelStep",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/funnel-chart.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "single-step"],
+          "evidence": "packages/ui/registry/ui/funnel-chart.tsx + packages/ui/registry/ui/funnel-chart.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["list-labelled-steps", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/funnel-chart.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/funnel-chart.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Follows its container's width; text truncates or the table scrolls sideways inside its own box."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/funnel-chart",
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "testFiles": ["packages/ui/registry/ui/funnel-chart.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "funnel-chart",
+      "dataAttributes": {
+        "FunnelChart": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["funnel-chart", "funnel-step"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "cohort-grid",
+      "registryType": "registry:ui",
+      "title": "Cohort Grid",
+      "summary": "Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/cohort-grid.tsx"],
+      "publicSymbols": [
+        {
+          "name": "CohortGrid",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/cohort-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CohortGridProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cohort-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CohortRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cohort-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "not-reached"],
+          "evidence": "packages/ui/registry/ui/cohort-grid.tsx + packages/ui/registry/ui/cohort-grid.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "table-caption",
+            "row-and-column-headers",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/cohort-grid.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/cohort-grid.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Follows its container's width; text truncates or the table scrolls sideways inside its own box."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/cohort-grid",
+      "registryDependencies": [
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "testFiles": ["packages/ui/registry/ui/cohort-grid.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "cohort-grid",
+      "dataAttributes": {
+        "CohortGrid": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["cohort-cell", "cohort-grid"]
+            },
+            {
+              "name": "data-step",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "data-cells",
+      "registryType": "registry:ui",
+      "title": "Data Cells",
+      "summary": "Analytics cells for tables and lists: InlineBar (a value with a bar scaled to its column) and DeltaText (a change against the previous period, green when good, red when bad, with an arrow and words).",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/data-cells.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DeltaText",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/data-cells.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeltaTextProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/data-cells.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InlineBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/data-cells.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InlineBarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/data-cells.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["inline-bar", "delta-up", "delta-down", "delta-flat"],
+          "evidence": "packages/ui/registry/ui/data-cells.tsx + packages/ui/registry/ui/data-cells.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["sr-direction", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/data-cells.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/data-cells.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Follows its container's width; text truncates or the table scrolls sideways inside its own box."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/data-cells",
+      "registryDependencies": ["@vegastack/chart-format"],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/data-cells.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "data-cells",
+      "dataAttributes": {
+        "InlineBar": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inline-bar"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DeltaText": {
+          "attributes": [
+            {
+              "name": "data-direction",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["delta-text"]
+            },
+            {
+              "name": "data-tone",
               "values": []
             }
           ],

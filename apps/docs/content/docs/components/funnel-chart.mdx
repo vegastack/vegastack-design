@@ -1,0 +1,62 @@
+---
+title: Funnel Chart
+description: "How many reach each step — a bar per step against the first, its count and the share from the step before."
+audience: public
+registry: funnel-chart
+status: stable
+since: 0.149.0
+a11y: Ordered list; each step reads in full
+preview: funnelChart
+---
+
+## Install
+
+<InstallSteps name="funnel-chart" />
+
+## Usage
+
+```tsx
+import { FunnelChart } from "@/components/ui/funnel-chart";
+
+<FunnelChart
+  aria-label="Invite to use"
+  steps={[
+    { label: "Invited", value: 26 },
+    { label: "Joined", value: 24 },
+  ]}
+/>;
+```
+
+Each share is worked out once from the whole numbers you pass ("92%" from 24 of 26), never
+re-counted. Put it in a [ChartCard](/docs/components/chart-card) for the title, basis and actions.
+
+<ComponentPreview
+  name="funnelChart"
+  file="components/preview/funnel-chart.tsx"
+/>
+
+## Examples
+
+### Invite to use
+
+Invited, joined, active in the first week and active in the fourth: each share is of the step before, so the drop between any two steps reads directly.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/funnel-chart.tsx"
+  name="FunnelChartProps"
+/>
+
+## Accessibility
+
+- An ordered list; each step reads as "Joined: 24, 92% of Invited".
+
+<StatesTested name="funnel-chart" />
+
+## Do / Don't
+
+<DoDont
+  do="Use a funnel for steps people pass through, in order."
+  dont="Use it for parts of one whole; use a donut or a stacked bar."
+/>

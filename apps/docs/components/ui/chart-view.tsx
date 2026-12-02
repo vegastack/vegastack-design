@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.151.0 sha256-MowqzmbAbOoUjd+GhReMm2n5mS3ORafX8UZ+BiWye6s=
+// @vegastack chart-view@0.151.0 sha256-5B1YNTSp78dNSwjOtbYHQTWaNHi8xFT6YfnB0wHmMgI=
 
 "use client";
 
@@ -354,9 +354,17 @@ function useWidth(fallback: number) {
       if (w > 0) setWidth(w);
     };
     read();
-    const ro = new ResizeObserver(read);
+    // Measured in the next frame, so a width change never re-enters the observer's own loop.
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(read);
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
   }, []);
   return [ref, width] as const;
 }

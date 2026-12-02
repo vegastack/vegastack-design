@@ -813,6 +813,36 @@
       "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
       "rationale": "Upstream ships no basis label. Ours: a 20px span in a decorative tag hue per basis (plan P-4), its meaning in the title; no patch."
     },
+    "chart-card": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream ships no chart frame. Ours: header, hover-only Ask AI and Full screen, states, table view, CSV and a full-screen dialog over upstream card, button, dialog and dropdown-menu; no patch."
+    },
+    "meter": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream's progress is a task's progress. Ours: an allowance meter (role=meter) toned by the allowance thresholds, with Over the limit in words; no patch."
+    },
+    "funnel-chart": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream ships no funnel. Ours: a list of steps with bars against the first and the share from the step before; no patch."
+    },
+    "cohort-grid": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream ships no cohort grid. Ours: a captioned table shaded on the sequential scale, empty cells for periods not reached; no patch."
+    },
+    "data-cells": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
+      "rationale": "Upstream ships no analytics cells. Ours: InlineBar and DeltaText for tables and lists; no patch."
+    },
     "member-list": {
       "disposition": "keep",
       "family": "display",

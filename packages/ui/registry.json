@@ -15632,6 +15632,151 @@
       }
     },
     {
+      "name": "chart-card",
+      "type": "registry:ui",
+      "title": "Chart Card",
+      "description": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the chart large and its numbers; and the AI disclosure and source line.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/basis-badge",
+        "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/chart-view",
+        "@vegastack/dialog",
+        "@vegastack/dropdown-menu",
+        "@vegastack/info-hint",
+        "@vegastack/skeleton",
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format",
+        "@vegastack/chart-csv",
+        "@vegastack/chart-scene",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chart-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chart-card.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
+        "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
+      }
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "registryDependencies": [
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/meter.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Allowances, quotas and limits.",
+        "whenNotToUse": "A task's progress (Progress) or a number with no limit (KpiCard)."
+      }
+    },
+    {
+      "name": "funnel-chart",
+      "type": "registry:ui",
+      "title": "Funnel Chart",
+      "description": "How many reach each step: one bar per step against the first, the count and the share from the step before, worked out once from whole numbers; a list that reads in full.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/funnel-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/funnel-chart.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Steps people pass through: invited, joined, active.",
+        "whenNotToUse": "Parts of one whole (a donut or stacked bar)."
+      }
+    },
+    {
+      "name": "cohort-grid",
+      "type": "registry:ui",
+      "title": "Cohort Grid",
+      "description": "Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "registryDependencies": [
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/cohort-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/cohort-grid.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Who is still active by when they started.",
+        "whenNotToUse": "Counts over two categories (Heatmap)."
+      }
+    },
+    {
+      "name": "data-cells",
+      "type": "registry:ui",
+      "title": "Data Cells",
+      "description": "Analytics cells for tables and lists: InlineBar (a value with a bar scaled to its column) and DeltaText (a change against the previous period, green when good, red when bad, with an arrow and words).",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": ["@vegastack/chart-format"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/data-cells.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-cells.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Table and list columns of analytics: days active, storage, cost changes.",
+        "whenNotToUse": "A chart (Chart) or a single KPI (KpiCard)."
+      }
+    },
+    {
       "name": "heatmap",
       "type": "registry:ui",
       "title": "Heatmap",

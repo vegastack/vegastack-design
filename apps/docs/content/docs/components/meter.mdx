@@ -1,0 +1,52 @@
+---
+title: Meter
+description: "How much of an allowance or quota is used — the amount, the limit, a toned bar, Over the limit in words, and the lines under it."
+audience: public
+registry: meter
+status: stable
+since: 0.149.0
+a11y: role=meter with its value spelled out
+preview: meter
+---
+
+## Install
+
+<InstallSteps name="meter" />
+
+## Usage
+
+```tsx
+import { Meter } from "@/components/ui/meter";
+
+<Meter label="Monthly allowance" value="$45.82" of="of $100.00" percent={46} />;
+```
+
+The bar's tone follows the allowance thresholds in `chart-tones`: fine, then attention from 80%,
+then reached at 100%. Past the limit the bar stays full and says **Over the limit**.
+
+<ComponentPreview name="meter" file="components/preview/meter.tsx" />
+
+## Examples
+
+### Fine, attention and over the limit
+
+The preview above shows the three: under 80% in the success tone, from 80% in the warning tone, and past the limit full, in the danger tone, with "Over the limit" written beside the amount.
+
+## API Reference
+
+<ApiTable path="../../packages/ui/registry/ui/meter.tsx" name="MeterProps" />
+
+## Accessibility
+
+- The bar is `role="meter"`, named by `label`, with its amount, limit and share in
+  `aria-valuetext`.
+- Over the limit is written, not only coloured.
+
+<StatesTested name="meter" />
+
+## Do / Don't
+
+<DoDont
+  do="Use a meter for a limit: an allowance, a quota."
+  dont="Use it for a task's progress; that is Progress."
+/>

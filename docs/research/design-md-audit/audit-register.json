@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "b16aa1816c27fe1ffa2e05e5c3ab895d8bc3170382c1baf4bcaff5e4738d6ddb",
+  "contractSha256": "a978d5d75aa9fbdce9e5af71851d0397a36070b4cacff69a8d430e0d333c964b",
   "expectedCounts": {
-    "totalRegistryItems": 835,
-    "components": 240,
+    "totalRegistryItems": 840,
+    "components": 245,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -1179,6 +1179,61 @@
         "packages/ui/registry/ui/chart-view.tsx"
       ],
       "docsSlug": "/docs/components/chart-view",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "chart-card",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/chart-card.tsx"
+      ],
+      "docsSlug": "/docs/components/chart-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "meter",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/meter.tsx"
+      ],
+      "docsSlug": "/docs/components/meter",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "funnel-chart",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/funnel-chart.tsx"
+      ],
+      "docsSlug": "/docs/components/funnel-chart",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "cohort-grid",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/cohort-grid.tsx"
+      ],
+      "docsSlug": "/docs/components/cohort-grid",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "data-cells",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/data-cells.tsx"
+      ],
+      "docsSlug": "/docs/components/data-cells",
       "contractStatus": "reconciled"
     },
     {
