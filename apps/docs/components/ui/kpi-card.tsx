@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.155.0 sha256-YPXj2GEPFFP8wO1WRvyPytlzzT5JYRkdAjY5LdF27Vs=
+// @vegastack kpi-card@0.155.0 sha256-Al0S0JgOM8VF9P0uctpFX5g02LfGscdLsQwALYo7bfs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -162,6 +162,14 @@ const SPARK_SERIES: Record<KpiCardSeries, string> = {
 const TILE_GRID =
   "grid content-start [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
 
+/**
+ * In a compact `KpiGrid` (`density="compact"`, a chart's stat cards) a tile has no sparkline row:
+ * three lines with 6px between them, a 10px inset and a 20px value, so a pair of tiles sits
+ * side by side in a chat-width card without empty height.
+ */
+const TILE_COMPACT =
+  "[[data-slot=kpi-grid][data-density=compact]>&]:row-span-3 [[data-slot=kpi-grid][data-density=compact]>&]:gap-1.5 [[data-slot=kpi-grid][data-density=compact]>&]:[--card-spacing:--spacing(2.5)]";
+
 const SPARK_MAX_POINTS = 120;
 const SPARK_HEIGHT = 24;
 /** Fewer points with data than this is not a trend: no sparkline. */
@@ -278,7 +286,7 @@ export function KpiCard({
         role="group"
         aria-label={label}
         aria-busy
-        className={cn(TILE_GRID, "gap-2 px-3", className)}
+        className={cn(TILE_GRID, "gap-2 px-3", TILE_COMPACT, className)}
         {...props}
       >
         {/* The placeholders take the loaded tile's lines, so a row never shifts as tiles load. */}
@@ -342,7 +350,7 @@ export function KpiCard({
       // would only announce the same name twice.
       role={link ? undefined : "group"}
       {...(link ? {} : naming)}
-      className={cn(TILE_GRID, "relative gap-2 px-3", className)}
+      className={cn(TILE_GRID, "relative gap-2 px-3", TILE_COMPACT, className)}
       {...props}
     >
       {link}
@@ -388,7 +396,7 @@ export function KpiCard({
                 id={`${id}-value`}
                 data-tone={tone}
                 className={cn(
-                  "min-w-0 tabular-nums wrap-break-word",
+                  "min-w-0 tabular-nums wrap-break-word in-data-[density=compact]:text-xl",
                   VALUE_TONE[tone],
                 )}
               >
@@ -446,7 +454,15 @@ export function KpiCard({
 }
 
 /** Props for `KpiGrid`. */
-export type KpiGridProps = React.ComponentPropsWithRef<"div">;
+export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
+  /**
+   * `compact` (a chart's stat cards): from 17rem two tiles a row for two to six tiles, an odd last
+   * tile spanning the row until a column count that fills every row fits, and three-line tiles
+   * without a sparkline row.
+   * @default "default"
+   */
+  density?: "default" | "compact";
+}
 
 /**
  * Columns a grid of `n` tiles may take, as container-query classes: only counts that fill every
@@ -459,6 +475,33 @@ const KPI_COLUMNS: Record<number, string> = {
   5: "@min-[53rem]/kpi-grid:grid-cols-5",
   6: "@min-[63.75rem]/kpi-grid:grid-cols-6",
 };
+
+/** Where a compact grid's odd last tile stops spanning: the first count past two that fills every row. */
+const KPI_SPAN_RESET: Record<number, string> = {
+  3: "@min-[31.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+  5: "@min-[53rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+};
+
+/**
+ * The column classes for `n` tiles in a compact grid: two a row from 17rem (an odd last tile spans
+ * the row), then the balanced counts past two. One tile, or more than six, as the default grid.
+ */
+export function kpiGridCompactColumns(n: number): string[] | null {
+  if (n > 6) return null;
+  if (n < 2) return [];
+  return [
+    "@min-[17rem]/kpi-grid:grid-cols-2",
+    ...(n % 2
+      ? [
+          "@min-[17rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-2",
+          KPI_SPAN_RESET[n] as string,
+        ]
+      : []),
+    ...[3, 4, 5, 6]
+      .filter((c) => c <= n && n % c === 0)
+      .map((c) => KPI_COLUMNS[c] as string),
+  ];
+}
 
 /** The balanced column classes for `n` tiles, or `null` past six (then the grid auto-fills). */
 export function kpiGridColumns(n: number): string[] | null {
@@ -497,13 +540,16 @@ function tileCount(children: React.ReactNode): number {
  * </KpiGrid>
  */
 export function KpiGrid({
+  density = "default",
   className,
   style,
   children,
   ref,
   ...props
 }: KpiGridProps) {
-  const columns = kpiGridColumns(tileCount(children));
+  const n = tileCount(children);
+  const columns =
+    density === "compact" ? kpiGridCompactColumns(n) : kpiGridColumns(n);
   // The frame is the box a consumer sizes (`className`, `style`) and the container the column
   // queries measure, so a narrowed grid takes fewer columns; the grid inside owns its columns.
   return (
@@ -515,6 +561,7 @@ export function KpiGrid({
       <div
         ref={ref}
         data-slot="kpi-grid"
+        data-density={density === "compact" ? "compact" : undefined}
         className={cn(
           "grid gap-3",
           columns

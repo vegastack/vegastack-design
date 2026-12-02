@@ -26,6 +26,8 @@ export const CHART_TOKEN_KEYS = [
   "border",
   "card",
   "muted",
+  // The plot's keyboard focus tint (FOC-13).
+  "state-focus",
   // Meanings (`SPEC_TONE_COLORS`) and a change's ink.
   "success",
   "warning",

@@ -311,8 +311,57 @@ test("a ranked change gets the room its text needs, or the table draws", () => {
     value.t === "text" &&
     change.t === "text"
   )
-    expect(value.x + 10 * 7).toBeLessThan(change.x - change.text.length * 7);
+    // Both are set flush right: the value ends before the change starts.
+    expect(value.x).toBeLessThan(change.x - change.text.length * 7);
   else expect(scene.drawn).toBe("table");
+});
+
+test("a ranked label takes the room the value and change columns don't need", () => {
+  const scene = buildChartScene(
+    {
+      spec: {
+        version: 1,
+        kind: "ranked",
+        title: "T",
+        summary: "S.",
+        x: "x",
+        y: "a",
+        compare: { field: "b" },
+      },
+      columns: [
+        { field: "x", label: "X", type: "string" },
+        { field: "a", label: "A", type: "number", format: "usd" },
+        { field: "b", label: "B", type: "number", format: "usd" },
+      ],
+      rows: [
+        {
+          x: "Tower Fitout 2 — handover and snag lists",
+          a: 16_120_000,
+          b: 12_020_000,
+        },
+        { x: "Datasheet refresh", a: 8_400_000, b: 9_100_000 },
+      ],
+      meta: { basis: "measured" },
+    },
+    { width: 324 },
+  );
+  const label = scene.marks.find(
+    (m) => m.t === "text" && m.text.startsWith("Tower"),
+  );
+  // Before, the label column was 30% of the width (12 characters at 324px).
+  expect(label && label.t === "text" ? label.text.length : 0).toBeGreaterThan(
+    14,
+  );
+  expect(
+    scene.marks.some((m) => m.t === "text" && m.text === "Datasheet refresh"),
+  ).toBe(true);
+  // The bars keep at least a third of the room.
+  const well = scene.marks.find(
+    (m) => m.t === "rect" && m.fill === "var(--muted)",
+  );
+  expect(well && well.t === "rect" ? well.w : 0).toBeGreaterThanOrEqual(60);
+  // The tooltip names the row in full.
+  expect(scene.hits[0]!.title).toBe("Tower Fitout 2 — handover and snag lists");
 });
 
 test("a range wholly before the first recorded day is hatched; a huge donut total fits its hole", () => {

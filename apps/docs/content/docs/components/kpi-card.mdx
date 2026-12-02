@@ -58,6 +58,11 @@ too. Past six it fits as many 10rem tiles as there is room for.
 
 <ComponentPreview name="kpiCardGrid" file="components/preview/kpi-card.tsx" />
 
+`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): from
+17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
+fills every row fits, and three-line tiles (no sparkline row) with a 10px inset, 6px between lines
+and a 20px value.
+
 ### Tone and series
 
 `tone` (`neutral` · `success` · `warning` · `danger`) says what the number means, by a threshold you
