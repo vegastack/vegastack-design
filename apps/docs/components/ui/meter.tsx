@@ -1,8 +1,9 @@
-// @vegastack meter@0.148.1 sha256-UMkOGIzlChaD2PXFxJMOZSFLn/kkYimzAC3+iLSqSWE=
+// @vegastack meter@0.148.1 sha256-bCblOG+QYUFGUoH9G7WHUo+4B47Z3eIQF+aorr6JeLs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { allowanceTone } from "@/lib/chart-tones";
+import { formatPercent } from "@/lib/chart-format";
 
 /* ------------------------------------------------------------------------------------------------
  * Meter — how much of an allowance or quota is used: the amount, "of" the limit, a bar and the
@@ -73,7 +74,8 @@ export function Meter({
   const valueText = [
     typeof value === "string" ? value : null,
     typeof of === "string" ? of : null,
-    `${Math.round(pct)}% used`,
+    // Boundary-safe: 0.4 reads "0.4% used", 99.6 "99.6% used", never 0% or 100%.
+    `${formatPercent(pct / 100)} used`,
     over ? "over the limit" : null,
   ]
     .filter(Boolean)
@@ -104,7 +106,7 @@ export function Meter({
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.min(100, Math.round(pct))}
+        aria-valuenow={Math.min(100, pct)}
         aria-valuetext={valueText}
         className="h-2 w-full overflow-hidden rounded-capsule bg-muted"
       >

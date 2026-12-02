@@ -25985,7 +25985,10 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/meter",
-      "registryDependencies": ["@vegastack/chart-tones"],
+      "registryDependencies": [
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.36.0",
         "@vegastack/design-tokens@^0.36.3"

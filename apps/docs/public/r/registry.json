@@ -19146,7 +19146,7 @@
         "version": "0.148.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-mIE1kA2xsapmN1QRmfP4Y/59IJ1vUaKstQ9LZcqOoZc="
+        "integrity": "sha256-8A8d++FPUkkDqpcD5RArtgvoIU8GutEZZ465HcxQpeE="
       }
     },
     {
@@ -19162,6 +19162,7 @@
         "@vegastack/design-tokens@^0.36.3"
       ],
       "registryDependencies": [
+        "@vegastack/chart-format",
         "@vegastack/chart-tones"
       ],
       "files": [
@@ -19175,7 +19176,7 @@
         "version": "0.148.1",
         "whenToUse": "Allowances, quotas and limits.",
         "whenNotToUse": "A task's progress (Progress) or a number with no limit (KpiCard).",
-        "integrity": "sha256-UMkOGIzlChaD2PXFxJMOZSFLn/kkYimzAC3+iLSqSWE="
+        "integrity": "sha256-bCblOG+QYUFGUoH9G7WHUo+4B47Z3eIQF+aorr6JeLs="
       }
     },
     {
@@ -19235,7 +19236,7 @@
         "version": "0.148.1",
         "whenToUse": "Who is still active by when they started.",
         "whenNotToUse": "Counts over two categories (Heatmap).",
-        "integrity": "sha256-EsVvYn9oVO4JZSXNYHFjbmgst7uFoJ40nMFlQps1+3g="
+        "integrity": "sha256-PCvJBtCHAKpSbhIK6eGbnmg9mKISpKkEgAdGkCfYIcQ="
       }
     },
     {

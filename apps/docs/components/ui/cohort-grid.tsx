@@ -1,4 +1,4 @@
-// @vegastack cohort-grid@0.148.1 sha256-EsVvYn9oVO4JZSXNYHFjbmgst7uFoJ40nMFlQps1+3g=
+// @vegastack cohort-grid@0.148.1 sha256-PCvJBtCHAKpSbhIK6eGbnmg9mKISpKkEgAdGkCfYIcQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -155,7 +155,7 @@ export function CohortGrid({
                     {v === null ? (
                       <span className="sr-only">Not reached</span>
                     ) : (
-                      formatPercent(v, { compact: true })
+                      formatPercent(v)
                     )}
                   </td>
                 );

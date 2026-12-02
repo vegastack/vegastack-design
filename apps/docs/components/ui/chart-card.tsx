@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.148.1 sha256-mIE1kA2xsapmN1QRmfP4Y/59IJ1vUaKstQ9LZcqOoZc=
+// @vegastack chart-card@0.148.1 sha256-8A8d++FPUkkDqpcD5RArtgvoIU8GutEZZ465HcxQpeE=
 
 "use client";
 
@@ -284,6 +284,12 @@ export function ChartCard({
     ? () => (onDownloadCsv ? onDownloadCsv(payload) : download(payload))
     : undefined;
   const canExpand = expandable && ready && (!!payload || !!children);
+  // Once open, full screen stays mounted through loading, empty and error: it shows those states
+  // itself rather than closing behind the reader's back.
+  const dialogMounted = expandable && (canExpand || open);
+  // On a pointer, the ⋯ menu holds only the table view and CSV (Ask AI and Full screen are
+  // buttons); without either it shows only on touch.
+  const pointerMenu = canTable || !!csv;
 
   const body = (() => {
     if (state === "loading")
@@ -415,6 +421,7 @@ export function ChartCard({
                     variant="ghost"
                     size="icon-sm"
                     aria-label="More chart actions"
+                    className={pointerMenu ? undefined : "pointer-fine:hidden"}
                   />
                 }
               >
@@ -482,7 +489,7 @@ export function ChartCard({
         </div>
       ) : null}
 
-      {canExpand ? (
+      {dialogMounted ? (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent size="fullscreen" className="gap-4">
             <div className="flex min-w-0 flex-wrap items-center gap-2 pe-10">
@@ -525,7 +532,9 @@ export function ChartCard({
             ) : null}
             <div className="relative min-h-0 flex-1 overflow-auto">
               <div className="flex flex-col gap-6">
-                {input !== undefined ? (
+                {!ready ? (
+                  body
+                ) : input !== undefined ? (
                   <Chart
                     payload={input}
                     layout="page"
@@ -535,7 +544,7 @@ export function ChartCard({
                 ) : (
                   children
                 )}
-                {payload && payload.spec.kind !== "table" ? (
+                {ready && payload && payload.spec.kind !== "table" ? (
                   <ChartTableView
                     table={chartTable(payload, dateFormat)}
                     className="max-h-none"

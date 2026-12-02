@@ -113,3 +113,21 @@ test("freshness reads Since for a first day and As of for a snapshot", () => {
     ),
   ).toBe("As of 02:10");
 });
+
+test("full screen stays open while the chart reloads", async () => {
+  const onChange = vi.fn();
+  const screen = await render(
+    <ChartCard payload={payload} fullScreen onFullScreenChange={onChange} />,
+  );
+  await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
+  await screen.rerender(
+    <ChartCard
+      payload={payload}
+      state="loading"
+      fullScreen
+      onFullScreenChange={onChange}
+    />,
+  );
+  await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(onChange).not.toHaveBeenCalled();
+});

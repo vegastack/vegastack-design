@@ -15680,7 +15680,10 @@
         "@vegastack/design@^0.36.0",
         "@vegastack/design-tokens@^0.36.3"
       ],
-      "registryDependencies": ["@vegastack/chart-tones"],
+      "registryDependencies": [
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/meter.tsx",

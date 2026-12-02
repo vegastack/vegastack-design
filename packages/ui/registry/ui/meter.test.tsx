@@ -29,3 +29,18 @@ test("a named meter that says its value and, past the limit, says so in words", 
   ).toHaveLength(1);
   await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });
+
+test("a small or nearly full share is never announced as 0% or 100%", async () => {
+  const screen = await render(
+    <div>
+      <Meter label="A" value="$0.40" of="of $100.00" percent={0.4} />
+      <Meter label="B" value="$99.60" of="of $100.00" percent={99.6} />
+    </div>,
+  );
+  await expect
+    .element(screen.getByRole("meter", { name: "A" }))
+    .toHaveAttribute("aria-valuetext", "$0.40, of $100.00, 0.4% used");
+  await expect
+    .element(screen.getByRole("meter", { name: "B" }))
+    .toHaveAttribute("aria-valuetext", "$99.60, of $100.00, 99.6% used");
+});
