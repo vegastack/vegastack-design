@@ -26,8 +26,8 @@ generated:
       sha256: "38e9c69c4ceb5fbe84aeec8d47532e6b5848e2c1c1555d684af85d10a87cc046"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 31643
-      sha256: "74f5895ab58bc91f0d471c0c2235f5cc1e3ce70ee12832de66080e5c340378e3"
+      bytes: 31641
+      sha256: "c1412b03fbcda46338355aa750c3a711a8f4ceb6f6b57f69c7e9416f75dd5d35"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -969,7 +969,7 @@ themes:
       description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
     chart-seq-4:
       type: "color"
-      value: "oklch(0.575 0.163 255.53)"
+      value: "oklch(0.6 0.163 255.53)"
       description: "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
     chart-seq-5:
       type: "color"

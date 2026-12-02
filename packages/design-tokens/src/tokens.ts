@@ -322,7 +322,7 @@ export const tokens = {
     "chart-seq-1": "oklch(0.264 0.055 257.62)",
     "chart-seq-2": "oklch(0.385 0.118 256.65)",
     "chart-seq-3": "oklch(0.48 0.142 256.13)",
-    "chart-seq-4": "oklch(0.575 0.163 255.53)",
+    "chart-seq-4": "oklch(0.6 0.163 255.53)",
     "chart-seq-5": "oklch(0.671 0.136 253.81)",
     "chart-seq-6": "oklch(0.764 0.097 253.24)",
     "chart-seq-7": "oklch(0.858 0.057 254.14)",

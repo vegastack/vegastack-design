@@ -463,7 +463,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.575, 0.163, 255.53],
+      "components": [0.6, 0.163, 255.53],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
