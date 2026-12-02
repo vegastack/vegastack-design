@@ -22,6 +22,7 @@ import {
   accentsTs,
   buildAccents,
 } from "./accents.mjs";
+import { chartsDart } from "./charts.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
 
 // SD's DTCG color pipeline stringifies oklch() with zero-padded components ("0.5050 0.0030 75.00").
@@ -248,6 +249,10 @@ writeFileSync(
     dartTable("DesignCorners", corners.touch),
 );
 
+// 6. The chart colours for the Flutter app's port of `chart-scene` (charts.mjs), pulled like
+// corners.dart and accents.dart.
+writeFileSync("dist/charts.dart", chartsDart(compactModel, pkgVersion));
+
 console.log(
-  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, src/tokens.ts, src/accents.ts",
+  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, src/tokens.ts, src/accents.ts",
 );
