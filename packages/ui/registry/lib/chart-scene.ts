@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.148.1 sha256-Id2WdoFyHwYFoh4gOCkFeLdN2cO3OWPrG+g2krq9SYM=
+// @vegastack chart-scene@0.148.1 sha256-CdyyHuW3K+BQUtBBsdk870ff2yL7V2Ed/eEiGUUE80M=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -878,7 +878,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const visible = all.filter((m) => !ctx.hidden.has(m.key));
   const cmp = compareOf(ctx);
   const rowH = 28;
-  const labelW = Math.min(180, Math.round(ctx.width * 0.3));
+  let labelW = Math.min(180, Math.round(ctx.width * 0.3));
   const valueTexts = rows.map((row) =>
     all.length === 1 ? valueText(ctx, all[0]!.key, row[all[0]!.key]) : "",
   );
@@ -891,11 +891,19 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
     );
     return c.text ? c : null;
   });
+  // The value and the change each get the width their longest text needs, measured.
+  const changeW = Math.max(
+    0,
+    ...changes.map((c) => (c ? textWidth(c.text, 12) + 12 : 0)),
+  );
   const valueW =
-    Math.max(40, ...valueTexts.map((t) => textWidth(t, 12) + 8)) +
-    (changes.some(Boolean) ? 56 : 0);
+    Math.max(40, ...valueTexts.map((t) => textWidth(t, 12) + 8)) + changeW;
+  // Labels give way first; if the bars still can't have 40px, the table says it all.
+  if (ctx.width - labelW - 8 - valueW - 4 < 40)
+    labelW = Math.max(60, ctx.width - 8 - valueW - 4 - 40);
+  if (ctx.width - labelW - 8 - valueW - 4 < 40) return { drawn: "table" };
   const barX = labelW + 8;
-  const barW = Math.max(40, ctx.width - barX - valueW - 4);
+  const barW = ctx.width - barX - valueW - 4;
   const totals = rows.map((row) =>
     visible.reduce(
       (s, m) => s + (isNum(row[m.key]) ? Math.max(0, row[m.key] as number) : 0),
@@ -1526,6 +1534,11 @@ export function buildChartScene(
     case "table":
       part = buildTable(ctx, table);
       break;
+  }
+  // A builder that can't fit its data says so; the table draws instead.
+  if (part.drawn === "table" && !part.marks) {
+    drawn = "table";
+    part = buildTable(ctx, table);
   }
   return {
     kind: payload.spec.kind,

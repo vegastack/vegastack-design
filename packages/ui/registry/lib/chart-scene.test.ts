@@ -278,3 +278,39 @@ test("narrow exports keep labels inside the image and slice values beside their 
   const rects = stats.marks.filter((m) => m.t === "rect");
   expect(new Set(rects.map((m) => (m.t === "rect" ? m.x : 0))).size).toBe(1);
 });
+
+test("a ranked change gets the room its text needs, or the table draws", () => {
+  const scene = buildChartScene(
+    {
+      spec: {
+        version: 1,
+        kind: "ranked",
+        title: "T",
+        summary: "S.",
+        x: "x",
+        y: "a",
+        compare: { field: "b" },
+      },
+      columns: [
+        { field: "x", label: "X", type: "string" },
+        { field: "a", label: "A", type: "number" },
+        { field: "b", label: "B", type: "number" },
+      ],
+      rows: [{ x: "One", a: 10_000_000, b: 0 }],
+      meta: { basis: "measured" },
+    },
+    { width: 320 },
+  );
+  const texts = scene.marks.filter((m) => m.t === "text");
+  const value = texts.find((m) => m.t === "text" && m.text === "10,000,000");
+  const change = texts.find((m) => m.t === "text" && m.text.startsWith("↑"));
+  if (
+    scene.drawn === "ranked" &&
+    value &&
+    change &&
+    value.t === "text" &&
+    change.t === "text"
+  )
+    expect(value.x + 10 * 7).toBeLessThan(change.x - change.text.length * 7);
+  else expect(scene.drawn).toBe("table");
+});
