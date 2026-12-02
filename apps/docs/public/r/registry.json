@@ -19315,7 +19315,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/switch",
         "@vegastack/analytics-range",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/relative-time"
       ],
       "files": [
         {
@@ -19328,7 +19329,7 @@
         "version": "0.148.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-akaZvpibu/HxfahpPWxcka7MyZyewzn5HxzMnmEcja0="
+        "integrity": "sha256-8OVvv3dIkUwNDLlEWnSf8tdU7WboIMXwzaCGSwYIC9E="
       }
     },
     {

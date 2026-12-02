@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.148.1 sha256-akaZvpibu/HxfahpPWxcka7MyZyewzn5HxzMnmEcja0=
+// @vegastack range-picker@0.148.1 sha256-8OVvv3dIkUwNDLlEWnSf8tdU7WboIMXwzaCGSwYIC9E=
 
 "use client";
 
@@ -6,11 +6,9 @@ import * as React from "react";
 import { CalendarRange, ChevronDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 import {
-  DEFAULT_DATE_FORMAT,
   parseCalendarDay,
   toCalendarDay,
   type DateFormat,
-  type DateStyle,
 } from "@/lib/date-time";
 import {
   ANALYTICS_RANGE_PRESETS,
@@ -36,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { useDateFormat } from "@/components/ui/relative-time";
 
 /* ------------------------------------------------------------------------------------------------
  * RangePicker — the range control every analytics page, card and drill-down uses (plan §19.3):
@@ -44,13 +43,6 @@ import { Switch } from "@/components/ui/switch";
  * that days are counted in the workspace's time zone. The value is `AnalyticsRange`, the same
  * object agents' tools take, so a page's address, its export and the Assistant agree.
  * ----------------------------------------------------------------------------------------------*/
-
-/** The locale whose short dates follow each date order, for the custom range's own label. */
-const LOCALES: Record<DateStyle, string> = {
-  dmy: "en-GB",
-  mdy: "en-US",
-  ymd: "sv-SE",
-};
 
 /** Props for `RangePicker`. */
 export interface RangePickerProps extends Omit<
@@ -67,8 +59,9 @@ export interface RangePickerProps extends Omit<
    */
   timeZone?: string;
   /**
-   * The workspace's date order, for the custom range's label.
-   * @default undefined
+   * The workspace's date order for the range's label. The custom range's own dates follow the
+   * provider's (`TimeZoneProvider`), like every date component.
+   * @default the provider's date format
    */
   dateFormat?: DateFormat;
   /**
@@ -94,13 +87,16 @@ export function RangePicker({
   value,
   onValueChange,
   timeZone,
-  dateFormat,
+  dateFormat: dateFormatProp,
   showCompare = true,
   showTimeZone = true,
   className,
   ...props
 }: RangePickerProps) {
   const compareId = React.useId();
+  // The workspace's date order from the provider, as the custom range's own dates use it.
+  const providerFormat = useDateFormat();
+  const dateFormat = dateFormatProp ?? providerFormat;
   // "Today" is read again whenever the menu or the calendar opens and on every choice, so a page
   // left open past the workspace's midnight never resolves a preset to yesterday.
   const [, refresh] = React.useReducer((n: number) => n + 1, 0);
@@ -127,8 +123,6 @@ export function RangePicker({
   const custom = value.preset === "custom";
   const from = parseCalendarDay(value.from);
   const to = parseCalendarDay(value.to);
-  const earliest = parseCalendarDay(earliestDay(today));
-  const latest = parseCalendarDay(today);
 
   return (
     <div
@@ -158,12 +152,13 @@ export function RangePicker({
       </DropdownMenu>
       {custom ? (
         <DateRangePicker
-          locale={LOCALES[(dateFormat ?? DEFAULT_DATE_FORMAT).dateStyle]}
           value={draft ?? (from && to ? { from, to } : undefined)}
-          disabledDates={[
-            ...(earliest ? [{ before: earliest }] : []),
-            ...(latest ? [{ after: latest }] : []),
-          ]}
+          // Read at the moment the calendar draws, so its bounds are never yesterday's.
+          disabledDates={(date: Date) => {
+            const day = toCalendarDay(date);
+            const now = todayIn(timeZone);
+            return day > now || day < earliestDay(now);
+          }}
           onValueChange={(r) => {
             if (!r?.from || !r.to) {
               setDraft(r);

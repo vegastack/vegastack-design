@@ -15817,7 +15817,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/switch",
         "@vegastack/analytics-range",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/relative-time"
       ],
       "files": [
         {
