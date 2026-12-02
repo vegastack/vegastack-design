@@ -1,0 +1,49 @@
+import { expect, test } from "vitest";
+import type { ChartPayload } from "./chart-spec";
+import {
+  chartCsv,
+  chartCsvFilename,
+  csvCell,
+  microUsdDecimal,
+} from "./chart-csv";
+
+test("a formula in a text cell is made inert; numbers stay numbers", () => {
+  expect(csvCell("=HYPERLINK(1)", { text: true })).toBe(`"'=HYPERLINK(1)"`);
+  expect(csvCell("@sum", { text: true })).toBe(`"'@sum"`);
+  expect(csvCell("-3", { text: false })).toBe(`"-3"`);
+  expect(csvCell('a "b"', { text: true })).toBe(`"a ""b"""`);
+});
+
+test("money is exact dollars from micro-USD, with the unit in the header", () => {
+  expect(microUsdDecimal(45_820_000)).toBe("45.82");
+  expect(microUsdDecimal(4_200)).toBe("0.0042");
+  expect(microUsdDecimal(-1)).toBe("-0.000001");
+  expect(microUsdDecimal(9_007_199_254_740_991)).toBe("9007199254.740991");
+  const payload: ChartPayload = {
+    spec: {
+      version: 1,
+      kind: "table",
+      title: "Cost by person",
+      summary: "Two people.",
+    },
+    columns: [
+      { field: "person", label: "Person", type: "string" },
+      { field: "cost", label: "Provider cost", type: "number", format: "usd" },
+      { field: "share", label: "Share", type: "number", format: "percent" },
+    ],
+    rows: [
+      { person: "=cmd()", cost: 6_120_000, share: 0.256 },
+      { person: "Arjun Mehta", cost: null, share: 0.1 },
+    ],
+    meta: { basis: "estimated" },
+  };
+  expect(chartCsv(payload)).toBe(
+    [
+      `"Person","Provider cost (USD)","Share (%)"`,
+      `"'=cmd()","6.12","25.6"`,
+      `"Arjun Mehta",,"10"`,
+      "",
+    ].join("\r\n"),
+  );
+  expect(chartCsvFilename('Cost: "by person"')).toBe("Cost by person.csv");
+});

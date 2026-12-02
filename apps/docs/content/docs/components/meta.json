@@ -156,6 +156,8 @@
     "stat",
     "kpi-card",
     "heatmap",
+    "chart-view",
+    "basis-badge",
     "timeline",
     "milestone-list",
     "accordion",

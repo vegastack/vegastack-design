@@ -2830,6 +2830,63 @@
       }
     },
     {
+      "name": "chart-scene",
+      "type": "registry:lib",
+      "title": "Chart Scene",
+      "description": "The geometry of a ChartSpec payload, computed once and drawn twice: live by Chart and as a standalone SVG by renderChartSvg (fixed size, the theme's colours resolved, no scripts) for PDF and Word exports, images and email. Chat (560) and page (720) widths; buildChartScene, chartTable, statCards.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-tones",
+        "@vegastack/chart-format",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-scene.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-scene.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
+        "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
+        "integrity": "sha256-lEGa62BvFlhYOFSyUwXSXnb72CIqffY6slMkAsAD3OI="
+      }
+    },
+    {
+      "name": "chart-csv",
+      "type": "registry:lib",
+      "title": "Chart CSV",
+      "description": "A ChartSpec payload as CSV, exact and spreadsheet-safe: money as exact dollars from micro-USD, units in the headers, ISO dates, and csvCell, which makes a formula inert (the web app's writer's rule).",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/chart-spec"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/chart-csv.ts",
+          "type": "registry:lib",
+          "target": "@lib/chart-csv.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Exporting a chart's data (the card's CSV action, a drill-down's export).",
+        "whenNotToUse": "Reading CSV; the app's own reader does that.",
+        "integrity": "sha256-BbRaORRiCw0U4nHSy4C4B/e4V2IUXQ1D8GIhgwKW91I="
+      }
+    },
+    {
       "name": "text-edit-schema",
       "type": "registry:lib",
       "title": "Text Edit Schema",
@@ -18974,14 +19031,81 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.150.0",
-        "integrity": "sha256-0Ziw57mM6VM5Snfltj2w6Itg+9vhRPAq1q4KSXXyz8o="
+        "integrity": "sha256-7fWgI26pAftZHgs1U/f6qtJuFrGkGTuxHjPYFAAGPhg="
       },
       "registryDependencies": [
+        "@vegastack/basis-badge",
         "@vegastack/card",
+        "@vegastack/chart-format",
+        "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
         "@vegastack/stat"
       ]
+    },
+    {
+      "name": "basis-badge",
+      "type": "registry:ui",
+      "title": "Basis Badge",
+      "description": "How a number was arrived at — Measured, Estimated, Billed, Included, Unknown, \"Estimated, price missing\" or Written by the agent — as a 20px label in a decorative tag hue, its meaning in the title. Measured shows nothing unless asked.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/basis-badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/basis-badge.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
+        "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
+        "integrity": "sha256-g0ZilsH0Ahow9GLyTLRllw+nOpVVqgRcdjttlfr+R/s="
+      }
+    },
+    {
+      "name": "chart-view",
+      "type": "registry:ui",
+      "title": "Chart View",
+      "description": "Chart draws a ChartSpec payload — bar, stacked bar, line, area, donut, ranked bars, heatmap, stat cards or a table — with hover and tap values, a dashed comparison, legend toggles, keyboard navigation with announcements, a table view and the summary as its accessible description; an invalid payload shows its summary. ChartTableView and ChartLegendList are its parts.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/kpi-card",
+        "@vegastack/table",
+        "@vegastack/chart-spec",
+        "@vegastack/chart-scene",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chart-view.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chart-view.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.148.1",
+        "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
+        "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
+        "integrity": "sha256-fyb9ioRR19XXUyoT7YbjqD+NNZwpkjstKThTrkwL8U4="
+      }
     },
     {
       "name": "heatmap",

@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 831,
-    "components": 238,
+    "totalRegistryItems": 835,
+    "components": 240,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 27,
+    "libs": 29,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -25,7 +25,7 @@
     "Forms/editing": 39,
     "Navigation/layout": 27,
     "Overlays": 23,
-    "Data display": 53,
+    "Data display": 55,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -185,6 +185,8 @@
       "stat",
       "kpi-card",
       "heatmap",
+      "chart-view",
+      "basis-badge",
       "table",
       "thumbnail",
       "version-list",
@@ -25552,6 +25554,305 @@
       }
     },
     {
+      "name": "chart-view",
+      "registryType": "registry:ui",
+      "title": "Chart View",
+      "summary": "Draws a ChartSpec payload (bar, stacked bar, line, area, donut, ranked, heatmap, stat cards, table) from chart-scene's marks with hover and tap values, a dashed comparison, legend toggles, keyboard navigation with announcements, a table view, and the summary as its description; an invalid payload shows its summary.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/chart-view.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Chart",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chart-view.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartLegendList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chart-view.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chart-view.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartTableView",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chart-view.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "The kind comes from the payload's spec, not a variant."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Width follows the container; heights are set per kind by chart-scene."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "table-view",
+            "hover",
+            "keyboard",
+            "legend-toggle",
+            "invalid",
+            "stats",
+            "empty"
+          ],
+          "evidence": "packages/ui/registry/ui/chart-view.tsx + packages/ui/registry/ui/chart-view.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "svg-group-named",
+            "aria-describedby-summary",
+            "live-announcement",
+            "legend-aria-pressed",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/chart-view.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "line",
+            "area",
+            "bar",
+            "stacked-bar",
+            "ranked",
+            "donut",
+            "heatmap",
+            "stats",
+            "table",
+            "comparison",
+            "since-hatch"
+          ],
+          "evidence": "packages/ui/registry/ui/chart-view.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Measures its own width (chat 560, page 720 before the first measure); x labels thin to fit, the donut's legend moves under it below 480px."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/chart-view",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/kpi-card",
+        "@vegastack/table",
+        "@vegastack/chart-spec",
+        "@vegastack/chart-scene",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "testFiles": ["packages/ui/registry/ui/chart-view.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "chart-view",
+      "dataAttributes": {
+        "ChartLegendList": {
+          "attributes": [
+            {
+              "name": "data-mark",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["chart-legend"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChartTableView": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["chart-table"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "Chart": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["chart-view"]
+            },
+            {
+              "name": "data-state",
+              "values": ["invalid"]
+            },
+            {
+              "name": "data-view",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "basis-badge",
+      "registryType": "registry:ui",
+      "title": "Basis Badge",
+      "summary": "A number's basis (Measured, Estimated, Billed, Included, Unknown, \"Estimated, price missing\", Written by the agent) as a 20px tag-hue label with its meaning in the title; Measured shows nothing unless asked.",
+      "status": "stable",
+      "since": "0.149.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/basis-badge.tsx"],
+      "publicSymbols": [
+        {
+          "name": "BasisBadge",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/basis-badge.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BasisBadgeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/basis-badge.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look per basis, chosen by the basis, not a variant."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One 20px size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "measured-hidden", "measured-shown"],
+          "evidence": "packages/ui/registry/ui/basis-badge.tsx + packages/ui/registry/ui/basis-badge.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["title-description", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/basis-badge.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "estimated",
+            "billed",
+            "included",
+            "missing",
+            "unknown",
+            "agent",
+            "measured"
+          ],
+          "evidence": "packages/ui/registry/ui/basis-badge.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "One line, no wrapping; sized by its text."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/basis-badge",
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.36.0",
+        "@vegastack/design-tokens@^0.36.3"
+      ],
+      "testFiles": ["packages/ui/registry/ui/basis-badge.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "basis-badge",
+      "dataAttributes": {
+        "BasisBadge": {
+          "attributes": [
+            {
+              "name": "data-basis",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["basis-badge"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "heatmap",
       "registryType": "registry:ui",
       "title": "Heatmap",
@@ -28321,7 +28622,10 @@
         "@vegastack/card",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat"
+        "@vegastack/stat",
+        "@vegastack/basis-badge",
+        "@vegastack/chart-format",
+        "@vegastack/chart-spec"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.37.0",
@@ -28354,7 +28658,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["kpi-card", "kpi-card-content"]
+              "values": [
+                "kpi-card",
+                "kpi-card-content",
+                "kpi-card-meta",
+                "kpi-card-note"
+              ]
             },
             {
               "name": "data-tone",
@@ -62238,6 +62547,355 @@
       },
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/lib/chart-format.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "chart-scene",
+      "registryType": "registry:lib",
+      "title": "Chart Scene",
+      "summary": "The geometry of a ChartSpec payload, computed once and drawn twice: live by Chart and as a standalone SVG by renderChartSvg (fixed size, the theme's colours resolved, no scripts) for PDF and Word exports, images and email. Chat (560) and page (720) widths; buildChartScene, chartTable, statCards.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/chart-scene.ts"],
+      "publicSymbols": [
+        {
+          "name": "barPath",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "buildChartScene",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_WIDTHS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartHit",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartLegendItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartMark",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartRow",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartScene",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartSceneOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartStatCard",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartTable",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartTableModel",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartTipRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartWidth",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DONUT_MAX_SLICES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fitText",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "renderChartSvg",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RenderChartSvgOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "statCards",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "STATIC_TABLE_ROWS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-scene.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-tones",
+        "@vegastack/chart-format",
+        "@vegastack/date-time"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "The static SVG is role=img named by the title and summary; no DOM otherwise."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns marks and a static SVG string."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": ["@vegastack/design-tokens@^0.36.3"],
+      "testFiles": ["packages/ui/registry/lib/chart-scene.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "chart-csv",
+      "registryType": "registry:lib",
+      "title": "Chart CSV",
+      "summary": "A ChartSpec payload as CSV, exact and spreadsheet-safe: money as exact dollars from micro-USD, units in the headers, ISO dates, and csvCell, which makes a formula inert (the web app's writer's rule).",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/chart-csv.ts"],
+      "publicSymbols": [
+        {
+          "name": "chartCsv",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-csv.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartCsvFilename",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-csv.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "csvCell",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-csv.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "microUsdDecimal",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-csv.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/chart-spec"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM; returns text."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns CSV text; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/chart-csv.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",

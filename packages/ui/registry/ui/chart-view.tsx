@@ -1,0 +1,655 @@
+// @vegastack chart-view@0.148.1 sha256-fyb9ioRR19XXUyoT7YbjqD+NNZwpkjstKThTrkwL8U4=
+
+"use client";
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+import type { DateFormat } from "@/lib/date-time";
+import {
+  validateChartPayload,
+  type ChartPayload,
+  type ChartRow,
+} from "@/lib/chart-spec";
+import {
+  barPath,
+  buildChartScene,
+  CHART_WIDTHS,
+  chartTable,
+  statCards,
+  type ChartHit,
+  type ChartLegendItem,
+  type ChartMark,
+  type ChartScene,
+  type ChartTableModel,
+} from "@/lib/chart-scene";
+import { Button } from "@/components/ui/button";
+import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+/* ------------------------------------------------------------------------------------------------
+ * Chart — draws a ChartSpec payload: every kind from one spec, on web, in chat and on pages. The
+ * geometry is `chart-scene`'s (the same marks `renderChartSvg` writes for exports), so the live
+ * chart and an exported image match.
+ *
+ * - Hover or tap a column, bar, slice or cell for its values; the comparison is a dashed grey
+ *   line. The legend's items are buttons that hide and show a series.
+ * - Keyboard: the plot is one tab stop; ←/→ (and ↑/↓) move between points, Home/End jump to the
+ *   ends, Enter opens the point (`onSelect`, the drill-down), Escape clears. Each move is announced.
+ * - The summary is the accessible description. `view="table"` shows the same numbers as a table.
+ * - `stats` draws stat cards (KpiCard) and `table` a table. An invalid payload shows its summary,
+ *   never a blank space or a broken chart.
+ * - The width is measured; `layout` sets the first render's width (chat 560, page 720) so a
+ *   server render and the first paint agree.
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props for `Chart`. */
+export interface ChartProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children" | "onSelect"
+> {
+  /** The payload to draw; validated here with `validateChartPayload`. */
+  payload: unknown;
+  /**
+   * The chart, or its numbers as a table.
+   * @default "chart"
+   */
+  view?: "chart" | "table";
+  /**
+   * The width the first render assumes before it measures: a chat message or a page's reading
+   * column.
+   * @default "page"
+   */
+  layout?: "chat" | "page";
+  /**
+   * The workspace's date order for date axes and the table.
+   * @default undefined
+   */
+  dateFormat?: DateFormat;
+  /**
+   * A point was opened (click, tap or Enter): its row, for a drill-down. Without it points are
+   * not clickable.
+   * @default undefined
+   */
+  onSelect?: (row: ChartRow, index: number) => void;
+  /**
+   * A row to keep highlighted (the one a drill-down panel shows).
+   * @default undefined
+   */
+  selectedIndex?: number;
+  /**
+   * Hide the legend (a card that draws its own).
+   * @default false
+   */
+  hideLegend?: boolean;
+}
+
+/** One mark as SVG. */
+function Mark({
+  mark,
+  dim,
+  hatch,
+}: {
+  mark: ChartMark;
+  dim: boolean;
+  /** This chart's own hatch pattern id, so two charts on a page never share an id. */
+  hatch: string;
+}): React.ReactElement | null {
+  const opacity = dim ? 0.45 : undefined;
+  switch (mark.t) {
+    case "rect":
+      if (mark.fill === "url(#chart-hatch)")
+        return (
+          <rect
+            x={mark.x}
+            y={mark.y}
+            width={mark.w}
+            height={mark.h}
+            fill={`url(#${hatch})`}
+          />
+        );
+      return mark.r ? (
+        <path
+          d={barPath(mark.x, mark.y, mark.w, mark.h, mark.r, mark.round)}
+          fill={mark.fill}
+          stroke={mark.stroke}
+          strokeWidth={mark.stroke ? 1 : undefined}
+          opacity={opacity}
+        />
+      ) : (
+        <rect
+          x={mark.x}
+          y={mark.y}
+          width={mark.w}
+          height={mark.h}
+          fill={mark.fill}
+          stroke={mark.stroke}
+          strokeWidth={mark.stroke ? 1 : undefined}
+          opacity={opacity}
+        />
+      );
+    case "path":
+      return (
+        <path
+          d={mark.d}
+          fill={mark.fill ?? "none"}
+          fillOpacity={mark.fillOpacity}
+          stroke={mark.stroke}
+          strokeWidth={mark.width}
+          strokeDasharray={mark.dash}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          opacity={opacity}
+        />
+      );
+    case "line":
+      return (
+        <line
+          x1={mark.x1}
+          y1={mark.y1}
+          x2={mark.x2}
+          y2={mark.y2}
+          stroke={mark.stroke}
+          strokeWidth={mark.width ?? 1}
+          strokeDasharray={mark.dash}
+        />
+      );
+    case "circle":
+      return (
+        <circle
+          cx={mark.cx}
+          cy={mark.cy}
+          r={mark.r}
+          fill={mark.fill}
+          stroke={mark.stroke}
+          strokeWidth={
+            mark.fill === "none" ? 26 : mark.stroke ? 1.5 : undefined
+          }
+          opacity={opacity}
+        />
+      );
+    case "text":
+      return (
+        <text
+          x={mark.x}
+          y={mark.y}
+          fill={mark.fill}
+          fontSize={mark.size}
+          fontWeight={mark.weight}
+          textAnchor={mark.anchor}
+          className={mark.tabular ? "tabular-nums" : undefined}
+        >
+          {mark.text}
+        </text>
+      );
+  }
+}
+
+/** The legend: each item a toggle when `onToggle` is given. */
+export function ChartLegendList({
+  items,
+  hidden,
+  onToggle,
+  className,
+}: {
+  items: readonly ChartLegendItem[];
+  hidden?: ReadonlySet<string>;
+  onToggle?: (key: string) => void;
+  className?: string;
+}) {
+  if (!items.length) return null;
+  return (
+    <ul
+      data-slot="chart-legend"
+      className={cn(
+        "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs",
+        className,
+      )}
+    >
+      {items.map((item) => {
+        const off = hidden?.has(item.key) ?? false;
+        const swatch = (
+          <span
+            aria-hidden
+            data-mark={item.mark}
+            className={cn(
+              "shrink-0",
+              item.mark === "box"
+                ? "size-2 rounded-mark"
+                : "h-0 w-3.5 border-t-2",
+              item.mark === "dash" && "border-dashed",
+            )}
+            style={
+              item.mark === "box"
+                ? { backgroundColor: item.color }
+                : { borderColor: item.color }
+            }
+          />
+        );
+        const text = (
+          <>
+            {swatch}
+            <span className="max-w-48 truncate">{item.label}</span>
+            {item.detail ? (
+              <span className="text-muted-foreground tabular-nums">
+                {item.detail}
+              </span>
+            ) : null}
+          </>
+        );
+        return (
+          <li key={item.key} className="min-w-0">
+            {onToggle ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-pressed={!off}
+                onClick={() => onToggle(item.key)}
+                className={cn(
+                  "min-w-0 gap-1.5 px-1 font-normal",
+                  off && "text-muted-foreground line-through opacity-60",
+                )}
+              >
+                {text}
+              </Button>
+            ) : (
+              <span className="inline-flex min-w-0 items-center gap-1.5 px-1">
+                {text}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A payload's numbers as a table: the table view of every kind. */
+export function ChartTableView({
+  table,
+  className,
+}: {
+  table: ChartTableModel;
+  className?: string;
+}) {
+  return (
+    <div
+      data-slot="chart-table"
+      className={cn("relative max-h-96 overflow-auto", className)}
+    >
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {table.columns.map((c) => (
+              <TableHead
+                key={c.field}
+                className={c.align === "end" ? "text-end" : undefined}
+              >
+                {c.label}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {table.rows.map((row, i) => (
+            <TableRow key={i}>
+              {row.map((cell, j) => (
+                <TableCell
+                  key={j}
+                  className={
+                    table.columns[j]?.align === "end"
+                      ? "text-end tabular-nums"
+                      : undefined
+                  }
+                >
+                  {cell}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+/** The plot's width, measured; `fallback` until the first measure. */
+function useWidth(fallback: number) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [width, setWidth] = React.useState(fallback);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const read = () => {
+      const w = Math.round(el.clientWidth);
+      if (w > 0) setWidth(w);
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+/** The tooltip for a hit, kept inside the plot. */
+function Tip({ hit, width }: { hit: ChartHit; width: number }) {
+  const left = Math.min(Math.max(hit.ax, 80), width - 80);
+  return (
+    <div
+      data-slot="chart-tooltip"
+      role="presentation"
+      className="pointer-events-none absolute z-10 grid max-w-72 min-w-32 -translate-x-1/2 -translate-y-full gap-1.5 rounded-item border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
+      style={{ left, top: Math.max(hit.ay - 8, 0) }}
+    >
+      <div className="font-medium">{hit.title}</div>
+      {hit.rows.map((r) => (
+        <div
+          key={r.key}
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2"
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "shrink-0",
+              r.dashed
+                ? "h-0 w-2.5 border-t-2 border-dashed"
+                : "size-2.5 rounded-mark",
+            )}
+            style={
+              r.dashed ? { borderColor: r.color } : { backgroundColor: r.color }
+            }
+          />
+          <span className="truncate text-muted-foreground">{r.label}</span>
+          <span className="text-end font-mono font-medium text-foreground tabular-nums">
+            {r.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const hitText = (hit: ChartHit) =>
+  `${hit.title}: ${hit.rows.map((r) => `${r.label} ${r.value}`).join(", ")}`;
+
+/** The live plot of a non-stats, non-table payload. */
+function Plot({
+  payload,
+  layout,
+  dateFormat,
+  onSelect,
+  selectedIndex,
+  hideLegend,
+  summaryId,
+}: {
+  payload: ChartPayload;
+  layout: "chat" | "page";
+  dateFormat?: DateFormat;
+  onSelect?: (row: ChartRow, index: number) => void;
+  selectedIndex?: number;
+  hideLegend: boolean;
+  summaryId: string;
+}) {
+  const [ref, width] = useWidth(CHART_WIDTHS[layout]);
+  const [hidden, setHidden] = React.useState<ReadonlySet<string>>(new Set());
+  const [active, setActive] = React.useState<number | null>(null);
+  const hatch = `chart-hatch-${React.useId().replace(/:/g, "")}`;
+  const scene: ChartScene = React.useMemo(
+    () => buildChartScene(payload, { width, hidden, dateFormat }),
+    [payload, width, hidden, dateFormat],
+  );
+  const hit = active === null ? null : (scene.hits[active] ?? null);
+  const cartesian = ["bar", "stacked-bar", "line", "area"].includes(
+    scene.drawn,
+  );
+  const highlight = hit ? hit.index : (selectedIndex ?? null);
+
+  const toggle = React.useCallback((key: string) => {
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const pick = (clientX: number, clientY: number, el: SVGSVGElement) => {
+    const box = el.getBoundingClientRect();
+    const k = scene.width / (box.width || scene.width);
+    const x = (clientX - box.left) * k;
+    const y = (clientY - box.top) * k;
+    const i = scene.hits.findIndex(
+      (h) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h,
+    );
+    return i < 0 ? null : i;
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const n = scene.hits.length;
+    if (!n) return;
+    const cur = active ?? -1;
+    let next: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown")
+      next = Math.min(n - 1, cur + 1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp")
+      next = Math.max(0, cur < 0 ? 0 : cur - 1);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = n - 1;
+    else if (e.key === "Escape") {
+      setActive(null);
+      return;
+    } else if ((e.key === "Enter" || e.key === " ") && hit && onSelect) {
+      e.preventDefault();
+      const row = payload.rows[hit.row];
+      if (row) onSelect(row, hit.row);
+      return;
+    } else return;
+    e.preventDefault();
+    setActive(next);
+  };
+
+  const legend = hideLegend ? [] : scene.legend;
+  const beside = scene.drawn === "donut" && width >= 480;
+  return (
+    <div
+      data-slot="chart-plot"
+      data-kind={scene.kind}
+      data-drawn={scene.drawn}
+      className={cn(
+        "flex min-w-0 gap-3",
+        beside ? "flex-row items-center" : "flex-col",
+      )}
+    >
+      <div
+        ref={ref}
+        className={cn("relative min-w-0", beside ? "w-52 shrink-0" : "w-full")}
+      >
+        <svg
+          role="group"
+          aria-roledescription="chart"
+          aria-label={payload.spec.title}
+          aria-describedby={summaryId}
+          tabIndex={scene.hits.length ? 0 : undefined}
+          width={beside ? 200 : "100%"}
+          height={scene.height}
+          viewBox={`0 0 ${beside ? 200 : scene.width} ${scene.height}`}
+          preserveAspectRatio="xMinYMin meet"
+          className={cn(
+            "block overflow-visible outline-offset-2",
+            onSelect && hit && "cursor-pointer",
+          )}
+          onPointerMove={(e) =>
+            setActive(pick(e.clientX, e.clientY, e.currentTarget))
+          }
+          onPointerLeave={() => setActive(null)}
+          onClick={(e) => {
+            const i = pick(e.clientX, e.clientY, e.currentTarget);
+            const h = i === null ? null : scene.hits[i];
+            const row = h ? payload.rows[h.row] : undefined;
+            if (h && row && onSelect) onSelect(row, h.row);
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setActive(null)}
+        >
+          <defs>
+            <pattern
+              id={hatch}
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" fill="var(--card)" />
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="6"
+                stroke="var(--border)"
+                strokeWidth="2"
+              />
+            </pattern>
+          </defs>
+          {scene.marks.map((m, i) => (
+            <Mark
+              key={i}
+              mark={m}
+              hatch={hatch}
+              dim={
+                highlight !== null &&
+                ((m.t === "rect" &&
+                  m.index !== undefined &&
+                  m.index !== highlight &&
+                  m.series !== undefined) ||
+                  (scene.drawn === "donut" &&
+                    m.t === "path" &&
+                    m.series !== `slice-${highlight}`))
+              }
+            />
+          ))}
+          {hit && cartesian ? (
+            <line
+              x1={hit.ax}
+              x2={hit.ax}
+              y1={scene.plot.y}
+              y2={scene.plot.y + scene.plot.h}
+              stroke="var(--chart-muted)"
+              strokeWidth={1}
+              pointerEvents="none"
+            />
+          ) : null}
+        </svg>
+        {hit ? <Tip hit={hit} width={beside ? 200 : width} /> : null}
+        <span aria-live="polite" className="sr-only">
+          {hit ? hitText(hit) : ""}
+        </span>
+      </div>
+      {legend.length ? (
+        <ChartLegendList
+          items={legend}
+          hidden={hidden}
+          onToggle={toggle}
+          className={beside ? "flex-col items-start" : undefined}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * A ChartSpec payload drawn live.
+ *
+ * @example
+ * <Chart payload={payload} layout="chat" />
+ * @example
+ * <Chart payload={payload} view="table" />
+ * @example
+ * <Chart payload={payload} onSelect={(row) => openDrillDown(row)} />
+ */
+export function Chart({
+  payload: input,
+  view = "chart",
+  layout = "page",
+  dateFormat,
+  onSelect,
+  selectedIndex,
+  hideLegend = false,
+  className,
+  ...props
+}: ChartProps) {
+  const summaryId = React.useId();
+  const checked = React.useMemo(() => validateChartPayload(input), [input]);
+  if (!checked.ok) {
+    const summary = (input as { spec?: { summary?: unknown } } | null)?.spec
+      ?.summary;
+    return (
+      <div
+        data-slot="chart-view"
+        data-state="invalid"
+        className={cn("text-sm", className)}
+        {...props}
+      >
+        {typeof summary === "string" ? (
+          <p>{summary}</p>
+        ) : (
+          <p className="text-muted-foreground">This chart couldn’t be shown.</p>
+        )}
+      </div>
+    );
+  }
+  const payload = checked.value;
+  const kind = payload.spec.kind;
+  return (
+    <div
+      data-slot="chart-view"
+      data-kind={kind}
+      data-view={view}
+      className={cn("min-w-0", className)}
+      {...props}
+    >
+      <p id={summaryId} className="sr-only">
+        {payload.spec.summary}
+      </p>
+      {kind === "stats" && view === "chart" ? (
+        <KpiGrid aria-describedby={summaryId}>
+          {statCards(payload, dateFormat).map((c, i) => (
+            <KpiCard
+              key={i}
+              label={c.label}
+              value={c.value}
+              basis={c.basis}
+              delta={
+                c.change
+                  ? {
+                      text: c.change.text,
+                      direction: c.change.direction,
+                      tone: c.change.tone,
+                    }
+                  : undefined
+              }
+            />
+          ))}
+        </KpiGrid>
+      ) : kind === "table" || view === "table" ? (
+        <ChartTableView table={chartTable(payload, dateFormat)} />
+      ) : (
+        <Plot
+          payload={payload}
+          layout={layout}
+          dateFormat={dateFormat}
+          onSelect={onSelect}
+          selectedIndex={selectedIndex}
+          hideLegend={hideLegend}
+          summaryId={summaryId}
+        />
+      )}
+    </div>
+  );
+}
