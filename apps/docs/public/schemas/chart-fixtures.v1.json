@@ -1,0 +1,631 @@
+{
+  "$comment": "Generated from CHART_FIXTURES in chart-spec.ts. Each payload with the issue paths validateChartPayload returns (empty: valid). Every implementation must reach the same verdicts.",
+  "fixtures": [
+    {
+      "name": "valid line with comparison",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "assigned",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 2,
+            "previous": 1
+          },
+          {
+            "day": "2027-01-02",
+            "assigned": 0,
+            "previous": null
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "y and series together",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "assigned",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          },
+          "series": [
+            {
+              "field": "assigned"
+            }
+          ]
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 2,
+            "previous": 1
+          },
+          {
+            "day": "2027-01-02",
+            "assigned": 0,
+            "previous": null
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "spec"
+      ]
+    },
+    {
+      "name": "a field that isn't a column",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "nope",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 2,
+            "previous": 1
+          },
+          {
+            "day": "2027-01-02",
+            "assigned": 0,
+            "previous": null
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "spec.y"
+      ]
+    },
+    {
+      "name": "mixed units",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "cost",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 2,
+            "previous": 1
+          },
+          {
+            "day": "2027-01-02",
+            "assigned": 0,
+            "previous": null
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "spec"
+      ]
+    },
+    {
+      "name": "money that isn't whole micro-USD",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "assigned",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 1,
+            "cost": 1.25
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "rows[0].cost"
+      ]
+    },
+    {
+      "name": "spec format usd makes a plain column whole micro-USD",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "assigned",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          },
+          "format": "usd"
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 1.5,
+            "previous": 1
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "rows[0].assigned"
+      ]
+    },
+    {
+      "name": "an impossible day",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "assigned",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2026-02-29",
+            "assigned": 1
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "rows[0].day"
+      ]
+    },
+    {
+      "name": "a reserved key",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "table",
+          "title": "T",
+          "summary": "S"
+        },
+        "columns": [
+          {
+            "field": "a",
+            "label": "A",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "__proto__": 1
+          }
+        ],
+        "meta": {
+          "basis": "measured"
+        }
+      },
+      "issues": [
+        "rows[0].__proto__"
+      ]
+    },
+    {
+      "name": "a stats set with per-card units and basis",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "stats",
+          "title": "This week",
+          "summary": "15 active people; $45.82 provider cost.",
+          "x": "label",
+          "y": "value",
+          "compare": {
+            "field": "previous"
+          },
+          "unit": "unit",
+          "basis": "basis"
+        },
+        "columns": [
+          {
+            "field": "label",
+            "label": "Measure",
+            "type": "string"
+          },
+          {
+            "field": "value",
+            "label": "Value",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "unit",
+            "label": "Unit",
+            "type": "string"
+          },
+          {
+            "field": "basis",
+            "label": "Basis",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Active people",
+            "value": 15,
+            "previous": 13,
+            "unit": "number",
+            "basis": "measured"
+          },
+          {
+            "label": "Provider cost",
+            "value": 45820000,
+            "previous": 38100000,
+            "unit": "usd",
+            "basis": "estimated"
+          }
+        ],
+        "meta": {
+          "basis": "measured"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "seven stat cards",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "stats",
+          "title": "Too many",
+          "summary": "Seven cards.",
+          "x": "label",
+          "y": "value"
+        },
+        "columns": [
+          {
+            "field": "label",
+            "label": "Measure",
+            "type": "string"
+          },
+          {
+            "field": "value",
+            "label": "Value",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Card 1",
+            "value": 0
+          },
+          {
+            "label": "Card 2",
+            "value": 1
+          },
+          {
+            "label": "Card 3",
+            "value": 2
+          },
+          {
+            "label": "Card 4",
+            "value": 3
+          },
+          {
+            "label": "Card 5",
+            "value": 4
+          },
+          {
+            "label": "Card 6",
+            "value": 5
+          },
+          {
+            "label": "Card 7",
+            "value": 6
+          }
+        ],
+        "meta": {
+          "basis": "measured"
+        }
+      },
+      "issues": [
+        "rows"
+      ]
+    }
+  ]
+}

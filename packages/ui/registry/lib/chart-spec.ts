@@ -1,27 +1,30 @@
-// @vegastack chart-spec@0.148.1 sha256-iXx+XGLFYEF3ys93J9Bim9HKWD2XU4ANY2faIfmwZwk=
+// @vegastack chart-spec@0.148.1 sha256-WTG6vIYbc2F202Fj00o8DBZRrpMrcrdcIdMGGqAifkQ=
 
 import { z } from "zod";
 
 /**
- * ChartSpec v1 — the one chart contract for web, the phone app, the server and agents.
+ * ChartSpec v1 — the one contract for charts, stat cards and tables on web, in the phone app, on
+ * the server, in exports and in agents' `create_chart` tool.
  *
  * Two layers, so numbers always come from data and never from a model:
  * - `ChartSpec` is the PRESENTATION: kind, title, a one-line summary and which fields to draw. It
- *   carries no rows, colours, functions, HTML or styles. An agent writes it; a person's page can
- *   write it too.
+ *   carries no rows, colours, functions, HTML or styles. An agent writes it; a page can write it.
  * - `ChartPayload` is what a renderer draws: the spec plus the declared `columns`, the bound
  *   `rows` and the server-derived `meta` (basis, source, range, since, observed at). The server
- *   builds it from a tool's stored result, checks it with `validateChartPayload`, and stores it
- *   once; every renderer checks it again before drawing.
+ *   builds it from a tool's stored result, checks it with `validateChartPayload` and stores it
+ *   once; every renderer checks it again before drawing, and falls back to the table, then the
+ *   summary, when it can't.
  *
- * Series take colour from the tone registry by order, or by meaning when a series names a `tone`
- * (`success`, `danger` …), never a colour. Units travel as integers where they can: `usd` cells
- * are micro-USD (1 USD = 1 000 000), `bytes` whole bytes, `duration` seconds, `percent` a
- * fraction (0.25 is 25 %) the server computed once from whole numbers.
+ * Series take colour from the tone registry (`chart-tones`) by order, or by meaning when a series
+ * names a `tone` (`success`, `danger` …), never a colour. Units travel as integers where they can:
+ * `usd` cells are micro-USD (1 USD = 1 000 000), `bytes` whole bytes, `duration` seconds and
+ * `percent` a fraction (0.25 is 25 %) the server computed once from whole numbers. Every number is
+ * finite and within ±(2^53 − 1), so it survives JSON in every language.
  *
- * Adding a kind: add its object to `CHART_KINDS` and the union below, its field rules to
- * `checkFields`, its renderer on web (`chart.tsx` kit) and in Flutter, then regenerate the JSON
- * Schema with `pnpm gen`. Renderers that don't know a kind fall back to the table, then the summary.
+ * Adding a kind: add it to `CHART_KINDS` and the union below, its field rules to `checkFields`,
+ * its scene to `chart-scene`, its Flutter renderer, and fixtures to `CHART_FIXTURES`; then run
+ * `pnpm gen`, which republishes the JSON Schemas and fixtures. A renderer that doesn't know a kind
+ * shows the table, then the summary.
  *
  * This comment sits below the first statement on purpose: `shadcn add` drops every comment
  * before a file's first statement, so a module doc placed first never reaches the consumer.
@@ -42,10 +45,10 @@ export const CHART_LIMITS = {
   cellChars: 200,
   /** The whole payload as UTF-8 JSON. */
   payloadBytes: 256 * 1024,
-  /** Charts one assistant turn may show (the server enforces it; renderers don't see turns). */
+  /** Charts one assistant turn may create (the server enforces it; renderers don't see turns). */
   chartsPerTurn: 4,
-  /** Tiles in one `metric` chart. */
-  metricTiles: 8,
+  /** Cards in one `stats` set. */
+  statCards: 6,
   /** Characters in a title. */
   titleChars: 80,
   /** Characters in the one-line summary. */
@@ -56,9 +59,13 @@ export const CHART_LIMITS = {
   fieldChars: 64,
   /** Characters in the source line. */
   sourceChars: 120,
+  /** The largest magnitude of any number: 2^53 − 1, exact in JSON everywhere. */
+  maxNumber: Number.MAX_SAFE_INTEGER,
+  /** Nesting depth of a payload (payload → rows → row → cell is 4). */
+  depth: 6,
 } as const;
 
-/** What a chart draws. */
+/** What a spec draws. `stats` is a set of stat cards; `table` the rows as a table. */
 export const CHART_KINDS = [
   "bar",
   "stacked-bar",
@@ -67,7 +74,7 @@ export const CHART_KINDS = [
   "donut",
   "ranked",
   "heatmap",
-  "metric",
+  "stats",
   "table",
 ] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
@@ -91,8 +98,19 @@ export type ChartValueFormat = (typeof CHART_VALUE_FORMATS)[number];
 
 const DATE_FORMATS = ["date:day", "date:week", "date:month"] as const;
 type ChartDateFormat = (typeof DATE_FORMATS)[number];
-const isDateFormat = (f: ChartValueFormat | undefined): f is ChartDateFormat =>
-  !!f && (DATE_FORMATS as readonly string[]).includes(f);
+const NUMBER_FORMATS = [
+  "number",
+  "percent",
+  "duration",
+  "bytes",
+  "usd",
+] as const;
+const isDateFormat = (f: unknown): f is ChartDateFormat =>
+  (DATE_FORMATS as readonly unknown[]).includes(f);
+const isNumberFormat = (f: unknown): f is (typeof NUMBER_FORMATS)[number] =>
+  (NUMBER_FORMATS as readonly unknown[]).includes(f);
+/** Units whose cells are whole numbers: money in micro-USD and bytes. */
+const INTEGER_UNITS = new Set<unknown>(["usd", "bytes"]);
 
 /**
  * A series' meaning, when it has one. Without a tone a series takes the next calm categorical hue.
@@ -137,6 +155,8 @@ export type ChartColumnType = (typeof CHART_COLUMN_TYPES)[number];
 
 // ---------- the presentation: ChartSpec ----------
 
+/** Names a JavaScript object treats specially: never a field, so a row can't lose its data. */
+const RESERVED_FIELDS = new Set(["__proto__", "constructor", "prototype"]);
 const FIELD_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ONE_LINE = /^[^\r\n]*$/;
 
@@ -148,6 +168,7 @@ const field = z
     FIELD_PATTERN,
     "A field name: letters, digits and _, not starting with a digit",
   )
+  .refine((name) => !RESERVED_FIELDS.has(name), "A reserved name")
   .describe("A column name from the chart's data");
 
 const label = z
@@ -191,9 +212,7 @@ const base = {
     .min(1)
     .max(CHART_LIMITS.titleChars)
     .regex(ONE_LINE, "One line, no line breaks")
-    .describe(
-      'What the chart shows, in sentence case: "Tasks assigned each day"',
-    ),
+    .describe('What it shows, in sentence case: "Tasks assigned each day"'),
   summary: z
     .string()
     .trim()
@@ -201,10 +220,10 @@ const base = {
     .max(CHART_LIMITS.summaryChars)
     .regex(ONE_LINE, "One line, no line breaks")
     .describe(
-      "The takeaway in one sentence; also the chart's accessible description",
+      "The takeaway in one sentence; also the accessible description and the text-only fallback",
     ),
   format: z
-    .enum(CHART_VALUE_FORMATS)
+    .enum(NUMBER_FORMATS)
     .optional()
     .describe(
       "How the values read; must match the columns' own unit when they declare one",
@@ -233,21 +252,26 @@ const xAxis = {
     .describe("Label a date axis by day, week or month; omit for categories"),
 };
 
-const cartesian = <K extends string>(kind: K) =>
-  z
-    .object({
-      kind: z.literal(kind),
-      ...base,
-      ...xAxis,
-      ...measures,
-      compare: compare.optional(),
-    })
-    .strict();
-
 /** `bar`: one value or side-by-side values per category or date. */
-const barSpec = cartesian("bar");
+const barSpec = z
+  .object({
+    kind: z.literal("bar"),
+    ...base,
+    ...xAxis,
+    ...measures,
+    compare: compare.optional(),
+  })
+  .strict();
 /** `line`: change over time. */
-const lineSpec = cartesian("line");
+const lineSpec = z
+  .object({
+    kind: z.literal("line"),
+    ...base,
+    ...xAxis,
+    ...measures,
+    compare: compare.optional(),
+  })
+  .strict();
 /** `area`: change over time, filled; `stacked` stacks several values into a total. */
 const areaSpec = z
   .object({
@@ -272,7 +296,7 @@ const stackedBarSpec = z
       .describe("The parts, 2 to 8 columns"),
   })
   .strict();
-/** `donut`: shares of one whole, six slices at most before the rest fold into Other. */
+/** `donut`: shares of one whole; past six slices the rest fold into Other. */
 const donutSpec = z
   .object({
     kind: z.literal("donut"),
@@ -301,19 +325,32 @@ const heatmapSpec = z
     y: field.describe("The value column"),
   })
   .strict();
-/** `metric`: one tile per row: a label, a value and, with `compare`, its change. */
-const metricSpec = z
+/**
+ * `stats`: 1–6 stat cards, one per row: a label, a value and, with `compare`, its change. Cards may
+ * differ in unit (`unit` names a column holding each card's format) and in basis (`basis`).
+ */
+const statsSpec = z
   .object({
-    kind: z.literal("metric"),
+    kind: z.literal("stats"),
     ...base,
-    x: field.describe("The tile label column"),
-    y: field.describe("The tile value column"),
+    x: field.describe("The card label column"),
+    y: field.describe("The card value column"),
     compare: compare.optional(),
+    unit: field
+      .optional()
+      .describe(
+        "A text column holding each card's format (number, percent, duration, bytes, usd)",
+      ),
+    basis: field
+      .optional()
+      .describe(
+        "A text column holding each card's basis; without it the chart's basis applies",
+      ),
     better: z
       .enum(["up", "down"])
       .optional()
       .describe(
-        "Which way is good, for the change's colour (cost and errors are better down)",
+        "Which way is good for every card's change (cost and errors are better down)",
       ),
   })
   .strict();
@@ -340,7 +377,7 @@ export const ChartSpecSchema = z.discriminatedUnion("kind", [
   donutSpec,
   rankedSpec,
   heatmapSpec,
-  metricSpec,
+  statsSpec,
   tableSpec,
 ]);
 export type ChartSpec = z.infer<typeof ChartSpecSchema>;
@@ -356,21 +393,32 @@ export const ChartColumnSchema = z
     format: z
       .enum(CHART_VALUE_FORMATS)
       .optional()
-      .describe("The unit of a number or date column"),
+      .describe(
+        "The unit: a number format on a number column, a date format on a date column",
+      ),
   })
   .strict();
 export type ChartColumn = z.infer<typeof ChartColumnSchema>;
 
-/** One cell: a string, a finite number, a boolean or null (no value). */
-const cell = z.union([z.string(), z.number(), z.boolean(), z.null()], {
-  error: "A cell is text, a finite number, true or false, or null",
-});
+/** One cell: text up to 200 characters, a finite number within ±(2^53 − 1), a boolean or null. */
+const cell = z.union(
+  [
+    z.string().max(CHART_LIMITS.cellChars),
+    z.number().min(-CHART_LIMITS.maxNumber).max(CHART_LIMITS.maxNumber),
+    z.boolean(),
+    z.null(),
+  ],
+  {
+    error: `A cell is text up to ${CHART_LIMITS.cellChars} characters, a finite number, true or false, or null`,
+  },
+);
 /** One row: column field → cell. */
-export const ChartRowSchema = z.record(z.string(), cell);
+export const ChartRowSchema = z.record(field, cell);
 export type ChartRow = z.infer<typeof ChartRowSchema>;
 export type ChartCell = z.infer<typeof cell>;
 
-const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "A date: YYYY-MM-DD");
+/** A calendar day that exists: 2026-02-29 is refused, 2028-02-29 accepted. */
+const isoDay = z.iso.date().describe("A calendar day: YYYY-MM-DD");
 
 /** Where the numbers came from. The server derives every field; a model never writes it. */
 export const ChartMetaSchema = z
@@ -445,12 +493,92 @@ const issuesOf = (
   error: z.ZodError,
   prefix: readonly PropertyKey[] = [],
 ): ChartIssue[] =>
-  error.issues.map((i) => ({
+  error.issues.slice(0, 20).map((i) => ({
     path: pathOf([...prefix, ...i.path]) || "(root)",
     message: i.message,
   }));
 
-/** The fields a spec draws, by role, for the cross-checks. */
+/**
+ * A bounded walk over untrusted input before any parse or serialisation: plain JSON values only
+ * (no cycles, BigInt, functions, class instances), at most `CHART_LIMITS.depth` deep, no reserved
+ * keys, and an upper bound of its UTF-8 JSON size that stops as soon as it passes the limit.
+ */
+function preflight(input: unknown): ChartIssue | null {
+  const limit = CHART_LIMITS.payloadBytes;
+  let bytes = 0;
+  const stack: { value: unknown; depth: number; path: string }[] = [
+    { value: input, depth: 0, path: "(root)" },
+  ];
+  const seen = new Set<object>();
+  // A string's UTF-8 size is at most 3 bytes per UTF-16 unit, plus quotes and escapes (≤ 6 per unit).
+  const strBytes = (s: string) => 2 + s.length * 3;
+  while (stack.length) {
+    const { value, depth, path } = stack.pop()!;
+    if (depth > CHART_LIMITS.depth)
+      return { path, message: "Nested too deeply for a chart" };
+    switch (typeof value) {
+      case "string":
+        if (value.length > limit)
+          return { path, message: "Text longer than the chart's size limit" };
+        bytes += strBytes(value);
+        break;
+      case "number":
+        bytes += 24;
+        break;
+      case "boolean":
+        bytes += 5;
+        break;
+      case "object": {
+        if (value === null) {
+          bytes += 4;
+          break;
+        }
+        if (seen.has(value))
+          return { path, message: "A value refers to itself" };
+        seen.add(value);
+        const proto = Object.getPrototypeOf(value);
+        if (Array.isArray(value)) {
+          if (value.length > CHART_LIMITS.rows + 1)
+            return { path, message: "Too many items" };
+          bytes += 2 + value.length;
+          value.forEach((v, i) =>
+            stack.push({ value: v, depth: depth + 1, path: `${path}[${i}]` }),
+          );
+        } else if (proto === Object.prototype || proto === null) {
+          const keys = Object.keys(value);
+          if (keys.length > 64) return { path, message: "Too many keys" };
+          bytes += 2;
+          for (const key of keys) {
+            if (RESERVED_FIELDS.has(key))
+              return {
+                path: `${path}.${key}`,
+                message: `"${key}" is a reserved name`,
+              };
+            bytes += strBytes(key) + 2;
+            stack.push({
+              value: (value as Record<string, unknown>)[key],
+              depth: depth + 1,
+              path: path === "(root)" ? key : `${path}.${key}`,
+            });
+          }
+        } else return { path, message: "Only plain JSON values" };
+        break;
+      }
+      case "undefined":
+        break;
+      default:
+        return { path, message: "Only plain JSON values" };
+    }
+    if (bytes > limit * 3)
+      return {
+        path: "(root)",
+        message: `The chart is larger than ${limit} bytes`,
+      };
+  }
+  return null;
+}
+
+/** The fields a spec draws as values, with their paths, for the cross-checks. */
 function measuresOf(spec: ChartSpec): { field: string; path: string }[] {
   if (spec.kind === "table") return [];
   if ("series" in spec && spec.series)
@@ -462,19 +590,18 @@ function measuresOf(spec: ChartSpec): { field: string; path: string }[] {
   return [];
 }
 
-/** The spec's own rules that a schema can't say: y or series, compare with one value, no repeats. */
+/** The spec's own rules beyond its shape: y or series, compare with one value, no repeats. */
 function checkSpecRules(spec: ChartSpec): ChartIssue[] {
   const issues: ChartIssue[] = [];
-  const hasMeasures =
+  if (
     spec.kind === "bar" ||
     spec.kind === "line" ||
     spec.kind === "area" ||
-    spec.kind === "ranked";
-  if (hasMeasures) {
-    const s = spec as { y?: string; series?: unknown[] };
-    if (s.y && s.series)
+    spec.kind === "ranked"
+  ) {
+    if (spec.y && spec.series)
       issues.push({ path: "spec", message: "Give y or series, not both" });
-    if (!s.y && !s.series)
+    if (!spec.y && !spec.series)
       issues.push({
         path: "spec",
         message: "Give y (one value) or series (several)",
@@ -510,6 +637,17 @@ function checkSpecRules(spec: ChartSpec): ChartIssue[] {
  * or field-level issues to send back so the model can fix them.
  */
 export function parseChartSpec(input: unknown): ChartResult<ChartSpec> {
+  const early = preflight(input);
+  if (early)
+    return {
+      ok: false,
+      issues: [
+        {
+          path: early.path === "(root)" ? "spec" : `spec.${early.path}`,
+          message: early.message,
+        },
+      ],
+    };
   const parsed = ChartSpecSchema.safeParse(input);
   if (!parsed.success)
     return { ok: false, issues: issuesOf(parsed.error, ["spec"]) };
@@ -519,16 +657,48 @@ export function parseChartSpec(input: unknown): ChartResult<ChartSpec> {
     : { ok: true, value: parsed.data };
 }
 
-const NUMERIC_UNITS = new Set<ChartValueFormat>([
-  "number",
-  "percent",
-  "duration",
-  "bytes",
-  "usd",
-]);
-const INTEGER_UNITS = new Set<ChartValueFormat>(["usd", "bytes"]);
-const DATE_CELL =
-  /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
+/** An ISO date-time a renderer can read: a real day, a real time, an offset within ±14:00. */
+const DATE_TIME_CELL =
+  /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,9})?)?(Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
+const DAY_CELL = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Whether `y-m-d` names a day that exists. */
+function realDay(y: string, m: string, d: string): boolean {
+  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+  return (
+    date.getUTCFullYear() === Number(y) &&
+    date.getUTCMonth() === Number(m) - 1 &&
+    date.getUTCDate() === Number(d)
+  );
+}
+
+/** A date cell: a calendar day or a date-time, both real. */
+export function isChartDate(value: string): boolean {
+  const day = DAY_CELL.exec(value);
+  if (day) return realDay(day[1]!, day[2]!, day[3]!);
+  const dt = DATE_TIME_CELL.exec(value);
+  return !!dt && realDay(dt[1]!, dt[2]!, dt[3]!);
+}
+
+/**
+ * The format each drawn field reads in: the column's own unit, else the spec's `format` (rows an
+ * agent wrote carry plain numbers), else `number`.
+ */
+export function effectiveFormats(
+  spec: ChartSpec,
+  columns: readonly ChartColumn[],
+): Map<string, ChartValueFormat> {
+  const byField = new Map(columns.map((c) => [c.field, c]));
+  const out = new Map<string, ChartValueFormat>();
+  const fields = measuresOf(spec).map((m) => m.field);
+  if ("compare" in spec && spec.compare) fields.push(spec.compare.field);
+  for (const f of fields) {
+    const col = byField.get(f);
+    if (col?.type === "number")
+      out.set(f, col.format ?? spec.format ?? "number");
+  }
+  return out;
+}
 
 /** The spec's fields against the declared columns: they exist and their types fit the kind. */
 function checkFields(
@@ -568,7 +738,7 @@ function checkFields(
 
   // The axis or label field.
   const xTypes: readonly ChartColumnType[] =
-    spec.kind === "donut" || spec.kind === "ranked" || spec.kind === "metric"
+    spec.kind === "donut" || spec.kind === "ranked" || spec.kind === "stats"
       ? ["string"]
       : ["string", "date"];
   const x = need(spec.x, "spec.x", xTypes, "the axis");
@@ -579,8 +749,13 @@ function checkFields(
     });
   if (spec.kind === "heatmap")
     need(spec.row, "spec.row", ["string", "date"], "the rows");
+  if (spec.kind === "stats") {
+    need(spec.unit, "spec.unit", ["string"], "a unit column");
+    need(spec.basis, "spec.basis", ["string"], "a basis column");
+  }
 
-  // The measures, which share one unit: a chart never mixes cost and counts on one axis.
+  // The values share one unit: a chart never mixes cost and counts on one axis. Stat cards with a
+  // `unit` column each carry their own.
   const units = new Set<ChartValueFormat>();
   for (const m of measuresOf(spec)) {
     const col = need(m.field, m.path, ["number"], "a value");
@@ -595,86 +770,22 @@ function checkFields(
     );
     if (col) units.add(col.format ?? "number");
   }
-  if (units.size > 1)
+  const perCardUnits = spec.kind === "stats" && !!spec.unit;
+  if (units.size > 1 && !perCardUnits)
     issues.push({
       path: "spec",
       message: `The values mix units (${[...units].join(", ")}); show one unit per chart`,
     });
-  // A plain number column takes the spec's format (rows an agent wrote); a unit the data declares wins.
   const declared = [...units].filter((u) => u !== "number");
-  if (spec.format) {
-    if (isDateFormat(spec.format))
-      issues.push({
-        path: "spec.format",
-        message: "format is the values' unit; use xFormat for a date axis",
-      });
-    else if (declared.length === 1 && spec.format !== declared[0])
-      issues.push({
-        path: "spec.format",
-        message: `The values are ${declared[0]}; format must be ${declared[0]} or left out`,
-      });
-  }
+  if (spec.format && declared.length === 1 && spec.format !== declared[0])
+    issues.push({
+      path: "spec.format",
+      message: `The values are ${declared[0]}; format must be ${declared[0]} or left out`,
+    });
   return issues;
 }
 
-/** The rows against the declared columns: scalar, typed, finite, within the cell limit. */
-function checkRows(
-  rows: readonly ChartRow[],
-  columns: ReadonlyMap<string, ChartColumn>,
-): ChartIssue[] {
-  const issues: ChartIssue[] = [];
-  const push = (issue: ChartIssue) => {
-    // Twenty is plenty to fix a payload; a broken 500-row table shouldn't return 6 000 lines.
-    if (issues.length < 20) issues.push(issue);
-  };
-  rows.forEach((row, r) => {
-    for (const [key, value] of Object.entries(row)) {
-      const path = `rows[${r}].${key}`;
-      const col = columns.get(key);
-      if (!col) {
-        push({ path, message: `"${key}" is not a declared column` });
-        continue;
-      }
-      if (value === null) continue;
-      if (typeof value === "string" && value.length > CHART_LIMITS.cellChars)
-        push({
-          path,
-          message: `Text longer than ${CHART_LIMITS.cellChars} characters`,
-        });
-      switch (col.type) {
-        case "number":
-          if (typeof value !== "number" || !Number.isFinite(value))
-            push({ path, message: "Needs a finite number" });
-          else if (
-            col.format &&
-            INTEGER_UNITS.has(col.format) &&
-            !Number.isInteger(value)
-          )
-            push({
-              path,
-              message: `${col.format} values are whole numbers (usd in micro-USD)`,
-            });
-          break;
-        case "date":
-          if (typeof value !== "string" || !DATE_CELL.test(value))
-            push({
-              path,
-              message: "Needs an ISO date (YYYY-MM-DD) or date-time",
-            });
-          break;
-        case "boolean":
-          if (typeof value !== "boolean")
-            push({ path, message: "Needs true or false" });
-          break;
-        case "string":
-          if (typeof value !== "string") push({ path, message: "Needs text" });
-          break;
-      }
-    }
-  });
-  return issues;
-}
-
+/** The declared columns: unique, and each unit fits its type. */
 function checkColumns(columns: readonly ChartColumn[]): ChartIssue[] {
   const issues: ChartIssue[] = [];
   const seen = new Set<string>();
@@ -688,7 +799,7 @@ function checkColumns(columns: readonly ChartColumn[]): ChartIssue[] {
     if (c.format) {
       const fits =
         c.type === "number"
-          ? NUMERIC_UNITS.has(c.format)
+          ? isNumberFormat(c.format)
           : c.type === "date"
             ? isDateFormat(c.format)
             : false;
@@ -702,19 +813,106 @@ function checkColumns(columns: readonly ChartColumn[]): ChartIssue[] {
   return issues;
 }
 
-/** The payload's size as UTF-8 JSON, in bytes. */
+/** The rows against the declared columns and the spec: typed, real dates, whole money. */
+function checkRows(payload: ChartPayload): ChartIssue[] {
+  const issues: ChartIssue[] = [];
+  const push = (issue: ChartIssue) => {
+    // Twenty is plenty to fix a payload; a broken 500-row table shouldn't return 6 000 lines.
+    if (issues.length < 20) issues.push(issue);
+  };
+  const columns = new Map(payload.columns.map((c) => [c.field, c]));
+  const formats = effectiveFormats(payload.spec, payload.columns);
+  for (const c of payload.columns)
+    if (!formats.has(c.field) && c.format) formats.set(c.field, c.format);
+  const spec = payload.spec;
+  const unitField = spec.kind === "stats" ? spec.unit : undefined;
+  const basisField = spec.kind === "stats" ? spec.basis : undefined;
+
+  payload.rows.forEach((row, r) => {
+    for (const key of Object.keys(row)) {
+      const value = row[key];
+      const path = `rows[${r}].${key}`;
+      const col = columns.get(key);
+      if (!col) {
+        push({ path, message: `"${key}" is not a declared column` });
+        continue;
+      }
+      if (value === null || value === undefined) continue;
+      switch (col.type) {
+        case "number":
+          if (typeof value !== "number" || !Number.isFinite(value))
+            push({ path, message: "Needs a finite number" });
+          break;
+        case "date":
+          if (typeof value !== "string" || !isChartDate(value))
+            push({
+              path,
+              message: "Needs a real ISO date (YYYY-MM-DD) or date-time",
+            });
+          break;
+        case "boolean":
+          if (typeof value !== "boolean")
+            push({ path, message: "Needs true or false" });
+          break;
+        case "string":
+          if (typeof value !== "string") push({ path, message: "Needs text" });
+          break;
+      }
+    }
+    // A stat card's own unit and basis, read from its row.
+    const rowUnit = unitField ? row[unitField] : undefined;
+    if (unitField && rowUnit != null && !isNumberFormat(rowUnit))
+      push({
+        path: `rows[${r}].${unitField}`,
+        message: `A unit is one of ${NUMBER_FORMATS.join(", ")}`,
+      });
+    const rowBasis = basisField ? row[basisField] : undefined;
+    if (
+      basisField &&
+      rowBasis != null &&
+      !(CHART_BASES as readonly unknown[]).includes(rowBasis)
+    )
+      push({
+        path: `rows[${r}].${basisField}`,
+        message: `A basis is one of ${CHART_BASES.join(", ")}`,
+      });
+    // Whole numbers where the unit is money or bytes, by the format each field is read in.
+    for (const [f, format] of formats) {
+      const value = row[f];
+      const perCard =
+        spec.kind === "stats" &&
+        isNumberFormat(rowUnit) &&
+        (f === spec.y || f === spec.compare?.field);
+      const unit = perCard ? rowUnit : format;
+      if (
+        typeof value === "number" &&
+        INTEGER_UNITS.has(unit) &&
+        !Number.isSafeInteger(value)
+      )
+        push({
+          path: `rows[${r}].${f}`,
+          message: `${unit} values are whole numbers (usd in micro-USD)`,
+        });
+    }
+  });
+  return issues;
+}
+
+/** The payload's size as UTF-8 JSON, in bytes. Run it only on input `preflight` accepted. */
 export function chartPayloadBytes(payload: unknown): number {
   return new TextEncoder().encode(JSON.stringify(payload)).length;
 }
 
 /**
- * Checks a whole payload: the schema, every limit, the spec's fields against the declared columns
- * and every cell against its column. The server runs it after binding rows and before storing;
- * renderers run it before drawing and fall back to the table, then the summary, when it fails.
+ * Checks a whole payload: a bounded preflight, the schema, every limit, the spec's fields against
+ * the declared columns and every cell against its column and unit. The server runs it after
+ * binding rows and before storing; renderers run it before drawing.
  */
 export function validateChartPayload(
   input: unknown,
 ): ChartResult<ChartPayload> {
+  const early = preflight(input);
+  if (early) return { ok: false, issues: [early] };
   const size = chartPayloadBytes(input);
   if (size > CHART_LIMITS.payloadBytes)
     return {
@@ -729,21 +927,22 @@ export function validateChartPayload(
   const parsed = ChartPayloadSchema.safeParse(input);
   if (!parsed.success) return { ok: false, issues: issuesOf(parsed.error) };
   const payload = parsed.data;
-  const columns = new Map(payload.columns.map((c) => [c.field, c]));
   const issues = [
     ...checkSpecRules(payload.spec),
     ...checkColumns(payload.columns),
-    ...checkFields(payload.spec, columns),
-    ...checkRows(payload.rows, columns),
+    ...checkFields(
+      payload.spec,
+      new Map(payload.columns.map((c) => [c.field, c])),
+    ),
+    ...checkRows(payload),
   ];
-  if (
-    payload.spec.kind === "metric" &&
-    payload.rows.length > CHART_LIMITS.metricTiles
-  )
-    issues.push({
-      path: "rows",
-      message: `A metric chart shows at most ${CHART_LIMITS.metricTiles} tiles`,
-    });
+  if (payload.spec.kind === "stats") {
+    if (payload.rows.length < 1 || payload.rows.length > CHART_LIMITS.statCards)
+      issues.push({
+        path: "rows",
+        message: `A stats set shows 1 to ${CHART_LIMITS.statCards} cards`,
+      });
+  }
   if (payload.meta.range && payload.meta.range.from > payload.meta.range.to)
     issues.push({
       path: "meta.range",
@@ -752,20 +951,240 @@ export function validateChartPayload(
   return issues.length ? { ok: false, issues } : { ok: true, value: payload };
 }
 
+// ---------- JSON Schema and shared fixtures ----------
+
+type JsonObject = Record<string, unknown>;
+
+/** The rules a JSON Schema can say that Zod's export leaves out, added to the exported schema. */
+function withPortableRules(
+  schema: JsonObject,
+  where: "spec" | "payload",
+): JsonObject {
+  const specs = (
+    where === "spec" ? schema : (schema.properties as JsonObject).spec
+  ) as { oneOf: JsonObject[] };
+  const yOrSeries = {
+    oneOf: [
+      { required: ["y"], not: { required: ["series"] } },
+      { required: ["series"], not: { required: ["y"] } },
+    ],
+  };
+  for (const variant of specs.oneOf) {
+    const kind = ((variant.properties as JsonObject).kind as { const: string })
+      .const;
+    if (["bar", "line", "area", "ranked"].includes(kind))
+      Object.assign(variant, yOrSeries);
+  }
+  if (where === "payload") {
+    const props = schema.properties as JsonObject;
+    // A stats set holds 1 to 6 cards.
+    schema.if = {
+      properties: { spec: { properties: { kind: { const: "stats" } } } },
+    };
+    schema.then = {
+      properties: {
+        rows: { minItems: 1, maxItems: CHART_LIMITS.statCards },
+      },
+    };
+    // A column's unit fits its type.
+    const column = (props.columns as { items: JsonObject }).items;
+    column.allOf = [
+      {
+        if: { properties: { type: { const: "number" } } },
+        then: { properties: { format: { enum: [...NUMBER_FORMATS] } } },
+      },
+      {
+        if: { properties: { type: { const: "date" } } },
+        then: { properties: { format: { enum: [...DATE_FORMATS] } } },
+      },
+      {
+        if: { properties: { type: { enum: ["string", "boolean"] } } },
+        then: { not: { required: ["format"] } },
+      },
+    ];
+  }
+  return schema;
+}
+
 /**
  * The JSON Schemas (draft 2020-12) for the server, the tool definition and the Flutter models.
- * `pnpm gen` writes them to `apps/docs/public/schemas/`. The cross-field rules (`y` or `series`,
- * field types, units, limits on cells) live in `validateChartPayload`, which every consumer runs.
+ * `pnpm gen` writes them to `apps/docs/public/schemas/`. What a schema still can't say — that a
+ * field names a declared column of the right type, units, real dates, whole money — lives in
+ * `validateChartPayload`, and `CHART_FIXTURES` pins it for every other implementation.
  */
 export function chartJsonSchemas() {
   return {
-    spec: z.toJSONSchema(ChartSpecSchema, {
-      target: "draft-2020-12",
-      io: "input",
-    }),
-    payload: z.toJSONSchema(ChartPayloadSchema, {
-      target: "draft-2020-12",
-      io: "input",
-    }),
+    spec: withPortableRules(
+      z.toJSONSchema(ChartSpecSchema, {
+        target: "draft-2020-12",
+        io: "input",
+      }) as JsonObject,
+      "spec",
+    ),
+    payload: withPortableRules(
+      z.toJSONSchema(ChartPayloadSchema, {
+        target: "draft-2020-12",
+        io: "input",
+      }) as JsonObject,
+      "payload",
+    ),
   };
 }
+
+const fixtureBase: ChartPayload = {
+  spec: {
+    version: 1,
+    kind: "line",
+    title: "Tasks assigned each day",
+    summary: "39 tasks in January, 6 on the busiest day.",
+    x: "day",
+    xFormat: "date:day",
+    y: "assigned",
+    compare: { field: "previous", label: "Previous 31 days" },
+  },
+  columns: [
+    { field: "day", label: "Day", type: "date" },
+    { field: "assigned", label: "Assigned", type: "number" },
+    { field: "previous", label: "Previous", type: "number" },
+    { field: "cost", label: "Provider cost", type: "number", format: "usd" },
+    { field: "person", label: "Person", type: "string" },
+  ],
+  rows: [
+    { day: "2027-01-01", assigned: 2, previous: 1 },
+    { day: "2027-01-02", assigned: 0, previous: null },
+  ],
+  meta: {
+    basis: "measured",
+    source: "Tasks · Assigned to you",
+    range: { from: "2027-01-01", to: "2027-01-31" },
+  },
+};
+
+const fx = (patch: (p: ChartPayload) => unknown): unknown =>
+  patch(JSON.parse(JSON.stringify(fixtureBase)) as ChartPayload);
+
+/**
+ * Shared fixtures: each payload with the issue paths `validateChartPayload` returns for it (empty:
+ * valid). Published beside the schemas so the Flutter app and the server prove the same verdicts.
+ */
+export const CHART_FIXTURES: readonly {
+  name: string;
+  payload: unknown;
+  issues: readonly string[];
+}[] = [
+  { name: "valid line with comparison", payload: fixtureBase, issues: [] },
+  {
+    name: "y and series together",
+    payload: fx((p) => ({
+      ...p,
+      spec: { ...p.spec, series: [{ field: "assigned" }] },
+    })),
+    issues: ["spec"],
+  },
+  {
+    name: "a field that isn't a column",
+    payload: fx((p) => ({ ...p, spec: { ...p.spec, y: "nope" } })),
+    issues: ["spec.y"],
+  },
+  {
+    name: "mixed units",
+    payload: fx((p) => ({ ...p, spec: { ...p.spec, y: "cost" } })),
+    issues: ["spec"],
+  },
+  {
+    name: "money that isn't whole micro-USD",
+    payload: fx((p) => ({
+      ...p,
+      rows: [{ day: "2027-01-01", assigned: 1, cost: 1.25 }],
+    })),
+    issues: ["rows[0].cost"],
+  },
+  {
+    name: "spec format usd makes a plain column whole micro-USD",
+    payload: fx((p) => ({
+      ...p,
+      spec: { ...p.spec, format: "usd" },
+      rows: [{ day: "2027-01-01", assigned: 1.5, previous: 1 }],
+    })),
+    issues: ["rows[0].assigned"],
+  },
+  {
+    name: "an impossible day",
+    payload: fx((p) => ({
+      ...p,
+      rows: [{ day: "2026-02-29", assigned: 1 }],
+    })),
+    issues: ["rows[0].day"],
+  },
+  {
+    name: "a reserved key",
+    payload: JSON.parse(
+      '{"spec":{"version":1,"kind":"table","title":"T","summary":"S"},"columns":[{"field":"a","label":"A","type":"number"}],"rows":[{"__proto__":1}],"meta":{"basis":"measured"}}',
+    ),
+    issues: ["rows[0].__proto__"],
+  },
+  {
+    name: "a stats set with per-card units and basis",
+    payload: {
+      spec: {
+        version: 1,
+        kind: "stats",
+        title: "This week",
+        summary: "15 active people; $45.82 provider cost.",
+        x: "label",
+        y: "value",
+        compare: { field: "previous" },
+        unit: "unit",
+        basis: "basis",
+      },
+      columns: [
+        { field: "label", label: "Measure", type: "string" },
+        { field: "value", label: "Value", type: "number" },
+        { field: "previous", label: "Previous", type: "number" },
+        { field: "unit", label: "Unit", type: "string" },
+        { field: "basis", label: "Basis", type: "string" },
+      ],
+      rows: [
+        {
+          label: "Active people",
+          value: 15,
+          previous: 13,
+          unit: "number",
+          basis: "measured",
+        },
+        {
+          label: "Provider cost",
+          value: 45_820_000,
+          previous: 38_100_000,
+          unit: "usd",
+          basis: "estimated",
+        },
+      ],
+      meta: { basis: "measured" },
+    },
+    issues: [],
+  },
+  {
+    name: "seven stat cards",
+    payload: {
+      spec: {
+        version: 1,
+        kind: "stats",
+        title: "Too many",
+        summary: "Seven cards.",
+        x: "label",
+        y: "value",
+      },
+      columns: [
+        { field: "label", label: "Measure", type: "string" },
+        { field: "value", label: "Value", type: "number" },
+      ],
+      rows: Array.from({ length: 7 }, (_, i) => ({
+        label: `Card ${i + 1}`,
+        value: i,
+      })),
+      meta: { basis: "measured" },
+    },
+    issues: ["rows"],
+  },
+];

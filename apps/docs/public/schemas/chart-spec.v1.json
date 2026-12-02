@@ -18,14 +18,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -35,10 +35,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -136,7 +133,29 @@
         "summary",
         "x"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "y"
+          ],
+          "not": {
+            "required": [
+              "series"
+            ]
+          }
+        },
+        {
+          "required": [
+            "series"
+          ],
+          "not": {
+            "required": [
+              "y"
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "object",
@@ -154,14 +173,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -171,10 +190,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -261,14 +277,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -278,10 +294,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -379,7 +392,29 @@
         "summary",
         "x"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "y"
+          ],
+          "not": {
+            "required": [
+              "series"
+            ]
+          }
+        },
+        {
+          "required": [
+            "series"
+          ],
+          "not": {
+            "required": [
+              "y"
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "object",
@@ -397,14 +432,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -414,10 +449,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -519,7 +551,29 @@
         "summary",
         "x"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "y"
+          ],
+          "not": {
+            "required": [
+              "series"
+            ]
+          }
+        },
+        {
+          "required": [
+            "series"
+          ],
+          "not": {
+            "required": [
+              "y"
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "object",
@@ -537,14 +591,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -554,10 +608,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -601,14 +652,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -618,10 +669,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -710,7 +758,29 @@
         "summary",
         "x"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "y"
+          ],
+          "not": {
+            "required": [
+              "series"
+            ]
+          }
+        },
+        {
+          "required": [
+            "series"
+          ],
+          "not": {
+            "required": [
+              "y"
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "object",
@@ -728,14 +798,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -745,10 +815,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -798,7 +865,7 @@
       "properties": {
         "kind": {
           "type": "string",
-          "const": "metric"
+          "const": "stats"
         },
         "version": {
           "type": "number",
@@ -809,14 +876,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -826,10 +893,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "x": {
@@ -837,14 +901,14 @@
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-          "description": "The tile label column"
+          "description": "The card label column"
         },
         "y": {
           "type": "string",
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-          "description": "The tile value column"
+          "description": "The card value column"
         },
         "compare": {
           "type": "object",
@@ -869,8 +933,22 @@
           ],
           "additionalProperties": false
         },
+        "unit": {
+          "description": "A text column holding each card's format (number, percent, duration, bytes, usd)",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "basis": {
+          "description": "A text column holding each card's basis; without it the chart's basis applies",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
         "better": {
-          "description": "Which way is good, for the change's colour (cost and errors are better down)",
+          "description": "Which way is good for every card's change (cost and errors are better down)",
           "type": "string",
           "enum": [
             "up",
@@ -904,14 +982,14 @@
           "minLength": 1,
           "maxLength": 80,
           "pattern": "^[^\\r\\n]*$",
-          "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+          "description": "What it shows, in sentence case: \"Tasks assigned each day\""
         },
         "summary": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "pattern": "^[^\\r\\n]*$",
-          "description": "The takeaway in one sentence; also the chart's accessible description"
+          "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
         },
         "format": {
           "description": "How the values read; must match the columns' own unit when they declare one",
@@ -921,10 +999,7 @@
             "percent",
             "duration",
             "bytes",
-            "usd",
-            "date:day",
-            "date:week",
-            "date:month"
+            "usd"
           ]
         },
         "columns": {

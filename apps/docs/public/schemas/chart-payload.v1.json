@@ -21,14 +21,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -38,10 +38,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -139,7 +136,29 @@
             "summary",
             "x"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -157,14 +176,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -174,10 +193,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -264,14 +280,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -281,10 +297,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -382,7 +395,29 @@
             "summary",
             "x"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -400,14 +435,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -417,10 +452,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -522,7 +554,29 @@
             "summary",
             "x"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -540,14 +594,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -557,10 +611,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -604,14 +655,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -621,10 +672,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -713,7 +761,29 @@
             "summary",
             "x"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "y"
+              ],
+              "not": {
+                "required": [
+                  "series"
+                ]
+              }
+            },
+            {
+              "required": [
+                "series"
+              ],
+              "not": {
+                "required": [
+                  "y"
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -731,14 +801,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -748,10 +818,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -801,7 +868,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "const": "metric"
+              "const": "stats"
             },
             "version": {
               "type": "number",
@@ -812,14 +879,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -829,10 +896,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "x": {
@@ -840,14 +904,14 @@
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The tile label column"
+              "description": "The card label column"
             },
             "y": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-              "description": "The tile value column"
+              "description": "The card value column"
             },
             "compare": {
               "type": "object",
@@ -872,8 +936,22 @@
               ],
               "additionalProperties": false
             },
+            "unit": {
+              "description": "A text column holding each card's format (number, percent, duration, bytes, usd)",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            "basis": {
+              "description": "A text column holding each card's basis; without it the chart's basis applies",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
             "better": {
-              "description": "Which way is good, for the change's colour (cost and errors are better down)",
+              "description": "Which way is good for every card's change (cost and errors are better down)",
               "type": "string",
               "enum": [
                 "up",
@@ -907,14 +985,14 @@
               "minLength": 1,
               "maxLength": 80,
               "pattern": "^[^\\r\\n]*$",
-              "description": "What the chart shows, in sentence case: \"Tasks assigned each day\""
+              "description": "What it shows, in sentence case: \"Tasks assigned each day\""
             },
             "summary": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "pattern": "^[^\\r\\n]*$",
-              "description": "The takeaway in one sentence; also the chart's accessible description"
+              "description": "The takeaway in one sentence; also the accessible description and the text-only fallback"
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
@@ -924,10 +1002,7 @@
                 "percent",
                 "duration",
                 "bytes",
-                "usd",
-                "date:day",
-                "date:week",
-                "date:month"
+                "usd"
               ]
             },
             "columns": {
@@ -985,7 +1060,7 @@
             ]
           },
           "format": {
-            "description": "The unit of a number or date column",
+            "description": "The unit: a number format on a number column, a date format on a date column",
             "type": "string",
             "enum": [
               "number",
@@ -1004,7 +1079,70 @@
           "label",
           "type"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "number"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "date"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "date:day",
+                    "date:week",
+                    "date:month"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "string",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "format"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "rows": {
@@ -1013,14 +1151,29 @@
       "items": {
         "type": "object",
         "propertyNames": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "A column name from the chart's data"
         },
         "additionalProperties": {
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "number",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       }
@@ -1052,11 +1205,15 @@
           "properties": {
             "from": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "description": "A calendar day: YYYY-MM-DD"
             },
             "to": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "description": "A calendar day: YYYY-MM-DD"
             },
             "timeZone": {
               "description": "The IANA zone days are counted in",
@@ -1074,7 +1231,8 @@
         "countsFrom": {
           "description": "The first day this number was recorded: \"Since 2 Dec\"",
           "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
         },
         "observedAt": {
           "description": "When a snapshot was taken: \"As of 02:10\"",
@@ -1095,5 +1253,24 @@
     "rows",
     "meta"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "spec": {
+        "properties": {
+          "kind": {
+            "const": "stats"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "rows": {
+        "minItems": 1,
+        "maxItems": 6
+      }
+    }
+  }
 }

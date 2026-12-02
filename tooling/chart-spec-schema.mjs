@@ -4,6 +4,7 @@
 // the Flutter models:
 //   apps/docs/public/schemas/chart-spec.v1.json      the presentation a model writes
 //   apps/docs/public/schemas/chart-payload.v1.json   what a renderer draws (spec + columns + rows + meta)
+//   apps/docs/public/schemas/chart-fixtures.v1.json  payloads and the issue paths each must produce
 // Node strips the module's types itself; `zod` resolves from packages/ui.
 //
 //   node tooling/chart-spec-schema.mjs           write both files
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const check = process.argv.includes("--check");
-const { chartJsonSchemas } = await import(
+const { chartJsonSchemas, CHART_FIXTURES } = await import(
   new URL("../packages/ui/registry/lib/chart-spec.ts", import.meta.url).href
 );
 const { spec, payload } = chartJsonSchemas();
@@ -26,6 +27,11 @@ const files = {
   [`${dir}/chart-payload.v1.json`]: {
     $id: "https://design.vegastack.com/schemas/chart-payload.v1.json",
     ...payload,
+  },
+  [`${dir}/chart-fixtures.v1.json`]: {
+    $comment:
+      "Generated from CHART_FIXTURES in chart-spec.ts. Each payload with the issue paths validateChartPayload returns (empty: valid). Every implementation must reach the same verdicts.",
+    fixtures: CHART_FIXTURES,
   },
 };
 

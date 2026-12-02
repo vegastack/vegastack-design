@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  CHART_FIXTURES,
   CHART_LIMITS,
   ChartSpecSchema,
   chartJsonSchemas,
@@ -7,6 +8,7 @@ import {
   validateChartPayload,
   type ChartPayload,
 } from "./chart-spec";
+import fixturesFile from "../../../../apps/docs/public/schemas/chart-fixtures.v1.json";
 import payloadFile from "../../../../apps/docs/public/schemas/chart-payload.v1.json";
 import specFile from "../../../../apps/docs/public/schemas/chart-spec.v1.json";
 
@@ -184,12 +186,22 @@ describe("the payload is checked against its declared columns", () => {
     expect(
       paths({ ...base, rows: [{ day: "2027-01-01", person: long }] }),
     ).toEqual(["rows[0].person"]);
+    // 500 rows of three full text cells: every cell within limits, the whole over 256 KB.
+    const text = "y".repeat(CHART_LIMITS.cellChars);
     const huge = Array.from({ length: CHART_LIMITS.rows }, () => ({
-      person: "y".repeat(CHART_LIMITS.cellChars),
+      person: text,
+      a: text,
+      b: text,
     }));
-    expect(paths({ ...base, rows: [...huge, ...huge, ...huge] })).toEqual([
-      "(root)",
-    ]);
+    const extra = ["a", "b"].map((f) => ({
+      field: f,
+      label: f,
+      type: "string" as const,
+    }));
+    expect(
+      paths({ ...base, columns: [...base.columns, ...extra], rows: huge }),
+    ).toEqual(["(root)"]);
+    expect(paths({ ...base, rows: [...huge, ...huge] })).toEqual(["rows"]);
   });
 
   test("provenance is the server's: a basis is required and must be known", () => {
@@ -211,4 +223,63 @@ test("the published JSON Schemas are current (run `pnpm gen` after a change)", (
   expect(read(specFile, "chart-spec.v1.json")).toEqual(spec);
   expect(read(payloadFile, "chart-payload.v1.json")).toEqual(payload);
   expect(ChartSpecSchema.options).toHaveLength(9);
+  // The portable rules ride in the exported schema, not only in validateChartPayload.
+  const line = (
+    spec as {
+      oneOf: { properties: { kind: { const: string } }; oneOf?: unknown[] }[];
+    }
+  ).oneOf.find((v) => v.properties.kind.const === "line");
+  expect(line?.oneOf).toHaveLength(2);
+  expect((payload as { then?: unknown }).then).toBeDefined();
+});
+
+describe("untrusted input is bounded and exact", () => {
+  test("deep nesting, cycles, BigInt and class instances return issues, never throw", () => {
+    let deep: unknown = 1;
+    for (let i = 0; i < 10_000; i++) deep = { a: deep };
+    expect(paths({ ...ok(), extra: deep })).toHaveLength(1);
+    const cyclic: Record<string, unknown> = { ...ok() };
+    cyclic.self = cyclic;
+    expect(paths(cyclic)).toHaveLength(1);
+    expect(paths({ ...ok(), rows: [{ assigned: BigInt(1) }] })).toHaveLength(1);
+    expect(paths({ ...ok(), rows: [{ day: new Date() }] })).toHaveLength(1);
+    expect(paths("x".repeat(CHART_LIMITS.payloadBytes + 1))).toEqual([
+      "(root)",
+    ]);
+  });
+
+  test("a reserved name can't be a field or a row key", () => {
+    const parsed = JSON.parse(
+      JSON.stringify({ ...ok(), rows: [{ day: "2027-01-01" }] }).replace(
+        '"day":',
+        '"__proto__":1,"day":',
+      ),
+    );
+    expect(paths(parsed)).toEqual(["rows[0].__proto__"]);
+    expect(parseChartSpec({ ...ok().spec, y: "__proto__" }).ok).toBe(false);
+  });
+
+  test("numbers stay exact: whole money within 2^53, real calendar days", () => {
+    const withCost = (cost: unknown) => ({
+      ...ok(),
+      rows: [{ day: "2027-01-01", assigned: 1, cost }],
+    });
+    expect(paths(withCost(Number.MAX_SAFE_INTEGER))).toEqual([]);
+    expect(paths(withCost(1e100)).length).toBeGreaterThan(0);
+    const day = (d: string) => ({ ...ok(), rows: [{ day: d, assigned: 1 }] });
+    expect(paths(day("2028-02-29"))).toEqual([]);
+    expect(paths(day("2026-02-29"))).toEqual(["rows[0].day"]);
+    expect(paths(day("2026-99-99"))).toEqual(["rows[0].day"]);
+    expect(paths(day("2026-12-02T25:00Z"))).toEqual(["rows[0].day"]);
+    expect(paths(day("2026-12-02T09:30:00+05:30"))).toEqual([]);
+    expect(
+      paths({ ...ok(), meta: { basis: "measured", countsFrom: "2026-13-01" } }),
+    ).toEqual(["meta.countsFrom"]);
+  });
+});
+
+test("every shared fixture reaches its published verdict", () => {
+  for (const f of CHART_FIXTURES)
+    expect([f.name, paths(f.payload)]).toEqual([f.name, f.issues]);
+  expect(fixturesFile.fixtures).toHaveLength(CHART_FIXTURES.length);
 });
