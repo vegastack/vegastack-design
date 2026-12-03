@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.156.1 sha256-ooa1ETYAyHiq7NO2S7gLRHQH7+MbZ55hmcUtCn0fxzs=
+// @vegastack chart-card@0.156.1 sha256-BCYK3Qwg+L9+bve4iSKrFZlkMmH/wMXawPsKZCEIEO0=
 
 "use client";
 
@@ -22,7 +22,7 @@ import type {
 } from "@/lib/chart-spec";
 import { formatChartDate } from "@/lib/chart-format";
 import { chartCsv, chartCsvFilename } from "@/lib/chart-csv";
-import { chartTable } from "@/lib/chart-scene";
+import { chartTable, type ChartValueText } from "@/lib/chart-scene";
 import { BasisBadge } from "@/components/ui/basis-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -193,6 +193,13 @@ export interface ChartCardProps extends Omit<
    * @default undefined
    */
   onDownloadCsv?: (payload: ChartPayload) => void;
+  /**
+   * Exact words for a value in the tooltip and the table view, by column and row (a cost to the
+   * cent, "At least $3.10"); `undefined` keeps the format's text. Axis ticks stay numeric; the
+   * CSV is `onDownloadCsv`'s.
+   * @default undefined
+   */
+  valueText?: ChartValueText;
 }
 
 /** "Since Dec 2" or "As of 02:10", from a payload's meta. */
@@ -339,6 +346,13 @@ export interface ChartFullScreenProps {
    * @default undefined
    */
   onDownloadCsv?: (payload: ChartPayload) => void;
+  /**
+   * Exact words for a value in the tooltip and the table view, by column and row (a cost to the
+   * cent, "At least $3.10"); `undefined` keeps the format's text. Axis ticks stay numeric; the
+   * CSV is `onDownloadCsv`'s.
+   * @default undefined
+   */
+  valueText?: ChartValueText;
 }
 
 /**
@@ -349,6 +363,8 @@ export interface ChartFullScreenProps {
  *
  * @example
  * <ChartFullScreen open={open} onOpenChange={setOpen} payload={payload} generatedByAi />
+ * @example
+ * <ChartFullScreen open={open} onOpenChange={setOpen} payload={payload} valueText={(f, r, i) => exact[i]?.[f]} />
  */
 export function ChartFullScreen({
   open,
@@ -373,6 +389,7 @@ export function ChartFullScreen({
   timeZone,
   onSelect,
   onDownloadCsv,
+  valueText,
 }: ChartFullScreenProps) {
   const checked = React.useMemo(
     () => (input === undefined ? null : checkChartPayload(input)),
@@ -427,6 +444,7 @@ export function ChartFullScreen({
         layout="page"
         dateFormat={dateFormat}
         onSelect={onSelect}
+        valueText={valueText}
       />
     ) : (
       children
@@ -499,7 +517,7 @@ export function ChartFullScreen({
             {body}
             {ready && payload && payload.spec.kind !== "table" ? (
               <ChartTableView
-                table={chartTable(payload, dateFormat)}
+                table={chartTable(payload, dateFormat, valueText)}
                 className="max-h-none"
               />
             ) : null}
@@ -533,6 +551,8 @@ export function ChartFullScreen({
  * @example
  * <ChartCard title="Active people" state="loading" height={200} />
  * @example
+ * <ChartCard payload={payload} valueText={(field, row, i) => exactCost[i]?.[field]} />
+ * @example
  * <ChartCard title="Invite to use" info="People invited, joined and active.">
  *   <FunnelChart steps={steps} />
  * </ChartCard>
@@ -563,6 +583,7 @@ export function ChartCard({
   timeZone,
   onSelect,
   onDownloadCsv,
+  valueText,
   className,
   ...props
 }: ChartCardProps) {
@@ -640,6 +661,7 @@ export function ChartCard({
           layout={layout}
           dateFormat={dateFormat}
           onSelect={onSelect}
+          valueText={valueText}
         />
       );
     return children;
@@ -826,6 +848,7 @@ export function ChartCard({
           timeZone={timeZone}
           onSelect={onSelect}
           onDownloadCsv={onDownloadCsv}
+          valueText={valueText}
         >
           {children}
         </ChartFullScreen>

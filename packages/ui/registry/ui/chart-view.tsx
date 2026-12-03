@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.156.0 sha256-DUo3ubpz5h14wL8Xnozoy1D/2fQVZRkBlM3CPKgycgs=
+// @vegastack chart-view@0.156.0 sha256-whPka73m0J7es2tuzzqVDDc0QcKAhjYMdxHu2BqCEVA=
 
 "use client";
 
@@ -19,6 +19,7 @@ import {
   type ChartMark,
   type ChartScene,
   type ChartTableModel,
+  type ChartValueText,
 } from "@/lib/chart-scene";
 import { Button } from "@/components/ui/button";
 import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
@@ -86,6 +87,12 @@ export interface ChartProps extends Omit<
    * @default false
    */
   hideLegend?: boolean;
+  /**
+   * Exact words for a value in the tooltip and the table view, by column and row (a cost to the
+   * cent, "At least $3.10"); `undefined` keeps the format's text. Axis ticks stay numeric.
+   * @default undefined
+   */
+  valueText?: ChartValueText;
 }
 
 /** One mark as SVG. */
@@ -425,6 +432,7 @@ function Plot({
   selectedIndex,
   hideLegend,
   summaryId,
+  valueText,
 }: {
   payload: ChartPayload;
   layout: "chat" | "page";
@@ -433,14 +441,15 @@ function Plot({
   selectedIndex?: number;
   hideLegend: boolean;
   summaryId: string;
+  valueText?: ChartValueText;
 }) {
   const [ref, width] = useWidth(CHART_WIDTHS[layout]);
   const [hidden, setHidden] = React.useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = React.useState<number | null>(null);
   const hatch = `chart-hatch-${React.useId().replace(/:/g, "")}`;
   const scene: ChartScene = React.useMemo(
-    () => buildChartScene(payload, { width, hidden, dateFormat }),
-    [payload, width, hidden, dateFormat],
+    () => buildChartScene(payload, { width, hidden, dateFormat, valueText }),
+    [payload, width, hidden, dateFormat, valueText],
   );
   const hit = active === null ? null : (scene.hits[active] ?? null);
   const cartesian = ["bar", "stacked-bar", "line", "area"].includes(
@@ -682,6 +691,8 @@ function Plot({
  * <Chart payload={payload} view="table" />
  * @example
  * <Chart payload={payload} onSelect={(row) => openDrillDown(row)} />
+ * @example
+ * <Chart payload={payload} valueText={(field, row, i) => exactCost[i]?.[field]} />
  */
 export function Chart({
   payload: input,
@@ -691,6 +702,7 @@ export function Chart({
   onSelect,
   selectedIndex,
   hideLegend = false,
+  valueText,
   className,
   ...props
 }: ChartProps) {
@@ -747,7 +759,7 @@ export function Chart({
           ))}
         </KpiGrid>
       ) : kind === "table" || view === "table" ? (
-        <ChartTableView table={chartTable(payload, dateFormat)} />
+        <ChartTableView table={chartTable(payload, dateFormat, valueText)} />
       ) : (
         <Plot
           payload={payload}
@@ -757,6 +769,7 @@ export function Chart({
           selectedIndex={selectedIndex}
           hideLegend={hideLegend}
           summaryId={summaryId}
+          valueText={valueText}
         />
       )}
     </div>

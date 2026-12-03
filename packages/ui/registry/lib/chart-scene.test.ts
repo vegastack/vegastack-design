@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 import type { ChartPayload } from "./chart-spec";
-import { buildChartScene, renderChartSvg, wrapText } from "./chart-scene";
+import {
+  buildChartScene,
+  chartTable,
+  renderChartSvg,
+  wrapText,
+} from "./chart-scene";
 
 const bars: ChartPayload = {
   spec: {
@@ -421,4 +426,110 @@ test("a range wholly before the first recorded day is hatched; a huge donut tota
   });
   const centre = donut.marks.find((m) => m.t === "text" && m.size === 20);
   expect(centre && centre.t === "text" ? centre.text : "").toBe("1T");
+});
+
+test("valueText words every tooltip and the table view by row index; undefined keeps the format", () => {
+  const valueText = (field: string, _row: unknown, i: number) =>
+    i === 1 ? `exact ${field}@${i}` : undefined;
+  const scene = buildChartScene(bars, { valueText });
+  expect(scene.hits[1]!.rows[0]!.value).toBe("exact assigned@1");
+  expect(scene.hits[0]!.rows[0]!.value).toBe("2");
+  const table = chartTable(bars, undefined, valueText);
+  expect(table.rows[1]![1]).toBe("exact assigned@1");
+  expect(table.rows[2]![1]).toBe("3");
+  // Axis ticks and in-plot labels stay numeric.
+  expect(
+    scene.marks.some((m) => m.t === "text" && m.text.includes("exact")),
+  ).toBe(false);
+
+  // The same row object twice still reads by position.
+  const row = { day: "2027-01-18", assigned: 2 };
+  const twice = buildChartScene(
+    { ...bars, rows: [row, row] },
+    { valueText: (_f, _r, i) => `@${i}` },
+  );
+  expect(twice.hits.map((h) => h.rows[0]!.value)).toEqual(["@0", "@1"]);
+
+  // Ranked with compare: both rows of the tooltip.
+  const ranked = buildChartScene(
+    {
+      spec: {
+        version: 1,
+        kind: "ranked",
+        title: "Cost by agent",
+        summary: "Two agents.",
+        x: "agent",
+        y: "cost",
+        compare: { field: "before" },
+      },
+      columns: [
+        { field: "agent", label: "Agent", type: "string" },
+        { field: "cost", label: "Cost", type: "number", format: "usd" },
+        { field: "before", label: "Before", type: "number", format: "usd" },
+      ],
+      rows: [
+        { agent: "A", cost: 10, before: 5 },
+        { agent: "B", cost: 20, before: 7 },
+      ],
+      meta: { basis: "measured" },
+    },
+    { valueText },
+  );
+  const hit = ranked.hits.find((h) => h.row === 1)!;
+  expect(hit.rows.map((r) => r.value)).toEqual([
+    "exact cost@1",
+    "exact before@1",
+  ]);
+
+  // Donut and heatmap.
+  const donut = buildChartScene(
+    {
+      spec: {
+        version: 1,
+        kind: "donut",
+        title: "Share",
+        summary: "Two slices.",
+        x: "name",
+        y: "n",
+      },
+      columns: [
+        { field: "name", label: "Name", type: "string" },
+        { field: "n", label: "N", type: "number" },
+      ],
+      rows: [
+        { name: "a", n: 1 },
+        { name: "b", n: 3 },
+      ],
+      meta: { basis: "measured" },
+    },
+    { valueText },
+  );
+  expect(donut.hits.find((h) => h.row === 1)!.rows[0]!.value).toMatch(
+    /^exact n@1 · /u,
+  );
+  const heat = buildChartScene(
+    {
+      spec: {
+        version: 1,
+        kind: "heatmap",
+        title: "Busy hours",
+        summary: "Two cells.",
+        x: "hour",
+        row: "day",
+        y: "n",
+      },
+      columns: [
+        { field: "hour", label: "Hour", type: "string" },
+        { field: "day", label: "Day", type: "string" },
+        { field: "n", label: "N", type: "number" },
+      ],
+      rows: [
+        { hour: "9", day: "Mon", n: 1 },
+        { hour: "10", day: "Mon", n: 4 },
+      ],
+      meta: { basis: "measured" },
+    },
+    { valueText },
+  );
+  expect(heat.hits.find((h) => h.row === 1)!.rows[0]!.value).toBe("exact n@1");
 });

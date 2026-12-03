@@ -94,6 +94,20 @@ Download CSV writes the payload's rows with exact values and units in the header
 dollars from micro-USD), and makes any formula in a text cell inert. Pass `onDownloadCsv` to
 export on the server instead.
 
+### Exact values in the tooltip
+
+The tooltip and the table view format each number by its column's unit. When a value has words
+the number can't carry, such as a cost exact to the cent or "At least $3.10", pass `valueText`:
+it gets the column, the row and the row's index, and returns the words, or `undefined` to keep
+the format. Axis ticks and labels drawn in the plot stay numeric.
+
+```tsx
+<ChartCard
+  payload={payload}
+  valueText={(field, row, index) => exactCost[index]?.[field]}
+/>
+```
+
 ## API Reference
 
 <ApiTable
