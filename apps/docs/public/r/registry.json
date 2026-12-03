@@ -19159,10 +19159,10 @@
         }
       ],
       "meta": {
-        "version": "0.157.0",
+        "version": "0.157.1",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-fgHDcHUBKkb35RR6K1M9L+WlqiDzWkLzzTHv5MXQn/A="
+        "integrity": "sha256-BBbpUuEjZXzNKxEaB7VaLtxu6OWo4MRyKqT2n0fXbhY="
       }
     },
     {

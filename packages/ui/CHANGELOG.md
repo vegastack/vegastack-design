@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.157.1
+
+### Patch Changes
+
+- [#1131](https://github.com/vegastack/vegastack-design/pull/1131) [`5a87184`](https://github.com/vegastack/vegastack-design/commit/5a87184db56461452464357479115776104b1244) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `Chart` draws only once it has measured its width: a server render and a page still hydrating keep the plot's height instead of a chart drawn at a guessed width (shrunken text, a donut's legend beside it and clipped in a narrow card).
+
 ## 0.157.0
 
 ### Minor Changes

@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.157.1] — December 3, 2026
+
+<!-- assembled from 1 changeset: 995d19d5d4ee -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.157.0 → 0.157.1.
+
+### 🐛 Fixed
+
+- `Chart` draws only once it has measured its width: a server render and a page still hydrating keep the plot's height instead of a chart drawn at a guessed width (shrunken text, a donut's legend beside it and clipped in a narrow card).
+  [`5a87184`](https://github.com/VegaStack/vegastack-design/commit/5a87184)
+
 ## [0.157.0] — December 3, 2026
 
 <!-- assembled from 1 changeset: 03951dfddd52 -->

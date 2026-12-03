@@ -10,6 +10,17 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.157.1] — December 3, 2026
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.157.0 → 0.157.1.
+
+### 🐛 Fixed
+
+- `Chart` draws only once it has measured its width: a server render and a page still hydrating keep the plot's height instead of a chart drawn at a guessed width (shrunken text, a donut's legend beside it and clipped in a narrow card).
+  [`5a87184`](https://github.com/VegaStack/vegastack-design/commit/5a87184)
+
 ## [0.157.0] — December 3, 2026
 
 ### 🔧 Changed components
