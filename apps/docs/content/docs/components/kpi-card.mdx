@@ -41,7 +41,7 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 with an optional (i) hint); the value with its muted `unit` ("h", "GB", "of 22") and a 72 × 28
 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted) or a `notice` chip
 ("Since 2 Dec", "Too few views"); and the `basis` badge — Measured included — with the freshness
-(`note`: "Since 2 Dec", "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 10rem-or-wider tiles per row as fit,
+(`note`: "Since 2 Dec", "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
 two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
 rather than truncate.
 
@@ -64,7 +64,7 @@ value per cell, no card chrome — and for `Chart` when the trend itself is the 
 Group tiles: key numbers in one `KpiGrid`, secondary ones in another. Up to six tiles, a grid takes
 only column counts that fill every row (four: 4, then 2 × 2, then one a row; three: 3, then one a
 row; five: 5, then one a row, so prefer rows of four or six), measured from its own width, so a row never ends in an empty slot — with a side panel open
-too. Past six it fits as many 10rem tiles as there is room for.
+too. Past six it fits as many 8.5rem tiles as there is room for.
 
 <ComponentPreview name="kpiCardGrid" file="components/preview/kpi-card.tsx" />
 

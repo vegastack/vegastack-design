@@ -131,6 +131,32 @@ test("full screen's Data lists the newest rows first whatever order they came in
   expect(text.indexOf("Jan 18")).toBeLessThan(text.indexOf("Jan 17"));
 });
 
+test("Data orders timestamps by instant, whatever offset each carries", async () => {
+  const screen = await render(
+    <ChartFullScreen
+      open
+      onOpenChange={() => undefined}
+      payload={{
+        ...payload,
+        columns: [
+          { field: "day", label: "At", type: "date" },
+          { field: "assigned", label: "Assigned", type: "number" },
+        ],
+        rows: [
+          { day: "2027-01-19T00:30:00+05:30", assigned: 1 },
+          { day: "2027-01-18T23:00:00Z", assigned: 7 },
+        ],
+      }}
+    />,
+  );
+  // 23:00 UTC on the 18th is the later instant, though the other row's string reads later.
+  const data = screen.getByRole("region", { name: "Data · 2 rows" }).element();
+  const values = [
+    ...data.querySelectorAll('[data-slot="chart-table-list"] li'),
+  ].map((row) => row.textContent?.trim().slice(-1));
+  expect(values).toEqual(["7", "1"]);
+});
+
 test("a card with custom content offers its own CSV, called without a payload", async () => {
   const csv = vi.fn();
   const screen = await render(

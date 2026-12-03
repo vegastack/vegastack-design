@@ -32,7 +32,7 @@ export function kpiCard(): ReactNode {
 /** The CO board's tiles: up good, up bad, watch, estimated, since a date, too little data. */
 export function kpiCardChange(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block p-4">
       <KpiGrid className="w-full">
         <KpiCard
           label="Up, good"

@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.157.0 sha256-vsLEHn8boB3wlyZ2BhKWrE51Z92Xe++AxB65zJqo+qw=
+// @vegastack chart-card@0.157.0 sha256-2k/YMHuGXWWb3FTuuRFopOiXsQ1tNP8vIFv0vJjQP+g=
 
 "use client";
 
@@ -555,13 +555,15 @@ export function ChartFullScreen({
     )
       return model;
     // Sorted by the raw dates, whatever order the rows came in; a row with no date goes last.
-    const day = (i: number) => {
+    // Instants, not strings: a timestamp may carry its own offset.
+    const at = (i: number) => {
       const v = payload.rows[i]?.[spec.x];
-      return typeof v === "string" ? v : "";
+      const t = typeof v === "string" ? Date.parse(v) : Number.NaN;
+      return Number.isNaN(t) ? Number.NEGATIVE_INFINITY : t;
     };
     const order = model.rows
       .map((_, i) => i)
-      .sort((a, b) => (day(a) < day(b) ? 1 : day(a) > day(b) ? -1 : a - b));
+      .sort((a, b) => at(b) - at(a) || a - b);
     return { ...model, rows: order.map((i) => model.rows[i]!) };
   }, [payload, dateFormat, valueText]);
   const body = !ready ? (
@@ -881,12 +883,13 @@ export function ChartCard({
       >
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {/* One line: the title gives way (ellipsis) before its (i) and badges wrap. */}
-          <div className="flex min-h-7 min-w-0 items-center gap-1.5">
+          {/* The title keeps its words: the (i) and the badges wrap under it before it is cut. */}
+          <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
             {heading ? (
               <h3
                 id={titleId}
                 title={typeof heading === "string" ? heading : undefined}
-                className="min-w-0 truncate text-sm font-semibold"
+                className="max-w-full shrink-0 truncate text-sm font-semibold"
               >
                 {heading}
               </h3>

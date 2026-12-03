@@ -2886,7 +2886,7 @@
         "version": "0.157.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-aEnlBk+s2vFC2LcHFz5tr1LZ59qhJN7C5Dyl+s18knI="
+        "integrity": "sha256-0p7Fjq3upy2B5lwhYUCgeAZbk0yCOV9EmDjizTn2+Ik="
       }
     },
     {
@@ -19088,7 +19088,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.156.0",
-        "integrity": "sha256-fmEvAGoypF7hXweYOC21+nTstHb02kJC2Gth1HsXBDc="
+        "integrity": "sha256-ZHaQN7tzPxcFyWFkcBXZhj4fNrTaBdpxGk3kuuSuTuA="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19205,7 +19205,7 @@
         "version": "0.157.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-vsLEHn8boB3wlyZ2BhKWrE51Z92Xe++AxB65zJqo+qw="
+        "integrity": "sha256-2k/YMHuGXWWb3FTuuRFopOiXsQ1tNP8vIFv0vJjQP+g="
       }
     },
     {

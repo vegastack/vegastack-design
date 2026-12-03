@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.156.0 sha256-fmEvAGoypF7hXweYOC21+nTstHb02kJC2Gth1HsXBDc=
+// @vegastack kpi-card@0.156.0 sha256-ZHaQN7tzPxcFyWFkcBXZhj4fNrTaBdpxGk3kuuSuTuA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -475,7 +475,8 @@ export function KpiCard({
             {spark && value !== null ? (
               <KpiSpark
                 // Beside the value only where both fit: a narrow tile keeps the number whole.
-                className="ms-auto mb-1 hidden min-w-8 flex-1 @[9rem]/kpi-card:block in-data-[density=compact]:hidden"
+                // It shrinks to make room and is gone in a tile too narrow for both.
+                className="ms-auto mb-1 hidden min-w-0 flex-1 @[7rem]/kpi-card:block in-data-[density=compact]:hidden"
                 values={spark}
                 ink={sparkInk}
               />
@@ -556,20 +557,20 @@ export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
 
 /**
  * Columns a grid of `n` tiles may take, as container-query classes: only counts that fill every
- * row (the divisors of `n`), so a row never ends in a gap. Literal strings, so Tailwind generates each. A tile is at least 10rem; the gap 1rem.
+ * row (the divisors of `n`), so a row never ends in a gap. Literal strings, so Tailwind generates each. A tile is at least 8.5rem; the gap 1rem.
  */
 const KPI_COLUMNS: Record<number, string> = {
-  2: "@min-[21rem]/kpi-grid:grid-cols-2",
-  3: "@min-[32rem]/kpi-grid:grid-cols-3",
-  4: "@min-[43rem]/kpi-grid:grid-cols-4",
-  5: "@min-[54rem]/kpi-grid:grid-cols-5",
-  6: "@min-[65rem]/kpi-grid:grid-cols-6",
+  2: "@min-[18rem]/kpi-grid:grid-cols-2",
+  3: "@min-[27.5rem]/kpi-grid:grid-cols-3",
+  4: "@min-[37rem]/kpi-grid:grid-cols-4",
+  5: "@min-[46.5rem]/kpi-grid:grid-cols-5",
+  6: "@min-[56rem]/kpi-grid:grid-cols-6",
 };
 
 /** Where a compact grid's odd last tile stops spanning: the first count past two that fills every row. */
 const KPI_SPAN_RESET: Record<number, string> = {
-  3: "@min-[32rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
-  5: "@min-[54rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+  3: "@min-[27.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+  5: "@min-[46.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
 };
 
 /**
@@ -620,7 +621,7 @@ function tileCount(children: React.ReactNode): number {
  * one per row; three: 3, then 1), so a row never ends in an empty slot. The columns and the gap
  * are the grid's own: `className` and `style` size the grid's box (its width is what the columns
  * measure), and nothing reaches inside to change the columns. Past six it fits as many
- * 10rem tiles as there is room for. Group tiles into rows of related numbers — key numbers in one
+ * 8.5rem tiles as there is room for. Group tiles into rows of related numbers — key numbers in one
  * grid, secondary ones in another — rather than one long grid.
  *
  * @example
@@ -656,7 +657,7 @@ export function KpiGrid({
           "grid gap-4",
           columns
             ? ["grid-cols-1", ...columns]
-            : "grid-cols-[repeat(auto-fill,minmax(min(100%,--spacing(40)),1fr))]",
+            : "grid-cols-[repeat(auto-fill,minmax(min(100%,--spacing(34)),1fr))]",
         )}
         {...props}
       >

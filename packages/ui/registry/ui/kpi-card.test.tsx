@@ -310,7 +310,7 @@ test("KpiGrid sizes tiles to its container; a label stays on one line, a value n
   expect(ref.current).toBe(grid.element());
   // Container-sized, balanced tracks, never viewport breakpoints.
   const tiles = grid.element();
-  expect(tiles.className).toContain("@min-[21rem]/kpi-grid:grid-cols-2");
+  expect(tiles.className).toContain("@min-[18rem]/kpi-grid:grid-cols-2");
   for (const cls of ["sm:grid-cols-3", "lg:grid-cols-4", "xl:grid-cols-7"])
     expect(tiles.classList.contains(cls)).toBe(false);
   // The label is cut to one line (its title holds it whole); the value never is.
@@ -327,16 +327,16 @@ test("KpiGrid sizes tiles to its container; a label stays on one line, a value n
 
 test("kpiGridColumns: only counts that fill every row", () => {
   expect(kpiGridColumns(4)).toEqual([
-    "@min-[21rem]/kpi-grid:grid-cols-2",
-    "@min-[43rem]/kpi-grid:grid-cols-4",
+    "@min-[18rem]/kpi-grid:grid-cols-2",
+    "@min-[37rem]/kpi-grid:grid-cols-4",
   ]);
-  expect(kpiGridColumns(3)).toEqual(["@min-[32rem]/kpi-grid:grid-cols-3"]);
+  expect(kpiGridColumns(3)).toEqual(["@min-[27.5rem]/kpi-grid:grid-cols-3"]);
   expect(kpiGridColumns(1)).toEqual([]);
-  expect(kpiGridColumns(5)).toEqual(["@min-[54rem]/kpi-grid:grid-cols-5"]);
+  expect(kpiGridColumns(5)).toEqual(["@min-[46.5rem]/kpi-grid:grid-cols-5"]);
   expect(kpiGridColumns(6)).toEqual([
-    "@min-[21rem]/kpi-grid:grid-cols-2",
-    "@min-[32rem]/kpi-grid:grid-cols-3",
-    "@min-[65rem]/kpi-grid:grid-cols-6",
+    "@min-[18rem]/kpi-grid:grid-cols-2",
+    "@min-[27.5rem]/kpi-grid:grid-cols-3",
+    "@min-[56rem]/kpi-grid:grid-cols-6",
   ]);
   expect(kpiGridColumns(9)).toBeNull();
 });
@@ -361,10 +361,10 @@ test("four tiles in a 560px container sit two by two, never three and one", asyn
   expect(tops[2]).toBe(tops[3]);
 });
 
-test("a narrowed grid measures its own width: four tiles at 320px stack", async () => {
+test("a narrowed grid measures its own width: four tiles at 280px stack", async () => {
   const screen = await render(
     <div style={{ width: 800 }}>
-      <KpiGrid style={{ width: 320 }}>
+      <KpiGrid style={{ width: 280 }}>
         {["A", "B", "C", "D"].map((l) => (
           <KpiCard key={l} label={l} value="1" />
         ))}
@@ -374,7 +374,7 @@ test("a narrowed grid measures its own width: four tiles at 320px stack", async 
   const tops = [
     ...screen.container.querySelectorAll('[data-slot="kpi-card"]'),
   ].map((t) => Math.round(t.getBoundingClientRect().top));
-  // Under 21rem one a row, never the parent's four columns.
+  // Under 18rem one a row, never the parent's four columns.
   expect(new Set(tops).size).toBe(4);
 });
 
@@ -433,13 +433,13 @@ test("kpiGridCompactColumns: pairs from 17rem, an odd last tile spans until a fu
   expect(kpiGridCompactColumns(1)).toEqual([]);
   expect(kpiGridCompactColumns(4)).toEqual([
     "@min-[17rem]/kpi-grid:grid-cols-2",
-    "@min-[43rem]/kpi-grid:grid-cols-4",
+    "@min-[37rem]/kpi-grid:grid-cols-4",
   ]);
   expect(kpiGridCompactColumns(3)).toEqual([
     "@min-[17rem]/kpi-grid:grid-cols-2",
     "@min-[17rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-2",
-    "@min-[32rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
-    "@min-[32rem]/kpi-grid:grid-cols-3",
+    "@min-[27.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+    "@min-[27.5rem]/kpi-grid:grid-cols-3",
   ]);
   expect(kpiGridCompactColumns(7)).toBeNull();
 });

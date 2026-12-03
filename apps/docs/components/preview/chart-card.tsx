@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/ui/chart-card";
 import { SourceList } from "@/components/ui/source-list";
 import type { ChartPayload } from "@/lib/chart-spec";
+import type { DateFormat } from "@/lib/date-time";
+
+/** The workspace's date order, as the analytics pages pass it ("26 Jan"). */
+const DMY: DateFormat = { dateStyle: "dmy", hourCycle: "h23" };
 
 const DAYS = Array.from({ length: 14 }, (_, i) =>
   new Date(Date.UTC(2027, 0, 18 + i)).toISOString().slice(0, 10),
@@ -67,6 +71,7 @@ export function chartCard(): ReactNode {
   return (
     <Wrapper className="block">
       <ChartCard
+        dateFormat={DMY}
         payload={ACTIVE_PEOPLE}
         subtitle="People who used VegaStack each day"
         info="Someone is active on a day they use VegaStack, reading included. Agents never count."
@@ -81,6 +86,7 @@ export function chartCardEarly(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <ChartCard
+        dateFormat={DMY}
         payload={{
           ...ACTIVE_PEOPLE,
           rows: ACTIVE_PEOPLE.rows.map((r, i) =>
@@ -92,6 +98,7 @@ export function chartCardEarly(): ReactNode {
         onAskAi={() => undefined}
       />
       <ChartCard
+        dateFormat={DMY}
         payload={ACTIVE_PEOPLE}
         subtitle="People who used VegaStack each day"
         attached
@@ -105,6 +112,7 @@ export function chartCardAgent(): ReactNode {
   return (
     <Wrapper className="block">
       <ChartCard
+        dateFormat={DMY}
         payload={ASSIGNED}
         layout="chat"
         generatedByAi
@@ -146,6 +154,7 @@ export function chartCardProvenance(): ReactNode {
   return (
     <Wrapper className="block">
       <ChartCard
+        dateFormat={DMY}
         payload={PRICES}
         layout="chat"
         subtitle={PRICES.spec.summary}
@@ -175,6 +184,7 @@ export function chartCardStates(): ReactNode {
     <Wrapper className="grid grid-cols-1 gap-4 md:grid-cols-3">
       <ChartCard title="Active people" state="loading" height={150} />
       <ChartCard
+        dateFormat={DMY}
         title="Tasks completed"
         state="empty"
         emptyText="No tasks completed in this range."
@@ -185,6 +195,7 @@ export function chartCardStates(): ReactNode {
         }
       />
       <ChartCard
+        dateFormat={DMY}
         title="Provider cost"
         state="error"
         onRetry={() => undefined}

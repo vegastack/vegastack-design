@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.157.0 sha256-aEnlBk+s2vFC2LcHFz5tr1LZ59qhJN7C5Dyl+s18knI=
+// @vegastack chart-scene@0.157.0 sha256-0p7Fjq3upy2B5lwhYUCgeAZbk0yCOV9EmDjizTn2+Ik=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -840,7 +840,11 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
         return { x: cx(i), y: yOf(start + v), y0: yOf(start) };
       });
       const d = linePath(pts);
-      if (spec.kind === "area") {
+      // A line with one series is shaded under it, as an area; the comparison never is.
+      if (
+        spec.kind === "area" ||
+        (spec.kind === "line" && visible.length === 1)
+      ) {
         // One closed fill per run of values: a missing day breaks the fill as it breaks the line.
         const runs: NonNullable<(typeof pts)[number]>[][] = [];
         let run: NonNullable<(typeof pts)[number]>[] = [];
