@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.150.0 sha256-Vv3OiOgRRVL2GVnmJ/UMln8R8PI7RTXpOhtkjAcrQ60=
+// @vegastack chart-format@0.150.0 sha256-GV/7KZV/Qliqev3yraeudUeILMFvaq57pfkoxg5Ftgg=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -35,7 +35,11 @@ export interface ChartFormatOptions {
 
 const MICRO = 1_000_000;
 
-/** Micro-USD (integer) to a dollar amount for display: "$1,234.50", "$0.05", "$0.0042", "<$0.0001". */
+/**
+ * Micro-USD to a dollar amount for display: "$1,234.50", "$0.05", "$0.0042", "<$0.0001". Only an
+ * exact zero reads "$0.00": a positive amount below one micro-dollar (a rate, a share of a price) is
+ * still a charge and reads "<$0.0001".
+ */
 export function formatUsd(
   micro: number,
   options: ChartFormatOptions = {},
@@ -43,8 +47,8 @@ export function formatUsd(
   if (!Number.isFinite(micro)) return "";
   const locale = options.locale ?? "en-US";
   const sign = micro < 0 ? "-" : "";
+  if (micro === 0) return "$0.00";
   const abs = Math.abs(Math.round(micro));
-  if (abs === 0) return "$0.00";
   if (options.compact && abs >= 1_000 * MICRO) {
     const text = new Intl.NumberFormat(locale, {
       style: "currency",
