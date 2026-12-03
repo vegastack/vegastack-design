@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.156.3
+
+### Patch Changes
+
+- [#1128](https://github.com/vegastack/vegastack-design/pull/1128) [`b5475f1`](https://github.com/vegastack/vegastack-design/commit/b5475f125b6cb0563133f9253271795a951f08ac) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 A chart's static picture (`renderChartSvg`, used for PDF and Word exports, images and email) shows its whole takeaway: the summary under the title wraps by words onto up to three lines, and the chart, legend and source line move down with it, where it used to be cut to one line with an ellipsis. `wrapText` is exported beside `fitText`.
+
 ## 0.156.2
 
 ### Patch Changes
