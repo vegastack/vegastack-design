@@ -1,4 +1,4 @@
-// @vegastack basis-badge@0.155.0 sha256-pQhCubknYmCaNlumaz8MjOuw/1Cu17IaRrtAXSXJDIc=
+// @vegastack basis-badge@0.155.0 sha256-g2W8WWnuIRhnOyhK1YvghaaQJs1nIp/YDXfEStVRlOI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,25 +9,28 @@ import { BASIS_DESCRIPTIONS, BASIS_LABELS } from "@/lib/chart-format";
  * BasisBadge — how a number was arrived at, on chart cards, stat cards and cost cells (plan P-4:
  * every value carries a basis). A label, not a status: it wears a decorative tag hue, so Billed
  * never reads as "good" or Unknown as "failed". `measured` is the default and shows nothing unless
- * `showMeasured` asks for it (a key of bases, a Basis column). 20px tall, so it sits on a title or
- * a value line without growing it.
+ * `showMeasured` asks for it (chart cards and KPI tiles, a key of bases, a Basis column). A borderless
+ * pill, 20px tall (18px `sm`), so it sits on a title or a value line without growing it.
  *
  * Server-safe: no hooks.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Each basis's tag-hue classes (static literals, so the scanner sees them). */
 const BASIS_CLASSES: Record<ChartBasis, string> = {
-  measured: "border-border bg-muted text-muted-foreground",
-  estimated: "border-tag-blue-text/30 bg-tag-blue-subtle text-tag-blue-text",
-  billed: "border-tag-green-text/30 bg-tag-green-subtle text-tag-green-text",
-  included:
-    "border-tag-purple-text/30 bg-tag-purple-subtle text-tag-purple-text",
-  missing:
-    "border-tag-yellow-text/30 bg-tag-yellow-subtle text-tag-yellow-text",
-  unknown:
-    "border-tag-yellow-text/30 bg-tag-yellow-subtle text-tag-yellow-text",
-  agent: "border-tag-orange-text/30 bg-tag-orange-subtle text-tag-orange-text",
+  measured: "bg-muted text-muted-foreground",
+  estimated: "bg-tag-blue-subtle text-tag-blue-text",
+  billed: "bg-tag-green-subtle text-tag-green-text",
+  included: "bg-tag-purple-subtle text-tag-purple-text",
+  missing: "bg-tag-yellow-subtle text-tag-yellow-text",
+  unknown: "bg-tag-yellow-subtle text-tag-yellow-text",
+  agent: "bg-tag-orange-subtle text-tag-orange-text",
 };
+
+/** The two heights: 20px on a title or a value line, 18px on a KPI tile's last line. */
+const SIZE_CLASSES = {
+  default: "h-5 px-1.5",
+  sm: "h-4.5 px-1.5",
+} as const;
 
 /** Props for `BasisBadge`. */
 export interface BasisBadgeProps extends Omit<
@@ -42,6 +45,11 @@ export interface BasisBadgeProps extends Omit<
    * @default false
    */
   showMeasured?: boolean;
+  /**
+   * `default` (20px) beside a title or in a cell; `sm` (18px) on a KPI tile's last line.
+   * @default "default"
+   */
+  size?: "default" | "sm";
 }
 
 /**
@@ -51,10 +59,13 @@ export interface BasisBadgeProps extends Omit<
  * <BasisBadge basis="estimated" />
  * @example
  * <BasisBadge basis="measured" showMeasured />
+ * @example
+ * <BasisBadge basis="estimated" size="sm" />
  */
 export function BasisBadge({
   basis,
   showMeasured = false,
+  size = "default",
   className,
   ...props
 }: BasisBadgeProps) {
@@ -63,9 +74,11 @@ export function BasisBadge({
     <span
       data-slot="basis-badge"
       data-basis={basis}
+      data-size={size}
       title={BASIS_DESCRIPTIONS[basis]}
       className={cn(
-        "inline-flex h-5 w-fit shrink-0 items-center rounded-chip border px-1.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit shrink-0 items-center rounded-chip text-xs font-medium whitespace-nowrap",
+        SIZE_CLASSES[size],
         BASIS_CLASSES[basis],
         className,
       )}

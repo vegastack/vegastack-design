@@ -20,18 +20,28 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 
 <KpiGrid>
   <KpiCard
-    label="Runs"
-    value="1,284"
-    hint="Every agent run that started in the last 7 days."
-    delta={{ text: "↑ 12% vs last week", direction: "up", tone: "positive" }}
+    label="Hours recorded"
+    value="9.6"
+    unit="h"
+    hint="Meeting and clip recording time in the range."
+    delta={{
+      text: "↑ 2.1 h",
+      vs: "vs previous",
+      direction: "up",
+      tone: "positive",
+    }}
+    basis="measured"
+    note="Since 4 Sep"
     spark={[12, 15, 14, 18, 17, 21, 24]}
   />
 </KpiGrid>;
 ```
 
-`KpiCard` is one headline number at the top of a dashboard: the `lg` `Stat` inside a `Card`, with
-an optional (i) hint beside the label, a delta line, a sparkline and a link to the list behind the
-number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 10rem-or-wider tiles per row as fit,
+`KpiCard` is one headline number at the top of a dashboard, in four lines: the label (one line,
+with an optional (i) hint); the value with its muted `unit` ("h", "GB", "of 22") and a 72 × 28
+sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted) or a `notice` chip
+("Since 2 Dec", "Too few views"); and the `basis` badge — Measured included — with the freshness
+(`note`: "Since 2 Dec", "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 10rem-or-wider tiles per row as fit,
 two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
 rather than truncate.
 
@@ -60,8 +70,11 @@ too. Past six it fits as many 10rem tiles as there is room for.
 
 `density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): from
 17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
-fills every row fits, and three-line tiles (no sparkline) with 10px above and below, 6px between
-lines and a 20px value.
+fills every row fits, and tiles with no sparkline, 10px above and below and a 20px value.
+
+### Change, notice and basis
+
+<ComponentPreview name="kpiCardChange" file="components/preview/kpi-card.tsx" />
 
 ### Tone and series
 
@@ -74,22 +87,22 @@ measure's charts. A `tone` other than `neutral` wins. Never colour a tile with c
 
 ### No value
 
-`value={null}` shows a muted "—" at the value's size, and `empty` says why under it ("Needs 5
-ratings", "No runs yet"). It is one rule for every tile: never a sentence where the number goes,
+`value={null}` shows a muted "—" at the value's size, and `empty` says why in a chip on the change
+line ("Too few views", "No runs yet"). It is one rule for every tile: never a sentence where the number goes,
 never a 0 for a value that is not known.
 
 ### Sparkline
 
 `spark` draws only when at least three points hold data: one or two days of data after weeks of
-zeros reads as a flat line and a cliff, not a trend. It is a line over a soft area, from zero, in the
-tile's tone or series.
+zeros reads as a flat line and a cliff, not a trend. It is a 72 × 28 line over a faint area beside
+the value, from zero, in the tile's tone or series; with no trend the value line keeps its height.
 
 ### Edge cases
 
-In a `KpiGrid` each tile's label, value, delta and sparkline share the row's lines, so the values in
-a row sit on one line even when one label wraps to two. A long label wraps, a big value wraps rather
-than truncating, a tile with no value keeps its size,
-and a narrow container stacks the tiles.
+In a `KpiGrid` each tile's four lines share the row's lines, so the values in a row sit on one line
+whichever lines a neighbour leaves out. A long label is cut with an ellipsis, a big value wraps
+rather than truncating, a tile with no value keeps its size, and a narrow container stacks the
+tiles.
 
 <ComponentPreview name="kpiCardEdges" file="components/preview/kpi-card.tsx" />
 
@@ -97,8 +110,9 @@ and a narrow container stacks the tiles.
 
 `direction` says which way the number moved; `tone` says whether that is good. They are separate
 because up is not always good: more failures go up in `text-destructive-text`, a latency that falls
-reads `text-success-text`, and `neutral` stays `text-muted-foreground`. Write the change in words or
-with a sign — colour is never the only signal.
+reads `text-success-text`, a number worth watching reads `warning` (`text-warning-text`), and
+`neutral` stays `text-muted-foreground`. Put the arrow and the amount in `text` and what it is
+measured against in `vs`, so only the change takes the colour — colour is never the only signal.
 
 ### Linked tiles
 
@@ -110,8 +124,8 @@ label, never a button inside a link.
 
 ### Loading and empty
 
-`loading` shows the `lg` `StatSkeleton` and a sparkline-height bar, so the tile is the same size
-loading as loaded.
+`loading` shows the label and value bars and a change-line bar, so a row doesn't shift as its tiles
+load.
 
 <ComponentPreview name="kpiCardStates" file="components/preview/kpi-card.tsx" />
 
@@ -160,7 +174,7 @@ loading as loaded.
 />
 
 <DoDont
-  do="Pass value={null} with an empty line (Needs 5 ratings) when there is no value."
+  do="Pass value={null} with an empty chip (Too few views) when there is no value."
   dont="Put a sentence such as Not enough ratings in the value, or show 0 for an unknown value."
 />
 
