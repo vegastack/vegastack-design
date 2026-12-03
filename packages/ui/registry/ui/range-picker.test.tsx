@@ -79,3 +79,29 @@ test("an unfinished custom range is dropped when the calendar closes", async () 
   );
   await vi.waitFor(() => expect(trigger.textContent).toBe(before));
 });
+
+test("Custom range closes the menu and opens the calendar at once", async () => {
+  const today = todayIn("UTC");
+  function Controlled() {
+    const [value, setValue] = React.useState<AnalyticsRange>({
+      preset: "last-30-days",
+      from: today,
+      to: today,
+      compare: false,
+    });
+    return (
+      <RangePicker value={value} onValueChange={setValue} timeZone="UTC" />
+    );
+  }
+  const screen = await render(<Controlled />);
+  await screen.getByRole("button", { name: "Last 30 days" }).click();
+  await screen.getByRole("menuitemradio", { name: "Custom range" }).click();
+  await vi.waitFor(() =>
+    expect(document.querySelector('[role="menu"]')).toBeNull(),
+  );
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="date-range-picker-content"]'),
+    ).not.toBeNull(),
+  );
+});

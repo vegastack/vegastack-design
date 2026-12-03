@@ -6757,6 +6757,32 @@ test("slashActions: insertContent puts a block at the caret", async () => {
   await vi.waitFor(() => expect(lastValue(onValueChange)).toBe("> Hi"));
 });
 
+test("slash menu: a host item whose label is the query comes before a built-in matched only by keyword", async () => {
+  const onSelect = vi.fn();
+  const screen = await markdownEditor({
+    // Diagram is offered only with a view that draws ```mermaid.
+    blockViews: {
+      mermaid: { label: "Diagram", render: (source) => <p>{source}</p> },
+    },
+    slashActions: [{ id: "chart", label: "Chart", icon: <span />, onSelect }],
+  });
+  await screen.getByRole("textbox", { name: "Notes" }).click();
+  // Diagram's keywords say "chart"; Chart's label is the query.
+  await userEvent.keyboard("/chart");
+  await vi.waitFor(() => {
+    const options = [
+      ...suggestionMenu("slash")!.querySelectorAll(
+        '[data-slot="suggestion-menu-option"]',
+      ),
+    ].map((each) => each.textContent ?? "");
+    expect(options).toHaveLength(2);
+    expect(options[0]).toMatch(/^Chart/);
+    expect(options[1]).toMatch(/^Diagram/);
+  });
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(onSelect).toHaveBeenCalledOnce());
+});
+
 const TASK_ROWS =
   "- [ ] [@Order glass](mention://task/t1) — To do\n- [x] [@Fix scaffolding](mention://task/t2) — Done";
 const TASK_LIST = `:::tasks{id="lb_9f2c" v="1" status="open" x-new="kept"}\n${TASK_ROWS}\n:::`;

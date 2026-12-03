@@ -174,7 +174,10 @@ Inside, it composes these pieces:
 There is no toolbar. Type <kbd>/</kbd> for a filterable block menu under the headings Text
 (text, headings 1–4), Lists (bulleted, numbered, checklist), Blocks (quote, callout, toggle,
 divider, code block, diagram, table), Media (image, video, audio, file) and Insert (a link, then the
-host's own items); a filtered list drops the headings. `slashCommands` limits it, and
+host's own items); a filtered list drops the headings and puts the items whose name the query
+spells first (`/chart` is a host's Chart before Diagram, whose keywords say "chart"), so
+
+<kbd>Enter</kbd> picks what was typed. `slashCommands` limits it, and
 `blocks` limits every surface at once ([memory mode](#memory-mode-allowed-blocks-line-asides-and-line-menus)).
 Pasting from Notion keeps its to-dos as a checklist and its callouts as callouts (its HTML, and its Markdown's `<aside>`). Select text for a bubble menu with Turn into, bold, italic, strikethrough, inline code, link and
 clear formatting. Every menu floats in a portal on `<body>` and flips to stay in view, so no
