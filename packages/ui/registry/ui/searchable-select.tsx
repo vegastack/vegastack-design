@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.155.0 sha256-9vm4oWRC5RQoGYyrmH5O80fx/dZrCUICyCEbRz8Dn+o=
+// @vegastack searchable-select@0.155.0 sha256-YPTPADA16qr0ub1oNi5KSxBNzytDYtbPXhjSPvVaoOk=
 
 "use client";
 
@@ -193,6 +193,12 @@ export interface SearchableSelectProps<
    * @default undefined
    */
   renderTriggerValue?: (selected: Item[]) => string;
+  /**
+   * Draws the trigger's text as nodes (a muted name before a value), while `renderTriggerValue`
+   * still gives its accessible name. Only read with `renderTriggerValue`.
+   * @default undefined
+   */
+  renderTriggerContent?: (selected: Item[]) => React.ReactNode;
   /**
    * Replace the whole trigger with your own element — a `RecordChip`, an inline pill — for a
    * picker that lives in a chip row: return the element to render as the trigger, built from
@@ -518,6 +524,7 @@ export function SearchableSelect<
   retryLabel = "Try again",
   countLabel = (n) => `${n} selected`,
   renderTriggerValue,
+  renderTriggerContent,
   renderTrigger,
   isItemEqualToValue,
   itemToStringLabel,
@@ -1057,7 +1064,9 @@ export function SearchableSelect<
                 if (renderTriggerValue)
                   return (
                     <span className={valueClass}>
-                      {renderTriggerValue(list)}
+                      {renderTriggerContent
+                        ? renderTriggerContent(list)
+                        : renderTriggerValue(list)}
                     </span>
                   );
                 if (list.length === 0)
