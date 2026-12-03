@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.157.0 sha256-07mpZcZ4dmOC90dRTa8yxxUaSIgKRMpBp/nuF8Hu6bI=
+// @vegastack chart-view@0.157.0 sha256-fgHDcHUBKkb35RR6K1M9L+WlqiDzWkLzzTHv5MXQn/A=
 
 "use client";
 
@@ -346,6 +346,15 @@ export function ChartTableView({
   );
 }
 
+/** A donut draws its legend beside it from this container width, in rem (the placeholder's `@[30rem]`). */
+const DONUT_BESIDE_REM = 30;
+
+/** The root font size in px (16 where there is no document: a server render never draws). */
+function rootFontPx(): number {
+  if (typeof document === "undefined") return 16;
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+}
+
 /**
  * The plot's width, measured; `fallback` until the first measure. `measured` turns true once the
  * width is read (before the first paint on the client), so nothing is drawn at a width the plot
@@ -554,7 +563,10 @@ function Plot({
   };
 
   const legend = hideLegend ? [] : scene.legend;
-  const beside = scene.drawn === "donut" && width >= 480;
+  // A donut's legend goes beside it from 30rem: in rem, so the placeholder's container query and the
+  // drawn chart agree whatever the reader's font size.
+  const beside =
+    scene.drawn === "donut" && width >= DONUT_BESIDE_REM * rootFontPx();
   // Until the width is known (a server render, before hydration), only the plot's space: drawn at
   // a guessed width it would be scaled, its text shrunk and its legend placed for another width.
   // The footprint the measured chart will have, laid out by CSS from the real width (a server render
@@ -568,7 +580,10 @@ function Plot({
         data-slot="chart-plot"
         data-kind={scene.kind}
         data-measuring=""
-        className="@container/plot min-w-0"
+        className="@container/plot w-full min-w-0"
+        // Containment drops the content's width; in a content-sized layout the plot is as wide as
+        // the width a first render assumes, as it always was.
+        style={{ containIntrinsicInlineSize: CHART_WIDTHS[layout] }}
       >
         <div
           className={cn(

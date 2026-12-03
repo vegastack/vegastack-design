@@ -269,3 +269,36 @@ test("before it measures, a wide donut's footprint is the drawn one: legend besi
     Math.abs(el.getBoundingClientRect().height - before),
   ).toBeLessThanOrEqual(1);
 });
+
+test("a chart in a content-sized flex row still measures and draws", async () => {
+  const screen = await render(
+    <div style={{ display: "flex", width: 600 }}>
+      <Chart payload={line} />
+    </div>,
+  );
+  await expect
+    .element(screen.getByRole("group", { name: "Active people" }))
+    .toBeInTheDocument();
+});
+
+test("a donut's legend side switches at 30rem, the placeholder's container query", async () => {
+  const rem =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  for (const [width, side] of [
+    [30 * rem - 10, "column"],
+    [30 * rem + 10, "row"],
+  ] as const) {
+    const screen = await render(
+      <div style={{ width }}>
+        <Chart payload={shares} />
+      </div>,
+    );
+    const plot = screen.getByRole("group", { name: "Open by status" });
+    await expect.element(plot).toBeInTheDocument();
+    const el = plot
+      .element()
+      .closest('[data-slot="chart-plot"]') as HTMLElement;
+    expect(getComputedStyle(el).flexDirection).toBe(side);
+    screen.unmount();
+  }
+});
