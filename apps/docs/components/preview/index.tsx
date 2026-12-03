@@ -41,6 +41,8 @@ export * from "./chart-card";
 export * from "./meter";
 export * from "./funnel-chart";
 export * from "./cohort-grid";
+export * from "./stack-bar";
+export * from "./change-line";
 export * from "./data-cells";
 export * from "./range-picker";
 export * from "./property-list";

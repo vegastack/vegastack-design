@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 843,
-    "components": 246,
+    "totalRegistryItems": 845,
+    "components": 248,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 40,
     "Navigation/layout": 27,
     "Overlays": 23,
-    "Data display": 60,
+    "Data display": 62,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -191,6 +191,8 @@
       "chart-card",
       "meter",
       "funnel-chart",
+      "stack-bar",
+      "change-line",
       "cohort-grid",
       "data-cells",
       "table",
@@ -17251,6 +17253,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "compareLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/range-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -17326,6 +17337,10 @@
       "dataAttributes": {
         "RangePicker": {
           "attributes": [
+            {
+              "name": "data-appearance",
+              "values": []
+            },
             {
               "name": "data-slot",
               "values": ["range-picker", "range-picker-zone"]
@@ -25829,7 +25844,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["chart-table"]
+              "values": ["chart-table", "chart-table-list"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -25916,6 +25935,15 @@
         {
           "name": "ChartFullScreenProps",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/chart-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartStartsEarly",
+          "kind": "function",
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
@@ -26021,8 +26049,9 @@
                 "chart-card-filters",
                 "chart-card-freshness",
                 "chart-card-provenance",
-                "chart-card-skeleton",
-                "chart-full-screen"
+                "chart-full-screen",
+                "chart-full-screen-chart",
+                "chart-full-screen-data"
               ]
             }
           ],
@@ -26031,18 +26060,22 @@
         "ChartCard": {
           "attributes": [
             {
+              "name": "data-attached",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "chart-card",
                 "chart-card-actions",
                 "chart-card-body",
-                "chart-card-empty",
-                "chart-card-error",
+                "chart-card-chat",
                 "chart-card-footer",
                 "chart-card-freshness",
                 "chart-card-header",
                 "chart-card-provenance",
-                "chart-card-skeleton"
+                "chart-card-sources",
+                "chart-card-subtitle"
               ]
             },
             {
@@ -26278,6 +26311,257 @@
             {
               "name": "data-slot",
               "values": ["funnel-chart", "funnel-step"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "stack-bar",
+      "registryType": "registry:ui",
+      "title": "Stack Bar",
+      "summary": "Parts of one whole as one segmented bar with a row per part: its count and share, worked out once from whole numbers; colour by meaning, never order.",
+      "status": "stable",
+      "since": "0.158.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/stack-bar.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StackBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/stack-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "stackBarColors",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/stack-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StackBarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/stack-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StackBarSegment",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/stack-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "toned-parts", "empty-parts-hidden"],
+          "evidence": "packages/ui/registry/ui/stack-bar.tsx + packages/ui/registry/ui/stack-bar.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["list-labelled-parts", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/stack-bar.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/stack-bar.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Follows its container's width; text truncates or the table scrolls sideways inside its own box."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/stack-bar",
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones",
+        "@vegastack/chart"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/stack-bar.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "stack-bar",
+      "dataAttributes": {
+        "StackBar": {
+          "attributes": [
+            {
+              "name": "data-key",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "stack-bar",
+                "stack-bar-bar",
+                "stack-bar-row",
+                "stack-bar-rows",
+                "stack-bar-total"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "change-line",
+      "registryType": "registry:ui",
+      "title": "Change Line",
+      "summary": "One plain line that says what changed in a period: a lead, each figure with its change in its tone, a muted tail and one action; stacks in a narrow container.",
+      "status": "stable",
+      "since": "0.158.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/change-line.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChangeLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChangeLineItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChangeLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "with-action", "stacked-narrow"],
+          "evidence": "packages/ui/registry/ui/change-line.tsx + packages/ui/registry/ui/change-line.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "paragraph-with-hidden-separators",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/change-line.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/change-line.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Container query: one line from 36rem, stacked under it with the action at full width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The tooltip's own motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/change-line",
+      "registryDependencies": [],
+      "npmDependencies": ["@vegastack/design@^0.38.0"],
+      "testFiles": ["packages/ui/registry/ui/change-line.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "change-line",
+      "dataAttributes": {
+        "ChangeLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "change-line",
+                "change-line-action",
+                "change-line-frame",
+                "change-line-item",
+                "change-line-lead",
+                "change-line-tail"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -26641,6 +26925,10 @@
           "attributes": [
             {
               "name": "data-basis",
+              "values": []
+            },
+            {
+              "name": "data-size",
               "values": []
             },
             {
@@ -29469,9 +29757,12 @@
               "name": "data-slot",
               "values": [
                 "kpi-card",
+                "kpi-card-change",
                 "kpi-card-content",
                 "kpi-card-meta",
-                "kpi-card-note"
+                "kpi-card-note",
+                "kpi-card-notice",
+                "kpi-card-unit"
               ]
             },
             {
@@ -63452,6 +63743,15 @@
         {
           "name": "UNKNOWN_COLOR",
           "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "toneColor",
+          "kind": "function",
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",

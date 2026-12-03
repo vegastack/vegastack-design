@@ -163,6 +163,8 @@
     "meter",
     "funnel-chart",
     "cohort-grid",
+    "stack-bar",
+    "change-line",
     "data-cells",
     "timeline",
     "milestone-list",

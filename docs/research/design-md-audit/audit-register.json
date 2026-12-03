@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "440d33b9ae573e906044fe3bf80efc104629f9602d4b6ca07a44a27f4fd22e34",
+  "contractSha256": "f72d67fe607488ee4990e6d345f826cd391a514869c79f6b9f188b966c8cf67d",
   "expectedCounts": {
-    "totalRegistryItems": 843,
-    "components": 246,
+    "totalRegistryItems": 845,
+    "components": 248,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -1223,6 +1223,28 @@
         "packages/ui/registry/ui/funnel-chart.tsx"
       ],
       "docsSlug": "/docs/components/funnel-chart",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "stack-bar",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/stack-bar.tsx"
+      ],
+      "docsSlug": "/docs/components/stack-bar",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "change-line",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/change-line.tsx"
+      ],
+      "docsSlug": "/docs/components/change-line",
       "contractStatus": "reconciled"
     },
     {

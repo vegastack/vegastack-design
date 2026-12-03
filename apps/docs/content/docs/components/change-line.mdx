@@ -1,0 +1,64 @@
+---
+title: Change Line
+description: "One plain line that says what changed in a period: each figure with its change, and one action."
+audience: public
+registry: change-line
+status: stable
+since: 0.158.0
+a11y: A paragraph; changes carry arrows and numbers, not colour alone
+preview: changeLine
+---
+
+## Install
+
+<InstallSteps name="change-line" />
+
+## Usage
+
+```tsx
+import { ChangeLine } from "@/components/ui/change-line";
+
+<ChangeLine
+  lead="This week"
+  items={[
+    {
+      value: "9",
+      label: "people active",
+      change: { text: "↓ 2", tone: "negative" },
+    },
+    { value: "+64 MB", label: "stored" },
+  ]}
+  action={
+    <Button variant="secondary" size="sm">
+      Ask AI
+    </Button>
+  }
+/>;
+```
+
+The figures are worked out from the numbers, not written by a model. No card and no border: it
+reads as a sentence above a page's tiles. Under 36rem of width it stacks: the lead, one figure per
+line, then the action at full width.
+
+<ComponentPreview name="changeLine" file="components/preview/change-line.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-line.tsx"
+  name="ChangeLineProps"
+/>
+
+## Accessibility
+
+- One paragraph; the dots between figures are hidden from screen readers.
+- Each change carries its arrow and number, so its colour is never the only signal.
+
+<StatesTested name="change-line" />
+
+## Do / Don't
+
+<DoDont
+  do="Lead with the period and keep to the four or five figures that matter."
+  dont="Wrap it in a card or write sentences into it; the tiles below carry the detail."
+/>

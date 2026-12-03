@@ -1,0 +1,72 @@
+---
+title: Stack Bar
+description: "Parts of one whole as one segmented bar, with a row per part: its count and its share."
+audience: public
+registry: stack-bar
+status: stable
+since: 0.158.0
+a11y: List of parts; each reads with its count and share
+preview: stackBar
+---
+
+## Install
+
+<InstallSteps name="stack-bar" />
+
+## Usage
+
+```tsx
+import { StackBar } from "@/components/ui/stack-bar";
+
+<StackBar
+  total="304 open"
+  label="Open tasks by status"
+  segments={[
+    { key: "backlog", label: "Backlog", value: 18, tone: "neutral" },
+    { key: "todo", label: "Todo", value: 251 },
+    { key: "progress", label: "In progress", value: 25 },
+  ]}
+/>;
+```
+
+A total line, a 12px bar split into segments with 2px between them, and a row per part with its
+swatch, count and share, right-aligned. The shares are worked out once from the whole numbers you
+pass. Parts with nothing in them are left out. Put it in a [ChartCard](/docs/components/chart-card)
+for the title, basis and actions; give the card the payload too, and it keeps the table view, the
+CSV and full screen.
+
+<ComponentPreview name="stackBar" file="components/preview/stack-bar.tsx" />
+
+## Examples
+
+### Outcomes keep their colour
+
+Colour follows meaning, never order. A part that has one names its `tone`: finished `success`,
+failed `danger`, stopped `warning`, waiting `info`, a bucket the reader can't open `neutral`. The
+rest take the calm categorical hues in list order, counted apart from the toned parts.
+
+<ComponentPreview
+  name="stackBarOutcomes"
+  file="components/preview/stack-bar.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/stack-bar.tsx"
+  name="StackBarProps"
+/>
+
+## Accessibility
+
+- The bar is decorative; the rows are a list, each read as "Todo: 251, 83%".
+- Colour is never the only signal: every part is named with its count and share.
+
+<StatesTested name="stack-bar" />
+
+## Do / Don't
+
+<DoDont
+  do="Use a stack bar when the parts and their sizes both matter: tasks by status, runs by outcome, storage by kind."
+  dont="Use it for change over time; use a stacked bar chart."
+/>

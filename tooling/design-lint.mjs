@@ -473,7 +473,7 @@ function importantModifierTokens(lit) {
 // chart itself, not an icon (web app workspace-analytics plan §18.1, operator batch approval
 // 02-12-2026).
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|status-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view)\.tsx$/;
+  /(?:^|\/)(?:empty|status-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
