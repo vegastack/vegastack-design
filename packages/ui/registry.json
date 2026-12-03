@@ -2556,7 +2556,7 @@
         }
       ],
       "meta": {
-        "version": "0.156.3",
+        "version": "0.157.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -15676,7 +15676,7 @@
         }
       ],
       "meta": {
-        "version": "0.156.0",
+        "version": "0.157.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }
@@ -15716,7 +15716,7 @@
         }
       ],
       "meta": {
-        "version": "0.156.1",
+        "version": "0.157.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }

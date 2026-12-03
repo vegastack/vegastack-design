@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.157.0
+
+### Minor Changes
+
+- [#1130](https://github.com/vegastack/vegastack-design/pull/1130) [`d143381`](https://github.com/vegastack/vegastack-design/commit/d14338102f71082eb6924f5088f543723b51f963) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Chart Card, Chart and `buildChartScene`/`chartTable` take `valueText`: a host's own words for a value in the tooltip and the table view (a cost exact to the cent, "At least $3.10"), by column, row and row index; `undefined` keeps the format. Axis ticks and in-plot labels stay numeric.
+
 ## 0.156.4
 
 ### Patch Changes

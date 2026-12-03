@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.157.0] — December 3, 2026
+
+<!-- assembled from 1 changeset: 03951dfddd52 -->
+
+### 🔧 Changed components
+
+- Chart Card, Chart and `buildChartScene`/`chartTable` take `valueText`: a host's own words for a value in the tooltip and the table view (a cost exact to the cent, "At least $3.10"), by column, row and row index; `undefined` keeps the format. Axis ticks and in-plot labels stay numeric.
+  [`d143381`](https://github.com/VegaStack/vegastack-design/commit/d143381)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.156.4 → 0.157.0.
+
 ## [0.156.4] — December 3, 2026
 
 <!-- assembled from 1 changeset: 8c30cede8c2d -->
