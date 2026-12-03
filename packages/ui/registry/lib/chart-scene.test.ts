@@ -39,6 +39,24 @@ test("the static SVG stands alone: fixed size, resolved colours, no scripts or r
   expect(renderChartSvg(bars, { theme: "dark" }).svg).not.toBe(a.svg);
 });
 
+test("the static frame wraps a long takeaway onto up to three lines instead of cutting it", () => {
+  const summary =
+    "Open has the most rows this month at 1,234 of 5,678, ahead of Done at 1,020 and In review at 870, while Blocked fell to 12 after the release on the fourth.";
+  const short = renderChartSvg(bars, { width: "page" });
+  const long = renderChartSvg(
+    { ...bars, spec: { ...bars.spec, summary } },
+    { width: "page" },
+  );
+  const lines = [
+    ...long.svg.matchAll(
+      /<text x="0" y="(?:38|54|70)" font-size="12"[^>]*>([^<]*)</gu,
+    ),
+  ].map((m) => m[1]!);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.join(" ")).toBe(summary);
+  expect(long.height).toBe(short.height + 16 * (lines.length - 1));
+});
+
 test("an invalid payload exports its summary, never a blank image", () => {
   const out = renderChartSvg({ ...bars, spec: { ...bars.spec, y: "nope" } });
   expect(out.svg).toContain(bars.spec.summary.slice(0, 20));

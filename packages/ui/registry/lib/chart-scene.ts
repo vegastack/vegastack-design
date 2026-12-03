@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.156.0 sha256-t7RwdQOelgekdxqAptQ4iNwzM12V6kwqkbT0Yff1AHw=
+// @vegastack chart-scene@0.156.0 sha256-7U4x65WM6SpsDC8olY2OgfWr7lfZo3B1rLWR9KO+/2U=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -227,6 +227,38 @@ export function fitText(text: string, px: number, size: number): string {
   const max = Math.floor(px / glyph(size));
   if (text.length <= max) return text;
   return max <= 1 ? "…" : `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+/**
+ * Text broken at spaces into lines that fit `px`, at most `lines` of them; a word longer than a
+ * line is cut, and the last line ends in an ellipsis when words are left over.
+ */
+export function wrapText(
+  text: string,
+  px: number,
+  size: number,
+  lines: number,
+): string[] {
+  const max = Math.max(1, Math.floor(px / glyph(size)));
+  const out: string[] = [];
+  let line = "";
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i]!;
+    const next = line ? `${line} ${word}` : word;
+    if (next.length <= max) {
+      line = next;
+      continue;
+    }
+    if (line) out.push(line);
+    line = word.length > max ? fitText(word, px, size) : word;
+    if (out.length === lines - 1) {
+      // The last line takes the rest, cut with an ellipsis when it overflows.
+      return [...out, fitText(words.slice(i).join(" "), px, size)];
+    }
+  }
+  if (line) out.push(line);
+  return out;
 }
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
@@ -1733,7 +1765,7 @@ export interface RenderChartSvgOptions {
   width?: ChartWidth;
   /** @default "light" */
   theme?: "light" | "dark";
-  /** Draw the title, summary, legend and source around the chart. @default true */
+  /** Draw the title, the summary (wrapped on up to three lines), legend and source around the chart. @default true */
   frame?: boolean;
   /** The workspace's date order. */
   dateFormat?: DateFormat;
@@ -1773,10 +1805,14 @@ export function renderChartSvg(
     parts.push(
       `<text x="0" y="18" font-size="14" font-weight="600" fill="${color(INK)}">${esc(fitText(scene.title, width, 14))}</text>`,
     );
-    parts.push(
-      `<text x="0" y="38" font-size="12" fill="${color(MUTED_INK)}">${esc(fitText(scene.summary, width, 12))}</text>`,
+    // The takeaway in full where it fits: up to three lines, 16px apart.
+    const summary = wrapText(scene.summary, width, 12, 3);
+    summary.forEach((line, i) =>
+      parts.push(
+        `<text x="0" y="${38 + i * 16}" font-size="12" fill="${color(MUTED_INK)}">${esc(line)}</text>`,
+      ),
     );
-    y = 56;
+    y = 56 + Math.max(0, summary.length - 1) * 16;
   }
   const bodyY = y;
   const legendBeside = scene.drawn === "donut" && width >= 480;
