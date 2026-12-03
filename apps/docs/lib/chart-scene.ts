@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.156.0 sha256-7U4x65WM6SpsDC8olY2OgfWr7lfZo3B1rLWR9KO+/2U=
+// @vegastack chart-scene@0.156.0 sha256-q0BpR8IQi0fXpLzQnZYA0iuku9upGmFnZCcglLgn1Y4=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -240,25 +240,22 @@ export function wrapText(
   lines: number,
 ): string[] {
   const max = Math.max(1, Math.floor(px / glyph(size)));
-  const out: string[] = [];
-  let line = "";
   const words = text.split(/\s+/).filter(Boolean);
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i]!;
-    const next = line ? `${line} ${word}` : word;
-    if (next.length <= max) {
-      line = next;
-      continue;
-    }
-    if (line) out.push(line);
-    line = word.length > max ? fitText(word, px, size) : word;
-    if (out.length === lines - 1) {
-      // The last line takes the rest, cut with an ellipsis when it overflows.
-      return [...out, fitText(words.slice(i).join(" "), px, size)];
-    }
-  }
-  if (line) out.push(line);
-  return out;
+  // Every line greedily, with the index of the word each starts at.
+  const all: { text: string; from: number }[] = [];
+  words.forEach((word, i) => {
+    const last = all[all.length - 1];
+    if (last && `${last.text} ${word}`.length <= max) last.text += ` ${word}`;
+    else all.push({ text: fitText(word, px, size), from: i });
+  });
+  const keep = Math.max(1, lines);
+  if (all.length <= keep) return all.map((l) => l.text);
+  // The last line takes the rest, cut with an ellipsis.
+  const rest = words.slice(all[keep - 1]!.from).join(" ");
+  return [
+    ...all.slice(0, keep - 1).map((l) => l.text),
+    fitText(rest, px, size),
+  ];
 }
 
 const round1 = (v: number) => Math.round(v * 10) / 10;

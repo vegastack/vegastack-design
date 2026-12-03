@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { ChartPayload } from "./chart-spec";
-import { buildChartScene, renderChartSvg } from "./chart-scene";
+import { buildChartScene, renderChartSvg, wrapText } from "./chart-scene";
 
 const bars: ChartPayload = {
   spec: {
@@ -37,6 +37,16 @@ test("the static SVG stands alone: fixed size, resolved colours, no scripts or r
   expect(renderChartSvg(bars, { width: "page" }).svg).toBe(a.svg);
   expect(renderChartSvg(bars, { width: "chat" }).width).toBe(560);
   expect(renderChartSvg(bars, { theme: "dark" }).svg).not.toBe(a.svg);
+});
+
+test("wrapText keeps to its line budget, cutting only the last line", () => {
+  expect(wrapText("one two three four", 30, 10, 1)).toEqual(["one…"]);
+  expect(wrapText("one two three four five", 60, 10, 2)).toEqual([
+    "one two",
+    "three fou…",
+  ]);
+  expect(wrapText("one two", 600, 10, 3)).toEqual(["one two"]);
+  expect(wrapText("   ", 600, 10, 3)).toEqual([]);
 });
 
 test("the static frame wraps a long takeaway onto up to three lines instead of cutting it", () => {
