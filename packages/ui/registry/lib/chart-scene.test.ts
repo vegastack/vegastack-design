@@ -471,6 +471,7 @@ test("valueText words every tooltip and the table view by row index; undefined k
         { agent: "A", cost: 10, before: 5 },
         { agent: "B", cost: 20, before: 7 },
       ],
+      meta: { basis: "measured" },
     },
     { valueText },
   );
@@ -499,6 +500,7 @@ test("valueText words every tooltip and the table view by row index; undefined k
         { name: "a", n: 1 },
         { name: "b", n: 3 },
       ],
+      meta: { basis: "measured" },
     },
     { valueText },
   );
@@ -525,6 +527,7 @@ test("valueText words every tooltip and the table view by row index; undefined k
         { hour: "9", day: "Mon", n: 1 },
         { hour: "10", day: "Mon", n: 4 },
       ],
+      meta: { basis: "measured" },
     },
     { valueText },
   );
