@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.157.0 sha256-BBQTGU/71iO3XiEb04ULmhPO7Ds9qbPBeSxhgkKxTGo=
+// @vegastack chart-view@0.157.0 sha256-fgHDcHUBKkb35RR6K1M9L+WlqiDzWkLzzTHv5MXQn/A=
 
 "use client";
 
@@ -346,16 +346,40 @@ export function ChartTableView({
   );
 }
 
-/** The plot's width, measured; `fallback` until the first measure. */
+/** A donut draws its legend beside it from this container width, in rem (the placeholder's `@[30rem]`). */
+const DONUT_BESIDE_REM = 30;
+
+/** The root font size in px (16 where there is no document: a server render never draws). */
+function rootFontPx(): number {
+  if (typeof document === "undefined") return 16;
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+}
+
+/**
+ * The plot's width, measured; `fallback` until the first measure. `measured` turns true once the
+ * width is read (before the first paint on the client), so nothing is drawn at a width the plot
+ * doesn't have: a server render, and the page until it hydrates, would otherwise show the
+ * fallback's layout scaled into a narrower box — shrunken text, a donut's legend beside it and
+ * clipped.
+ */
 function useWidth(fallback: number) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState(fallback);
+  const [measured, setMeasured] = React.useState(false);
   React.useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    // Nothing to measure with: draw at the fallback rather than never.
+    if (!el || typeof ResizeObserver === "undefined") {
+      setMeasured(true);
+      return;
+    }
+    // Measured only by a real width: a plot mounted hidden (no width yet) waits for its reveal.
     const read = () => {
       const w = Math.round(el.clientWidth);
-      if (w > 0) setWidth(w);
+      if (w > 0) {
+        setWidth(w);
+        setMeasured(true);
+      }
     };
     read();
     // Measured in the next frame, so a width change never re-enters the observer's own loop.
@@ -370,7 +394,7 @@ function useWidth(fallback: number) {
       ro.disconnect();
     };
   }, []);
-  return [ref, width] as const;
+  return [ref, width, measured] as const;
 }
 
 /** The tooltip for a hit, kept inside the plot. */
@@ -443,7 +467,7 @@ function Plot({
   summaryId: string;
   valueText?: ChartValueText;
 }) {
-  const [ref, width] = useWidth(CHART_WIDTHS[layout]);
+  const [ref, width, measured] = useWidth(CHART_WIDTHS[layout]);
   const [hidden, setHidden] = React.useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = React.useState<number | null>(null);
   const hatch = `chart-hatch-${React.useId().replace(/:/g, "")}`;
@@ -539,7 +563,58 @@ function Plot({
   };
 
   const legend = hideLegend ? [] : scene.legend;
-  const beside = scene.drawn === "donut" && width >= 480;
+  // A donut's legend goes beside it from 30rem: in rem, so the placeholder's container query and the
+  // drawn chart agree whatever the reader's font size.
+  const beside =
+    scene.drawn === "donut" && width >= DONUT_BESIDE_REM * rootFontPx();
+  // Until the width is known (a server render, before hydration), only the plot's space: drawn at
+  // a guessed width it would be scaled, its text shrunk and its legend placed for another width.
+  // The footprint the measured chart will have, laid out by CSS from the real width (a server render
+  // knows no width): the plot's height and its legend — under the plot, or for a donut at 480 and
+  // wider (30rem, `beside`) beside it — so hydrating moves nothing but the drawing's own height.
+  if (!measured) {
+    const donut = scene.drawn === "donut";
+    return (
+      <div
+        ref={ref}
+        data-slot="chart-plot"
+        data-kind={scene.kind}
+        data-measuring=""
+        className="@container/plot w-full min-w-0"
+        // Containment drops the content's width; in a content-sized layout the plot is as wide as
+        // the width a first render assumes, as it always was.
+        style={{ containIntrinsicInlineSize: CHART_WIDTHS[layout] }}
+      >
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-3",
+            donut && "@[30rem]/plot:flex-row @[30rem]/plot:items-center",
+          )}
+        >
+          <div
+            aria-hidden
+            className={cn(
+              "w-full",
+              donut && "@[30rem]/plot:w-52 @[30rem]/plot:shrink-0",
+            )}
+            style={{ height: scene.height }}
+          />
+          {legend.length ? (
+            <ChartLegendList
+              items={legend}
+              hidden={hidden}
+              onToggle={toggle}
+              className={
+                donut
+                  ? "@[30rem]/plot:flex-col @[30rem]/plot:items-start"
+                  : undefined
+              }
+            />
+          ) : null}
+        </div>
+      </div>
+    );
+  }
   // Data a chart can't draw honestly (negatives on bars from zero, a sparse grid, bars too dense)
   // shows as the full table, every row reachable.
   if (scene.drawn === "table")

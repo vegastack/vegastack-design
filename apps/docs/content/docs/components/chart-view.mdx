@@ -84,6 +84,12 @@ Other slice the data doesn't have.
   file="components/preview/chart-view.tsx"
 />
 
+### Width
+
+The chart measures the width it has and draws at it. Until it has measured — a server render, or a
+page before it hydrates — it keeps only the plot's height and its legend, so it never shows text scaled for another
+width or a donut's legend placed beside it in a box too narrow for that.
+
 ### Exports
 
 `renderChartSvg(payload, { width: "page" })` in the `chart-scene` lib writes the same chart as one
