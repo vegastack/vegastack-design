@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.156.3 sha256-x3wOUIaQ0n0ZheoriresLPXZlFdE3McjuJFW9R+qXYY=
+// @vegastack chart-scene@0.156.3 sha256-6HYfk75zYrLZcprGSCMDObUqcBgOO1oB7YAqcOieOmY=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -208,7 +208,23 @@ export interface ChartSceneOptions {
   hidden?: ReadonlySet<string>;
   /** The workspace's date order. */
   dateFormat?: DateFormat;
+  /**
+   * Exact words for a value in tooltips and the table view (a cost known to the cent, "At least
+   * $3.10"); `undefined` keeps the format's own text. Axis ticks and in-plot labels stay numeric.
+   */
+  valueText?: ChartValueText;
 }
+
+/**
+ * A consumer's own text for one value of one row: `field` is the column, `row` the payload's row
+ * and `index` its position in `payload.rows` (the drawn payload may be a validated copy, so map
+ * back by index). Return `undefined` to keep the formatted number.
+ */
+export type ChartValueText = (
+  field: string,
+  row: ChartRow,
+  index: number,
+) => string | undefined;
 
 // ---------- shared helpers ----------
 
@@ -393,6 +409,7 @@ interface Ctx {
   width: number;
   hidden: ReadonlySet<string>;
   dateFormat?: DateFormat;
+  text?: ChartValueText;
 }
 
 const labelOf = (ctx: Ctx, field: string) =>
@@ -436,6 +453,11 @@ const valueText = (
     },
   );
 
+/** A value as tooltips and the table view read it: the consumer's words first, else its format. */
+const tipText = (ctx: Ctx, field: string, row: ChartRow | undefined) =>
+  (row && ctx.text?.(field, row, ctx.payload.rows.indexOf(row))) ??
+  valueText(ctx, field, row?.[field]);
+
 /** The measures a spec draws, with their colours and labels. */
 function measuresOf(ctx: Ctx): Measure[] {
   const spec = ctx.spec;
@@ -469,6 +491,7 @@ function compareOf(ctx: Ctx): Measure | null {
 export function chartTable(
   payload: ChartPayload,
   dateFormat?: DateFormat,
+  text?: ChartValueText,
 ): ChartTableModel {
   const spec = payload.spec;
   const columns = new Map(payload.columns.map((c) => [c.field, c]));
@@ -480,6 +503,7 @@ export function chartTable(
     width: CHART_WIDTHS.page,
     hidden: new Set(),
     dateFormat,
+    text,
   };
   let fields: string[];
   if (spec.kind === "table")
@@ -506,10 +530,12 @@ export function chartTable(
         format: ctx.formats.get(f) ?? col?.format,
       };
     }),
-    rows: payload.rows.map((row) =>
+    rows: payload.rows.map((row, index) =>
       fields.map((f) => {
         const col = columns.get(f);
         if (col?.type === "number") {
+          const own = text?.(f, row, index);
+          if (own !== undefined) return own;
           const unit = unitField
             ? (row[unitField] as ChartValueFormat | undefined)
             : undefined;
@@ -853,7 +879,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       ...visible.map((m) => ({
         key: m.key,
         label: m.label,
-        value: valueText(ctx, m.key, row[m.key]),
+        value: tipText(ctx, m.key, row),
         color: m.color,
       })),
       ...(showCmp
@@ -861,7 +887,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
             {
               key: showCmp.key,
               label: showCmp.label,
-              value: valueText(ctx, showCmp.key, row[showCmp.key]),
+              value: tipText(ctx, showCmp.key, row),
               color: COMPARE_COLOR,
               dashed: true,
             },
@@ -1038,7 +1064,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
         ...visible.map((m) => ({
           key: m.key,
           label: m.label,
-          value: valueText(ctx, m.key, row[m.key]),
+          value: tipText(ctx, m.key, row),
           color: m.color,
         })),
         ...(cmp
@@ -1046,7 +1072,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
               {
                 key: cmp.key,
                 label: cmp.label,
-                value: valueText(ctx, cmp.key, row[cmp.key]),
+                value: tipText(ctx, cmp.key, row),
                 color: COMPARE_COLOR,
                 dashed: true,
               },
@@ -1150,7 +1176,7 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
         {
           key: s.key,
           label: labelOf(ctx, spec.y),
-          value: `${valueText(ctx, spec.y, s.value)} · ${formatPercent(s.value / total)}`,
+          value: `${tipText(ctx, spec.y, ctx.payload.rows[s.row])} · ${formatPercent(s.value / total)}`,
           color: s.color,
         },
       ],
@@ -1290,7 +1316,7 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
             {
               key: spec.y,
               label: labelOf(ctx, spec.y),
-              value: valueText(ctx, spec.y, cell.v),
+              value: tipText(ctx, spec.y, ctx.payload.rows[cell.row]),
               color: step ? SEQUENTIAL_COLORS[step - 1]! : WELL,
             },
           ],
@@ -1519,8 +1545,9 @@ export function buildChartScene(
     width,
     hidden: options.hidden ?? new Set(),
     dateFormat: options.dateFormat,
+    text: options.valueText,
   };
-  const table = chartTable(payload, options.dateFormat);
+  const table = chartTable(payload, options.dateFormat, options.valueText);
   let drawn: ChartKind = payload.spec.kind;
   let part: Partial<ChartScene>;
   switch (payload.spec.kind) {

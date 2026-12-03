@@ -2886,7 +2886,7 @@
         "version": "0.156.3",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-x3wOUIaQ0n0ZheoriresLPXZlFdE3McjuJFW9R+qXYY="
+        "integrity": "sha256-6HYfk75zYrLZcprGSCMDObUqcBgOO1oB7YAqcOieOmY="
       }
     },
     {
@@ -19162,7 +19162,7 @@
         "version": "0.156.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-DUo3ubpz5h14wL8Xnozoy1D/2fQVZRkBlM3CPKgycgs="
+        "integrity": "sha256-whPka73m0J7es2tuzzqVDDc0QcKAhjYMdxHu2BqCEVA="
       }
     },
     {
@@ -19205,7 +19205,7 @@
         "version": "0.156.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-ooa1ETYAyHiq7NO2S7gLRHQH7+MbZ55hmcUtCn0fxzs="
+        "integrity": "sha256-z+gjUY2Da0i1+AANkOTn2CumM2diqrIXB4wlPacGGtE="
       }
     },
     {
