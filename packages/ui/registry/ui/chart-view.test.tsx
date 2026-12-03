@@ -185,3 +185,49 @@ test("an invalid payload shows its summary, never a blank chart", async () => {
   await expect.element(screen.getByText(line.spec.summary)).toBeInTheDocument();
   expect(screen.container.querySelector("svg")).toBeNull();
 });
+
+const shares: ChartPayload = {
+  spec: {
+    version: 1,
+    kind: "donut",
+    title: "Open by status",
+    summary: "Todo holds the most open tasks.",
+    x: "status",
+    y: "tasks",
+  },
+  columns: [
+    { field: "status", label: "Status", type: "string" },
+    { field: "tasks", label: "Open tasks", type: "number" },
+  ],
+  rows: [
+    { status: "Backlog", tasks: 8 },
+    { status: "Todo", tasks: 21 },
+    { status: "In progress", tasks: 16 },
+    { status: "In review", tasks: 7 },
+  ],
+  meta: { basis: "measured" },
+};
+
+test("a server render keeps the plot's space and draws nothing at a guessed width", async () => {
+  const { renderToString } = await import("react-dom/server");
+  const html = renderToString(<Chart payload={line} />);
+  expect(html).toContain("data-measuring");
+  expect(html).not.toContain("<svg");
+});
+
+test("drawn at the width it has: a narrow donut's legend goes under it, unscaled", async () => {
+  const screen = await render(
+    <div style={{ width: 320 }}>
+      <Chart payload={shares} />
+    </div>,
+  );
+  const plot = screen.getByRole("group", { name: "Open by status" });
+  await expect.element(plot).toBeInTheDocument();
+  const el = plot.element().closest('[data-slot="chart-plot"]') as HTMLElement;
+  expect(el.dataset.drawn).toBe("donut");
+  // Under the donut (a column), every legend item inside the plot.
+  expect(getComputedStyle(el).flexDirection).toBe("column");
+  const right = el.getBoundingClientRect().right;
+  for (const item of el.querySelectorAll("li"))
+    expect(item.getBoundingClientRect().right).toBeLessThanOrEqual(right + 1);
+});

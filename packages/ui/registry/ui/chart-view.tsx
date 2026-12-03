@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.157.0 sha256-BBQTGU/71iO3XiEb04ULmhPO7Ds9qbPBeSxhgkKxTGo=
+// @vegastack chart-view@0.157.0 sha256-cJB1WdqoOxg0Xubd+2Qj/iNz/A2PLr8QzeTcVSPDlbk=
 
 "use client";
 
@@ -346,12 +346,21 @@ export function ChartTableView({
   );
 }
 
-/** The plot's width, measured; `fallback` until the first measure. */
+/**
+ * The plot's width, measured; `fallback` until the first measure. `measured` turns true once the
+ * width is read (before the first paint on the client), so nothing is drawn at a width the plot
+ * doesn't have: a server render, and the page until it hydrates, would otherwise show the
+ * fallback's layout scaled into a narrower box — shrunken text, a donut's legend beside it and
+ * clipped.
+ */
 function useWidth(fallback: number) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState(fallback);
+  const [measured, setMeasured] = React.useState(false);
   React.useLayoutEffect(() => {
     const el = ref.current;
+    // Nothing to measure with: draw at the fallback rather than never.
+    setMeasured(true);
     if (!el || typeof ResizeObserver === "undefined") return;
     const read = () => {
       const w = Math.round(el.clientWidth);
@@ -370,7 +379,7 @@ function useWidth(fallback: number) {
       ro.disconnect();
     };
   }, []);
-  return [ref, width] as const;
+  return [ref, width, measured] as const;
 }
 
 /** The tooltip for a hit, kept inside the plot. */
@@ -443,7 +452,7 @@ function Plot({
   summaryId: string;
   valueText?: ChartValueText;
 }) {
-  const [ref, width] = useWidth(CHART_WIDTHS[layout]);
+  const [ref, width, measured] = useWidth(CHART_WIDTHS[layout]);
   const [hidden, setHidden] = React.useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = React.useState<number | null>(null);
   const hatch = `chart-hatch-${React.useId().replace(/:/g, "")}`;
@@ -540,6 +549,20 @@ function Plot({
 
   const legend = hideLegend ? [] : scene.legend;
   const beside = scene.drawn === "donut" && width >= 480;
+  // Until the width is known (a server render, before hydration), only the plot's space: drawn at
+  // a guessed width it would be scaled, its text shrunk and its legend placed for another width.
+  if (!measured)
+    return (
+      <div
+        ref={ref}
+        data-slot="chart-plot"
+        data-kind={scene.kind}
+        data-measuring=""
+        aria-hidden
+        className="w-full"
+        style={{ height: scene.height }}
+      />
+    );
   // Data a chart can't draw honestly (negatives on bars from zero, a sparse grid, bars too dense)
   // shows as the full table, every row reachable.
   if (scene.drawn === "table")
