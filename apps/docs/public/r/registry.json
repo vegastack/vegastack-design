@@ -2886,7 +2886,7 @@
         "version": "0.156.3",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-6HYfk75zYrLZcprGSCMDObUqcBgOO1oB7YAqcOieOmY="
+        "integrity": "sha256-vHSn7v7Kk1l37aKV+8BjaBXgfG9AMppNv4CqxNKwYWY="
       }
     },
     {
@@ -19205,7 +19205,7 @@
         "version": "0.156.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-z+gjUY2Da0i1+AANkOTn2CumM2diqrIXB4wlPacGGtE="
+        "integrity": "sha256-BCYK3Qwg+L9+bve4iSKrFZlkMmH/wMXawPsKZCEIEO0="
       }
     },
     {

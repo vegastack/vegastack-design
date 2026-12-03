@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.156.1 sha256-z+gjUY2Da0i1+AANkOTn2CumM2diqrIXB4wlPacGGtE=
+// @vegastack chart-card@0.156.1 sha256-BCYK3Qwg+L9+bve4iSKrFZlkMmH/wMXawPsKZCEIEO0=
 
 "use client";
 
@@ -550,6 +550,8 @@ export function ChartFullScreen({
  * <ChartCard payload={payload} onAskAi={(p) => openAssistant(p)} />
  * @example
  * <ChartCard title="Active people" state="loading" height={200} />
+ * @example
+ * <ChartCard payload={payload} valueText={(field, row, i) => exactCost[i]?.[field]} />
  * @example
  * <ChartCard title="Invite to use" info="People invited, joined and active.">
  *   <FunnelChart steps={steps} />

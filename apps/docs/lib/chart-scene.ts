@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.156.3 sha256-6HYfk75zYrLZcprGSCMDObUqcBgOO1oB7YAqcOieOmY=
+// @vegastack chart-scene@0.156.3 sha256-vHSn7v7Kk1l37aKV+8BjaBXgfG9AMppNv4CqxNKwYWY=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -454,9 +454,13 @@ const valueText = (
   );
 
 /** A value as tooltips and the table view read it: the consumer's words first, else its format. */
-const tipText = (ctx: Ctx, field: string, row: ChartRow | undefined) =>
-  (row && ctx.text?.(field, row, ctx.payload.rows.indexOf(row))) ??
-  valueText(ctx, field, row?.[field]);
+const tipText = (ctx: Ctx, field: string, index: number) => {
+  const row = ctx.payload.rows[index];
+  return (
+    (row && ctx.text?.(field, row, index)) ??
+    valueText(ctx, field, row?.[field])
+  );
+};
 
 /** The measures a spec draws, with their colours and labels. */
 function measuresOf(ctx: Ctx): Measure[] {
@@ -879,7 +883,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       ...visible.map((m) => ({
         key: m.key,
         label: m.label,
-        value: tipText(ctx, m.key, row),
+        value: tipText(ctx, m.key, i),
         color: m.color,
       })),
       ...(showCmp
@@ -887,7 +891,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
             {
               key: showCmp.key,
               label: showCmp.label,
-              value: tipText(ctx, showCmp.key, row),
+              value: tipText(ctx, showCmp.key, i),
               color: COMPARE_COLOR,
               dashed: true,
             },
@@ -1064,7 +1068,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
         ...visible.map((m) => ({
           key: m.key,
           label: m.label,
-          value: tipText(ctx, m.key, row),
+          value: tipText(ctx, m.key, i),
           color: m.color,
         })),
         ...(cmp
@@ -1072,7 +1076,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
               {
                 key: cmp.key,
                 label: cmp.label,
-                value: tipText(ctx, cmp.key, row),
+                value: tipText(ctx, cmp.key, i),
                 color: COMPARE_COLOR,
                 dashed: true,
               },
@@ -1176,7 +1180,7 @@ function buildDonut(ctx: Ctx): Partial<ChartScene> {
         {
           key: s.key,
           label: labelOf(ctx, spec.y),
-          value: `${tipText(ctx, spec.y, ctx.payload.rows[s.row])} · ${formatPercent(s.value / total)}`,
+          value: `${tipText(ctx, spec.y, s.row)} · ${formatPercent(s.value / total)}`,
           color: s.color,
         },
       ],
@@ -1316,7 +1320,7 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
             {
               key: spec.y,
               label: labelOf(ctx, spec.y),
-              value: tipText(ctx, spec.y, ctx.payload.rows[cell.row]),
+              value: tipText(ctx, spec.y, cell.row),
               color: step ? SEQUENTIAL_COLORS[step - 1]! : WELL,
             },
           ],
