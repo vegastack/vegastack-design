@@ -398,6 +398,35 @@ test("a ranked label takes the room the value and change columns don't need", ()
   expect(scene.hits[0]!.title).toBe("Tower Fitout 2 — handover and snag lists");
 });
 
+test("a month bucket that holds the first recorded day is not hatched, by the column's own format", () => {
+  const scene = buildChartScene({
+    spec: {
+      version: 1,
+      kind: "bar",
+      title: "Monthly",
+      summary: "Two months.",
+      x: "month",
+      y: "n",
+    },
+    columns: [
+      { field: "month", label: "Month", type: "date", format: "date:month" },
+      { field: "n", label: "N", type: "number" },
+    ],
+    rows: [
+      { month: "2026-11-01", n: 0 },
+      { month: "2026-12-01", n: 4 },
+    ],
+    meta: { basis: "measured", countsFrom: "2026-12-15" },
+  });
+  const hatch = scene.marks.filter(
+    (m) => m.t === "rect" && m.fill === "url(#chart-hatch)",
+  );
+  expect(hatch).toHaveLength(1);
+  expect(hatch[0]!.t === "rect" && hatch[0]!.w).toBeLessThan(
+    scene.plot.w / 2 + 1,
+  );
+});
+
 test("a range wholly before the first recorded day is hatched; a huge donut total fits its hole", () => {
   const before = buildChartScene({
     ...bars,

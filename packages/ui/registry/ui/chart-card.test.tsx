@@ -109,6 +109,28 @@ test("loading keeps its height; empty and error say so in one line", async () =>
   );
 });
 
+test("full screen's Data lists the newest rows first whatever order they came in", async () => {
+  const screen = await render(
+    <ChartFullScreen
+      open
+      onOpenChange={() => undefined}
+      payload={{
+        ...payload,
+        rows: [
+          { day: "2027-01-19", assigned: 6 },
+          { day: "2027-01-17", assigned: 1 },
+          { day: "2027-01-18", assigned: 2 },
+        ],
+      }}
+    />,
+  );
+  const text =
+    screen.getByRole("region", { name: "Data · 3 rows" }).element()
+      .textContent ?? "";
+  expect(text.indexOf("Jan 19")).toBeLessThan(text.indexOf("Jan 18"));
+  expect(text.indexOf("Jan 18")).toBeLessThan(text.indexOf("Jan 17"));
+});
+
 test("a card with custom content offers its own CSV, called without a payload", async () => {
   const csv = vi.fn();
   const screen = await render(

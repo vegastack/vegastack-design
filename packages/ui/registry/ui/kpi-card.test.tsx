@@ -106,6 +106,26 @@ test("a non-text value is named from the rendered label, value and delta", async
     .toBeInTheDocument();
 });
 
+test("a non-text value's name keeps the whole change line, its comparison included", async () => {
+  const screen = await render(
+    <KpiCard
+      label="Cost"
+      value={<span>$12.40</span>}
+      delta={{
+        text: "↑ 4%",
+        vs: "vs previous",
+        direction: "up",
+        tone: "negative",
+      }}
+    />,
+  );
+  await expect
+    .element(
+      screen.getByRole("group", { name: "Cost $12.40 ↑ 4% vs previous" }),
+    )
+    .toBeInTheDocument();
+});
+
 test("a linked tile with a non-text value still names its link with the value", async () => {
   const screen = await render(
     <KpiCard

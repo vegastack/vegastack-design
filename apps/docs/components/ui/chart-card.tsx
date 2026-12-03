@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.157.0 sha256-ZEuFAYYszGO3OFJSdGlXTPcXENEqA1xnw6qdk/hpTSE=
+// @vegastack chart-card@0.157.0 sha256-vsLEHn8boB3wlyZ2BhKWrE51Z92Xe++AxB65zJqo+qw=
 
 "use client";
 
@@ -549,10 +549,20 @@ export function ChartFullScreen({
     if (!payload || payload.spec.kind === "table") return null;
     const model = chartTable(payload, dateFormat, valueText);
     const spec = payload.spec;
-    const dated =
-      "x" in spec &&
-      payload.columns.find((c) => c.field === spec.x)?.type === "date";
-    return dated ? { ...model, rows: [...model.rows].reverse() } : model;
+    if (
+      !("x" in spec) ||
+      payload.columns.find((c) => c.field === spec.x)?.type !== "date"
+    )
+      return model;
+    // Sorted by the raw dates, whatever order the rows came in; a row with no date goes last.
+    const day = (i: number) => {
+      const v = payload.rows[i]?.[spec.x];
+      return typeof v === "string" ? v : "";
+    };
+    const order = model.rows
+      .map((_, i) => i)
+      .sort((a, b) => (day(a) < day(b) ? 1 : day(a) > day(b) ? -1 : a - b));
+    return { ...model, rows: order.map((i) => model.rows[i]!) };
   }, [payload, dateFormat, valueText]);
   const body = !ready ? (
     <StateBody

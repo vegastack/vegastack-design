@@ -1,4 +1,4 @@
-// @vegastack change-line@0.158.0 sha256-dbua4JYH/6YQh+lyZO5pCicWxsKlAEjAhMmV008qmoo=
+// @vegastack change-line@0.158.0 sha256-do6wmKxUBQeObicq/fV7uZYlRow3+fjEeKKTe2UL2rc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -110,7 +110,7 @@ export function ChangeLine({
                 item.key ?? (typeof item.label === "string" ? item.label : i)
               }
               data-slot="change-line-item"
-              className="inline-flex items-baseline gap-1.5 whitespace-nowrap"
+              className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 @[36rem]/change-line:flex-nowrap @[36rem]/change-line:whitespace-nowrap"
             >
               {i > 0 ? (
                 <span
@@ -120,13 +120,17 @@ export function ChangeLine({
                   ·
                 </span>
               ) : null}
-              <span className="font-semibold tabular-nums">{item.value}</span>
-              <span className="text-muted-foreground">{item.label}</span>
+              <span className="font-semibold whitespace-nowrap tabular-nums">
+                {item.value}
+              </span>
+              <span className="min-w-0 wrap-break-word text-muted-foreground">
+                {item.label}
+              </span>
               {item.change ? (
                 <span
                   data-tone={item.change.tone}
                   className={cn(
-                    "text-xs font-medium tabular-nums",
+                    "text-xs font-medium whitespace-nowrap tabular-nums",
                     CHANGE_TONE[item.change.tone],
                   )}
                 >

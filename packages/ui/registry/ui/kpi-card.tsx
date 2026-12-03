@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.156.0 sha256-DmzuOAlB8UsFpQOwZz7m6ExNySY8wUx+ATyhSPXPTIU=
+// @vegastack kpi-card@0.156.0 sha256-fmEvAGoypF7hXweYOC21+nTstHb02kJC2Gth1HsXBDc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -247,7 +247,11 @@ function KpiSpark({
       data-slot="kpi-card-spark"
       viewBox={`0 0 ${paths.count - 1} ${SPARK_HEIGHT}`}
       preserveAspectRatio="none"
-      className={cn("block h-7 w-18 overflow-visible", ink, className)}
+      className={cn(
+        "block h-7 w-full max-w-18 overflow-visible",
+        ink,
+        className,
+      )}
     >
       <path d={paths.area} className="fill-current opacity-8" stroke="none" />
       <path
@@ -362,7 +366,7 @@ export function KpiCard({
           "aria-labelledby": [
             `${id}-label`,
             `${id}-value`,
-            delta ? `${id}-delta` : null,
+            delta || shownNotice ? `${id}-change` : null,
           ]
             .filter(Boolean)
             .join(" "),
@@ -429,7 +433,7 @@ export function KpiCard({
           </div>
           <div
             className={cn(
-              "row-start-2 flex min-h-9.5 min-w-0 items-end justify-between gap-2 in-data-[density=compact]:min-h-7",
+              "row-start-2 flex min-h-9.5 min-w-0 items-end justify-between gap-3 in-data-[density=compact]:min-h-7",
               part,
             )}
           >
@@ -452,6 +456,8 @@ export function KpiCard({
                 className={cn(
                   VALUE_CLASS,
                   "flex min-w-0 flex-wrap items-baseline gap-x-1 wrap-break-word",
+                  // Beside a sparkline the figure keeps its line; the spark gives way first.
+                  spark && "shrink-0 flex-nowrap whitespace-nowrap",
                   VALUE_TONE[tone],
                 )}
               >
@@ -469,7 +475,7 @@ export function KpiCard({
             {spark && value !== null ? (
               <KpiSpark
                 // Beside the value only where both fit: a narrow tile keeps the number whole.
-                className="mb-1 hidden shrink-0 @[14rem]/kpi-card:block in-data-[density=compact]:hidden"
+                className="ms-auto mb-1 hidden min-w-8 flex-1 @[9rem]/kpi-card:block in-data-[density=compact]:hidden"
                 values={spark}
                 ink={sparkInk}
               />
@@ -477,6 +483,7 @@ export function KpiCard({
           </div>
           {delta || shownNotice ? (
             <div
+              id={`${id}-change`}
               data-slot="kpi-card-change"
               className={cn(
                 "row-start-3 flex min-h-4.5 min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap",

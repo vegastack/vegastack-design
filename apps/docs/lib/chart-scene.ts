@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.157.0 sha256-sMcedkwVdWrY4htwg5uY5JsvOaQmE8oyaCHylZWeoVw=
+// @vegastack chart-scene@0.157.0 sha256-aEnlBk+s2vFC2LcHFz5tr1LZ59qhJN7C5Dyl+s18knI=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -419,6 +419,15 @@ interface Ctx {
 const labelOf = (ctx: Ctx, field: string) =>
   ctx.columns.get(field)?.label ?? field;
 
+/** A date axis's bucket: the spec's `xFormat`, else the column's own date format, else a day. */
+function bucketUnit(ctx: Ctx, field: string): string {
+  const col = ctx.columns.get(field);
+  return (
+    ("xFormat" in ctx.spec && ctx.spec.xFormat) ||
+    (col?.format?.startsWith("date:") ? col.format : "date:day")
+  );
+}
+
 /** An x (or row) value as text, long for tooltips and tables. */
 function xText(
   ctx: Ctx,
@@ -695,9 +704,9 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
         ? (rows[i]![spec.x] as string).slice(0, 10)
         : null;
     // A bucket ends where the next begins; the last ends a step after its start.
+    const unit = bucketUnit(ctx, spec.x);
     const step = (d: string) => {
       const t = new Date(`${d}T00:00:00Z`);
-      const unit = "xFormat" in spec ? spec.xFormat : undefined;
       if (unit === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
       else t.setUTCDate(t.getUTCDate() + (unit === "date:week" ? 7 : 1));
       return t.toISOString().slice(0, 10);
@@ -1324,9 +1333,9 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
       const next = colKeys[j + 1]?.slice(0, 10);
       const t = new Date(`${start}T00:00:00Z`);
       if (Number.isNaN(t.getTime())) return;
-      if (spec.xFormat === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
-      else
-        t.setUTCDate(t.getUTCDate() + (spec.xFormat === "date:week" ? 7 : 1));
+      const unit = bucketUnit(ctx, spec.x);
+      if (unit === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
+      else t.setUTCDate(t.getUTCDate() + (unit === "date:week" ? 7 : 1));
       if ((next ?? t.toISOString().slice(0, 10)) <= since) unrecorded.add(c);
     });
   const widest = Math.max(...colLabels.map((t) => textWidth(t, 11) + 6), 12);
