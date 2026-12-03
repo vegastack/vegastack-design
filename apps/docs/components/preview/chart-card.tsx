@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/ui/chart-card";
@@ -67,7 +68,33 @@ export function chartCard(): ReactNode {
     <Wrapper className="block">
       <ChartCard
         payload={ACTIVE_PEOPLE}
+        subtitle="People who used VegaStack each day"
         info="Someone is active on a day they use VegaStack, reading included. Agents never count."
+        onAskAi={() => undefined}
+      />
+    </Wrapper>
+  );
+}
+
+/** A range that starts before the number was recorded, and the card the Assistant is asked about. */
+export function chartCardEarly(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <ChartCard
+        payload={{
+          ...ACTIVE_PEOPLE,
+          rows: ACTIVE_PEOPLE.rows.map((r, i) =>
+            i < 8 ? { ...r, active: null, previous: null } : r,
+          ),
+          meta: { basis: "measured", countsFrom: DAYS[8]! },
+        }}
+        subtitle="People who used VegaStack each day"
+        onAskAi={() => undefined}
+      />
+      <ChartCard
+        payload={ACTIVE_PEOPLE}
+        subtitle="People who used VegaStack each day"
+        attached
         onAskAi={() => undefined}
       />
     </Wrapper>
@@ -83,8 +110,9 @@ export function chartCardAgent(): ReactNode {
         generatedByAi
         onAskAi={() => undefined}
         footer={
-          <Button variant="link" size="sm" className="h-6 px-0 text-xs">
+          <Button variant="secondary" size="sm">
             Open in Tasks
+            <ArrowUpRight aria-hidden />
           </Button>
         }
       />
@@ -151,7 +179,7 @@ export function chartCardStates(): ReactNode {
         state="empty"
         emptyText="No tasks completed in this range."
         emptyAction={
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             Clear filters
           </Button>
         }

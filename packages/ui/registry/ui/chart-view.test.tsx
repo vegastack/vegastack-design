@@ -64,7 +64,7 @@ test("a line chart: named, described by its summary, with a comparison in the le
   );
   // The comparison is a dashed line.
   expect(
-    plot.element().querySelector('path[stroke-dasharray="4 3"]'),
+    plot.element().querySelector('path[stroke-dasharray="4 4"]'),
   ).not.toBeNull();
   await expect
     .element(screen.getByRole("button", { name: "Last week" }))
@@ -223,7 +223,7 @@ test("a chart mounted with no width draws once revealed, at the width it then ha
     </div>,
   );
   const box = screen.getByTestId("box").element() as HTMLElement;
-  expect(box.querySelector("svg")).toBeNull();
+  expect(box.querySelector('svg[aria-roledescription="chart"]')).toBeNull();
   box.style.display = "block";
   const plot = screen.getByRole("group", { name: "Open by status" });
   await expect.element(plot).toBeInTheDocument();

@@ -1,4 +1,4 @@
-// @vegastack cohort-grid@0.155.0 sha256-F+whiNRjMVryNCv0TSbENQBVDtfTKLNzsBKlBrdfm7E=
+// @vegastack cohort-grid@0.155.0 sha256-gY9kFNnIX265CTumUHcsLNnpCI2eQ7uS2ih35+LFMbw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,7 +8,7 @@ import { sequentialStep } from "@/lib/chart-tones";
 /* ------------------------------------------------------------------------------------------------
  * CohortGrid — who is still active, by when they started: one row per cohort (its name and size),
  * one column per period since, each cell the share still active, shaded on the sequential scale
- * (`--chart-seq-1…7`). A period not reached yet is an empty cell, never 0 %. It is a table: the
+ * (`--chart-seq-1…7`). A period not reached yet is an empty dashed cell, never 0 %. It is a table: the
  * percentages are text, so the shading is never the only signal.
  *
  * Text on the stronger steps flips to the page colour, which reads at AA on them in both themes.
@@ -102,13 +102,13 @@ export function CohortGrid({
           <tr>
             <th
               scope="col"
-              className="pe-2 text-start font-medium text-muted-foreground"
+              className="h-5 pe-2 text-start font-normal text-muted-foreground"
             >
               {cohortLabel}
             </th>
             <th
               scope="col"
-              className="pe-2 text-end font-medium text-muted-foreground"
+              className="h-5 pe-2 text-end font-normal text-muted-foreground"
             >
               {sizeLabel}
             </th>
@@ -116,7 +116,7 @@ export function CohortGrid({
               <th
                 key={p}
                 scope="col"
-                className="min-w-12 text-center font-medium text-muted-foreground"
+                className="h-5 min-w-12 truncate text-center font-normal text-muted-foreground"
               >
                 {p}
               </th>
@@ -144,9 +144,9 @@ export function CohortGrid({
                     data-slot="cohort-cell"
                     data-step={step ?? undefined}
                     className={cn(
-                      "h-7 rounded-mark text-center tabular-nums",
+                      "h-7 rounded-mark text-center font-medium tabular-nums",
                       v === null
-                        ? "bg-transparent"
+                        ? "border border-dashed border-border bg-transparent"
                         : step
                           ? cn(STEP_FILL[step - 1], STEP_TEXT[step - 1])
                           : "bg-muted text-muted-foreground",

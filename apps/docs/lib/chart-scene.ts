@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.157.0 sha256-T9cnq48P/OCwGWDtRqjq14tApjO4Y4kaPZTUjMEI0K8=
+// @vegastack chart-scene@0.157.0 sha256-sMcedkwVdWrY4htwg5uY5JsvOaQmE8oyaCHylZWeoVw=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -120,7 +120,7 @@ export interface ChartLegendItem {
   label: string;
   color: string;
   mark: "line" | "dash" | "box";
-  /** A line's pattern (`SERIES_DASHES`), so the legend matches the line. */
+  /** A line's dash pattern, so the legend matches the line (only the comparison's is dashed). */
   dash?: string;
   /** A slice's value and share, shown beside its name. */
   detail?: string;
@@ -149,6 +149,8 @@ export interface ChartHit {
   rows: ChartTipRow[];
   /** The source row, for drill-down. */
   row: number;
+  /** A line or area chart's values at this column, for the hover markers (the comparison hollow). */
+  points?: { y: number; color: string; compare?: boolean }[];
   /** A donut slice's ring sector, for exact pointer targeting (radians from 12 o'clock's −π/2). */
   arc?: {
     cx: number;
@@ -380,8 +382,10 @@ export function barPath(
 }
 
 /**
- * Line patterns by series order, so several lines differ in more than colour (WCAG 1.4.1), in the
- * live chart, the legend and the static export alike. The comparison's "4 3" is its own.
+ * Line patterns by series order, kept for consumers that need lines told apart without colour (a
+ * print in one ink). Charts draw every series solid and tell them apart by hue (the categorical
+ * order keeps neighbours apart in both themes), with the legend, the tooltip and the table view
+ * naming each one (WCAG 1.4.1); only the comparison is dashed.
  */
 export const SERIES_DASHES = [
   "",
@@ -551,7 +555,8 @@ export function chartTable(
             },
           );
         }
-        if (col?.type === "date") return xText(ctx, f, row[f], true);
+        // "31 Jan": the weekday is the tooltip's, where one day is read at a time.
+        if (col?.type === "date") return xText(ctx, f, row[f]);
         return formatChartValue(row[f] ?? null, undefined);
       }),
     ),
@@ -680,17 +685,31 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
     });
   });
 
-  // "Not recorded before <date>": days before the number existed, hatched.
+  // Before the number existed: buckets that end on or before its first day are hatched, a dashed
+  // line marks the boundary, and "Since <date>" sits just right of it on the card's colour.
   const since = ctx.payload.meta.countsFrom;
   const xCol = ctx.columns.get(spec.x);
   if (since && xCol?.type === "date") {
-    const found = rows.findIndex(
-      (r) =>
-        typeof r[spec.x] === "string" &&
-        (r[spec.x] as string).slice(0, 10) >= since,
-    );
-    // Every day before the first recorded one: the whole range when none is recorded yet.
-    const first = found < 0 ? rows.length : found;
+    const day = (i: number) =>
+      typeof rows[i]?.[spec.x] === "string"
+        ? (rows[i]![spec.x] as string).slice(0, 10)
+        : null;
+    // A bucket ends where the next begins; the last ends a step after its start.
+    const step = (d: string) => {
+      const t = new Date(`${d}T00:00:00Z`);
+      const unit = "xFormat" in spec ? spec.xFormat : undefined;
+      if (unit === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
+      else t.setUTCDate(t.getUTCDate() + (unit === "date:week" ? 7 : 1));
+      return t.toISOString().slice(0, 10);
+    };
+    let first = 0;
+    while (first < rows.length) {
+      const start = day(first);
+      if (start === null) break;
+      const end = day(first + 1) ?? step(start);
+      if (end > since) break;
+      first++;
+    }
     if (first > 0) {
       const x1 = plot.x + band * first;
       marks.push({
@@ -701,16 +720,46 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
         h: plot.h,
         fill: "url(#chart-hatch)",
       });
-      const text = `Not recorded before ${formatChartDate(since, "date:day", { dateFormat: ctx.dateFormat })}`;
-      if (textWidth(text, 11) + 12 < x1 - plot.x)
+      if (first < rows.length)
+        marks.push({
+          t: "line",
+          x1: round1(x1),
+          y1: plot.y,
+          x2: round1(x1),
+          y2: plot.y + plot.h,
+          stroke: MUTED_INK,
+          dash: "3 3",
+          width: 1,
+        });
+      const text = `Since ${formatChartDate(since, "date:day", { dateFormat: ctx.dateFormat })}`;
+      const w = textWidth(text, 11) + 12;
+      // Right of the boundary when it fits, else left of it, else nothing.
+      const lx =
+        x1 + 6 + w <= plot.x + plot.w
+          ? x1 + 6
+          : x1 - 6 - w >= plot.x
+            ? x1 - 6 - w
+            : null;
+      if (lx !== null) {
+        marks.push({
+          t: "rect",
+          x: round1(lx),
+          y: plot.y + 2,
+          w: round1(w),
+          h: 16,
+          fill: CARD,
+          r: 8,
+          round: "all",
+        });
         marks.push({
           t: "text",
-          x: plot.x + 6,
+          x: round1(lx + 6),
           y: plot.y + 14,
           text,
           size: 11,
           fill: MUTED_INK,
         });
+      }
     }
   }
 
@@ -810,17 +859,15 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
             t: "path",
             d: fill,
             fill: m.color,
-            fillOpacity: visible.length > 1 && !stacked ? 0.08 : 0.14,
+            fillOpacity: visible.length > 1 && !stacked ? 0.08 : 0.2,
             series: m.key,
           });
       }
-      const dash = SERIES_DASHES[all.indexOf(m) % SERIES_DASHES.length];
       marks.push({
         t: "path",
         d,
         stroke: m.color,
         width: 2,
-        dash: dash || undefined,
         series: m.key,
       });
       // The last point gets a dot, so the line's end reads as "now".
@@ -830,7 +877,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
           t: "circle",
           cx: round1(lastPt.x),
           cy: round1(lastPt.y),
-          r: 3,
+          r: 3.5,
           fill: m.color,
           stroke: CARD,
           series: m.key,
@@ -847,7 +894,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       d: linePath(pts),
       stroke: COMPARE_COLOR,
       width: 1.5,
-      dash: "4 3",
+      dash: "4 4",
       series: showCmp.key,
     });
   }
@@ -879,6 +926,25 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       ),
     ),
     title: xText(ctx, spec.x, row[spec.x], true),
+    points:
+      bars || stacked
+        ? undefined
+        : [
+            ...visible.flatMap((m) =>
+              isNum(row[m.key])
+                ? [{ y: round1(yOf(row[m.key] as number)), color: m.color }]
+                : [],
+            ),
+            ...(showCmp && isNum(row[showCmp.key])
+              ? [
+                  {
+                    y: round1(yOf(row[showCmp.key] as number)),
+                    color: COMPARE_COLOR,
+                    compare: true,
+                  },
+                ]
+              : []),
+          ],
     rows: [
       ...visible.map((m) => ({
         key: m.key,
@@ -901,14 +967,11 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
   }));
 
   const legend: ChartLegendItem[] = [
-    ...all.map((m, i) => ({
+    ...all.map((m) => ({
       key: m.key,
       label: m.label,
       color: m.color,
       mark: bars ? ("box" as const) : ("line" as const),
-      dash: bars
-        ? undefined
-        : SERIES_DASHES[i % SERIES_DASHES.length] || undefined,
     })),
     ...(cmp
       ? [
@@ -940,7 +1003,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const all = measuresOf(ctx);
   const visible = all.filter((m) => !ctx.hidden.has(m.key));
   const cmp = compareOf(ctx);
-  const rowH = 28;
+  const rowH = 32;
   const gap = 8;
   const labels = rows.map((row) => xText(ctx, spec.x, row[spec.x]));
   const valueTexts = rows.map((row) =>
@@ -959,10 +1022,11 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   // flush right); the label column takes what its longest label needs from what is left, and the
   // bars keep at least a third of it, so a long name is cut only when the bars would vanish.
   const valueW = Math.max(0, ...valueTexts.map((t) => textWidth(t, 12)));
-  const changeW = Math.max(
-    0,
-    ...changes.map((c) => (c ? textWidth(c.text, 12) : 0)),
-  );
+  // The change column is at least 32px, so "↑ 5" and "↓ 1" line up whatever their width.
+  const anyChange = changes.some((c) => c);
+  const changeW = anyChange
+    ? Math.max(32, ...changes.map((c) => (c ? textWidth(c.text, 12) : 0)))
+    : 0;
   const rightW = (valueW ? gap + valueW : 0) + (changeW ? 12 + changeW : 0);
   const room = ctx.width - gap - rightW;
   const longest = Math.ceil(
@@ -985,23 +1049,14 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const hits: ChartHit[] = [];
   rows.forEach((row, i) => {
     const y = i * rowH;
+    // No track behind the bar: the bars' ends are the comparison.
     marks.push({
       t: "text",
       x: 0,
-      y: y + 18,
+      y: y + 20,
       text: fitText(labels[i]!, labelW, 13),
       size: 13,
       fill: INK,
-    });
-    marks.push({
-      t: "rect",
-      x: barX,
-      y: y + 8,
-      w: round1(barW),
-      h: 12,
-      fill: WELL,
-      r: 3,
-      round: "all",
     });
     let x = barX;
     visible.forEach((m, k) => {
@@ -1014,11 +1069,11 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
       marks.push({
         t: "rect",
         x: round1(x),
-        y: y + 8,
+        y: y + 10,
         w: round1(Math.max(1, w)),
         h: 12,
         fill: m.color,
-        r: last ? 3 : 0,
+        r: last ? 4 : 0,
         round: "right",
         series: m.key,
         index: i,
@@ -1029,7 +1084,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
       marks.push({
         t: "text",
         x: round1(barX + barW + gap + valueW),
-        y: y + 18,
+        y: y + 20,
         text: valueTexts[i]!,
         anchor: "end",
         size: 12,
@@ -1042,7 +1097,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
       marks.push({
         t: "text",
         x: ctx.width,
-        y: y + 18,
+        y: y + 20,
         text: ch.text,
         anchor: "end",
         size: 12,
@@ -1259,6 +1314,21 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
   const marks: ChartMark[] = [];
   const hits: ChartHit[] = [];
   const colLabels = colKeys.map((k) => xText(ctx, spec.x, k));
+  // Columns that end on or before the number's first day were not recorded: hatched, not empty.
+  const since = ctx.payload.meta.countsFrom;
+  const dated = ctx.columns.get(spec.x)?.type === "date";
+  const unrecorded = new Set<string>();
+  if (since && dated)
+    colKeys.forEach((c, j) => {
+      const start = c.slice(0, 10);
+      const next = colKeys[j + 1]?.slice(0, 10);
+      const t = new Date(`${start}T00:00:00Z`);
+      if (Number.isNaN(t.getTime())) return;
+      if (spec.xFormat === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
+      else
+        t.setUTCDate(t.getUTCDate() + (spec.xFormat === "date:week" ? 7 : 1));
+      if ((next ?? t.toISOString().slice(0, 10)) <= since) unrecorded.add(c);
+    });
   const widest = Math.max(...colLabels.map((t) => textWidth(t, 11) + 6), 12);
   const every = Math.max(1, Math.ceil(widest / cellW));
   colLabels.forEach((t, j) => {
@@ -1300,7 +1370,11 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
         y: y + 1,
         w: round1(Math.max(1, cellW - 2)),
         h: cellH - 2,
-        fill: step ? SEQUENTIAL_COLORS[step - 1]! : WELL,
+        fill: step
+          ? SEQUENTIAL_COLORS[step - 1]!
+          : unrecorded.has(c)
+            ? "url(#chart-hatch)"
+            : WELL,
         r: 3,
         round: "all",
         index: cell?.row,
@@ -1327,12 +1401,49 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
         });
     });
   });
-  const height = top + rowKeys.length * cellH;
+  const gridBottom = top + rowKeys.length * cellH;
+  // The key under the grid, right-aligned: "Fewer", the seven steps, "More".
+  const sw = 12;
+  const keyY = gridBottom + 10;
+  const moreW = textWidth("More", 11);
+  let kx = ctx.width - moreW;
+  marks.push({
+    t: "text",
+    x: round1(kx),
+    y: keyY + 10,
+    text: "More",
+    size: 11,
+    fill: MUTED_INK,
+  });
+  kx -= 6;
+  for (let k = SEQUENTIAL_COLORS.length - 1; k >= 0; k--) {
+    kx -= sw;
+    marks.push({
+      t: "rect",
+      x: round1(kx),
+      y: keyY + 1,
+      w: sw - 2,
+      h: 10,
+      fill: SEQUENTIAL_COLORS[k]!,
+      r: 2,
+      round: "all",
+    });
+  }
+  marks.push({
+    t: "text",
+    x: round1(kx - 6),
+    y: keyY + 10,
+    text: "Fewer",
+    anchor: "end",
+    size: 11,
+    fill: MUTED_INK,
+  });
+  const height = keyY + 14;
   return {
     marks,
     hits,
     height,
-    plot: { x: labelW, y: top, w: ctx.width - labelW, h: height - top },
+    plot: { x: labelW, y: top, w: ctx.width - labelW, h: gridBottom - top },
     legend: [],
     empty: max === 0,
   };
@@ -1916,7 +2027,7 @@ export function renderChartSvg(
     );
   }
   const height = Math.ceil(y + 4);
-  const hatch = `<defs><pattern id="chart-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${color(CARD)}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${color(GRID)}" stroke-width="2"/></pattern></defs>`;
+  const hatch = `<defs><pattern id="chart-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${color(CARD)}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${color(GRID)}" stroke-width="1"/></pattern></defs>`;
   return {
     width,
     height,

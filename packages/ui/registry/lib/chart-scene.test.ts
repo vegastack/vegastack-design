@@ -236,7 +236,7 @@ test("negatives and sparse grids draw as the table; empty donuts don't claim zer
   expect(donut.legend.map((l) => l.detail)).toEqual(["—", "—"]);
 });
 
-test("several lines differ in pattern, not only colour; exports stay valid XML", () => {
+test("several lines are solid, told apart by hue; exports stay valid XML", () => {
   const scene = buildChartScene(
     twoSeries(
       [
@@ -246,10 +246,11 @@ test("several lines differ in pattern, not only colour; exports stay valid XML",
       "area",
     ),
   );
-  const dashes = scene.marks
-    .filter((m) => m.t === "path" && m.stroke)
-    .map((m) => (m.t === "path" ? m.dash : ""));
-  expect(new Set(dashes).size).toBe(2);
+  const lines = scene.marks.filter((m) => m.t === "path" && m.stroke);
+  expect(lines.every((m) => m.t === "path" && !m.dash)).toBe(true);
+  expect(new Set(lines.map((m) => (m.t === "path" ? m.stroke : ""))).size).toBe(
+    2,
+  );
   const svg = renderChartSvg(twoSeries([{ x: "a\u0000b", a: 1, b: 2 }])).svg;
   expect(svg).not.toContain("\u0000");
   expect(() =>
@@ -388,11 +389,11 @@ test("a ranked label takes the room the value and change columns don't need", ()
   expect(
     scene.marks.some((m) => m.t === "text" && m.text === "Datasheet refresh"),
   ).toBe(true);
-  // The bars keep at least a third of the room.
-  const well = scene.marks.find(
-    (m) => m.t === "rect" && m.fill === "var(--muted)",
+  // The bars keep at least a third of the room (no track: the longest bar spans it).
+  const longest = Math.max(
+    ...scene.marks.map((m) => (m.t === "rect" && m.series ? m.w : 0)),
   );
-  expect(well && well.t === "rect" ? well.w : 0).toBeGreaterThanOrEqual(60);
+  expect(longest).toBeGreaterThanOrEqual(60);
   // The tooltip names the row in full.
   expect(scene.hits[0]!.title).toBe("Tower Fitout 2 — handover and snag lists");
 });

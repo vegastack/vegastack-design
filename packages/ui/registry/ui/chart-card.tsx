@@ -1,15 +1,18 @@
-// @vegastack chart-card@0.157.0 sha256-lPvuessjpnUjxnQHXoSb5QUjYxQVxXTd22ai8TNmRSA=
+// @vegastack chart-card@0.157.0 sha256-ZEuFAYYszGO3OFJSdGlXTPcXENEqA1xnw6qdk/hpTSE=
 
 "use client";
 
 import * as React from "react";
 import {
+  ChartColumn,
   Download,
   Ellipsis,
   Maximize2,
+  RotateCw,
   Sparkles,
   Table2,
-  ChartColumn,
+  TriangleAlert,
+  X,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { formatTimeOfDay, type DateFormat } from "@/lib/date-time";
@@ -29,6 +32,7 @@ import { Card } from "@/components/ui/card";
 import { Chart, ChartTableView } from "@/components/ui/chart-view";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
@@ -44,14 +48,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
  * ChartCard — the frame every chart sits in, on analytics pages, in agent answers and on any page
- * that shows a ChartSpec payload: title, (i), a sub-line, the basis badge and the freshness
- * ("Since Dec 2" for a number that started being recorded then, "As of 02:10" for a snapshot).
+ * that shows a ChartSpec payload: the title with its (i) and basis badge (Measured included) on one
+ * line, and under it the sub-line with the freshness after it ("People who used VegaStack each day
+ * · Since 2 Dec", "… · As of 02:10"). A chart whose range starts before its number was recorded
+ * says "Since 2 Dec" as a chip beside the title instead, and the plot marks the boundary.
  *
- * - Ask AI and Full screen appear only on hover or focus, top right (operator, 02-12-2026: "show
- *   it only when hovering on the chart … as ask AI"). On touch they live in the ⋯ menu, which also
- *   holds Show as table / Show as chart and Download CSV.
- * - States: `loading` (a skeleton at the chart's height, so nothing moves), `empty` (one line and
- *   at most one action), `error` (a line and Retry). An invalid payload shows its summary.
+ * - Ask AI and Full screen appear only on hover or focus, top right, and the border darkens
+ *   (operator, 02-12-2026: "show it only when hovering on the chart … as ask AI"). On touch they
+ *   live in the ⋯ menu, which also holds Show as table / Show as chart and Download CSV; on a
+ *   pointer the table and CSV are in full screen.
+ * - `attached`: the Assistant is talking about this chart — a soft ring, Ask AI pressed.
+ * - States: `loading` (text bars and a box at the chart's height, so nothing moves), `empty` (one
+ *   centred line and at most one action), `error` (an alert icon, a line and Retry). An invalid
+ *   payload shows its summary.
  * - Full screen: the chart large with its filters, its whole takeaway, the numbers under it, CSV
  *   and Ask AI. Control it with `fullScreen`/`onFullScreenChange` to give it its own address, or
  *   draw `ChartFullScreen` on its own where no card is on screen (a link, a reload).
@@ -87,7 +96,9 @@ export interface ChartCardProps extends Omit<
    */
   payload?: unknown;
   /**
-   * Custom content (a funnel, a cohort grid) when there is no payload.
+   * Custom content (a funnel, a cohort grid, a `StackBar`). Without a payload it is the card's
+   * content; with one it is drawn in place of the chart, while the payload still gives the table
+   * view, the CSV and full screen.
    * @default undefined
    */
   children?: React.ReactNode;
@@ -101,6 +112,11 @@ export interface ChartCardProps extends Omit<
    * @default "ready"
    */
   state?: "ready" | "loading" | "empty" | "error";
+  /**
+   * The Assistant has this chart attached: a soft ring round the card and Ask AI pressed.
+   * @default false
+   */
+  attached?: boolean;
   /**
    * The chart's height while it loads, so the page doesn't move.
    * @default 240
@@ -157,7 +173,8 @@ export interface ChartCardProps extends Omit<
    */
   generatedByAi?: boolean;
   /**
-   * Extra content in the card's footer, before the disclosure (an Open in … link).
+   * Extra content in the card's footer, before the disclosure (an Open in … link). In the chat
+   * layout it sits under the card, above the sources and the disclosure.
    * @default undefined
    */
   footer?: React.ReactNode;
@@ -168,7 +185,9 @@ export interface ChartCardProps extends Omit<
    */
   provenance?: React.ReactNode;
   /**
-   * A chat message or a page's reading column, for the first render's width.
+   * A chat message or a page's reading column, for the first render's width. In `chat` the card
+   * keeps Full screen in view (a tap on the chart opens it on touch), and the footer, the
+   * "Sources" chips and the AI disclosure sit under the card rather than inside it.
    * @default "page"
    */
   layout?: "chat" | "page";
@@ -188,11 +207,17 @@ export interface ChartCardProps extends Omit<
    */
   onSelect?: (row: ChartRow, index: number) => void;
   /**
-   * Download the data yourself (a server export). Default: the payload's rows as CSV in the
-   * browser.
+   * The row a drill-down shows: its bar stays marked (the rest set back, the bucket underlined).
    * @default undefined
    */
-  onDownloadCsv?: (payload: ChartPayload) => void;
+  selectedIndex?: number;
+  /**
+   * Download the data yourself (a server export). Default: the payload's rows as CSV in the
+   * browser. A card with no payload (custom content) offers Download CSV only with this, and
+   * calls it with `undefined`.
+   * @default undefined
+   */
+  onDownloadCsv?: (payload: ChartPayload | undefined) => void;
   /**
    * Exact words for a value in the tooltip and the table view, by column and row (a cost to the
    * cent, "At least $3.10"); `undefined` keeps the format's text. Axis ticks stay numeric; the
@@ -214,6 +239,109 @@ export function chartFreshness(
     return `Since ${formatChartDate(meta.countsFrom, "date:day", options)}`;
   return null;
 }
+
+/**
+ * Whether a payload's range starts before its number was recorded: its first date is before
+ * `meta.countsFrom`. The plot then marks the boundary, and the card says "Since …" beside its title
+ * rather than in its sub-line.
+ */
+export function chartStartsEarly(payload: ChartPayload | undefined): boolean {
+  const since = payload?.meta.countsFrom;
+  const spec = payload?.spec;
+  if (!since || !spec || !("x" in spec)) return false;
+  const col = payload.columns.find((c) => c.field === spec.x);
+  if (col?.type !== "date") return false;
+  const first = payload.rows[0]?.[spec.x];
+  return typeof first === "string" && first.slice(0, 10) < since;
+}
+
+/** The sub-line: the caller's line, then the freshness after a middle dot. */
+function subLine(
+  subtitle: React.ReactNode,
+  freshness: string | null,
+): React.ReactNode {
+  if (!freshness) return subtitle;
+  if (subtitle == null || subtitle === false || subtitle === "")
+    return freshness;
+  if (typeof subtitle === "string") return `${subtitle} · ${freshness}`;
+  return (
+    <>
+      {subtitle} · {freshness}
+    </>
+  );
+}
+
+/** The three states' bodies, shared by the card and full screen. */
+function StateBody({
+  state,
+  height,
+  emptyText,
+  emptyAction,
+  errorText,
+  onRetry,
+}: {
+  state: "loading" | "empty" | "error";
+  height: number;
+  emptyText: React.ReactNode;
+  emptyAction?: React.ReactNode;
+  errorText: React.ReactNode;
+  onRetry?: () => void;
+}) {
+  if (state === "loading")
+    return (
+      <div
+        data-slot="chart-card-skeleton"
+        aria-label="Loading"
+        role="status"
+        className="flex flex-col gap-2.5"
+        style={{ height }}
+      >
+        <Skeleton className="h-3 w-3/5 rounded-inline" />
+        <Skeleton className="h-3 w-2/5 rounded-inline" />
+        <Skeleton className="min-h-0 w-full flex-1 rounded-block" />
+      </div>
+    );
+  if (state === "empty")
+    return (
+      <div
+        data-slot="chart-card-empty"
+        className="flex flex-col items-center justify-center gap-3 py-8 text-center"
+        style={{ minHeight: Math.min(height, 200) }}
+      >
+        <p className="max-w-sm text-sm text-pretty text-muted-foreground">
+          {emptyText}
+        </p>
+        {emptyAction}
+      </div>
+    );
+  return (
+    <div
+      data-slot="chart-card-error"
+      role="alert"
+      className="flex flex-col items-center justify-center gap-2.5 py-8 text-center"
+      style={{ minHeight: Math.min(height, 200) }}
+    >
+      <span
+        aria-hidden
+        className="grid size-7 place-items-center rounded-icon bg-destructive/10 text-destructive-text"
+      >
+        <TriangleAlert className="size-4" />
+      </span>
+      <p className="max-w-sm text-sm text-pretty text-muted-foreground">
+        {errorText}
+      </p>
+      {onRetry ? (
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          <RotateCw aria-hidden />
+          Retry
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** How many of the newest rows full screen lists before "Show all". */
+const FULL_SCREEN_ROWS = 10;
 
 /** "From Tasks · Assigned to you · Dec 1 – Dec 31". */
 export function chartSourceLine(
@@ -251,7 +379,8 @@ export interface ChartFullScreenProps {
    */
   payload?: unknown;
   /**
-   * Custom content (a funnel, a cohort grid) when there is no payload.
+   * Custom content (a funnel, a cohort grid, a `StackBar`): the content without a payload, drawn
+   * in place of the chart with one.
    * @default undefined
    */
   children?: React.ReactNode;
@@ -342,10 +471,11 @@ export interface ChartFullScreenProps {
   onSelect?: (row: ChartRow, index: number) => void;
   /**
    * Download the data yourself (a server export). Default: the payload's rows as CSV in the
-   * browser.
+   * browser. A card with no payload (custom content) offers Download CSV only with this, and
+   * calls it with `undefined`.
    * @default undefined
    */
-  onDownloadCsv?: (payload: ChartPayload) => void;
+  onDownloadCsv?: (payload: ChartPayload | undefined) => void;
   /**
    * Exact words for a value in the tooltip and the table view, by column and row (a cost to the
    * cent, "At least $3.10"); `undefined` keeps the format's text. Axis ticks stay numeric; the
@@ -356,10 +486,11 @@ export interface ChartFullScreenProps {
 }
 
 /**
- * One chart full screen: the title with its (i), basis and freshness, the whole takeaway, Ask AI
- * and CSV, its filters, the chart large, its numbers as a table, the provenance, the source line
- * and the AI disclosure. `ChartCard` opens it from its card; draw it on its own to open a chart
- * from an address with no card on screen.
+ * One chart full screen, over the whole window: one header row — close, the title with its (i),
+ * basis and sub-line, then Ask AI and CSV — its filters, the chart in its own card with its legend,
+ * and "Data", the newest rows as a table (ten, then Show all; a list on a phone), then the
+ * provenance, the source line and the AI disclosure. `ChartCard` opens it from its card; draw it on
+ * its own to open a chart from an address with no card on screen.
  *
  * @example
  * <ChartFullScreen open={open} onOpenChange={setOpen} payload={payload} generatedByAi />
@@ -391,6 +522,7 @@ export function ChartFullScreen({
   onDownloadCsv,
   valueText,
 }: ChartFullScreenProps) {
+  const [allRows, setAllRows] = React.useState(false);
   const checked = React.useMemo(
     () => (input === undefined ? null : checkChartPayload(input)),
     [input],
@@ -399,94 +531,106 @@ export function ChartFullScreen({
   const meta = payload?.meta;
   const heading = title ?? payload?.spec.title ?? "Chart";
   const shownBasis = basis ?? meta?.basis;
+  const early = chartStartsEarly(payload);
   const freshness = chartFreshness(meta, { dateFormat, timeZone });
+  const sub = subLine(subtitle, early ? null : freshness);
   const source = chartSourceLine(meta, { dateFormat });
   const ready = state === "ready";
-  const csv =
-    payload && ready
-      ? () => (onDownloadCsv ? onDownloadCsv(payload) : download(payload))
-      : undefined;
+  const csv = !ready
+    ? undefined
+    : onDownloadCsv
+      ? () => onDownloadCsv(payload)
+      : payload
+        ? () => download(payload)
+        : undefined;
   const askAi = onAskAi && ready ? () => onAskAi(payload) : undefined;
-  const body = (() => {
-    if (state === "loading")
-      return (
-        <Skeleton
-          data-slot="chart-card-skeleton"
-          className="w-full rounded-block"
-          style={{ height }}
-          aria-label="Loading"
-        />
-      );
-    if (state === "empty")
-      return (
-        <div className="flex flex-col items-start gap-2 py-6 text-sm text-muted-foreground">
-          <p>{emptyText}</p>
-          {emptyAction}
-        </div>
-      );
-    if (state === "error")
-      return (
-        <div
-          role="alert"
-          className="flex flex-col items-start gap-2 py-6 text-sm text-muted-foreground"
-        >
-          <p>{errorText}</p>
-          {onRetry ? (
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
-      );
-    return input !== undefined ? (
-      <Chart
-        payload={input}
-        layout="page"
-        dateFormat={dateFormat}
-        onSelect={onSelect}
-        valueText={valueText}
-      />
-    ) : (
-      children
-    );
-  })();
+  // The numbers newest first, as people read a period: a date axis is stored oldest first.
+  const table = React.useMemo(() => {
+    if (!payload || payload.spec.kind === "table") return null;
+    const model = chartTable(payload, dateFormat, valueText);
+    const spec = payload.spec;
+    const dated =
+      "x" in spec &&
+      payload.columns.find((c) => c.field === spec.x)?.type === "date";
+    return dated ? { ...model, rows: [...model.rows].reverse() } : model;
+  }, [payload, dateFormat, valueText]);
+  const body = !ready ? (
+    <StateBody
+      state={state}
+      height={height}
+      emptyText={emptyText}
+      emptyAction={emptyAction}
+      errorText={errorText}
+      onRetry={onRetry}
+    />
+  ) : input !== undefined && children == null ? (
+    <Chart
+      payload={input}
+      layout="page"
+      dateFormat={dateFormat}
+      onSelect={onSelect}
+      valueText={valueText}
+    />
+  ) : (
+    children
+  );
+  const shown =
+    table && !allRows && table.rows.length > FULL_SCREEN_ROWS
+      ? { ...table, rows: table.rows.slice(0, FULL_SCREEN_ROWS) }
+      : table;
   return (
     <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent
         size="fullscreen"
+        showCloseButton={false}
         data-slot="chart-full-screen"
-        className="gap-4"
+        // Over the whole window, as a page of its own: no inset, no frame.
+        className="gap-4 px-4 data-[size=fullscreen]:h-dvh data-[size=fullscreen]:max-h-dvh data-[size=fullscreen]:sm:max-w-full data-[size=fullscreen]:rounded-none data-[size=fullscreen]:border-0 sm:px-8 sm:pt-7"
       >
-        {/* The title, its badges and the whole takeaway; Ask AI and CSV top right beside close
-            from a tablet up, and on a phone their own row under the takeaway, so the words keep
-            the width. */}
-        <div className="flex min-w-0 flex-col gap-2 pe-10 sm:flex-row sm:items-start">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <DialogTitle className="min-w-0 text-xl font-semibold text-pretty">
-                {heading}
-              </DialogTitle>
-              {info ? (
-                <InfoHint label="How this is counted">{info}</InfoHint>
-              ) : null}
-              {shownBasis && ready ? <BasisBadge basis={shownBasis} /> : null}
-              {freshness && ready ? (
-                <span
-                  data-slot="chart-card-freshness"
-                  className="inline-flex h-5 items-center rounded-chip bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
-                >
-                  {freshness}
-                </span>
-              ) : null}
-            </div>
-            {subtitle && ready ? (
-              <DialogDescription className="max-w-prose text-pretty">
-                {subtitle}
-              </DialogDescription>
-            ) : null}
-          </div>
+        {/* One row from a tablet up: close, the title, its badges and the sub-line (cut to fit),
+            then the actions. On a phone the sub-line and the actions each take a row of their own. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <DialogClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close full screen"
+                className="-ms-1.5 shrink-0 text-muted-foreground"
+              />
+            }
+          >
+            <X aria-hidden />
+          </DialogClose>
+          <DialogTitle className="min-w-0 truncate text-xl font-semibold max-sm:flex-1">
+            {heading}
+          </DialogTitle>
+          {info ? (
+            <InfoHint label="How this is counted">{info}</InfoHint>
+          ) : null}
+          {shownBasis && ready ? (
+            <BasisBadge basis={shownBasis} showMeasured />
+          ) : null}
+          {early && freshness && ready ? (
+            <span
+              data-slot="chart-card-freshness"
+              className="inline-flex h-5 shrink-0 items-center rounded-chip bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
+            >
+              {freshness}
+            </span>
+          ) : null}
+          {sub && ready ? (
+            <DialogDescription
+              title={typeof sub === "string" ? sub : undefined}
+              className="min-w-0 text-sm text-pretty max-sm:basis-full sm:flex-1 sm:truncate"
+            >
+              {sub}
+            </DialogDescription>
+          ) : (
+            <span className="max-sm:hidden sm:flex-1" />
+          )}
           {askAi || csv ? (
-            <div className="-ms-2.5 flex shrink-0 items-center gap-1 sm:ms-0">
+            <div className="flex shrink-0 items-center gap-1 max-sm:-ms-2.5 max-sm:basis-full">
               {askAi ? (
                 <Button variant="ghost" size="sm" onClick={askAi}>
                   <Sparkles aria-hidden className="text-info" />
@@ -508,18 +652,62 @@ export function ChartFullScreen({
           ) : null}
         </div>
         {filters ? (
-          <div data-slot="chart-card-filters" className="flex flex-wrap gap-2">
+          <div
+            data-slot="chart-card-filters"
+            className="relative -mx-4 flex scroll-fade-x scrollbar-none gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
             {filters}
           </div>
         ) : null}
         <div className="relative min-h-0 flex-1 overflow-auto">
-          <div className="flex flex-col gap-6">
-            {body}
-            {ready && payload && payload.spec.kind !== "table" ? (
-              <ChartTableView
-                table={chartTable(payload, dateFormat, valueText)}
-                className="max-h-none"
-              />
+          <div className="flex flex-col gap-6 pb-4">
+            <div
+              data-slot="chart-full-screen-chart"
+              className="min-w-0 rounded-card border border-border bg-card px-5 py-4"
+            >
+              {body}
+            </div>
+            {ready && shown && table ? (
+              <section
+                data-slot="chart-full-screen-data"
+                aria-labelledby="chart-full-screen-data"
+                className="flex min-w-0 flex-col gap-3"
+              >
+                <h3
+                  id="chart-full-screen-data"
+                  className="flex items-baseline gap-1.5 text-sm font-semibold"
+                >
+                  Data
+                  <span className="font-normal text-muted-foreground">
+                    · {table.rows.length}{" "}
+                    {table.rows.length === 1 ? "row" : "rows"}
+                  </span>
+                </h3>
+                <div className="min-w-0 rounded-card border border-border bg-card px-2 py-1">
+                  <ChartTableView
+                    table={shown}
+                    variant="data"
+                    className="max-h-none"
+                  />
+                </div>
+                {table.rows.length > FULL_SCREEN_ROWS ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <span>
+                      {allRows
+                        ? `All ${table.rows.length} rows`
+                        : `Latest ${FULL_SCREEN_ROWS} of ${table.rows.length}`}
+                      {csv ? " · Export CSV for every row" : ""}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => setAllRows((v) => !v)}
+                    >
+                      {allRows ? "Show fewer" : "Show all"}
+                    </Button>
+                  </div>
+                ) : null}
+              </section>
             ) : null}
             {ready && provenance ? (
               <div data-slot="chart-card-provenance" className="min-w-0">
@@ -551,6 +739,8 @@ export function ChartFullScreen({
  * @example
  * <ChartCard title="Active people" state="loading" height={200} />
  * @example
+ * <ChartCard payload={payload} attached onAskAi={(p) => openAssistant(p)} />
+ * @example
  * <ChartCard payload={payload} valueText={(field, row, i) => exactCost[i]?.[field]} />
  * @example
  * <ChartCard title="Invite to use" info="People invited, joined and active.">
@@ -565,6 +755,7 @@ export function ChartCard({
   children,
   basis,
   state = "ready",
+  attached = false,
   height = 240,
   emptyText = "No data.",
   emptyAction,
@@ -582,6 +773,7 @@ export function ChartCard({
   dateFormat,
   timeZone,
   onSelect,
+  selectedIndex,
   onDownloadCsv,
   valueText,
   className,
@@ -603,80 +795,74 @@ export function ChartCard({
   const meta = payload?.meta;
   const heading = title ?? payload?.spec.title;
   const shownBasis = basis ?? meta?.basis;
+  const early = chartStartsEarly(payload);
   const freshness = chartFreshness(meta, { dateFormat, timeZone });
+  const sub = subLine(subtitle, early ? null : freshness);
   const source = chartSourceLine(meta, { dateFormat });
   const ready = state === "ready";
   const canTable = !!payload && payload.spec.kind !== "table";
-  const csv = payload
-    ? () => (onDownloadCsv ? onDownloadCsv(payload) : download(payload))
-    : undefined;
+  const csv = onDownloadCsv
+    ? () => onDownloadCsv(payload)
+    : payload
+      ? () => download(payload)
+      : undefined;
   const canExpand = expandable && ready && (!!payload || !!children);
   // Once open, full screen stays mounted through loading, empty and error: it shows those states
   // itself rather than closing behind the reader's back.
   const dialogMounted = expandable && (canExpand || open);
-  // On a pointer, the ⋯ menu holds only the table view and CSV (Ask AI and Full screen are
-  // buttons); without either it shows only on touch.
-  const pointerMenu = canTable || !!csv;
 
-  const body = (() => {
-    if (state === "loading")
-      return (
-        <Skeleton
-          data-slot="chart-card-skeleton"
-          className="w-full rounded-block"
-          style={{ height }}
-          aria-label="Loading"
-        />
-      );
-    if (state === "empty")
-      return (
-        <div
-          data-slot="chart-card-empty"
-          className="flex flex-col items-start gap-2 py-6 text-sm text-muted-foreground"
-        >
-          <p>{emptyText}</p>
-          {emptyAction}
-        </div>
-      );
-    if (state === "error")
-      return (
-        <div
-          data-slot="chart-card-error"
-          role="alert"
-          className="flex flex-col items-start gap-2 py-6 text-sm text-muted-foreground"
-        >
-          <p>{errorText}</p>
-          {onRetry ? (
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
-      );
-    if (input !== undefined)
-      return (
-        <Chart
-          payload={input}
-          view={view}
-          layout={layout}
-          dateFormat={dateFormat}
-          onSelect={onSelect}
-          valueText={valueText}
-        />
-      );
-    return children;
-  })();
+  const body = !ready ? (
+    <StateBody
+      state={state}
+      height={height}
+      emptyText={emptyText}
+      emptyAction={emptyAction}
+      errorText={errorText}
+      onRetry={onRetry}
+    />
+  ) : input !== undefined && (children == null || view === "table") ? (
+    <Chart
+      payload={input}
+      view={view}
+      layout={layout}
+      dateFormat={dateFormat}
+      onSelect={onSelect}
+      selectedIndex={selectedIndex}
+      valueText={valueText}
+    />
+  ) : (
+    children
+  );
 
   const askAi = onAskAi ? () => onAskAi(payload) : undefined;
+  const chat = layout === "chat";
+  // In chat, on touch, a tap on the chart opens it full screen: a chat column is too narrow to
+  // read values by tapping, and full screen has them all.
+  const openOnTap =
+    chat && canExpand
+      ? (e: React.MouseEvent) => {
+          if (
+            typeof window !== "undefined" &&
+            window.matchMedia("(pointer: coarse)").matches &&
+            !(e.target as Element).closest("button, a, [role=menuitem]")
+          )
+            setOpen(true);
+        }
+      : undefined;
+  const chatSources = chat && meta?.source && ready ? [meta.source] : [];
 
-  return (
+  const card = (
     <Card
-      size="sm"
       data-slot="chart-card"
       data-state={state}
+      data-attached={attached ? "" : undefined}
       role="region"
       aria-labelledby={heading ? titleId : undefined}
-      className={cn("group/chart-card relative gap-3 px-4", className)}
+      className={cn(
+        "group/chart-card relative gap-3 px-5 transition-[border-color,box-shadow] duration-100 pointer-fine:hover:border-input",
+        attached && "ring-2 ring-info/25",
+        className,
+      )}
       {...props}
     >
       <div
@@ -684,31 +870,38 @@ export function ChartCard({
         className="flex min-w-0 items-start gap-2"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+          {/* One line: the title gives way (ellipsis) before its (i) and badges wrap. */}
+          <div className="flex min-h-7 min-w-0 items-center gap-1.5">
             {heading ? (
               <h3
                 id={titleId}
-                className="min-w-0 line-clamp-2 text-sm font-semibold text-pretty"
+                title={typeof heading === "string" ? heading : undefined}
+                className="min-w-0 truncate text-sm font-semibold"
               >
                 {heading}
               </h3>
             ) : null}
             {info ? (
-              <InfoHint label="How this is counted">{info}</InfoHint>
+              <InfoHint label="How this is counted" className="shrink-0">
+                {info}
+              </InfoHint>
             ) : null}
-            {shownBasis ? <BasisBadge basis={shownBasis} /> : null}
-            {freshness ? (
+            {shownBasis ? <BasisBadge basis={shownBasis} showMeasured /> : null}
+            {early && freshness ? (
               <span
                 data-slot="chart-card-freshness"
-                className="inline-flex h-5 items-center rounded-chip bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
+                className="inline-flex h-5 shrink-0 items-center rounded-chip bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
               >
                 {freshness}
               </span>
             ) : null}
           </div>
-          {subtitle ? (
-            <p className="line-clamp-2 text-xs text-pretty text-muted-foreground">
-              {subtitle}
+          {sub ? (
+            <p
+              data-slot="chart-card-subtitle"
+              className="line-clamp-2 text-xs text-pretty text-muted-foreground"
+            >
+              {sub}
             </p>
           ) : null}
         </div>
@@ -716,8 +909,11 @@ export function ChartCard({
           data-slot="chart-card-actions"
           className={cn(
             "flex shrink-0 items-center gap-0.5 transition-opacity duration-100",
-            // Hover and focus reveal the actions on a pointer; on touch only ⋯ shows.
-            "pointer-fine:opacity-0 pointer-fine:group-hover/chart-card:opacity-100 pointer-fine:group-focus-within/chart-card:opacity-100",
+            // Hover and focus reveal the actions on a pointer; on touch only ⋯ shows. Attached,
+            // Ask AI stays in view, pressed; in chat, Full screen is always there.
+            !attached &&
+              !chat &&
+              "pointer-fine:opacity-0 pointer-fine:group-hover/chart-card:opacity-100 pointer-fine:group-focus-within/chart-card:opacity-100",
           )}
         >
           {askAi && ready ? (
@@ -725,7 +921,11 @@ export function ChartCard({
               variant="ghost"
               size="sm"
               onClick={askAi}
-              className="pointer-coarse:hidden"
+              aria-pressed={attached || undefined}
+              className={cn(
+                "pointer-coarse:hidden",
+                attached && "bg-state-selected",
+              )}
             >
               <Sparkles aria-hidden className="text-info" />
               Ask AI
@@ -738,12 +938,15 @@ export function ChartCard({
               aria-label="Full screen"
               title="Full screen"
               onClick={() => setOpen(true)}
-              className="pointer-coarse:hidden"
+              className={chat ? undefined : "pointer-coarse:hidden"}
             >
               <Maximize2 aria-hidden />
             </Button>
           ) : null}
           {ready && (canTable || csv || askAi || canExpand) ? (
+            // On touch it holds everything; on a pointer, Ask AI and Full screen are buttons and
+            // full screen has the table and the CSV, so it shows only on a card that can't open
+            // full screen.
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -751,7 +954,7 @@ export function ChartCard({
                     variant="ghost"
                     size="icon-sm"
                     aria-label="More chart actions"
-                    className={pointerMenu ? undefined : "pointer-fine:hidden"}
+                    className={canExpand ? "pointer-fine:hidden" : undefined}
                   />
                 }
               >
@@ -768,10 +971,7 @@ export function ChartCard({
                   </DropdownMenuItem>
                 ) : null}
                 {canExpand ? (
-                  <DropdownMenuItem
-                    onClick={() => setOpen(true)}
-                    className="pointer-fine:hidden"
-                  >
+                  <DropdownMenuItem onClick={() => setOpen(true)}>
                     <Maximize2 aria-hidden />
                     Full screen
                   </DropdownMenuItem>
@@ -802,7 +1002,7 @@ export function ChartCard({
         </div>
       </div>
 
-      <div data-slot="chart-card-body" className="min-w-0">
+      <div data-slot="chart-card-body" className="min-w-0" onClick={openOnTap}>
         {body}
       </div>
 
@@ -812,7 +1012,7 @@ export function ChartCard({
         </div>
       ) : null}
 
-      {footer || generatedByAi || (source && ready) ? (
+      {!chat && (footer || generatedByAi || (source && ready)) ? (
         <div
           data-slot="chart-card-footer"
           className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
@@ -854,5 +1054,43 @@ export function ChartCard({
         </ChartFullScreen>
       ) : null}
     </Card>
+  );
+
+  if (!chat || !(footer || generatedByAi || chatSources.length)) return card;
+  // In chat the card is the chart alone; what it links to, where it came from and who wrote it
+  // read under it, in that order.
+  return (
+    <div data-slot="chart-card-chat" className="flex min-w-0 flex-col gap-2">
+      {card}
+      {footer ? (
+        <div
+          data-slot="chart-card-footer"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {footer}
+        </div>
+      ) : null}
+      {chatSources.length ? (
+        <div
+          data-slot="chart-card-sources"
+          className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          Sources
+          {chatSources.map((src) => (
+            <span
+              key={src}
+              className="inline-flex h-5 items-center rounded-chip bg-muted px-2"
+            >
+              {src}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {generatedByAi ? (
+        <p className="text-xs text-muted-foreground">
+          Generated by AI · can make mistakes
+        </p>
+      ) : null}
+    </div>
   );
 }

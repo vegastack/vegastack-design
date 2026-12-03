@@ -11,18 +11,19 @@ looks.
 
 ## Pick the form first
 
-| The question                     | The form                                                                          |
-| -------------------------------- | --------------------------------------------------------------------------------- |
-| One number, or up to six         | Stat cards (`stats`, [KpiCard](/docs/components/kpi-card))                        |
-| How something changed over time  | Line or area, with the previous period dashed                                     |
-| Parts of a total over time       | Stacked bar                                                                       |
-| Shares of one whole              | Donut, six slices at most (more draws as ranked bars)                             |
-| Which items lead                 | Ranked bars; split a bar into parts with `series`                                 |
-| A value over two categories      | [Heatmap](/docs/components/heatmap)                                               |
-| How many pass each step          | [Funnel Chart](/docs/components/funnel-chart)                                     |
-| Who is still active, by start    | [Cohort Grid](/docs/components/cohort-grid)                                       |
-| How much of a limit is used      | [Meter](/docs/components/meter)                                                   |
-| Exact values people read or sort | A table (`table`, [Data Cells](/docs/components/data-cells) for bars and changes) |
+| The question                     | The form                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| One number, or up to six         | Stat cards (`stats`, [KpiCard](/docs/components/kpi-card))                                      |
+| What changed this period         | [Change Line](/docs/components/change-line) above the tiles                                     |
+| How something changed over time  | Line or area, with the previous period dashed                                                   |
+| Parts of a total over time       | Stacked bar                                                                                     |
+| Shares of one whole              | [Stack Bar](/docs/components/stack-bar) with counts and shares, or a donut (six slices at most) |
+| Which items lead                 | Ranked bars; split a bar into parts with `series`                                               |
+| A value over two categories      | [Heatmap](/docs/components/heatmap)                                                             |
+| How many pass each step          | [Funnel Chart](/docs/components/funnel-chart)                                                   |
+| Who is still active, by start    | [Cohort Grid](/docs/components/cohort-grid)                                                     |
+| How much of a limit is used      | [Meter](/docs/components/meter)                                                                 |
+| Exact values people read or sort | A table (`table`, [Data Cells](/docs/components/data-cells) for bars and changes)               |
 
 Never two y-axes. One chart shows one unit: cost and counts are two charts.
 
@@ -41,9 +42,13 @@ Never two y-axes. One chart shows one unit: cost and counts are two charts.
   never the faintest step. (The standalone [Heatmap](/docs/components/heatmap) component keeps its
   five steps of `--chart-single`.) **Change maps** use `--chart-div-1…7` (blue down, grey middle,
   red up).
-- Colour is never the only signal: charts with several series have a legend and different line
-  patterns, plotted charts show values on hover and tap, every chart has a table view, and a
-  change carries its arrow and its words.
+- **Colour follows the entity, not its rank**: Meetings keep their slot wherever they appear, and
+  a status keeps its tone (a [Stack Bar](/docs/components/stack-bar) part names its `tone`).
+- Several series are solid lines told apart by hue; only the previous period is dashed. Colour is
+  never the only signal: the legend names each series, plotted charts show values on hover and
+  tap, every chart has a table view, and a change carries its arrow and its words.
+- Text uses text tokens, never a series colour. Status colours mean status only, with a word or an
+  icon beside them.
 
 Specs and agents name a meaning (`tone: "danger"`) or nothing — never a colour.
 
@@ -68,9 +73,10 @@ lib:
 
 Every number carries its **basis** — Measured, Estimated, Billed, Included, Unknown, "Estimated,
 price missing", or Written by the agent — shown with [Basis Badge](/docs/components/basis-badge)
-when it isn't Measured, and its **freshness**: **Since Dec 2** for a number that started being
-recorded then, **As of 02:10** for a snapshot. Days before a number existed are hatched and say
-**Not recorded before Dec 2**.
+(chart cards and KPI tiles show Measured too), and its **freshness**: **Since Dec 2** for a number
+that started being recorded then, **As of 02:10** for a snapshot, after the card's sub-line or the
+tile's badge. Days before a number existed are hatched, a dashed line marks where it starts, and
+**Since Dec 2** sits beside that line.
 
 ## What a chart carries
 
@@ -80,10 +86,13 @@ recorded then, **As of 02:10** for a snapshot. Days before a number existed are 
 - Plotted kinds (bar, line, area, stacked bar, ranked, donut, heatmap): values on hover and tap,
   keyboard navigation with each point announced, and, with several series, legend items that hide
   and show them.
-- In a [Chart Card](/docs/components/chart-card): **Download CSV**, **Full screen**, and **Ask AI**
-  when the page passes `onAskAi` — the last two shown on hover or focus, in the ⋯ menu on touch.
+- In a [Chart Card](/docs/components/chart-card): **Full screen**, and **Ask AI** when the page
+  passes `onAskAi` — shown on hover or focus, in the ⋯ menu on touch. Full screen has the chart in
+  its card, **Data** (the newest rows first, ten then Show all, a list on a phone) and **CSV**.
+- On a phone, charts take the full width and tables become lists.
 - Where a range is chosen, the [Range Picker](/docs/components/range-picker): the presets and
-  always Custom range, Compare to previous period, and the time zone the days are counted in.
+  always Custom range, the comparison (a switch, or a **Compare Previous 30 days** pill in a filter
+  row), and the time zone the days are counted in.
 - Under an agent's chart (`generatedByAi`): "Generated by AI · can make mistakes" and the source
   line, `From <source> · <range>`.
 
@@ -125,8 +134,7 @@ tokens package, so the phone gets it too.
 ## Words
 
 Professional, clear and direct, with the app's own names: **Ask AI**, **Full screen**, **Show as
-table**, **Download CSV**, **Since Dec 2**, **As of 02:10**, **Not recorded before Dec 2**,
-**No data.**, **Couldn't load this chart.**, **Retry**. No filler, no "yet", no exclamation marks.
+table**, **Download CSV**, **Since Dec 2**, **As of 02:10**, **No data.**, **Couldn't load this chart.**, **Retry**. No filler, no "yet", no exclamation marks.
 
 ## Adding to the kit
 

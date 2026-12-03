@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.157.1 sha256-BBbpUuEjZXzNKxEaB7VaLtxu6OWo4MRyKqT2n0fXbhY=
+// @vegastack chart-view@0.157.1 sha256-ug7RqgffyN26nEnj79yii8ZPrLXjerUQFkNETcIPJqc=
 
 "use client";
 
@@ -21,8 +21,8 @@ import {
   type ChartTableModel,
   type ChartValueText,
 } from "@/lib/chart-scene";
-import { Button } from "@/components/ui/button";
 import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -102,11 +102,12 @@ function Mark({
   hatch,
 }: {
   mark: ChartMark;
-  dim: boolean;
+  /** The opacity of a mark set back behind the hovered or selected one; `false` draws it full. */
+  dim: number | false;
   /** This chart's own hatch pattern id, so two charts on a page never share an id. */
   hatch: string;
 }): React.ReactElement | null {
-  const opacity = dim ? 0.45 : undefined;
+  const opacity = dim === false ? undefined : dim;
   switch (mark.t) {
     case "rect":
       if (mark.fill === "url(#chart-hatch)")
@@ -218,7 +219,7 @@ export function ChartLegendList({
     <ul
       data-slot="chart-legend"
       className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs",
+        "flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-muted-foreground",
         className,
       )}
     >
@@ -227,12 +228,16 @@ export function ChartLegendList({
         // A line's swatch is drawn with its own pattern, so the legend matches the line.
         const swatch =
           item.mark === "box" ? (
-            <span
+            <svg
               aria-hidden
               data-mark="box"
-              className="size-2 shrink-0 rounded-mark"
-              style={{ backgroundColor: item.color }}
-            />
+              width="8"
+              height="8"
+              viewBox="0 0 8 8"
+              className="shrink-0"
+            >
+              <rect width="8" height="8" rx="2" fill={item.color} />
+            </svg>
           ) : (
             <svg
               aria-hidden
@@ -243,12 +248,13 @@ export function ChartLegendList({
               className="shrink-0"
             >
               <line
-                x1="0"
+                x1="1"
                 y1="2"
-                x2="14"
+                x2="13"
                 y2="2"
                 stroke={item.color}
                 strokeWidth="2"
+                strokeLinecap={item.mark === "dash" ? undefined : "round"}
                 strokeDasharray={item.mark === "dash" ? "4 3" : item.dash}
               />
             </svg>
@@ -258,29 +264,29 @@ export function ChartLegendList({
             {swatch}
             <span className="max-w-48 truncate">{item.label}</span>
             {item.detail ? (
-              <span className="text-muted-foreground tabular-nums">
-                {item.detail}
-              </span>
+              <span className="tabular-nums">{item.detail}</span>
             ) : null}
           </>
         );
         return (
           <li key={item.key} className="min-w-0">
             {onToggle ? (
+              // A plain toggle: the legend's text with its swatch, no button chrome beyond the
+              // focus tint every control takes. Off, it fades and is struck through.
               <Button
                 variant="ghost"
                 size="xs"
                 aria-pressed={!off}
                 onClick={() => onToggle(item.key)}
                 className={cn(
-                  "min-w-0 gap-1.5 px-1 font-normal",
-                  off && "text-muted-foreground line-through opacity-60",
+                  "-mx-1 h-6 min-w-0 gap-1.5 px-1 font-normal text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-transparent",
+                  off && "line-through opacity-45",
                 )}
               >
                 {text}
               </Button>
             ) : (
-              <span className="inline-flex min-w-0 items-center gap-1.5 px-1">
+              <span className="inline-flex h-6 min-w-0 items-center gap-1.5">
                 {text}
               </span>
             )}
@@ -292,31 +298,47 @@ export function ChartLegendList({
 }
 
 /**
- * A payload's numbers as a table: the table view of every kind.
+ * A payload's numbers as a table: the table view of every kind. `variant="data"` is full screen's
+ * Data table: 12px muted headers, 44px rows, and on a narrow container a list — the first column as
+ * the title, the next as the value at the right, the rest as a muted line under the title.
  *
  * @example
  * <ChartTableView table={chartTable(payload)} />
+ * @example
+ * <ChartTableView table={chartTable(payload)} variant="data" />
  */
 export function ChartTableView({
   table,
+  variant = "default",
   className,
 }: {
   table: ChartTableModel;
+  /** `data`: full screen's Data table, a list on a narrow container. @default "default" */
+  variant?: "default" | "data";
   className?: string;
 }) {
+  const data = variant === "data";
   return (
     <div
       data-slot="chart-table"
-      className={cn("relative max-h-96 overflow-auto", className)}
+      data-variant={variant}
+      className={cn(
+        "relative max-h-96 overflow-auto",
+        data && "@container/chart-table",
+        className,
+      )}
     >
-      <Table>
+      <Table className={data ? "hidden @[30rem]/chart-table:table" : undefined}>
         <TableHeader>
           <TableRow>
             {table.columns.map((c) => (
               <TableHead
                 key={c.field}
                 scope="col"
-                className={c.align === "end" ? "text-end" : undefined}
+                className={cn(
+                  c.align === "end" && "text-end",
+                  data && "h-9 text-xs font-normal text-muted-foreground",
+                )}
               >
                 {c.label}
               </TableHead>
@@ -329,11 +351,12 @@ export function ChartTableView({
               {row.map((cell, j) => (
                 <TableCell
                   key={j}
-                  className={
-                    table.columns[j]?.align === "end"
-                      ? "text-end tabular-nums"
-                      : undefined
-                  }
+                  className={cn(
+                    table.columns[j]?.align === "end" &&
+                      "text-end tabular-nums",
+                    data && "h-11",
+                    data && cell === "—" && "text-muted-foreground",
+                  )}
                 >
                   {cell}
                 </TableCell>
@@ -342,6 +365,39 @@ export function ChartTableView({
           ))}
         </TableBody>
       </Table>
+      {data ? (
+        <ul
+          data-slot="chart-table-list"
+          className="flex flex-col @[30rem]/chart-table:hidden"
+        >
+          {table.rows.map((row, i) => {
+            const rest = row
+              .slice(2)
+              .map((cell, j) => `${table.columns[j + 2]?.label ?? ""} ${cell}`);
+            return (
+              <li
+                key={i}
+                className="flex min-h-12 items-center gap-3 border-b border-border px-2 py-1.5 text-sm last:border-b-0"
+              >
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-medium">{row[0]}</span>
+                  {rest.length ? (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {rest.join(" · ")}
+                    </span>
+                  ) : null}
+                </div>
+                {row.length > 1 ? (
+                  <span className="shrink-0 tabular-nums">
+                    <span className="sr-only">{table.columns[1]?.label} </span>
+                    {row[1]}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -407,35 +463,41 @@ function Tip({
   width: number;
   onEnter?: () => void;
 }) {
-  const left = Math.min(Math.max(hit.ax, 80), width - 80);
+  // 184px wide, centred on the point and kept inside the plot.
+  const left = Math.min(Math.max(hit.ax, 92), width - 92);
   return (
     <div
       data-slot="chart-tooltip"
       role="presentation"
       onPointerEnter={onEnter}
-      className="absolute z-10 grid max-w-72 min-w-32 -translate-x-1/2 -translate-y-full gap-1.5 rounded-item border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
+      className="absolute z-10 grid w-46 -translate-x-1/2 -translate-y-full gap-1 rounded-item border border-border bg-popover px-2.5 py-2 text-xs text-popover-foreground shadow-md"
       style={{ left, top: Math.max(hit.ay - 8, 0) }}
     >
-      <div className="font-medium">{hit.title}</div>
+      <div className="truncate font-semibold">{hit.title}</div>
       {hit.rows.map((r) => (
         <div
           key={r.key}
           className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2"
         >
-          <span
-            aria-hidden
-            className={cn(
-              "shrink-0",
-              r.dashed
-                ? "h-0 w-2.5 border-t-2 border-dashed"
-                : "size-2.5 rounded-mark",
-            )}
-            style={
-              r.dashed ? { borderColor: r.color } : { backgroundColor: r.color }
-            }
-          />
+          {r.dashed ? (
+            <span
+              aria-hidden
+              className="h-0 w-3 shrink-0 border-t-2 border-dashed"
+              style={{ borderColor: r.color }}
+            />
+          ) : (
+            <svg
+              aria-hidden
+              width="8"
+              height="8"
+              viewBox="0 0 8 8"
+              className="shrink-0"
+            >
+              <rect width="8" height="8" rx="2" fill={r.color} />
+            </svg>
+          )}
           <span className="truncate text-muted-foreground">{r.label}</span>
-          <span className="text-end font-mono font-medium text-foreground tabular-nums">
+          <span className="text-end font-medium whitespace-nowrap text-foreground tabular-nums">
             {r.value}
           </span>
         </div>
@@ -479,6 +541,7 @@ function Plot({
   const cartesian = ["bar", "stacked-bar", "line", "area"].includes(
     scene.drawn,
   );
+  const bars = scene.drawn === "bar" || scene.drawn === "stacked-bar";
   const highlight = hit ? hit.index : (selectedIndex ?? null);
   // The point a drill-down shows stays marked while nothing is hovered.
   const marked =
@@ -680,22 +743,34 @@ function Plot({
           <defs>
             <pattern
               id={hatch}
-              width="6"
-              height="6"
+              width="7"
+              height="7"
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="var(--card)" />
+              <rect width="7" height="7" fill="var(--card)" />
               <line
                 x1="0"
                 y1="0"
                 x2="0"
-                y2="6"
+                y2="7"
                 stroke="var(--border)"
-                strokeWidth="2"
+                strokeWidth="1"
               />
             </pattern>
           </defs>
+          {hit && bars ? (
+            // A bar's column takes a hover band behind it.
+            <rect
+              x={hit.x + 1}
+              y={scene.plot.y}
+              width={Math.max(0, hit.w - 2)}
+              height={scene.plot.h}
+              fill="var(--foreground)"
+              fillOpacity={0.05}
+              pointerEvents="none"
+            />
+          ) : null}
           {scene.marks.map((m, i) => (
             <Mark
               key={i}
@@ -710,9 +785,26 @@ function Plot({
                   (scene.drawn === "donut" &&
                     m.t === "path" &&
                     m.series !== `slice-${highlight}`))
+                  ? // A selected bar (the drill-down) sets the rest well back; a hover, lightly.
+                    hit
+                    ? 0.45
+                    : 0.28
+                  : false
               }
             />
           ))}
+          {marked && bars && !hit ? (
+            // The selected bucket is underlined on the baseline.
+            <line
+              x1={marked.x + 2}
+              x2={marked.x + marked.w - 2}
+              y1={scene.plot.y + scene.plot.h + 0.5}
+              y2={scene.plot.y + scene.plot.h + 0.5}
+              stroke="var(--foreground)"
+              strokeWidth={2}
+              pointerEvents="none"
+            />
+          ) : null}
           {marked && scene.drawn === "heatmap" ? (
             <rect
               x={marked.x + 0.5}
@@ -726,16 +818,30 @@ function Plot({
               pointerEvents="none"
             />
           ) : null}
-          {marked && cartesian ? (
-            <line
-              x1={marked.ax}
-              x2={marked.ax}
-              y1={scene.plot.y}
-              y2={scene.plot.y + scene.plot.h}
-              stroke="var(--chart-muted)"
-              strokeWidth={1}
-              pointerEvents="none"
-            />
+          {hit && cartesian && !bars ? (
+            // A line's crosshair with a marker on each series (the comparison's hollow).
+            <g pointerEvents="none">
+              <line
+                x1={hit.ax}
+                x2={hit.ax}
+                y1={scene.plot.y}
+                y2={scene.plot.y + scene.plot.h}
+                stroke="var(--muted-foreground)"
+                strokeOpacity={0.6}
+                strokeWidth={1}
+              />
+              {hit.points?.map((pt, k) => (
+                <circle
+                  key={k}
+                  cx={hit.ax}
+                  cy={pt.y}
+                  r={4}
+                  fill={pt.compare ? "var(--card)" : pt.color}
+                  stroke={pt.compare ? pt.color : "var(--card)"}
+                  strokeWidth={2}
+                />
+              ))}
+            </g>
           ) : null}
         </svg>
         {hit ? (
