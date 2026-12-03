@@ -10,6 +10,17 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.156.4] — December 3, 2026
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.156.3 → 0.156.4.
+
+### 🐛 Fixed
+
+- Text Edit's `/` menu puts the items whose name the query spells first, so `/chart` then `Enter` picks a host's Chart, not Diagram (whose keywords say "chart"). Range Picker: every choice closes the menu, and Custom range opens the calendar at once (its trigger keeps its own width); Date Range Picker takes `open` to make the calendar's open state the host's.
+  [`375f3d3`](https://github.com/VegaStack/vegastack-design/commit/375f3d3)
+
 ## [0.156.3] — December 3, 2026
 
 ### 🔧 Changed components

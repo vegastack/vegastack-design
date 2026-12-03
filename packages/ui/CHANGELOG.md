@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.156.4
+
+### Patch Changes
+
+- [#1129](https://github.com/vegastack/vegastack-design/pull/1129) [`375f3d3`](https://github.com/vegastack/vegastack-design/commit/375f3d3a26c31acdf3c4815bdc4589a6e7867bcd) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Text Edit's `/` menu puts the items whose name the query spells first, so `/chart` then `Enter` picks a host's Chart, not Diagram (whose keywords say "chart"). Range Picker: every choice closes the menu, and Custom range opens the calendar at once (its trigger keeps its own width); Date Range Picker takes `open` to make the calendar's open state the host's.
+
 ## 0.156.3
 
 ### Patch Changes

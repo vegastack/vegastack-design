@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.156.4] — December 3, 2026
+
+<!-- assembled from 1 changeset: 8c30cede8c2d -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.156.3 → 0.156.4.
+
+### 🐛 Fixed
+
+- Text Edit's `/` menu puts the items whose name the query spells first, so `/chart` then `Enter` picks a host's Chart, not Diagram (whose keywords say "chart"). Range Picker: every choice closes the menu, and Custom range opens the calendar at once (its trigger keeps its own width); Date Range Picker takes `open` to make the calendar's open state the host's.
+  [`375f3d3`](https://github.com/VegaStack/vegastack-design/commit/375f3d3)
+
 ## [0.156.3] — December 3, 2026
 
 <!-- assembled from 1 changeset: 4c0a88a44988 -->

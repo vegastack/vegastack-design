@@ -2422,8 +2422,8 @@
       "meta": {
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
-        "version": "0.155.0",
-        "integrity": "sha256-3hryi9whqru5TIk/AQTVR9v0d+mqIGFMkf3VHFctnME="
+        "version": "0.156.4",
+        "integrity": "sha256-7p2ooJE8HWcEF0yNTCVEPokwpdNqxCiGZA0AF0HBUww="
       }
     },
     {
@@ -19358,10 +19358,10 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.156.4",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-/4Y6WreTr10TmeVz6hSDM7DQxxnsbQYWZydsCzTgvi0="
+        "integrity": "sha256-j2Z4R262IkYdvmRZikyw2IUcNg7Ka6iHdt3i5AUEzBk="
       }
     },
     {
@@ -19821,8 +19821,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.155.0",
-        "integrity": "sha256-4+1bDUZV14K2pNzwAzLFoQ2DxhI+yhq9W6GTCtD7sTY="
+        "version": "0.156.4",
+        "integrity": "sha256-t2d/eiS3V5AVZjMwW8Go9LdGItel/YQpntx7UWW4z6w="
       }
     },
     {
