@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.157.2
+
+### Patch Changes
+
+- [#1132](https://github.com/vegastack/vegastack-design/pull/1132) [`c4cf73f`](https://github.com/vegastack/vegastack-design/commit/c4cf73f5a66f4487cadc5148c660cdcfe7e16725) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `formatUsd` reads "$0.00" only for an exact zero: a positive amount under one micro-dollar (a storage cost a month for a small workspace) reads "<$0.0001", never "$0.00".
+
 ## 0.157.1
 
 ### Patch Changes

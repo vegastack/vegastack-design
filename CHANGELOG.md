@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.157.2] — December 3, 2026
+
+<!-- assembled from 1 changeset: 32977d2dfd52 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.157.1 → 0.157.2.
+
+### 🐛 Fixed
+
+- `formatUsd` reads "$0.00" only for an exact zero: a positive amount under one micro-dollar (a storage cost a month for a small workspace) reads "<$0.0001", never "$0.00".
+  [`c4cf73f`](https://github.com/VegaStack/vegastack-design/commit/c4cf73f)
+
 ## [0.157.1] — December 3, 2026
 
 <!-- assembled from 1 changeset: 995d19d5d4ee -->

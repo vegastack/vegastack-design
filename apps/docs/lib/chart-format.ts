@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.150.0 sha256-GV/7KZV/Qliqev3yraeudUeILMFvaq57pfkoxg5Ftgg=
+// @vegastack chart-format@0.157.2 sha256-hrPe8n9+38G5n/3XAy3BnJX3HTue8Ual7Hkc4Wky+44=
 
 import {
   DEFAULT_DATE_FORMAT,

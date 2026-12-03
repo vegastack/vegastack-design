@@ -2851,10 +2851,10 @@
         }
       ],
       "meta": {
-        "version": "0.150.0",
+        "version": "0.157.2",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-GV/7KZV/Qliqev3yraeudUeILMFvaq57pfkoxg5Ftgg="
+        "integrity": "sha256-hrPe8n9+38G5n/3XAy3BnJX3HTue8Ual7Hkc4Wky+44="
       }
     },
     {
