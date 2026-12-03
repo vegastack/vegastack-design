@@ -38,3 +38,27 @@ export function rangePicker(): ReactNode {
     </Wrapper>
   );
 }
+
+function ChipsDemo() {
+  const zone = "Asia/Kolkata";
+  const [range, setRange] = React.useState<AnalyticsRange>(() =>
+    defaultRange(todayIn(zone)),
+  );
+  return (
+    <RangePicker
+      appearance="chips"
+      showTimeZone={false}
+      value={range}
+      onValueChange={setRange}
+      timeZone={zone}
+    />
+  );
+}
+
+export function rangePickerChips(): ReactNode {
+  return (
+    <Wrapper className="justify-start">
+      <ChipsDemo />
+    </Wrapper>
+  );
+}
