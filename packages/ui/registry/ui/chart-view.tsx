@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.157.0 sha256-GBCi4EiYWczlSZFnQcQ4xbdjd3jHhLMMkS2fsaf9Yrg=
+// @vegastack chart-view@0.157.0 sha256-07mpZcZ4dmOC90dRTa8yxxUaSIgKRMpBp/nuF8Hu6bI=
 
 "use client";
 
@@ -557,23 +557,49 @@ function Plot({
   const beside = scene.drawn === "donut" && width >= 480;
   // Until the width is known (a server render, before hydration), only the plot's space: drawn at
   // a guessed width it would be scaled, its text shrunk and its legend placed for another width.
-  // The footprint is the fallback's, as a server render always drew it: the plot's height and its
-  // legend under it (HTML, which wraps to the real width), so hydrating moves nothing it didn't before.
-  if (!measured)
+  // The footprint the measured chart will have, laid out by CSS from the real width (a server render
+  // knows no width): the plot's height and its legend — under the plot, or for a donut at 480 and
+  // wider (30rem, `beside`) beside it — so hydrating moves nothing but the drawing's own height.
+  if (!measured) {
+    const donut = scene.drawn === "donut";
     return (
       <div
         ref={ref}
         data-slot="chart-plot"
         data-kind={scene.kind}
         data-measuring=""
-        className="flex min-w-0 flex-col gap-3"
+        className="@container/plot min-w-0"
       >
-        <div aria-hidden className="w-full" style={{ height: scene.height }} />
-        {legend.length ? (
-          <ChartLegendList items={legend} hidden={hidden} onToggle={toggle} />
-        ) : null}
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-3",
+            donut && "@[30rem]/plot:flex-row @[30rem]/plot:items-center",
+          )}
+        >
+          <div
+            aria-hidden
+            className={cn(
+              "w-full",
+              donut && "@[30rem]/plot:w-52 @[30rem]/plot:shrink-0",
+            )}
+            style={{ height: scene.height }}
+          />
+          {legend.length ? (
+            <ChartLegendList
+              items={legend}
+              hidden={hidden}
+              onToggle={toggle}
+              className={
+                donut
+                  ? "@[30rem]/plot:flex-col @[30rem]/plot:items-start"
+                  : undefined
+              }
+            />
+          ) : null}
+        </div>
       </div>
     );
+  }
   // Data a chart can't draw honestly (negatives on bars from zero, a sparse grid, bars too dense)
   // shows as the full table, every row reachable.
   if (scene.drawn === "table")

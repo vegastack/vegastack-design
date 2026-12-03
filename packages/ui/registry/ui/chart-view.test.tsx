@@ -247,3 +247,25 @@ test("drawn at the width it has: a narrow donut's legend goes under it, unscaled
   for (const item of el.querySelectorAll("li"))
     expect(item.getBoundingClientRect().right).toBeLessThanOrEqual(right + 1);
 });
+
+test("before it measures, a wide donut's footprint is the drawn one: legend beside, same height", async () => {
+  const { renderToString } = await import("react-dom/server");
+  const html = renderToString(<Chart payload={shares} />);
+  const host = document.createElement("div");
+  host.style.width = "720px";
+  host.innerHTML = html;
+  document.body.append(host);
+  const before = host.getBoundingClientRect().height;
+  host.remove();
+  const screen = await render(
+    <div style={{ width: 720 }}>
+      <Chart payload={shares} />
+    </div>,
+  );
+  const plot = screen.getByRole("group", { name: "Open by status" });
+  await expect.element(plot).toBeInTheDocument();
+  const el = plot.element().closest('[data-slot="chart-view"]') as HTMLElement;
+  expect(
+    Math.abs(el.getBoundingClientRect().height - before),
+  ).toBeLessThanOrEqual(1);
+});
