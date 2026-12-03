@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.155.0 sha256-/s0rAbAroOQ3NAY74e8GsuRPNmiiqPq9WWTa2CKnrp4=
+// @vegastack range-picker@0.155.0 sha256-/4Y6WreTr10TmeVz6hSDM7DQxxnsbQYWZydsCzTgvi0=
 
 "use client";
 
@@ -110,11 +110,21 @@ export function RangePicker({
   );
   const zone =
     timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
+  // Custom range opens the calendar once the menu has closed (and handed focus back), so the
+  // choice and the dates are one step.
+  const [calendarOpen, setCalendarOpen] = React.useState(false);
+  const calendarNext = React.useRef(false);
+  const custom = value.preset === "custom";
+  // Away from a custom range, the calendar has nothing to open for.
+  React.useEffect(() => {
+    if (!custom) setCalendarOpen(false);
+  }, [custom]);
 
   const choose = (preset: string) => {
     const today = todayIn(timeZone);
     if (preset === "custom") {
       setDraft(undefined);
+      calendarNext.current = true;
       onValueChange({ ...value, preset: "custom" });
       return;
     }
@@ -125,7 +135,6 @@ export function RangePicker({
     });
   };
 
-  const custom = value.preset === "custom";
   const from = parseCalendarDay(value.from);
   const to = parseCalendarDay(value.to);
 
@@ -135,7 +144,14 @@ export function RangePicker({
       className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}
       {...props}
     >
-      <DropdownMenu onOpenChange={(open) => open && refresh()}>
+      <DropdownMenu
+        onOpenChange={(open) => open && refresh()}
+        onOpenChangeComplete={(open) => {
+          if (open || !calendarNext.current) return;
+          calendarNext.current = false;
+          setCalendarOpen(true);
+        }}
+      >
         <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
           <CalendarRange aria-hidden />
           {custom ? "Custom range" : formatRange(value, dateFormat)}
@@ -144,12 +160,19 @@ export function RangePicker({
         <DropdownMenuContent align="start" className="min-w-48">
           <DropdownMenuRadioGroup value={value.preset} onValueChange={choose}>
             {ANALYTICS_RANGE_PRESETS.map((p) => (
-              <DropdownMenuRadioItem key={p.id} value={p.id}>
+              <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick>
                 {p.label}
               </DropdownMenuRadioItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuRadioItem value="custom">
+            <DropdownMenuRadioItem
+              value="custom"
+              closeOnClick
+              // Already a custom range: choosing it again reopens the calendar.
+              onClick={() => {
+                calendarNext.current = true;
+              }}
+            >
               Custom range
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
@@ -157,8 +180,11 @@ export function RangePicker({
       </DropdownMenu>
       {custom ? (
         <DateRangePicker
+          className="w-auto"
+          open={calendarOpen}
           // Closed before the second click: the unfinished range is dropped, and today re-read.
           onOpenChange={(open) => {
+            setCalendarOpen(open);
             if (!open) setDraft(undefined);
             refresh();
           }}

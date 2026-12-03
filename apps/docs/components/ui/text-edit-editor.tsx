@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.155.0 sha256-9YHOe/agTOn7d4iHIsAx/fYlXJJ3frLGDQ9HZiy3R2M=
+// @vegastack text-edit@0.155.0 sha256-4+1bDUZV14K2pNzwAzLFoQ2DxhI+yhq9W6GTCtD7sTY=
 
 "use client";
 
@@ -839,6 +839,24 @@ function hostSlashSpec(action: TextEditSlashAction): SlashSpec {
 /** A menu query compared loosely: lower case, without spaces (`/head2` finds "Heading 2"). */
 const compact = (text: string) => text.toLowerCase().replace(/\s+/g, "");
 
+/**
+ * How closely a `/` item's label answers the query: the whole label (0), its start (1), the start of
+ * one of its words (2), or only its keywords (3).
+ */
+function slashMatchRank(spec: SlashSpec, q: string): number {
+  const label = compact(spec.label);
+  const query = compact(q);
+  if (label === query) return 0;
+  if (label.startsWith(query)) return 1;
+  const first = q.split(/\s+/)[0] ?? "";
+  return spec.label
+    .toLowerCase()
+    .split(/\s+/)
+    .some((word) => word.startsWith(first))
+    ? 2
+    : 3;
+}
+
 function filterSlash(
   allowed: readonly TextEditSlashCommand[],
   query: string,
@@ -891,13 +909,20 @@ function filterSlash(
     );
   });
   // The full `lg` menu in its group order (a stable sort): the arrow keys walk it as it shows.
-  return lg && !q
+  if (lg && !q)
+    return found
+      .map((spec, index) => ({ spec, index }))
+      .sort(
+        (a, b) =>
+          lgSlashRank(a.spec) - lgSlashRank(b.spec) || a.index - b.index,
+      )
+      .map(({ spec }) => spec);
+  // A query puts the items it names first, so Enter picks what was typed: `/chart` is Chart before
+  // Diagram (whose keywords say "chart"). Within a rank, the canonical order (a stable sort).
+  return q
     ? found
-        .map((spec, index) => ({ spec, index }))
-        .sort(
-          (a, b) =>
-            lgSlashRank(a.spec) - lgSlashRank(b.spec) || a.index - b.index,
-        )
+        .map((spec, index) => ({ spec, index, rank: slashMatchRank(spec, q) }))
+        .sort((a, b) => a.rank - b.rank || a.index - b.index)
         .map(({ spec }) => spec)
     : found;
 }

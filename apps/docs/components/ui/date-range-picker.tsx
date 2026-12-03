@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.155.0 sha256-mpAtjI2hggJNXr3gOHWEXMYuuFtGsMJrYTDz439we2Y=
+// @vegastack date-picker@0.155.0 sha256-3hryi9whqru5TIk/AQTVR9v0d+mqIGFMkf3VHFctnME=
 
 "use client";
 
@@ -150,6 +150,12 @@ export interface DateRangePickerProps {
    */
   onOpenChange?: (open: boolean) => void;
   /**
+   * Whether the calendar is open (controlled), for a parent that opens it itself — a range menu's
+   * Custom range opening the calendar at once. Pair it with `onOpenChange`.
+   * @default undefined (the picker keeps its own state)
+   */
+  open?: boolean;
+  /**
    * Number of month grids to show side by side.
    * @default 2
    */
@@ -211,6 +217,7 @@ export function DateRangePicker({
   calendarProps,
   disabled,
   onOpenChange,
+  open: openProp,
   numberOfMonths,
   side = "bottom",
   align = "start",
@@ -220,11 +227,16 @@ export function DateRangePicker({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: DateRangePickerProps) {
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOpen] = React.useState(false);
+  const open = openProp ?? ownOpen;
   // react-day-picker may emit a same-day COMPLETE range on the first click. Closing from that
   // shape makes a two-endpoint gesture impossible, especially when replacing an existing range.
   // Track the current popover session explicitly and normalize its first day to an open range.
   const rangeSelectionStartedRef = React.useRef(false);
+  // A new open or close — the host's too — starts a fresh two-click gesture.
+  React.useEffect(() => {
+    rangeSelectionStartedRef.current = false;
+  }, [open]);
   const {
     defaultMonth,
     numberOfMonths: calendarNumberOfMonths,
