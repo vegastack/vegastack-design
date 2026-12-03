@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.156.0 sha256-t7RwdQOelgekdxqAptQ4iNwzM12V6kwqkbT0Yff1AHw=
+// @vegastack chart-scene@0.156.0 sha256-q0BpR8IQi0fXpLzQnZYA0iuku9upGmFnZCcglLgn1Y4=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -227,6 +227,35 @@ export function fitText(text: string, px: number, size: number): string {
   const max = Math.floor(px / glyph(size));
   if (text.length <= max) return text;
   return max <= 1 ? "…" : `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+/**
+ * Text broken at spaces into lines that fit `px`, at most `lines` of them; a word longer than a
+ * line is cut, and the last line ends in an ellipsis when words are left over.
+ */
+export function wrapText(
+  text: string,
+  px: number,
+  size: number,
+  lines: number,
+): string[] {
+  const max = Math.max(1, Math.floor(px / glyph(size)));
+  const words = text.split(/\s+/).filter(Boolean);
+  // Every line greedily, with the index of the word each starts at.
+  const all: { text: string; from: number }[] = [];
+  words.forEach((word, i) => {
+    const last = all[all.length - 1];
+    if (last && `${last.text} ${word}`.length <= max) last.text += ` ${word}`;
+    else all.push({ text: fitText(word, px, size), from: i });
+  });
+  const keep = Math.max(1, lines);
+  if (all.length <= keep) return all.map((l) => l.text);
+  // The last line takes the rest, cut with an ellipsis.
+  const rest = words.slice(all[keep - 1]!.from).join(" ");
+  return [
+    ...all.slice(0, keep - 1).map((l) => l.text),
+    fitText(rest, px, size),
+  ];
 }
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
@@ -1733,7 +1762,7 @@ export interface RenderChartSvgOptions {
   width?: ChartWidth;
   /** @default "light" */
   theme?: "light" | "dark";
-  /** Draw the title, summary, legend and source around the chart. @default true */
+  /** Draw the title, the summary (wrapped on up to three lines), legend and source around the chart. @default true */
   frame?: boolean;
   /** The workspace's date order. */
   dateFormat?: DateFormat;
@@ -1773,10 +1802,14 @@ export function renderChartSvg(
     parts.push(
       `<text x="0" y="18" font-size="14" font-weight="600" fill="${color(INK)}">${esc(fitText(scene.title, width, 14))}</text>`,
     );
-    parts.push(
-      `<text x="0" y="38" font-size="12" fill="${color(MUTED_INK)}">${esc(fitText(scene.summary, width, 12))}</text>`,
+    // The takeaway in full where it fits: up to three lines, 16px apart.
+    const summary = wrapText(scene.summary, width, 12, 3);
+    summary.forEach((line, i) =>
+      parts.push(
+        `<text x="0" y="${38 + i * 16}" font-size="12" fill="${color(MUTED_INK)}">${esc(line)}</text>`,
+      ),
     );
-    y = 56;
+    y = 56 + Math.max(0, summary.length - 1) * 16;
   }
   const bodyY = y;
   const legendBeside = scene.drawn === "donut" && width >= 480;
