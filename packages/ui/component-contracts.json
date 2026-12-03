@@ -63107,6 +63107,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "CHART_ROW_MARKERS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartRowMarker",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63454,6 +63472,24 @@
         {
           "name": "isChartDate",
           "kind": "function",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_ROW_MARKERS",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartRowMarker",
+          "kind": "component",
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",

@@ -928,6 +928,20 @@
                 "field"
               ],
               "additionalProperties": false
+            },
+            "marker": {
+              "description": "A text column holding each row's marker: \"lock\" for a row the reader can't open (a private space); draws a lock before the name and a muted bar",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "not": {
+                "enum": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ]
+              }
             }
           },
           "required": [

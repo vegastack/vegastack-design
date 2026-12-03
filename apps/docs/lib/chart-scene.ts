@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.157.0 sha256-0p7Fjq3upy2B5lwhYUCgeAZbk0yCOV9EmDjizTn2+Ik=
+// @vegastack chart-scene@0.157.0 sha256-khjtphYdbJvADERkiV3KxGUncDHlCEBrC6W65YeWUsQ=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -1010,6 +1010,18 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
 
 // ---------- ranked ----------
 
+/** A 12px lock (Lucide's `lock`, its 24-unit paths halved) with its top left at `x`, `y`. */
+function lockPath(x: number, y: number): string {
+  const p = (px: number, py: number) =>
+    `${round1(x + px / 2)} ${round1(y + py / 2)}`;
+  return [
+    // Body: a 18 × 11 rounded box at (3, 11).
+    `M${p(5, 11)}H${p(19, 11).split(" ")[0]}Q${p(21, 11)} ${p(21, 13)}V${p(21, 20).split(" ")[1]}Q${p(21, 22)} ${p(19, 22)}H${p(5, 22).split(" ")[0]}Q${p(3, 22)} ${p(3, 20)}V${p(3, 13).split(" ")[1]}Q${p(3, 11)} ${p(5, 11)}Z`,
+    // Shackle.
+    `M${p(7, 11)}V${p(7, 7).split(" ")[1]}A${round1(5 / 2)} ${round1(5 / 2)} 0 0 1 ${p(17, 7)}V${p(17, 11).split(" ")[1]}`,
+  ].join("");
+}
+
 function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const spec = ctx.spec as Extract<ChartSpec, { kind: "ranked" | "donut" }>;
   const rows = ctx.payload.rows;
@@ -1019,6 +1031,12 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const rowH = 32;
   const gap = 8;
   const labels = rows.map((row) => xText(ctx, spec.x, row[spec.x]));
+  // A locked row (a private space): a lock before its name and a muted bar.
+  const markerField = spec.kind === "ranked" ? spec.marker : undefined;
+  const locked = rows.map((row) =>
+    markerField ? row[markerField] === "lock" : false,
+  );
+  const lockW = locked.some(Boolean) ? 18 : 0;
   const valueTexts = rows.map((row) =>
     all.length === 1 ? valueText(ctx, all[0]!.key, row[all[0]!.key]) : "",
   );
@@ -1042,9 +1060,8 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
     : 0;
   const rightW = (valueW ? gap + valueW : 0) + (changeW ? 12 + changeW : 0);
   const room = ctx.width - gap - rightW;
-  const longest = Math.ceil(
-    Math.max(0, ...labels.map((t) => textWidth(t, 13))),
-  );
+  const longest =
+    Math.ceil(Math.max(0, ...labels.map((t) => textWidth(t, 13)))) + lockW;
   let labelW = Math.min(longest, room - Math.max(40, Math.round(room / 3)));
   if (labelW < 60) labelW = Math.min(longest, 60);
   // If the bars still can't have 40px, the table says it all.
@@ -1063,11 +1080,19 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   rows.forEach((row, i) => {
     const y = i * rowH;
     // No track behind the bar: the bars' ends are the comparison.
+    if (locked[i])
+      marks.push({
+        // Lucide's lock at 12px: the shackle and the body, in the muted ink.
+        t: "path",
+        d: lockPath(0, y + 10),
+        stroke: MUTED_INK,
+        width: 1.25,
+      });
     marks.push({
       t: "text",
-      x: 0,
+      x: locked[i] ? lockW : 0,
       y: y + 20,
-      text: fitText(labels[i]!, labelW, 13),
+      text: fitText(labels[i]!, labelW - (locked[i] ? lockW : 0), 13),
       size: 13,
       fill: INK,
     });
@@ -1085,7 +1110,7 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
         y: y + 10,
         w: round1(Math.max(1, w)),
         h: 12,
-        fill: m.color,
+        fill: locked[i] ? COMPARE_COLOR : m.color,
         r: last ? 4 : 0,
         round: "right",
         series: m.key,

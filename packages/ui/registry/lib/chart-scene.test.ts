@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { ChartPayload } from "./chart-spec";
+import { checkChartPayload } from "./chart-check";
 import {
   buildChartScene,
   chartTable,
@@ -396,6 +397,47 @@ test("a ranked label takes the room the value and change columns don't need", ()
   expect(longest).toBeGreaterThanOrEqual(60);
   // The tooltip names the row in full.
   expect(scene.hits[0]!.title).toBe("Tower Fitout 2 — handover and snag lists");
+});
+
+test("a ranked row marked lock draws a lock before its name and a muted bar, in the order given", () => {
+  const payload = {
+    spec: {
+      version: 1 as const,
+      kind: "ranked" as const,
+      title: "By space",
+      summary: "Two spaces.",
+      x: "space",
+      y: "bytes",
+      marker: "marker",
+    },
+    columns: [
+      { field: "space", label: "Space", type: "string" as const },
+      { field: "bytes", label: "Size", type: "number" as const },
+      { field: "marker", label: "Marker", type: "string" as const },
+    ],
+    rows: [
+      { space: "Private spaces", bytes: 10, marker: "lock" },
+      { space: "Product", bytes: 40, marker: null },
+    ],
+    meta: { basis: "measured" as const },
+  };
+  expect(checkChartPayload(payload).ok).toBe(true);
+  const scene = buildChartScene(payload);
+  const bars = scene.marks.filter((m) => m.t === "rect" && m.series);
+  expect(bars.map((m) => (m.t === "rect" ? m.fill : ""))).toEqual([
+    "var(--chart-muted)",
+    "var(--chart-1)",
+  ]);
+  const locks = scene.marks.filter(
+    (m) => m.t === "path" && m.stroke === "var(--muted-foreground)",
+  );
+  expect(locks).toHaveLength(1);
+  expect(
+    checkChartPayload({
+      ...payload,
+      rows: [{ space: "A", bytes: 1, marker: "star" }],
+    }).ok,
+  ).toBe(false);
 });
 
 test("a month bucket that holds the first recorded day is not hatched, by the column's own format", () => {

@@ -2772,7 +2772,7 @@
         "version": "0.154.0",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload.",
-        "integrity": "sha256-vdy+FiYIthHJfm6W40rJFo+n47Hd5c9naysIQtCH5ao="
+        "integrity": "sha256-ZKs+eP8hU95yFUMuAkmwd+ConeAYcCrkJAREJ9sOXps="
       }
     },
     {
@@ -2800,7 +2800,7 @@
         "version": "0.156.2",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
-        "integrity": "sha256-DhoiGTMCMYI0/I+oibNTpT5tfY5NZoJ7y068ogA7A6I="
+        "integrity": "sha256-wmsG80GCXMocA9DNj1dXvIF35qKmGsn4NC7ZAePO9sc="
       }
     },
     {
@@ -2886,7 +2886,7 @@
         "version": "0.157.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-0p7Fjq3upy2B5lwhYUCgeAZbk0yCOV9EmDjizTn2+Ik="
+        "integrity": "sha256-khjtphYdbJvADERkiV3KxGUncDHlCEBrC6W65YeWUsQ="
       }
     },
     {
