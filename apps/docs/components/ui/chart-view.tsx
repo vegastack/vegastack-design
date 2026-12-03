@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.157.0 sha256-cJB1WdqoOxg0Xubd+2Qj/iNz/A2PLr8QzeTcVSPDlbk=
+// @vegastack chart-view@0.157.0 sha256-GBCi4EiYWczlSZFnQcQ4xbdjd3jHhLMMkS2fsaf9Yrg=
 
 "use client";
 
@@ -360,11 +360,17 @@ function useWidth(fallback: number) {
   React.useLayoutEffect(() => {
     const el = ref.current;
     // Nothing to measure with: draw at the fallback rather than never.
-    setMeasured(true);
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el || typeof ResizeObserver === "undefined") {
+      setMeasured(true);
+      return;
+    }
+    // Measured only by a real width: a plot mounted hidden (no width yet) waits for its reveal.
     const read = () => {
       const w = Math.round(el.clientWidth);
-      if (w > 0) setWidth(w);
+      if (w > 0) {
+        setWidth(w);
+        setMeasured(true);
+      }
     };
     read();
     // Measured in the next frame, so a width change never re-enters the observer's own loop.
@@ -551,6 +557,8 @@ function Plot({
   const beside = scene.drawn === "donut" && width >= 480;
   // Until the width is known (a server render, before hydration), only the plot's space: drawn at
   // a guessed width it would be scaled, its text shrunk and its legend placed for another width.
+  // The footprint is the fallback's, as a server render always drew it: the plot's height and its
+  // legend under it (HTML, which wraps to the real width), so hydrating moves nothing it didn't before.
   if (!measured)
     return (
       <div
@@ -558,10 +566,13 @@ function Plot({
         data-slot="chart-plot"
         data-kind={scene.kind}
         data-measuring=""
-        aria-hidden
-        className="w-full"
-        style={{ height: scene.height }}
-      />
+        className="flex min-w-0 flex-col gap-3"
+      >
+        <div aria-hidden className="w-full" style={{ height: scene.height }} />
+        {legend.length ? (
+          <ChartLegendList items={legend} hidden={hidden} onToggle={toggle} />
+        ) : null}
+      </div>
     );
   // Data a chart can't draw honestly (negatives on bars from zero, a sparse grid, bars too dense)
   // shows as the full table, every row reachable.

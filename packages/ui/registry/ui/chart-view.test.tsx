@@ -208,11 +208,27 @@ const shares: ChartPayload = {
   meta: { basis: "measured" },
 };
 
-test("a server render keeps the plot's space and draws nothing at a guessed width", async () => {
+test("a server render keeps the plot's space and legend, and draws nothing at a guessed width", async () => {
   const { renderToString } = await import("react-dom/server");
   const html = renderToString(<Chart payload={line} />);
   expect(html).toContain("data-measuring");
-  expect(html).not.toContain("<svg");
+  expect(html).not.toContain(`aria-roledescription="chart"`);
+  expect(html).toContain("Last week");
+});
+
+test("a chart mounted with no width draws once revealed, at the width it then has", async () => {
+  const screen = await render(
+    <div data-testid="box" style={{ display: "none", width: 320 }}>
+      <Chart payload={shares} />
+    </div>,
+  );
+  const box = screen.getByTestId("box").element() as HTMLElement;
+  expect(box.querySelector("svg")).toBeNull();
+  box.style.display = "block";
+  const plot = screen.getByRole("group", { name: "Open by status" });
+  await expect.element(plot).toBeInTheDocument();
+  const el = plot.element().closest('[data-slot="chart-plot"]') as HTMLElement;
+  expect(getComputedStyle(el).flexDirection).toBe("column");
 });
 
 test("drawn at the width it has: a narrow donut's legend goes under it, unscaled", async () => {
