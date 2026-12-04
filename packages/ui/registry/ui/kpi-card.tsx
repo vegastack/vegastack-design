@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.0 sha256-Z7SMt/So+ExBpOt26HV+Vk/J0V6ZhRQ1j+NQdQAbHeY=
+// @vegastack kpi-card@0.158.0 sha256-Eju2wqeBUeMEq9EDpADauafC+UKUsINxjgjb4i2IW+A=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -508,7 +508,7 @@ export function KpiCard({
                     {delta.text}
                   </StatDelta>
                   {delta.vs ? (
-                    <span className="whitespace-nowrap text-muted-foreground">
+                    <span className="min-w-0 wrap-break-word text-muted-foreground">
                       {delta.vs}
                     </span>
                   ) : null}

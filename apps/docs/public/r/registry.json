@@ -19088,7 +19088,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.158.0",
-        "integrity": "sha256-Z7SMt/So+ExBpOt26HV+Vk/J0V6ZhRQ1j+NQdQAbHeY="
+        "integrity": "sha256-Eju2wqeBUeMEq9EDpADauafC+UKUsINxjgjb4i2IW+A="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",

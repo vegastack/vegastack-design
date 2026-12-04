@@ -409,6 +409,30 @@ test("values sit on one line across a row, whichever lines a neighbour leaves ou
   );
 });
 
+test("a long change and comparison wrap inside a narrow tile, never past it", async () => {
+  const screen = await render(
+    <div style={{ width: 150 }}>
+      <KpiCard
+        label="Cost"
+        value="$4"
+        delta={{
+          text: "↑ $1,204.55",
+          vs: "vs previous billing period",
+          direction: "up",
+          tone: "negative",
+        }}
+      />
+    </div>,
+  );
+  const tile = screen.container
+    .querySelector<HTMLElement>('[data-slot="kpi-card"]')!
+    .getBoundingClientRect();
+  for (const el of screen.container.querySelectorAll<HTMLElement>(
+    '[data-slot="kpi-card-change"] > *',
+  ))
+    expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(tile.right);
+});
+
 test("the freshness is never cut: it wraps under the badge in a narrow tile", async () => {
   const screen = await render(
     <div style={{ width: 150 }}>
