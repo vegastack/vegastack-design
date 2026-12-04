@@ -2124,7 +2124,7 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.155.0"
+        "version": "0.158.2"
       }
     },
     {
@@ -2466,7 +2466,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload."
       }
@@ -2487,7 +2487,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod."
       }
@@ -2508,7 +2508,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue."
       }
@@ -2556,7 +2556,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -15610,7 +15610,7 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.158.1"
+        "version": "0.158.2"
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -15644,7 +15644,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip)."
       }
@@ -15716,7 +15716,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.1",
+        "version": "0.158.2",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }

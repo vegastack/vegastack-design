@@ -2379,8 +2379,8 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.155.0",
-        "integrity": "sha256-M8HcG1AEFdMHqm8AVUuMt5mbcnYgTeyw8GKBL3zyrCU="
+        "version": "0.158.2",
+        "integrity": "sha256-nGMkSN2maRh6SwbWT+s/TqILa6FgW61kVr778nMh+J0="
       }
     },
     {
@@ -2769,10 +2769,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload.",
-        "integrity": "sha256-yzd9v599YmQ9riyTNsVds8EJGVGqGqqALP6Wdxt/rpM="
+        "integrity": "sha256-zsyMDZNAubi48CL6dXLIFy8C57Nt/xNbNAy5WFqpEhI="
       }
     },
     {
@@ -2797,10 +2797,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
-        "integrity": "sha256-lNTlycF1HyNMdwkAPvhyl5EYSMNrRsTas2BKrDhwZFI="
+        "integrity": "sha256-G/WH0OnzowZfcTFwSbQz1gUS5wqC9+xBnnIDraRW/hQ="
       }
     },
     {
@@ -2824,10 +2824,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-iFCOEE8U8bE+AAt8AzaVH2ogfSqh+uIBhy1Fp9zd7SA="
+        "integrity": "sha256-XEAYdGtnDDCiqtpjl2eywKm+gHSDahq9oY+EnH3+hTM="
       }
     },
     {
@@ -2883,10 +2883,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-6gXhmibUgogfihvEsx6bkWcisz3iCvo58y9PEyDHHsM="
+        "integrity": "sha256-9g167tMJz76XJs2GJC+2DwRVEXH5AiTf9PSbD8c4oiE="
       }
     },
     {
@@ -19087,8 +19087,8 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.158.1",
-        "integrity": "sha256-iIkfu6RGU8YHARWDTQ0eo0YfPB5Si5MAza2hzX1JV98="
+        "version": "0.158.2",
+        "integrity": "sha256-Fzd5HvY0US9P4HEZD8QMWmKbrjsnSYWv8jfXjKvhAFo="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19124,10 +19124,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.0",
+        "version": "0.158.2",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-CGMmtnNgYE/ZBkzcdSjYzS+e8tC+2hohLIpue1hsjsU="
+        "integrity": "sha256-vw2af+WNz7CbHTM17vWYEfVuXSWa1xHUidlB3pFeTws="
       }
     },
     {
@@ -19202,10 +19202,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.1",
+        "version": "0.158.2",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-vZdFk5MSZckmJc3LH6isl0EqaCvIysyiMiYD0YWT27Y="
+        "integrity": "sha256-gP/wXxdR7xt0CPHJEpG98Jms9v/MHwV4zDBvomAOvNs="
       }
     },
     {

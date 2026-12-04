@@ -1,4 +1,4 @@
-// @vegastack chart-check@0.158.0 sha256-yzd9v599YmQ9riyTNsVds8EJGVGqGqqALP6Wdxt/rpM=
+// @vegastack chart-check@0.158.2 sha256-zsyMDZNAubi48CL6dXLIFy8C57Nt/xNbNAy5WFqpEhI=
 
 import type { ChartColumn, ChartPayload, ChartSpec } from "@/lib/chart-spec";
 

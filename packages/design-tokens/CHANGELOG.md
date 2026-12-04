@@ -1,5 +1,11 @@
 # @vegastack/design-tokens
 
+## 0.38.3
+
+### Patch Changes
+
+- [#1135](https://github.com/vegastack/vegastack-design/pull/1135) [`e313bd8`](https://github.com/vegastack/vegastack-design/commit/e313bd884dccd2a3e05985fe00aa67e638d1539d) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **KPI Card**: the (i) hint follows the label's last word, so a label that fits keeps one line, and nothing on a tile is cut (a long label wraps at its words while the row's values stay on one line). A `notice` beside a value ("Since 3 Dec", "Comparison partly counted") sits after the basis badge on the tile's last line — badge and notice read as one line — and wraps at its words instead of being ellipsised; the `empty` reason stays a chip under the dash. The KPI basis badge (`BasisBadge size="sm"`) is 4px tighter. **Chart Card**: in a card narrower than 28rem Ask AI is its icon alone, so a narrow card's title, (i) and basis badge keep one line; a long title wraps at its words with its (i) after it, and the sub-line wraps instead of being clamped. **Charts**: a duration axis steps in whole time units (`0, 1m, 2m`; `0, 1h, 2h`), never raw seconds; a date axis that can't label every bucket labels days a week apart (weeks two or four, months a quarter); a line shades its area only under three or more points, and a lone point draws a dot; a split into named `series` keeps its legend even with one series left; spec series take the measure tones `tokens` and `cost`, so a one-series cost chart draws in cost's hue. **Data tables**: a cell's squeeze and strain release rules move into the stylesheet (`cell-squeeze`, `cell-strain` in `@vegastack/design-tokens`' utilities), so a cell carries ~150 bytes of classes instead of ~4 KB — a 300-row page's HTML shrinks by about 1 MB, with the same rendering.
+
 ## 0.38.1
 
 ### Patch Changes

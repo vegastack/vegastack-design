@@ -1,4 +1,4 @@
-// @vegastack basis-badge@0.158.0 sha256-CGMmtnNgYE/ZBkzcdSjYzS+e8tC+2hohLIpue1hsjsU=
+// @vegastack basis-badge@0.158.2 sha256-vw2af+WNz7CbHTM17vWYEfVuXSWa1xHUidlB3pFeTws=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

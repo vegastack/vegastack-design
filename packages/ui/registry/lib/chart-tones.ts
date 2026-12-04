@@ -1,4 +1,4 @@
-// @vegastack chart-tones@0.158.0 sha256-iFCOEE8U8bE+AAt8AzaVH2ogfSqh+uIBhy1Fp9zd7SA=
+// @vegastack chart-tones@0.158.2 sha256-XEAYdGtnDDCiqtpjl2eywKm+gHSDahq9oY+EnH3+hTM=
 
 import type { ChartSeriesTone } from "@/lib/chart-spec";
 import type { ChartTone } from "@/components/ui/chart";
