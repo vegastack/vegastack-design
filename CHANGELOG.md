@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.1] — December 4, 2026
+
+<!-- assembled from 1 changeset: 6ed696cf468e -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.158.0 → 0.158.1.
+
+### 🐛 Fixed
+
+- **KPI Card** keeps its words in a six-tile row: the label wraps to two lines at most (its title holds it whole) and the freshness wraps under the basis badge instead of being cut, and the change line wraps rather than cutting "vs previous". **Chart Full Screen** gains `actions`, a slot in its header row after Ask AI and CSV (Add to page). **Chart Card**'s sub-line keeps its two-line clamp and carries its whole text as its title.
+  [`15064e6`](https://github.com/VegaStack/vegastack-design/commit/15064e6)
+
 ## [0.158.0] — December 4, 2026
 
 <!-- assembled from 1 changeset: 2151de8920fd -->
