@@ -676,8 +676,12 @@ test("a named series keeps its legend alone; a cost series takes cost's hue", ()
   const named: ChartPayload = {
     ...p,
     spec: {
-      ...p.spec,
-      y: undefined,
+      version: 1,
+      kind: "line",
+      title: "Each day",
+      summary: "A line.",
+      x: "day",
+      xFormat: "date:day",
       series: [{ field: "v", label: "Clips", tone: "cost" }],
     },
   };
