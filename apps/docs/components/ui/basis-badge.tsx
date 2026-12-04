@@ -1,4 +1,4 @@
-// @vegastack basis-badge@0.158.2 sha256-vw2af+WNz7CbHTM17vWYEfVuXSWa1xHUidlB3pFeTws=
+// @vegastack basis-badge@0.158.2 sha256-bNcgsj+cIK5Uo9UixyOIWKzJUDYJs2YeYRjNQ+/dqDg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,7 +9,7 @@ import { BASIS_DESCRIPTIONS, BASIS_LABELS } from "@/lib/chart-format";
  * BasisBadge — how a number was arrived at, on chart cards, stat cards and cost cells (plan P-4:
  * every value carries a basis). A label, not a status: it wears a decorative tag hue, so Billed
  * never reads as "good" or Unknown as "failed". `measured` is the default and shows nothing unless
- * `showMeasured` asks for it (chart cards and KPI tiles, a key of bases, a Basis column). A borderless
+ * `showMeasured` asks for it (a key of bases, a Basis column). A borderless
  * pill, 20px tall (18px `sm`), so it sits on a title or a value line without growing it.
  *
  * Server-safe: no hooks.

@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.158.4 sha256-7SjIsSSVcYl13pGJjWBlvEs6u8S6YpIYcefCW1gm1f0=
+// @vegastack chart-card@0.158.4 sha256-D3QhYLpxfn/hMiIEvcPFYqExQ1x/cedTGfzXsw92kPE=
 
 "use client";
 
@@ -48,10 +48,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
  * ChartCard — the frame every chart sits in, on analytics pages, in agent answers and on any page
- * that shows a ChartSpec payload: the title with its (i) and basis badge (Measured included) on one
- * line, and under it the sub-line with the freshness after it ("People who used VegaStack each day
- * · Since 2 Dec", "… · As of 02:10"). A chart whose range starts before its number was recorded
- * says "Since 2 Dec" as a chip beside the title instead, and the plot marks the boundary.
+ * that shows a ChartSpec payload: the title with its (i) and basis badge (none for Measured, the
+ * default) on one line, and under it the sub-line with a snapshot's freshness after it ("… · As of
+ * 02:10"). A chart whose range starts before its number was recorded marks the boundary on the plot.
  *
  * - Ask AI and Full screen appear only on hover or focus, top right, and the border darkens
  *   (operator, 02-12-2026: "show it only when hovering on the chart … as ask AI"). On touch they
@@ -227,7 +226,7 @@ export interface ChartCardProps extends Omit<
   valueText?: ChartValueText;
 }
 
-/** "Since Dec 2" or "As of 02:10", from a payload's meta. */
+/** "As of 02:10" for a snapshot, from a payload's meta; nothing otherwise. */
 export function chartFreshness(
   meta: Pick<ChartMeta, "countsFrom" | "observedAt"> | undefined,
   options: { dateFormat?: DateFormat; timeZone?: string } = {},
@@ -235,14 +234,12 @@ export function chartFreshness(
   if (!meta) return null;
   if (meta.observedAt)
     return `As of ${formatTimeOfDay(meta.observedAt, options)}`;
-  if (meta.countsFrom)
-    return `Since ${formatChartDate(meta.countsFrom, "date:day", options)}`;
   return null;
 }
 
 /**
  * Whether a payload's range starts before its number was recorded: its first date is before
- * `meta.countsFrom`. The plot then marks the boundary, and the card says "Since …" beside its title
+ * `meta.countsFrom`. The plot then marks the boundary, and any freshness sits beside the title
  * rather than in its sub-line.
  */
 export function chartStartsEarly(payload: ChartPayload | undefined): boolean {
@@ -626,9 +623,7 @@ export function ChartFullScreen({
           {info ? (
             <InfoHint label="How this is counted">{info}</InfoHint>
           ) : null}
-          {shownBasis && ready ? (
-            <BasisBadge basis={shownBasis} showMeasured />
-          ) : null}
+          {shownBasis && ready ? <BasisBadge basis={shownBasis} /> : null}
           {early && freshness && ready ? (
             <span
               data-slot="chart-card-freshness"
@@ -918,7 +913,7 @@ export function ChartCard({
                 ) : null}
               </div>
             ) : null}
-            {shownBasis ? <BasisBadge basis={shownBasis} showMeasured /> : null}
+            {shownBasis ? <BasisBadge basis={shownBasis} /> : null}
             {early && freshness ? (
               <span
                 data-slot="chart-card-freshness"

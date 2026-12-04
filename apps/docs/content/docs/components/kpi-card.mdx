@@ -31,7 +31,7 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
       tone: "positive",
     }}
     basis="measured"
-    note="Since 4 Sep"
+    note="As of 02:10"
     spark={[12, 15, 14, 18, 17, 21, 24]}
   />
 </KpiGrid>;
@@ -40,8 +40,8 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 `KpiCard` is one headline number at the top of a dashboard, in four lines: the label (with an
 optional (i) hint right after its last word); the value with its muted `unit` ("h", "GB", "of 22")
 and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted); and
-the `basis` badge — Measured included — followed on the same line by a `notice` in place of a
-change ("Since 2 Dec", "Comparison partly counted") and the freshness (`note`: "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
+the `basis` badge (none for Measured, the default) followed on the same line by a `notice` in place of a
+change ("Comparison partly counted") and the freshness (`note`: "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
 two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
 rather than truncate.
 

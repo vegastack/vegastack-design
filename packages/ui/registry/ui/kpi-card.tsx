@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.3 sha256-+CEldW3oThVqiFHR36X5jL5AD3gD71B6bibDKistpm4=
+// @vegastack kpi-card@0.158.3 sha256-oN14T/8X9dZL/aUDkAcQEAG4fNChY5PblZ3/WzRns+8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -133,14 +133,13 @@ export interface KpiCardProps extends Omit<
    */
   loading?: boolean;
   /**
-   * How the number was arrived at (plan P-4): a badge on the tile's last line, `measured`
-   * included, so every tile says how it was counted.
+   * How the number was arrived at (plan P-4): a badge on the tile's last line for any basis but
+   * `measured`, the default, which shows nothing.
    * @default undefined
    */
   basis?: ChartBasis;
   /**
-   * The freshness: "Since 2 Dec" (when the number started being recorded) or "As of 02:10" (when a
-   * snapshot was observed). Muted, after the basis badge (and any notice chip) on the tile's last
+   * The freshness: "As of 02:10" (when a snapshot was observed). Muted, after the basis badge (and any notice chip) on the tile's last
    * line.
    * @default undefined
    */
@@ -292,13 +291,12 @@ function valueText(value: React.ReactNode | null): string | null {
  *   unit="h"
  *   hint="Meeting and clip recording time in the period."
  *   delta={{ text: "↑ 2.1 h", vs: "vs previous", direction: "up", tone: "positive" }}
- *   basis="measured"
- *   note="Since 4 Sep"
+ *   basis="estimated"
  *   spark={[3, 5, 4, 8, 6, 9, 12]}
  *   linkRender={<Link href="/settings/analytics/recordings" />}
  * />
  * @example
- * <KpiCard label="Active spaces" value="15" unit="of 22" notice="Since 2 Dec" basis="measured" />
+ * <KpiCard label="Active spaces" value="15" unit="of 22" notice="No comparison before 2 Dec" />
  */
 export function KpiCard({
   label,
@@ -351,16 +349,18 @@ export function KpiCard({
       : notice
     : null;
   // No value: the reason is a chip on the change line, under the dash. A value with no change:
-  // the notice ("Since 2 Dec") reads with the basis on the last line, as the design's freshness.
+  // the notice reads with the basis on the last line, as the design's freshness.
   const chip = value === null ? shownNotice : null;
   const lastLineNotice = value === null ? null : shownNotice;
+  // Measured is the default: only another basis (Estimated, Sampled…) earns a badge.
+  const shownBasis = basis === "measured" ? undefined : basis;
   const name = [
     text === null
       ? label
       : `${label}: ${text}${unitText && value !== null ? ` ${unitText}` : ""}`,
     delta ? [delta.text, delta.vs].filter(Boolean).join(" ") : null,
     typeof shownNotice === "string" ? shownNotice : null,
-    basis ? BASIS_LABELS[basis] : null,
+    shownBasis ? BASIS_LABELS[shownBasis] : null,
     typeof note === "string" ? note : null,
   ]
     .filter(Boolean)
@@ -536,7 +536,7 @@ export function KpiCard({
               )}
             </div>
           ) : null}
-          {basis || note || lastLineNotice ? (
+          {shownBasis || note || lastLineNotice ? (
             // The last line: the basis badge, then the notice and the freshness in muted text —
             // one line where they fit, wrapping at word gaps where they don't. Nothing is cut.
             <div
@@ -546,9 +546,7 @@ export function KpiCard({
                 part,
               )}
             >
-              {basis ? (
-                <BasisBadge basis={basis} showMeasured size="sm" />
-              ) : null}
+              {shownBasis ? <BasisBadge basis={shownBasis} size="sm" /> : null}
               {lastLineNotice ? (
                 <span
                   id={`${id}-change`}
