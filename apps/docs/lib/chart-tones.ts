@@ -1,4 +1,4 @@
-// @vegastack chart-tones@0.150.0 sha256-HU51CUUMQZwhd5Q4ft/VGqlZHR1z/9ESUBXLCBgvdGA=
+// @vegastack chart-tones@0.150.0 sha256-5XOicTUCeYXpQJzwNQghoCvGfaWLFI5AmwRTBKffmuc=
 
 import type { ChartSeriesTone } from "@/lib/chart-spec";
 import type { ChartTone } from "@/components/ui/chart";
@@ -118,6 +118,18 @@ export const SPEC_TONE_COLORS: Record<ChartSeriesTone, string> = {
   neutral: "var(--muted-foreground)",
   unknown: UNKNOWN_COLOR,
 };
+
+/**
+ * A tone's colour as a token reference, without the chart engine: `series-N` is `--chart-N`,
+ * `single` the one-series ink, and a meaning its status colour (`neutral` the muted ink).
+ */
+export function toneColor(tone: ChartTone): string {
+  if (tone.startsWith("series-")) return `var(--chart-${tone.slice(7)})`;
+  if (tone === "single") return "var(--chart-single)";
+  return SPEC_TONE_COLORS[
+    tone as Exclude<ChartTone, `series-${number}` | "single">
+  ];
+}
 
 /**
  * The colour of a spec's series: its meaning when it names one, else the next calm hue. `index`

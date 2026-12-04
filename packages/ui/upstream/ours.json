@@ -831,6 +831,18 @@
       "source": "Web app workspace-analytics plan \u00a79, \u00a718.1\u201318.3 (ChartSpec v1 and the chart kit) \u2014 operator batch approval 02-12-2026",
       "rationale": "Upstream ships no funnel. Ours: a list of steps with bars against the first and the share from the step before; no patch."
     },
+    "stack-bar": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app analytics design parity (04-12-2026, mandate analytics-parity/00-mandate.md), the CO components board",
+      "rationale": "Upstream ships no part-of-whole bar. Ours: one segmented bar with count and share rows, coloured by meaning; no patch."
+    },
+    "change-line": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app analytics design parity (04-12-2026, mandate analytics-parity/00-mandate.md), the CO components board",
+      "rationale": "Upstream ships no period summary line. Ours: a plain line of figures with their changes and one action; no patch."
+    },
     "cohort-grid": {
       "disposition": "keep",
       "family": "display",

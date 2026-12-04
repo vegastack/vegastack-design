@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.156.4 sha256-j2Z4R262IkYdvmRZikyw2IUcNg7Ka6iHdt3i5AUEzBk=
+// @vegastack range-picker@0.156.4 sha256-SZKQTpEaTB37Pg5k9Y9WFcnKxIYeN/aG10jmaOhIjpQ=
 
 "use client";
 
@@ -15,6 +15,7 @@ import {
   clampRange,
   earliestDay,
   formatRange,
+  rangeDays,
   resolvePreset,
   todayIn,
   type AnalyticsRange,
@@ -39,7 +40,8 @@ import { useDateFormat } from "@/components/ui/relative-time";
 /* ------------------------------------------------------------------------------------------------
  * RangePicker — the range control every analytics page, card and drill-down uses (plan §19.3):
  * Last 7, 30 and 90 days, This month, Last month, This quarter, Year to date, and always Custom
- * range (any start and end within the last 365 days); Compare to previous period; and the note
+ * range (any start and end within the last 365 days); Compare to previous period (a switch, or a
+ * pill in `appearance="chips"` for a filter row); and the note
  * that days are counted in the workspace's time zone. The value is `AnalyticsRange`, the same
  * object agents' tools take, so a page's address, its export and the Assistant agree.
  * ----------------------------------------------------------------------------------------------*/
@@ -74,7 +76,25 @@ export interface RangePickerProps extends Omit<
    * @default true
    */
   showTimeZone?: boolean;
+  /**
+   * `chips`: for a filter row — the range is a pill with no icon ("Last 30 days ▾") and the
+   * comparison a pill of its own ("Compare Previous 30 days ▾", or Off) in place of the switch.
+   * @default "default"
+   */
+  appearance?: "default" | "chips";
 }
+
+/** "Previous 30 days": the period a range is compared with, by its length. */
+export function compareLabel(
+  range: Pick<AnalyticsRange, "from" | "to">,
+): string {
+  const days = rangeDays(range.from, range.to);
+  return `Previous ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+/** A filter-row pill (28px, 12px medium text), as `ListFacet` draws its chips. */
+const CHIP =
+  "h-7 gap-1 rounded-chip border-border px-2.5 text-xs font-medium state-layer aria-expanded:bg-state-selected";
 
 /**
  * The analytics range: presets, Custom range, comparison and the time zone.
@@ -82,6 +102,8 @@ export interface RangePickerProps extends Omit<
  * @example
  * const [range, setRange] = React.useState(() => defaultRange(todayIn(zone)));
  * <RangePicker value={range} onValueChange={setRange} timeZone={zone} />
+ * @example
+ * <RangePicker appearance="chips" showTimeZone={false} value={range} onValueChange={setRange} />
  */
 export function RangePicker({
   value,
@@ -90,6 +112,7 @@ export function RangePicker({
   dateFormat: dateFormatProp,
   showCompare = true,
   showTimeZone = true,
+  appearance = "default",
   className,
   ...props
 }: RangePickerProps) {
@@ -137,11 +160,17 @@ export function RangePicker({
 
   const from = parseCalendarDay(value.from);
   const to = parseCalendarDay(value.to);
+  const chips = appearance === "chips";
 
   return (
     <div
       data-slot="range-picker"
-      className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}
+      data-appearance={appearance}
+      className={cn(
+        "flex flex-wrap items-center gap-y-2",
+        chips ? "gap-x-1.5" : "gap-x-3",
+        className,
+      )}
       {...props}
     >
       <DropdownMenu
@@ -152,8 +181,25 @@ export function RangePicker({
           setCalendarOpen(true);
         }}
       >
-        <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-          <CalendarRange aria-hidden />
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              className={chips ? CHIP : undefined}
+              // A preset reads by name ("Last 30 days"); its days are the trigger's tooltip.
+              title={
+                custom
+                  ? undefined
+                  : formatRange(
+                      { preset: "custom", from: value.from, to: value.to },
+                      dateFormat,
+                    )
+              }
+            />
+          }
+        >
+          {chips ? null : <CalendarRange aria-hidden />}
           {custom ? "Custom range" : formatRange(value, dateFormat)}
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
@@ -209,7 +255,38 @@ export function RangePicker({
           }}
         />
       ) : null}
-      {showCompare ? (
+      {showCompare && chips ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(CHIP, value.compare && "bg-accent")}
+              />
+            }
+          >
+            <span className="text-muted-foreground">Compare</span>
+            {value.compare ? compareLabel(value) : "Off"}
+            <ChevronDown aria-hidden className="text-muted-foreground" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-48">
+            <DropdownMenuRadioGroup
+              value={value.compare ? "previous" : "off"}
+              onValueChange={(v) =>
+                onValueChange({ ...value, compare: v === "previous" })
+              }
+            >
+              <DropdownMenuRadioItem value="previous" closeOnClick>
+                {compareLabel(value)}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="off" closeOnClick>
+                Off
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : showCompare ? (
         <label
           htmlFor={compareId}
           className="inline-flex min-h-6 items-center gap-2 text-sm"

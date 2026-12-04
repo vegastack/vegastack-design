@@ -10,17 +10,95 @@ export function kpiCard(): ReactNode {
   return (
     <Wrapper className="items-start">
       <KpiCard
-        className="w-56"
-        label="Runs"
-        value="1,284"
-        hint="Every agent run that started in the last 7 days."
+        className="w-60"
+        label="Hours recorded"
+        value="9.6"
+        unit="h"
+        hint="Meeting and clip recording time in the range."
         delta={{
-          text: "↑ 12% vs last week",
+          text: "↑ 2.1 h",
+          vs: "vs previous",
           direction: "up",
           tone: "positive",
         }}
+        basis="measured"
+        note="Since 4 Sep"
         spark={TREND}
       />
+    </Wrapper>
+  );
+}
+
+/** The CO board's tiles: up good, up bad, watch, estimated, since a date, too little data. */
+export function kpiCardChange(): ReactNode {
+  return (
+    <Wrapper className="block p-4">
+      <KpiGrid className="w-full">
+        <KpiCard
+          label="Up, good"
+          value="31"
+          delta={{
+            text: "↑ 9",
+            vs: "vs previous",
+            direction: "up",
+            tone: "positive",
+          }}
+          basis="measured"
+          note="Since 4 Sep"
+          series={1}
+          spark={[2, 7, 5, 10, 7]}
+        />
+        <KpiCard
+          label="Up, bad"
+          value="37"
+          delta={{
+            text: "↑ 6",
+            vs: "vs previous",
+            direction: "up",
+            tone: "negative",
+          }}
+          basis="measured"
+          note="Since 4 Sep"
+        />
+        <KpiCard
+          label="Watch"
+          value="304"
+          delta={{
+            text: "↑ 17",
+            vs: "vs previous",
+            direction: "up",
+            tone: "warning",
+          }}
+          basis="measured"
+          note="As of 02:10"
+        />
+        <KpiCard
+          label="Estimated"
+          value="4.82"
+          unit="GB"
+          delta={{
+            text: "↑ 0.31 GB",
+            vs: "vs previous",
+            direction: "up",
+            tone: "neutral",
+          }}
+          basis="estimated"
+          note="As of 02:40"
+        />
+        <KpiCard
+          label="Since a date"
+          value="15"
+          unit="of 22"
+          notice="Since 2 Dec"
+          basis="measured"
+        />
+        <KpiCard
+          label="Too little data"
+          value={null}
+          empty="Too few views"
+          basis="measured"
+        />
+      </KpiGrid>
     </Wrapper>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack funnel-chart@0.155.0 sha256-3whNNbn7OiU3Tuw27r+zRgb74mBxGMJk9Wm26nmma70=
+// @vegastack funnel-chart@0.155.0 sha256-x0HkyrZL1mG12z7OHhfPWG3Hs+lOXavAtHE/x4CtdDY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -51,7 +51,7 @@ export function FunnelChart({
   return (
     <ol
       data-slot="funnel-chart"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn("flex min-w-0 flex-col", className)}
       {...props}
     >
       {steps.map((step, i) => {
@@ -65,28 +65,32 @@ export function FunnelChart({
           <li
             key={i}
             data-slot="funnel-step"
-            className="grid min-w-0 grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm"
+            className="flex h-12 min-w-0 flex-col justify-center gap-1 text-sm"
             aria-label={
               rate && prev
                 ? `${step.label}: ${count}, ${rate} of ${prev.label}`
                 : `${step.label}: ${count}`
             }
           >
-            <span className="min-w-0 truncate">{step.label}</span>
-            <span aria-hidden className="h-3 min-w-0 rounded-mark bg-muted">
-              <span
-                className="block h-full rounded-mark bg-chart-1"
-                style={{ width: `${width * 100}%` }}
-              />
-            </span>
-            <span
-              aria-hidden
-              className="flex items-baseline gap-2 tabular-nums"
-            >
-              <span className="font-medium">{count}</span>
-              <span className="w-12 text-end text-xs text-muted-foreground">
-                {rate ?? ""}
+            {/* The step and its count, with the share that came through from the step before. */}
+            <span aria-hidden className="flex min-w-0 justify-between gap-2">
+              <span className="min-w-0 truncate">{step.label}</span>
+              <span className="whitespace-nowrap tabular-nums">
+                <span className="font-medium">{count}</span>
+                {rate ? (
+                  <span className="text-muted-foreground"> · {rate}</span>
+                ) : null}
               </span>
+            </span>
+            {/* Each later step a little lighter, so the drop reads as one flow. */}
+            <span aria-hidden className="flex h-5 rounded-e-mark bg-muted">
+              <span
+                className="block h-full rounded-e-mark bg-chart-1"
+                style={{
+                  width: `${width * 100}%`,
+                  opacity: Math.max(0.35, 1 - i * 0.18),
+                }}
+              />
             </span>
           </li>
         );

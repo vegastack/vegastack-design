@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { ChartPayload } from "./chart-spec";
+import { checkChartPayload } from "./chart-check";
 import {
   buildChartScene,
   chartTable,
@@ -236,7 +237,7 @@ test("negatives and sparse grids draw as the table; empty donuts don't claim zer
   expect(donut.legend.map((l) => l.detail)).toEqual(["—", "—"]);
 });
 
-test("several lines differ in pattern, not only colour; exports stay valid XML", () => {
+test("several lines are solid, told apart by hue; exports stay valid XML", () => {
   const scene = buildChartScene(
     twoSeries(
       [
@@ -246,10 +247,11 @@ test("several lines differ in pattern, not only colour; exports stay valid XML",
       "area",
     ),
   );
-  const dashes = scene.marks
-    .filter((m) => m.t === "path" && m.stroke)
-    .map((m) => (m.t === "path" ? m.dash : ""));
-  expect(new Set(dashes).size).toBe(2);
+  const lines = scene.marks.filter((m) => m.t === "path" && m.stroke);
+  expect(lines.every((m) => m.t === "path" && !m.dash)).toBe(true);
+  expect(new Set(lines.map((m) => (m.t === "path" ? m.stroke : ""))).size).toBe(
+    2,
+  );
   const svg = renderChartSvg(twoSeries([{ x: "a\u0000b", a: 1, b: 2 }])).svg;
   expect(svg).not.toContain("\u0000");
   expect(() =>
@@ -388,13 +390,83 @@ test("a ranked label takes the room the value and change columns don't need", ()
   expect(
     scene.marks.some((m) => m.t === "text" && m.text === "Datasheet refresh"),
   ).toBe(true);
-  // The bars keep at least a third of the room.
-  const well = scene.marks.find(
-    (m) => m.t === "rect" && m.fill === "var(--muted)",
+  // The bars keep at least a third of the room (no track: the longest bar spans it).
+  const longest = Math.max(
+    ...scene.marks.map((m) => (m.t === "rect" && m.series ? m.w : 0)),
   );
-  expect(well && well.t === "rect" ? well.w : 0).toBeGreaterThanOrEqual(60);
+  expect(longest).toBeGreaterThanOrEqual(60);
   // The tooltip names the row in full.
   expect(scene.hits[0]!.title).toBe("Tower Fitout 2 — handover and snag lists");
+});
+
+test("a ranked row marked lock draws a lock before its name and a muted bar, in the order given", () => {
+  const payload = {
+    spec: {
+      version: 1 as const,
+      kind: "ranked" as const,
+      title: "By space",
+      summary: "Two spaces.",
+      x: "space",
+      y: "bytes",
+      marker: "marker",
+    },
+    columns: [
+      { field: "space", label: "Space", type: "string" as const },
+      { field: "bytes", label: "Size", type: "number" as const },
+      { field: "marker", label: "Marker", type: "string" as const },
+    ],
+    rows: [
+      { space: "Private spaces", bytes: 10, marker: "lock" },
+      { space: "Product", bytes: 40, marker: null },
+    ],
+    meta: { basis: "measured" as const },
+  };
+  expect(checkChartPayload(payload).ok).toBe(true);
+  const scene = buildChartScene(payload);
+  const bars = scene.marks.filter((m) => m.t === "rect" && m.series);
+  expect(bars.map((m) => (m.t === "rect" ? m.fill : ""))).toEqual([
+    "var(--chart-muted)",
+    "var(--chart-1)",
+  ]);
+  const locks = scene.marks.filter(
+    (m) => m.t === "path" && m.stroke === "var(--muted-foreground)",
+  );
+  expect(locks).toHaveLength(1);
+  expect(
+    checkChartPayload({
+      ...payload,
+      rows: [{ space: "A", bytes: 1, marker: "star" }],
+    }).ok,
+  ).toBe(false);
+});
+
+test("a month bucket that holds the first recorded day is not hatched, by the column's own format", () => {
+  const scene = buildChartScene({
+    spec: {
+      version: 1,
+      kind: "bar",
+      title: "Monthly",
+      summary: "Two months.",
+      x: "month",
+      y: "n",
+    },
+    columns: [
+      { field: "month", label: "Month", type: "date", format: "date:month" },
+      { field: "n", label: "N", type: "number" },
+    ],
+    rows: [
+      { month: "2026-11-01", n: 0 },
+      { month: "2026-12-01", n: 4 },
+    ],
+    meta: { basis: "measured", countsFrom: "2026-12-15" },
+  });
+  const hatch = scene.marks.filter(
+    (m) => m.t === "rect" && m.fill === "url(#chart-hatch)",
+  );
+  expect(hatch).toHaveLength(1);
+  expect(hatch[0]!.t === "rect" && hatch[0]!.w).toBeLessThan(
+    scene.plot.w / 2 + 1,
+  );
 });
 
 test("a range wholly before the first recorded day is hatched; a huge donut total fits its hole", () => {

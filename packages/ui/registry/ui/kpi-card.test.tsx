@@ -27,13 +27,63 @@ test("names the tile 'label: value, delta' and renders the Stat parts", async ()
   });
   await expect.element(tile).toHaveAttribute("data-slot", "kpi-card");
   expect(ref.current).toBe(tile.element());
-  const value = screen.getByText("1,284");
-  await expect.element(value).toHaveAttribute("data-slot", "stat-value");
-  expect((value.element() as HTMLElement).className).toContain("text-2xl");
+  const value = screen
+    .getByText("1,284")
+    .element()
+    .closest('[data-slot="stat-value"]') as HTMLElement;
+  expect(value.className).toContain("text-3xl");
   const delta = screen.getByText("+12% vs last week");
   await expect.element(delta).toHaveAttribute("data-intent", "up");
   await expect.element(delta).toHaveAttribute("data-tone", "positive");
   await expectNoA11yViolations(screen.container);
+});
+
+test("the unit sits muted after the value; only the change takes the tone; Measured shows", async () => {
+  const screen = await render(
+    <KpiCard
+      label="Hours recorded"
+      value="9.6"
+      unit="h"
+      delta={{
+        text: "↑ 2.1 h",
+        vs: "vs previous",
+        direction: "up",
+        tone: "warning",
+      }}
+      basis="measured"
+      note="Since 4 Sep"
+    />,
+  );
+  await expect
+    .element(
+      screen.getByRole("group", {
+        name: "Hours recorded: 9.6 h, ↑ 2.1 h vs previous, Measured, Since 4 Sep",
+      }),
+    )
+    .toBeInTheDocument();
+  const unit = screen.getByText("h", { exact: true }).element() as HTMLElement;
+  expect(unit.dataset.slot).toBe("kpi-card-unit");
+  expect(unit.className).toContain("text-muted-foreground");
+  const change = screen.getByText("↑ 2.1 h").element() as HTMLElement;
+  expect(change.className).toContain("text-warning-text");
+  expect(
+    (screen.getByText("vs previous").element() as HTMLElement).className,
+  ).toContain("text-muted-foreground");
+  await expect.element(screen.getByText("Measured")).toBeVisible();
+  await expectNoA11yViolations(screen.container);
+});
+
+test("a notice chip stands in for a change", async () => {
+  const screen = await render(
+    <KpiCard
+      label="Active spaces"
+      value="15"
+      unit="of 22"
+      notice="Since 2 Dec"
+    />,
+  );
+  const chip = screen.getByText("Since 2 Dec").element().closest("[data-slot]");
+  expect(chip?.getAttribute("data-slot")).toBe("kpi-card-notice");
 });
 
 test("omits the delta from the name when absent; a number value reads as text", async () => {
@@ -53,6 +103,26 @@ test("a non-text value is named from the rendered label, value and delta", async
   );
   await expect
     .element(screen.getByRole("group", { name: "Cost $12.40 No change" }))
+    .toBeInTheDocument();
+});
+
+test("a non-text value's name keeps the whole change line, its comparison included", async () => {
+  const screen = await render(
+    <KpiCard
+      label="Cost"
+      value={<span>$12.40</span>}
+      delta={{
+        text: "↑ 4%",
+        vs: "vs previous",
+        direction: "up",
+        tone: "negative",
+      }}
+    />,
+  );
+  await expect
+    .element(
+      screen.getByRole("group", { name: "Cost $12.40 ↑ 4% vs previous" }),
+    )
     .toBeInTheDocument();
 });
 
@@ -99,7 +169,7 @@ test("delta tone sets the ink, independent of direction", async () => {
   expect(cls("No change")).toContain("text-muted-foreground");
 });
 
-test("no value: a muted dash at the value's size with the reason under it, one rule", async () => {
+test("no value: a muted dash at the value's size with the reason as a chip, one rule", async () => {
   const screen = await render(
     <KpiCard
       label="Helpful"
@@ -133,7 +203,7 @@ test("tone inks the value with the family's text ink", async () => {
   expect(value.className).toContain("text-destructive-text");
 });
 
-test("loading shows the large StatSkeleton plus a spark-height skeleton, busy", async () => {
+test("loading shows the large StatSkeleton plus a change-line bar, busy", async () => {
   const screen = await render(<KpiCard label="Runs" value="12" loading />);
   const tile = screen.getByRole("group", { name: "Runs" });
   await expect.element(tile).toHaveAttribute("aria-busy", "true");
@@ -141,7 +211,7 @@ test("loading shows the large StatSkeleton plus a spark-height skeleton, busy", 
   expect(skeleton?.getAttribute("data-size")).toBe("lg");
   expect(document.querySelector('[data-slot="stat-value"]')).toBeNull();
   expect(
-    tile.element().querySelector('[data-slot="skeleton"].h-6'),
+    tile.element().querySelector('[data-slot="skeleton"].h-3.w-24'),
   ).not.toBeNull();
   await expectNoA11yViolations(screen.container);
 });
@@ -227,7 +297,7 @@ test("linkRender makes the whole tile one link named like the tile; the hint sta
   await expectNoA11yViolations(screen.container);
 });
 
-test("KpiGrid sizes tiles to its container, and labels and values wrap, never truncate", async () => {
+test("KpiGrid sizes tiles to its container; a label stays on one line, a value never truncates", async () => {
   const ref = React.createRef<HTMLDivElement>();
   const screen = await render(
     <KpiGrid ref={ref} data-testid="grid">
@@ -240,31 +310,33 @@ test("KpiGrid sizes tiles to its container, and labels and values wrap, never tr
   expect(ref.current).toBe(grid.element());
   // Container-sized, balanced tracks, never viewport breakpoints.
   const tiles = grid.element();
-  expect(tiles.className).toContain("@min-[20.75rem]/kpi-grid:grid-cols-2");
+  expect(tiles.className).toContain("@min-[18rem]/kpi-grid:grid-cols-2");
   for (const cls of ["sm:grid-cols-3", "lg:grid-cols-4", "xl:grid-cols-7"])
     expect(tiles.classList.contains(cls)).toBe(false);
-  // Neither the label nor the value truncates.
-  for (const slot of ["stat-label", "stat-value"])
-    expect(
-      grid
-        .element()
-        .querySelector(`[data-slot="${slot}"]`)!
-        .classList.contains("truncate"),
-    ).toBe(false);
+  // The label is cut to one line (its title holds it whole); the value never is.
+  const label = grid.element().querySelector('[data-slot="stat-label"]')!;
+  expect(label.classList.contains("truncate")).toBe(true);
+  expect(label.getAttribute("title")).toBe("Runs");
+  expect(
+    grid
+      .element()
+      .querySelector('[data-slot="stat-value"]')!
+      .classList.contains("truncate"),
+  ).toBe(false);
 });
 
 test("kpiGridColumns: only counts that fill every row", () => {
   expect(kpiGridColumns(4)).toEqual([
-    "@min-[20.75rem]/kpi-grid:grid-cols-2",
-    "@min-[42.25rem]/kpi-grid:grid-cols-4",
+    "@min-[18rem]/kpi-grid:grid-cols-2",
+    "@min-[37rem]/kpi-grid:grid-cols-4",
   ]);
-  expect(kpiGridColumns(3)).toEqual(["@min-[31.5rem]/kpi-grid:grid-cols-3"]);
+  expect(kpiGridColumns(3)).toEqual(["@min-[27.5rem]/kpi-grid:grid-cols-3"]);
   expect(kpiGridColumns(1)).toEqual([]);
-  expect(kpiGridColumns(5)).toEqual(["@min-[53rem]/kpi-grid:grid-cols-5"]);
+  expect(kpiGridColumns(5)).toEqual(["@min-[46.5rem]/kpi-grid:grid-cols-5"]);
   expect(kpiGridColumns(6)).toEqual([
-    "@min-[20.75rem]/kpi-grid:grid-cols-2",
-    "@min-[31.5rem]/kpi-grid:grid-cols-3",
-    "@min-[63.75rem]/kpi-grid:grid-cols-6",
+    "@min-[18rem]/kpi-grid:grid-cols-2",
+    "@min-[27.5rem]/kpi-grid:grid-cols-3",
+    "@min-[56rem]/kpi-grid:grid-cols-6",
   ]);
   expect(kpiGridColumns(9)).toBeNull();
 });
@@ -289,10 +361,10 @@ test("four tiles in a 560px container sit two by two, never three and one", asyn
   expect(tops[2]).toBe(tops[3]);
 });
 
-test("a narrowed grid measures its own width: four tiles at 320px stack", async () => {
+test("a narrowed grid measures its own width: four tiles at 280px stack", async () => {
   const screen = await render(
     <div style={{ width: 800 }}>
-      <KpiGrid style={{ width: 320 }}>
+      <KpiGrid style={{ width: 280 }}>
         {["A", "B", "C", "D"].map((l) => (
           <KpiCard key={l} label={l} value="1" />
         ))}
@@ -302,11 +374,11 @@ test("a narrowed grid measures its own width: four tiles at 320px stack", async 
   const tops = [
     ...screen.container.querySelectorAll('[data-slot="kpi-card"]'),
   ].map((t) => Math.round(t.getBoundingClientRect().top));
-  // Under 20.75rem one a row, never the parent's four columns.
+  // Under 18rem one a row, never the parent's four columns.
   expect(new Set(tops).size).toBe(4);
 });
 
-test("values sit on one line across a row, however far a neighbour's label wraps", async () => {
+test("values sit on one line across a row, whichever lines a neighbour leaves out", async () => {
   const screen = await render(
     <div style={{ width: 720 }}>
       <KpiGrid>
@@ -328,13 +400,11 @@ test("values sit on one line across a row, however far a neighbour's label wraps
   ];
   const tops = values.map((v) => Math.round(v.getBoundingClientRect().top));
   expect(new Set(tops).size).toBe(1);
-  // The long label did wrap: the alignment is real, not a coincidence of one-line labels.
+  // The long label is cut to its one line, never pushing its value down.
   const label = screen.container.querySelectorAll<HTMLElement>(
     '[data-slot="stat-label"]',
   )[1]!;
-  expect(label.getBoundingClientRect().height).toBeGreaterThan(
-    parseFloat(getComputedStyle(label).lineHeight) * 1.5,
-  );
+  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
 });
 
 test("a loading tile's placeholders take the loaded tiles' lines: values line up in a mixed row", async () => {
@@ -363,13 +433,13 @@ test("kpiGridCompactColumns: pairs from 17rem, an odd last tile spans until a fu
   expect(kpiGridCompactColumns(1)).toEqual([]);
   expect(kpiGridCompactColumns(4)).toEqual([
     "@min-[17rem]/kpi-grid:grid-cols-2",
-    "@min-[42.25rem]/kpi-grid:grid-cols-4",
+    "@min-[37rem]/kpi-grid:grid-cols-4",
   ]);
   expect(kpiGridCompactColumns(3)).toEqual([
     "@min-[17rem]/kpi-grid:grid-cols-2",
     "@min-[17rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-2",
-    "@min-[31.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
-    "@min-[31.5rem]/kpi-grid:grid-cols-3",
+    "@min-[27.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+    "@min-[27.5rem]/kpi-grid:grid-cols-3",
   ]);
   expect(kpiGridCompactColumns(7)).toBeNull();
 });

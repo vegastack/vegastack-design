@@ -133,11 +133,14 @@ One filter on [`SearchableSelect`](/docs/components/searchable-select), in the r
 shape: 28px, a pill (`rounded-chip`), 12px type. Unset it reads just its label (_Status ▾_); set it is
 tinted and reads _Status: Open_, then _Status: 2_ from two values (the values in the chip's tooltip
 and ticked in the popover), keeping its ▾ — no ×: its list ends with "Clear Status" while set. Use short,
-sentence-case labels; never "Any" or "All statuses". The search box shows only when the list is
+sentence-case labels; never "Any" or "All statuses" — except a facet that scopes the whole page and
+so always has a value (a space, a person): its `emptyValue` names what unset means, and the chip
+reads its name muted then its value, with no colon and a solid edge: _Space All spaces ▾_, then
+_Space Marketing ▾_ once set. The search box shows only when the list is
 worth searching (more than 7 options, or a `remote` list); `searchable` forces it on or off.
 
 It passes `SearchableSelect`'s props through (minus the trigger face it owns: `renderItem`,
-`renderValue`, `renderTriggerValue`, `placeholder`, `variant`, `size`, `aria-label`, `groupBy`,
+`renderValue`, `renderTriggerValue`, `renderTriggerContent`, `placeholder`, `variant`, `size`, `aria-label`, `groupBy`,
 `groupOrder`, `clearable` and `clearOption`) — `multiple`, `remote` with `useAsyncSearch`,
 `leadingItems`, `itemToDescription` — and adds `pinSelected` (the chosen options first, under
 "Selected"). A filter the page adds from `+ Filter` is an ordinary facet the page shows while it is

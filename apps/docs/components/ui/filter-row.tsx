@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.155.0 sha256-JPlUb4wwUgW7sgnTYWbLy8z7byCc69NPbFF8355kMmM=
+// @vegastack filter-row@0.155.0 sha256-IpTvw15S3Gou679nuBUTn35vVJHhtdMfsS0Rrpz6qMs=
 
 "use client";
 
@@ -867,6 +867,13 @@ export interface ListFacetOwnProps<Item> {
    * @default undefined
    */
   searchable?: boolean;
+  /**
+   * What an unset facet means, for a facet that always has a value ("All spaces", "Everyone").
+   * The chip then reads its name muted and its value after it, with no colon: "Space All spaces",
+   * "Space Marketing" — solid, not dashed, because it is a value, not an offer.
+   * @default undefined
+   */
+  emptyValue?: string;
 }
 
 /** Options at or below this count show no search box on a `ListFacet` (unless `searchable` says otherwise). */
@@ -881,6 +888,7 @@ export type ListFacetProps<
   | "renderItem"
   | "renderValue"
   | "renderTriggerValue"
+  | "renderTriggerContent"
   | "placeholder"
   | "variant"
   | "size"
@@ -928,6 +936,7 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
   searchPlaceholder = `Search ${label.toLowerCase()}`,
   searchLabel = `Search ${label.toLowerCase()}`,
   emptyMessage = "No matches",
+  emptyValue,
   ref,
   ...select
 }: ListFacetProps<Item, Multiple>) {
@@ -969,6 +978,16 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
     : current
       ? [current]
       : [];
+  // With an `emptyValue` the chip always shows a value: "Space All spaces", "Space Marketing".
+  const valueOf = (list: Item[]) =>
+    list.length === 0
+      ? (emptyValue ?? "")
+      : list.length > 1
+        ? countLabel
+          ? countLabel(list.length)
+          : String(list.length)
+        : itemToStringLabel(list[0]!);
+  const named = emptyValue !== undefined;
 
   return (
     <span
@@ -1017,7 +1036,19 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
           searchLabel={searchLabel}
           emptyMessage={emptyMessage}
           renderItem={renderItem}
-          renderTriggerValue={text}
+          renderTriggerValue={
+            named ? (list) => `${label} ${valueOf(list)}` : text
+          }
+          renderTriggerContent={
+            named
+              ? (list) => (
+                  <>
+                    <span className="text-muted-foreground">{label}</span>{" "}
+                    <span className="text-foreground">{valueOf(list)}</span>
+                  </>
+                )
+              : undefined
+          }
           groupBy={
             pinSelected
               ? (item: Item) =>
@@ -1030,7 +1061,11 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
           containerClassName="w-fit [&>svg]:hidden"
           // ONE chip shape for unset and set (a pill, the row's height, the same border box
           // and the same 28px trailing reserve); a set chip is tinted, never reshaped.
-          className={cn(facetChipClass(hasValue), ai && "ps-6.5")}
+          className={cn(
+            facetChipClass(hasValue || named),
+            named && !hasValue && "bg-transparent dark:bg-transparent",
+            ai && "ps-6.5",
+          )}
           contentClassName="min-w-56"
           data-slot="list-facet-select"
         />

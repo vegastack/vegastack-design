@@ -15776,6 +15776,56 @@
       }
     },
     {
+      "name": "stack-bar",
+      "type": "registry:ui",
+      "title": "Stack Bar",
+      "description": "Parts of one whole as one segmented bar with a row per part: its count and share, worked out once from whole numbers; colour by meaning, never order.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/chart-spec",
+        "@vegastack/chart-format",
+        "@vegastack/chart-tones",
+        "@vegastack/chart"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/stack-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stack-bar.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.158.0",
+        "whenToUse": "Parts of one whole where the parts and their sizes both matter: tasks by status, runs by outcome, storage by kind.",
+        "whenNotToUse": "Change over time (a stacked bar chart) or more than about eight parts (ranked bars)."
+      }
+    },
+    {
+      "name": "change-line",
+      "type": "registry:ui",
+      "title": "Change Line",
+      "description": "One plain line that says what changed in a period: a lead, each figure with its change in its tone, a muted tail and one action; stacks in a narrow container.",
+      "categories": ["display"],
+      "dependencies": ["@vegastack/design@^0.38.0"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/change-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/change-line.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.158.0",
+        "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
+        "whenNotToUse": "A single number (a KPI card) or prose a model wrote."
+      }
+    },
+    {
       "name": "cohort-grid",
       "type": "registry:ui",
       "title": "Cohort Grid",

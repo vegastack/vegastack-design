@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.156.2 sha256-DhoiGTMCMYI0/I+oibNTpT5tfY5NZoJ7y068ogA7A6I=
+// @vegastack chart-spec@0.156.2 sha256-wmsG80GCXMocA9DNj1dXvIF35qKmGsn4NC7ZAePO9sc=
 
 import { z } from "zod";
 
@@ -59,6 +59,7 @@ export {
   CHART_COLUMN_TYPES,
   CHART_KINDS,
   CHART_LIMITS,
+  CHART_ROW_MARKERS,
   CHART_SERIES_TONES,
   CHART_SPEC_VERSION,
   CHART_VALUE_FORMATS,
@@ -72,6 +73,7 @@ export type {
   ChartIssue,
   ChartKind,
   ChartResult,
+  ChartRowMarker,
   ChartSeriesTone,
   ChartValueFormat,
 } from "./chart-check.ts";
@@ -223,7 +225,11 @@ const donutSpec = z
     y: field.describe("The slice value column"),
   })
   .strict();
-/** `ranked`: items ordered by a value, as horizontal bars; `series` splits each bar into parts. */
+/**
+ * `ranked`: items ordered by a value, as horizontal bars; `series` splits each bar into parts. Rows
+ * draw in the order given; `marker` names a text column whose `lock` marks a row the reader can't
+ * open (a lock before its name, a muted bar).
+ */
 const rankedSpec = z
   .object({
     kind: z.literal("ranked"),
@@ -231,6 +237,11 @@ const rankedSpec = z
     x: field.describe("The item name column"),
     ...measures,
     compare: compare.optional(),
+    marker: field
+      .optional()
+      .describe(
+        "A text column holding each row's marker: \"lock\" for a row the reader can't open (a private space); draws a lock before the name and a muted bar",
+      ),
   })
   .strict();
 /** `heatmap`: a value over two categories (weekday × hour, space × week). */

@@ -1,4 +1,4 @@
-// @vegastack chart-check@0.154.0 sha256-vdy+FiYIthHJfm6W40rJFo+n47Hd5c9naysIQtCH5ao=
+// @vegastack chart-check@0.154.0 sha256-ZKs+eP8hU95yFUMuAkmwd+ConeAYcCrkJAREJ9sOXps=
 
 import type { ChartColumn, ChartPayload, ChartSpec } from "@/lib/chart-spec";
 
@@ -125,6 +125,13 @@ export const CHART_SERIES_TONES = [
   "unknown",
 ] as const;
 export type ChartSeriesTone = (typeof CHART_SERIES_TONES)[number];
+
+/**
+ * A ranked row's marker, read from the spec's `marker` column: `lock` is a row the reader can't
+ * open (a private space, personal items) — a lock before its name and a muted bar.
+ */
+export const CHART_ROW_MARKERS = ["lock"] as const;
+export type ChartRowMarker = (typeof CHART_ROW_MARKERS)[number];
 
 /**
  * How a number was arrived at (plan P-4). `measured` counted from our records, `estimated` worked
@@ -667,6 +674,7 @@ const SPEC_SHAPES = new Map<unknown, Shape>([
       x: required(field),
       ...measures,
       compare: optional(compare),
+      marker: optional(field),
     },
   ],
   [
@@ -937,6 +945,8 @@ function checkFields(
     });
   if (spec.kind === "heatmap")
     need(spec.row, "spec.row", ["string", "date"], "the rows");
+  if (spec.kind === "ranked")
+    need(spec.marker, "spec.marker", ["string"], "a marker column");
   if (spec.kind === "stats") {
     need(spec.unit, "spec.unit", ["string"], "a unit column");
     need(spec.basis, "spec.basis", ["string"], "a basis column");
@@ -1013,6 +1023,7 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
   const unitField = spec.kind === "stats" ? spec.unit : undefined;
   const basisField = spec.kind === "stats" ? spec.basis : undefined;
   const betterField = spec.kind === "stats" ? spec.better : undefined;
+  const markerField = spec.kind === "ranked" ? spec.marker : undefined;
 
   payload.rows.forEach((row, r) => {
     for (const key of Object.keys(row)) {
@@ -1072,6 +1083,16 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
       push({
         path: `rows[${r}].${betterField}`,
         message: 'A direction is "up" or "down"',
+      });
+    const rowMarker = markerField ? row[markerField] : undefined;
+    if (
+      markerField &&
+      rowMarker != null &&
+      !(CHART_ROW_MARKERS as readonly unknown[]).includes(rowMarker)
+    )
+      push({
+        path: `rows[${r}].${markerField}`,
+        message: `A marker is one of ${CHART_ROW_MARKERS.join(", ")}`,
       });
     // Whole numbers where the unit is money or bytes, by the format each field is read in.
     for (const [f, format] of formats) {

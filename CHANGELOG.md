@@ -19,7 +19,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
 ### 🐛 Fixed
 
-- `formatUsd` reads "$0.00" only for an exact zero: a positive amount under one micro-dollar (a storage cost a month for a small workspace) reads "<$0.0001", never "$0.00".
+- `formatUsd` reads "$0.00" only for an exact zero: a positive amount under one micro-dollar (a storage cost a month for a small workspace) reads "&lt;$0.0001", never "$0.00".
   [`c4cf73f`](https://github.com/VegaStack/vegastack-design/commit/c4cf73f)
 
 ## [0.157.1] — December 3, 2026

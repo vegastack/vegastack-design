@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.156.0 sha256-diaBXhR/+ZBG9J4dT6KRpvmss3lH9BnbHLha8HGckM8=
+// @vegastack kpi-card@0.156.0 sha256-ZHaQN7tzPxcFyWFkcBXZhj4fNrTaBdpxGk3kuuSuTuA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -33,12 +33,21 @@ import {
 
 /** A KPI's change line. */
 export interface KpiCardDelta {
-  /** The change in words or with a sign ("+12% vs last week"); colour is never the only signal. */
+  /** The change with a sign or an arrow ("↑ 3", "+12%", "No change"); colour is never the only signal. */
   text: string;
+  /**
+   * What the change is measured against, in muted ink after it ("vs previous"). Keep it out of
+   * `text`, so only the change itself takes the tone's colour.
+   * @default undefined
+   */
+  vs?: string;
   /** Which way the number moved. Sets `data-intent` on the delta line. */
   direction: "up" | "down" | "flat";
-  /** Whether the move is good, bad or neither — up is not always good (errors, cost, latency). */
-  tone: "positive" | "negative" | "neutral";
+  /**
+   * Whether the move is good, bad, worth watching or neither — up is not always good (errors,
+   * cost, latency).
+   */
+  tone: "positive" | "negative" | "warning" | "neutral";
 }
 
 /**
@@ -59,14 +68,20 @@ export interface KpiCardProps extends Omit<
   /** What the number counts ("Runs", "Cost", "p95 latency"). */
   label: string;
   /**
-   * The value, already formatted — a number or a short figure ("1,284", "92%", "$4.10", "3 min").
-   * `null` when there is none yet: the tile shows a muted "—" and the `empty` line, never prose in
-   * the value's place.
+   * The value, already formatted — a number or a short figure ("1,284", "92%", "$4.10"). Put a
+   * unit in `unit`, so the number keeps the large size alone. `null` when there is none yet: the
+   * tile shows a muted "—" and the `empty` chip, never prose in the value's place.
    */
   value: React.ReactNode | null;
   /**
-   * Why there is no value, or what it needs, under the "—" ("Needs 5 ratings", "No runs yet").
-   * Only read when `value` is `null`.
+   * The unit or qualifier after the value, smaller and muted, on its baseline ("h", "GB",
+   * "of 22", "a day").
+   * @default undefined
+   */
+  unit?: React.ReactNode;
+  /**
+   * Why there is no value, or what it needs ("Too few views", "No runs yet"): a chip on the change
+   * line. Only read when `value` is `null`.
    * @default undefined
    */
   empty?: string;
@@ -92,7 +107,13 @@ export interface KpiCardProps extends Omit<
    */
   delta?: KpiCardDelta;
   /**
-   * A trend for the sparkline under the value, one point per period (only the last 120 are drawn).
+   * A short state in place of a change, as a chip on the change line ("Since 2 Dec" for a number
+   * too new to compare, "Too few views"). Shown when there is no `delta`.
+   * @default undefined
+   */
+  notice?: React.ReactNode;
+  /**
+   * A trend for the sparkline beside the value, one point per period (only the last 120 are drawn).
    * It draws only when at least 3 points hold data (non-zero) — fewer reads as a flat line and a
    * cliff, not a trend — as a line over a soft area, from zero, in the tile's tone or series.
    * Decorative; the value and delta carry the meaning.
@@ -110,14 +131,14 @@ export interface KpiCardProps extends Omit<
    */
   loading?: boolean;
   /**
-   * How the number was arrived at (plan P-4). A badge beside the change line; `measured` shows
-   * none.
+   * How the number was arrived at (plan P-4): a badge on the tile's last line, `measured`
+   * included, so every tile says how it was counted.
    * @default undefined
    */
   basis?: ChartBasis;
   /**
-   * The freshness line: "Since 2 Dec" (when the number started being recorded) or "As of 02:10"
-   * (when a snapshot was observed). Muted, after the change and the basis.
+   * The freshness: "Since 2 Dec" (when the number started being recorded) or "As of 02:10" (when a
+   * snapshot was observed). Muted, after the basis badge on the tile's last line.
    * @default undefined
    */
   note?: React.ReactNode;
@@ -126,6 +147,7 @@ export interface KpiCardProps extends Omit<
 const TONE_CLASSES: Record<KpiCardDelta["tone"], string> = {
   positive: "text-success-text",
   negative: "text-destructive-text",
+  warning: "text-warning-text",
   neutral: "text-muted-foreground",
 };
 
@@ -155,24 +177,28 @@ const SPARK_SERIES: Record<KpiCardSeries, string> = {
 };
 
 /**
- * In a `KpiGrid` a tile lends its four lines — label, value, delta, sparkline — to the row's
- * shared tracks (`grid-rows-subgrid`), so every value in a row sits on one line however many lines
- * a neighbour's label wraps to. On its own the tile is the same four lines, top-aligned.
+ * A tile is four lines with 6px between them and 16px around: the label, the value (with its unit
+ * and, beside it, the sparkline), the change, and the basis with its freshness. In a `KpiGrid` a
+ * tile lends those lines to the row's shared tracks (`grid-rows-subgrid`), so every value in a row
+ * sits on one line whichever lines a neighbour leaves out.
  */
 const TILE_GRID =
-  "grid content-start [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
+  "@container/kpi-card grid content-start gap-1.5 px-4 [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
 
 /**
- * In a compact `KpiGrid` (`density="compact"`, a chart's stat cards) a tile has no sparkline row:
- * three lines with 6px between them, 10px above and below (12px at the sides) and a 20px value,
- * so a pair of tiles sits side by side in a chat-width card without empty height. A sparkline
- * doesn't draw in a compact tile.
+ * In a compact `KpiGrid` (`density="compact"`, a chart's stat cards) a tile has a 20px value, no
+ * sparkline, and 10px above and below (12px at the sides), so a pair of tiles sits side by side in
+ * a chat-width card without empty height.
  */
 const TILE_COMPACT =
-  "[[data-slot=kpi-grid][data-density=compact]>&]:row-span-3 [[data-slot=kpi-grid][data-density=compact]>&]:gap-1.5 [[data-slot=kpi-grid][data-density=compact]>&]:[--card-spacing:--spacing(2.5)]";
+  "[[data-slot=kpi-grid][data-density=compact]>&]:px-3 [[data-slot=kpi-grid][data-density=compact]>&]:[--card-spacing:--spacing(2.5)]";
+
+/** The value: 30px semibold with the heading ramp's tracking, 20px in a compact grid. */
+const VALUE_CLASS =
+  "text-3xl font-semibold tabular-nums in-data-[density=compact]:text-xl";
 
 const SPARK_MAX_POINTS = 120;
-const SPARK_HEIGHT = 24;
+const SPARK_HEIGHT = 28;
 /** Fewer points with data than this is not a trend: no sparkline. */
 const KPI_SPARK_MIN_POINTS = 3;
 
@@ -221,9 +247,13 @@ function KpiSpark({
       data-slot="kpi-card-spark"
       viewBox={`0 0 ${paths.count - 1} ${SPARK_HEIGHT}`}
       preserveAspectRatio="none"
-      className={cn("block h-6 w-full overflow-visible", ink, className)}
+      className={cn(
+        "block h-7 w-full max-w-18 overflow-visible",
+        ink,
+        className,
+      )}
     >
-      <path d={paths.area} className="fill-current opacity-15" stroke="none" />
+      <path d={paths.area} className="fill-current opacity-8" stroke="none" />
       <path
         d={paths.line}
         fill="none"
@@ -245,28 +275,37 @@ function valueText(value: React.ReactNode | null): string | null {
 }
 
 /**
- * `KpiCard` — one KPI tile: label (with an optional hint), a large value, an optional delta line
- * and sparkline, and an optional whole-tile link. The tile is named "label: value, delta"; a value
- * that is an element rather than text is named from the rendered label, value and delta.
+ * `KpiCard` — one KPI tile: the label (with an optional hint); the value with its muted unit and
+ * a sparkline beside it; the change ("↑ 3" in its tone, "vs previous" muted) or a notice chip; and
+ * the basis badge with the freshness. The whole tile can be a link. The tile is named
+ * "label: value unit, delta"; a value that is an element rather than text is named from the
+ * rendered label, value and delta.
  *
  * @example
  * <KpiCard
- *   label="Runs"
- *   value="1,284"
- *   hint="Every agent run that started in the period."
- *   delta={{ text: "+12% vs last week", direction: "up", tone: "positive" }}
+ *   label="Hours recorded"
+ *   value="9.6"
+ *   unit="h"
+ *   hint="Meeting and clip recording time in the period."
+ *   delta={{ text: "↑ 2.1 h", vs: "vs previous", direction: "up", tone: "positive" }}
+ *   basis="measured"
+ *   note="Since 4 Sep"
  *   spark={[3, 5, 4, 8, 6, 9, 12]}
- *   linkRender={<Link href="/agents/runs" />}
+ *   linkRender={<Link href="/settings/analytics/recordings" />}
  * />
+ * @example
+ * <KpiCard label="Active spaces" value="15" unit="of 22" notice="Since 2 Dec" basis="measured" />
  */
 export function KpiCard({
   label,
   value,
+  unit,
   hint,
   empty,
   tone = "neutral",
   series,
   delta,
+  notice,
   spark,
   linkRender,
   loading = false,
@@ -281,34 +320,39 @@ export function KpiCard({
     return (
       <Card
         ref={ref}
-        size="sm"
         data-slot="kpi-card"
         data-loading=""
         role="group"
         aria-label={label}
         aria-busy
-        className={cn(TILE_GRID, "gap-2 px-3", TILE_COMPACT, className)}
+        className={cn(TILE_GRID, TILE_COMPACT, className)}
         {...props}
       >
         {/* The placeholders take the loaded tile's lines, so a row never shifts as tiles load. */}
         <StatSkeleton
           size="lg"
-          className="contents [&>[data-slot=stat-skeleton-label]]:row-start-1 [&>[data-slot=stat-skeleton-value]]:row-start-2 in-data-[density=compact]:[&>[data-slot=stat-skeleton-value]]:h-7"
+          className="contents [&>[data-slot=stat-skeleton-label]]:row-start-1 [&>[data-slot=stat-skeleton-value]]:row-start-2 [&>[data-slot=stat-skeleton-label]]:h-5 [&>[data-slot=stat-skeleton-value]]:h-9.5 in-data-[density=compact]:[&>[data-slot=stat-skeleton-value]]:h-7"
         />
-        <Skeleton
-          aria-hidden
-          className="row-start-4 h-6 w-full self-end in-data-[density=compact]:hidden"
-        />
+        <Skeleton aria-hidden className="row-start-3 h-3 w-24 self-center" />
       </Card>
     );
   }
 
   const text = valueText(value);
+  const unitText =
+    typeof unit === "string" || typeof unit === "number" ? String(unit) : null;
+  const shownNotice = !delta
+    ? value === null
+      ? (empty ?? notice)
+      : notice
+    : null;
   const name = [
-    text === null ? label : `${label}: ${text}`,
-    value === null && empty ? empty : null,
-    delta ? delta.text : null,
-    basis && basis !== "measured" ? BASIS_LABELS[basis] : null,
+    text === null
+      ? label
+      : `${label}: ${text}${unitText && value !== null ? ` ${unitText}` : ""}`,
+    delta ? [delta.text, delta.vs].filter(Boolean).join(" ") : null,
+    typeof shownNotice === "string" ? shownNotice : null,
+    basis ? BASIS_LABELS[basis] : null,
     typeof note === "string" ? note : null,
   ]
     .filter(Boolean)
@@ -317,12 +361,12 @@ export function KpiCard({
   // A value that is not plain text (a formatted element) cannot be spelled into a string, so the
   // name is then assembled from the rendered label, value and delta instead.
   const naming =
-    text === null
+    text === null || (unit != null && unitText === null)
       ? {
           "aria-labelledby": [
             `${id}-label`,
             `${id}-value`,
-            delta ? `${id}-delta` : null,
+            delta || shownNotice ? `${id}-change` : null,
           ]
             .filter(Boolean)
             .join(" "),
@@ -344,28 +388,38 @@ export function KpiCard({
       } as object)
     : null;
 
+  const sparkInk =
+    tone !== "neutral"
+      ? SPARK_TONE[tone]
+      : series
+        ? SPARK_SERIES[series]
+        : "text-chart-single";
+
   return (
     <Card
       ref={ref}
-      size="sm"
       data-slot="kpi-card"
       data-linked={link ? "" : undefined}
       // A plain tile is a named group; a linked tile is named by its link, so the group role
       // would only announce the same name twice.
       role={link ? undefined : "group"}
       {...(link ? {} : naming)}
-      className={cn(TILE_GRID, "relative gap-2 px-3", TILE_COMPACT, className)}
+      className={cn(TILE_GRID, "relative", TILE_COMPACT, className)}
       {...props}
     >
       {link}
       {/* The wrappers lend their children to the tile's grid (`contents`), each on its own line. */}
       <div data-slot="kpi-card-content" className="contents">
         <Stat size="lg" className="contents">
-          {/* The label wraps rather than truncating; the hint stays on its first line. */}
+          {/* The label stays on one line; its full text is its title when it is cut. */}
           <div
-            className={cn("row-start-1 flex min-w-0 items-start gap-1", part)}
+            className={cn("row-start-1 flex min-w-0 items-center gap-1", part)}
           >
-            <StatLabel id={`${id}-label`} className="min-w-0 wrap-break-word">
+            <StatLabel
+              id={`${id}-label`}
+              title={label}
+              className="min-w-0 truncate text-sm font-normal"
+            >
               {label}
             </StatLabel>
             {hint ? (
@@ -377,61 +431,107 @@ export function KpiCard({
               </InfoHint>
             ) : null}
           </div>
-          <div className={cn("row-start-2 flex min-w-0 flex-col gap-1", part)}>
+          <div
+            className={cn(
+              "row-start-2 flex min-h-9.5 min-w-0 items-end justify-between gap-3 in-data-[density=compact]:min-h-7",
+              part,
+            )}
+          >
             {value === null ? (
-              // No value: a muted dash at the value's own size, and the reason under it — one rule
-              // for every tile, so no tile puts a sentence where its number goes.
-              <>
-                <StatValue
-                  id={`${id}-value`}
-                  data-empty=""
-                  className="text-muted-foreground in-data-[density=compact]:text-xl"
-                >
-                  <span aria-hidden>—</span>
-                  <span className="sr-only">No value</span>
-                </StatValue>
-                {empty ? (
-                  <StatEmpty className="text-xs">{empty}</StatEmpty>
-                ) : null}
-              </>
+              // No value: a muted dash at the value's own size; the reason is the chip below — one
+              // rule for every tile, so no tile puts a sentence where its number goes.
+              <StatValue
+                id={`${id}-value`}
+                data-empty=""
+                className={cn(VALUE_CLASS, "text-muted-foreground")}
+              >
+                <span aria-hidden>—</span>
+                <span className="sr-only">No value</span>
+              </StatValue>
             ) : (
               // A value never truncates: a long text value wraps; a number stays on its one line.
               <StatValue
                 id={`${id}-value`}
                 data-tone={tone}
                 className={cn(
-                  "min-w-0 tabular-nums wrap-break-word in-data-[density=compact]:text-xl",
+                  VALUE_CLASS,
+                  "flex min-w-0 flex-wrap items-baseline gap-x-1 wrap-break-word",
+                  // Beside a sparkline the figure keeps its line; the spark gives way first.
+                  spark && "shrink-0 flex-nowrap whitespace-nowrap",
                   VALUE_TONE[tone],
                 )}
               >
-                {value}
+                <span className="min-w-0">{value}</span>
+                {unit != null ? (
+                  <span
+                    data-slot="kpi-card-unit"
+                    className="text-sm font-normal whitespace-nowrap text-muted-foreground"
+                  >
+                    {unit}
+                  </span>
+                ) : null}
               </StatValue>
             )}
+            {spark && value !== null ? (
+              <KpiSpark
+                // Beside the value only where both fit: a narrow tile keeps the number whole.
+                // It shrinks to make room and is gone in a tile too narrow for both.
+                className="ms-auto mb-1 hidden min-w-0 flex-1 @[7rem]/kpi-card:block in-data-[density=compact]:hidden"
+                values={spark}
+                ink={sparkInk}
+              />
+            ) : null}
           </div>
-          {delta || (basis && basis !== "measured") || note ? (
-            // The change, the basis and the freshness share one line, wrapping when narrow.
+          {delta || shownNotice ? (
             <div
-              data-slot="kpi-card-meta"
+              id={`${id}-change`}
+              data-slot="kpi-card-change"
               className={cn(
-                "row-start-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+                "row-start-3 flex min-h-4.5 min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap",
                 part,
               )}
             >
               {delta ? (
-                <StatDelta
-                  id={`${id}-delta`}
-                  intent={delta.direction}
-                  data-tone={delta.tone}
-                  className={TONE_CLASSES[delta.tone]}
+                <>
+                  <StatDelta
+                    id={`${id}-delta`}
+                    intent={delta.direction}
+                    data-tone={delta.tone}
+                    className={TONE_CLASSES[delta.tone]}
+                  >
+                    {delta.text}
+                  </StatDelta>
+                  {delta.vs ? (
+                    <span className="truncate text-muted-foreground">
+                      {delta.vs}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <span
+                  data-slot="kpi-card-notice"
+                  className="inline-flex h-4.5 min-w-0 items-center rounded-chip bg-muted px-1.5 font-medium text-muted-foreground"
                 >
-                  {delta.text}
-                </StatDelta>
+                  <span className="truncate">{shownNotice}</span>
+                </span>
+              )}
+            </div>
+          ) : null}
+          {basis || note ? (
+            <div
+              data-slot="kpi-card-meta"
+              className={cn(
+                "row-start-4 flex min-h-4.5 min-w-0 items-center gap-1.5",
+                part,
+              )}
+            >
+              {basis ? (
+                <BasisBadge basis={basis} showMeasured size="sm" />
               ) : null}
-              {basis ? <BasisBadge basis={basis} /> : null}
               {note ? (
                 <span
                   data-slot="kpi-card-note"
-                  className="text-xs text-muted-foreground"
+                  className="min-w-0 truncate text-xs text-muted-foreground"
                 >
                   {note}
                 </span>
@@ -439,22 +539,6 @@ export function KpiCard({
             </div>
           ) : null}
         </Stat>
-        {spark && value !== null ? (
-          <KpiSpark
-            className={cn(
-              "row-start-4 self-end in-data-[density=compact]:hidden",
-              part,
-            )}
-            values={spark}
-            ink={
-              tone !== "neutral"
-                ? SPARK_TONE[tone]
-                : series
-                  ? SPARK_SERIES[series]
-                  : "text-chart-single"
-            }
-          />
-        ) : null}
       </div>
     </Card>
   );
@@ -473,20 +557,20 @@ export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
 
 /**
  * Columns a grid of `n` tiles may take, as container-query classes: only counts that fill every
- * row (the divisors of `n`), so a row never ends in a gap. Literal strings, so Tailwind generates each. A tile is at least 10rem; the gap 0.75rem.
+ * row (the divisors of `n`), so a row never ends in a gap. Literal strings, so Tailwind generates each. A tile is at least 8.5rem; the gap 1rem.
  */
 const KPI_COLUMNS: Record<number, string> = {
-  2: "@min-[20.75rem]/kpi-grid:grid-cols-2",
-  3: "@min-[31.5rem]/kpi-grid:grid-cols-3",
-  4: "@min-[42.25rem]/kpi-grid:grid-cols-4",
-  5: "@min-[53rem]/kpi-grid:grid-cols-5",
-  6: "@min-[63.75rem]/kpi-grid:grid-cols-6",
+  2: "@min-[18rem]/kpi-grid:grid-cols-2",
+  3: "@min-[27.5rem]/kpi-grid:grid-cols-3",
+  4: "@min-[37rem]/kpi-grid:grid-cols-4",
+  5: "@min-[46.5rem]/kpi-grid:grid-cols-5",
+  6: "@min-[56rem]/kpi-grid:grid-cols-6",
 };
 
 /** Where a compact grid's odd last tile stops spanning: the first count past two that fills every row. */
 const KPI_SPAN_RESET: Record<number, string> = {
-  3: "@min-[31.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
-  5: "@min-[53rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+  3: "@min-[27.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+  5: "@min-[46.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
 };
 
 /**
@@ -537,7 +621,7 @@ function tileCount(children: React.ReactNode): number {
  * one per row; three: 3, then 1), so a row never ends in an empty slot. The columns and the gap
  * are the grid's own: `className` and `style` size the grid's box (its width is what the columns
  * measure), and nothing reaches inside to change the columns. Past six it fits as many
- * 10rem tiles as there is room for. Group tiles into rows of related numbers — key numbers in one
+ * 8.5rem tiles as there is room for. Group tiles into rows of related numbers — key numbers in one
  * grid, secondary ones in another — rather than one long grid.
  *
  * @example
@@ -570,10 +654,10 @@ export function KpiGrid({
         data-slot="kpi-grid"
         data-density={density === "compact" ? "compact" : undefined}
         className={cn(
-          "grid gap-3",
+          "grid gap-4",
           columns
             ? ["grid-cols-1", ...columns]
-            : "grid-cols-[repeat(auto-fill,minmax(min(100%,--spacing(40)),1fr))]",
+            : "grid-cols-[repeat(auto-fill,minmax(min(100%,--spacing(34)),1fr))]",
         )}
         {...props}
       >
