@@ -4,7 +4,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { Button } from "../registry/ui/button";
+import { Button, buttonVariants } from "../registry/ui/button";
 import { isTransparent } from "./color";
 
 /**
@@ -400,4 +400,29 @@ test("loading keeps every icon size square and paints its spinner", async () => 
     expect(spinnerBox.width).toBeGreaterThan(0);
     expect(spinnerBox.height).toBeGreaterThan(0);
   }
+});
+
+test("an outline link styled with buttonVariants draws the Button's border (API-25)", async () => {
+  const screen = await render(
+    <div className="flex gap-2">
+      <a href="/home" className={buttonVariants({ variant: "outline" })}>
+        Home
+      </a>
+      <Button variant="outline">Save</Button>
+    </div>,
+  );
+  const link = screen.getByRole("link", { name: "Home" }).element();
+  const button = screen.getByRole("button", { name: "Save" }).element();
+  const edge = (el: Element) => {
+    const s = getComputedStyle(el);
+    return {
+      width: s.borderTopWidth,
+      style: s.borderTopStyle,
+      color: s.borderTopColor,
+    };
+  };
+  expect(edge(link).width).toBe("1px");
+  expect(edge(link).style).toBe("solid");
+  expect(isTransparent(edge(link).color)).toBe(false);
+  expect(edge(link)).toEqual(edge(button));
 });
