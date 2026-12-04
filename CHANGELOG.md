@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.4] — December 4, 2026
+
+<!-- assembled from 1 changeset: 8b15bbe2dcb4 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.158.3 → 0.158.4.
+
+### 🐛 Fixed
+
+- **Chart Card** on a device with no pointer at all (`pointer: none`, neither fine nor coarse) no longer shows Ask AI, Full screen and the ⋯ menu side by side: the ⋯ menu (and its Ask AI item) is for touch only, keyed on a coarse pointer rather than "not fine", so a narrow card keeps its title and badge on one line there too.
+  [`4aacfad`](https://github.com/VegaStack/vegastack-design/commit/4aacfad)
+
 ## [0.158.3] — December 4, 2026
 
 <!-- assembled from 1 changeset: c522952cedb4 -->

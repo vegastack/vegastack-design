@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.158.4
+
+### Patch Changes
+
+- [#1139](https://github.com/vegastack/vegastack-design/pull/1139) [`4aacfad`](https://github.com/vegastack/vegastack-design/commit/4aacfaddee54a9ad13ae23edd1b05a101273ca33) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Chart Card** on a device with no pointer at all (`pointer: none`, neither fine nor coarse) no longer shows Ask AI, Full screen and the ⋯ menu side by side: the ⋯ menu (and its Ask AI item) is for touch only, keyed on a coarse pointer rather than "not fine", so a narrow card keeps its title and badge on one line there too.
+
 ## 0.158.3
 
 ### Patch Changes

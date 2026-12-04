@@ -19202,10 +19202,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.2",
+        "version": "0.158.4",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-AT4fHbatGJCJEb3iuZm7s4MWg/dL7oEQUUMfN1gF0CU="
+        "integrity": "sha256-7SjIsSSVcYl13pGJjWBlvEs6u8S6YpIYcefCW1gm1f0="
       }
     },
     {

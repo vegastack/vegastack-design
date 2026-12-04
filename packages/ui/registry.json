@@ -15716,7 +15716,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.2",
+        "version": "0.158.4",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }
