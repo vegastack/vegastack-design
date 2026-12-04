@@ -19088,7 +19088,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.158.3",
-        "integrity": "sha256-oN14T/8X9dZL/aUDkAcQEAG4fNChY5PblZ3/WzRns+8="
+        "integrity": "sha256-ZkCkXsKCjQRsb53EHoIJPt34/TAhzx4i+s47Ae8hP5c="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19205,7 +19205,7 @@
         "version": "0.158.4",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-D3QhYLpxfn/hMiIEvcPFYqExQ1x/cedTGfzXsw92kPE="
+        "integrity": "sha256-UYWjEdsQSdpGjmFkHZYpvxZ4NiQYA9+0sOzJfhYfcxc="
       }
     },
     {

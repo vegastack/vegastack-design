@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.3 sha256-oN14T/8X9dZL/aUDkAcQEAG4fNChY5PblZ3/WzRns+8=
+// @vegastack kpi-card@0.158.3 sha256-ZkCkXsKCjQRsb53EHoIJPt34/TAhzx4i+s47Ae8hP5c=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -546,9 +546,7 @@ export function KpiCard({
                 part,
               )}
             >
-              {shownBasis ? (
-                <BasisBadge basis={shownBasis} size="sm" />
-              ) : null}
+              {shownBasis ? <BasisBadge basis={shownBasis} size="sm" /> : null}
               {lastLineNotice ? (
                 <span
                   id={`${id}-change`}
