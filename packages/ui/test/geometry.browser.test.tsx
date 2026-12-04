@@ -4984,14 +4984,14 @@ test("long-names: a genuinely unbroken word stays inside every overlay", async (
 
 /**
  * KpiGrid sizes its tracks by its own width, not the viewport, and balances them: four tiles take
- * two a row in a 358px phone column and four in a 960px column. A long label is cut to its one line
- * (its title holds it); a long value wraps inside the tile — nothing overflows.
+ * two a row in a 358px phone column and four in a 960px column. A long label wraps to two lines at
+ * most (its title holds it); a long value wraps inside the tile — nothing overflows.
  */
 for (const [width, tracks] of [
   [358, 2],
   [960, 4],
 ] as const) {
-  test(`KpiGrid at ${width}px: ${tracks} tiles a row, labels cut to one line, values wrap`, async () => {
+  test(`KpiGrid at ${width}px: ${tracks} tiles a row, labels take two lines at most, values wrap`, async () => {
     const screen = await render(
       <div style={{ width: `${width}px` }}>
         <KpiGrid>
@@ -5013,11 +5013,13 @@ for (const [width, tracks] of [
       tracks,
     );
     const box = grid.getBoundingClientRect();
-    // A label is one line, cut with an ellipsis, its full text in its title.
+    // A label wraps to two lines at most, its full text in its title.
     for (const el of grid.querySelectorAll<HTMLElement>(
       '[data-slot="stat-label"]',
     )) {
-      expect(getComputedStyle(el).textOverflow).toBe("ellipsis");
+      expect(el.getBoundingClientRect().height).toBeLessThanOrEqual(
+        parseFloat(getComputedStyle(el).lineHeight) * 2 + 0.5,
+      );
       expect(el.title).toBe(el.textContent);
       expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(
         box.right + 0.5,
@@ -5034,13 +5036,17 @@ for (const [width, tracks] of [
       );
     }
     if (width === 358) {
-      // At the phone width the long value takes more than one line.
+      // At the phone width the long label and the long value both take more than one line.
+      const label = grid.querySelector<HTMLElement>(
+        '[data-slot="stat-label"]',
+      )!;
       const value = grid.querySelectorAll<HTMLElement>(
         '[data-slot="stat-value"]',
       )[1]!;
-      expect(value.getBoundingClientRect().height).toBeGreaterThan(
-        parseFloat(getComputedStyle(value).fontSize) * 1.9,
-      );
+      for (const el of [label, value])
+        expect(el.getBoundingClientRect().height).toBeGreaterThan(
+          parseFloat(getComputedStyle(el).fontSize) * 1.9,
+        );
     }
   });
 }

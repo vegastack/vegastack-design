@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.158.0 sha256-x3nMgXN1gQpMETHnBTFyv2lBTXrkTIK1K/5t1WIofWw=
+// @vegastack chart-card@0.158.0 sha256-mt4WfIInUk1pUDZ1W5vf/wdbTGINtWK2WuiolZPjV8I=
 
 "use client";
 
@@ -445,6 +445,11 @@ export interface ChartFullScreenProps {
    */
   filters?: React.ReactNode;
   /**
+   * More actions in the header row, after Ask AI and CSV (an Add to page button).
+   * @default undefined
+   */
+  actions?: React.ReactNode;
+  /**
    * Where the values came from beyond the source line, under the numbers.
    * @default undefined
    */
@@ -514,6 +519,7 @@ export function ChartFullScreen({
   onRetry,
   onAskAi,
   filters,
+  actions,
   provenance,
   generatedByAi = false,
   dateFormat,
@@ -641,7 +647,7 @@ export function ChartFullScreen({
           ) : (
             <span className="max-sm:hidden sm:flex-1" />
           )}
-          {askAi || csv ? (
+          {askAi || csv || actions ? (
             <div className="flex shrink-0 items-center gap-1 max-sm:-ms-2.5 max-sm:basis-full">
               {askAi ? (
                 <Button variant="ghost" size="sm" onClick={askAi}>
@@ -660,6 +666,7 @@ export function ChartFullScreen({
                   CSV
                 </Button>
               ) : null}
+              {actions}
             </div>
           ) : null}
         </div>
@@ -912,6 +919,8 @@ export function ChartCard({
           {sub ? (
             <p
               data-slot="chart-card-subtitle"
+              // Two lines at most; the whole line is its title and full screen's.
+              title={typeof sub === "string" ? sub : undefined}
               className="line-clamp-2 text-xs text-pretty text-muted-foreground"
             >
               {sub}

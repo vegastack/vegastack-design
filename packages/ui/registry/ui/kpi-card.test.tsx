@@ -297,7 +297,7 @@ test("linkRender makes the whole tile one link named like the tile; the hint sta
   await expectNoA11yViolations(screen.container);
 });
 
-test("KpiGrid sizes tiles to its container; a label stays on one line, a value never truncates", async () => {
+test("KpiGrid sizes tiles to its container; a label takes two lines at most, a value never truncates", async () => {
   const ref = React.createRef<HTMLDivElement>();
   const screen = await render(
     <KpiGrid ref={ref} data-testid="grid">
@@ -313,9 +313,9 @@ test("KpiGrid sizes tiles to its container; a label stays on one line, a value n
   expect(tiles.className).toContain("@min-[18rem]/kpi-grid:grid-cols-2");
   for (const cls of ["sm:grid-cols-3", "lg:grid-cols-4", "xl:grid-cols-7"])
     expect(tiles.classList.contains(cls)).toBe(false);
-  // The label is cut to one line (its title holds it whole); the value never is.
+  // The label is clamped at two lines (its title holds it whole); the value never is.
   const label = grid.element().querySelector('[data-slot="stat-label"]')!;
-  expect(label.classList.contains("truncate")).toBe(true);
+  expect(label.classList.contains("line-clamp-2")).toBe(true);
   expect(label.getAttribute("title")).toBe("Runs");
   expect(
     grid
@@ -400,11 +400,37 @@ test("values sit on one line across a row, whichever lines a neighbour leaves ou
   ];
   const tops = values.map((v) => Math.round(v.getBoundingClientRect().top));
   expect(new Set(tops).size).toBe(1);
-  // The long label is cut to its one line, never pushing its value down.
+  // The long label did wrap to its second line: the alignment is the shared rows', not luck.
   const label = screen.container.querySelectorAll<HTMLElement>(
     '[data-slot="stat-label"]',
   )[1]!;
-  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+  expect(label.getBoundingClientRect().height).toBeGreaterThan(
+    parseFloat(getComputedStyle(label).lineHeight) * 1.5,
+  );
+});
+
+test("the freshness is never cut: it wraps under the badge in a narrow tile", async () => {
+  const screen = await render(
+    <div style={{ width: 150 }}>
+      <KpiCard
+        label="Connected-app users"
+        value="4"
+        basis="estimated"
+        note="As of 4:10 AM · files found up to 3 Dec"
+      />
+    </div>,
+  );
+  const note = screen.container.querySelector<HTMLElement>(
+    '[data-slot="kpi-card-note"]',
+  )!;
+  expect(getComputedStyle(note).textOverflow).not.toBe("ellipsis");
+  expect(note.scrollWidth).toBeLessThanOrEqual(note.clientWidth);
+  const tile = screen.container.querySelector<HTMLElement>(
+    '[data-slot="kpi-card"]',
+  )!;
+  expect(note.getBoundingClientRect().right).toBeLessThanOrEqual(
+    tile.getBoundingClientRect().right,
+  );
 });
 
 test("a loading tile's placeholders take the loaded tiles' lines: values line up in a mixed row", async () => {

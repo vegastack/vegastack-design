@@ -157,6 +157,24 @@ test("Data orders timestamps by instant, whatever offset each carries", async ()
   expect(values).toEqual(["7", "1"]);
 });
 
+test("full screen's actions sit in its header row", async () => {
+  const screen = await render(
+    <ChartFullScreen
+      open
+      onOpenChange={() => undefined}
+      payload={payload}
+      actions={<button type="button">Add to page</button>}
+    />,
+  );
+  await expect
+    .element(
+      screen
+        .getByRole("dialog", { name: "Tasks assigned each day" })
+        .getByRole("button", { name: "Add to page" }),
+    )
+    .toBeInTheDocument();
+});
+
 test("a card with custom content offers its own CSV, called without a payload", async () => {
   const csv = vi.fn();
   const screen = await render(
