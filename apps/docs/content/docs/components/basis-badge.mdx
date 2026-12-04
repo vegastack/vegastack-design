@@ -22,8 +22,8 @@ import { BasisBadge } from "@/components/ui/basis-badge";
 ```
 
 Every analytics number carries a basis. Measured is the default and shows no badge unless
-`showMeasured` asks for it — chart cards and KPI tiles always do, so every chart says how it was
-counted. The others say how the number was worked out, so nobody mistakes an estimate for a bill.
+`showMeasured` asks for it (a key of bases, a Basis column); chart cards and KPI tiles show only the
+others. They say how the number was worked out, so nobody mistakes an estimate for a bill.
 A borderless pill, 20px tall; `size="sm"` is 18px, for a KPI tile's last line.
 
 <ComponentPreview name="basisBadge" file="components/preview/basis-badge.tsx" />

@@ -42,7 +42,7 @@ test("names the tile 'label: value, delta' and renders the Stat parts", async ()
   await expectNoA11yViolations(screen.container);
 });
 
-test("the unit sits muted after the value; only the change takes the tone; Measured shows", async () => {
+test("the unit sits muted after the value; only the change takes the tone; Measured is no badge", async () => {
   const screen = await render(
     <KpiCard
       label="Hours recorded"
@@ -55,13 +55,13 @@ test("the unit sits muted after the value; only the change takes the tone; Measu
         tone: "warning",
       }}
       basis="measured"
-      note="Since 4 Sep"
+      note="As of 02:10"
     />,
   );
   await expect
     .element(
       screen.getByRole("group", {
-        name: "Hours recorded: 9.6 h, ↑ 2.1 h vs previous, Measured, Since 4 Sep",
+        name: "Hours recorded: 9.6 h, ↑ 2.1 h vs previous, As of 02:10",
       }),
     )
     .toBeInTheDocument();
@@ -73,7 +73,9 @@ test("the unit sits muted after the value; only the change takes the tone; Measu
   expect(
     (screen.getByText("vs previous").element() as HTMLElement).className,
   ).toContain("text-muted-foreground");
-  await expect.element(screen.getByText("Measured")).toBeVisible();
+  expect(
+    screen.container.querySelector('[data-slot="basis-badge"]'),
+  ).toBeNull();
   await expectNoA11yViolations(screen.container);
 });
 
@@ -494,7 +496,7 @@ test.each([
         <KpiCard
           label="Overdue"
           value="3"
-          basis="measured"
+          basis="estimated"
           notice={notice}
           note={note}
         />
@@ -571,14 +573,14 @@ test("the hint follows the label's last word: a label that fits keeps one line",
 });
 
 test("a notice sits on the badge's line where it fits and wraps at its words, never cut", async () => {
-  // In Geist, "Measured" and "Since 3 Dec" need 134px of line: a 180px tile holds both; a
-  // narrower one puts the notice under the badge, whole.
+  // In Geist, "Estimated" and "Since 3 Dec" fit a 180px tile's line; a narrower one puts the
+  // notice under the badge, whole.
   const screen = await render(
     <div style={{ width: 180 }}>
       <KpiCard
         label="Active people"
         value="6"
-        basis="measured"
+        basis="estimated"
         notice="Since 3 Dec"
       />
       <KpiCard

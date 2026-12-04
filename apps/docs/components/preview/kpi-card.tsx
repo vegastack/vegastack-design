@@ -22,7 +22,7 @@ export function kpiCard(): ReactNode {
           tone: "positive",
         }}
         basis="measured"
-        note="Since 4 Sep"
+        note="As of 02:10"
         spark={TREND}
       />
     </Wrapper>
@@ -44,7 +44,7 @@ export function kpiCardChange(): ReactNode {
             tone: "positive",
           }}
           basis="measured"
-          note="Since 4 Sep"
+          note="As of 02:10"
           series={1}
           spark={[2, 7, 5, 10, 7]}
         />
@@ -58,7 +58,7 @@ export function kpiCardChange(): ReactNode {
             tone: "negative",
           }}
           basis="measured"
-          note="Since 4 Sep"
+          note="As of 02:10"
         />
         <KpiCard
           label="Watch"
@@ -86,10 +86,10 @@ export function kpiCardChange(): ReactNode {
           note="As of 02:40"
         />
         <KpiCard
-          label="Since a date"
+          label="No comparison"
           value="15"
           unit="of 22"
-          notice="Since 2 Dec"
+          notice="No comparison before 2 Dec"
           basis="measured"
         />
         <KpiCard
