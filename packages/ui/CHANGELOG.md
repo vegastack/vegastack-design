@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.158.3
+
+### Patch Changes
+
+- [#1138](https://github.com/vegastack/vegastack-design/pull/1138) [`6f5f18c`](https://github.com/vegastack/vegastack-design/commit/6f5f18cc343abc89c2eb92b6bc3b4331de40022d) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 KpiCard: no meta line starts with a separator. The dot between the notice and the note ends the notice's line, and a " · " inside a string note keeps its dot on the line before.
+
 ## 0.158.2
 
 ### Patch Changes

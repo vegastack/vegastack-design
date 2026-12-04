@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.3] — December 4, 2026
+
+<!-- assembled from 1 changeset: c522952cedb4 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.158.2 → 0.158.3.
+
+### 🐛 Fixed
+
+- KpiCard: no meta line starts with a separator. The dot between the notice and the note ends the notice's line, and a " · " inside a string note keeps its dot on the line before.
+  [`6f5f18c`](https://github.com/VegaStack/vegastack-design/commit/6f5f18c)
+
 ## [0.158.2] — December 4, 2026
 
 <!-- assembled from 1 changeset: 0c8bcffd9179 -->
