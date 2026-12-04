@@ -183,6 +183,16 @@ test("buttonVariants styles a plain anchor, which keeps the link role (As Link)"
     .toHaveClass("bg-secondary");
 });
 
+test("buttonVariants returns merged classes: an outline recipe carries no transparent border (API-25)", () => {
+  // The painted half is in test/button-states.browser.test.tsx, which loads the compiled CSS.
+  const classes = buttonVariants({ variant: "outline" });
+  expect(classes).toContain("border-border");
+  expect(classes).not.toContain("border-transparent");
+  expect(buttonVariants({ variant: "outline", className: "w-full" })).toContain(
+    "w-full",
+  );
+});
+
 test("an icon-only button is named by aria-label (Icon)", async () => {
   const screen = await render(
     <Button size="icon" aria-label="Submit">
