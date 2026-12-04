@@ -416,7 +416,7 @@ test("a long change and comparison wrap inside a narrow tile, never past it", as
         label="Cost"
         value="$4"
         delta={{
-          text: "↑ $1,204.55",
+          text: "↑ $1,204,551,234.55 more than the period before",
           vs: "vs previous billing period",
           direction: "up",
           tone: "negative",

@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.0 sha256-Eju2wqeBUeMEq9EDpADauafC+UKUsINxjgjb4i2IW+A=
+// @vegastack kpi-card@0.158.0 sha256-QcYbJLpampQF1aeWvYgcSTY7ltN9LwkXV6WpQOZ73Uw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -501,7 +501,7 @@ export function KpiCard({
                     intent={delta.direction}
                     data-tone={delta.tone}
                     className={cn(
-                      "whitespace-nowrap",
+                      "min-w-0 wrap-break-word",
                       TONE_CLASSES[delta.tone],
                     )}
                   >
