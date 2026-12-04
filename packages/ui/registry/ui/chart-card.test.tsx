@@ -318,8 +318,8 @@ test("hidden actions take no room: a narrow card keeps its title and badge on on
       <ChartCard
         title="Module adoption"
         info="Modules people used in the range."
-        basis="measured"
-        subtitle="People contributing · No comparison before 3 Dec · Since 3 Dec"
+        basis="estimated"
+        subtitle="People contributing · No comparison before 3 Dec"
         onAskAi={() => undefined}
       >
         <div style={{ height: 40 }} />
