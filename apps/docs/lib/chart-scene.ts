@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.158.0 sha256-EsmS5AWiBixFp5QnV8Siq6vlSMc8SPBGYF6mgghn75o=
+// @vegastack chart-scene@0.158.0 sha256-6gXhmibUgogfihvEsx6bkWcisz3iCvo58y9PEyDHHsM=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -285,7 +285,16 @@ const px = (width: ChartWidth | undefined) =>
 const isNum = (v: ChartCell | undefined): v is number =>
   typeof v === "number" && Number.isFinite(v);
 
-/** A nice axis top and step: 1, 2, 2.5 or 5 × 10ⁿ (bytes in binary units). */
+/**
+ * A duration axis steps in whole time units — seconds, minutes, hours, days — never in raw
+ * seconds ("50s, 1m 40s"): the smallest of these that keeps about four ticks.
+ */
+const DURATION_STEPS = [
+  1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1_800, 3_600, 7_200, 10_800,
+  21_600, 43_200, 86_400, 172_800, 604_800,
+];
+
+/** A nice axis top and step: 1, 2, 2.5 or 5 × 10ⁿ (bytes in binary units, durations in time units). */
 function niceScale(
   min: number,
   max: number,
@@ -294,6 +303,14 @@ function niceScale(
   ticks = 4,
 ): { lo: number; hi: number; step: number } {
   if (max <= min) max = min + 1;
+  if (format === "duration") {
+    const raw = (max - Math.min(0, min)) / ticks;
+    const step =
+      DURATION_STEPS.find((s) => s >= raw) ??
+      Math.ceil(raw / 604_800) * 604_800;
+    const lo = min < 0 ? Math.floor(min / step) * step : 0;
+    return { lo, hi: Math.max(step, Math.ceil(max / step) * step), step };
+  }
   const base =
     format === "bytes"
       ? 1024 **
@@ -314,6 +331,16 @@ function niceScale(
   const hi = Math.max(step, Math.ceil(max / step) * step);
   return { lo, hi, step };
 }
+
+/** The label steps a date axis takes once every bucket can't have one, by bucket. */
+/** Fewer points in a run than this is not a trend: no shading under the line. */
+const AREA_MIN_POINTS = 3;
+
+const CALENDAR_STEPS: Record<string, readonly number[]> = {
+  "date:day": [7, 14, 28],
+  "date:week": [2, 4, 8, 13],
+  "date:month": [3, 6, 12],
+};
 
 /** Monotone cubic through points (no overshoot), broken at missing values. */
 function linePath(
@@ -672,10 +699,21 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       tabular: true,
     });
   });
-  // The x labels: as many as fit, evenly, always the first.
+  // The x labels: as many as fit, evenly, always the first. Days that can't all be labelled are
+  // labelled a week apart (then two, four), weeks two or four apart and months a quarter apart, so
+  // the labels fall in the calendar's own rhythm rather than every second or third bucket.
   const xLabels = rows.map((r) => xText(ctx, spec.x, r[spec.x]));
   const widest = Math.max(24, ...xLabels.map((t) => textWidth(t, 11) + 12));
-  const every = Math.max(1, Math.ceil(widest / band));
+  const fits = Math.max(1, Math.ceil(widest / band));
+  const rhythm =
+    ctx.columns.get(spec.x)?.type === "date"
+      ? CALENDAR_STEPS[bucketUnit(ctx, spec.x)]
+      : undefined;
+  const every =
+    fits > 1 && rhythm
+      ? (rhythm.find((k) => k >= fits) ??
+        Math.ceil(fits / rhythm.at(-1)!) * rhythm.at(-1)!)
+      : fits;
   xLabels.forEach((t, i) => {
     if (i % every !== 0) return;
     marks.push({
@@ -856,8 +894,10 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
           }
         }
         if (run.length) runs.push(run);
+        // A run of one or two points is no trend: shading under it drew a solid block. It keeps
+        // its line, and a lone point its dot.
         const fill = runs
-          .filter((r) => r.length > 1)
+          .filter((r) => r.length >= AREA_MIN_POINTS)
           .map((r) => {
             const lower = stacked
               ? linePath(
@@ -883,8 +923,23 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
         width: 2,
         series: m.key,
       });
+      // A point with no neighbour draws no line: it gets a dot, or it would not show at all.
+      let lastIndex = pts.length - 1;
+      while (lastIndex >= 0 && !pts[lastIndex]) lastIndex--;
+      pts.forEach((p, i) => {
+        if (p && !pts[i - 1] && !pts[i + 1] && i !== lastIndex)
+          marks.push({
+            t: "circle",
+            cx: round1(p.x),
+            cy: round1(p.y),
+            r: 2.5,
+            fill: m.color,
+            stroke: CARD,
+            series: m.key,
+          });
+      });
       // The last point gets a dot, so the line's end reads as "now".
-      const lastPt = [...pts].reverse().find((p) => p);
+      const lastPt = pts[lastIndex];
       if (lastPt)
         marks.push({
           t: "circle",
@@ -998,10 +1053,13 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
       : []),
   ];
   const empty = !rows.some((r) => all.some((m) => isNum(r[m.key])));
+  // A split into named series (kinds, outcomes) keeps its key even when one series is left, so
+  // the reader still sees what the colour is; one plain measure (`y`) needs none.
+  const named = "series" in spec && !!spec.series?.length;
   return {
     marks,
     hits,
-    legend: legend.length > 1 ? legend : [],
+    legend: named || legend.length > 1 ? legend : [],
     plot,
     height,
     empty,

@@ -297,7 +297,7 @@ test("linkRender makes the whole tile one link named like the tile; the hint sta
   await expectNoA11yViolations(screen.container);
 });
 
-test("KpiGrid sizes tiles to its container; a label takes two lines at most, a value never truncates", async () => {
+test("KpiGrid sizes tiles to its container; neither a label nor a value truncates", async () => {
   const ref = React.createRef<HTMLDivElement>();
   const screen = await render(
     <KpiGrid ref={ref} data-testid="grid">
@@ -313,10 +313,9 @@ test("KpiGrid sizes tiles to its container; a label takes two lines at most, a v
   expect(tiles.className).toContain("@min-[18rem]/kpi-grid:grid-cols-2");
   for (const cls of ["sm:grid-cols-3", "lg:grid-cols-4", "xl:grid-cols-7"])
     expect(tiles.classList.contains(cls)).toBe(false);
-  // The label is clamped at two lines (its title holds it whole); the value never is.
+  // Neither the label nor the value is ever cut.
   const label = grid.element().querySelector('[data-slot="stat-label"]')!;
-  expect(label.classList.contains("line-clamp-2")).toBe(true);
-  expect(label.getAttribute("title")).toBe("Runs");
+  expect(label.parentElement!.className).not.toContain("line-clamp");
   expect(
     grid
       .element()
@@ -492,4 +491,68 @@ test("kpiGridCompactColumns: pairs from 17rem, an odd last tile spans until a fu
     "@min-[27.5rem]/kpi-grid:grid-cols-3",
   ]);
   expect(kpiGridCompactColumns(7)).toBeNull();
+});
+
+test("the hint follows the label's last word: a label that fits keeps one line", async () => {
+  const screen = await render(
+    <div style={{ width: 164 }}>
+      <KpiCard
+        label="Tasks completed"
+        value="3"
+        hint="Tasks closed in the range."
+      />
+    </div>,
+  );
+  const label = screen.container.querySelector<HTMLElement>(
+    '[data-slot="stat-label"]',
+  )!;
+  const hint = screen.getByRole("button", { name: "About Tasks completed" });
+  const lines = label.parentElement!.getBoundingClientRect().height;
+  expect(lines).toBeLessThan(
+    parseFloat(getComputedStyle(label).lineHeight) * 1.5,
+  );
+  // Beside the text, not pushed to the tile's far edge.
+  expect(
+    (hint.element() as HTMLElement).getBoundingClientRect().left -
+      label.getBoundingClientRect().right,
+  ).toBeLessThan(8);
+});
+
+test("a notice chip sits on the badge's line and wraps at its words, never cut", async () => {
+  const screen = await render(
+    <div style={{ width: 164 }}>
+      <KpiCard
+        label="Active people"
+        value="6"
+        basis="measured"
+        notice="Since 3 Dec"
+      />
+      <KpiCard
+        label="Growth"
+        value="+40.3"
+        unit="MB a day"
+        basis="estimated"
+        notice="Comparison partly counted"
+      />
+    </div>,
+  );
+  const [first, second] = [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="kpi-card-notice"]',
+    ),
+  ];
+  const badge = screen.container.querySelector<HTMLElement>(
+    '[data-slot="basis-badge"]',
+  )!;
+  expect(first!.parentElement!.dataset.slot).toBe("kpi-card-meta");
+  expect(
+    Math.abs(
+      first!.getBoundingClientRect().top - badge.getBoundingClientRect().top,
+    ),
+  ).toBeLessThan(4);
+  expect(getComputedStyle(second!).textOverflow).not.toBe("ellipsis");
+  expect(second!.scrollWidth).toBeLessThanOrEqual(second!.clientWidth);
+  await expect
+    .element(screen.getByText("Comparison partly counted"))
+    .toBeVisible();
 });

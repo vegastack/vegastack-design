@@ -1,4 +1,4 @@
-// @vegastack basis-badge@0.158.0 sha256-xd1hMujStdttJ4EOwYVGq6ATwwiLihCNNSJSVeXpCZI=
+// @vegastack basis-badge@0.158.0 sha256-CGMmtnNgYE/ZBkzcdSjYzS+e8tC+2hohLIpue1hsjsU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -29,7 +29,7 @@ const BASIS_CLASSES: Record<ChartBasis, string> = {
 /** The two heights: 20px on a title or a value line, 18px on a KPI tile's last line. */
 const SIZE_CLASSES = {
   default: "h-5 px-1.5",
-  sm: "h-4.5 px-1.5",
+  sm: "h-4.5 px-1",
 } as const;
 
 /** Props for `BasisBadge`. */

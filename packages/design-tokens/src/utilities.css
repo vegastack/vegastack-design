@@ -208,6 +208,356 @@
   --corner-icon: var(--corner-capsule);
 }
 
+/* A data table cell's release under pressure (`data-table-parts`' `columnCellClass`). Once a
+   renderer marks the table `data-squeezed` (the fill cell, `cell-squeeze`) or `data-strained` (a
+   fit cell, `cell-strain`), the cell's text gives up its one line: everything inside wraps
+   anywhere, and a `truncate` line clamps to one line instead, except the controls and tokens that
+   never wrap (buttons, fields, toggles, tabs, avatars, keys, and — squeezed only — DataList's merged
+   `line`); avatars, keys and stepper nodes keep their size, a Badge's and a link Button's fixed
+   height gives way (a link Button keeps a 24px floor). One class per cell, its rules written once
+   here: spelled out as Tailwind classes they were ~4 KB on every cell of every table. The rules sit
+   at the specificity the classes had, two attribute or class steps, so a descendant's own
+   one-class utility (`truncate`, `whitespace-nowrap`, `h-5`) gives way whatever the order. */
+@utility cell-squeeze {
+  :where([data-squeezed])
+    &
+    *:not(
+      :is(
+        button:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        input,
+        select,
+        textarea,
+        [role="button"]:not(
+          [data-slot="editable-cell-display"],
+          [class~="hover:underline"]
+        ),
+        [role="checkbox"],
+        [role="combobox"],
+        [role="radio"],
+        [role="slider"],
+        [role="spinbutton"],
+        [role="switch"],
+        [role="tab"],
+        [class~="group/button"]:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        [class~="group/toggle"],
+        [class~="group/navigation-menu-trigger"],
+        [class~="group/tabs-list"],
+        [class~="group/stepper-node"],
+        [data-slot="avatar"],
+        [data-slot="kbd"],
+        [data-slot="data-list-merged"][data-layout="line"]
+      ),
+      :is(
+          button:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          input,
+          select,
+          textarea,
+          [role="button"]:not(
+            [data-slot="editable-cell-display"],
+            [class~="hover:underline"]
+          ),
+          [role="checkbox"],
+          [role="combobox"],
+          [role="radio"],
+          [role="slider"],
+          [role="spinbutton"],
+          [role="switch"],
+          [role="tab"],
+          [class~="group/button"]:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          [class~="group/toggle"],
+          [class~="group/navigation-menu-trigger"],
+          [class~="group/tabs-list"],
+          [class~="group/stepper-node"],
+          [data-slot="avatar"],
+          [data-slot="kbd"],
+          [data-slot="data-list-merged"][data-layout="line"]
+        )
+        *
+    ) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :where([data-squeezed])
+    &
+    *:not(
+      :is(
+        button:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        input,
+        select,
+        textarea,
+        [role="button"]:not(
+          [data-slot="editable-cell-display"],
+          [class~="hover:underline"]
+        ),
+        [role="checkbox"],
+        [role="combobox"],
+        [role="radio"],
+        [role="slider"],
+        [role="spinbutton"],
+        [role="switch"],
+        [role="tab"],
+        [class~="group/button"]:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        [class~="group/toggle"],
+        [class~="group/navigation-menu-trigger"],
+        [class~="group/tabs-list"],
+        [class~="group/stepper-node"],
+        [data-slot="avatar"],
+        [data-slot="kbd"],
+        [data-slot="data-list-merged"][data-layout="line"]
+      ),
+      :is(
+          button:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          input,
+          select,
+          textarea,
+          [role="button"]:not(
+            [data-slot="editable-cell-display"],
+            [class~="hover:underline"]
+          ),
+          [role="checkbox"],
+          [role="combobox"],
+          [role="radio"],
+          [role="slider"],
+          [role="spinbutton"],
+          [role="switch"],
+          [role="tab"],
+          [class~="group/button"]:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          [class~="group/toggle"],
+          [class~="group/navigation-menu-trigger"],
+          [class~="group/tabs-list"],
+          [class~="group/stepper-node"],
+          [data-slot="avatar"],
+          [data-slot="kbd"],
+          [data-slot="data-list-merged"][data-layout="line"]
+        )
+        *
+    ):not(
+      :is([data-slot="tag"], [data-slot="chip"], [class~="group/badge"]) *
+    )[class~="truncate"] {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+  :where([data-squeezed])
+    &
+    :is(
+      [data-slot="avatar"],
+      [data-slot="kbd"],
+      [class~="group/stepper-node"]
+    ) {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  :where([data-squeezed]) & [class~="group/badge"] {
+    height: auto;
+  }
+  :where([data-squeezed]) & [class~="group/button"][class~="hover:underline"] {
+    height: auto;
+    min-height: calc(var(--spacing) * 6);
+  }
+}
+
+@utility cell-strain {
+  :where([data-strained])
+    &
+    *:not(
+      :is(
+        button:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        input,
+        select,
+        textarea,
+        [role="button"]:not(
+          [data-slot="editable-cell-display"],
+          [class~="hover:underline"]
+        ),
+        [role="checkbox"],
+        [role="combobox"],
+        [role="radio"],
+        [role="slider"],
+        [role="spinbutton"],
+        [role="switch"],
+        [role="tab"],
+        [class~="group/button"]:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        [class~="group/toggle"],
+        [class~="group/navigation-menu-trigger"],
+        [class~="group/tabs-list"],
+        [class~="group/stepper-node"],
+        [data-slot="avatar"],
+        [data-slot="kbd"]
+      ),
+      :is(
+          button:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          input,
+          select,
+          textarea,
+          [role="button"]:not(
+            [data-slot="editable-cell-display"],
+            [class~="hover:underline"]
+          ),
+          [role="checkbox"],
+          [role="combobox"],
+          [role="radio"],
+          [role="slider"],
+          [role="spinbutton"],
+          [role="switch"],
+          [role="tab"],
+          [class~="group/button"]:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          [class~="group/toggle"],
+          [class~="group/navigation-menu-trigger"],
+          [class~="group/tabs-list"],
+          [class~="group/stepper-node"],
+          [data-slot="avatar"],
+          [data-slot="kbd"]
+        )
+        *
+    ) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :where([data-strained])
+    &
+    *:not(
+      :is(
+        button:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        input,
+        select,
+        textarea,
+        [role="button"]:not(
+          [data-slot="editable-cell-display"],
+          [class~="hover:underline"]
+        ),
+        [role="checkbox"],
+        [role="combobox"],
+        [role="radio"],
+        [role="slider"],
+        [role="spinbutton"],
+        [role="switch"],
+        [role="tab"],
+        [class~="group/button"]:not(
+          [data-slot="data-list-row-action"],
+          [data-slot="data-table-sort"],
+          [class~="hover:underline"]
+        ),
+        [class~="group/toggle"],
+        [class~="group/navigation-menu-trigger"],
+        [class~="group/tabs-list"],
+        [class~="group/stepper-node"],
+        [data-slot="avatar"],
+        [data-slot="kbd"]
+      ),
+      :is(
+          button:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          input,
+          select,
+          textarea,
+          [role="button"]:not(
+            [data-slot="editable-cell-display"],
+            [class~="hover:underline"]
+          ),
+          [role="checkbox"],
+          [role="combobox"],
+          [role="radio"],
+          [role="slider"],
+          [role="spinbutton"],
+          [role="switch"],
+          [role="tab"],
+          [class~="group/button"]:not(
+            [data-slot="data-list-row-action"],
+            [data-slot="data-table-sort"],
+            [class~="hover:underline"]
+          ),
+          [class~="group/toggle"],
+          [class~="group/navigation-menu-trigger"],
+          [class~="group/tabs-list"],
+          [class~="group/stepper-node"],
+          [data-slot="avatar"],
+          [data-slot="kbd"]
+        )
+        *
+    ):not(
+      :is([data-slot="tag"], [data-slot="chip"], [class~="group/badge"]) *
+    )[class~="truncate"] {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+  :where([data-strained])
+    &
+    :is(
+      [data-slot="avatar"],
+      [data-slot="kbd"],
+      [class~="group/stepper-node"]
+    ) {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  :where([data-strained]) & [class~="group/badge"] {
+    height: auto;
+  }
+  :where([data-strained]) & [class~="group/button"][class~="hover:underline"] {
+    height: auto;
+    min-height: calc(var(--spacing) * 6);
+  }
+}
+
 /* BRD-12 (ours, operator 2026-11-16; amended 2026-11-19, corner shapes round 2: "Square, full
    width"): a table row draws its hover, pressed, selected and keyboard-focus fills as one square
    band, edge to edge and hairline to hairline, so the fill meets the row's divider lines. A rounded,

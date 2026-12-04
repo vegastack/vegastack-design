@@ -108,7 +108,7 @@
                     "pattern": "^[^\\r\\n]*$"
                   },
                   "tone": {
-                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "description": "A meaning, only when the series has one (failed runs are danger; a cost series is cost, a token series tokens); omit for plain categories",
                     "type": "string",
                     "enum": [
                       "success",
@@ -116,7 +116,9 @@
                       "danger",
                       "info",
                       "neutral",
-                      "unknown"
+                      "unknown",
+                      "tokens",
+                      "cost"
                     ]
                   }
                 },
@@ -288,7 +290,7 @@
                     "pattern": "^[^\\r\\n]*$"
                   },
                   "tone": {
-                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "description": "A meaning, only when the series has one (failed runs are danger; a cost series is cost, a token series tokens); omit for plain categories",
                     "type": "string",
                     "enum": [
                       "success",
@@ -296,7 +298,9 @@
                       "danger",
                       "info",
                       "neutral",
-                      "unknown"
+                      "unknown",
+                      "tokens",
+                      "cost"
                     ]
                   }
                 },
@@ -421,7 +425,7 @@
                     "pattern": "^[^\\r\\n]*$"
                   },
                   "tone": {
-                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "description": "A meaning, only when the series has one (failed runs are danger; a cost series is cost, a token series tokens); omit for plain categories",
                     "type": "string",
                     "enum": [
                       "success",
@@ -429,7 +433,9 @@
                       "danger",
                       "info",
                       "neutral",
-                      "unknown"
+                      "unknown",
+                      "tokens",
+                      "cost"
                     ]
                   }
                 },
@@ -616,7 +622,7 @@
                     "pattern": "^[^\\r\\n]*$"
                   },
                   "tone": {
-                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "description": "A meaning, only when the series has one (failed runs are danger; a cost series is cost, a token series tokens); omit for plain categories",
                     "type": "string",
                     "enum": [
                       "success",
@@ -624,7 +630,9 @@
                       "danger",
                       "info",
                       "neutral",
-                      "unknown"
+                      "unknown",
+                      "tokens",
+                      "cost"
                     ]
                   }
                 },
@@ -881,7 +889,7 @@
                     "pattern": "^[^\\r\\n]*$"
                   },
                   "tone": {
-                    "description": "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+                    "description": "A meaning, only when the series has one (failed runs are danger; a cost series is cost, a token series tokens); omit for plain categories",
                     "type": "string",
                     "enum": [
                       "success",
@@ -889,7 +897,9 @@
                       "danger",
                       "info",
                       "neutral",
-                      "unknown"
+                      "unknown",
+                      "tokens",
+                      "cost"
                     ]
                   }
                 },

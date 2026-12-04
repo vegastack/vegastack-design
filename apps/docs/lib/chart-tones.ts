@@ -1,4 +1,4 @@
-// @vegastack chart-tones@0.158.0 sha256-VmqxQ586dBOW121POXl3/5lWZ1pBJceVPft6F/yI4Eo=
+// @vegastack chart-tones@0.158.0 sha256-iFCOEE8U8bE+AAt8AzaVH2ogfSqh+uIBhy1Fp9zd7SA=
 
 import type { ChartSeriesTone } from "@/lib/chart-spec";
 import type { ChartTone } from "@/components/ui/chart";
@@ -109,7 +109,10 @@ export const COMPARE_COLOR = "var(--chart-muted)";
 /** A value with no basis. */
 export const UNKNOWN_COLOR = "var(--chart-unknown)";
 
-/** A spec tone's colour. `unknown` has its own ink; the rest are the chart's status tones. */
+/**
+ * A spec tone's colour. `unknown` has its own ink; a measure (`tokens`, `cost`) its hue from
+ * `MEASURE_TONES`; the rest are the chart's status tones.
+ */
 export const SPEC_TONE_COLORS: Record<ChartSeriesTone, string> = {
   success: "var(--success)",
   warning: "var(--warning)",
@@ -117,6 +120,8 @@ export const SPEC_TONE_COLORS: Record<ChartSeriesTone, string> = {
   info: "var(--info)",
   neutral: "var(--muted-foreground)",
   unknown: UNKNOWN_COLOR,
+  tokens: `var(--chart-${MEASURE_TONES.tokens.slice(7)})`,
+  cost: `var(--chart-${MEASURE_TONES.cost.slice(7)})`,
 };
 
 /**

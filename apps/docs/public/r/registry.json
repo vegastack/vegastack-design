@@ -2380,7 +2380,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.155.0",
-        "integrity": "sha256-xgrHtY2BWAW6Ys0bm9sJIj7dr+DmoeANywUeDABfy6Y="
+        "integrity": "sha256-M8HcG1AEFdMHqm8AVUuMt5mbcnYgTeyw8GKBL3zyrCU="
       }
     },
     {
@@ -2772,7 +2772,7 @@
         "version": "0.158.0",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload.",
-        "integrity": "sha256-tGwj+DfXbHM2mtfXgX2VDnLx3OVQDsf1lxqjaY1B4SA="
+        "integrity": "sha256-yzd9v599YmQ9riyTNsVds8EJGVGqGqqALP6Wdxt/rpM="
       }
     },
     {
@@ -2800,7 +2800,7 @@
         "version": "0.158.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
-        "integrity": "sha256-Lw/bFLh/iHqRmAZT59IJ7efVJJEZ0NcACYPD/GYT/G0="
+        "integrity": "sha256-lNTlycF1HyNMdwkAPvhyl5EYSMNrRsTas2BKrDhwZFI="
       }
     },
     {
@@ -2827,7 +2827,7 @@
         "version": "0.158.0",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-VmqxQ586dBOW121POXl3/5lWZ1pBJceVPft6F/yI4Eo="
+        "integrity": "sha256-iFCOEE8U8bE+AAt8AzaVH2ogfSqh+uIBhy1Fp9zd7SA="
       }
     },
     {
@@ -2886,7 +2886,7 @@
         "version": "0.158.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-EsmS5AWiBixFp5QnV8Siq6vlSMc8SPBGYF6mgghn75o="
+        "integrity": "sha256-6gXhmibUgogfihvEsx6bkWcisz3iCvo58y9PEyDHHsM="
       }
     },
     {
@@ -19088,7 +19088,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.158.1",
-        "integrity": "sha256-0UkL5cx2VUl8/nMt7BYXbSB3yl/yBZAE/dIKb4tq0mA="
+        "integrity": "sha256-iIkfu6RGU8YHARWDTQ0eo0YfPB5Si5MAza2hzX1JV98="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19127,7 +19127,7 @@
         "version": "0.158.0",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-xd1hMujStdttJ4EOwYVGq6ATwwiLihCNNSJSVeXpCZI="
+        "integrity": "sha256-CGMmtnNgYE/ZBkzcdSjYzS+e8tC+2hohLIpue1hsjsU="
       }
     },
     {
@@ -19205,7 +19205,7 @@
         "version": "0.158.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-NlEqJy/YbpB+Fx/F2qshll4xCHg8zq7vkmvQTx0A9LQ="
+        "integrity": "sha256-vZdFk5MSZckmJc3LH6isl0EqaCvIysyiMiYD0YWT27Y="
       }
     },
     {

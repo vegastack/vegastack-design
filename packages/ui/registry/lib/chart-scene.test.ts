@@ -605,3 +605,89 @@ test("valueText words every tooltip and the table view by row index; undefined k
   );
   expect(heat.hits.find((h) => h.row === 1)!.rows[0]!.value).toBe("exact n@1");
 });
+
+const days = (n: number, value: (i: number) => number | null) =>
+  Array.from({ length: n }, (_, i) => ({
+    day: `2026-11-${String(i + 1).padStart(2, "0")}`,
+    v: value(i),
+  }));
+const line = (
+  rows: { day: string; v: number | null }[],
+  format?: "duration",
+): ChartPayload => ({
+  spec: {
+    version: 1,
+    kind: "line",
+    title: "Each day",
+    summary: "A line.",
+    x: "day",
+    xFormat: "date:day",
+    y: "v",
+  },
+  columns: [
+    { field: "day", label: "Day", type: "date" },
+    { field: "v", label: "Value", type: "number", format },
+  ],
+  rows,
+  meta: { basis: "measured" },
+});
+const texts = (scene: ReturnType<typeof buildChartScene>, anchor: string) =>
+  scene.marks.flatMap((m) =>
+    m.t === "text" && m.anchor === anchor ? [m.text] : [],
+  );
+
+test("a duration axis steps in whole time units, never raw seconds", () => {
+  const short = buildChartScene(
+    line(
+      days(5, (i) => [20, 150, 90, 60, 30][i]!),
+      "duration",
+    ),
+  );
+  expect(texts(short, "end")).toEqual(["0s", "1m", "2m", "3m"]);
+  const long = buildChartScene(
+    line(
+      days(5, (i) => (i + 1) * 2_700),
+      "duration",
+    ),
+  );
+  expect(texts(long, "end")).toEqual(["0s", "1h", "2h", "3h", "4h"]);
+});
+
+test("a day axis that can't label every day labels them a week apart", () => {
+  const scene = buildChartScene(line(days(30, (i) => i)), { width: "page" });
+  const labels = texts(scene, "middle");
+  expect(labels.length).toBeLessThan(30);
+  expect(labels.slice(0, 3)).toEqual(["Nov 1", "Nov 8", "Nov 15"]);
+});
+
+test("one or two points shade no area; a lone point draws a dot", () => {
+  const two = buildChartScene(line(days(10, (i) => (i >= 8 ? 4 : null))));
+  expect(two.marks.some((m) => m.t === "path" && m.fill)).toBe(false);
+  const lone = buildChartScene(line(days(10, (i) => (i === 3 ? 4 : null))));
+  expect(lone.marks.some((m) => m.t === "circle" && m.series === "v")).toBe(
+    true,
+  );
+  const trend = buildChartScene(line(days(10, (i) => i)));
+  expect(trend.marks.some((m) => m.t === "path" && m.fill)).toBe(true);
+});
+
+test("a named series keeps its legend alone; a cost series takes cost's hue", () => {
+  const p = line(days(5, (i) => i));
+  const named: ChartPayload = {
+    ...p,
+    spec: {
+      version: 1,
+      kind: "line",
+      title: "Each day",
+      summary: "A line.",
+      x: "day",
+      xFormat: "date:day",
+      series: [{ field: "v", label: "Clips", tone: "cost" }],
+    },
+  };
+  expect(checkChartPayload(named).ok).toBe(true);
+  const scene = buildChartScene(named);
+  expect(scene.legend.map((l) => l.label)).toEqual(["Clips"]);
+  expect(scene.legend[0]!.color).toBe("var(--chart-2)");
+  expect(buildChartScene(p).legend).toEqual([]);
+});

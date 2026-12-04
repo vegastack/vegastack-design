@@ -307,3 +307,32 @@ test("full screen keeps the card's loading height and empty action", async () =>
     .element(dialog.getByRole("button", { name: "Clear filters" }))
     .toBeInTheDocument();
 });
+
+test("hidden actions take no room: a narrow card keeps its title and badge on one line", async () => {
+  const screen = await render(
+    <div style={{ width: 340 }}>
+      <ChartCard
+        title="Module adoption"
+        info="Modules people used in the range."
+        basis="measured"
+        subtitle="People contributing · No comparison before 3 Dec · Since 3 Dec"
+        onAskAi={() => undefined}
+      >
+        <div style={{ height: 40 }} />
+      </ChartCard>
+    </div>,
+  );
+  const title = screen.getByRole("heading", { name: "Module adoption" });
+  const badge = screen.container.querySelector<HTMLElement>(
+    '[data-slot="basis-badge"]',
+  )!;
+  const t = (title.element() as HTMLElement).getBoundingClientRect();
+  const b = badge.getBoundingClientRect();
+  expect(Math.abs(t.top + t.height / 2 - (b.top + b.height / 2))).toBeLessThan(
+    4,
+  );
+  // The sub-line is never cut.
+  const sub = screen.getByText(/^People contributing/).element() as HTMLElement;
+  expect(sub.scrollHeight).toBeLessThanOrEqual(sub.clientHeight);
+  expect(getComputedStyle(sub).webkitLineClamp).not.toBe("2");
+});

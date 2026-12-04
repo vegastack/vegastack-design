@@ -26075,7 +26075,8 @@
                 "chart-card-header",
                 "chart-card-provenance",
                 "chart-card-sources",
-                "chart-card-subtitle"
+                "chart-card-subtitle",
+                "chart-card-title"
               ]
             },
             {
