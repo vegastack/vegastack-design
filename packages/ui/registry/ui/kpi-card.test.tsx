@@ -456,6 +456,29 @@ test("the freshness is never cut: it wraps under the badge in a narrow tile", as
   );
 });
 
+test("no meta line starts with a separator: the dot stays with the text before it", async () => {
+  const screen = await render(
+    <div style={{ width: 140 }}>
+      <KpiCard
+        label="Overdue"
+        value="3"
+        basis="measured"
+        notice="Since 3 Dec"
+        note="As of 3:35 AM · files found up to 3 Dec"
+      />
+    </div>,
+  );
+  const note = screen.container.querySelector<HTMLElement>(
+    '[data-slot="kpi-card-note"]',
+  )!;
+  expect(note.textContent?.trimStart().startsWith("·")).toBe(false);
+  expect(note.textContent).not.toMatch(/ · /);
+  const notice = screen.container.querySelector<HTMLElement>(
+    '[data-slot="kpi-card-notice"]',
+  )!;
+  expect(notice.textContent?.trimEnd().endsWith("·")).toBe(true);
+});
+
 test("a loading tile's placeholders take the loaded tiles' lines: values line up in a mixed row", async () => {
   const screen = await render(
     <div style={{ width: 720 }}>

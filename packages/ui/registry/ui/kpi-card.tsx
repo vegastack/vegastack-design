@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.2 sha256-Fzd5HvY0US9P4HEZD8QMWmKbrjsnSYWv8jfXjKvhAFo=
+// @vegastack kpi-card@0.158.2 sha256-G7oPwDNxWGiiRiZXLDgV9JpP3j7lo98B0iX0YsVCqzg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -556,6 +556,12 @@ export function KpiCard({
                   className="min-w-0 text-xs text-pretty text-muted-foreground"
                 >
                   {lastLineNotice}
+                  {/* The separator ends the notice's line, so a wrapped note never starts with it. */}
+                  {note ? (
+                    <span aria-hidden className="ms-1">
+                      ·
+                    </span>
+                  ) : null}
                 </span>
               ) : null}
               {note ? (
@@ -564,12 +570,10 @@ export function KpiCard({
                   // The freshness is never cut: it wraps under the badge when the tile is narrow.
                   className="min-w-0 text-xs text-pretty text-muted-foreground"
                 >
-                  {lastLineNotice ? (
-                    <span aria-hidden className="me-1">
-                      ·
-                    </span>
-                  ) : null}
-                  {note}
+                  {/* A " · " inside the note keeps its dot on the line before: no line starts with it. */}
+                  {typeof note === "string"
+                    ? note.replace(/ · /g, "\u00a0· ")
+                    : note}
                 </span>
               ) : null}
             </div>
