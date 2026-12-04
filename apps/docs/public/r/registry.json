@@ -2886,7 +2886,7 @@
         "version": "0.158.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-EobO0xVFsFEz6X1zkatP58wNOPzFVruTIiSoCxjnUM8="
+        "integrity": "sha256-n25TJv7jYEzBo4bIVr8I+Z6mRvuKA1ZnVVe1bBYQ13w="
       }
     },
     {
@@ -19088,7 +19088,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.158.1",
-        "integrity": "sha256-E7W/QOoSWJjOX90dS6EVqRG+fujqBDUxrTPfIQFcc7s="
+        "integrity": "sha256-iIkfu6RGU8YHARWDTQ0eo0YfPB5Si5MAza2hzX1JV98="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",

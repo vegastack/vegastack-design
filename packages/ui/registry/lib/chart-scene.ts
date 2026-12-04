@@ -924,8 +924,9 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
         series: m.key,
       });
       // A point with no neighbour draws no line: it gets a dot, or it would not show at all.
+      const lastIndex = pts.findLastIndex((p) => p);
       pts.forEach((p, i) => {
-        if (p && !pts[i - 1] && !pts[i + 1] && i !== pts.length - 1)
+        if (p && !pts[i - 1] && !pts[i + 1] && i !== lastIndex)
           marks.push({
             t: "circle",
             cx: round1(p.x),
@@ -937,7 +938,7 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
           });
       });
       // The last point gets a dot, so the line's end reads as "now".
-      const lastPt = [...pts].reverse().find((p) => p);
+      const lastPt = pts[lastIndex];
       if (lastPt)
         marks.push({
           t: "circle",

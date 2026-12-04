@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.1 sha256-E7W/QOoSWJjOX90dS6EVqRG+fujqBDUxrTPfIQFcc7s=
+// @vegastack kpi-card@0.158.1 sha256-iIkfu6RGU8YHARWDTQ0eo0YfPB5Si5MAza2hzX1JV98=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -80,8 +80,8 @@ export interface KpiCardProps extends Omit<
    */
   unit?: React.ReactNode;
   /**
-   * Why there is no value, or what it needs ("Too few views", "No runs yet"): a chip on the tile's
-   * last line, after the basis badge. Only read when `value` is `null`.
+   * Why there is no value, or what it needs ("Too few views", "No runs yet"): a chip on the change
+   * line, under the dash. Only read when `value` is `null`.
    * @default undefined
    */
   empty?: string;
@@ -107,9 +107,10 @@ export interface KpiCardProps extends Omit<
    */
   delta?: KpiCardDelta;
   /**
-   * A short state in place of a change ("Since 2 Dec" for a number too new to compare, "Too few
-   * views"): a chip on the tile's last line, after the basis badge, so the badge and the chip read
-   * as one line. Shown when there is no `delta`; a long one wraps inside its chip, never cut.
+   * A short state in place of a change ("Since 2 Dec" for a number too new to compare, "Comparison
+   * partly counted"): muted text on the tile's last line, after the basis badge, so the badge and
+   * the notice read as one line. Shown when there is no `delta`; a long one wraps at its words,
+   * never cut. With no value, `empty` (else the notice) is a chip under the dash instead.
    * @default undefined
    */
   notice?: React.ReactNode;
@@ -180,7 +181,8 @@ const SPARK_SERIES: Record<KpiCardSeries, string> = {
 
 /**
  * A tile is four lines with 6px between them and 16px around: the label, the value (with its unit
- * and, beside it, the sparkline), the change, and the basis with a notice chip and the freshness. In a `KpiGrid` a
+ * and, beside it, the sparkline), the change (or, with no value, the reason chip), and the basis
+ * with the notice and the freshness. In a `KpiGrid` a
  * tile lends those lines to the row's shared tracks (`grid-rows-subgrid`), so every value in a row
  * sits on one line whichever lines a neighbour leaves out.
  */
@@ -278,8 +280,8 @@ function valueText(value: React.ReactNode | null): string | null {
 
 /**
  * `KpiCard` — one KPI tile: the label (with an optional hint); the value with its muted unit and
- * a sparkline beside it; the change ("↑ 3" in its tone, "vs previous" muted); and the basis badge
- * with a notice chip in place of a change and the freshness. The whole tile can be a link. The tile is named
+ * a sparkline beside it; the change ("↑ 3" in its tone, "vs previous" muted), or with no value the
+ * reason chip; and the basis badge with the notice (in place of a change) and the freshness. The whole tile can be a link. The tile is named
  * "label: value unit, delta"; a value that is an element rather than text is named from the
  * rendered label, value and delta.
  *
