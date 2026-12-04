@@ -352,8 +352,15 @@ test("the squeeze keeps every exported variant helper with a fixed box, by its c
   const census: string[] = [];
   const missing: string[] = [];
   for (const [file, source] of Object.entries(REGISTRY_SOURCES)) {
+    // A recipe exported as a merged wrapper (`const buttonVariants: typeof buttonRecipe = …`,
+    // API-25) is censused under the exported name, from its recipe's body.
+    const aliases = new Map(
+      [...source.matchAll(/const\s+(\w+)\s*:\s*typeof\s+(\w+)\s*=/g)].map(
+        (m) => [m[2]!, m[1]!],
+      ),
+    );
     for (const match of source.matchAll(/const\s+(\w+)\s*=\s*cva\(/g)) {
-      const name = match[1]!;
+      const name = aliases.get(match[1]!) ?? match[1]!;
       const exported = new RegExp(
         `export\\s+const\\s+${name}\\b|export\\s*\\{[^}]*\\b${name}\\b`,
       ).test(source);
