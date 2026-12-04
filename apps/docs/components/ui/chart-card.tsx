@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.158.2 sha256-Yda6eHMrADbEUd4/Wqcis1apgsEbViKY0mWdVrZy63M=
+// @vegastack chart-card@0.158.2 sha256-UF4hYQ/1UBIysQbI/fHv3pE9sUt+DPzgCRK5CsIXrQ4=
 
 "use client";
 
@@ -991,8 +991,9 @@ export function ChartCard({
                     variant="ghost"
                     size="icon-sm"
                     aria-label="More chart actions"
+                    // Off touch it holds only what has no button: the table view and the CSV.
                     className={
-                      canExpand
+                      canExpand || (!canTable && !csv)
                         ? "hidden pointer-coarse:inline-flex"
                         : undefined
                     }
@@ -1011,7 +1012,7 @@ export function ChartCard({
                     Ask AI
                   </DropdownMenuItem>
                 ) : null}
-                {canExpand ? (
+                {canExpand && !chat ? (
                   <DropdownMenuItem onClick={() => setOpen(true)}>
                     <Maximize2 aria-hidden />
                     Full screen
