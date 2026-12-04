@@ -1235,7 +1235,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.155.0",
-        "integrity": "sha256-El/FLnUPMYJIaIbvf09kIl0VE+fQfx1eNcKuVawo44c="
+        "integrity": "sha256-/CI3dFPByzL7XG3CtC4K87IEb6IYKMH80jDp11cYJTo="
       }
     },
     {

@@ -44,10 +44,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..4785aa3 100644
+index 1efb940..09e9d3a 100644
 --- a/button.tsx
 +++ b/button.tsx
-@@ -1,57 +1,106 @@
+@@ -1,57 +1,107 @@
 -import { Button as ButtonPrimitive } from "@base-ui/react/button"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
@@ -179,4 +179,5 @@ index 1efb940..4785aa3 100644
  }
  
 -export { Button, buttonVariants }
++// probe: affected-set check, not for merge
 +export { Button, buttonVariants };
