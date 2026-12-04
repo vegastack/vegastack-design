@@ -1,8 +1,9 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
+import { loadGeist } from "../../test/geist";
 import "../../test/geometry.css";
 import {
   KpiCard,
@@ -11,6 +12,9 @@ import {
   kpiGridCompactColumns,
   sparkPaths,
 } from "./kpi-card";
+
+// What fits on a tile line is measured in the product face.
+beforeAll(loadGeist);
 
 test("names the tile 'label: value, delta' and renders the Stat parts", async () => {
   const ref = React.createRef<HTMLDivElement>();
@@ -518,9 +522,11 @@ test("the hint follows the label's last word: a label that fits keeps one line",
   ).toBeLessThan(8);
 });
 
-test("a notice chip sits on the badge's line and wraps at its words, never cut", async () => {
+test("a notice sits on the badge's line where it fits and wraps at its words, never cut", async () => {
+  // In Geist, "Measured" and "Since 3 Dec" need 134px of line: a 180px tile holds both; a
+  // narrower one puts the notice under the badge, whole.
   const screen = await render(
-    <div style={{ width: 164 }}>
+    <div style={{ width: 180 }}>
       <KpiCard
         label="Active people"
         value="6"

@@ -1,12 +1,16 @@
 import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { expect, test, vi } from "vitest";
+import { beforeAll, expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
+import { loadGeist } from "../../test/geist";
 import type { ChartPayload } from "@/lib/chart-spec";
 import { ChartCard, ChartFullScreen, chartFreshness } from "./chart-card";
 
 const NO_CSS = ["color-contrast"];
+
+// The header fits are measured in the product face.
+beforeAll(loadGeist);
 
 const payload: ChartPayload = {
   spec: {
