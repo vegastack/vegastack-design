@@ -183,6 +183,26 @@ test("buttonVariants styles a plain anchor, which keeps the link role (As Link)"
     .toHaveClass("bg-secondary");
 });
 
+test("an outline link from buttonVariants draws the outline border, as the Button does", async () => {
+  // The recipe merges its classes (API-25): the base's `border-transparent` never outlives the
+  // variant's border colour on an element that isn't a Button.
+  const classes = buttonVariants({ variant: "outline" });
+  expect(classes).not.toContain("border-transparent");
+  const screen = await render(
+    <div>
+      <a href="/home" className={classes}>
+        Home
+      </a>
+      <Button variant="outline">Save</Button>
+    </div>,
+  );
+  const link = screen.getByRole("link", { name: "Home" }).element();
+  const button = screen.getByRole("button", { name: "Save" }).element();
+  const border = (el: Element) => getComputedStyle(el).borderTopColor;
+  expect(border(link)).not.toBe("rgba(0, 0, 0, 0)");
+  expect(border(link)).toBe(border(button));
+});
+
 test("an icon-only button is named by aria-label (Icon)", async () => {
   const screen = await render(
     <Button size="icon" aria-label="Submit">

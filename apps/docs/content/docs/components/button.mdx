@@ -119,6 +119,8 @@ To join buttons into one control, use `ButtonGroup`. See the
 
 Use the `buttonVariants` helper to make a link look like a button. Do **not** render an anchor
 through `Button`: Base UI's Button always applies `role="button"`, which overrides the link role.
+The helper returns merged classes, so every variant looks on a link exactly as on a Button —
+`outline` keeps its border.
 
 <ComponentPreview name="buttonAsLink" file="components/preview/button.tsx" />
 

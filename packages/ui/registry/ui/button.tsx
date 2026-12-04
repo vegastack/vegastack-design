@@ -1,4 +1,4 @@
-// @vegastack button@0.155.0 sha256-El/FLnUPMYJIaIbvf09kIl0VE+fQfx1eNcKuVawo44c=
+// @vegastack button@0.155.0 sha256-X9nYrx/YJjKd3JBMvbfciYYtbzlV/2Dh/q9+azFvm1w=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -6,7 +6,7 @@ import { cn } from "@vegastack/design";
 
 import { Spinner } from "@/components/ui/spinner";
 
-const buttonVariants = cva(
+const buttonRecipe = cva(
   "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:translate-y-px aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -54,6 +54,14 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * The button's classes, merged (API-25): a recipe worn by an element that is not a `Button` — a
+ * `Link`, an `<a>` — gets what `Button` gets. Unmerged, the base's `border-transparent` and a
+ * variant's own border colour (`outline`'s `border-border`) both reach the element and the
+ * stylesheet's order decides, so an outline link drew no border.
+ */
+const buttonVariants: typeof buttonRecipe = (props) => cn(buttonRecipe(props));
+
 function Button({
   className,
   variant = "default",
@@ -83,7 +91,7 @@ function Button({
       aria-busy={loading ? true : ariaBusy}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? true}
-      className={cn(buttonVariants({ variant, size, shape, className }))}
+      className={buttonVariants({ variant, size, shape, className })}
       {...props}
     >
       {loading ? (

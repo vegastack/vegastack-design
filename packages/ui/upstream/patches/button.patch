@@ -1,6 +1,10 @@
 # component: button
-# decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27
+# decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27, API-25
 # hunks:
+#   API-25: the exported recipe `buttonVariants` returns `cn`-merged classes (the cva recipe is
+#     `buttonRecipe` inside the file), so a Link or <a> styled with it gets what Button gets:
+#     unmerged, the base's `border-transparent` outlived `outline`'s `border-border` and an outline
+#     link drew no border (web app analytics R9, 2026-12-04).
 #   COL-27: the default variant's hover and press are `primary-hover` / `primary-pressed` (Black keeps 80% / 70%) and `link` is `ink`: an action, not a link inside text, so no accent.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
@@ -44,21 +48,22 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..4785aa3 100644
+index 1efb940..4f7a336 100644
 --- a/button.tsx
 +++ b/button.tsx
-@@ -1,57 +1,106 @@
+@@ -1,57 +1,114 @@
 -import { Button as ButtonPrimitive } from "@base-ui/react/button"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
 +import { Button as ButtonPrimitive } from "@base-ui/react/button";
 +import { cva, type VariantProps } from "class-variance-authority";
 +import { cn } from "@vegastack/design";
-+
-+import { Spinner } from "@/components/ui/spinner";
  
- const buttonVariants = cva(
+-const buttonVariants = cva(
 -  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++import { Spinner } from "@/components/ui/spinner";
++
++const buttonRecipe = cva(
 +  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:translate-y-px aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
    {
      variants: {
@@ -122,6 +127,14 @@ index 1efb940..4785aa3 100644
 -)
 +  },
 +);
++
++/**
++ * The button's classes, merged (API-25): a recipe worn by an element that is not a `Button` — a
++ * `Link`, an `<a>` — gets what `Button` gets. Unmerged, the base's `border-transparent` and a
++ * variant's own border colour (`outline`'s `border-border`) both reach the element and the
++ * stylesheet's order decides, so an outline link drew no border.
++ */
++const buttonVariants: typeof buttonRecipe = (props) => cn(buttonRecipe(props));
  
  function Button({
    className,
@@ -154,7 +167,7 @@ index 1efb940..4785aa3 100644
 +      aria-busy={loading ? true : ariaBusy}
 +      disabled={disabled || loading}
 +      focusableWhenDisabled={focusableWhenDisabled ?? true}
-+      className={cn(buttonVariants({ variant, size, shape, className }))}
++      className={buttonVariants({ variant, size, shape, className })}
        {...props}
 -    />
 -  )
