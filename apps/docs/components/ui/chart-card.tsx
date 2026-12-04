@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.158.2 sha256-UF4hYQ/1UBIysQbI/fHv3pE9sUt+DPzgCRK5CsIXrQ4=
+// @vegastack chart-card@0.158.2 sha256-AT4fHbatGJCJEb3iuZm7s4MWg/dL7oEQUUMfN1gF0CU=
 
 "use client";
 
@@ -979,7 +979,7 @@ export function ChartCard({
               <Maximize2 aria-hidden />
             </Button>
           ) : null}
-          {ready && (canTable || csv || askAi || canExpand) ? (
+          {ready && (canTable || csv || askAi || (canExpand && !chat)) ? (
             // On touch it holds everything; anywhere else (a mouse, or no pointer at all), Ask AI
             // and Full screen are buttons and full screen has the table and the CSV, so it shows
             // only on a card that can't open full screen. Keyed on "not coarse", not "fine": a
