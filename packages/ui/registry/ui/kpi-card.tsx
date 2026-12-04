@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.0 sha256-ItYzQjgeJVDJlPQ0cTX2tkoPWhECZKi9Htb4HPoN1Mo=
+// @vegastack kpi-card@0.158.0 sha256-QcYbJLpampQF1aeWvYgcSTY7ltN9LwkXV6WpQOZ73Uw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -183,7 +183,7 @@ const SPARK_SERIES: Record<KpiCardSeries, string> = {
  * sits on one line whichever lines a neighbour leaves out.
  */
 const TILE_GRID =
-  "@container/kpi-card grid content-start gap-1.5 px-4 [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
+  "grid content-start gap-1.5 px-4 [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
 
 /**
  * In a compact `KpiGrid` (`density="compact"`, a chart's stat cards) a tile has a 20px value, no
@@ -411,14 +411,15 @@ export function KpiCard({
       {/* The wrappers lend their children to the tile's grid (`contents`), each on its own line. */}
       <div data-slot="kpi-card-content" className="contents">
         <Stat size="lg" className="contents">
-          {/* The label stays on one line; its full text is its title when it is cut. */}
+          {/* The label takes up to two lines; its full text is its title when it is cut. The hint
+              stays on its first line. */}
           <div
-            className={cn("row-start-1 flex min-w-0 items-center gap-1", part)}
+            className={cn("row-start-1 flex min-w-0 items-start gap-1", part)}
           >
             <StatLabel
               id={`${id}-label`}
               title={label}
-              className="min-w-0 truncate text-sm font-normal"
+              className="line-clamp-2 min-w-0 text-sm font-normal wrap-break-word"
             >
               {label}
             </StatLabel>
@@ -433,7 +434,9 @@ export function KpiCard({
           </div>
           <div
             className={cn(
-              "row-start-2 flex min-h-9.5 min-w-0 items-end justify-between gap-3 in-data-[density=compact]:min-h-7",
+              // The value line is the sparkline's container (never the tile: a container on a
+              // subgrid tile breaks the row's shared tracks).
+              "@container/kpi-value row-start-2 flex min-h-9.5 min-w-0 items-end justify-between gap-3 in-data-[density=compact]:min-h-7",
               part,
             )}
           >
@@ -476,7 +479,7 @@ export function KpiCard({
               <KpiSpark
                 // Beside the value only where both fit: a narrow tile keeps the number whole.
                 // It shrinks to make room and is gone in a tile too narrow for both.
-                className="ms-auto mb-1 hidden min-w-0 flex-1 @[7rem]/kpi-card:block in-data-[density=compact]:hidden"
+                className="ms-auto mb-1 hidden min-w-0 flex-1 @[7rem]/kpi-value:block in-data-[density=compact]:hidden"
                 values={spark}
                 ink={sparkInk}
               />
@@ -487,7 +490,7 @@ export function KpiCard({
               id={`${id}-change`}
               data-slot="kpi-card-change"
               className={cn(
-                "row-start-3 flex min-h-4.5 min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap",
+                "row-start-3 flex min-h-4.5 min-w-0 flex-wrap content-start items-center gap-x-1.5 gap-y-0.5 text-xs",
                 part,
               )}
             >
@@ -497,12 +500,15 @@ export function KpiCard({
                     id={`${id}-delta`}
                     intent={delta.direction}
                     data-tone={delta.tone}
-                    className={TONE_CLASSES[delta.tone]}
+                    className={cn(
+                      "min-w-0 wrap-break-word",
+                      TONE_CLASSES[delta.tone],
+                    )}
                   >
                     {delta.text}
                   </StatDelta>
                   {delta.vs ? (
-                    <span className="truncate text-muted-foreground">
+                    <span className="min-w-0 wrap-break-word text-muted-foreground">
                       {delta.vs}
                     </span>
                   ) : null}
@@ -521,7 +527,7 @@ export function KpiCard({
             <div
               data-slot="kpi-card-meta"
               className={cn(
-                "row-start-4 flex min-h-4.5 min-w-0 items-center gap-1.5",
+                "row-start-4 flex min-h-4.5 min-w-0 flex-wrap content-start items-center gap-x-1.5 gap-y-0.5",
                 part,
               )}
             >
@@ -531,7 +537,8 @@ export function KpiCard({
               {note ? (
                 <span
                   data-slot="kpi-card-note"
-                  className="min-w-0 truncate text-xs text-muted-foreground"
+                  // The freshness is never cut: it wraps under the badge when the tile is narrow.
+                  className="min-w-0 text-xs text-muted-foreground"
                 >
                   {note}
                 </span>

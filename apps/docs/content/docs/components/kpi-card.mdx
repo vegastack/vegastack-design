@@ -100,7 +100,7 @@ the value, from zero, in the tile's tone or series; with no trend the value line
 ### Edge cases
 
 In a `KpiGrid` each tile's four lines share the row's lines, so the values in a row sit on one line
-whichever lines a neighbour leaves out. A long label is cut with an ellipsis, a big value wraps
+whichever lines a neighbour leaves out. A long label wraps to two lines at most (its title holds it whole), the freshness wraps under the badge, a big value wraps
 rather than truncating, a tile with no value keeps its size, and a narrow container stacks the
 tiles.
 
