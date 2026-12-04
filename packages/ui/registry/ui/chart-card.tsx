@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.158.2 sha256-gP/wXxdR7xt0CPHJEpG98Jms9v/MHwV4zDBvomAOvNs=
+// @vegastack chart-card@0.158.2 sha256-AT4fHbatGJCJEb3iuZm7s4MWg/dL7oEQUUMfN1gF0CU=
 
 "use client";
 
@@ -979,10 +979,11 @@ export function ChartCard({
               <Maximize2 aria-hidden />
             </Button>
           ) : null}
-          {ready && (canTable || csv || askAi || canExpand) ? (
-            // On touch it holds everything; on a pointer, Ask AI and Full screen are buttons and
-            // full screen has the table and the CSV, so it shows only on a card that can't open
-            // full screen.
+          {ready && (canTable || csv || askAi || (canExpand && !chat)) ? (
+            // On touch it holds everything; anywhere else (a mouse, or no pointer at all), Ask AI
+            // and Full screen are buttons and full screen has the table and the CSV, so it shows
+            // only on a card that can't open full screen. Keyed on "not coarse", not "fine": a
+            // device with no pointer showed the buttons and ⋯ side by side.
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -990,7 +991,12 @@ export function ChartCard({
                     variant="ghost"
                     size="icon-sm"
                     aria-label="More chart actions"
-                    className={canExpand ? "pointer-fine:hidden" : undefined}
+                    // Off touch it holds only what has no button: the table view and the CSV.
+                    className={
+                      canExpand || (!canTable && !csv)
+                        ? "hidden pointer-coarse:inline-flex"
+                        : undefined
+                    }
                   />
                 }
               >
@@ -1000,13 +1006,13 @@ export function ChartCard({
                 {askAi ? (
                   <DropdownMenuItem
                     onClick={askAi}
-                    className="pointer-fine:hidden"
+                    className="hidden pointer-coarse:flex"
                   >
                     <Sparkles aria-hidden />
                     Ask AI
                   </DropdownMenuItem>
                 ) : null}
-                {canExpand ? (
+                {canExpand && !chat ? (
                   <DropdownMenuItem onClick={() => setOpen(true)}>
                     <Maximize2 aria-hidden />
                     Full screen
