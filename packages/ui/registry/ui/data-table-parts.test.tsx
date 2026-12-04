@@ -235,7 +235,11 @@ test("fit columns stay on one line; the fill column wraps unless it is a figure 
 const CELL_RULES = (name: string) => {
   const start = UTILITIES_CSS.indexOf(`@utility ${name} {`);
   expect(start).toBeGreaterThan(-1);
-  return UTILITIES_CSS.slice(start, UTILITIES_CSS.indexOf("\n}\n", start));
+  // Quotes normalised: the stylesheet is formatted with double quotes.
+  return UTILITIES_CSS.slice(
+    start,
+    UTILITIES_CSS.indexOf("\n}\n", start),
+  ).replaceAll('"', "'");
 };
 
 test("columnCellClass carries alignment, the fill/fit posture and the mono face", () => {
@@ -259,7 +263,7 @@ test("columnCellClass carries alignment, the fill/fit posture and the mono face"
   // with the squeeze's keep list less the merged line (only a fill cell holds one).
   expect(fit).toContain("cell-strain");
   expect(CELL_RULES("cell-squeeze")).toContain(
-    "[data-slot=data-list-merged][data-layout=line]",
+    "[data-slot='data-list-merged'][data-layout='line']",
   );
   expect(CELL_RULES("cell-strain")).not.toContain("data-list-merged");
   // Each class is a few bytes on a cell, never the rules themselves.
