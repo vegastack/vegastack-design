@@ -2240,8 +2240,8 @@
       "meta": {
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
-        "version": "0.155.0",
-        "integrity": "sha256-IpTvw15S3Gou679nuBUTn35vVJHhtdMfsS0Rrpz6qMs="
+        "version": "0.158.0",
+        "integrity": "sha256-DX9/06mxGsQS2ho2NYq/UaeppXrlHzJVAh53j/+Dmvc="
       }
     },
     {
@@ -2769,10 +2769,10 @@
         }
       ],
       "meta": {
-        "version": "0.154.0",
+        "version": "0.158.0",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload.",
-        "integrity": "sha256-ZKs+eP8hU95yFUMuAkmwd+ConeAYcCrkJAREJ9sOXps="
+        "integrity": "sha256-tGwj+DfXbHM2mtfXgX2VDnLx3OVQDsf1lxqjaY1B4SA="
       }
     },
     {
@@ -2797,10 +2797,10 @@
         }
       ],
       "meta": {
-        "version": "0.156.2",
+        "version": "0.158.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod.",
-        "integrity": "sha256-wmsG80GCXMocA9DNj1dXvIF35qKmGsn4NC7ZAePO9sc="
+        "integrity": "sha256-Lw/bFLh/iHqRmAZT59IJ7efVJJEZ0NcACYPD/GYT/G0="
       }
     },
     {
@@ -2824,10 +2824,10 @@
         }
       ],
       "meta": {
-        "version": "0.150.0",
+        "version": "0.158.0",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-5XOicTUCeYXpQJzwNQghoCvGfaWLFI5AmwRTBKffmuc="
+        "integrity": "sha256-VmqxQ586dBOW121POXl3/5lWZ1pBJceVPft6F/yI4Eo="
       }
     },
     {
@@ -2883,10 +2883,10 @@
         }
       ],
       "meta": {
-        "version": "0.157.0",
+        "version": "0.158.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-khjtphYdbJvADERkiV3KxGUncDHlCEBrC6W65YeWUsQ="
+        "integrity": "sha256-EsmS5AWiBixFp5QnV8Siq6vlSMc8SPBGYF6mgghn75o="
       }
     },
     {
@@ -18691,8 +18691,8 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.155.0",
-        "integrity": "sha256-YPTPADA16qr0ub1oNi5KSxBNzytDYtbPXhjSPvVaoOk="
+        "version": "0.158.0",
+        "integrity": "sha256-T2CXuxK/t85qrhB5AtAnu1Q2BeU+AYi9yZ5w7GUvaWY="
       }
     },
     {
@@ -19087,8 +19087,8 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.156.0",
-        "integrity": "sha256-ZHaQN7tzPxcFyWFkcBXZhj4fNrTaBdpxGk3kuuSuTuA="
+        "version": "0.158.0",
+        "integrity": "sha256-ItYzQjgeJVDJlPQ0cTX2tkoPWhECZKi9Htb4HPoN1Mo="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19124,10 +19124,10 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.158.0",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-g2W8WWnuIRhnOyhK1YvghaaQJs1nIp/YDXfEStVRlOI="
+        "integrity": "sha256-xd1hMujStdttJ4EOwYVGq6ATwwiLihCNNSJSVeXpCZI="
       }
     },
     {
@@ -19159,10 +19159,10 @@
         }
       ],
       "meta": {
-        "version": "0.157.1",
+        "version": "0.158.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-ug7RqgffyN26nEnj79yii8ZPrLXjerUQFkNETcIPJqc="
+        "integrity": "sha256-zKyEkw3dKrATRB3Fnv1mTCaSaoPxa46SE/REP0vm80s="
       }
     },
     {
@@ -19202,10 +19202,10 @@
         }
       ],
       "meta": {
-        "version": "0.157.0",
+        "version": "0.158.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-2k/YMHuGXWWb3FTuuRFopOiXsQ1tNP8vIFv0vJjQP+g="
+        "integrity": "sha256-x3nMgXN1gQpMETHnBTFyv2lBTXrkTIK1K/5t1WIofWw="
       }
     },
     {
@@ -19262,10 +19262,10 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.158.0",
         "whenToUse": "Steps people pass through: invited, joined, active.",
         "whenNotToUse": "Parts of one whole (a donut or stacked bar).",
-        "integrity": "sha256-x0HkyrZL1mG12z7OHhfPWG3Hs+lOXavAtHE/x4CtdDY="
+        "integrity": "sha256-mYpJzUi5mLUmUgzEJ5/FlbcdLyyXYfP4U9GeuBYDmWo="
       }
     },
     {
@@ -19350,10 +19350,10 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.158.0",
         "whenToUse": "Who is still active by when they started.",
         "whenNotToUse": "Counts over two categories (Heatmap).",
-        "integrity": "sha256-gY9kFNnIX265CTumUHcsLNnpCI2eQ7uS2ih35+LFMbw="
+        "integrity": "sha256-SzOn6Vnht/AwH4NsmQc/xRnEk0XpHpIKUVv38XutiKw="
       }
     },
     {
@@ -19416,10 +19416,10 @@
         }
       ],
       "meta": {
-        "version": "0.156.4",
+        "version": "0.158.0",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-SZKQTpEaTB37Pg5k9Y9WFcnKxIYeN/aG10jmaOhIjpQ="
+        "integrity": "sha256-lpzYJku301jvv6d2yhGBhMSzLnQEzsm9A6uJeVe95HQ="
       }
     },
     {

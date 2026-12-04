@@ -1999,7 +1999,7 @@
       "meta": {
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
-        "version": "0.155.0"
+        "version": "0.158.0"
       }
     },
     {
@@ -2466,7 +2466,7 @@
         }
       ],
       "meta": {
-        "version": "0.154.0",
+        "version": "0.158.0",
         "whenToUse": "Checking a ChartSpec payload in a renderer or anywhere in a client bundle (checkChartPayload), and the limits, formats and kinds a renderer reads.",
         "whenNotToUse": "The server binding and storing a payload, an agent's tool or the JSON Schemas: those use chart-spec's Zod schemas, parseChartSpec and validateChartPayload."
       }
@@ -2487,7 +2487,7 @@
         }
       ],
       "meta": {
-        "version": "0.156.2",
+        "version": "0.158.0",
         "whenToUse": "Validating a chart an agent or a page asks for (parseChartSpec), the payload the server binds and stores (validateChartPayload), and the limits every renderer re-checks.",
         "whenNotToUse": "Drawing a chart (the Chart kit) or styling one: the spec carries no colours or styles by design. Checking a payload in a client bundle: chart-check's checkChartPayload does it without Zod."
       }
@@ -2508,7 +2508,7 @@
         }
       ],
       "meta": {
-        "version": "0.150.0",
+        "version": "0.158.0",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue."
       }
@@ -2556,7 +2556,7 @@
         }
       ],
       "meta": {
-        "version": "0.157.0",
+        "version": "0.158.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -15261,7 +15261,7 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.155.0"
+        "version": "0.158.0"
       }
     },
     {
@@ -15610,7 +15610,7 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.156.0"
+        "version": "0.158.0"
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -15644,7 +15644,7 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.158.0",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip)."
       }
@@ -15676,7 +15676,7 @@
         }
       ],
       "meta": {
-        "version": "0.157.1",
+        "version": "0.158.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }
@@ -15716,7 +15716,7 @@
         }
       ],
       "meta": {
-        "version": "0.157.0",
+        "version": "0.158.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }
@@ -15770,7 +15770,7 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.158.0",
         "whenToUse": "Steps people pass through: invited, joined, active.",
         "whenNotToUse": "Parts of one whole (a donut or stacked bar)."
       }
@@ -15847,7 +15847,7 @@
         }
       ],
       "meta": {
-        "version": "0.155.0",
+        "version": "0.158.0",
         "whenToUse": "Who is still active by when they started.",
         "whenNotToUse": "Counts over two categories (Heatmap)."
       }
@@ -15905,7 +15905,7 @@
         }
       ],
       "meta": {
-        "version": "0.156.4",
+        "version": "0.158.0",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker)."
       }

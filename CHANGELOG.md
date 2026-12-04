@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.0] — December 4, 2026
+
+<!-- assembled from 1 changeset: 2151de8920fd -->
+
+### 🧩 New components
+
+- The analytics chart kit matches the Analytics design board. New: **Stack Bar** (parts of one whole as one segmented bar, with a count and share row per part, coloured by meaning) and **Change Line** (one plain line of a period's figures and their changes, with one action). **KPI Card**: a 30px semibold value with its `unit` muted beside it, the sparkline beside the value, `delta.vs` ("vs previous") in muted ink, a `warning` delta tone, a `notice` chip in place of a change, and the basis badge (Measured included) with the freshness on its own line; 16px padding and a 16px grid gap. **Chart Card**: Measured shows, the freshness ends the sub-line (a "Since" chip beside the title when the range starts before recording), the title stays on one line, the border darkens on hover, `attached` marks the chart the Assistant is asked about, empty and error are centred (error with an icon, Retry with ↻), loading shows text bars over a box, custom content can stand in for the chart while the payload keeps the table, CSV and full screen, `onDownloadCsv` works without a payload, and `layout="chat"` keeps Full screen in view and puts the footer, Sources and the AI line under the card. **Full screen** covers the window with one header row, the chart in its card and a **Data** section (newest first, ten then Show all, a list on a phone). **Charts**: solid lines told apart by hue (only the comparison is dashed), a 0.2 area under one line, hover markers, a hover band on bars, a selected bar underlined with the rest set back, ranked bars without a track in 32px rows (and an optional `marker` column: `lock` draws a lock before the name and a muted bar, for a row the reader can't open), a dashed boundary with a "Since" label where recording starts (only whole buckets before it hatched, a finer hatch), and a Fewer–More key under heatmaps. Legends are muted text with square swatches; the tooltip uses popover colours and sans tabular values; table dates drop the weekday. **Funnel Chart** and **Cohort Grid** follow the board. **Basis Badge** is borderless with a `size="sm"`. **Range Picker** gains `appearance="chips"` (a range pill and a Compare pill) and shows a preset's dates as its tooltip; **List Facet** gains `emptyValue` ("Space All spaces"); **Searchable Select** gains `renderTriggerContent`.
+  [`ebf9477`](https://github.com/VegaStack/vegastack-design/commit/ebf9477)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.38.2`** (was `0.38.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.157.2 → 0.158.0.
+
 ## [0.157.2] — December 3, 2026
 
 <!-- assembled from 1 changeset: 32977d2dfd52 -->
