@@ -35,7 +35,9 @@ Never two y-axes. One chart shows one unit: cost and counts are two charts.
 - **Outcomes** take their status tone everywhere (`OUTCOME_TONES`): Finished `success`, Failed
   `danger` (drawn in `--destructive`), Stopped `warning`, Needs approval `info`, No activity
   `neutral`.
-- **One measure keeps one hue** in tiles and charts alike: tokens `chart-1`, cost `chart-2`.
+- **One measure keeps one hue** in tiles and charts alike: tokens `chart-1`, cost `chart-2`. A spec
+  series names it with `tone: "tokens"` or `tone: "cost"`, so a one-series cost chart is drawn in
+  cost's hue.
 - **The previous period** is a dashed line in `--chart-muted`, never a hue.
 - **A value with no basis** is `--chart-unknown`, never drawn as zero.
 - **ChartSpec heatmaps and cohort grids** step through `--chart-seq-1…7`; zero is the empty cell,
@@ -63,7 +65,8 @@ lib:
   share never reads `0%`, a partial one never `100%`: near either end they keep up to three
   decimals (`0.4%`, `99.96%`), then say `<0.001%` or `>99.999%`.
 - **Bytes** use binary units with three significant figures (`469 MB`, `4.82 GB`).
-- **Durations** are seconds (`1m 30s`, `2h 15m`).
+- **Durations** are seconds (`1m 30s`, `2h 15m`); a duration axis steps in whole seconds, minutes,
+  hours or days (`0, 1m, 2m`; `0, 1h, 2h`), never in raw seconds.
 - **Days** are calendar days in the workspace's time zone, written in its date order, never
   shifted.
 - Charts never average or re-count what the server aggregated; stacks draw the parts they are
@@ -84,8 +87,12 @@ tile's badge. Days before a number existed are hatched, a dashed line marks wher
   takeaway, which is also its accessible description and its text-only fallback — and a **table
   view**.
 - Plotted kinds (bar, line, area, stacked bar, ranked, donut, heatmap): values on hover and tap,
-  keyboard navigation with each point announced, and, with several series, legend items that hide
-  and show them.
+  keyboard navigation with each point announced, and a legend whenever the series are a split
+  (kinds, outcomes — even when one is left) or the previous period is drawn, with items that hide
+  and show them; one plain measure needs none.
+- A date axis labels every bucket when they fit, else falls into the calendar's rhythm: days a week
+  apart, weeks two or four apart, months a quarter apart. A line shades its area only under three
+  or more points in a row: one or two days of data are a line, and a lone point is a dot.
 - In a [Chart Card](/docs/components/chart-card): **Full screen**, and **Ask AI** when the page
   passes `onAskAi` — shown on hover or focus, in the ⋯ menu on touch. Full screen has the chart in
   its card, **Data** (the newest rows first, ten then Show all, a list on a phone) and **CSV**.

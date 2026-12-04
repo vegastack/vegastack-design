@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.158.1 sha256-NlEqJy/YbpB+Fx/F2qshll4xCHg8zq7vkmvQTx0A9LQ=
+// @vegastack chart-card@0.158.1 sha256-vZdFk5MSZckmJc3LH6isl0EqaCvIysyiMiYD0YWT27Y=
 
 "use client";
 
@@ -886,25 +886,37 @@ export function ChartCard({
     >
       <div
         data-slot="chart-card-header"
-        className="flex min-w-0 items-start gap-2"
+        // Its own width decides how much room the actions take (`@container`): a narrow card's
+        // Ask AI is its icon alone, so the title and its badges keep one line.
+        className="@container/chart-card-header flex min-w-0 items-start gap-2"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {/* One line: the title gives way (ellipsis) before its (i) and badges wrap. */}
-          {/* The title keeps its words: the (i) and the badges wrap under it before it is cut. */}
+          {/* One line where it fits: the title with its (i) right after its last word, then the
+              badges. Nothing is cut: a long title wraps at its words (the (i) after it), and the
+              badges wrap under it. */}
           <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-            {heading ? (
-              <h3
-                id={titleId}
-                title={typeof heading === "string" ? heading : undefined}
-                className="max-w-full shrink-0 truncate text-sm font-semibold"
+            {heading || info ? (
+              <div
+                data-slot="chart-card-title"
+                className="min-w-0 text-sm wrap-break-word"
               >
-                {heading}
-              </h3>
-            ) : null}
-            {info ? (
-              <InfoHint label="How this is counted" className="shrink-0">
-                {info}
-              </InfoHint>
+                {heading ? (
+                  <h3 id={titleId} className="inline text-sm font-semibold">
+                    {heading}
+                  </h3>
+                ) : null}
+                {info ? (
+                  <InfoHint
+                    label="How this is counted"
+                    className={cn(
+                      "-my-1 inline-flex align-middle",
+                      heading && "ms-1",
+                    )}
+                  >
+                    {info}
+                  </InfoHint>
+                ) : null}
+              </div>
             ) : null}
             {shownBasis ? <BasisBadge basis={shownBasis} showMeasured /> : null}
             {early && freshness ? (
@@ -919,9 +931,8 @@ export function ChartCard({
           {sub ? (
             <p
               data-slot="chart-card-subtitle"
-              // Two lines at most; the whole line is its title and full screen's.
-              title={typeof sub === "string" ? sub : undefined}
-              className="line-clamp-2 text-xs text-pretty text-muted-foreground"
+              // Never cut: it wraps at its words.
+              className="text-xs text-pretty text-muted-foreground"
             >
               {sub}
             </p>
@@ -944,13 +955,16 @@ export function ChartCard({
               size="sm"
               onClick={askAi}
               aria-pressed={attached || undefined}
+              title="Ask AI"
               className={cn(
-                "pointer-coarse:hidden",
+                "pointer-coarse:hidden @max-[28rem]/chart-card-header:size-7 @max-[28rem]/chart-card-header:px-0",
                 attached && "bg-state-selected",
               )}
             >
               <Sparkles aria-hidden className="text-info" />
-              Ask AI
+              <span className="@max-[28rem]/chart-card-header:sr-only">
+                Ask AI
+              </span>
             </Button>
           ) : null}
           {canExpand ? (

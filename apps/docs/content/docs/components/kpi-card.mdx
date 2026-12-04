@@ -37,11 +37,11 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 </KpiGrid>;
 ```
 
-`KpiCard` is one headline number at the top of a dashboard, in four lines: the label (one line,
-with an optional (i) hint); the value with its muted `unit` ("h", "GB", "of 22") and a 72 × 28
-sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted) or a `notice` chip
-("Since 2 Dec", "Too few views"); and the `basis` badge — Measured included — with the freshness
-(`note`: "Since 2 Dec", "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
+`KpiCard` is one headline number at the top of a dashboard, in four lines: the label (with an
+optional (i) hint right after its last word); the value with its muted `unit` ("h", "GB", "of 22")
+and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted); and
+the `basis` badge — Measured included — followed on the same line by a `notice` in place of a
+change ("Since 2 Dec", "Comparison partly counted") and the freshness (`note`: "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
 two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
 rather than truncate.
 
@@ -87,8 +87,7 @@ measure's charts. A `tone` other than `neutral` wins. Never colour a tile with c
 
 ### No value
 
-`value={null}` shows a muted "—" at the value's size, and `empty` says why in a chip on the change
-line ("Too few views", "No runs yet"). It is one rule for every tile: never a sentence where the number goes,
+`value={null}` shows a muted "—" at the value's size, and `empty` says why in a chip under it ("Too few views", "No runs yet"). It is one rule for every tile: never a sentence where the number goes,
 never a 0 for a value that is not known.
 
 ### Sparkline
@@ -100,7 +99,9 @@ the value, from zero, in the tile's tone or series; with no trend the value line
 ### Edge cases
 
 In a `KpiGrid` each tile's four lines share the row's lines, so the values in a row sit on one line
-whichever lines a neighbour leaves out. A long label wraps to two lines at most (its title holds it whole), the freshness wraps under the badge, a big value wraps
+whichever lines a neighbour leaves out. Nothing on a tile is cut: a long label wraps at its words
+(the row's label line grows, so the values still share one line), the notice and the freshness
+wrap under the badge, a big value wraps
 rather than truncating, a tile with no value keeps its size, and a narrow container stacks the
 tiles.
 

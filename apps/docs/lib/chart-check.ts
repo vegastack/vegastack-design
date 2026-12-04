@@ -1,4 +1,4 @@
-// @vegastack chart-check@0.158.0 sha256-tGwj+DfXbHM2mtfXgX2VDnLx3OVQDsf1lxqjaY1B4SA=
+// @vegastack chart-check@0.158.0 sha256-yzd9v599YmQ9riyTNsVds8EJGVGqGqqALP6Wdxt/rpM=
 
 import type { ChartColumn, ChartPayload, ChartSpec } from "@/lib/chart-spec";
 
@@ -114,7 +114,9 @@ const INTEGER_UNITS = new Set<unknown>(["usd", "bytes"]);
 /**
  * A series' meaning, when it has one. Without a tone a series takes the next calm categorical hue.
  * `success` finished or healthy, `warning` needs attention, `danger` failed, `info` informational,
- * `neutral` nothing happened, `unknown` a value with no basis (never drawn as zero).
+ * `neutral` nothing happened, `unknown` a value with no basis (never drawn as zero). A measure
+ * keeps its own hue in every chart and tile: `tokens` (`series-1`) and `cost` (`series-2`), so a
+ * one-series cost chart is drawn in cost's hue, not the first category's.
  */
 export const CHART_SERIES_TONES = [
   "success",
@@ -123,6 +125,8 @@ export const CHART_SERIES_TONES = [
   "info",
   "neutral",
   "unknown",
+  "tokens",
+  "cost",
 ] as const;
 export type ChartSeriesTone = (typeof CHART_SERIES_TONES)[number];
 

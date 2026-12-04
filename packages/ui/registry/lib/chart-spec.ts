@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.158.0 sha256-Lw/bFLh/iHqRmAZT59IJ7efVJJEZ0NcACYPD/GYT/G0=
+// @vegastack chart-spec@0.158.0 sha256-lNTlycF1HyNMdwkAPvhyl5EYSMNrRsTas2BKrDhwZFI=
 
 import { z } from "zod";
 
@@ -108,7 +108,7 @@ const seriesItem = z
       .enum(CHART_SERIES_TONES)
       .optional()
       .describe(
-        "A meaning, only when the series has one (failed runs are danger); omit for plain categories",
+        "A meaning, only when the series has one (failed runs are danger; a cost series is cost, a token series tokens); omit for plain categories",
       ),
   })
   .strict();

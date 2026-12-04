@@ -4991,7 +4991,7 @@ for (const [width, tracks] of [
   [358, 2],
   [960, 4],
 ] as const) {
-  test(`KpiGrid at ${width}px: ${tracks} tiles a row, labels take two lines at most, values wrap`, async () => {
+  test(`KpiGrid at ${width}px: ${tracks} tiles a row, labels and values wrap, never cut`, async () => {
     const screen = await render(
       <div style={{ width: `${width}px` }}>
         <KpiGrid>
@@ -5013,14 +5013,14 @@ for (const [width, tracks] of [
       tracks,
     );
     const box = grid.getBoundingClientRect();
-    // A label wraps to two lines at most, its full text in its title.
+    // A label wraps at its words (two lines here), never cut.
     for (const el of grid.querySelectorAll<HTMLElement>(
       '[data-slot="stat-label"]',
     )) {
       expect(el.getBoundingClientRect().height).toBeLessThanOrEqual(
         parseFloat(getComputedStyle(el).lineHeight) * 2 + 0.5,
       );
-      expect(el.title).toBe(el.textContent);
+      expect(getComputedStyle(el).textOverflow).not.toBe("ellipsis");
       expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(
         box.right + 0.5,
       );

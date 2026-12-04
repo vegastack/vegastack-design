@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { Table, TableBody, TableHeader, TableRow } from "@/components/ui/table";
+import UTILITIES_CSS from "../../../design-tokens/src/utilities.css?raw";
 import {
   ColumnResizeHandle,
   columnResizeKeyWidth,
@@ -228,27 +229,14 @@ test("fit columns stay on one line; the fill column wraps unless it is a figure 
 });
 
 /**
- * What the squeeze's descendant release skips: controls and fixed-size content, and everything
- * inside them (a wrapped label spilled a Button's fixed height — review round 3). It is keyed on
- * the variant helpers' CLASS OUTPUT too, because `<a className={buttonVariants()}>` carries no
- * slot and no role and spilled its `h-7` box (review round 4). DataList's own row-action wrapper,
- * the sort header, a link-variant button and EditableCell's display HOLD wrapping text, so they
- * stay released.
+ * The squeeze's and the strain's release rules, written once in the stylesheet (`cell-squeeze`,
+ * `cell-strain`): spelled out as classes they were ~4 KB on every cell of every table.
  */
-const NOT_TEXT =
-  "[data-slot=data-list-row-action],[data-slot=data-table-sort],[class~='hover:underline']";
-const STRAIN_KEEP =
-  `:is(button:not(${NOT_TEXT}),input,select,textarea,` +
-  "[role=button]:not([data-slot=editable-cell-display],[class~='hover:underline'])," +
-  "[role=checkbox],[role=combobox],[role=radio],[role=slider],[role=spinbutton],[role=switch],[role=tab]," +
-  `[class~='group/button']:not(${NOT_TEXT}),[class~='group/toggle'],` +
-  "[class~='group/navigation-menu-trigger'],[class~='group/tabs-list'],[class~='group/stepper-node']," +
-  "[data-slot=avatar],[data-slot=kbd])";
-// The squeeze (fill cell) also keeps DataList's merged `line` whole: it truncates, never wraps.
-const SQUEEZE_KEEP = STRAIN_KEEP.replace(
-  /\)$/u,
-  ",[data-slot=data-list-merged][data-layout=line])",
-);
+const CELL_RULES = (name: string) => {
+  const start = UTILITIES_CSS.indexOf(`@utility ${name} {`);
+  expect(start).toBeGreaterThan(-1);
+  return UTILITIES_CSS.slice(start, UTILITIES_CSS.indexOf("\n}\n", start));
+};
 
 test("columnCellClass carries alignment, the fill/fit posture and the mono face", () => {
   // The wrap posture is spelled out in BOTH directions since Batch 5 of the shadcn reset: upstream's
@@ -257,18 +245,7 @@ test("columnCellClass carries alignment, the fill/fit posture and the mono face"
   // The FILL cell takes the leftover width, wraps anywhere, and is the only cell the squeeze
   // releases.
   expect(columnCellClass({ key: "name" }, { fill: true })).toBe(
-    "text-start whitespace-normal wrap-anywhere in-data-squeezed:whitespace-normal in-data-squeezed:wrap-anywhere " +
-      `in-data-squeezed:**:not-[${SQUEEZE_KEEP},${SQUEEZE_KEEP}_*]:whitespace-normal ` +
-      `in-data-squeezed:**:not-[${SQUEEZE_KEEP},${SQUEEZE_KEEP}_*]:wrap-anywhere ` +
-      // A released `truncate` keeps its one line: clamped, never wrapped over its neighbours (RS-04).
-      `in-data-squeezed:**:not-[${SQUEEZE_KEEP},${SQUEEZE_KEEP}_*]:not-[:is([data-slot=tag],[data-slot=chip],[class~='group/badge'])_*]:[&[class~='truncate']]:line-clamp-1 ` +
-      // Fixed-size content that states no posture of its own is put back on one line: the cell's
-      // wrap posture INHERITS into it (a Kbd broke `⌘K` in two inside its 20px box).
-      "in-data-squeezed:**:[&:is([data-slot=avatar],[data-slot=kbd],[class~='group/stepper-node'])]:whitespace-nowrap " +
-      "in-data-squeezed:**:[&:is([data-slot=avatar],[data-slot=kbd],[class~='group/stepper-node'])]:shrink-0 " +
-      "in-data-squeezed:**:[&[class~='group/badge']]:h-auto " +
-      "in-data-squeezed:**:[&[class~='group/button'][class~='hover:underline']]:h-auto " +
-      "in-data-squeezed:**:[&[class~='group/button'][class~='hover:underline']]:min-h-6 " +
+    "text-start whitespace-normal wrap-anywhere in-data-squeezed:whitespace-normal in-data-squeezed:wrap-anywhere cell-squeeze " +
       "last:has-[[role=checkbox],[role=switch],[role=radio]]:pe-3",
   );
   // A FIT cell is content-sized and on one line, and the squeeze never reaches it: releasing
@@ -277,14 +254,19 @@ test("columnCellClass carries alignment, the fill/fit posture and the mono face"
   expect(fit.startsWith("text-start w-0 whitespace-nowrap ")).toBe(true);
   expect(fit).toContain("in-data-strained:w-auto");
   expect(fit).not.toContain("in-data-squeezed");
+  expect(fit).not.toContain("cell-squeeze");
   // Only the last rung (`data-strained`: nothing left to merge, still overflowing) releases it,
   // with the squeeze's keep list less the merged line (only a fill cell holds one).
-  expect(fit).toContain(
-    `in-data-strained:**:not-[${STRAIN_KEEP},${STRAIN_KEEP}_*]:wrap-anywhere`,
+  expect(fit).toContain("cell-strain");
+  expect(CELL_RULES("cell-squeeze")).toContain(
+    "[data-slot=data-list-merged][data-layout=line]",
   );
-  expect(fit).toContain(
-    `in-data-strained:**:not-[${STRAIN_KEEP},${STRAIN_KEEP}_*]:not-[:is([data-slot=tag],[data-slot=chip],[class~='group/badge'])_*]:[&[class~='truncate']]:line-clamp-1`,
+  expect(CELL_RULES("cell-strain")).not.toContain("data-list-merged");
+  // Each class is a few bytes on a cell, never the rules themselves.
+  expect(columnCellClass({ key: "name" }, { fill: true }).length).toBeLessThan(
+    200,
   );
+  expect(fit.length).toBeLessThan(200);
   // A fit column that opts out wraps between words only, and shares the leftover width.
   const prose = columnCellClass({ key: "note", nowrap: false });
   expect(prose).toContain("whitespace-normal");
@@ -362,7 +344,7 @@ test("the squeeze keeps every exported variant helper with a fixed box, by its c
   // size (`h-N`, `size-N`, under any variant). A consumer can put that output on any element — the
   // docs prescribe `<a className={buttonVariants()}>` — so the squeeze must recognise the output
   // itself, not a slot or a role that element may not carry (review round 4).
-  const kept = columnCellClass({ key: "x" }, { fill: true });
+  const kept = CELL_RULES("cell-squeeze");
   const census: string[] = [];
   const missing: string[] = [];
   for (const [file, source] of Object.entries(REGISTRY_SOURCES)) {

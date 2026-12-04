@@ -27,7 +27,10 @@ badge (Measured included); the sub-line under it ends with the freshness: "Peopl
 VegaStack each day · **Since Jan 18**", or "… · **As of 02:10**" for a snapshot. When the range
 starts before the number was recorded, **Since Jan 18** is a chip beside the title instead and the
 plot marks the boundary. Hovering or focusing the card darkens its border and shows **Ask AI** and
-**Full screen**; on touch they sit in the ⋯ menu with **Show as table** and **Download CSV**.
+**Full screen**; on touch they sit in the ⋯ menu with **Show as table** and **Download CSV**. In a
+card narrower than 28rem Ask AI is its icon alone, so the title, its (i) and the badge keep one line.
+Nothing in the header is cut: a long title wraps at its words with its (i) after the last one, and
+the sub-line wraps.
 
 Pass custom content _and_ the payload to draw your own view (a `StackBar`) while the payload keeps
 the table view, the CSV and full screen. A card with no payload offers **Download CSV** only with
