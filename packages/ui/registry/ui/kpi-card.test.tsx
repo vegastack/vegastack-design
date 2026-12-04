@@ -456,6 +456,54 @@ test("the freshness is never cut: it wraps under the badge in a narrow tile", as
   );
 });
 
+/** Whether any "·" in `el` sits at the start of a rendered line (left of the text before it). */
+function dotStartsALine(el: HTMLElement): boolean {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const chars: { node: Text; i: number }[] = [];
+  for (
+    let n = walker.nextNode() as Text | null;
+    n;
+    n = walker.nextNode() as Text | null
+  )
+    for (let i = 0; i < n.data.length; i++)
+      if (n.data[i]!.trim()) chars.push({ node: n, i });
+  const rect = (c: { node: Text; i: number }) => {
+    const r = document.createRange();
+    r.setStart(c.node, c.i);
+    r.setEnd(c.node, c.i + 1);
+    return r.getBoundingClientRect();
+  };
+  return chars.some((c, k) => {
+    if (c.node.data[c.i] !== "·" || k === 0) return false;
+    return rect(c).top > rect(chars[k - 1]!).top + 1;
+  });
+}
+
+test.each([
+  { notice: "Since 3 Dec", note: "As of 3:35 AM · files found up to 3 Dec" },
+  { notice: "Since 3 Dec ", note: "As of 3:35 AM" },
+  { notice: undefined, note: "As of 3:35 AM · files found up to 3 Dec" },
+])("no meta line starts with a separator (%o)", async ({ notice, note }) => {
+  for (const width of [110, 130, 150, 170, 200]) {
+    const screen = await render(
+      <div style={{ width }}>
+        <KpiCard
+          label="Overdue"
+          value="3"
+          basis="measured"
+          notice={notice}
+          note={note}
+        />
+      </div>,
+    );
+    const meta = screen.container.querySelector<HTMLElement>(
+      '[data-slot="kpi-card-meta"]',
+    )!;
+    expect(dotStartsALine(meta)).toBe(false);
+    await screen.unmount();
+  }
+});
+
 test("a loading tile's placeholders take the loaded tiles' lines: values line up in a mixed row", async () => {
   const screen = await render(
     <div style={{ width: 720 }}>
