@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.6] — December 4, 2026
+
+<!-- assembled from 1 changeset: 8cee04c89a90 -->
+
+### 🔧 Changed components
+
+- **KpiCard / ChartCard**: Measured, the default basis, no longer shows a badge; only another basis (Estimated, Billed…) does. `chartFreshness` says only a snapshot's "As of", never "Since".
+  [`f5e7d75`](https://github.com/VegaStack/vegastack-design/commit/f5e7d75)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.158.5 → 0.158.6.
+
 ## [0.158.5] — December 4, 2026
 
 <!-- assembled from 1 changeset: db03619dde36 -->

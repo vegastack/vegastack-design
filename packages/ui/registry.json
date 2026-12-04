@@ -15610,7 +15610,7 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.158.3"
+        "version": "0.158.6"
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -15644,7 +15644,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.2",
+        "version": "0.158.6",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip)."
       }
@@ -15716,7 +15716,7 @@
         }
       ],
       "meta": {
-        "version": "0.158.4",
+        "version": "0.158.6",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }

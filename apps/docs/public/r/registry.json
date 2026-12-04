@@ -19087,8 +19087,8 @@
       "meta": {
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
-        "version": "0.158.3",
-        "integrity": "sha256-ZkCkXsKCjQRsb53EHoIJPt34/TAhzx4i+s47Ae8hP5c="
+        "version": "0.158.6",
+        "integrity": "sha256-BBNIrMC6MUDCfFkBBnKiL4GagTHn428EGJeKWL5+1hI="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19124,10 +19124,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.2",
+        "version": "0.158.6",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-bNcgsj+cIK5Uo9UixyOIWKzJUDYJs2YeYRjNQ+/dqDg="
+        "integrity": "sha256-JsQdxebhByTfs/rIcx9OHAcwroXi6bMBaViaZJ8hP8g="
       }
     },
     {
@@ -19202,10 +19202,10 @@
         }
       ],
       "meta": {
-        "version": "0.158.4",
+        "version": "0.158.6",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-UYWjEdsQSdpGjmFkHZYpvxZ4NiQYA9+0sOzJfhYfcxc="
+        "integrity": "sha256-R1lLYkTjSd3rHroTdFk3bFP4OCl8m3BtO7Kwtjs1O8g="
       }
     },
     {

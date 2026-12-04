@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.158.6
+
+### Patch Changes
+
+- [#1140](https://github.com/vegastack/vegastack-design/pull/1140) [`f5e7d75`](https://github.com/vegastack/vegastack-design/commit/f5e7d75e25efa0c763034d3f519f884ae9db5db5) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **KpiCard / ChartCard**: Measured, the default basis, no longer shows a badge; only another basis (Estimated, Billed…) does. `chartFreshness` says only a snapshot's "As of", never "Since".
+
 ## 0.158.5
 
 ### Patch Changes
