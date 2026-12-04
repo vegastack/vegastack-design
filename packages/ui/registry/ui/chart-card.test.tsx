@@ -332,9 +332,21 @@ test("hidden actions take no room: a narrow card keeps its title and badge on on
   )!;
   const t = (title.element() as HTMLElement).getBoundingClientRect();
   const b = badge.getBoundingClientRect();
-  expect(Math.abs(t.top + t.height / 2 - (b.top + b.height / 2))).toBeLessThan(
-    4,
-  );
+  const actions = screen.container
+    .querySelector<HTMLElement>('[data-slot="chart-card-actions"]')!
+    .getBoundingClientRect();
+  const probe = [
+    `fine=${matchMedia("(pointer: fine)").matches}`,
+    `coarse=${matchMedia("(pointer: coarse)").matches}`,
+    `geist=${document.fonts.check("14px Geist")}`,
+    `title=${Math.round(t.left)}-${Math.round(t.right)}@${Math.round(t.top)}`,
+    `badge=${Math.round(b.left)}-${Math.round(b.right)}@${Math.round(b.top)}`,
+    `actions=${Math.round(actions.left)}-${Math.round(actions.right)}`,
+  ].join(" ");
+  expect(
+    Math.abs(t.top + t.height / 2 - (b.top + b.height / 2)),
+    probe,
+  ).toBeLessThan(4);
   // The sub-line is never cut.
   const sub = screen.getByText(/^People contributing/).element() as HTMLElement;
   expect(sub.scrollHeight).toBeLessThanOrEqual(sub.clientHeight);
