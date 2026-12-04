@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.158.2 sha256-G7oPwDNxWGiiRiZXLDgV9JpP3j7lo98B0iX0YsVCqzg=
+// @vegastack kpi-card@0.158.2 sha256-d/ZF/+Va/LdYW8sOMyuHP/VwGMc807ThJbrd6OwbJNM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -555,13 +555,12 @@ export function KpiCard({
                   data-slot="kpi-card-notice"
                   className="min-w-0 text-xs text-pretty text-muted-foreground"
                 >
-                  {lastLineNotice}
-                  {/* The separator ends the notice's line, so a wrapped note never starts with it. */}
-                  {note ? (
-                    <span aria-hidden className="ms-1">
-                      ·
-                    </span>
-                  ) : null}
+                  {typeof lastLineNotice === "string"
+                    ? lastLineNotice.trimEnd()
+                    : lastLineNotice}
+                  {/* The separator ends the notice's line, held to its last word by a no-break
+                      space, so a wrapped note never starts with it. */}
+                  {note ? <span aria-hidden>{"\u00a0·"}</span> : null}
                 </span>
               ) : null}
               {note ? (
