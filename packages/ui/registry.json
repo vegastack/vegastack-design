@@ -1112,7 +1112,7 @@
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
-        "version": "0.155.0"
+        "version": "0.158.5"
       }
     },
     {

@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.5] — December 4, 2026
+
+<!-- assembled from 1 changeset: db03619dde36 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.158.4 → 0.158.5.
+
+### 🐛 Fixed
+
+- **Button**: `buttonVariants()` returns merged classes, so a link styled with it looks exactly like the Button — an `outline` link keeps its border instead of drawing a transparent one.
+  [`da3015e`](https://github.com/VegaStack/vegastack-design/commit/da3015e)
+
 ## [0.158.4] — December 4, 2026
 
 <!-- assembled from 1 changeset: 8b15bbe2dcb4 -->

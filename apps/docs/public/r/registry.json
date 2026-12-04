@@ -1234,8 +1234,8 @@
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
-        "version": "0.155.0",
-        "integrity": "sha256-X9nYrx/YJjKd3JBMvbfciYYtbzlV/2Dh/q9+azFvm1w="
+        "version": "0.158.5",
+        "integrity": "sha256-HiOjJ6F0GfoAmEXOQPpjMcfcapKiKcUx/mT+Fd+NfrI="
       }
     },
     {

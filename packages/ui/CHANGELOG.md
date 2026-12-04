@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.158.5
+
+### Patch Changes
+
+- [#1136](https://github.com/vegastack/vegastack-design/pull/1136) [`da3015e`](https://github.com/vegastack/vegastack-design/commit/da3015ea11beebbfa13f214ebc20e12c713da493) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Button**: `buttonVariants()` returns merged classes, so a link styled with it looks exactly like the Button — an `outline` link keeps its border instead of drawing a transparent one.
+
 ## 0.158.4
 
 ### Patch Changes
