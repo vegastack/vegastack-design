@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.158.0 sha256-EobO0xVFsFEz6X1zkatP58wNOPzFVruTIiSoCxjnUM8=
+// @vegastack chart-scene@0.158.0 sha256-6gXhmibUgogfihvEsx6bkWcisz3iCvo58y9PEyDHHsM=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -924,7 +924,8 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
         series: m.key,
       });
       // A point with no neighbour draws no line: it gets a dot, or it would not show at all.
-      const lastIndex = pts.findLastIndex((p) => p);
+      let lastIndex = pts.length - 1;
+      while (lastIndex >= 0 && !pts[lastIndex]) lastIndex--;
       pts.forEach((p, i) => {
         if (p && !pts[i - 1] && !pts[i + 1] && i !== lastIndex)
           marks.push({
