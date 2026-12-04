@@ -105,4 +105,5 @@ function Button({
   );
 }
 
+// probe: affected-set check, not for merge
 export { Button, buttonVariants };
