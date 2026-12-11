@@ -182,8 +182,9 @@ at 14px — is real and is kept; its `sm` half-step resolves down onto the ramp.
 `body` and never on `html`: `rem` resolves against the root, so an `html` size would rescale every
 token and override the reader's browser preference.
 
-There are no role utilities but one: `text-page-title` (26/32, TYP-21), the size of a page's title
-(`PageHeader`'s) and of nothing else. For the rest, write the two or three stock utilities each one stood for:
+There are no role utilities but three (TYP-21): `text-page-title` (26/32), the size of a page's title
+(`PageHeader`'s) and of nothing else, and the Geist Serif steps `text-opening` (34/40, Home's
+opening) and `text-quote` (22/30, the thought for the day), which carry the serif themselves. For the rest, write the two or three stock utilities each one stood for:
 
 | was               | write                                                                      |
 | ----------------- | -------------------------------------------------------------------------- |

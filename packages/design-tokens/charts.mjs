@@ -3,7 +3,7 @@
 // `chart-scene` lib names every colour it draws as a token (`var(--chart-1)`, `var(--border)` …);
 // the phone's port of that scene looks each name up in `dist/charts.dart`, so a chart on the phone
 // draws exactly the web's values in both themes. The mobile repo pulls it with
-// scripts/pull-design-corners.sh, like `corners.dart` and `accents.dart`.
+// scripts/pull-design-tokens.sh, like `corners.dart` and `accents.dart`.
 import { toHex } from "./accents.mjs";
 
 /**
@@ -61,7 +61,7 @@ export function chartsDart(model, version) {
     `DesignChartColors._(\n${CHART_TOKEN_KEYS.map((key) => `    ${camel(key)}: ${argb(model[theme][key])},`).join("\n")}\n  )`;
   return (
     `// GENERATED from @vegastack/design-tokens ${version} (chart tokens) — do not edit.\n` +
-    `// Pull a release with scripts/pull-design-corners.sh; change a value in the design system.\n\n` +
+    `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n` +
     `import 'dart:ui' show Color;\n\n` +
     `/// The colours a chart draws with, in one brightness, as the web's \`chart-scene\` names them.\n` +
     `final class DesignChartColors {\n` +

@@ -959,6 +959,60 @@
     },
     "$description": "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the module column inside the card: one notch from the page toward the canvas (light 0.985, the value of `sidebar`; dark oklch(0.165 0 0), about #0E0E0E). The shell sets `--sidebar` to it inside the column. Read it as `bg-shell-column`."
   },
+  "check-in-from": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.96, 0.022, 297.4],
+      "alpha": 1
+    },
+    "$description": "COL-28 (ours): the first stop of the Check-in card's gradient (about #f3efff in light, #231d38 in dark). Read the gradient as `bg-check-in`, never a stop on its own; only the Check-in card on Home uses it."
+  },
+  "check-in-via": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.906, 0.049, 295.6],
+      "alpha": 1
+    },
+    "$description": "COL-28: the gradient's middle stop, at 58%."
+  },
+  "check-in-to": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.843, 0.084, 295.2],
+      "alpha": 1
+    },
+    "$description": "COL-28: the gradient's last stop."
+  },
+  "check-in-foreground": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.252, 0.05, 292.6],
+      "alpha": 1
+    },
+    "$description": "COL-28: text on the Check-in gradient."
+  },
+  "check-in-muted-foreground": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.408, 0.094, 291.4],
+      "alpha": 1
+    },
+    "$description": "COL-28: secondary text on the Check-in gradient."
+  },
+  "check-in-border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.53, 0.21, 293],
+      "alpha": 0.18
+    },
+    "$description": "COL-28: the Check-in card's edge."
+  },
   "radius": {
     "$type": "dimension",
     "$value": {
@@ -977,8 +1031,8 @@
   },
   "font-family-serif": {
     "$type": "fontFamily",
-    "$value": ["Newsreader", "serif"],
-    "$description": "Serif accent: display emphasis words and pull-quotes only, never running text. Newsreader (opsz axis) until Geist Serif ships."
+    "$value": ["Geist Serif", "serif"],
+    "$description": "Serif accent: the Home opening and the thought for the day, never running text."
   },
   "font-family-display": {
     "$type": "fontFamily",

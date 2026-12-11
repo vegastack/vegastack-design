@@ -201,7 +201,7 @@ export function accentsDart(accents, version) {
   const fields = ACCENT_KEYS.map(camel);
   return (
     `// GENERATED from @vegastack/design-tokens ${version} (COL-27) — do not edit.\n` +
-    `// Pull a release with scripts/pull-design-corners.sh; change a value in the design system.\n\n` +
+    `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n` +
     `import 'dart:ui' show Color;\n\n` +
     `/// What an accent colours, in one brightness. Done checks and highlights are never here.\n` +
     `final class DesignAccentColors {\n` +

@@ -3,7 +3,7 @@
 // mandate § 1 non-negotiable 5).
 import StyleDictionary from "style-dictionary";
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
-import "./sd-hooks.mjs"; // registers the transforms + format above
+import { SERIF_STEPS } from "./sd-hooks.mjs"; // also registers the transforms + format
 import {
   DARK_SOURCES,
   LIGHT_SOURCES,
@@ -21,6 +21,7 @@ import {
   accentsJson,
   accentsTs,
   buildAccents,
+  toHex,
 } from "./accents.mjs";
 import { chartsDart } from "./charts.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
@@ -181,7 +182,7 @@ writeFileSync("dist/utilities.css", readFileSync("src/utilities.css", "utf8")); 
 
 // 5. BRD-12 (amended 2026-11-18): the corner roles for every platform, from one source. Web reads
 // the CSS variables; the desktop app reads `corner-*` from this package; the Flutter app pulls
-// dist/corners.dart (scripts/pull-design-corners.sh in the mobile repo). A capsule is 999 (any
+// dist/corners.dart (scripts/pull-design-tokens.sh in the mobile repo). A capsule is 999 (any
 // control is fully round at it) and a tile is a fraction of its size.
 const pkgVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
 const platforms = JSON.parse(
@@ -244,7 +245,7 @@ const dartTable = (name, table) =>
 writeFileSync(
   "dist/corners.dart",
   `// GENERATED from @vegastack/design-tokens ${pkgVersion} (BRD-12) — do not edit.\n` +
-    `// Pull a release with scripts/pull-design-corners.sh; change a value in the design system.\n\n` +
+    `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n` +
     `/// The corner roles on a touch platform, in logical pixels. A capsule is ${CAPSULE}.\n` +
     dartTable("DesignCorners", corners.touch),
 );
@@ -253,6 +254,61 @@ writeFileSync(
 // corners.dart and accents.dart.
 writeFileSync("dist/charts.dart", chartsDart(compactModel, pkgVersion));
 
+// 7. TYP-21 and COL-28 for the Flutter app: the font families, the serif steps (logical pixels,
+// tracking in em) and the Check-in gradient, pulled like corners.dart.
+const dartHeader = (rows) =>
+  `// GENERATED from @vegastack/design-tokens ${pkgVersion} (${rows}) — do not edit.\n` +
+  `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n`;
+const firstFamily = (value) =>
+  value
+    .split(",")[0]
+    .trim()
+    .replace(/^["']|["']$/g, "");
+const px = (rem) => (rem * 16).toFixed(1);
+const step = ({ size, line, weight, tracking }) =>
+  `(size: ${px(size)}, line: ${px(line)}, weight: ${weight}, tracking: ${tracking === 0 ? "0.0" : tracking})`;
+writeFileSync(
+  "dist/type.dart",
+  dartHeader("TYP-21") +
+    `/// The type families and the serif steps. Sizes and lines in logical pixels, tracking in em.\n` +
+    `abstract final class DesignType {\n` +
+    `  static const sansFamily = '${firstFamily(light["font-family-sans"])}';\n` +
+    `  static const monoFamily = '${firstFamily(light["font-family-mono"])}';\n` +
+    `  static const serifFamily = '${firstFamily(light["font-family-serif"])}';\n\n` +
+    `  /// Home's opening.\n  static const serifOpening = ${step(SERIF_STEPS.opening)};\n\n` +
+    `  /// Home's opening on a phone.\n  static const serifOpeningPhone = ${step(SERIF_STEPS.openingPhone)};\n\n` +
+    `  /// The thought for the day on its card.\n  static const serifQuote = ${step(SERIF_STEPS.quote)};\n}\n`,
+);
+const argb = (text) => {
+  const hex = toHex(text).slice(1);
+  const alpha = hex.length === 8 ? hex.slice(6) : "ff";
+  return `Color(0x${(alpha + hex.slice(0, 6)).toUpperCase()})`;
+};
+const checkIn = (mode) =>
+  `(\n` +
+  [
+    ["from", "check-in-from"],
+    ["via", "check-in-via"],
+    ["to", "check-in-to"],
+    ["foreground", "check-in-foreground"],
+    ["mutedForeground", "check-in-muted-foreground"],
+    ["border", "check-in-border"],
+  ]
+    .map(
+      ([field, token]) => `    ${field}: ${argb(compactModel[mode][token])},`,
+    )
+    .join("\n") +
+  `\n    viaStop: 0.58,\n    angle: 135.0,\n  )`;
+writeFileSync(
+  "dist/checkin_gradient.dart",
+  dartHeader("COL-28") +
+    `import 'dart:ui' show Color;\n\n` +
+    `/// The Check-in card's gradient on Home, at [angle] degrees with the middle stop at [viaStop].\n` +
+    `abstract final class DesignCheckinGradient {\n` +
+    `  static const light = ${checkIn("light")};\n\n` +
+    `  static const dark = ${checkIn("dark")};\n}\n`,
+);
+
 console.log(
-  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, src/tokens.ts, src/accents.ts",
+  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/checkin_gradient.dart, src/tokens.ts, src/accents.ts",
 );

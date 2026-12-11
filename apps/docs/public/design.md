@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 63608
-      sha256: "38e9c69c4ceb5fbe84aeec8d47532e6b5848e2c1c1555d684af85d10a87cc046"
+      bytes: 65074
+      sha256: "3abd3ebf6cb24816e173933ac26dd4ae3c4f8e2dbe8fe8a4ad5791f5137d3c89"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 31641
-      sha256: "c1412b03fbcda46338355aa750c3a711a8f4ceb6f6b57f69c7e9416f75dd5d35"
+      bytes: 32597
+      sha256: "3d8de1c1f00346b58a900cca876886a417062d4d6ab61d1336b2d159b0e867e5"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -172,6 +172,30 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: a done or success check. The ink `primary` had before accents; no accent ever changes it."
+    check-in-border:
+      type: "color"
+      value: "oklch(0.53 0.21 293 / 0.18)"
+      description: "COL-28: the Check-in card's edge."
+    check-in-foreground:
+      type: "color"
+      value: "oklch(0.252 0.05 292.6)"
+      description: "COL-28: text on the Check-in gradient."
+    check-in-from:
+      type: "color"
+      value: "oklch(0.96 0.022 297.4)"
+      description: "COL-28 (ours): the first stop of the Check-in card's gradient (about #f3efff in light, #231d38 in dark). Read the gradient as `bg-check-in`, never a stop on its own; only the Check-in card on Home uses it."
+    check-in-muted-foreground:
+      type: "color"
+      value: "oklch(0.408 0.094 291.4)"
+      description: "COL-28: secondary text on the Check-in gradient."
+    check-in-to:
+      type: "color"
+      value: "oklch(0.843 0.084 295.2)"
+      description: "COL-28: the gradient's last stop."
+    check-in-via:
+      type: "color"
+      value: "oklch(0.906 0.049 295.6)"
+      description: "COL-28: the gradient's middle stop, at 58%."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -477,8 +501,8 @@ themes:
       value: "Geist, sans-serif"
     font-family-serif:
       type: "fontFamily"
-      value: "Newsreader, serif"
-      description: "Serif accent: display emphasis words and pull-quotes only, never running text. Newsreader (opsz axis) until Geist Serif ships."
+      value: "'Geist Serif', serif"
+      description: "Serif accent: the Home opening and the thought for the day, never running text."
     foreground:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -1000,6 +1024,24 @@ themes:
     check:
       type: "color"
       value: "oklch(0.922 0 0)"
+    check-in-border:
+      type: "color"
+      value: "oklch(0.7 0.15 293 / 0.26)"
+    check-in-foreground:
+      type: "color"
+      value: "oklch(1 0 0)"
+    check-in-from:
+      type: "color"
+      value: "oklch(0.252 0.05 292.6)"
+    check-in-muted-foreground:
+      type: "color"
+      value: "oklch(0.906 0.049 295.6)"
+    check-in-to:
+      type: "color"
+      value: "oklch(0.376 0.126 290.2)"
+    check-in-via:
+      type: "color"
+      value: "oklch(0.301 0.079 291.1)"
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -1302,8 +1344,8 @@ themes:
       value: "Geist, sans-serif"
     font-family-serif:
       type: "fontFamily"
-      value: "Newsreader, serif"
-      description: "Serif accent: display emphasis words and pull-quotes only, never running text. Newsreader (opsz axis) until Geist Serif ships."
+      value: "'Geist Serif', serif"
+      description: "Serif accent: the Home opening and the thought for the day, never running text."
     foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -1947,7 +1989,7 @@ FRM-4 · FRM-15`
 
 ### 4. Tokens and semantics we add
 
-`COL-12 · COL-18 · COL-20 · COL-22 · COL-23 · COL-25 · COL-27 · TYP-10 · TYP-14 · TYP-15 · TYP-16 · TYP-17 · TYP-18 · TYP-21 ·
+`COL-12 · COL-18 · COL-20 · COL-22 · COL-23 · COL-25 · COL-27 · COL-28 · TYP-10 · TYP-14 · TYP-15 · TYP-16 · TYP-17 · TYP-18 · TYP-21 ·
 ICO-1 · ICO-3 · ICO-6 · ICO-8`
 
 Four status families written in upstream's own `destructive` shape (COL-12); a status hue means
@@ -2255,7 +2297,8 @@ errors are flat lines in the column.
 asking a person's OK is one `AskCard` everywhere — a chat, For you, a phone's push preview. It draws
 only the choices the server offered, in its order and with their ids, so a press can never be refused:
 the preferred choice is `secondary`, the others outline (`never` in the destructive ink), and no card,
-row or bundle in agent UI draws a filled primary, which belongs to the page. A send or delete shows
+row or bundle in agent UI draws a filled primary, which belongs to the page. One exception: an
+opened Inbox item's Respond is filled; it is the page's one primary. A send or delete shows
 its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
@@ -2401,9 +2444,12 @@ There is almost no doctrine in this section, and that is the point. These are pl
 utilities: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50`,
 `font-semibold`, `text-4xl`, `transition-all duration-100 ease-in-out`. Corners are the exception
 above. Type SIZES are Tailwind's stock scale —
-`text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. One named step
-sits on top of it: `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a page's
-title (`PageHeader` wears it) and of nothing else (TYP-21, Regent UI ground rules T1, 2026-11-18).
+`text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. Three named steps
+sit on top of it (TYP-21): `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a page's
+title (`PageHeader` wears it) and of nothing else (Regent UI ground rules T1, 2026-11-18); and two
+Geist Serif steps at 400 that carry the serif themselves (2026-12-12): `text-opening`, 34/40 at
+−0.02em, Home's opening, and `text-quote`, 22/30, the thought for the day on its card. Nothing
+else takes them.
 
 **Type metrics are the one exception, and they are global** (TYP-15/16/17/18, MK 2026-09-22).
 Geist's own spec splits a COPY tier from a HEADING tier, and so does this system:
