@@ -152,15 +152,14 @@ The app's drift check flags this until the real release is pulled.
 
 ## 7. Pull a release into an app
 
-In the VegaStack web app, once the deploy's `registry` job is green:
-
-```bash
-pnpm ds:pull --dry-run    # what would change
-pnpm ds:pull              # bump packages, overwrite non-current components, refresh skills, strict drift check
-```
-
-Commit the result as its own PR, `chore(ds): pull design system <version>`, then follow the app's
+In the VegaStack web app this is automatic. Once the deploy is green, the release workflow's
+`notify-apps` job sends `ds-release` to the app. Its **Design-system pull** workflow then opens or
+updates one bot PR, `chore(ds): pull design system <version>`, when the npm packages moved or any
+registry item the app copied in is no longer current. A daily schedule there catches a missed
+dispatch. Merge that PR rather than running `pnpm ds:pull` by hand (it never merges itself), then
+follow the app's
 [deploy runbook](https://github.com/vegastack/engg-clients-regent-ai-platform-web-app-v2/blob/develop/docs/deploy-runbook.md).
+`pnpm ds:pull --dry-run` previews what the next pull brings.
 Other apps use `pnpm exec vegastack-design check-updates` and `pnpm exec shadcn add @vegastack/<name> --overwrite`.
 
 ## 8. When something fails
