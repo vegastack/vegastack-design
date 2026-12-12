@@ -4322,6 +4322,10 @@ test("multi-step-form-sticky: sticky actions stay in view on a long step", async
     scroller.getBoundingClientRect().bottom + 0.5,
   );
   await expect.poll(() => actions.hasAttribute("data-stuck")).toBe(true);
+  // This lane gives every element a 0.01ms transition over `all` (`geometry.css`), so the edge
+  // toggled by `data-stuck` is still animating the moment the attribute flips: read the paint
+  // once it has settled.
+  await settled();
   // Pinned: the same gap above the buttons as below them, and a hairline that takes no space.
   const style = getComputedStyle(actions);
   expect(style.paddingTop).toBe("12px");
@@ -4331,6 +4335,7 @@ test("multi-step-form-sticky: sticky actions stay in view on a long step", async
   const stuckHeight = actions.getBoundingClientRect().height;
   scroller.scrollTop = scroller.scrollHeight;
   await expect.poll(() => actions.hasAttribute("data-stuck")).toBe(false);
+  await settled();
   // Resting: no edge, no layout shift, and the buttons sit where an unpinned row's would — the
   // form's gap-6 below the step.
   expect(getComputedStyle(actions).boxShadow).toBe("none");
