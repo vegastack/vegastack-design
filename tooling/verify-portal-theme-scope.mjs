@@ -69,7 +69,7 @@ const EXPECTED_HOSTS = new Map([
   // which hosts its own `Tooltip.Portal`. OVL-13 is the patch hunk that makes that host scoped —
   // `TooltipContent` reads `useInternalThemeScope()` and attaches it to the Positioner INSIDE the
   // portal. Each of Batches 4 and 5 moves the remaining anchored overlays here the same way.
-  ["packages/ui/registry/ui/tooltip.tsx", ["TooltipPrimitive.Portal"]],
+  ["packages/ui/registry/ui/tooltip.tsx", ["TooltipPortal"]],
   // Select and Combobox left `floating-surface.tsx` in Batch 3 of the shadcn reset, the same way
   // Tooltip left it in Batch 2: they are upstream's files now, and each hosts its own Portal.
   // OVL-13 is the patch hunk that makes those hosts scoped — `SelectContent` and `ComboboxContent`
@@ -200,6 +200,22 @@ for (const file of walk(ROOT)) {
     }
     if (spec === "react-dom" && bindings && ts.isNamespaceImport(bindings)) {
       reactDomNamespaces.add(bindings.name.text);
+    }
+  }
+  // A module-scope alias of a primitive's Portal (`const TooltipPortal = TooltipPrimitive.Portal`,
+  // tooltip.tsx: React Compiler copies a namespace a component reads into a local, which keeps the
+  // whole primitive in every bundle) hosts a portal like the member it names.
+  for (const statement of sf.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const decl of statement.declarationList.declarations) {
+      if (
+        ts.isIdentifier(decl.name) &&
+        decl.initializer &&
+        ts.isPropertyAccessExpression(decl.initializer) &&
+        decl.initializer.name.text === "Portal"
+      ) {
+        portalAliases.add(decl.name.text);
+      }
     }
   }
   const hosts = [];
