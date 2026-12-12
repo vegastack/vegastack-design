@@ -60348,7 +60348,10 @@
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0"
       ],
-      "testFiles": ["packages/ui/registry/ui/contact-menu.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/contact-menu.test.tsx",
+        "packages/ui/registry/ui/contact-menu-load.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "required",
