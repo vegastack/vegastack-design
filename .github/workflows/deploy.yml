@@ -23,6 +23,10 @@ on:
         required: true
       CF_ACCESS_CLIENT_SECRET:
         required: true
+    outputs:
+      registry_live:
+        description: "'true' once the registry Worker is deployed and its probe passed, even if docs then fail"
+        value: ${{ jobs.registry.outputs.live }}
   workflow_dispatch:
     inputs:
       expected_sha:
@@ -70,6 +74,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      live: ${{ steps.probe.outputs.live }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -131,6 +137,7 @@ jobs:
           wranglerVersion: 4.129.1
           command: deploy --config wrangler.registry.jsonc
       - name: Probe /r/* (service token accepted, anonymous rejected, signature valid)
+        id: probe
         env:
           DOCS_URL: ${{ vars.DOCS_URL }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
@@ -138,7 +145,9 @@ jobs:
           SIGNER_REPOSITORY: ${{ github.repository }}
           SIGNER_REF: refs/heads/main
           PROBE_SCOPE: registry
-        run: node apps/docs/scripts/probe-deployment.mjs
+        run: |
+          node apps/docs/scripts/probe-deployment.mjs
+          echo "live=true" >> "$GITHUB_OUTPUT"
 
   docs:
     name: Docs — build, deploy, probe
