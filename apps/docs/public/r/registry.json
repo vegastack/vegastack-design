@@ -1227,7 +1227,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-8tlCQJsPx0JgJhpqja0Es0PYbbZ8R5yitaWB+qBavho="
+        "integrity": "sha256-ve4FMu7D4B1jrdq24aQtP83uke/FgbCb+Aufg3N5GPg="
       }
     },
     {
@@ -18333,7 +18333,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-OtVvk0ZKpb5rizztC9snTELSNEzA9uMSNjMV25NDTCU="
+        "integrity": "sha256-4TpCB5fCs9t1o2k32weUMbBq/u/89I8VgyGoy3s/mI4="
       }
     },
     {
@@ -18366,13 +18366,18 @@
           "path": "packages/ui/registry/ui/person-hover-card.tsx",
           "type": "registry:ui",
           "target": "@ui/person-hover-card.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/person-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/person-card.tsx"
         }
       ],
       "meta": {
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.163.0",
-        "integrity": "sha256-MwENVLV4SX5CR5gJSEpEVGdtM2jMyNI9B17beT+BpJs="
+        "integrity": "sha256-uXok+gQgd0tuzUg+cPr7XSytBdnfbxMSe9BQBxHWpQo="
       }
     },
     {

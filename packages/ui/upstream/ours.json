@@ -430,6 +430,11 @@
       "source": "internal shared part; not listed in extras.md. Operator brief 2026-09-27 (Regent member photos) \u2014 approved by MK 2026-09-27",
       "rationale": "The one way a person is drawn: upstream avatar with the photo, else initials (its `personInitials` rule) on the person's hue (API-32). It moved out of person-hover-card so searchable-select, record-chip, board-card and inbox can compose it without a dependency cycle."
     },
+    "person-card": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of person-hover-card (the card bodies, PersonCard and AgentCard, loaded the first time a card opens so a page of names never downloads them); web #2891 bundle budget, catch-up program, operator approved 12-12-2026: \"Approve, go dark to end\""
+    },
     "person-hover-card": {
       "disposition": "keep",
       "family": "data",

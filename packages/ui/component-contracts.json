@@ -39117,7 +39117,10 @@
       "since": "0.23.19",
       "family": "data",
       "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/person-hover-card.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/person-hover-card.tsx",
+        "packages/ui/registry/ui/person-card.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "PersonHoverCard",
@@ -39346,6 +39349,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "agentPerson",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -39452,45 +39464,6 @@
           ],
           "cssVariables": []
         },
-        "PersonCard": {
-          "attributes": [
-            {
-              "name": "data-layout",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "person-card",
-                "person-card-email",
-                "person-card-groups",
-                "person-card-inactive"
-              ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentCard": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "agent-card",
-                "agent-card-description",
-                "agent-card-footer",
-                "agent-card-identity",
-                "agent-card-maintainers",
-                "agent-card-open",
-                "agent-card-removed"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
         "PersonName": {
           "attributes": [
             {
@@ -39530,6 +39503,45 @@
             {
               "name": "data-slot",
               "values": ["person-hover-card-name"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PersonCard": {
+          "attributes": [
+            {
+              "name": "data-layout",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "person-card",
+                "person-card-email",
+                "person-card-groups",
+                "person-card-inactive"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "agent-card",
+                "agent-card-description",
+                "agent-card-footer",
+                "agent-card-identity",
+                "agent-card-maintainers",
+                "agent-card-open",
+                "agent-card-removed"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
             }
           ],
           "cssVariables": []

@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.160.0 sha256-OtVvk0ZKpb5rizztC9snTELSNEzA9uMSNjMV25NDTCU=
+// @vegastack members-stack@0.160.0 sha256-4TpCB5fCs9t1o2k32weUMbBq/u/89I8VgyGoy3s/mI4=
 
 "use client";
 
@@ -13,7 +13,8 @@ import {
   PersonAvatar,
   type Person,
 } from "@/components/ui/person-avatar";
-import { PersonCard, PersonName } from "@/components/ui/person-hover-card";
+import { PersonName } from "@/components/ui/person-hover-card";
+import { PersonCard } from "@/components/ui/person-card";
 import {
   Popover,
   PopoverContent,

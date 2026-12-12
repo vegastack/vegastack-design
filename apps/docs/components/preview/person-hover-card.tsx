@@ -7,11 +7,10 @@ import {
   type Person,
   type PersonAvatarSize,
 } from "@/components/ui/person-avatar";
+import { AgentCard, PersonCard } from "@/components/ui/person-card";
 import {
-  AgentCard,
   AgentName,
   NoNameCards,
-  PersonCard,
   PersonHoverCard,
   PersonName,
   type Agent,

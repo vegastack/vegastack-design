@@ -14968,6 +14968,11 @@
           "path": "packages/ui/registry/ui/person-hover-card.tsx",
           "type": "registry:ui",
           "target": "@ui/person-hover-card.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/person-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/person-card.tsx"
         }
       ],
       "meta": {

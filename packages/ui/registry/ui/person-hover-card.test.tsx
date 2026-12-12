@@ -5,16 +5,15 @@ import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { PersonAvatar } from "./person-avatar";
 import {
-  AgentCard,
   AgentName,
   agentOf,
   NoNameCards,
-  PersonCard,
   PersonHoverCard,
   PersonHoverCardProvider,
   PersonName,
   type Agent,
 } from "./person-hover-card";
+import { AgentCard, PersonCard } from "./person-card";
 
 test('trigger="name" renders the name as an inline text button that opens the card', async () => {
   const screen = await render(
