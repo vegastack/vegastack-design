@@ -168,7 +168,7 @@ export function boardCardSlots(): ReactNode {
       <BoardCard
         eyebrow="↳ Harbour Tower handover"
         title="Send the revised lighting schedule to the contractor"
-        status={<StatusIcon status="progress" size="sm" />}
+        status={<StatusIcon group="started" size="sm" />}
         aside={<PersonAvatar person={{ name: "Priya Shah", hue: "purple" }} />}
         chips={
           <>

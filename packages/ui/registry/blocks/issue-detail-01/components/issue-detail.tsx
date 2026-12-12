@@ -1,4 +1,4 @@
-// @vegastack issue-detail-01@0.158.7 sha256-sq9IL1C5QY6QvWSSZ8hAh1EAnQhBGwqnvQCVmRZSA98=
+// @vegastack issue-detail-01@0.158.7 sha256-qtX7eGAJsnYxZCD3+Fbx+sUYhIE8wOr3AvHQWafQ8RQ=
 
 "use client";
 
@@ -34,6 +34,20 @@ import { DateTime, DueLabel } from "@/components/ui/relative-time";
 import { Separator } from "@/components/ui/separator";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { TextEdit } from "@/components/ui/text-edit";
+
+/** Each status of this demo as its group and semantic key. */
+const STATUS_ICON = {
+  backlog: { group: "backlog" },
+  todo: { group: "unstarted" },
+  progress: { group: "started" },
+  review: { group: "started", semanticKey: "in_review" },
+  done: { group: "completed" },
+  canceled: { group: "canceled" },
+  duplicate: { group: "canceled", semanticKey: "duplicate" },
+  triage: { group: "triage" },
+  planned: { group: "planned" },
+  paused: { group: "planned", semanticKey: "paused" },
+} as const;
 
 const ME = { name: "Asha Rao", email: "asha@acme.com" };
 const ME_REACTOR = { id: "asha", name: ME.name };
@@ -130,7 +144,9 @@ function Properties({ due: initialDue }: { due: number }) {
                 render={
                   <RecordChip
                     variant="ghost"
-                    icon={<StatusIcon status={status} size="xs" label="" />}
+                    icon={
+                      <StatusIcon {...STATUS_ICON[status]} size="xs" label="" />
+                    }
                     value={statusLabel}
                     aria-label={`Status: ${statusLabel}`}
                   />
@@ -142,7 +158,7 @@ function Properties({ due: initialDue }: { due: number }) {
                     key={s.value}
                     onClick={() => setStatus(s.value)}
                   >
-                    <StatusIcon status={s.value} size="sm" label="" />
+                    <StatusIcon {...STATUS_ICON[s.value]} size="sm" label="" />
                     {s.label}
                   </DropdownMenuItem>
                 ))}
@@ -302,7 +318,7 @@ export function IssueDetail() {
     <RecordLayout>
       <RecordLayoutMain className="mx-auto w-full max-w-3xl gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <StatusIcon status="progress" size="lg" />
+          <StatusIcon group="started" size="lg" />
           <h1 className="min-w-0 flex-1 font-heading text-2xl font-medium">
             <EditableCell
               variant="heading"

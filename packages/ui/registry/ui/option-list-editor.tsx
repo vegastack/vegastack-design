@@ -1,70 +1,237 @@
-// @vegastack option-list-editor@0.158.7 sha256-OL/UN6sLs51ImZ7uB3/hSQwYnyWEzV5vOUSxJ+UEZ2s=
+// @vegastack option-list-editor@0.158.7 sha256-sSktoiW2IapuY5G3ycXt4CpDzjRcb9Z0j2mG1TSGltE=
 
 "use client";
 
 import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ChipHue } from "@/components/ui/chip";
 import { ColorPicker, HUE_COLORS } from "@/components/ui/color-picker";
-import { Input } from "@/components/ui/input";
+import {
+  RowActionsMenu,
+  type RowAction,
+} from "@/components/ui/data-table-parts";
 import { stopMenuTyping } from "@/components/ui/dropdown-menu-form";
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SortableList } from "@/components/ui/sortable-list";
+import { StageDot } from "@/components/ui/stage-dot";
 
 /* ---
-`OptionListEditor` edits a choice field's options — a hue, a name, remove, and add — as a list of
-rows. It holds no state: the options are the host's, `onChange` follows every edit (so the host
-can show it), and `onCommit` says an edit is done (a name left, a hue picked, an option removed),
-which is when a host saves.
+`OptionListEditor` is the one editor for every option list: add, rename, reorder, colour,
+deactivate, merge into another, see what uses it, delete. It holds no data: the options are the
+host's, `onChange` follows every edit (so the host can show it), and `onCommit` says an edit is
+done (a name left, a hue picked, an option moved or removed), which is when a host saves.
 
-Deliberately NOT done here:
-- No validation: duplicate or empty names are the host's to refuse.
-- No reordering: an option's place in the list is its order, and the host decides how to move it.
+Two layouts of the same part:
+- `compact` (the default) — a field panel's list: rows of hue swatch, name field and the usage
+  text, with a trash button, or the ⋯ menu when the host handles option actions.
+- `page` — a full settings page: 44px rows of colour dot, name (Rename turns it into a field),
+  semantic-key badge, usage and the ⋯ menu.
+
+An option is `selectable` (the default), `inactive` (kept on records, not offered) or `retired`
+(history only). Inactive options sit after the selectable ones under "Inactive"; retired ones are
+listed read-only under "Retired" on a page and not at all in compact. `reorderable` moves the
+selectable rows by drag, touch and keyboard (`SortableList`).
+
+The row menu is, in order: Rename · Colour · Deactivate (Activate) · Merge into… · See what uses
+it · Delete. Rename and Colour happen in place and reach the host through `onChange`/`onCommit`;
+the rest go to `onOptionAction`. A `locked` option has no Delete; with `minOne`, the last
+selectable option's Delete is disabled. Validation is the host's: it passes a row's `error`.
 --- */
 
-/** One option of a choice field. */
-export interface OptionListEditorOption {
+/** An option's state. `retired` options are kept for history only. */
+export type OptionListOptionState = "selectable" | "inactive" | "retired";
+
+/** An action the row menu hands to the host. */
+export type OptionListAction =
+  "deactivate" | "activate" | "merge" | "usage" | "delete";
+
+/** A row-menu entry. `deactivate` shows as Activate on an inactive row. */
+export type OptionListMenuItem =
+  "rename" | "colour" | "deactivate" | "merge" | "usage" | "delete";
+
+const ALL_MENU_ITEMS: readonly OptionListMenuItem[] = [
+  "rename",
+  "colour",
+  "deactivate",
+  "merge",
+  "usage",
+  "delete",
+];
+
+/** One option of a list. */
+export interface OptionListOption {
   /** Stable id — what a value stores. */
   id: string;
   /** Its name. */
   label: string;
   /**
-   * One of the ten tag hues (`HUE_COLORS` in `color-picker`).
+   * One of the tag hues (`HUE_COLORS` in `color-picker`).
    * @default undefined — neutral
    */
   hue?: ChipHue;
+  /**
+   * Whether it can be picked (`selectable`), is kept on records but not offered (`inactive`), or
+   * is history only (`retired`).
+   * @default "selectable"
+   */
+  state?: OptionListOptionState;
+  /**
+   * What uses it, as the host words it ("62 companies · 104 contacts"), shown at the row's end.
+   * @default undefined
+   */
+  usage?: React.ReactNode;
+  /**
+   * Its semantic key, shown as an outline badge with `semanticKeyLabels[key]`.
+   * @default undefined
+   */
+  semanticKey?: string;
+  /**
+   * A built-in option: it can be renamed and recoloured, never deleted.
+   * @default false
+   */
+  locked?: boolean;
+  /**
+   * The host's message about this row (a duplicate name), shown under its name.
+   * @default undefined
+   */
+  error?: string;
 }
+
+/** The option type under its earlier name. */
+export type OptionListEditorOption = OptionListOption;
 
 /** The words the editor shows; each is a function of what it names, or the label itself. */
 export interface OptionListEditorLabels {
   /** A row's name field, by its place in the list (1-based). @default (n) => `Option ${n}` */
   option: (position: number) => string;
-  /** A row's hue picker, by the option's name. @default (name) => `Colour of ${name}` */
+  /** A row's colour control, by the option's name. @default (name) => `Colour of ${name}` */
   hue: (name: string) => string;
   /** A row's remove button, by the option's name. @default (name) => `Remove ${name}` */
   remove: (name: string) => string;
-  /** The add button. @default "Add option" */
+  /** A row's ⋯ menu, by the option's name. @default (name) => `Actions for ${name}` */
+  actions: (name: string) => string;
+  /** The add button, and the empty state's action. @default "Add option" */
   add: string;
+  /** The empty state's line. @default "No options" */
+  empty: string;
+  /** The heading over inactive options. @default "Inactive" */
+  inactive: string;
+  /** The heading over retired options. @default "Retired" */
+  retired: string;
+  /** The list's accessible name. @default "Options" */
+  list: string;
+  /** Menu item. @default "Rename" */
+  rename: string;
+  /** Menu item. @default "Colour" */
+  colour: string;
+  /** Menu item. @default "Deactivate" */
+  deactivate: string;
+  /** Menu item on an inactive row. @default "Activate" */
+  activate: string;
+  /** Menu item. @default "Merge into…" */
+  merge: string;
+  /** Menu item. @default "See what uses it" */
+  usage: string;
+  /** Menu item. @default "Delete" */
+  delete: string;
 }
 
 const DEFAULT_LABELS: OptionListEditorLabels = {
   option: (position) => `Option ${position}`,
   hue: (name) => `Colour of ${name}`,
   remove: (name) => `Remove ${name}`,
+  actions: (name) => `Actions for ${name}`,
   add: "Add option",
+  empty: "No options",
+  inactive: "Inactive",
+  retired: "Retired",
+  list: "Options",
+  rename: "Rename",
+  colour: "Colour",
+  deactivate: "Deactivate",
+  activate: "Activate",
+  merge: "Merge into…",
+  usage: "See what uses it",
+  delete: "Delete",
 };
 
 /** Props accepted by `OptionListEditor`. */
 export interface OptionListEditorProps {
   /** The options, in order. */
-  options: readonly OptionListEditorOption[];
+  options: readonly OptionListOption[];
   /** The list after every edit, keystrokes included. */
-  onChange: (options: OptionListEditorOption[]) => void;
+  onChange: (options: OptionListOption[]) => void;
   /**
    * The list when an edit is done: a name left (blur) or confirmed with Enter, a hue picked, an
-   * option removed. An added option is not committed until it is named.
+   * option moved or removed. An added option is not committed until it is named.
    */
-  onCommit: (options: OptionListEditorOption[]) => void;
+  onCommit: (options: OptionListOption[]) => void;
+  /**
+   * `compact` — a field panel's list (name fields, trash or ⋯). `page` — a settings page's list
+   * (44px rows, the name as text until renamed, Inactive and Retired sections).
+   * @default "compact"
+   */
+  variant?: "compact" | "page";
+  /**
+   * The selectable rows move by drag, touch and keyboard. A move emits `onChange` with the new
+   * order, then `onCommit`.
+   * @default false
+   */
+  reorderable?: boolean;
+  /**
+   * Handle a row-menu action. Set, compact rows show the ⋯ menu in place of the trash button, and
+   * the menu offers Deactivate, Merge into… and See what uses it. Delete goes here too; without
+   * this prop Delete removes the option itself.
+   * @default undefined
+   */
+  onOptionAction?: (id: string, action: OptionListAction) => void;
+  /**
+   * The row-menu entries offered, in the menu's fixed order.
+   * @default every entry
+   */
+  menuItems?: readonly OptionListMenuItem[];
+  /**
+   * The list keeps at least one selectable option: the last one's Delete is disabled.
+   * @default false
+   */
+  minOne?: boolean;
+  /**
+   * The words for each semantic key's badge (`in_review` → "In review"). A key with no word shows
+   * no badge.
+   * @default undefined
+   */
+  semanticKeyLabels?: Record<string, string>;
+  /**
+   * `page` only: what the colour button shows for an option.
+   * @default the option's `StageDot`
+   */
+  marker?: (option: OptionListOption) => React.ReactNode;
+  /**
+   * Show the Add button (and the empty state's action). A host that adds from its own control
+   * turns it off.
+   * @default true
+   */
+  addable?: boolean;
+  /**
+   * The options are loading: skeleton rows in their place.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * Read only: no handles, menus, fields or Add; every name stays readable.
+   * @default false
+   */
+  disabled?: boolean;
   /**
    * Make an id for an added option.
    * @default crypto.randomUUID
@@ -90,18 +257,43 @@ export interface OptionListEditorProps {
   className?: string;
 }
 
+const isInactive = (o: OptionListOption) => o.state === "inactive";
+const isRetired = (o: OptionListOption) => o.state === "retired";
+const isSelectable = (o: OptionListOption) => !isInactive(o) && !isRetired(o);
+
 /**
- * `OptionListEditor` — a choice field's options as rows of hue, name and remove, with an add
- * button. `onChange` follows every keystroke; `onCommit` fires when an edit is done. Enter in a
- * name commits it (and never submits a form around the editor).
+ * `OptionListEditor` — an option list as rows, in a field panel (`compact`) or on a settings page
+ * (`page`): add, rename, reorder, colour, deactivate, merge, see what uses it, delete. `onChange`
+ * follows every edit; `onCommit` fires when an edit is done. Enter in a name commits it (and never
+ * submits a form around the editor).
  *
  * @example
  * <OptionListEditor options={options} onChange={setOptions} onCommit={save} />
+ * <OptionListEditor
+ *   variant="page"
+ *   reorderable
+ *   minOne
+ *   options={stages}
+ *   semanticKeyLabels={{ won: "Won" }}
+ *   onChange={setStages}
+ *   onCommit={save}
+ *   onOptionAction={(id, action) => open(action, id)}
+ * />
  */
 export function OptionListEditor({
   options,
   onChange,
   onCommit,
+  variant = "compact",
+  reorderable = false,
+  onOptionAction,
+  menuItems = ALL_MENU_ITEMS,
+  minOne = false,
+  semanticKeyLabels,
+  marker,
+  addable = true,
+  loading = false,
+  disabled = false,
   createId = () => crypto.randomUUID(),
   maxLength = 200,
   inMenu = false,
@@ -109,82 +301,493 @@ export function OptionListEditor({
   className,
 }: OptionListEditorProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const uid = React.useId();
+  const page = variant === "page";
   const list = [...options];
+  const selectable = list.filter(isSelectable);
+  const inactive = list.filter(isInactive);
+  const retired = page ? list.filter(isRetired) : [];
+  // The row being renamed on a page (its name turns into a field), with the name it had.
+  const [renaming, setRenaming] = React.useState<{
+    id: string;
+    original: string;
+  } | null>(null);
+  // Page rows named for the first time: they stay fields until the name is left or confirmed.
+  const [drafts, setDrafts] = React.useState<ReadonlySet<string>>(new Set());
+  const [colourOpen, setColourOpen] = React.useState<string | null>(null);
+  const inputs = React.useRef(new Map<string, HTMLInputElement>());
+  const [focusId, setFocusId] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!focusId) return;
+    // After a menu closes it hands focus back to its trigger; take it once that has settled.
+    const timer = window.setTimeout(() => {
+      inputs.current.get(focusId)?.focus();
+      setFocusId(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [focusId, options]);
+  // A row that arrives unnamed (Add here, or the host's own add) takes focus.
+  const seen = React.useRef<ReadonlySet<string> | null>(null);
+  React.useEffect(() => {
+    const before = seen.current;
+    seen.current = new Set(options.map((o) => o.id));
+    const fresh = before
+      ? options.find((o) => !before.has(o.id) && o.label === "")
+      : undefined;
+    if (fresh) setFocusId(fresh.id);
+  }, [options]);
+
   const set = (
     id: string,
-    patch: Partial<OptionListEditorOption>,
+    patch: Partial<OptionListOption>,
     commit: boolean,
   ) => {
     const next = list.map((o) => (o.id === id ? { ...o, ...patch } : o));
     onChange(next);
     if (commit) onCommit(next);
   };
+  const remove = (id: string) => {
+    const next = list.filter((o) => o.id !== id);
+    onChange(next);
+    onCommit(next);
+  };
+  const add = () => onChange([...list, { id: createId(), label: "" }]);
+  const endEdit = (id: string) => {
+    setRenaming((current) => (current?.id === id ? null : current));
+    setDrafts((current) => {
+      if (!current.has(id)) return current;
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+  };
+  /** After a page row's field closes, focus its colour button so the keyboard keeps its place. */
+  const refocusRow = (from: HTMLElement) => {
+    const row = from.closest<HTMLElement>(
+      '[data-slot="option-list-editor-row"], [data-slot="sortable-list-item"]',
+    );
+    window.setTimeout(() =>
+      row
+        ?.querySelector<HTMLElement>(
+          'button[data-slot="option-list-editor-marker"]',
+        )
+        ?.focus(),
+    );
+  };
+
+  const nameOf = (option: OptionListOption) =>
+    option.label || labels.option(list.indexOf(option) + 1);
+
+  const menuFor = (option: OptionListOption): RowAction[] => {
+    const offered = (item: OptionListMenuItem) => menuItems.includes(item);
+    const out: RowAction[] = [];
+    if (offered("rename"))
+      out.push({
+        label: labels.rename,
+        onSelect: () => {
+          if (page) setRenaming({ id: option.id, original: option.label });
+          setFocusId(option.id);
+        },
+      });
+    if (offered("colour"))
+      out.push({
+        label: labels.colour,
+        onSelect: () => setColourOpen(option.id),
+      });
+    if (onOptionAction) {
+      if (offered("deactivate"))
+        out.push(
+          isInactive(option)
+            ? {
+                label: labels.activate,
+                onSelect: () => onOptionAction(option.id, "activate"),
+              }
+            : {
+                label: labels.deactivate,
+                onSelect: () => onOptionAction(option.id, "deactivate"),
+              },
+        );
+      if (offered("merge"))
+        out.push({
+          label: labels.merge,
+          onSelect: () => onOptionAction(option.id, "merge"),
+        });
+      if (offered("usage"))
+        out.push({
+          label: labels.usage,
+          onSelect: () => onOptionAction(option.id, "usage"),
+        });
+    }
+    if (offered("delete") && !option.locked) {
+      const last = minOne && isSelectable(option) && selectable.length <= 1;
+      out.push({
+        label: labels.delete,
+        destructive: true,
+        separatorBefore: out.length > 0,
+        disabled: last,
+        onSelect: () =>
+          onOptionAction
+            ? onOptionAction(option.id, "delete")
+            : remove(option.id),
+      });
+    }
+    return out;
+  };
+
+  const rowActions = (option: OptionListOption) => {
+    if (disabled) return null;
+    const name = nameOf(option);
+    if (!page && !onOptionAction) {
+      if (option.locked) return null;
+      return (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          disabled={minOne && isSelectable(option) && selectable.length <= 1}
+          aria-label={labels.remove(name)}
+          onClick={() => remove(option.id)}
+        >
+          <Trash2 aria-hidden />
+        </Button>
+      );
+    }
+    return (
+      <RowActionsMenu
+        label={name}
+        actions={menuFor(option)}
+        actionsLabel={labels.actions}
+      />
+    );
+  };
+
+  const usageOf = (option: OptionListOption) =>
+    option.usage == null ? null : (
+      <span
+        data-slot="option-list-editor-usage"
+        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+      >
+        {option.usage}
+      </span>
+    );
+
+  const badgeOf = (option: OptionListOption) => {
+    const word = option.semanticKey
+      ? semanticKeyLabels?.[option.semanticKey]
+      : undefined;
+    return word ? (
+      <Badge
+        variant="outline"
+        data-slot="option-list-editor-key"
+        className="shrink-0"
+      >
+        {word}
+      </Badge>
+    ) : null;
+  };
+
+  const errorId = (option: OptionListOption) =>
+    `${uid}-error-${list.indexOf(option)}`;
+
+  const nameField = (option: OptionListOption, index: number) => (
+    <Input
+      ref={(node) => {
+        if (node) inputs.current.set(option.id, node);
+        else inputs.current.delete(option.id);
+      }}
+      value={option.label}
+      maxLength={maxLength}
+      disabled={disabled}
+      aria-label={labels.option(index + 1)}
+      aria-invalid={option.error ? true : undefined}
+      aria-describedby={option.error ? errorId(option) : undefined}
+      onChange={(event) => {
+        if (page && option.label === "" && !drafts.has(option.id))
+          setDrafts((current) => new Set(current).add(option.id));
+        set(option.id, { label: event.target.value }, false);
+      }}
+      onBlur={() => {
+        endEdit(option.id);
+        onCommit(list);
+      }}
+      onKeyDown={(event) => {
+        if (inMenu) stopMenuTyping(event);
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          if (page) refocusRow(event.currentTarget);
+          endEdit(option.id);
+          onCommit(list);
+        } else if (event.key === "Escape" && page && !inMenu) {
+          // Escape puts the name back (an unnamed new row goes away) without saving.
+          event.preventDefault();
+          refocusRow(event.currentTarget);
+          endEdit(option.id);
+          if (renaming?.id === option.id) {
+            set(option.id, { label: renaming.original }, false);
+          } else if (drafts.has(option.id) || !option.label) {
+            onChange(list.filter((o) => o.id !== option.id));
+          }
+        }
+      }}
+    />
+  );
+
+  const errorOf = (option: OptionListOption) =>
+    option.error ? (
+      <p
+        id={errorId(option)}
+        data-slot="option-list-editor-error"
+        className="text-xs text-destructive-text"
+      >
+        {option.error}
+      </p>
+    ) : null;
+
+  const colourControl = (option: OptionListOption, readOnly: boolean) => {
+    const name = nameOf(option);
+    if (!page && disabled)
+      return (
+        <span
+          data-slot="option-list-editor-marker"
+          className="flex size-7 shrink-0 items-center justify-center"
+        >
+          <StageDot hue={option.hue ?? "neutral"} />
+        </span>
+      );
+    if (!page)
+      return (
+        <ColorPicker
+          colors={HUE_COLORS}
+          value={option.hue ?? ""}
+          disabled={disabled}
+          open={colourOpen === option.id ? true : undefined}
+          onOpenChange={(open) => {
+            if (!open && colourOpen === option.id) setColourOpen(null);
+          }}
+          onValueChange={(hue) => set(option.id, { hue: hue as ChipHue }, true)}
+          aria-label={labels.hue(name)}
+        />
+      );
+    const shown = marker ? (
+      marker(option)
+    ) : (
+      <StageDot hue={option.hue ?? "neutral"} />
+    );
+    if (readOnly || disabled)
+      return (
+        <span
+          data-slot="option-list-editor-marker"
+          className="flex size-7 shrink-0 items-center justify-center"
+        >
+          {shown}
+        </span>
+      );
+    return (
+      <ColorPicker
+        colors={HUE_COLORS}
+        value={option.hue ?? ""}
+        open={colourOpen === option.id}
+        onOpenChange={(open) => setColourOpen(open ? option.id : null)}
+        closeOnSelect
+        onValueChange={(hue) => set(option.id, { hue: hue as ChipHue }, true)}
+        trigger={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={labels.hue(name)}
+            data-slot="option-list-editor-marker"
+            className="w-auto min-w-7 gap-1 px-1.5"
+          >
+            {shown}
+          </Button>
+        }
+      />
+    );
+  };
+
+  /** A row's content: everything but its handle and actions. */
+  const rowContent = (option: OptionListOption, readOnly = false) => {
+    const index = list.indexOf(option);
+    if (!page)
+      return (
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            {colourControl(option, readOnly)}
+            {disabled ? (
+              <span
+                data-slot="option-list-editor-name"
+                className="min-w-0 flex-1 truncate text-sm"
+              >
+                {option.label}
+              </span>
+            ) : (
+              nameField(option, index)
+            )}
+            {badgeOf(option)}
+            {usageOf(option)}
+          </div>
+          {errorOf(option)}
+        </div>
+      );
+    const editing =
+      !readOnly &&
+      !disabled &&
+      (renaming?.id === option.id ||
+        option.label === "" ||
+        drafts.has(option.id));
+    return (
+      <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
+        {colourControl(option, readOnly)}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {editing ? (
+            nameField(option, index)
+          ) : (
+            <span
+              data-slot="option-list-editor-name"
+              className={cn(
+                "min-w-0 truncate text-sm",
+                readOnly && "text-muted-foreground",
+              )}
+            >
+              {option.label}
+            </span>
+          )}
+          {errorOf(option)}
+        </div>
+        {badgeOf(option)}
+        {usageOf(option)}
+      </div>
+    );
+  };
+
+  const plainRow = (option: OptionListOption, readOnly = false) => (
+    <li
+      key={option.id}
+      data-slot="option-list-editor-row"
+      data-state={option.state ?? "selectable"}
+      className={cn("flex items-center gap-2", page && "min-h-11 px-1")}
+    >
+      {rowContent(option, readOnly)}
+      {readOnly ? null : rowActions(option)}
+    </li>
+  );
+
+  const heading = (text: string) => (
+    <p
+      data-slot="option-list-editor-heading"
+      className={cn(
+        "text-xs text-muted-foreground",
+        page ? "px-1 pt-2" : "pt-1",
+      )}
+    >
+      {text}
+    </p>
+  );
+
+  const rowsGap = page ? "flex flex-col" : "flex flex-col gap-2";
+
+  let body: React.ReactNode;
+  if (loading) {
+    body = (
+      <div
+        data-slot="option-list-editor-loading"
+        aria-busy="true"
+        className={rowsGap}
+      >
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className={page ? "h-11" : "h-9"} />
+        ))}
+      </div>
+    );
+  } else if (list.length === 0 && !inMenu) {
+    body = (
+      <Empty size="sm" data-slot="option-list-editor-empty">
+        <EmptyHeader>
+          <EmptyTitle>{labels.empty}</EmptyTitle>
+        </EmptyHeader>
+        {addable && !disabled ? (
+          <EmptyContent>
+            <Button type="button" variant="outline" size="sm" onClick={add}>
+              <Plus aria-hidden />
+              {labels.add}
+            </Button>
+          </EmptyContent>
+        ) : null}
+      </Empty>
+    );
+  } else {
+    body = (
+      <>
+        {reorderable && !disabled && selectable.length > 0 ? (
+          <SortableList
+            aria-label={labels.list}
+            items={selectable}
+            flush={!page}
+            handle="auto"
+            onReorder={({ id, to }) => {
+              const ids = selectable.map((o) => o.id).filter((x) => x !== id);
+              ids.splice(to.index, 0, id);
+              const byId = new Map(list.map((o) => [o.id, o]));
+              const next = [
+                ...ids.map((x) => byId.get(x)!),
+                ...list.filter((o) => !isSelectable(o)),
+              ];
+              onChange(next);
+              onCommit(next);
+            }}
+            renderItem={(option) => rowContent(option)}
+            renderActions={(option) => rowActions(option)}
+          />
+        ) : selectable.length > 0 ? (
+          <ul aria-label={labels.list} className={rowsGap}>
+            {selectable.map((option) => plainRow(option))}
+          </ul>
+        ) : null}
+        {inactive.length > 0 ? (
+          <>
+            {heading(labels.inactive)}
+            <ul aria-label={labels.inactive} className={rowsGap}>
+              {inactive.map((option) => plainRow(option))}
+            </ul>
+          </>
+        ) : null}
+        {retired.length > 0 ? (
+          <>
+            {heading(labels.retired)}
+            <ul aria-label={labels.retired} className={rowsGap}>
+              {retired.map((option) => plainRow(option, true))}
+            </ul>
+          </>
+        ) : null}
+      </>
+    );
+  }
+
+  const showFooter =
+    addable && !disabled && !loading && !(list.length === 0 && !inMenu);
+
   return (
     <div
       data-slot="option-list-editor"
+      data-variant={variant}
+      data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
       className={cn("flex flex-col gap-2", inMenu && "w-70", className)}
     >
-      <ul className="flex flex-col gap-2">
-        {list.map((option, index) => {
-          const name = option.label || `option ${index + 1}`;
-          return (
-            <li
-              key={option.id}
-              data-slot="option-list-editor-row"
-              className="flex items-center gap-2"
-            >
-              <ColorPicker
-                colors={HUE_COLORS}
-                value={option.hue ?? ""}
-                onValueChange={(hue) =>
-                  set(option.id, { hue: hue as ChipHue }, true)
-                }
-                aria-label={labels.hue(name)}
-              />
-              <Input
-                value={option.label}
-                maxLength={maxLength}
-                aria-label={labels.option(index + 1)}
-                onChange={(event) =>
-                  set(option.id, { label: event.target.value }, false)
-                }
-                onBlur={() => onCommit(list)}
-                onKeyDown={(event) => {
-                  if (inMenu) stopMenuTyping(event);
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    onCommit(list);
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={labels.remove(name)}
-                onClick={() => {
-                  const next = list.filter((o) => o.id !== option.id);
-                  onChange(next);
-                  onCommit(next);
-                }}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="self-start"
-        onClick={() => onChange([...list, { id: createId(), label: "" }])}
-      >
-        <Plus aria-hidden />
-        {labels.add}
-      </Button>
+      {body}
+      {showFooter ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={add}
+        >
+          <Plus aria-hidden />
+          {labels.add}
+        </Button>
+      ) : null}
     </div>
   );
 }

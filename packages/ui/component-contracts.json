@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 852,
-    "components": 252,
+    "totalRegistryItems": 855,
+    "components": 255,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -21,10 +21,10 @@
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 23,
-    "Forms/editing": 41,
+    "Core controls": 24,
+    "Forms/editing": 42,
     "Navigation/layout": 27,
-    "Overlays": 23,
+    "Overlays": 24,
     "Data display": 65,
     "Content/marketing": 14,
     "Shared internals": 6,
@@ -57,7 +57,8 @@
       "kbd",
       "relative-time",
       "toggle",
-      "toggle-group"
+      "toggle-group",
+      "stage-dot"
     ],
     "Forms/editing": [
       "auto-save-input",
@@ -100,7 +101,8 @@
       "time-field",
       "recurrence-picker",
       "accent",
-      "suggestion-chip"
+      "suggestion-chip",
+      "status-group-editor"
     ],
     "Navigation/layout": [
       "accordion",
@@ -154,7 +156,8 @@
       "sheet",
       "shortcut-overlay",
       "toast",
-      "tooltip"
+      "tooltip",
+      "option-merge-dialog"
     ],
     "Data display": [
       "activity-feed",
@@ -10906,7 +10909,7 @@
       "name": "chip",
       "registryType": "registry:ui",
       "title": "Chip",
-      "summary": "The one labelled pill primitive — 10 decorative hues, two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
+      "summary": "The one labelled pill primitive — eleven decorative hues, two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
       "status": "stable",
       "since": "0.7.0",
       "family": "display",
@@ -36300,7 +36303,7 @@
       "name": "option-list-editor",
       "registryType": "registry:ui",
       "title": "Option List Editor",
-      "summary": "Edits a choice field's options as rows — a hue, a name, remove, and add — holding no state of its own.",
+      "summary": "The one editor for every option list — add, rename, reorder, colour, deactivate, merge, see what uses it, delete — compact or page.",
       "status": "stable",
       "since": "0.26.0",
       "family": "form",
@@ -36341,6 +36344,42 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "OptionListAction",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/option-list-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OptionListMenuItem",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/option-list-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OptionListOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/option-list-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OptionListOptionState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/option-list-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -36391,7 +36430,13 @@
         "@vegastack/chip",
         "@vegastack/color-picker",
         "@vegastack/dropdown-menu-form",
-        "@vegastack/input"
+        "@vegastack/input",
+        "@vegastack/badge",
+        "@vegastack/data-table-parts",
+        "@vegastack/empty",
+        "@vegastack/skeleton",
+        "@vegastack/sortable-list",
+        "@vegastack/stage-dot"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -36412,8 +36457,31 @@
         "OptionListEditor": {
           "attributes": [
             {
+              "name": "data-disabled",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["option-list-editor", "option-list-editor-row"]
+              "values": [
+                "option-list-editor",
+                "option-list-editor-empty",
+                "option-list-editor-error",
+                "option-list-editor-heading",
+                "option-list-editor-key",
+                "option-list-editor-loading",
+                "option-list-editor-marker",
+                "option-list-editor-name",
+                "option-list-editor-row",
+                "option-list-editor-usage"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": ["selectable"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -49466,7 +49534,7 @@
       "name": "status-icon",
       "registryType": "registry:ui",
       "title": "Status Icon",
-      "summary": "A small workflow status icon in Linear's set — backlog, todo, in progress, in review, done, canceled, duplicate, triage — plus planned and paused for plans, each a hand-drawn 16-unit glyph in a semantic color.",
+      "summary": "A status's glyph by its group, refined by a semantic key, in the status's workspace hue.",
       "status": "stable",
       "since": "0.1.0",
       "family": "data-display",
@@ -49499,6 +49567,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "StatusGroup",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/status-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusSemanticKey",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/status-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -49567,7 +49653,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/status-icon",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/chip"],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.39.0",
@@ -49587,8 +49673,20 @@
         "StatusIcon": {
           "attributes": [
             {
+              "name": "data-group",
+              "values": []
+            },
+            {
+              "name": "data-hue",
+              "values": []
+            },
+            {
               "name": "data-icon-tone",
               "values": [""]
+            },
+            {
+              "name": "data-semantic-key",
+              "values": []
             },
             {
               "name": "data-size",
@@ -49597,10 +49695,6 @@
             {
               "name": "data-slot",
               "values": ["status-icon"]
-            },
-            {
-              "name": "data-status",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -50892,7 +50986,7 @@
       "name": "tag-group",
       "registryType": "registry:ui",
       "title": "Tag Group",
-      "summary": "Hue-tinted label chips on the 10-hue tag palette, with +N overflow collapsing and removable tags.",
+      "summary": "Hue-tinted label chips on the tag palette, with +N overflow collapsing and removable tags.",
       "status": "stable",
       "since": "0.3.0",
       "family": "display",
@@ -56279,6 +56373,453 @@
                 "suggestion-chip-reason",
                 "suggestion-chip-row"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "stage-dot",
+      "registryType": "registry:ui",
+      "title": "Stage Dot",
+      "summary": "An 8px dot in a stage's hue, beside the stage's name in a list, on a board card or in an outline badge.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "data-display",
+      "wave": "Core controls",
+      "sourceFiles": ["packages/ui/registry/ui/stage-dot.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StageDot",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/stage-dot.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a composition; no single host element takes a ref."
+          }
+        },
+        {
+          "name": "StageDotProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/stage-dot.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "empty", "focused"],
+          "evidence": "packages/ui/registry/ui/stage-dot.tsx + packages/ui/registry/ui/stage-dot.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/stage-dot.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover"],
+          "evidence": "packages/ui/registry/ui/stage-dot.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Shrinks with its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/stage-dot",
+      "registryDependencies": ["@vegastack/chip"],
+      "npmDependencies": [
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/stage-dot.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "stage-dot",
+      "dataAttributes": {
+        "StageDot": {
+          "attributes": [
+            {
+              "name": "data-hue",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["stage-dot"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "option-merge-dialog",
+      "registryType": "registry:ui",
+      "title": "Option Merge Dialog",
+      "summary": "Merges one option into another of the same list: pick the target, see what moves per kind of record, confirm.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/option-merge-dialog.tsx"],
+      "publicSymbols": [
+        {
+          "name": "OptionMergeDialog",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/option-merge-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a composition; no single host element takes a ref."
+          }
+        },
+        {
+          "name": "OptionMergeDialogProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/option-merge-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "OptionMergeDialogOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/option-merge-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "OptionMergeDialogLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/option-merge-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "empty", "focused"],
+          "evidence": "packages/ui/registry/ui/option-merge-dialog.tsx + packages/ui/registry/ui/option-merge-dialog.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/option-merge-dialog.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover"],
+          "evidence": "packages/ui/registry/ui/option-merge-dialog.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Shrinks with its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/option-merge-dialog",
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/field",
+        "@vegastack/responsive-dialog",
+        "@vegastack/select",
+        "@vegastack/stage-dot"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/option-merge-dialog.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "option-merge-dialog",
+      "dataAttributes": {
+        "OptionMergeDialog": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "option-merge-dialog",
+                "option-merge-dialog-error",
+                "option-merge-dialog-moves",
+                "option-merge-dialog-target"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "status-group-editor",
+      "registryType": "registry:ui",
+      "title": "Status Group Editor",
+      "summary": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/status-group-editor.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StatusGroupEditor",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a composition; no single host element takes a ref."
+          }
+        },
+        {
+          "name": "StatusDeleteDialog",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a composition; no single host element takes a ref."
+          }
+        },
+        {
+          "name": "StatusGroupEditorProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusDeleteDialogProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusBindingKey",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusDeleteDialogLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusDeleteDialogRebind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusDeleteDialogTarget",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusGroupEditorBinding",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusGroupEditorGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusGroupEditorLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-group-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "empty", "focused"],
+          "evidence": "packages/ui/registry/ui/status-group-editor.tsx + packages/ui/registry/ui/status-group-editor.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/status-group-editor.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover"],
+          "evidence": "packages/ui/registry/ui/status-group-editor.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Shrinks with its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/status-group-editor",
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/field",
+        "@vegastack/option-list-editor",
+        "@vegastack/responsive-dialog",
+        "@vegastack/select",
+        "@vegastack/skeleton",
+        "@vegastack/stage-dot",
+        "@vegastack/status-icon"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/status-group-editor.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "status-group-editor",
+      "dataAttributes": {
+        "StatusGroupEditor": {
+          "attributes": [
+            {
+              "name": "data-disabled",
+              "values": [""]
+            },
+            {
+              "name": "data-group",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "status-group-editor",
+                "status-group-editor-binding",
+                "status-group-editor-defaults",
+                "status-group-editor-group"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "StatusDeleteDialog": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["status-delete-dialog", "status-delete-dialog-error"]
             }
           ],
           "cssVariables": []

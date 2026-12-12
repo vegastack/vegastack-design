@@ -1,0 +1,104 @@
+---
+title: Status Group Editor
+description: A record kind's statuses in their fixed groups, with Add status, reordering, the default bindings and the delete-and-move dialog.
+audience: public
+registry: status-group-editor
+status: stable
+since: 0.159.0
+a11y: labelled group regions; keyboard reorder; labelled pickers
+preview: statusGroupEditor
+---
+
+## Install
+
+<InstallSteps name="status-group-editor" />
+
+## Usage
+
+```tsx
+import {
+  StatusDeleteDialog,
+  StatusGroupEditor,
+} from "@/components/ui/status-group-editor";
+
+<StatusGroupEditor
+  groups={groups}
+  bindings={bindings}
+  semanticKeyLabels={{ in_review: "In review", duplicate: "Duplicate" }}
+  onAdd={addStatus}
+  onChange={setStatuses}
+  onCommit={saveStatuses}
+  onStatusDelete={askWhereRecordsMove}
+  onBindingChange={bind}
+/>;
+```
+
+Each group is a box: its name, **Add status**, and its statuses as an `OptionListEditor` page list
+(grip, glyph, name, semantic-key badge, usage, ⋯). Statuses are renamed, recoloured, moved within
+their group and deleted — never deactivated or merged. A group keeps at least one status: its last
+one's Delete is disabled. A `single` group (Triage) holds exactly one: no Add, no Delete. A `locked`
+(built-in) status has no Delete. Under the groups, **Defaults** binds each moment of the list to a
+status.
+
+Delete hands the status to the host, which opens `StatusDeleteDialog`: where its records move (the
+same group) and, for each binding that points at it, the status that takes its place.
+
+## Anatomy
+
+<Anatomy name="status-group-editor" />
+
+## Examples
+
+### Task statuses
+
+<ComponentPreview
+  name="statusGroupEditor"
+  file="components/preview/status-group-editor.tsx"
+/>
+
+### Deal stages
+
+With `hues`, each colour button is the stage's `StageDot` and a chevron.
+
+<ComponentPreview
+  name="statusGroupEditorStages"
+  file="components/preview/status-group-editor.tsx"
+/>
+
+### Loading and read only
+
+<ComponentPreview
+  name="statusGroupEditorStates"
+  file="components/preview/status-group-editor.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/status-group-editor.tsx"
+  name="StatusGroupEditorProps"
+/>
+
+### StatusDeleteDialog
+
+<ApiTable
+  path="../../packages/ui/registry/ui/status-group-editor.tsx"
+  name="StatusDeleteDialogProps"
+/>
+
+## Accessibility
+
+- Each group is a region named by its heading; its list and Add button carry the group's name.
+- Reordering is `SortableList`'s: Space on a handle lifts the row, the arrows move it, every step
+  is announced.
+- Each binding's picker is labelled by its moment ("On create").
+- `StatusDeleteDialog`'s confirm stays disabled until every shown picker has a value.
+
+<StatesTested name="status-group-editor" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass each status's usage and let Delete ask where its records move."
+  dont="Add a line under a group explaining what it does; its name and glyph say it."
+/>

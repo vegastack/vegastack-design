@@ -57,6 +57,7 @@ export function chipHues(): ReactNode {
             "pink",
             "magenta",
             "purple",
+            "gray",
           ] as const
         ).map((hue) => (
           <Chip key={hue} hue={hue}>

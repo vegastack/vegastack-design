@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 164,
+    "total": 167,
     "fromExtras": 40
   },
   "items": {
@@ -1307,6 +1307,24 @@
       "family": "forms",
       "source": "Regent catch-up plan DS-3 (brief:L1367\u20131374) \u2014 operator batch approval 12-12-2026 \"Approve, go dark to end\"",
       "rationale": "Upstream has no suggestion chip. Ours: RecordChip's SplitChip shell with a dashed border, upstream button and tooltip for \u00d7; no patch."
+    },
+    "stage-dot": {
+      "disposition": "keep",
+      "family": "data-display",
+      "source": "VegaStack web app work-structure plan SDS-1 (boards F6, D1) \u2014 operator 12-12-2026, \"Approve, go dark to end\"",
+      "rationale": "Upstream has no stage marker. A server-safe 8px dot on the tag hues; no patch."
+    },
+    "option-merge-dialog": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "VegaStack web app work-structure plan SDS-1 (board F4b) \u2014 operator 12-12-2026, \"Approve, go dark to end\"",
+      "rationale": "Upstream has no merge step. ResponsiveDialog with a Select of targets and the moves per kind; no patch."
+    },
+    "status-group-editor": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "VegaStack web app work-structure plan SDS-1 (boards F5, F5b, F6) \u2014 operator 12-12-2026, \"Approve, go dark to end\"",
+      "rationale": "Upstream has no status editor. Group boxes over our option-list-editor, a Defaults list of Selects and a ResponsiveDialog for delete; no patch."
     }
   }
 }

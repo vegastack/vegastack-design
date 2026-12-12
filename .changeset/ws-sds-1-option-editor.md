@@ -1,0 +1,6 @@
+---
+"@vegastack/ui": minor
+"@vegastack/design-tokens": minor
+---
+
+⚠️ **StatusIcon** draws a status by its group, in its colour (COL-30): `group` (triage, backlog, unstarted, planned, started, completed, canceled, open, won, lost, new, working, qualified, disqualified, active, inactive), `semanticKey` (`in_review`, `duplicate`, `paused` draw their own glyph) and `hue` (the glyph takes `text-tag-{hue}-text`). The `status` prop and its keys are gone, `blocked` and `cancelled` with them: `todo` is `group="unstarted"`, `progress` `group="started"`, `review` `group="started" semanticKey="in_review"`, `done` `group="completed"`, `duplicate` `group="canceled" semanticKey="duplicate"`, `paused` `group="planned" semanticKey="paused"`. 🧩 **OptionListEditor** is the one editor for every option list: `variant="page"`, `reorderable`, option states (selectable, inactive, retired), usage, semantic-key badges, the row menu (Rename, Colour, Deactivate, Merge into…, See what uses it, Delete) through `onOptionAction`, `locked`, `minOne`, `error`, loading, empty and disabled; today's props render as before. New **OptionMergeDialog**, **StatusGroupEditor** with **StatusDeleteDialog**, and **StageDot** (an 8px stage dot). 🔧 Gray is a hue (COL-29): new `tag-gray`, `tag-gray-subtle` and `tag-gray-text` tokens, `ChipHue` and `HUE_COLORS` gain `gray`.

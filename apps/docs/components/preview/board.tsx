@@ -10,6 +10,20 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+/** Each status of this demo as its group and semantic key. */
+const STATUS_ICON = {
+  backlog: { group: "backlog" },
+  todo: { group: "unstarted" },
+  progress: { group: "started" },
+  review: { group: "started", semanticKey: "in_review" },
+  done: { group: "completed" },
+  canceled: { group: "canceled" },
+  duplicate: { group: "canceled", semanticKey: "duplicate" },
+  triage: { group: "triage" },
+  planned: { group: "planned" },
+  paused: { group: "planned", semanticKey: "paused" },
+} as const;
+
 interface Deal {
   id: string;
   name: string;
@@ -632,7 +646,7 @@ export function boardHeaderAdd(): ReactNode {
     LINEAR_LANES.map((lane, index) => ({
       id: lane.id,
       title: lane.title,
-      icon: <StatusIcon status={lane.id} size="sm" label="" />,
+      icon: <StatusIcon {...STATUS_ICON[lane.id]} size="sm" label="" />,
       items: (TASKS[index]?.items ?? []).slice(0, 2),
       hideable: true,
     })),
@@ -669,7 +683,12 @@ export function boardHeaderAdd(): ReactNode {
             surface={false}
             title={task.title}
             eyebrow={task.meeting ? "↳ Harbour Tower handover" : undefined}
-            status={<StatusIcon status={column.id as LinearStatus} size="sm" />}
+            status={
+              <StatusIcon
+                {...STATUS_ICON[column.id as LinearStatus]}
+                size="sm"
+              />
+            }
             aside={
               <PersonAvatar
                 person={{ name: OWNERS[task.owner] ?? task.owner }}

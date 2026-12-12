@@ -27,24 +27,100 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 // Copied INTO apps/docs via `shadcn add @vegastack/status-icon` (dogfoods the registry) → auto-scanned.
-import { StatusIcon } from "@/components/ui/status-icon";
+import {
+  StatusIcon,
+  type StatusGroup,
+  type StatusSemanticKey,
+} from "@/components/ui/status-icon";
+import type { ChipHue } from "@/components/ui/chip";
 
 export function statusIcon(): ReactNode {
   return (
     <Wrapper>
-      <StatusIcon status="progress" />
+      <StatusIcon group="started" />
     </Wrapper>
   );
 }
 
+/** Every group, in each record kind's order, then the three semantic keys. */
+const GROUPS: StatusGroup[] = [
+  "triage",
+  "backlog",
+  "unstarted",
+  "planned",
+  "started",
+  "completed",
+  "canceled",
+  "open",
+  "won",
+  "lost",
+  "new",
+  "working",
+  "qualified",
+  "disqualified",
+  "active",
+  "inactive",
+];
+const KEYS: { group: StatusGroup; semanticKey: StatusSemanticKey }[] = [
+  { group: "started", semanticKey: "in_review" },
+  { group: "canceled", semanticKey: "duplicate" },
+  { group: "planned", semanticKey: "paused" },
+];
+
 export function statusIconStates(): ReactNode {
   return (
-    <Wrapper>
-      {STATUSES.map((s) => (
-        <StatusIcon key={s.value} status={s.value} />
-      ))}
-      {PLAN_STATUSES.map((status) => (
-        <StatusIcon key={status} status={status} />
+    <Wrapper className="flex-col items-start gap-3">
+      <div className="flex flex-wrap gap-3">
+        {GROUPS.map((group) => (
+          <span key={group} className="flex items-center gap-2 text-sm">
+            <StatusIcon group={group} size="sm" label="" />
+            {group}
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        {KEYS.map((k) => (
+          <span key={k.semanticKey} className="flex items-center gap-2 text-sm">
+            <StatusIcon {...k} size="sm" label="" />
+            {k.semanticKey}
+          </span>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+const HUES: ChipHue[] = [
+  "neutral",
+  "blue",
+  "cyan",
+  "green",
+  "lime",
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "magenta",
+  "purple",
+  "gray",
+];
+
+/** A status in its workspace colour: the glyph takes the hue's tag ink. */
+export function statusIconHues(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start gap-3">
+      {(["started", "completed", "canceled"] as const).map((group) => (
+        <div key={group} className="flex flex-wrap gap-3">
+          {HUES.map((hue) => (
+            <StatusIcon
+              key={hue}
+              group={group}
+              hue={hue}
+              size="sm"
+              label={`${group}, ${hue}`}
+            />
+          ))}
+        </div>
       ))}
     </Wrapper>
   );
@@ -53,8 +129,8 @@ export function statusIconStates(): ReactNode {
 export function statusIconAnimated(): ReactNode {
   return (
     <Wrapper>
-      <StatusIcon status="progress" />
-      <StatusIcon status="progress" animated />
+      <StatusIcon group="started" />
+      <StatusIcon group="started" animated />
     </Wrapper>
   );
 }
@@ -62,10 +138,10 @@ export function statusIconAnimated(): ReactNode {
 export function statusIconSizes(): ReactNode {
   return (
     <Wrapper>
-      <StatusIcon status="done" size="xs" />
-      <StatusIcon status="done" size="sm" />
-      <StatusIcon status="done" size="md" />
-      <StatusIcon status="done" size="lg" />
+      <StatusIcon group="completed" size="xs" />
+      <StatusIcon group="completed" size="sm" />
+      <StatusIcon group="completed" size="md" />
+      <StatusIcon group="completed" size="lg" />
     </Wrapper>
   );
 }
@@ -75,7 +151,7 @@ export function statusIconWithLabel(): ReactNode {
     <Wrapper className="flex-col items-start gap-3">
       {STATUSES.map((s) => (
         <span key={s.value} className="flex items-center gap-2 text-sm">
-          <StatusIcon status={s.value} size="sm" label="" />
+          <StatusIcon {...s.icon} size="sm" label="" />
           {s.label}
         </span>
       ))}
@@ -90,11 +166,7 @@ export function statusIconStatusSizeMatrix(): ReactNode {
       <div className="grid grid-cols-4 gap-6">
         {STATUSES.map((s) =>
           sizes.map((size) => (
-            <StatusIcon
-              key={`${s.value}-${size}`}
-              status={s.value}
-              size={size}
-            />
+            <StatusIcon key={`${s.value}-${size}`} {...s.icon} size={size} />
           )),
         )}
       </div>
@@ -112,19 +184,42 @@ type Status =
   | "duplicate"
   | "triage";
 
-const STATUSES: { value: Status; label: string; key: string }[] = [
-  { value: "backlog", label: "Backlog", key: "1" },
-  { value: "todo", label: "Todo", key: "2" },
-  { value: "progress", label: "In progress", key: "3" },
-  { value: "review", label: "In review", key: "4" },
-  { value: "done", label: "Done", key: "5" },
-  { value: "canceled", label: "Canceled", key: "6" },
-  { value: "duplicate", label: "Duplicate", key: "7" },
-  { value: "triage", label: "Triage", key: "0" },
+/** A task list's statuses: each a name, its group and semantic key, and a menu shortcut. */
+const STATUSES: {
+  value: Status;
+  label: string;
+  key: string;
+  icon: { group: StatusGroup; semanticKey?: StatusSemanticKey };
+}[] = [
+  { value: "backlog", label: "Backlog", key: "1", icon: { group: "backlog" } },
+  { value: "todo", label: "Todo", key: "2", icon: { group: "unstarted" } },
+  {
+    value: "progress",
+    label: "In progress",
+    key: "3",
+    icon: { group: "started" },
+  },
+  {
+    value: "review",
+    label: "In review",
+    key: "4",
+    icon: { group: "started", semanticKey: "in_review" },
+  },
+  { value: "done", label: "Done", key: "5", icon: { group: "completed" } },
+  {
+    value: "canceled",
+    label: "Canceled",
+    key: "6",
+    icon: { group: "canceled" },
+  },
+  {
+    value: "duplicate",
+    label: "Duplicate",
+    key: "7",
+    icon: { group: "canceled", semanticKey: "duplicate" },
+  },
+  { value: "triage", label: "Triage", key: "0", icon: { group: "triage" } },
 ];
-
-/** The two statuses for plans (an initiative): not started yet, and on hold. */
-const PLAN_STATUSES = ["planned", "paused"] as const;
 
 /**
  * Recipe: Status menu — DropdownMenu + StatusIcon + DropdownMenuShortcut. Keys 1–7 and 0 pick a
@@ -155,7 +250,7 @@ function StatusMenuDemo() {
             />
           }
         >
-          <StatusIcon status={status} size="sm" label="" />
+          <StatusIcon {...current.icon} size="sm" label="" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-44"
@@ -169,7 +264,7 @@ function StatusMenuDemo() {
         >
           {STATUSES.map((s) => (
             <DropdownMenuItem key={s.value} onClick={() => setStatus(s.value)}>
-              <StatusIcon status={s.value} size="sm" label="" />
+              <StatusIcon {...s.icon} size="sm" label="" />
               {s.label}
               <DropdownMenuShortcut>{s.key}</DropdownMenuShortcut>
             </DropdownMenuItem>
@@ -191,7 +286,7 @@ export function statusIconSelect(): ReactNode {
         <SelectContent>
           {STATUSES.map((s) => (
             <SelectItem key={s.value} value={s.value}>
-              <StatusIcon status={s.value} size="sm" label="" />
+              <StatusIcon {...s.icon} size="sm" label="" />
               {s.label}
             </SelectItem>
           ))}
@@ -216,7 +311,7 @@ export function statusIconCombobox(): ReactNode {
             <ComboboxList>
               {(s: (typeof STATUSES)[number]) => (
                 <ComboboxItem key={s.value} value={s}>
-                  <StatusIcon status={s.value} size="sm" label="" />
+                  <StatusIcon {...s.icon} size="sm" label="" />
                   {s.label}
                 </ComboboxItem>
               )}

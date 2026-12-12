@@ -1,4 +1,4 @@
-// @vegastack icon-picker@0.158.7 sha256-AKfFaq3SiNCGNAGAXJC9uvxVQ5MX8JEYF7xPh7pW7Ns=
+// @vegastack icon-picker@0.158.7 sha256-h2EibTMp+IoYGT6H1jJShNMZcd/v8a24T9h/n8zIh4I=
 
 "use client";
 import * as React from "react";
@@ -31,6 +31,9 @@ import {
   EMOJI_CATEGORY_ICONS,
 } from "@/components/ui/picker-panel";
 import { useEmojiData } from "@/components/ui/emoji-picker";
+
+/** The hues an icon takes: `AvatarHue`s, so every tag hue except gray (a `ChipHue` only, COL-29). */
+const ICON_HUES = HUE_COLORS.filter((colour) => colour.name !== "gray");
 
 /** Modes offered by the generic identity picker. */
 export type IconPickerMode = "icon" | "emoji";
@@ -125,7 +128,7 @@ export function IconPicker({
     const stored = readPickerPreference(`${namespace}:hue`);
     setPreferredHue(
       typeof stored === "string" &&
-        HUE_COLORS.some((colour) => colour.name === stored)
+        ICON_HUES.some((colour) => colour.name === stored)
         ? (stored as AvatarHue)
         : null,
     );
@@ -194,7 +197,7 @@ export function IconPicker({
   };
   const hueOptions: readonly { name: AvatarHue | null; label: string }[] = [
     { name: null, label: "No colour" },
-    ...HUE_COLORS.map((colour) => ({
+    ...ICON_HUES.map((colour) => ({
       name: colour.name as AvatarHue,
       label: colour.label,
     })),
@@ -241,7 +244,7 @@ export function IconPicker({
       >
         {hueOptions.map((option, index) => {
           const checked = option.name === (effectiveHue ?? null);
-          const swatch = HUE_COLORS.find(
+          const swatch = ICON_HUES.find(
             (colour) => colour.name === option.name,
           );
           return (

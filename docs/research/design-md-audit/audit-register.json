@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "c0c9bca0ece21969299bbb011976ae25efae0b5c2da2eca5b3dfbee16770a5be",
+  "contractSha256": "d0a4317a4e08e3b002e5f097bdc929001b99d44d1df11a5e5731cb7a92e1cbfb",
   "expectedCounts": {
-    "totalRegistryItems": 852,
-    "components": 252,
+    "totalRegistryItems": 855,
+    "components": 255,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -2805,6 +2805,39 @@
         "packages/ui/registry/ui/suggestion-chip.tsx"
       ],
       "docsSlug": "/docs/components/suggestion-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "stage-dot",
+      "inventoryClass": "component",
+      "wave": "Core controls",
+      "family": "data-display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/stage-dot.tsx"
+      ],
+      "docsSlug": "/docs/components/stage-dot",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "option-merge-dialog",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/option-merge-dialog.tsx"
+      ],
+      "docsSlug": "/docs/components/option-merge-dialog",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "status-group-editor",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/status-group-editor.tsx"
+      ],
+      "docsSlug": "/docs/components/status-group-editor",
       "contractStatus": "reconciled"
     },
     {

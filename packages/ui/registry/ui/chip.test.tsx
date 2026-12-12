@@ -57,6 +57,7 @@ test("every hue resolves to its own three token classes", async () => {
     "pink",
     "magenta",
     "purple",
+    "gray",
   ] as const;
   const screen = await render(
     <div>

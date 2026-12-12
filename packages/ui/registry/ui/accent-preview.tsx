@@ -1,4 +1,4 @@
-// @vegastack accent@0.158.7 sha256-omXaOK5moRq3TJQT8Vka64novZgE6gGWtecLot0QAA0=
+// @vegastack accent@0.158.7 sha256-wF3O04zNY4nFX74+mgv8Tm07EkDK0rYhgWdXOBQVhg4=
 
 import * as React from "react";
 import { Inbox, ListTodo } from "lucide-react";
@@ -162,11 +162,11 @@ export function AccentPreview({
           <div className={cn(ROW, "flex-wrap gap-x-3")}>
             <span className="text-destructive-text">{words.overdue}</span>
             <span className="flex items-center gap-1.5">
-              <StatusIcon status="progress" label="" />
+              <StatusIcon group="started" label="" />
               {words.inProgress}
             </span>
             <span className="flex items-center gap-1.5">
-              <StatusIcon status="done" label="" />
+              <StatusIcon group="completed" label="" />
               {words.done}
             </span>
           </div>

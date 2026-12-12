@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 65074
-      sha256: "3abd3ebf6cb24816e173933ac26dd4ae3c4f8e2dbe8fe8a4ad5791f5137d3c89"
+      bytes: 65521
+      sha256: "75d5a5d859a15d15097a4cccad1aff3dc1a95c975026c73c4d671ac81307e252"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 32597
-      sha256: "3d8de1c1f00346b58a900cca876886a417062d4d6ab61d1336b2d159b0e867e5"
+      bytes: 33045
+      sha256: "88a24c96c2e82419060647e31e43ef5a724208432f48a1adbf2221c339e7f1f4"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -810,6 +810,15 @@ themes:
     tag-cyan-text:
       type: "color"
       value: "oklch(0.51 0.09 226)"
+    tag-gray:
+      type: "color"
+      value: "oklch(0.6 0 0)"
+    tag-gray-subtle:
+      type: "color"
+      value: "oklch(0.955 0 0)"
+    tag-gray-text:
+      type: "color"
+      value: "oklch(0.51 0 0)"
     tag-green:
       type: "color"
       value: "oklch(0.6 0.16 150)"
@@ -1623,6 +1632,15 @@ themes:
     tag-cyan-text:
       type: "color"
       value: "oklch(0.75 0.13 226)"
+    tag-gray:
+      type: "color"
+      value: "oklch(0.72 0 0)"
+    tag-gray-subtle:
+      type: "color"
+      value: "oklch(0.275 0 0)"
+    tag-gray-text:
+      type: "color"
+      value: "oklch(0.75 0 0)"
     tag-green:
       type: "color"
       value: "oklch(0.72 0.15 150)"
@@ -1832,8 +1850,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 268 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 163 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 270 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 165 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.

@@ -1,0 +1,69 @@
+---
+title: Stage Dot
+description: An 8px dot in a stage's hue, beside the stage's name in a list, on a board card or in an outline badge.
+audience: public
+registry: stage-dot
+status: stable
+since: 0.159.0
+a11y: decorative beside a name; an image when labelled
+preview: stageDot
+---
+
+## Install
+
+<InstallSteps name="stage-dot" />
+
+## Usage
+
+```tsx
+import { StageDot } from "@/components/ui/stage-dot";
+
+<span className="flex items-center gap-2">
+  <StageDot hue={stage.color} />
+  {stage.name}
+</span>;
+```
+
+A stage — a deal's place in its pipeline, or any option's colour — is a `StageDot` beside its name.
+It takes the tag hues, gray included, and `neutral`.
+
+## Examples
+
+### Beside a name
+
+<ComponentPreview name="stageDot" file="components/preview/stage-dot.tsx" />
+
+### In an outline badge
+
+The stage badge is `Badge variant="outline"` with a `StageDot` inside — not a part of its own.
+
+<ComponentPreview
+  name="stageDotBadge"
+  file="components/preview/stage-dot.tsx"
+/>
+
+### Every hue
+
+<ComponentPreview name="stageDotHues" file="components/preview/stage-dot.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/stage-dot.tsx"
+  name="StageDotProps"
+/>
+
+## Accessibility
+
+- Beside its name the dot is `aria-hidden`: the name says the stage.
+- Alone, pass `label`: it becomes `role="img"` with that name.
+- The tag base colours clear the 3:1 non-text floor on the page in both themes.
+
+<StatesTested name="stage-dot" />
+
+## Do / Don't
+
+<DoDont
+  do="Put the stage's name beside the dot."
+  dont="Use the dot for a status with a group glyph (StatusIcon) or an unread mark (NotificationDot)."
+/>

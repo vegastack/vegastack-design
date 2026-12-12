@@ -1,4 +1,4 @@
-// @vegastack tag-group@0.158.7 sha256-hnQzrAhu6MJW9CT5NuV92BVEiaWtMdQ4UYPcTe47i7o=
+// @vegastack tag-group@0.158.7 sha256-ohIqKERuuicqdyoeem0cQbxtHkJbVAQel5QiK6pzag0=
 
 "use client";
 
@@ -8,7 +8,7 @@ import { Chip, type ChipHue } from "@/components/ui/chip";
 
 /* ------------------------------------------------------------------------------------------------
  * TagGroup / Tag — the record-tag system (Wave 2c, from the app-teardown categories-field
- * pattern): hue-tinted chips on the 10-hue `--tag-*` token palette with a `+N` overflow chip and
+ * pattern): hue-tinted chips on the `--tag-*` token palette with a `+N` overflow chip and
  * inline expansion. Distinct from `Badge`: a Badge is a STATUS voice (5 semantic intents, pill),
  * a Tag is a LABEL voice (10 decorative hues, pill-shaped, removable, overflows in groups).
  *

@@ -1,11 +1,11 @@
 ---
 title: Status Icon
-description: A small workflow status icon in Linear's set — backlog, todo, in progress, in review, done, canceled, duplicate and triage — plus planned and paused for plans.
+description: A status's glyph by its group, refined by a semantic key, in the status's workspace hue.
 audience: public
 registry: status-icon
 status: stable
 since: 0.1.0
-a11y: img role with derived label
+a11y: img role with the status's name
 preview: statusIcon
 ---
 
@@ -18,32 +18,54 @@ preview: statusIcon
 ```tsx
 import { StatusIcon } from "@/components/ui/status-icon";
 
-<StatusIcon status="progress" />;
+<StatusIcon
+  group={status.group}
+  semanticKey={status.semanticKey}
+  hue={status.color}
+  label={status.name}
+/>;
 ```
+
+A workspace names and colours its own statuses; each belongs to one fixed **group**, and the group
+picks the glyph. A custom status shows its group's icon, in its own colour. Pass the status's name
+as `label`.
 
 ## Examples
 
-### States
+### Groups
 
-Each `status` draws its own Linear-style glyph on a 16-unit grid in one of the system's standard
-semantic color tokens: `backlog` (dashed ring, `muted-foreground`), `todo` (empty ring,
-`foreground`), `progress` (ring with a half pie, `warning-text`), `review` (ring with a
-three-quarter pie, `info-text`), `done` (filled disc with a check, `primary` — checks are primary, never green), `canceled`
-(filled disc with a cross, `muted-foreground`), `duplicate` (ring with two diagonal strokes,
-`muted-foreground`) and `triage` (filled disc with a left-right arrow, `tag-orange-text`).
-Plans such as an initiative add two: `planned` (the dashed ring in `foreground`: decided, not
-started) and `paused` (a ring with two upright bars, `muted-foreground`: on hold).
-`blocked` and `cancelled` remain as deprecated aliases: `cancelled` renders `canceled`, and
-`blocked` draws a slashed ring in `warning-text`.
+Every record kind's groups draw Linear's glyphs on a 16-unit grid: `triage` (filled disc with a
+left-right arrow), `backlog` (dashed ring), `unstarted`, `open` and `new` (empty ring), `planned`
+(the dashed ring in body ink: decided, not started), `started` and `working` (ring with a half
+pie), `completed`, `won`, `qualified` and `active` (filled disc with a check), and `canceled`,
+`lost`, `disqualified` and `inactive` (filled disc with a cross). A semantic key refines its
+group's glyph: `in_review` (three-quarter pie), `duplicate` (ring with two diagonal strokes) and
+`paused` (ring with two upright bars); `won` and `other` keep the group's glyph.
+
+Without a hue, each glyph takes its group's default ink: triage `tag-orange-text`; backlog and the
+closed-not-done groups `muted-foreground`; unstarted, open, new and planned `foreground`; started
+and working `warning-text`; `in_review` `info-text`; `paused` `muted-foreground`; the done groups
+`check` (checks are never green).
 
 <ComponentPreview
   name="statusIconStates"
   file="components/preview/status-icon.tsx"
 />
 
+### In the status's colour
+
+With `hue`, the glyph takes the hue's tag ink, `text-tag-{hue}-text` (COL-30); `neutral` is
+`muted-foreground`. Gray is a hue like the others. `StatusGlyph`, the chat step's state, keeps
+COL-25 and never takes a hue.
+
+<ComponentPreview
+  name="statusIconHues"
+  file="components/preview/status-icon.tsx"
+/>
+
 ### Still and animated progress
 
-`progress` is static by default — lists and boards should not spin dozens of rows at once. Pass
+`started` and `working` are static by default — lists and boards should not spin dozens of rows at once. Pass
 `animated` to spin the glyph for a single live item.
 
 <ComponentPreview
@@ -61,7 +83,7 @@ that matches the text it sits beside.
   file="components/preview/status-icon.tsx"
 />
 
-Each `status` renders at every size:
+Each status renders at every size:
 
 <ComponentPreview
   name="statusIconStatusSizeMatrix"
@@ -81,7 +103,7 @@ recommended accessible pattern.
 
 ```tsx
 <span className="flex items-center gap-2">
-  <StatusIcon status="progress" label="" />
+  <StatusIcon group="started" label="" />
   In progress
 </span>
 ```
@@ -114,12 +136,12 @@ circle marks the item Done without opening the menu — pair it with an Undo toa
       />
     }
   >
-    <StatusIcon status={status} size="sm" label="" />
+    <StatusIcon {...current.icon} size="sm" label="" />
   </DropdownMenuTrigger>
   <DropdownMenuContent onKeyDown={pickByShortcut}>
     {STATUSES.map((s) => (
       <DropdownMenuItem key={s.value} onClick={() => setStatus(s.value)}>
-        <StatusIcon status={s.value} size="sm" label="" />
+        <StatusIcon {...s.icon} size="sm" label="" />
         {s.label}
         <DropdownMenuShortcut>{s.key}</DropdownMenuShortcut>
       </DropdownMenuItem>
@@ -147,7 +169,7 @@ For priority, see [Priority Icon](/docs/components/priority-icon).
 
 ## Playground
 
-Pick a status and size to preview each state's icon and color, then copy the generated JSX.
+Pick a group, a semantic key, a hue and a size, then copy the generated JSX.
 
 <StatusIconPlayground />
 
@@ -160,20 +182,20 @@ Pick a status and size to preview each state's icon and color, then copy the gen
 
 ## Accessibility
 
-- By default the icon renders `role="img"` with an `aria-label` derived from `status` (e.g.
-  `"In progress"`), so assistive tech announces the state. Override the wording with the `label` prop.
+- By default the icon renders `role="img"` with an `aria-label`: the `label` prop (the status's own
+  name), or the group's word (`"Started"`, or `"In review"` for that semantic key).
 - When adjacent text already states the status — for example a label next to the icon — pass `label=""`
   to make the icon decorative (`aria-hidden`) and avoid a redundant announcement.
-- Color is conveyed through a semantic token (`currentColor`) only — never rely on color alone to
+- Color is conveyed through a token (`currentColor`) only — never rely on color alone to
   communicate the status; the distinct icon shapes carry the meaning too.
-- `progress` is static unless `animated`; the spin stops under `prefers-reduced-motion: reduce` through the global
+- `started` and `working` are static unless `animated`; the spin stops under `prefers-reduced-motion: reduce` through the global
   reset in `base.css`, which every component inherits rather than restating.
 
-| Concern         | Behavior                                                      |
-| --------------- | ------------------------------------------------------------- |
-| Role            | `role="img"` unless `label=""` (decorative, `aria-hidden`)    |
-| Accessible name | `aria-label` from `label`, or a default derived from `status` |
-| Reduced motion  | `animated` progress frozen by the global `base.css` reset     |
+| Concern         | Behavior                                                   |
+| --------------- | ---------------------------------------------------------- |
+| Role            | `role="img"` unless `label=""` (decorative, `aria-hidden`) |
+| Accessible name | `aria-label` from `label`, or the group's word             |
+| Reduced motion  | `animated` started frozen by the global `base.css` reset   |
 
 <StatesTested name="status-icon" />
 

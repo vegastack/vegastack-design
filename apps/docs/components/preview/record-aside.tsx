@@ -112,7 +112,7 @@ function Actions() {
       >
         <ActionList>
           <ActionListItem render={<button type="button" />}>
-            <StatusIcon status="progress" size="sm" />
+            <StatusIcon group="started" size="sm" />
             <ItemContent className="min-w-0">
               <ItemTitle>Send the phase 1 quote</ItemTitle>
               <ItemDescription className="flex items-center gap-1.5">
@@ -122,7 +122,7 @@ function Actions() {
             </ItemContent>
           </ActionListItem>
           <ActionListItem render={<button type="button" />}>
-            <StatusIcon status="todo" size="sm" />
+            <StatusIcon group="unstarted" size="sm" />
             <ItemContent className="min-w-0">
               <ItemTitle>Book the site walkthrough</ItemTitle>
               <ItemDescription className="flex items-center gap-1.5">

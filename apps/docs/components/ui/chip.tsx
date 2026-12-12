@@ -1,4 +1,4 @@
-// @vegastack chip@0.158.7 sha256-sWHLWqzCQA7rpiFTfsA0Z+7HwZvW6DTOw5vffYcdPnw=
+// @vegastack chip@0.158.7 sha256-nSRy8lEI0MLh3m6Kn+CMNmr28HHVapNquCB3AgvaJ98=
 
 "use client";
 
@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * Chip hues — the 10-hue decorative `--tag-*` palette plus the neutral chip. Decorative labelling
+ * Chip hues — the decorative `--tag-*` palette (ten hues and gray, COL-29) plus the neutral chip. Decorative labelling
  * only; a status signal is `Badge`'s job.
  */
 export type ChipHue =
@@ -38,7 +38,8 @@ export type ChipHue =
   | "red"
   | "pink"
   | "magenta"
-  | "purple";
+  | "purple"
+  | "gray";
 
 /** The two chip tiers. */
 export type ChipSize = "sm" | "md";
@@ -64,6 +65,7 @@ const HUE_CLASSES: Record<ChipHue, string> = {
   magenta:
     "border-tag-magenta-text/50 bg-tag-magenta-subtle text-tag-magenta-text",
   purple: "border-tag-purple-text/50 bg-tag-purple-subtle text-tag-purple-text",
+  gray: "border-tag-gray-text/50 bg-tag-gray-subtle text-tag-gray-text",
 };
 
 /** The neutral chip's selected fill — `accent`, the same surface every selection takes. */
