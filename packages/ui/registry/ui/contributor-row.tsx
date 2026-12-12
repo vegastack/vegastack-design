@@ -1,4 +1,4 @@
-// @vegastack contributor-row@0.166.0 sha256-8IMLBvU5Lm6JcO/lsD9tY1WlZLnvElZa7VB4aMJ78jE=
+// @vegastack contributor-row@0.166.0 sha256-0TUYBtnDbCF5mSjF4+MXDTCkI7X0hlg2lXm0pRtcfZ8=
 
 "use client";
 
@@ -298,7 +298,7 @@ export function ContributorSummary({
       data-slot="contributor-summary"
       data-state={lead}
       className={cn(
-        "flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground",
+        "flex max-w-full min-w-0 items-center gap-1.5 text-sm text-muted-foreground",
         className,
       )}
       {...props}

@@ -25551,7 +25551,7 @@
         "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
         "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
         "version": "0.166.0",
-        "integrity": "sha256-8IMLBvU5Lm6JcO/lsD9tY1WlZLnvElZa7VB4aMJ78jE="
+        "integrity": "sha256-0TUYBtnDbCF5mSjF4+MXDTCkI7X0hlg2lXm0pRtcfZ8="
       }
     },
     {
