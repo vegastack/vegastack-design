@@ -4,9 +4,8 @@ Agent skills for the VegaStack design system, split by **audience**. This file i
 documentation, not a skill — it is deliberately not a `SKILL.md`.
 
 ```
-skills/
-├── internal/    consumed WHILE developing this repo. Never published.
-└── public/      OUTPUT of this repo. Mirrored into @vegastack/design and shipped to consumers.
+skills/internal/          consumed WHILE developing this repo. Never published.
+packages/design/skills/   OUTPUT of this repo. Authored here and shipped inside @vegastack/design.
 ```
 
 ## Internal — maintainers of this repo
@@ -19,12 +18,12 @@ skills/
 
 ## Public — downstream consumers
 
-| Skill                                                                | Use when                                               |
-| -------------------------------------------------------------------- | ------------------------------------------------------ |
-| [`vegastack-design-system`](public/vegastack-design-system/SKILL.md) | Building product UI on VegaStack                       |
-| [`vegastack-consume`](public/vegastack-consume/SKILL.md)             | Setting up a project, adding components, registry auth |
-| [`vegastack-design-audit`](public/vegastack-design-audit/SKILL.md)   | Auditing a consumer app for alignment and drift        |
-| [`vegastack-brand`](public/vegastack-brand/SKILL.md)                 | Marketing identity — a stub until assets land          |
+| Skill                                                                                   | Use when                                               |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [`vegastack-design-system`](../packages/design/skills/vegastack-design-system/SKILL.md) | Building product UI on VegaStack                       |
+| [`vegastack-consume`](../packages/design/skills/vegastack-consume/SKILL.md)             | Setting up a project, adding components, registry auth |
+| [`vegastack-design-audit`](../packages/design/skills/vegastack-design-audit/SKILL.md)   | Auditing a consumer app for alignment and drift        |
+| [`vegastack-brand`](../packages/design/skills/vegastack-brand/SKILL.md)                 | Marketing identity — a stub until assets land          |
 
 ## How discovery works
 
@@ -32,8 +31,8 @@ Neither Claude Code nor Codex reads a bare `skills/` directory. Each reads its o
 skill is symlinked into both:
 
 ```
-.claude/skills/<name>  →  ../../skills/{internal,public}/<name>     # Claude Code
-.agents/skills/<name>  →  ../../skills/{internal,public}/<name>     # Codex
+.claude/skills/<name>  →  ../../skills/internal/<name> or ../../packages/design/skills/<name>   # Claude Code
+.agents/skills/<name>  →  ../../skills/internal/<name> or ../../packages/design/skills/<name>   # Codex
 ```
 
 Both vendors document this, and both follow symlink targets — verified against primary sources, not

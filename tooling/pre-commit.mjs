@@ -67,7 +67,7 @@ if (stagedNames.some((file) => GEN_INPUTS.test(file))) {
 }
 
 // SYMLINKS ARE EXCLUDED. `.claude/skills/*` and `.agents/skills/*` are symlinks into
-// `skills/{internal,public}/`; prettier follows them and formats — or reports on — the TARGET,
+// `skills/internal/` and `packages/design/skills/`; prettier follows them and formats — or reports on — the TARGET,
 // which is both a surprise and, for a `--check`, a failure attributed to the wrong file. A path that
 // is staged but gone from disk (a rename's source) is dropped for the same reason: there is nothing
 // to format.
