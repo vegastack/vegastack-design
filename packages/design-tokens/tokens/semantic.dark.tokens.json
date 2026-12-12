@@ -877,6 +877,54 @@
       "alpha": 1
     }
   },
+  "check-in-from": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.252, 0.05, 292.6],
+      "alpha": 1
+    }
+  },
+  "check-in-via": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.301, 0.079, 291.1],
+      "alpha": 1
+    }
+  },
+  "check-in-to": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.376, 0.126, 290.2],
+      "alpha": 1
+    }
+  },
+  "check-in-foreground": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [1, 0, 0],
+      "alpha": 1
+    }
+  },
+  "check-in-muted-foreground": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.906, 0.049, 295.6],
+      "alpha": 1
+    }
+  },
+  "check-in-border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.7, 0.15, 293],
+      "alpha": 0.26
+    }
+  },
   "face-blue-a": {
     "$type": "color",
     "$value": {

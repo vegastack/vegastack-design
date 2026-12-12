@@ -104,6 +104,18 @@ The shell re-points `--background` to the card inside it and `--sidebar` to the 
 menus (`card`, `popover`, `oklch(0.205 0 0)` in dark) sit lifted on the near-black page. Only
 `Shell` and the global bar paint them; components keep reading `background` and `sidebar`.
 
+### Check-in
+
+`bg-check-in` is a soft violet gradient at 135° (`--check-in-from`, `--check-in-via` at 58%,
+`--check-in-to`), with `text-check-in-foreground`, `text-check-in-muted-foreground` and
+`border-check-in-border` on it, in light and dark. Both inks hold AA on every stop (COL-28). Only the
+Check-in card on Home uses it.
+
+<div className="not-prose max-w-sm rounded-card border border-check-in-border bg-check-in p-4">
+  <p className="text-sm font-medium text-check-in-foreground">Check-in</p>
+  <p className="text-sm text-check-in-muted-foreground">How did today go?</p>
+</div>
+
 ### Desktop glass
 
 `--glass-ink`, `--glass-ink-muted`, `--glass-edge` and `--glass-dim` belong to the desktop app's

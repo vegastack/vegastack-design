@@ -1,4 +1,4 @@
-// @vegastack choice-card@0.155.0 sha256-G9qup51ypvhG1yfh7xdGSxi8LqFC8WYaik5E5J2f+1Y=
+// @vegastack choice-card@0.158.7 sha256-6sn+wyqQpa5rzCNKL85FlzsQSj5WA7aUDA4TPZPS+tA=
 
 "use client";
 

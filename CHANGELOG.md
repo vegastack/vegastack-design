@@ -9,6 +9,18 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.158.7] — December 12, 2026
+
+<!-- assembled from 1 changeset: ea78aee4285e -->
+
+### 📦 npm
+
+- **Geist Serif and the Check-in gradient**: the serif is Geist Serif, with two named steps, `text-opening` (34/40, Home's opening) and `text-quote` (22/30, the thought for the day), each carrying the serif itself (TYP-21 amended). The Check-in card's gradient is `bg-check-in` over six `check-in-*` tokens in light and dark, contrast-gated (COL-28). The Flutter app gets `dist/type.dart` and `dist/checkin_gradient.dart`, and every Dart file's header names `scripts/pull-design-tokens.sh`. `cn` merges the two new steps as font sizes.
+  [`167e8d7`](https://github.com/VegaStack/vegastack-design/commit/167e8d7)
+- **`@vegastack/design-tokens`** → **`0.39.0`** (was `0.38.3`).
+- **`@vegastack/design`** → **`0.39.0`** (was `0.38.2`).
+- The design-system registry (`@vegastack/ui`) bumps 0.158.6 → 0.158.7.
+
 ## [0.158.6] — December 4, 2026
 
 <!-- assembled from 1 changeset: 8cee04c89a90 -->

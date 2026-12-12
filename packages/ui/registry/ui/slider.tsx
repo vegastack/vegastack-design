@@ -1,4 +1,4 @@
-// @vegastack slider@0.155.0 sha256-5jgyCltBn+5PhwOEblVCefqiXyRx/A6RhzenhHEbEdM=
+// @vegastack slider@0.158.7 sha256-n/nOjiQeSFXgcNyBHKS/WGLVVXgVk5iwgv4dT3jjES0=
 
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "@vegastack/design";

@@ -1,4 +1,4 @@
-// @vegastack icon-picker@0.155.0 sha256-o0gYK3mbh/VuPjHF+A95Ko2UZ5NZpn45L7ed26/un1Q=
+// @vegastack icon-picker@0.158.7 sha256-AKfFaq3SiNCGNAGAXJC9uvxVQ5MX8JEYF7xPh7pW7Ns=
 
 "use client";
 import * as React from "react";

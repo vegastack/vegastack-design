@@ -266,7 +266,7 @@ function sourceFiles() {
         !/\.test\.tsx?$/.test(relative) &&
         // The docs app's own stylesheet, and the ONE file in these roots whose job is to bind
         // variables this gate cannot see the declaration of: `next/font` injects
-        // `--font-geist-sans`, `--font-geist-mono` and `--font-newsreader` onto `<html>` at run
+        // `--font-geist-sans`, `--font-geist-mono` and `--font-geist-serif-regular` onto `<html>` at run
         // time, and `--home-proof-*` is set inline by the component that reads it. Its class
         // literals are what this gate checks and it has none — it is `@import`s, `@theme`
         // bindings and `@layer base`. Scoped OUT by path rather than allowlisted IN by name, so

@@ -1,7 +1,7 @@
 import "./global.css";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Newsreader } from "next/font/google";
+import { GeistSerifRegular } from "geist/font/serif/regular";
 import { Provider } from "@/components/provider";
 import { cn } from "@/lib/cn";
 import {
@@ -44,16 +44,6 @@ export const viewport: Viewport = {
   ],
 };
 
-// Serif ACCENT face (D17): Newsreader (optical-size axis) — display emphasis + pull-quotes only.
-// next/font self-hosts at build time, so the static export ships the woff2 itself (no runtime
-// Google request) — the self-host half of the font-delivery contract (CX-10).
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -61,7 +51,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
       className={cn(
         GeistSans.variable,
         GeistMono.variable,
-        newsreader.variable,
+        GeistSerifRegular.variable,
       )}
       suppressHydrationWarning
     >
