@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.160.0 sha256-QWnlxkUxuuI/Eqog4Sy9p7s3Fu1YUPTFAUlfpcTPHz4=
+// @vegastack text-edit@0.160.0 sha256-HW+EbRN37+EKSKl3AnTbf/+BIfQBZiniisDg3stIa2Q=
 
 "use client";
 
@@ -3151,6 +3151,131 @@ const Uploads = Extension.create({
   },
 });
 
+/* ------------------------------------------------------------------------------------------------
+ * Dictation: words not yet settled, drawn at the caret and never part of the document
+ * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * Where dictation's unsettled words stand and what they say; null when none show. `ref` is the
+ * position's Yjs relative position in a shared document, where a collaborator's change replaces
+ * whole blocks and a mapped position would fall to the start.
+ */
+type InterimState = {
+  pos: number;
+  text: string;
+  ref?: Y.RelativePosition;
+} | null;
+
+type InterimMeta = { set: string | null };
+
+const INTERIM_KEY = new PluginKey<InterimState>("textEditInterim");
+
+/**
+ * Dictation's unsettled words (`TextEditHandle.setInterim`): a widget decoration in plugin state,
+ * so they are never in the document, its Markdown, a send or the undo history. The first words pin
+ * a position at the caret; it maps through every edit (and, shared, is placed again from its Yjs
+ * relative position after a collaborator's change), so typing elsewhere leaves them in place.
+ */
+const Interim = Extension.create({
+  name: "textEditInterim",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin<InterimState>({
+        key: INTERIM_KEY,
+        state: {
+          init: () => null,
+          apply(tr, value, _old, state) {
+            const meta = tr.getMeta(INTERIM_KEY) as InterimMeta | undefined;
+            let mapped = value;
+            if (value && tr.docChanged) {
+              const y = isChangeOrigin(tr) ? yBinding(state) : null;
+              const placed =
+                y && value.ref ? resolveRelative(y, value.ref) : null;
+              const pos = placed ?? tr.mapping.map(value.pos, -1);
+              mapped = {
+                ...value,
+                pos: Math.min(Math.max(pos, 0), tr.doc.content.size),
+              };
+            }
+            if (!meta) return mapped;
+            if (meta.set === null || meta.set === "") return null;
+            if (mapped) return { ...mapped, text: meta.set };
+            const pos = tr.selection.from;
+            const y = yBinding(state);
+            return {
+              pos,
+              text: meta.set,
+              ref: y ? relativeAt(y, pos, -1) : undefined,
+            };
+          },
+        },
+        props: {
+          decorations(state) {
+            const interim = INTERIM_KEY.getState(state);
+            if (!interim) return null;
+            return DecorationSet.create(state.doc, [
+              PMDecoration.widget(
+                interim.pos,
+                () => {
+                  const span = document.createElement("span");
+                  span.className = "italic text-muted-foreground";
+                  span.dataset.slot = "text-edit-interim";
+                  span.textContent = interim.text;
+                  return span;
+                },
+                {
+                  // Drawn again when the words change; the caret sits after them.
+                  key: `interim:${interim.text}`,
+                  side: -1,
+                  marks: [],
+                  ignoreSelection: true,
+                },
+              ),
+            ]);
+          },
+        },
+      }),
+    ];
+  },
+});
+
+/** Show (or with null, remove) dictation's unsettled words; not an undo step. */
+function setInterimIn(editor: Editor, text: string | null) {
+  editor.view.dispatch(
+    editor.state.tr
+      .setMeta(INTERIM_KEY, { set: text } satisfies InterimMeta)
+      .setMeta("addToHistory", false),
+  );
+}
+
+/**
+ * Settle dictation's words: insert `text` where the unsettled words stood (else at the caret), with
+ * a space before it when the text there doesn't end in one, as one undo step; the unsettled words
+ * go and the caret lands after the text.
+ */
+function commitInterimIn(editor: Editor, text: string) {
+  const { state } = editor;
+  const interim = INTERIM_KEY.getState(state);
+  const pos = interim?.pos ?? state.selection.from;
+  const tr = state.tr.setMeta(INTERIM_KEY, {
+    set: null,
+  } satisfies InterimMeta);
+  if (text) {
+    const $pos = state.doc.resolve(pos);
+    const before =
+      $pos.parent.inlineContent && $pos.parentOffset > 0
+        ? state.doc.textBetween(pos - 1, pos, undefined, "\uFFFC")
+        : "";
+    const words =
+      before && !/\s$/.test(before) && !/^\s/.test(text) ? ` ${text}` : text;
+    tr.insertText(words, pos);
+    tr.setSelection(TextSelection.create(tr.doc, pos + words.length));
+  }
+  // Its own undo step (ProseMirror's and a shared document's), never merged with what was typed
+  // or settled around it.
+  dispatchOwnStep(editor.view, tr.scrollIntoView());
+}
+
 /** An upload's placeholder widget at `pos`; `ref` is its Yjs relative position when shared. */
 function uploadWidget(
   upload: UploadWidget,
@@ -6163,6 +6288,7 @@ function buildExtensions(
       ...(collaboration ? [] : [HeadingIds]),
       annotationsExtension(annotationRuntime),
       Uploads,
+      Interim,
       toggleReveal(toggleRuntime),
       ...extras,
       ...(collaboration ? collaborationExtensions(collaboration) : []),
@@ -14520,6 +14646,18 @@ export function TextEditEditor({
         return ed && !ed.isDestroyed
           ? setLinkedTaskChecked(ed, taskId, checked)
           : 0;
+      },
+      setInterim: (text: string | null) => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) setInterimIn(ed, text);
+      },
+      commitInterim: (text: string) => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) commitInterimIn(ed, text);
+      },
+      clearInterim: () => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) setInterimIn(ed, null);
       },
       pulseAnnotation: (id: string) => {
         const ed = editorRef.current;
