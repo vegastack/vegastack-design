@@ -56,7 +56,7 @@ export function internalArtifactPaths(route) {
     `${route}.html`,
     `${route}.md`,
     `${route}.txt`,
-    `${route}/__next._full.txt`,
+    // Next.js 16.5 no longer exports `__next._full.txt`; probing it 404s.
     `${route}/__next._index.txt`,
     `${route}/__next._tree.txt`,
     `${route}/__next.internal.$c$slug.__PAGE__.txt`,
