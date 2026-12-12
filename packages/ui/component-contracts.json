@@ -22831,19 +22831,6 @@
           ],
           "cssVariables": []
         },
-        "FieldCellEditor": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["field-cell-editor"]
-            },
-            {
-              "name": "data-type",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
         "FieldProperty": {
           "attributes": [
             {

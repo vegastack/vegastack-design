@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.164.0 sha256-yY/QwDlRvW19mersKB4FxVbNIADVUTeF2JCyupkUIU4=
+// @vegastack field-cell@0.164.0 sha256-KA8PEGg9T9p0SXMV7CCxaXqDs8djqYjuyaTnoPLjQZc=
 
 "use client";
 
@@ -618,24 +618,44 @@ const loadContact = () => import("@/components/ui/field-cell-contact");
 type ContactKit = Awaited<ReturnType<typeof loadContact>>;
 let contactKit: ContactKit | null = null;
 let contactLoading: Promise<ContactKit> | null = null;
+const contactListeners = new Set<() => void>();
 
 function loadContactKit(): Promise<ContactKit> {
-  contactLoading ??= loadContact().then((kit) => (contactKit = kit));
+  contactLoading ??= loadContact().then(
+    (kit) => {
+      contactKit = kit;
+      for (const listener of contactListeners) listener();
+      return kit;
+    },
+    (error: unknown) => {
+      // A failed chunk (a dropped connection) is tried again by the next part that needs it.
+      contactLoading = null;
+      throw error;
+    },
+  );
   return contactLoading;
 }
 
-/** The contact part once it has loaded (it starts loading on first use), else `null`. */
+function subscribeContactKit(listener: () => void) {
+  contactListeners.add(listener);
+  return () => {
+    contactListeners.delete(listener);
+  };
+}
+
+/**
+ * The contact part once it has loaded (it starts loading on first use), else `null`. An external
+ * store: the server and hydration see `null`, so a part hydrated after the kit loaded elsewhere
+ * still matches the server's HTML, then draws the loaded part.
+ */
 function useContactKit(needed: boolean): ContactKit | null {
-  const [kit, setKit] = React.useState<ContactKit | null>(contactKit);
+  const kit = React.useSyncExternalStore(
+    subscribeContactKit,
+    () => contactKit,
+    () => null,
+  );
   React.useEffect(() => {
-    if (!needed || kit) return;
-    let live = true;
-    void loadContactKit().then((next) => {
-      if (live) setKit(next);
-    });
-    return () => {
-      live = false;
-    };
+    if (needed && !kit) loadContactKit().catch(() => undefined);
   }, [needed, kit]);
   return kit;
 }
@@ -2442,19 +2462,88 @@ function inOwnPopup(root: Element, node: Element | null) {
 export function FieldCellEditor(props: FieldCellEditorProps) {
   const contactType = CONTACT_TYPES.has(props.type);
   const contact = useContactKit(contactType);
-  // A contact editor mounts once its part has loaded, so it takes focus and the typed key as it
-  // opens. A grid has drawn the value first, which started the load: this wait is rare and short.
+  // The text typed while the contact part loads; it becomes the loaded editor's seed.
+  const [typed, setTyped] = React.useState<string | undefined>(undefined);
   if (contactType && !contact)
-    return (
-      <span
-        data-slot="field-cell-editor"
-        data-type={props.type}
-        className="relative flex min-w-0 flex-1 items-center"
-      >
-        <Skeleton className="h-4 w-3/4" />
-      </span>
-    );
-  return <FieldCellEditorBody {...props} contact={contact} />;
+    return <ContactEditorLoading {...props} onTyped={setTyped} />;
+  return (
+    <FieldCellEditorBody
+      {...props}
+      seed={typed ?? props.seed}
+      contact={contact}
+    />
+  );
+}
+
+/**
+ * A contact editor while its part loads (rare and short: a grid has drawn the value first, which
+ * started the load). It holds focus and takes what is typed, so no key is lost; Escape cancels,
+ * and focus leaving cancels too, so the loaded editor never takes focus back. An address opens a
+ * popover, so it only holds focus.
+ */
+function ContactEditorLoading({
+  type,
+  value,
+  seed,
+  label,
+  onCancel,
+  onTyped,
+}: FieldCellEditorProps & { onTyped: (text: string) => void }) {
+  const initial = seed ?? (typeof value === "string" ? value : "");
+  const ref = React.useRef<HTMLInputElement & HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const field = ref.current;
+    if (!field) return;
+    field.focus();
+    if (field instanceof HTMLInputElement)
+      field.setSelectionRange(field.value.length, field.value.length);
+  }, []);
+  // Focus leaving cancels; the swap to the loaded editor removes this node, which is not leaving.
+  const blur = (event: React.FocusEvent) => {
+    const node = event.currentTarget;
+    queueMicrotask(() => {
+      if (node.isConnected) onCancel();
+    });
+  };
+  const keyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    onCancel();
+  };
+  return (
+    <span
+      data-slot="field-cell-editor"
+      data-type={type}
+      aria-busy="true"
+      className="relative flex min-w-0 flex-1 items-center"
+    >
+      {type === "address" ? (
+        <span
+          ref={ref}
+          tabIndex={-1}
+          aria-label={label}
+          onKeyDown={keyDown}
+          onBlur={blur}
+          className="flex w-full"
+        >
+          <Skeleton className="h-4 w-3/4" />
+        </span>
+      ) : (
+        <Input
+          ref={ref}
+          type="text"
+          autoComplete="off"
+          aria-label={label}
+          defaultValue={initial}
+          onChange={(event) => onTyped(event.currentTarget.value)}
+          onKeyDown={keyDown}
+          onBlur={blur}
+          className="h-7 w-full"
+        />
+      )}
+    </span>
+  );
 }
 
 function FieldCellEditorBody({
