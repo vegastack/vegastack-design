@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 855,
-    "components": 255,
+    "totalRegistryItems": 858,
+    "components": 258,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -22,10 +22,10 @@
   },
   "expectedWaveCounts": {
     "Core controls": 24,
-    "Forms/editing": 42,
+    "Forms/editing": 43,
     "Navigation/layout": 27,
     "Overlays": 24,
-    "Data display": 65,
+    "Data display": 67,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -102,7 +102,8 @@
       "recurrence-picker",
       "accent",
       "suggestion-chip",
-      "status-group-editor"
+      "status-group-editor",
+      "activity-type-chips"
     ],
     "Navigation/layout": [
       "accordion",
@@ -224,7 +225,9 @@
       "timeline",
       "connection-icon",
       "link-chip",
-      "file-chip"
+      "file-chip",
+      "quick-actions",
+      "streak-count"
     ],
     "Content/marketing": [
       "alert",
@@ -56820,6 +56823,546 @@
             {
               "name": "data-slot",
               "values": ["status-delete-dialog", "status-delete-dialog-error"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "quick-actions",
+      "registryType": "registry:ui",
+      "title": "Quick Actions",
+      "summary": "A person's quick actions on Home: a row of cards that scrolls sideways with snap and Edit always last, and the sheet where they switch actions on and order them (On Home in their order, More alphabetically, one Done).",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "actions",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/quick-actions.tsx"],
+      "publicSymbols": [
+        {
+          "name": "QuickAction",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionRowLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionsEditor",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionsEditorLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuickActionsEditorProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/quick-actions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "select",
+            "edit",
+            "empty",
+            "loading",
+            "reorder",
+            "switch-on-off",
+            "done-once",
+            "save-failed",
+            "close-drops-draft"
+          ],
+          "evidence": "packages/ui/registry/ui/quick-actions.tsx + packages/ui/registry/ui/quick-actions.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "roving-focus",
+            "labelled-switch",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/quick-actions.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "disabled", "loading"],
+          "evidence": "packages/ui/registry/ui/quick-actions.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "The row scrolls sideways; the editor is a bottom sheet on a phone and a side sheet wider."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; the sheet and popover carry upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/quick-actions",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/sheet",
+        "@vegastack/skeleton",
+        "@vegastack/sortable-list",
+        "@vegastack/switch",
+        "@vegastack/use-list-nav",
+        "@vegastack/use-mobile",
+        "@vegastack/use-drag-reorder"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/quick-actions.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "quick-actions",
+      "dataAttributes": {
+        "QuickActionCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "quick-action-card-label",
+                "quick-action-card-sublabel"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "QuickActionRow": {
+          "attributes": [
+            {
+              "name": "data-loading",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "quick-action-card-skeleton",
+                "quick-action-edit",
+                "quick-action-row"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "QuickActionsEditor": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "quick-actions-editor",
+                "quick-actions-editor-error",
+                "quick-actions-editor-more",
+                "quick-actions-editor-on-home",
+                "quick-actions-editor-switch"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "streak-count",
+      "registryType": "registry:ui",
+      "title": "Streak Count",
+      "summary": "The check-in streak as a quiet count beside the check-in box, in a Group's members list and on a profile, and StreakDays: the four weeks behind it, kept, forgiven, missed and off days told apart.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/streak-count.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StreakCount",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreakCountProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreakDay",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreakDays",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreakDaysProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreakDayState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreakLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/streak-count.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["inline", "cell", "row", "off", "days", "loading"],
+          "evidence": "packages/ui/registry/ui/streak-count.tsx + packages/ui/registry/ui/streak-count.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "named-trigger",
+            "day-labels",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/streak-count.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "off", "loading"],
+          "evidence": "packages/ui/registry/ui/streak-count.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable-or-inherited",
+        "risks": [],
+        "rationale": "Inline content; the days grid has a fixed width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; the sheet and popover carry upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/streak-count",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/popover",
+        "@vegastack/skeleton",
+        "@vegastack/date-time",
+        "@vegastack/relative-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/streak-count.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "streak-count",
+      "dataAttributes": {
+        "StreakDays": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "streak-day",
+                "streak-days",
+                "streak-days-count",
+                "streak-days-forgiven",
+                "streak-days-grid",
+                "streak-days-skeleton"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "StreakCount": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["streak-count"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["cell", "inline", "row"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "activity-type-chips",
+      "registryType": "registry:ui",
+      "title": "Activity Type Chips",
+      "summary": "The type chips at the top of Log activity: the workspace's activity types in its order, an icon and a name each, one chosen and filled. Wraps; scrolls sideways on a phone width. ACTIVITY_TYPE_ICONS maps the seed keys to their icons.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/activity-type-chips.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ACTIVITY_TYPE_ICONS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityTypeChip",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityTypeChips",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityTypeChipsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["select", "preselected", "disabled", "loading"],
+          "evidence": "packages/ui/registry/ui/activity-type-chips.tsx + packages/ui/registry/ui/activity-type-chips.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "toggle-pressed",
+            "group-label",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/activity-type-chips.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "selected", "disabled", "loading"],
+          "evidence": "packages/ui/registry/ui/activity-type-chips.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Wraps; scrolls sideways under the sm breakpoint."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; the sheet and popover carry upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/activity-type-chips",
+      "registryDependencies": [
+        "@vegastack/skeleton",
+        "@vegastack/toggle-group"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/activity-type-chips.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "activity-type-chips",
+      "dataAttributes": {
+        "ActivityTypeChips": {
+          "attributes": [
+            {
+              "name": "data-loading",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["activity-type-chip", "activity-type-chips"]
             }
           ],
           "cssVariables": []

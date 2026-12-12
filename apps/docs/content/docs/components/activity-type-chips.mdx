@@ -1,0 +1,84 @@
+---
+title: Activity Type Chips
+description: "The type chips at the top of Log activity: the workspace's types, one chosen."
+audience: public
+registry: activity-type-chips
+status: stable
+since: 0.159.0
+a11y: Toggle buttons with aria-pressed in a named group
+preview: activityTypeChips
+---
+
+## Install
+
+<InstallSteps name="activity-type-chips" />
+
+## Usage
+
+```tsx
+import {
+  ACTIVITY_TYPE_ICONS,
+  ActivityTypeChips,
+} from "@/components/ui/activity-type-chips";
+
+<ActivityTypeChips
+  types={types.map((type) => {
+    const Icon = ACTIVITY_TYPE_ICONS[type.seedKey ?? "custom"];
+    return { id: type.id, label: type.name, icon: <Icon /> };
+  })}
+  value={typeId}
+  onChange={setTypeId}
+/>;
+```
+
+The types are the workspace's, in its order. `ACTIVITY_TYPE_ICONS` maps each seed key to its icon
+(the touchpoint kinds' icons); a custom type takes `custom`.
+
+<ComponentPreview
+  name="activityTypeChips"
+  file="components/preview/activity-type-chips.tsx"
+/>
+
+## Examples
+
+### Preselected
+
+The type is chosen when it is known: after Contact ▾ → WhatsApp it is WhatsApp.
+
+<ComponentPreview
+  name="activityTypeChipsPreselected"
+  file="components/preview/activity-type-chips.tsx"
+/>
+
+### Disabled and loading
+
+Disabled chips can't be pressed. While the types load, six chip-sized skeletons hold the row.
+
+<ComponentPreview
+  name="activityTypeChipsStates"
+  file="components/preview/activity-type-chips.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/activity-type-chips.tsx"
+  name="ActivityTypeChipsProps"
+/>
+
+## Accessibility
+
+| Key         | Action                   |
+| ----------- | ------------------------ |
+| Tab         | Moves into the group     |
+| ← / →       | Moves between chips      |
+| Enter/Space | Chooses the focused type |
+
+<StatesTested name="activity-type-chips" />
+
+## Do / Don't
+
+<DoDont
+  do="Pre-select the type when it is known."
+  dont="Add a line explaining the streak or the row; the count and the cards say it."
+/>
