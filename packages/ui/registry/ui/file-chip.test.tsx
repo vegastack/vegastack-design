@@ -19,7 +19,7 @@ test("a file shows its type's icon, name and size, and opens on click", async ()
     />,
   );
   const button = screen.getByRole("button", { name: /Q3 pricing\.pdf/ });
-  await expect.element(button).toHaveTextContent("2.4 MB");
+  await expect.element(button).toHaveTextContent(/2\.4 MB/);
   expect(chipOf(screen.container).dataset.kind).toBe("pdf");
   await button.click();
   expect(onOpen).toHaveBeenCalledOnce();
