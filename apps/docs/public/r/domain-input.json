@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "domain-input",
+  "title": "Domain Input",
+  "description": "One domain: a pasted URL becomes its bare host, a company's domain refuses free mail (normaliseDomain), its refusal's words under it.",
+  "dependencies": [
+    "@vegastack/design@^0.39.0",
+    "@vegastack/design-tokens@^0.39.0"
+  ],
+  "registryDependencies": [
+    "@vegastack/input",
+    "@vegastack/contact-values"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/domain-input.tsx",
+      "content": "// @vegastack domain-input@0.159.1 sha256-j3U8iAT9S0dCbsHRIiZoAmzSk7nJGIlZZgkqcU3cCqA=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport { Input } from \"@/components/ui/input\";\nimport {\n  CONTACT_VALUE_MESSAGES,\n  contactValueMessage,\n  normaliseDomain,\n  type DomainResult,\n} from \"@/lib/contact-values\";\n\n/* ---\n`DomainInput` enters one domain. On blur and Enter it is checked with `normaliseDomain` — the\nserver's own check: a full URL is reduced in place to its bare host, without a message, and a\ncompany's domain refuses free mail domains. A refusal shows its words under the field.\n--- */\n\n/** Props accepted by `DomainInput`. */\nexport interface DomainInputProps extends Omit<\n  React.ComponentProps<typeof Input>,\n  \"value\" | \"onChange\" | \"type\" | \"onBlur\"\n> {\n  /** The text. */\n  value: string;\n  /** Called with the text on every change, and with the bare domain when a URL is reduced. */\n  onChange: (text: string) => void;\n  /**\n   * Called on blur and Enter with the check's result (an empty field is not checked).\n   * @default undefined\n   */\n  onCommit?: (result: DomainResult) => void;\n  /** A company's domain: free mail domains (gmail.com…) are refused. @default true */\n  company?: boolean;\n  /**\n   * The host's message, which wins over the check's own words. `null` shows no message line; the\n   * field is still marked invalid.\n   * @default undefined\n   */\n  error?: string | null;\n}\n\n/**\n * `DomainInput` — a domain; a pasted URL becomes its bare host, and a company's refuses free mail.\n *\n * @example\n * <DomainInput aria-label=\"Domain\" value={domain} onChange={setDomain} onCommit={(r) => r.ok && save(r.domain)} />\n */\nexport function DomainInput({\n  value,\n  onChange,\n  onCommit,\n  company = true,\n  error,\n  className,\n  onKeyDown,\n  \"aria-describedby\": describedBy,\n  \"aria-invalid\": ariaInvalid,\n  ...props\n}: DomainInputProps) {\n  const [refusal, setRefusal] = React.useState<string | null>(null);\n  const messageId = React.useId();\n  const commit = () => {\n    if (value.trim() === \"\") {\n      setRefusal(null);\n      return;\n    }\n    const result = normaliseDomain(value, { company });\n    if (result.ok) {\n      setRefusal(null);\n      if (result.domain !== value) onChange(result.domain);\n    } else {\n      const bare = normaliseDomain(value);\n      setRefusal(\n        contactValueMessage(CONTACT_VALUE_MESSAGES.domain[result.reason], {\n          domain: bare.ok ? bare.domain : value.trim(),\n        }),\n      );\n    }\n    onCommit?.(result);\n  };\n  const message = error === undefined ? refusal : error;\n  const invalid =\n    Boolean(ariaInvalid) || Boolean(error) || refusal != null || undefined;\n  return (\n    <div\n      data-slot=\"domain-input\"\n      className={cn(\"flex min-w-0 flex-col gap-1\", className)}\n    >\n      <Input\n        inputMode=\"url\"\n        autoComplete=\"url\"\n        autoCapitalize=\"none\"\n        spellCheck={false}\n        {...props}\n        value={value}\n        aria-invalid={invalid}\n        aria-describedby={\n          [describedBy, message ? messageId : undefined]\n            .filter(Boolean)\n            .join(\" \") || undefined\n        }\n        onChange={(event) => {\n          setRefusal(null);\n          onChange(event.target.value);\n        }}\n        onBlur={commit}\n        onKeyDown={(event) => {\n          onKeyDown?.(event);\n          if (event.key === \"Enter\" && !event.nativeEvent.isComposing) commit();\n        }}\n      />\n      {message ? (\n        <p id={messageId} className=\"text-xs text-destructive-text\">\n          {message}\n        </p>\n      ) : null}\n    </div>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/domain-input.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A company's domains, or any field that stores a bare domain.",
+    "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
+    "version": "0.159.1",
+    "integrity": "sha256-j3U8iAT9S0dCbsHRIiZoAmzSk7nJGIlZZgkqcU3cCqA="
+  },
+  "categories": [
+    "form"
+  ],
+  "type": "registry:ui"
+}

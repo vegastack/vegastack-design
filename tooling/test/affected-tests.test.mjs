@@ -167,6 +167,8 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      // contact-value copies a value with CopyButton (SDS-2).
+      "contact-value",
       "copy-button",
       // FileViewer's Markdown previews reach CodeBlock through MarkdownView (2026-09-30).
       // field-cell edits long text with TextEdit (Regent R5, 2026-10-24).

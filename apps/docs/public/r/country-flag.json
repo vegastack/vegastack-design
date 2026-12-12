@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "country-flag",
+  "title": "Country Flag",
+  "description": "A country's flag, 3:2 at 12px, from country-flag-icons — the flag set loaded in its own chunk the first time one is drawn; decoration beside the country's name or dial code.",
+  "dependencies": [
+    "country-flag-icons@1.6.20",
+    "@vegastack/design@^0.39.0",
+    "@vegastack/design-tokens@^0.39.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/country-flag.tsx",
+      "content": "// @vegastack country-flag@0.159.1 sha256-qASPl/UPC15nCrowJ0rdj4ETsbMAnkpwybHaHru3cJg=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/* ---\n`CountryFlag` draws a country's flag, 3:2 at the text's cap height, from `country-flag-icons`. It\nis the one file that imports that package. The flag set loads in its own chunk the first time a\nflag is drawn (every flag of a country list is in it), so a page that shows no flag never loads\nit; until then the flag's box holds its place. The flag is decoration: the part beside it says\nthe country's name or its dial code.\n--- */\n\ntype FlagSet = Record<\n  string,\n  React.ComponentType<React.SVGProps<SVGSVGElement> & { title?: string }>\n>;\n\nlet flagSet: FlagSet | null = null;\nlet loading: Promise<FlagSet> | null = null;\n\nfunction loadFlags(): Promise<FlagSet> {\n  loading ??= import(\"country-flag-icons/react/3x2\").then((module) => {\n    flagSet = module as unknown as FlagSet;\n    return flagSet;\n  });\n  return loading;\n}\n\n/** Props accepted by `CountryFlag`. */\nexport interface CountryFlagProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /** The country's ISO 3166-1 alpha-2 code (\"IN\"). */\n  country: string;\n}\n\n/**\n * `CountryFlag` — a country's flag, 3:2, 12px high, hidden from assistive technology.\n *\n * @example\n * <CountryFlag country=\"IN\" />\n */\nexport function CountryFlag({\n  country,\n  className,\n  ...props\n}: CountryFlagProps) {\n  const [flags, setFlags] = React.useState<FlagSet | null>(flagSet);\n  React.useEffect(() => {\n    if (flags) return;\n    let live = true;\n    void loadFlags().then((loaded) => {\n      if (live) setFlags(loaded);\n    });\n    return () => {\n      live = false;\n    };\n  }, [flags]);\n  const Flag = flags?.[country.toUpperCase()];\n  return (\n    <span\n      data-slot=\"country-flag\"\n      data-country={country.toUpperCase()}\n      aria-hidden=\"true\"\n      className={cn(\n        \"inline-flex aspect-3/2 h-3 shrink-0 overflow-hidden rounded-mark bg-muted\",\n        className,\n      )}\n      {...props}\n    >\n      {Flag ? <Flag className=\"size-full\" /> : null}\n    </span>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/country-flag.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A flag beside a country's name, a phone's number or dial code, an address's country.",
+    "whenNotToUse": "Anything but a country (BrandLogo, Icon).",
+    "version": "0.159.1",
+    "integrity": "sha256-qASPl/UPC15nCrowJ0rdj4ETsbMAnkpwybHaHru3cJg="
+  },
+  "categories": [
+    "display"
+  ],
+  "type": "registry:ui"
+}

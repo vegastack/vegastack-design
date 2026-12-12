@@ -49,6 +49,8 @@ Adding to either list needs MK sign-off, tracked the same way.
 
 - **Email renderer** — `react-email` (^6.11.0, the single package; never the split `@react-email/*` packages, whose `@react-email/tailwind` drops `dark:` media rules with Tailwind ≥4.3.3): the table primitives, the bulletproof `Button`, the `Preview` preheader and `render`/`toPlainText` behind the `email-kit` block. Imported only by the block's own files under `packages/ui/registry/blocks/email-kit/` (and the docs preview that renders them); no Tailwind, inline styles from the generated `email-tokens.ts`. `doiuse-email` (caniemail data) is a devDependency of its test only. It renders HTML strings on a server; it owns no interaction. Approved by MK 2026-10-05.
 
+- **Contact-value data** — `libphonenumber-js` (`1.13.18`, exact, its `min` metadata: lengths, not number ranges) and `country-flag-icons` (`1.6.20`, exact, the version the web app's design boards draw). `libphonenumber-js` is imported by exactly one file, the `contact-values` lib (`packages/ui/registry/lib/contact-values.ts`: `parsePhone`, `formatPhone`, `typedCountry`, `countries`), which the web app's server imports too, so a phone number is accepted or refused the same way in the browser and on the server. `country-flag-icons` is imported by exactly one file, `packages/ui/registry/ui/country-flag.tsx`, dynamically, the first time a flag is drawn, so a page with no flag never loads the set. They parse or draw; they own no interaction. Approved by the operator 12-12-2026, "Take all recommendations" (web app work-structure plan W67, W68; batch "Approve, go dark to end").
+
 ## Build rules
 
 **Rebuilt 2026-09-18 by Batch 1 of the shadcn reset** (`docs/plans/2026-09-18-shadcn-reset/`), which

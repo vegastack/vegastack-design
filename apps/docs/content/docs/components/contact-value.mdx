@@ -1,0 +1,73 @@
+---
+title: Contact Value
+description: A stored phone, email, domain, URL or address as a link, with Call, WhatsApp, Email, Open website and Copy on hover, focus or long press.
+audience: public
+registry: contact-value
+status: stable
+since: 0.164.0
+a11y: Link plus named actions revealed on focus
+preview: contactValue
+---
+
+## Install
+
+<InstallSteps name="contact-value" />
+
+## Usage
+
+```tsx
+import { ContactValue } from "@/components/ui/contact-value";
+
+<ContactValue kind="phone" value={{ e164: "+919822041234" }} label="Mobile" homeCountry="IN" />
+<ContactValue kind="email" value="rao.vikram@studiox.in" />
+<ContactValue kind="address" value={address} />
+```
+
+A phone shows its flag and the number, nationally in `homeCountry` and internationally elsewhere;
+an extension links as `tel:+912067452200;ext=14`. An email links with `mailto:`, a domain opens
+`https://` and the domain, a URL keeps its full address, and an address shows its lines in the
+country's order. Pass `actions` to handle an action yourself (logging a call, say); without a
+handler each action is its native link.
+
+<ComponentPreview
+  name="contactValue"
+  file="components/preview/contact-value.tsx"
+/>
+
+## Examples
+
+### Do not contact and needs repair
+
+`doNotContact` takes Call, WhatsApp and Email away; Copy stays. A stored phone that didn't parse
+shows its text with "Needs repair" and Repair (`needsRepair.onRepair`).
+
+<ComponentPreview
+  name="contactValueStates"
+  file="components/preview/contact-value.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contact-value.tsx"
+  name="ContactValueProps"
+/>
+
+## Accessibility
+
+| Key              | Action                                 |
+| ---------------- | -------------------------------------- |
+| <kbd>Tab</kbd>   | Moves to the link, then to each action |
+| <kbd>Enter</kbd> | Follows the link or runs the action    |
+
+- The actions show on hover and when anything in the value has keyboard focus; each is named.
+- On touch, a long press opens the same actions in a menu.
+
+<StatesTested name="contact-value" />
+
+## Do / Don't
+
+<DoDont
+  do="Let the actions appear on hover, focus or long press."
+  dont="Show Call and Email as standing buttons beside every value."
+/>

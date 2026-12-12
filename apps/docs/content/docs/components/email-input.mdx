@@ -1,0 +1,71 @@
+---
+title: Email Input
+description: One email address, checked on blur the way the server checks it.
+audience: public
+registry: email-input
+status: stable
+since: 0.164.0
+a11y: Native email field; refusal described
+preview: emailInput
+---
+
+## Install
+
+<InstallSteps name="email-input" />
+
+## Usage
+
+```tsx
+import { EmailInput } from "@/components/ui/email-input";
+
+<EmailInput
+  aria-label="Email"
+  value={email}
+  onChange={setEmail}
+  onCommit={(result) => result.ok && save(result.value, result.lower)}
+/>;
+```
+
+The address is checked with `normaliseEmail` from the `contact-values` lib on blur and
+
+<kbd>Enter</kbd>: the HTML rule for an email address, with a dot in its domain.
+It stays as entered; `onCommit` also hands the host its lower-case form and its
+domain.
+
+<ComponentPreview name="emailInput" file="components/preview/email-input.tsx" />
+
+## Examples
+
+### States
+
+Disabled, and with the host's error.
+
+<ComponentPreview
+  name="emailInputStates"
+  file="components/preview/email-input.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/email-input.tsx"
+  name="EmailInputProps"
+/>
+
+## Accessibility
+
+| Key              | Action             |
+| ---------------- | ------------------ |
+| <kbd>Enter</kbd> | Checks the address |
+
+- `type="email"` and `autoComplete="email"` bring the email keyboard and autofill.
+- A refusal is linked with `aria-describedby`, and the field is marked invalid.
+
+<StatesTested name="email-input" />
+
+## Do / Don't
+
+<DoDont
+  do="Store the lower-case form beside the address as entered."
+  dont="Lower-case what the person typed."
+/>
