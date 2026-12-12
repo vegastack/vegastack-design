@@ -1,4 +1,4 @@
-// @vegastack comments@0.163.0 sha256-w2y5wTDQKFvVGUVlp6aqmMn48EpCQELAvqbDKnlbMUs=
+// @vegastack comments@0.163.0 sha256-lcyHQHjHd8Z1n8v3sRlKWIjMM2NHB3muchKn05+Q8jU=
 
 "use client";
 
@@ -9,6 +9,7 @@ import {
   ArrowUpDown,
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Copy,
   Ellipsis,
@@ -23,6 +24,8 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import { AgentFace, type AgentFaceSpec } from "@/components/ui/agent-face";
+import { NoNameCards } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
 import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
@@ -1882,8 +1885,12 @@ export interface CommentThreadData {
   id: string;
   /** The words the thread is about (an inline comment's anchor quote). @default undefined */
   quote?: string | null;
-  /** Set once the thread is resolved: who (their `badge`, such as "Inactive", follows the name) and when. @default undefined */
-  resolved?: { by: Person; at: Date | string | number } | null;
+  /**
+   * Set once the thread is resolved: who (their `badge`, such as "Inactive", follows the name) and
+   * when. `by: null` — the app resolved it (an agent's thread when its task is marked Done): the
+   * line reads "Resolved" with the time. @default undefined
+   */
+  resolved?: { by: Person | null; at: Date | string | number } | null;
   /** The quoted text is gone from the document: "Original text was removed" replaces the quote. @default false */
   orphaned?: boolean;
   /** The first comment. */
@@ -1915,6 +1922,22 @@ export interface CommentThreadProps {
   active?: boolean;
   /** Show the first comment, "N replies" and the last reply only, and no reply row. @default false */
   collapsed?: boolean;
+  /**
+   * The agent whose thread it is: a header row above the first comment with its face (16px), its
+   * name and "Thread · N replies". No state word and no status line — those are on its
+   * Contributor row. @default undefined
+   */
+  owner?: { name: React.ReactNode; face: AgentFaceSpec };
+  /**
+   * A resolved thread folds to one row, "Thread resolved · N replies", a button that opens it
+   * again (`aria-expanded`); it starts folded. @default false
+   */
+  foldResolved?: boolean;
+  /**
+   * One line above the reply box: "Send back to Scout · the task leaves In review".
+   * @default undefined
+   */
+  replyNote?: React.ReactNode;
   /**
    * `compact` — no reply row at rest: Reply is a hover action on the first comment (shown on hover
    * or focus, always on a touch screen) that opens the row with the caret in it. The row folds
@@ -2027,6 +2050,9 @@ export interface CommentThreadProps {
  * Reopen. The header shows only when it has something to say: the quote, "Original text was
  * removed", or the resolved line.
  * `collapsed` shows the first comment, "N replies", the last reply and any `working` row.
+ * An agent's thread (`owner`) leads with "<face> Scout Thread · 2 replies"; with `foldResolved`
+ * a resolved thread folds to "Thread resolved · 2 replies" and opens on a press. `replyNote` puts
+ * one line above the reply box.
  *
  * @example
  * <CommentThread thread={thread} viewer={me} active={thread.id === activeId}
@@ -2042,6 +2068,9 @@ export function CommentThread({
   onQuoteClick,
   active = false,
   collapsed = false,
+  owner,
+  foldResolved = false,
+  replyNote,
   density = "default",
   onExpand,
   hiddenReplies = 0,
@@ -2091,8 +2120,19 @@ export function CommentThread({
   const [uploading, setUploading] = React.useState(0);
   const box = React.useRef<TextEditHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
+  // A resolved thread that folds starts folded; a reopened one shows in full.
+  const foldable = foldResolved && !!resolved;
+  const [unfolded, setUnfolded] = React.useState(false);
+  // A thread resolved again, or another thread, starts folded again.
+  const foldKey = `${thread.id}:${resolved ? "resolved" : "open"}`;
+  const [seenFoldKey, setSeenFoldKey] = React.useState(foldKey);
+  if (seenFoldKey !== foldKey) {
+    setSeenFoldKey(foldKey);
+    setUnfolded(false);
+  }
+  const folded = foldable && !unfolded;
   // A deleted first comment keeps its thread open for replies (the host's `onReply` decides).
-  const canReply = !collapsed && !!onReply;
+  const canReply = !collapsed && !folded && !!onReply;
   const compact = density === "compact";
   // `compact`: the reply row opens on demand; a restored draft keeps it open.
   const [replyOpen, setReplyOpen] = React.useState(
@@ -2217,10 +2257,68 @@ export function CommentThread({
     />
   );
   const shown = collapsed ? thread.replies.slice(-1) : thread.replies;
-  const folded = collapsed
+  const hiddenCount = collapsed
     ? Math.max(0, thread.replies.length - 1) + hiddenReplies
     : hiddenReplies;
-  const hasHeader = orphaned || !!quote || !!resolved;
+  const replies = thread.replies.length + hiddenReplies;
+  // A folding thread says it is resolved on its own row, so the resolved line stands down.
+  const resolvedLine = !!resolved && !foldable;
+  const hasHeader = !folded && (orphaned || !!quote || resolvedLine);
+  const ownerFace = owner ? (
+    <AgentFace face={owner.face} size={16} label="" className="shrink-0" />
+  ) : null;
+  const ownerRow = foldable ? (
+    <div
+      data-slot="comment-thread-owner"
+      className="flex min-w-0 items-center gap-1 px-2 py-1.5"
+    >
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-expanded={!folded}
+        onClick={() => setUnfolded((open) => !open)}
+        data-slot="comment-thread-fold"
+        className="group/fold h-7 min-w-0 flex-1 justify-start gap-1.5 rounded-item px-2 text-xs font-normal text-muted-foreground"
+      >
+        <ChevronRight
+          aria-hidden
+          className="size-3.5 shrink-0 transition-transform group-aria-expanded/fold:rotate-90"
+        />
+        {ownerFace}
+        {owner ? (
+          <span className="min-w-0 truncate font-medium text-foreground">
+            {/* The row is the button: a name's own card would nest a button in it. */}
+            <NoNameCards>{owner.name}</NoNameCards>
+          </span>
+        ) : null}
+        <span className="shrink-0">
+          Thread resolved · {replyCount(replies)}
+        </span>
+      </Button>
+      {onReopen ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => void Promise.resolve(onReopen()).catch(() => {})}
+        >
+          Reopen
+        </Button>
+      ) : null}
+    </div>
+  ) : owner ? (
+    <div
+      data-slot="comment-thread-owner"
+      className="flex min-w-0 items-center gap-1.5 px-4 pt-3 text-xs text-muted-foreground"
+    >
+      {ownerFace}
+      <span className="min-w-0 truncate font-medium text-foreground">
+        {owner.name}
+      </span>
+      <span className="shrink-0">
+        Thread{replies > 0 ? ` · ${replyCount(replies)}` : null}
+      </span>
+    </div>
+  ) : null;
 
   return (
     <article
@@ -2230,6 +2328,7 @@ export function CommentThread({
       data-active={active ? "" : undefined}
       data-resolved={resolved ? "" : undefined}
       data-collapsed={collapsed ? "" : undefined}
+      data-folded={folded ? "" : undefined}
       aria-label={`Comment by ${root.author.name}`}
       className={cn(
         // One card: a hairline border and the light fill; its comments are rows (a descendant
@@ -2239,6 +2338,7 @@ export function CommentThread({
         className,
       )}
     >
+      {ownerRow}
       {hasHeader ? (
         <div
           data-slot="comment-thread-header"
@@ -2272,20 +2372,26 @@ export function CommentThread({
                 </blockquote>
               )
             ) : null}
-            {resolved ? (
+            {resolved && resolvedLine ? (
               <p
                 data-slot="comment-thread-resolved"
                 className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
               >
                 <Check aria-hidden className="size-3.5" />
-                Resolved by {resolved.by.name}
-                <PersonBadge badge={resolved.by.badge} />
+                {resolved.by ? (
+                  <>
+                    Resolved by {resolved.by.name}
+                    <PersonBadge badge={resolved.by.badge} />
+                  </>
+                ) : (
+                  "Resolved"
+                )}
                 <span aria-hidden>·</span>
                 <RelativeTime date={resolved.at} now={now} />
               </p>
             ) : null}
           </div>
-          {resolved && onReopen ? (
+          {resolved && onReopen && !foldable ? (
             <Button
               variant="ghost"
               size="sm"
@@ -2297,33 +2403,35 @@ export function CommentThread({
           ) : null}
         </div>
       ) : null}
-      <ul data-slot="comment-thread-comments" className="flex flex-col">
-        {item(root, true)}
-        {folded > 0 || (collapsed && thread.replies.length > 0) ? (
-          <RepliesToggle onClick={collapsed ? onExpand : onShowReplies}>
-            {collapsed
-              ? replyCount(thread.replies.length + hiddenReplies)
-              : `Show ${folded} more ${folded === 1 ? "reply" : "replies"}`}
-          </RepliesToggle>
-        ) : !collapsed && onHideReplies ? (
-          <RepliesToggle expanded onClick={onHideReplies}>
-            Show less
-          </RepliesToggle>
-        ) : null}
-        {shown.map((comment, i) => item(comment, false, i > 0))}
-        {working ? (
-          <li
-            data-slot="comment-thread-working"
-            className={
-              shown.length > 0
-                ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
-                : "border-t border-border/50"
-            }
-          >
-            {working}
-          </li>
-        ) : null}
-      </ul>
+      {folded ? null : (
+        <ul data-slot="comment-thread-comments" className="flex flex-col">
+          {item(root, true)}
+          {hiddenCount > 0 || (collapsed && thread.replies.length > 0) ? (
+            <RepliesToggle onClick={collapsed ? onExpand : onShowReplies}>
+              {collapsed
+                ? replyCount(thread.replies.length + hiddenReplies)
+                : `Show ${hiddenCount} more ${hiddenCount === 1 ? "reply" : "replies"}`}
+            </RepliesToggle>
+          ) : !collapsed && onHideReplies ? (
+            <RepliesToggle expanded onClick={onHideReplies}>
+              Show less
+            </RepliesToggle>
+          ) : null}
+          {shown.map((comment, i) => item(comment, false, i > 0))}
+          {working ? (
+            <li
+              data-slot="comment-thread-working"
+              className={
+                shown.length > 0
+                  ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
+                  : "border-t border-border/50"
+              }
+            >
+              {working}
+            </li>
+          ) : null}
+        </ul>
+      )}
       {showReplyRow ? (
         <div
           ref={replyBox}
@@ -2349,6 +2457,14 @@ export function CommentThread({
               : undefined
           }
         >
+          {replyNote != null ? (
+            <p
+              data-slot="comment-thread-reply-note"
+              className={cn("text-xs text-muted-foreground", viewer && "ps-7")}
+            >
+              {replyNote}
+            </p>
+          ) : null}
           <div className="flex min-w-0 items-start gap-2">
             {viewer ? (
               <PersonAvatar person={viewer} className={cn(AVATAR, "my-0.5")} />

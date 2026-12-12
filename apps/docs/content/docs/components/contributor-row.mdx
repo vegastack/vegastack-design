@@ -1,0 +1,141 @@
+---
+title: Contributor Row
+description: One person or agent on a task — face, name, an agent's state and status line, Start now and remove; plus the task's agent summary.
+audience: public
+registry: contributor-row
+status: stable
+since: 0.166.0
+a11y: named remove; busy while pending; state in words
+preview: contributorRow
+---
+
+## Install
+
+<InstallSteps name="contributor-row" />
+
+## Usage
+
+```tsx
+import {
+  ContributorRow,
+  ContributorSummary,
+} from "@/components/ui/contributor-row";
+
+<ContributorRow
+  who={{ kind: "agent", face: scout.face, name: <AgentName agent={scout} /> }}
+  state="queued"
+  after={<AgentName agent={atlas} />}
+  onStartNow={canEdit ? startNow : undefined}
+  statusLine={contributor.statusLine}
+  onRemove={canEdit ? remove : undefined}
+  removeLabel={`Remove ${scout.name}`}
+/>;
+
+<ContributorSummary
+  items={agents.map((a) => ({ name: <AgentName agent={a} />, state: a.state }))}
+/>;
+```
+
+One part draws every Contributor on a task, so no screen draws its own row. A person's row is their
+24px avatar, their name and × at the end. An agent's row is its 24px face, which shows its state,
+its name alone (never "for Priya": who added it is in History and its thread), its
+`AgentStateBadge` and ×. × shows on hover and focus, and always on a touch screen.
+
+A queued agent adds "After Scout" under its name ("After the agent before it" without `after`) and
+Start now, a link that runs it alongside, for anyone who can edit (`onStartNow`). `statusLine` is the
+agent's one line, in any state: what it is doing while Working, why it waits while Queued, why it
+stopped and what to do while Needs you. It is cut to one line, the whole of it in a tooltip.
+
+<ComponentPreview
+  name="contributorRow"
+  file="components/preview/contributor-row.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="contributor-row" />
+
+## Examples
+
+### Pending
+
+While a press is in flight the row is `aria-busy` and the pressed control shows the bolt loader:
+Start now, or ×.
+
+<ComponentPreview
+  name="contributorRowPending"
+  file="components/preview/contributor-row.tsx"
+/>
+
+### Read-only
+
+Without `onRemove` and `onStartNow` the row has no × and no Start now: the viewer can't edit the
+task.
+
+<ComponentPreview
+  name="contributorRowReadOnly"
+  file="components/preview/contributor-row.tsx"
+/>
+
+### On a phone
+
+<ComponentPreview
+  name="contributorRowNarrow"
+  file="components/preview/contributor-row.tsx"
+/>
+
+### Summary
+
+`ContributorSummary` is one line under the task's description: the most urgent state's badge
+(`mostUrgentAgentState`: Needs you, then Working, then Queued, then Done) as its icon, then each
+agent's name and words — is queued, is working, needs you, has finished. It renders nothing with
+fewer than two agents, and the caller hides it once the task is Done.
+
+<ComponentPreview
+  name="contributorSummary"
+  file="components/preview/contributor-row.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contributor-row.tsx"
+  name="ContributorRowProps"
+/>
+
+### ContributorRowLabels
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contributor-row.tsx"
+  name="ContributorRowLabels"
+/>
+
+### ContributorSummary
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contributor-row.tsx"
+  name="ContributorSummaryProps"
+/>
+
+## Accessibility
+
+- × is a button named by `removeLabel` ("Remove Scout"), with the same words in its tooltip; it
+  stays in the tab order while hidden and shows on focus.
+- A pending row is `aria-busy`, and its pressed control is disabled until the host clears `pending`.
+- An agent's face is decoration; its state is the badge's word, and the summary's lead badge says
+  its state to screen readers.
+- A clipped status line opens its whole text on hover and focus.
+
+| Key                                 | Action                     |
+| ----------------------------------- | -------------------------- |
+| <kbd>Tab</kbd>                      | ×, then Start now          |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Start the agent, or remove |
+
+<StatesTested name="contributor-row" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass AgentName or PersonName as the name, and the agent's one status line."
+  dont="Write “for Priya” after an agent's name, or draw a second row of your own for agents."
+/>

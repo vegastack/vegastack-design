@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.135.0 sha256-m9hFij51MHwh1NHmZwGdvh024e5w5W1WdzOtoQbRuJQ=
+// @vegastack email-kit@0.135.0 sha256-lHW7VEXzNanrwPceAKAyre6bqQlIAetsPbka58na7Yg=
 
 import type { EmailFooter, EmailBrand } from "./email-layout";
 import { EmailLayout } from "./email-layout";
@@ -81,7 +81,7 @@ export interface NotificationEmailProps {
  *   brand={{ name: "Acme" }}
  *   preview="Priya: Can we ship this by Friday?"
  *   heading="Priya commented on Fix login"
- *   quotes={[{ author: "Priya", time: "Fri 9 Oct, 10:00 IST", body: "Can we ship this by Friday?" }]}
+ *   quotes={[{ author: "Priya", time: "Fri 9 Oct, 10:00 IST", markdown: "Can we ship this by Friday?", appUrl }]}
  *   action={{ label: "View comment", href: "https://acme.example/tasks/42#comment-7" }}
  *   footer={{ reason: "You're getting this because you follow this task." }}
  * />

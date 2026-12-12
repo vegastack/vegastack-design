@@ -20,7 +20,7 @@ import {
   MessageBubble,
   MessageChange,
   MessageDisclaimer,
-  MessageHandoff,
+  MessageAsk,
   MessageNotice,
   MessagePlan,
   MessageSources,
@@ -178,7 +178,7 @@ test("status and notice lines stay silent unless marked live", async () => {
   expect(screen.container.querySelector("[role=alert]")).not.toBeNull();
 });
 
-test("a change row ends with its action; a hand-off is a divider", async () => {
+test("a change row ends with its action; an ask is a divider", async () => {
   const undo = vi.fn();
   const screen = await render(
     <>
@@ -191,15 +191,15 @@ test("a change row ends with its action; a hand-off is a divider", async () => {
       >
         Created task SR-41
       </MessageChange>
-      <MessageHandoff>Assistant asked BOQ processor</MessageHandoff>
+      <MessageAsk>Assistant asked BOQ processor</MessageAsk>
     </>,
   );
   await page.getByRole("button", { name: "Undo" }).click();
   expect(undo).toHaveBeenCalledTimes(1);
-  const handoff = slot(screen.container, "message-handoff")!;
-  expect(handoff.textContent).toBe("Assistant asked BOQ processor");
+  const ask = slot(screen.container, "message-ask")!;
+  expect(ask.textContent).toBe("Assistant asked BOQ processor");
   expect(
-    handoff.querySelector("[data-slot=separator]")!.getAttribute("aria-hidden"),
+    ask.querySelector("[data-slot=separator]")!.getAttribute("aria-hidden"),
   ).toBe("true");
   await expectNoA11yViolations(screen.container);
 });

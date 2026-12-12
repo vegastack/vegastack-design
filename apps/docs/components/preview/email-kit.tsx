@@ -69,7 +69,9 @@ async function renderSample(sample: Sample): Promise<string> {
               {
                 author: "Priya",
                 time: "Fri 9 Oct, 10:00 IST",
-                body: "Can we ship this by Friday? The login fix is the last thing blocking the release.",
+                markdown:
+                  "Can we ship this by **Friday**? The login fix is the last thing blocking the release.",
+                appUrl: "https://acme.example",
               },
             ],
             card: {

@@ -81,6 +81,7 @@ export * from "./message-parts";
 export * from "./agent-edit-banner";
 export * from "./agent-name";
 export * from "./agent-panel";
+export * from "./contributor-row";
 export * from "./agent-question-form";
 export * from "./delegate-popover";
 export * from "./navigation-menu";

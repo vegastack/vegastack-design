@@ -1,6 +1,13 @@
-// @vegastack email-kit@0.135.0 sha256-m9hFij51MHwh1NHmZwGdvh024e5w5W1WdzOtoQbRuJQ=
+// @vegastack email-kit@0.135.0 sha256-lHW7VEXzNanrwPceAKAyre6bqQlIAetsPbka58na7Yg=
 
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import {
+  cloneElement,
+  Fragment,
+  isValidElement,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Lexer, type Token, type Tokens } from "marked";
 import { Heading, Hr, Link, Section, Text } from "react-email";
 import { emailColors, emailFontFamily, emailRadius } from "./email-tokens";
@@ -309,6 +316,48 @@ export interface EmailMarkdownProps {
   markdown: string;
   /** The app's origin; in-app paths (`/tasks/1`) resolve against it. */
   appUrl: string;
+  /**
+   * Keep each single line break as a break (marked's `breaks`), as a person's typed comment
+   * means it, rather than joining the lines into one paragraph.
+   * @default false
+   */
+  breaks?: boolean;
+  /**
+   * The last block keeps no bottom margin, so a box around it pads it evenly.
+   * @default false
+   */
+  flush?: boolean;
+}
+
+/** `margin` with its bottom side 0 ("0 0 12px" → "0 0 0", "16px 0" → "16px 0 0"). */
+function noBottomMargin(margin: CSSProperties["margin"]): string {
+  const parts = String(margin ?? "0")
+    .trim()
+    .split(/\s+/);
+  const [top, right = top, , left = right] = parts;
+  return `${top} ${right} 0 ${left}`;
+}
+
+/** The node with its last block's bottom margin 0 (into a table's fragment of rows). */
+function flushLast(node: ReactNode): ReactNode {
+  if (!isValidElement(node)) return node;
+  const el = node as ReactElement<{
+    style?: CSSProperties;
+    children?: ReactNode;
+  }>;
+  if (el.type === Fragment) {
+    const kids = ([] as ReactNode[]).concat(el.props.children);
+    return cloneElement(
+      el,
+      undefined,
+      ...kids.slice(0, -1),
+      flushLast(kids.at(-1)),
+    );
+  }
+  const style = el.props.style ?? {};
+  return cloneElement(el, {
+    style: { ...style, margin: noBottomMargin(style.margin) },
+  });
 }
 
 /**
@@ -317,7 +366,16 @@ export interface EmailMarkdownProps {
  * @example
  * <EmailMarkdown markdown="## Decisions\n- Ship on **Friday**" appUrl="https://app.example.com" />
  */
-export function EmailMarkdown({ markdown, appUrl }: EmailMarkdownProps) {
-  const tokens = new Lexer({ gfm: true }).lex(markdown);
-  return <>{tokens.map((token, i) => block(token, { appUrl }, i))}</>;
+export function EmailMarkdown({
+  markdown,
+  appUrl,
+  breaks = false,
+  flush = false,
+}: EmailMarkdownProps) {
+  const tokens = new Lexer({ gfm: true, breaks }).lex(markdown);
+  const blocks: ReactNode[] = tokens
+    .map((token, i) => block(token, { appUrl }, i))
+    .filter((b) => b != null);
+  if (flush && blocks.length > 0) blocks.push(flushLast(blocks.pop()));
+  return <>{blocks}</>;
 }

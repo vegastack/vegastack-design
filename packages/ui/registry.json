@@ -401,6 +401,7 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/attachment",
         "@vegastack/button",
         "@vegastack/date-time",
@@ -410,6 +411,7 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
@@ -21035,6 +21037,7 @@
         "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
+        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
@@ -21051,6 +21054,38 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.163.0"
+      }
+    },
+    {
+      "name": "contributor-row",
+      "type": "registry:ui",
+      "title": "Contributor Row",
+      "description": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/agent-panel",
+        "@vegastack/button",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/contributor-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/contributor-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
+        "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
+        "version": "0.166.0"
       }
     },
     {
