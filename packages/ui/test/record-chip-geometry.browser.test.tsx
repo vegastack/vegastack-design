@@ -100,7 +100,7 @@ test("ghost-chip-align: a ghost chip's text starts where plain values do, and ev
           <PropertyValue>
             <RecordChip
               variant="ghost"
-              icon={<StatusIcon status="progress" size="xs" label="" />}
+              icon={<StatusIcon group="started" size="xs" label="" />}
               value="In progress"
             />
           </PropertyValue>

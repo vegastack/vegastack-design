@@ -1,0 +1,79 @@
+---
+title: Option Merge Dialog
+description: Merges one option into another of the same list — pick the target, see what moves per kind of record, confirm.
+audience: public
+registry: option-merge-dialog
+status: stable
+since: 0.159.0
+a11y: labelled target picker; focus returns to the opener
+preview: optionMergeDialog
+---
+
+## Install
+
+<InstallSteps name="option-merge-dialog" />
+
+## Usage
+
+```tsx
+import { OptionMergeDialog } from "@/components/ui/option-merge-dialog";
+
+<OptionMergeDialog
+  open={open}
+  onOpenChange={setOpen}
+  option={{ label: option.label, hue: option.hue }}
+  targets={sameListOthers}
+  moves={[{ label: "Deals", count: 12 }]}
+  onMerge={(targetId) => merge(option.id, targetId)}
+/>;
+```
+
+The host opens it from `OptionListEditor`'s **Merge into…**. It lists the targets (the same list's
+selectable and inactive options, without this one), and once one is picked, what moves per kind of
+record. The button counts the records; with nothing to move it just says **Merge**. A dialog on wide
+screens, a bottom sheet on phones.
+
+## Examples
+
+### Merge
+
+<ComponentPreview
+  name="optionMergeDialog"
+  file="components/preview/option-merge-dialog.tsx"
+/>
+
+### Nothing to move
+
+<ComponentPreview
+  name="optionMergeDialogEmpty"
+  file="components/preview/option-merge-dialog.tsx"
+/>
+
+### Error
+
+<ComponentPreview
+  name="optionMergeDialogError"
+  file="components/preview/option-merge-dialog.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/option-merge-dialog.tsx"
+  name="OptionMergeDialogProps"
+/>
+
+## Accessibility
+
+- The target picker is labelled **Merge into**; the merge button stays disabled until a target is
+  picked, and while `pending`.
+- Escape and Cancel close it; focus returns to the control that opened it.
+
+<StatesTested name="option-merge-dialog" />
+
+## Do / Don't
+
+<DoDont
+  do="Word each kind's count in the host's own terms (Companies, Contacts)."
+  dont="Add a warning line under the title; the counts say what will move."
+/>

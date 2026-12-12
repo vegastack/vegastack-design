@@ -7,20 +7,49 @@ import {
   type PlaygroundConfig,
 } from "@/components/playground";
 
-type StatusIconPlaygroundKey = "status" | "size";
+type StatusIconPlaygroundKey = "group" | "semanticKey" | "hue" | "size";
 
-const STATUS_OPTIONS = [
-  { value: "backlog", label: "Backlog" },
-  { value: "todo", label: "Todo" },
-  { value: "progress", label: "In progress" },
-  { value: "review", label: "In review" },
-  { value: "done", label: "Done" },
-  { value: "canceled", label: "Canceled" },
-  { value: "duplicate", label: "Duplicate" },
-  { value: "triage", label: "Triage" },
-  { value: "planned", label: "Planned" },
-  { value: "paused", label: "Paused" },
-] as const;
+const GROUP_OPTIONS = [
+  "triage",
+  "backlog",
+  "unstarted",
+  "planned",
+  "started",
+  "completed",
+  "canceled",
+  "open",
+  "won",
+  "lost",
+  "new",
+  "working",
+  "qualified",
+  "disqualified",
+  "active",
+  "inactive",
+].map((value) => ({ value, label: value }));
+
+const KEY_OPTIONS = [
+  { value: "none", label: "None" },
+  { value: "in_review", label: "in_review" },
+  { value: "duplicate", label: "duplicate" },
+  { value: "paused", label: "paused" },
+];
+
+const HUE_OPTIONS = [
+  "default",
+  "neutral",
+  "blue",
+  "cyan",
+  "green",
+  "lime",
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "magenta",
+  "purple",
+  "gray",
+].map((value) => ({ value, label: value }));
 
 const SIZE_OPTIONS = [
   { value: "xs", label: "Extra small" },
@@ -33,10 +62,24 @@ const statusIconPlaygroundConfig: PlaygroundConfig<StatusIconPlaygroundKey> = {
   controls: [
     {
       type: "select",
-      key: "status",
-      label: "Status",
-      options: STATUS_OPTIONS,
-      defaultValue: "todo",
+      key: "group",
+      label: "Group",
+      options: GROUP_OPTIONS,
+      defaultValue: "started",
+    },
+    {
+      type: "select",
+      key: "semanticKey",
+      label: "Semantic key",
+      options: KEY_OPTIONS,
+      defaultValue: "none",
+    },
+    {
+      type: "select",
+      key: "hue",
+      label: "Hue",
+      options: HUE_OPTIONS,
+      defaultValue: "default",
     },
     {
       type: "select",
@@ -48,13 +91,25 @@ const statusIconPlaygroundConfig: PlaygroundConfig<StatusIconPlaygroundKey> = {
   ],
   render: (state): ReactNode => (
     <StatusIcon
-      status={state.status as StatusIconProps["status"]}
+      group={state.group as StatusIconProps["group"]}
+      semanticKey={
+        state.semanticKey === "none"
+          ? undefined
+          : (state.semanticKey as StatusIconProps["semanticKey"])
+      }
+      hue={
+        state.hue === "default"
+          ? undefined
+          : (state.hue as StatusIconProps["hue"])
+      }
       size={state.size as StatusIconProps["size"]}
     />
   ),
   toCode: (state) => {
-    const props: string[] = [];
-    if (state.status !== "todo") props.push(`status="${state.status}"`);
+    const props: string[] = [`group="${state.group}"`];
+    if (state.semanticKey !== "none")
+      props.push(`semanticKey="${state.semanticKey}"`);
+    if (state.hue !== "default") props.push(`hue="${state.hue}"`);
     if (state.size !== "md") props.push(`size="${state.size}"`);
     const propsString = props.length > 0 ? ` ${props.join(" ")}` : "";
     return `<StatusIcon${propsString} />`;
@@ -62,7 +117,7 @@ const statusIconPlaygroundConfig: PlaygroundConfig<StatusIconPlaygroundKey> = {
 };
 
 /**
- * `StatusIconPlayground` — interactive props playground for `StatusIcon` (status / size),
+ * `StatusIconPlayground` — interactive props playground for `StatusIcon` (group / semantic key / hue / size),
  * backed by the generic {@link PropsPlayground}. Registered in `mdx.tsx`, adopted in
  * `content/docs/components/status-icon.mdx`.
  */

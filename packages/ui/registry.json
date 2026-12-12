@@ -1372,7 +1372,7 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "The one labelled pill primitive — 10 decorative hues, two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
+      "description": "The one labelled pill primitive — eleven decorative hues (ten and gray), two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
       "categories": ["display"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -1744,7 +1744,7 @@
       "name": "option-list-editor",
       "type": "registry:ui",
       "title": "Option List Editor",
-      "description": "Edits a choice field's options as rows — a hue, a name, remove, and add — holding no state of its own, with a change per keystroke and a commit when an edit is done.",
+      "description": "The one editor for every option list — add, rename, reorder, colour, deactivate, merge, see what uses it, delete — in a field panel (compact) or on a settings page, with inactive and retired options; holds no data.",
       "categories": ["form"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -1752,11 +1752,17 @@
         "@vegastack/design-tokens@^0.39.0"
       ],
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
+        "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu-form",
-        "@vegastack/input"
+        "@vegastack/empty",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/sortable-list",
+        "@vegastack/stage-dot"
       ],
       "files": [
         {
@@ -1766,8 +1772,44 @@
         }
       ],
       "meta": {
-        "whenToUse": "Defining the options of a single- or multiple-choice field, in a panel or in a menu.",
-        "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput).",
+        "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
+        "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
+        "version": "0.158.7"
+      }
+    },
+    {
+      "name": "status-group-editor",
+      "type": "registry:ui",
+      "title": "Status Group Editor",
+      "description": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "categories": ["form"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/field",
+        "@vegastack/option-list-editor",
+        "@vegastack/responsive-dialog",
+        "@vegastack/select",
+        "@vegastack/skeleton",
+        "@vegastack/stage-dot",
+        "@vegastack/status-icon"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/status-group-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/status-group-editor.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
+        "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.158.7"
       }
     },
@@ -16154,14 +16196,14 @@
       "name": "status-icon",
       "type": "registry:ui",
       "title": "Status Icon",
-      "description": "A small workflow status icon in Linear's set — backlog, todo, in progress, in review, done, canceled, duplicate, triage — plus planned and paused for plans, each a hand-drawn 16-unit glyph in a semantic color.",
+      "description": "A status's glyph by its group — triage, backlog, unstarted, planned, started, completed, canceled and the sales and contact groups — refined by a semantic key (in review, duplicate, paused) and drawn in the status's workspace hue.",
       "categories": ["data-display"],
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.39.0",
         "@vegastack/design-tokens@^0.39.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/chip"],
       "files": [
         {
           "path": "packages/ui/registry/ui/status-icon.tsx",
@@ -16170,8 +16212,32 @@
         }
       ],
       "meta": {
-        "whenToUse": "Indicate the workflow state of a task or issue — backlog, todo, in progress, in review, done, canceled, duplicate, triage — alongside a label.",
-        "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), or priority (PriorityIcon).",
+        "whenToUse": "Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour.",
+        "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).",
+        "version": "0.158.7"
+      }
+    },
+    {
+      "name": "stage-dot",
+      "type": "registry:ui",
+      "title": "Stage Dot",
+      "description": "An 8px dot in a stage's hue, beside the stage's name in a list, on a board card or in an outline badge.",
+      "categories": ["data-display"],
+      "dependencies": [
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": ["@vegastack/chip"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/stage-dot.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stage-dot.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Marking a deal stage or an option's colour beside its name.",
+        "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
         "version": "0.158.7"
       }
     },
@@ -16314,7 +16380,7 @@
       "name": "tag-group",
       "type": "registry:ui",
       "title": "Tag Group",
-      "description": "Hue-tinted label chips on the 10-hue tag palette, with +N overflow collapsing and removable tags.",
+      "description": "Hue-tinted label chips on the tag palette, with +N overflow collapsing and removable tags.",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18468,6 +18534,38 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.158.7"
+      }
+    },
+    {
+      "name": "option-merge-dialog",
+      "type": "registry:ui",
+      "title": "Option Merge Dialog",
+      "description": "Merges one option into another of the same list: pick the target, see what moves per kind of record, confirm.",
+      "categories": ["overlay"],
+      "dependencies": [
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/field",
+        "@vegastack/responsive-dialog",
+        "@vegastack/select",
+        "@vegastack/stage-dot"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/option-merge-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/option-merge-dialog.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Merging an option of a list into another (Settings › Fields).",
+        "whenNotToUse": "Deleting a status (StatusDeleteDialog), any other confirmation (AlertDialog).",
+        "version": "0.155.0"
       }
     },
     {

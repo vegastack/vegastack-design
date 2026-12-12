@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.158.7 sha256-pE0JesutGMYPLswJUYGUZ5W/hSLEewPgJYsEEf0NUqE=
+// @vegastack field-cell@0.158.7 sha256-WGHHPN1p0n8jtfqM+VXIYw+Rmb1LFCvDA1M/7/Gnqu8=
 
 "use client";
 
@@ -225,7 +225,7 @@ export interface FieldChoiceOption {
   id: string;
   label: string;
   /**
-   * One of the ten tag hues (`HUE_COLORS` in `color-picker`).
+   * One of the tag hues (`HUE_COLORS` in `color-picker`).
    * @default "neutral"
    */
   hue?: ChipHue;
@@ -442,6 +442,7 @@ const CHOICE_HUE: Record<ChipHue, string> = {
   pink: "bg-tag-pink-subtle text-tag-pink-text",
   magenta: "bg-tag-magenta-subtle text-tag-magenta-text",
   purple: "bg-tag-purple-subtle text-tag-purple-text",
+  gray: "bg-tag-gray-subtle text-tag-gray-text",
 };
 
 /** Props accepted by `FieldChoiceBadge`. */

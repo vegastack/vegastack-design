@@ -816,6 +816,30 @@
       "alpha": 1
     }
   },
+  "tag-gray": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.72, 0, 0],
+      "alpha": 1
+    }
+  },
+  "tag-gray-subtle": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.275, 0, 0],
+      "alpha": 1
+    }
+  },
+  "tag-gray-text": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.75, 0, 0],
+      "alpha": 1
+    }
+  },
   "sidebar": {
     "$type": "color",
     "$value": "{color.neutral.900}"

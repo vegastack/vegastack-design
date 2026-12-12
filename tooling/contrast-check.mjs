@@ -19,7 +19,7 @@
 //     * the four status families, which are written in shadcn's `destructive` shape — one fill, one
 //       on-fill foreground — as page text AND as a fill under that foreground;
 //     * the focus ring and the checked-control fill as non-text graphics (1.4.11);
-//     * the 8 categorical chart hues and the 10-hue tag palette;
+//     * the 8 categorical chart hues and the 11-hue tag palette (ten hues and gray);
 //     * the brand pair and the theme-invariant media chrome;
 //     * the desktop glass inks, on the opaque fallback and on a modelled worst-case native backdrop.
 //
@@ -167,6 +167,7 @@ const TAG_HUES = [
   "pink",
   "magenta",
   "purple",
+  "gray",
 ];
 
 // Theme-invariant media chrome: the off-white ink over the two scrims, measured against the WORST
@@ -964,5 +965,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the checked fill, 8 chart hues, the comparison and unknown inks, and 10 tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

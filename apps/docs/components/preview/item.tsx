@@ -44,6 +44,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/** Each status of this demo as its group and semantic key. */
+const STATUS_ICON = {
+  backlog: { group: "backlog" },
+  todo: { group: "unstarted" },
+  progress: { group: "started" },
+  review: { group: "started", semanticKey: "in_review" },
+  done: { group: "completed" },
+  canceled: { group: "canceled" },
+  duplicate: { group: "canceled", semanticKey: "duplicate" },
+  triage: { group: "triage" },
+  planned: { group: "planned" },
+  paused: { group: "planned", semanticKey: "paused" },
+} as const;
+
 // Local fixtures — upstream's examples fetch github.com and unsplash images; a demo must stay
 // deterministic and offline.
 const ADA = "/preview/avatar-1.svg";
@@ -510,7 +524,10 @@ export function itemChecklist(): ReactNode {
           {CHECKLIST.map((step) => (
             <Item key={step.id} size="sm">
               <ItemMedia>
-                <StatusIcon status={step.done ? "done" : "todo"} size="sm" />
+                <StatusIcon
+                  {...STATUS_ICON[step.done ? "done" : "todo"]}
+                  size="sm"
+                />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle

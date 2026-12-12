@@ -104,7 +104,7 @@ export function colorPickerColumns(): ReactNode {
   );
 }
 
-/** The ten tag hues, inline in the page, with a None swatch — a space's or a tag's colour row. */
+/** The tag hues (ten and gray), inline in the page, with a None swatch — a space's or a tag's colour row. */
 export function colorPickerHues(): ReactNode {
   const [hue, setHue] = useState<string | undefined>("purple");
   return (

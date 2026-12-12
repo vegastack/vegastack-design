@@ -31,6 +31,20 @@ import { Button } from "@/components/ui/button";
 import { PriorityIcon } from "@/components/ui/priority-icon";
 import { StatusIcon } from "@/components/ui/status-icon";
 
+/** Each status of this demo as its group and semantic key. */
+const STATUS_ICON = {
+  backlog: { group: "backlog" },
+  todo: { group: "unstarted" },
+  progress: { group: "started" },
+  review: { group: "started", semanticKey: "in_review" },
+  done: { group: "completed" },
+  canceled: { group: "canceled" },
+  duplicate: { group: "canceled", semanticKey: "duplicate" },
+  triage: { group: "triage" },
+  planned: { group: "planned" },
+  paused: { group: "planned", semanticKey: "paused" },
+} as const;
+
 const NOW = Date.parse("2026-10-04T10:00:00Z");
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -179,7 +193,7 @@ const ENTRIES: Entry[] = [
     node: (
       <ActivityEvent
         actor={KAVYA}
-        icon={<StatusIcon status="progress" size="xs" label="" />}
+        icon={<StatusIcon group="started" size="xs" label="" />}
         date={NOW - 2 * HOUR}
         now={NOW}
       >
@@ -534,7 +548,7 @@ export function activityFeedValues(): ReactNode {
           <ActivityFeedItem key={status}>
             <ActivityEvent
               actor={PRIYA}
-              icon={<StatusIcon status={status} size="xs" label="" />}
+              icon={<StatusIcon {...STATUS_ICON[status]} size="xs" label="" />}
               date={NOW - 30 * MIN}
               now={NOW}
             >
@@ -627,7 +641,7 @@ function statusStep(
     actor: AGENT,
     icon: (
       <StatusIcon
-        status={to === "In review" ? "review" : "progress"}
+        {...STATUS_ICON[to === "In review" ? "review" : "progress"]}
         size="xs"
         label=""
       />

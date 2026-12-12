@@ -29,6 +29,20 @@ import {
 import { DateTime, DueLabel } from "@/components/ui/relative-time";
 import { StatusIcon } from "@/components/ui/status-icon";
 
+/** Each status of this demo as its group and semantic key. */
+const STATUS_ICON = {
+  backlog: { group: "backlog" },
+  todo: { group: "unstarted" },
+  progress: { group: "started" },
+  review: { group: "started", semanticKey: "in_review" },
+  done: { group: "completed" },
+  canceled: { group: "canceled" },
+  duplicate: { group: "canceled", semanticKey: "duplicate" },
+  triage: { group: "triage" },
+  planned: { group: "planned" },
+  paused: { group: "planned", semanticKey: "paused" },
+} as const;
+
 const CUSTOMERS = ["Acme Corp", "Globex", "Initech"];
 const PROJECTS = ["Q4 rollout", "Website refresh"];
 
@@ -117,7 +131,9 @@ function RecordChipGhostDemo(): ReactNode {
               render={
                 <RecordChip
                   variant="ghost"
-                  icon={<StatusIcon status={status} size="xs" label="" />}
+                  icon={
+                    <StatusIcon {...STATUS_ICON[status]} size="xs" label="" />
+                  }
                   value={labels[status]}
                   aria-label={`Status: ${labels[status]}`}
                 />
@@ -126,7 +142,7 @@ function RecordChipGhostDemo(): ReactNode {
             <DropdownMenuContent align="start">
               {(["todo", "progress", "done"] as const).map((s) => (
                 <DropdownMenuItem key={s} onClick={() => setStatus(s)}>
-                  <StatusIcon status={s} size="sm" label="" />
+                  <StatusIcon {...STATUS_ICON[s]} size="sm" label="" />
                   {labels[s]}
                 </DropdownMenuItem>
               ))}

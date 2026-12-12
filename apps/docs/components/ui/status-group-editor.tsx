@@ -1,0 +1,548 @@
+// @vegastack status-group-editor@0.158.7 sha256-ZgMTzF8te5XHIQs7S46vAug9Ueqz3sIhuBMhwakC5rY=
+
+"use client";
+
+import * as React from "react";
+import { ChevronDown, Plus } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import type { ChipHue } from "@/components/ui/chip";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  OptionListEditor,
+  type OptionListEditorLabels,
+  type OptionListMenuItem,
+  type OptionListOption,
+} from "@/components/ui/option-list-editor";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "@/components/ui/responsive-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StageDot } from "@/components/ui/stage-dot";
+import {
+  StatusIcon,
+  type StatusGroup,
+  type StatusSemanticKey,
+} from "@/components/ui/status-icon";
+
+/* ---
+`StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a bordered
+box: its name, "Add status", and its statuses as an `OptionListEditor` page list (grip, glyph,
+name, semantic-key badge, usage, ⋯). Statuses are renamed, recoloured, moved within their group
+and deleted; they are never deactivated or merged. A group keeps at least one status (its last
+one's Delete is disabled); a `single` group (Triage) holds exactly one: no Add, no Delete. Under
+the groups, "Defaults" binds the list's moments (create, start, review, complete, cancel) to a
+status.
+
+`StatusDeleteDialog` is the delete step: where the status's records move (same group) and, for each
+binding that points at it, the status that takes its place.
+
+The DS holds no data: the groups, bindings, counts and every word that names a kind come from the
+host.
+--- */
+
+/** A moment a list binds to one of its statuses. */
+export type StatusBindingKey =
+  "create" | "start" | "review" | "complete" | "cancel";
+
+/** One group of statuses. */
+export interface StatusGroupEditorGroup {
+  /** The group. */
+  key: StatusGroup;
+  /** Its name, as the host words it. */
+  label: string;
+  /** Its statuses, in order. `semanticKey` refines the glyph (`in_review`, `duplicate`, `paused`). */
+  statuses: readonly OptionListOption[];
+  /**
+   * The group holds exactly one status (Triage): no Add, no Delete.
+   * @default false
+   */
+  single?: boolean;
+}
+
+/** One default binding. */
+export interface StatusGroupEditorBinding {
+  /** The moment. */
+  key: StatusBindingKey;
+  /** Its words ("On create"). */
+  label: string;
+  /** The bound status's id. */
+  value: string | null;
+  /** The statuses it can bind to. */
+  options: readonly { id: string; label: string }[];
+}
+
+/** The words the editor shows. */
+export interface StatusGroupEditorLabels {
+  /** A group's add button. @default "Add status" */
+  add: string;
+  /** The defaults heading. @default "Defaults" */
+  defaults: string;
+  /** A binding picker's placeholder. @default "None" */
+  none: string;
+}
+
+const DEFAULT_LABELS: StatusGroupEditorLabels = {
+  add: "Add status",
+  defaults: "Defaults",
+  none: "None",
+};
+
+/** Props accepted by `StatusGroupEditor`. */
+export interface StatusGroupEditorProps {
+  /** The groups, in order, each with its statuses. */
+  groups: readonly StatusGroupEditorGroup[];
+  /**
+   * The list's default bindings, shown under the groups.
+   * @default undefined
+   */
+  bindings?: readonly StatusGroupEditorBinding[];
+  /**
+   * A binding was changed.
+   * @default undefined
+   */
+  onBindingChange?: (key: StatusBindingKey, id: string) => void;
+  /** Add a status to a group (the host appends an unnamed one; its name field opens). */
+  onAdd: (group: StatusGroup) => void;
+  /** A group's statuses after every edit (`OptionListEditor`'s `onChange`). */
+  onChange: (group: StatusGroup, statuses: OptionListOption[]) => void;
+  /** A group's statuses when an edit is done: renamed, recoloured, moved. */
+  onCommit: (group: StatusGroup, statuses: OptionListOption[]) => void;
+  /** Delete a status: the host opens `StatusDeleteDialog`. */
+  onStatusDelete: (id: string) => void;
+  /**
+   * Stages: each status's colour button is its `StageDot` and a chevron, not its glyph.
+   * @default false
+   */
+  hues?: boolean;
+  /**
+   * The words for semantic-key badges (`in_review` → "In review", `won` → "Won").
+   * @default undefined
+   */
+  semanticKeyLabels?: Record<string, string>;
+  /**
+   * The statuses are loading.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * Read only.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * The words shown, in part or whole.
+   * @default English
+   */
+  labels?: Partial<StatusGroupEditorLabels>;
+  /**
+   * The rows' words (Rename, Colour, Delete, the name field, the colour and actions buttons), as
+   * `OptionListEditor`'s `labels`.
+   * @default English
+   */
+  rowLabels?: Partial<OptionListEditorLabels>;
+}
+
+const STATUS_MENU: readonly OptionListMenuItem[] = [
+  "rename",
+  "colour",
+  "delete",
+];
+const SINGLE_MENU: readonly OptionListMenuItem[] = ["rename", "colour"];
+
+/**
+ * `StatusGroupEditor` — a record kind's statuses in their fixed groups, each a box with Add status
+ * and a reorderable list, and the default bindings under them.
+ *
+ * @example
+ * <StatusGroupEditor
+ *   groups={groups}
+ *   bindings={bindings}
+ *   semanticKeyLabels={{ in_review: "In review", duplicate: "Duplicate" }}
+ *   onAdd={addStatus}
+ *   onChange={setStatuses}
+ *   onCommit={saveStatuses}
+ *   onStatusDelete={askDelete}
+ *   onBindingChange={bind}
+ * />
+ */
+export function StatusGroupEditor({
+  groups,
+  bindings,
+  onBindingChange,
+  onAdd,
+  onChange,
+  onCommit,
+  onStatusDelete,
+  hues = false,
+  semanticKeyLabels,
+  loading = false,
+  disabled = false,
+  labels: labelsProp,
+  rowLabels,
+}: StatusGroupEditorProps) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const uid = React.useId();
+  if (loading && groups.length === 0)
+    return (
+      <div
+        data-slot="status-group-editor"
+        aria-busy="true"
+        className="flex flex-col gap-4"
+      >
+        {Array.from({ length: 3 }, (_, i) => (
+          <Skeleton key={i} className="h-28 rounded-card" />
+        ))}
+      </div>
+    );
+  return (
+    <div
+      data-slot="status-group-editor"
+      data-disabled={disabled ? "" : undefined}
+      className="flex flex-col gap-4"
+    >
+      {groups.map((group) => {
+        const headingId = `${uid}-${group.key}`;
+        return (
+          <section
+            key={group.key}
+            aria-labelledby={headingId}
+            data-slot="status-group-editor-group"
+            data-group={group.key}
+            className="flex flex-col gap-1 rounded-card border border-border p-2"
+          >
+            <div className="flex min-h-8 items-center justify-between gap-2 px-1">
+              <h3 id={headingId} className="text-sm font-semibold">
+                {group.label}
+              </h3>
+              {group.single || disabled ? null : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`${labels.add} · ${group.label}`}
+                  onClick={() => onAdd(group.key)}
+                >
+                  <Plus aria-hidden />
+                  {labels.add}
+                </Button>
+              )}
+            </div>
+            <OptionListEditor
+              variant="page"
+              reorderable={!group.single}
+              minOne
+              addable={false}
+              loading={loading}
+              disabled={disabled}
+              options={group.statuses}
+              menuItems={group.single ? SINGLE_MENU : STATUS_MENU}
+              semanticKeyLabels={semanticKeyLabels}
+              labels={{ ...rowLabels, list: group.label }}
+              marker={(status) =>
+                hues ? (
+                  <>
+                    <StageDot hue={status.hue ?? "neutral"} />
+                    <ChevronDown aria-hidden className="size-3" />
+                  </>
+                ) : (
+                  <StatusIcon
+                    group={group.key}
+                    semanticKey={status.semanticKey as StatusSemanticKey}
+                    hue={status.hue}
+                    size="sm"
+                    label=""
+                  />
+                )
+              }
+              onChange={(statuses) => onChange(group.key, statuses)}
+              onCommit={(statuses) => onCommit(group.key, statuses)}
+              onOptionAction={(id, action) => {
+                if (action === "delete") onStatusDelete(id);
+              }}
+            />
+          </section>
+        );
+      })}
+      {bindings && bindings.length > 0 ? (
+        <section
+          aria-labelledby={`${uid}-defaults`}
+          data-slot="status-group-editor-defaults"
+          className="flex flex-col gap-1"
+        >
+          <h3 id={`${uid}-defaults`} className="px-1 text-sm font-semibold">
+            {labels.defaults}
+          </h3>
+          {bindings.map((binding) => {
+            const id = `${uid}-binding-${binding.key}`;
+            return (
+              <div
+                key={binding.key}
+                data-slot="status-group-editor-binding"
+                className="flex min-h-11 items-center justify-between gap-4 px-1"
+              >
+                <span id={id} className="text-sm">
+                  {binding.label}
+                </span>
+                <Select
+                  items={binding.options.map((o) => ({
+                    value: o.id,
+                    label: o.label,
+                  }))}
+                  value={binding.value}
+                  disabled={disabled}
+                  onValueChange={(value) => {
+                    if (value) onBindingChange?.(binding.key, value as string);
+                  }}
+                >
+                  <SelectTrigger aria-labelledby={id} className="w-48">
+                    <SelectValue placeholder={labels.none} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {binding.options.map((o) => (
+                      <SelectItem key={o.id} value={o.id}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+/** A status a delete can move records to, or rebind to. */
+export interface StatusDeleteDialogTarget {
+  /** Stable id. */
+  id: string;
+  /** Its name. */
+  label: string;
+  /** Its hue. @default undefined */
+  hue?: ChipHue;
+  /** Its semantic key. @default undefined */
+  semanticKey?: StatusSemanticKey;
+}
+
+/** One binding that points at the status being deleted. */
+export interface StatusDeleteDialogRebind {
+  /** The binding's key. */
+  key: string;
+  /** Its words ("On complete"). */
+  label: string;
+  /** The statuses that can take its place. */
+  options: readonly { id: string; label: string }[];
+}
+
+/** The words the dialog shows. */
+export interface StatusDeleteDialogLabels {
+  /** The title. @default (name) => `Delete ${name}` */
+  title: (name: string) => string;
+  /** The move picker's label. @default "Move to" */
+  moveTo: string;
+  /** A picker's placeholder. @default "Pick a status" */
+  placeholder: string;
+  /** The cancel button. @default "Cancel" */
+  cancel: string;
+  /** The delete button, from the records moved. @default (n) => n ? `Delete and move ${n}` : "Delete" */
+  submit: (count: number) => string;
+}
+
+const DELETE_LABELS: StatusDeleteDialogLabels = {
+  title: (name) => `Delete ${name}`,
+  moveTo: "Move to",
+  placeholder: "Pick a status",
+  cancel: "Cancel",
+  submit: (count) => (count === 0 ? "Delete" : `Delete and move ${count}`),
+};
+
+/** Props accepted by `StatusDeleteDialog`. */
+export interface StatusDeleteDialogProps {
+  /** Whether the dialog is open. */
+  open: boolean;
+  /** Open state callback. */
+  onOpenChange: (open: boolean) => void;
+  /** The status being deleted. */
+  status: { label: string; group: StatusGroup };
+  /** How many records hold it. */
+  count: number;
+  /** Where they can move: the same group's other statuses. */
+  targets: readonly StatusDeleteDialogTarget[];
+  /**
+   * One entry per binding that points at this status; each needs a new status.
+   * @default undefined
+   */
+  rebind?: readonly StatusDeleteDialogRebind[];
+  /** Delete: `moveTo` is null when no record holds it; `rebind` covers every entry. */
+  onDelete: (input: {
+    moveTo: string | null;
+    rebind: Record<string, string>;
+  }) => void;
+  /**
+   * The delete is running.
+   * @default false
+   */
+  pending?: boolean;
+  /**
+   * Why the last delete failed.
+   * @default undefined
+   */
+  error?: string;
+  /**
+   * The words shown, in part or whole.
+   * @default English
+   */
+  labels?: Partial<StatusDeleteDialogLabels>;
+}
+
+/**
+ * `StatusDeleteDialog` — delete a custom status: where its records move (same group) and which
+ * status takes each binding it held. Confirm stays disabled until every shown picker has a value.
+ *
+ * @example
+ * <StatusDeleteDialog
+ *   open={open}
+ *   onOpenChange={setOpen}
+ *   status={{ label: "Waiting", group: "started" }}
+ *   count={4}
+ *   targets={[{ id: "s1", label: "In progress" }]}
+ *   onDelete={({ moveTo, rebind }) => remove(id, moveTo, rebind)}
+ * />
+ */
+export function StatusDeleteDialog({
+  open,
+  onOpenChange,
+  status,
+  count,
+  targets,
+  rebind = [],
+  onDelete,
+  pending = false,
+  error,
+  labels: labelsProp,
+}: StatusDeleteDialogProps) {
+  const labels = { ...DELETE_LABELS, ...labelsProp };
+  const [moveTo, setMoveTo] = React.useState<string | null>(null);
+  const [bound, setBound] = React.useState<Record<string, string>>({});
+  React.useEffect(() => {
+    if (open) return;
+    setMoveTo(null);
+    setBound({});
+  }, [open]);
+  const ready =
+    (count === 0 || moveTo !== null) &&
+    rebind.every((entry) => bound[entry.key] != null);
+  return (
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+      <ResponsiveDialogContent size="sm" data-slot="status-delete-dialog">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>
+            {labels.title(status.label)}
+          </ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
+        <ResponsiveDialogBody className="flex flex-col gap-4">
+          {count > 0 ? (
+            <Field>
+              <FieldLabel>{labels.moveTo}</FieldLabel>
+              <Select
+                items={targets.map((t) => ({ value: t.id, label: t.label }))}
+                value={moveTo}
+                disabled={pending}
+                onValueChange={(value) => setMoveTo((value as string) ?? null)}
+              >
+                <SelectTrigger aria-label={labels.moveTo} className="w-full">
+                  <SelectValue placeholder={labels.placeholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  {targets.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      <StatusIcon
+                        group={status.group}
+                        semanticKey={t.semanticKey}
+                        hue={t.hue}
+                        size="sm"
+                        label=""
+                      />
+                      <span className="min-w-0 truncate">{t.label}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          ) : null}
+          {rebind.map((entry) => (
+            <Field key={entry.key}>
+              <FieldLabel>{entry.label}</FieldLabel>
+              <Select
+                items={entry.options.map((o) => ({
+                  value: o.id,
+                  label: o.label,
+                }))}
+                value={bound[entry.key] ?? null}
+                disabled={pending}
+                onValueChange={(value) => {
+                  if (value)
+                    setBound((prev) => ({
+                      ...prev,
+                      [entry.key]: value as string,
+                    }));
+                }}
+              >
+                <SelectTrigger aria-label={entry.label} className="w-full">
+                  <SelectValue placeholder={labels.placeholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  {entry.options.map((o) => (
+                    <SelectItem key={o.id} value={o.id}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          ))}
+          {error ? (
+            <Alert variant="destructive" data-slot="status-delete-dialog-error">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          ) : null}
+        </ResponsiveDialogBody>
+        <ResponsiveDialogFooter>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={pending}
+            onClick={() => onOpenChange(false)}
+          >
+            {labels.cancel}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={!ready || pending}
+            onClick={() =>
+              onDelete({ moveTo: count > 0 ? moveTo : null, rebind: bound })
+            }
+          >
+            {labels.submit(count)}
+          </Button>
+        </ResponsiveDialogFooter>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}

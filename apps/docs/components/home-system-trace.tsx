@@ -203,7 +203,7 @@ function ComponentAndPatternLayers({ trace }: { trace: Trace }) {
                   All required checks are complete.
                 </p>
               </div>
-              <StatusIcon status="done" label="Ready to deploy" />
+              <StatusIcon group="completed" label="Ready to deploy" />
             </div>
             <Button className="mt-5 w-full">Deploy release</Button>
           </div>

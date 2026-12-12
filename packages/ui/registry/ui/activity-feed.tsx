@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.158.7 sha256-ygwOu/Lbui1yru9Z4akZwQGw2EHbe+4jCqHR+yzSO6A=
+// @vegastack activity-feed@0.158.7 sha256-zfxA79DcdPdz+dD1IYfAVfANYCECiQxP2Y5m6Vbjq+A=
 
 "use client";
 
@@ -699,7 +699,7 @@ export interface ActivityEventProps {
  * card, and the actor's `badge` ("Inactive") follows the name; the time shows the exact date on hover.
  *
  * @example
- * <ActivityEvent actor={priya} icon={<StatusIcon status="done" size="xs" />} date={at}>
+ * <ActivityEvent actor={priya} icon={<StatusIcon group="completed" size="xs" />} date={at}>
  *   changed status from <ActivityValue>Open</ActivityValue> to <ActivityValue>Done</ActivityValue>
  * </ActivityEvent>
  */

@@ -105,7 +105,11 @@ export function TraceInputLayers({
               /projects/{slug || "untitled-project"}
             </p>
             <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-              <StatusIcon status="done" size="sm" label="Valid project name" />
+              <StatusIcon
+                group="completed"
+                size="sm"
+                label="Valid project name"
+              />
               <span>Ready to create</span>
             </div>
           </div>

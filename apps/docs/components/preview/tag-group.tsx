@@ -46,6 +46,7 @@ export function tagGroupHues(): ReactNode {
             "pink",
             "magenta",
             "purple",
+            "gray",
           ] as const
         ).map((hue) => (
           <Tag key={hue} hue={hue}>

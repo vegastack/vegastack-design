@@ -1,6 +1,6 @@
 ---
 title: Chip
-description: The one labelled pill — 10 decorative hues, two tiers, an optional selected fill, and a real 24px remove control.
+description: The one labelled pill — eleven decorative hues, two tiers, an optional selected fill, and a real 24px remove control.
 audience: public
 registry: chip
 status: stable
@@ -44,10 +44,10 @@ chip that sits inside a 32px toolbar row, lining up with the Buttons, Inputs and
 
 <ComponentPreview name="chipSizes" file="components/preview/chip.tsx" />
 
-### The 10-hue palette
+### The hue palette
 
-Chips ride the `--tag-{hue}` token trios (`-subtle` fill, `-text` ink, base accent) — 10
-chromatic hues plus the neutral chip, each AA-gated in both themes by the token contrast
+Chips ride the `--tag-{hue}` token trios (`-subtle` fill, `-text` ink, base accent) — ten
+chromatic hues and gray (COL-29), plus the neutral chip, each AA-gated in both themes by the token contrast
 gate. Hue is a **decorative label colour**: it never signals status (that is `Badge`'s five
 semantic intents).
 
@@ -88,7 +88,7 @@ Recomposing it on `Chip` is a known deviation, fixed when the file is next touch
 
 |        | `Badge`                      | `Chip`                                 |
 | ------ | ---------------------------- | -------------------------------------- |
-| Voice  | status (4 semantic families) | label / selection (10 decorative hues) |
+| Voice  | status (4 semantic families) | label / selection (11 decorative hues) |
 | Root   | not interactive              | not interactive                        |
 | Extras | nine variants, `[a]` hover   | remove control, selected fill          |
 

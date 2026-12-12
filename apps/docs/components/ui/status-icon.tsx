@@ -1,42 +1,28 @@
-// @vegastack status-icon@0.158.7 sha256-TwFSSav0i0vYrP6oYRZLkAsyCoTW1oyMvwGT4cu2PPA=
+// @vegastack status-icon@0.158.7 sha256-8QcByLnszXiQfmhBS2RnkjlvExdDeBpLUP9LLCYPWc4=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
+import type { ChipHue } from "@/components/ui/chip";
 
 /**
- * StatusIcon variants — `status` selects the semantic colour token, `size` is plain Tailwind
- * (14 / 16 / 20 / 24px).
+ * StatusIcon — a status drawn by its GROUP, in its option's hue (COL-30). A workspace names and
+ * colours its own statuses; each belongs to one fixed group, and the group picks the glyph, so a
+ * custom status shows its group's icon. A semantic key refines the glyph inside a group
+ * (`in_review`, `duplicate`, `paused`).
  *
  * The glyphs follow Linear's workflow status set and are drawn here on a 16-unit grid rather than
  * taken from lucide, which ships no partial-fill pie (operator, 09-10-2026). Colour is conveyed
- * through `currentColor`, so every status maps to one of the system's standard semantic text tokens
- * (operator, 09-10-2026 — Linear's shapes, not its palette): `backlog`, `canceled` and `duplicate` →
- * `text-muted-foreground`, `todo` → `text-foreground`, `progress` → `text-warning-text`, `review` →
- * `text-info-text`, `done` → `text-check` (COL-25: checks are primary, never green), `triage` → `text-tag-orange-text`.
- * `planned` (a dashed ring in body ink) and `paused` (a ring with two bars, muted) serve plans that
- * are not underway yet or are on hold, such as an initiative. The marks
- * drawn on a filled disc (`done`'s check, `canceled`'s cross, `triage`'s arrow) take `stroke-background`.
- *
- * `blocked` and `cancelled` are deprecated aliases kept so the change ships without a break:
- * `cancelled` renders `canceled`; `blocked` keeps its warning ink and a slashed circle.
+ * through `currentColor`: with `hue`, the option's tag ink (`text-tag-{hue}-text`, neutral →
+ * `text-muted-foreground`); without it, the group's default ink: triage `text-tag-orange-text`;
+ * backlog and every closed-not-done group `text-muted-foreground`; unstarted, open, new and planned
+ * `text-foreground`; started and working `text-warning-text`; `in_review` `text-info-text`;
+ * `paused` `text-muted-foreground`; completed, won, qualified and active `text-check`. The marks
+ * drawn on a filled disc (check, cross, arrow) take `stroke-background`. `StatusGlyph` (chat states)
+ * keeps COL-25 and is a different part.
  */
 export const statusIconVariants = cva("inline-block shrink-0", {
   variants: {
-    status: {
-      backlog: "text-muted-foreground",
-      todo: "text-foreground",
-      progress: "text-warning-text",
-      review: "text-info-text",
-      done: "text-check",
-      canceled: "text-muted-foreground",
-      duplicate: "text-muted-foreground",
-      triage: "text-tag-orange-text",
-      planned: "text-foreground",
-      paused: "text-muted-foreground",
-      blocked: "text-warning-text",
-      cancelled: "text-muted-foreground",
-    },
     size: {
       xs: "size-3.5",
       sm: "size-4",
@@ -44,25 +30,129 @@ export const statusIconVariants = cva("inline-block shrink-0", {
       lg: "size-6",
     },
   },
-  defaultVariants: { status: "todo", size: "md" },
+  defaultVariants: { size: "md" },
 });
 
-type Status = NonNullable<VariantProps<typeof statusIconVariants>["status"]>;
+/** A status's group — the `status_group` values, every record kind's. */
+export type StatusGroup =
+  | "triage"
+  | "backlog"
+  | "unstarted"
+  | "planned"
+  | "started"
+  | "completed"
+  | "canceled"
+  | "open"
+  | "won"
+  | "lost"
+  | "new"
+  | "working"
+  | "qualified"
+  | "disqualified"
+  | "active"
+  | "inactive";
 
-/** Default accessible label per status, used when no `label` is supplied. */
-const STATUS_LABEL: Record<Status, string> = {
-  backlog: "Backlog",
-  todo: "Todo",
-  progress: "In progress",
-  review: "In review",
-  done: "Done",
-  canceled: "Canceled",
-  duplicate: "Duplicate",
+/**
+ * A status's semantic key — the `semantic_key` values. `in_review`, `duplicate` and `paused` draw
+ * their own glyph; `won` and `other` draw their group's.
+ */
+export type StatusSemanticKey =
+  "in_review" | "duplicate" | "paused" | "won" | "other";
+
+type Glyph =
+  | "backlog"
+  | "todo"
+  | "progress"
+  | "review"
+  | "done"
+  | "canceled"
+  | "duplicate"
+  | "triage"
+  | "planned"
+  | "paused";
+
+/** The glyph each group draws. */
+const GROUP_GLYPH: Record<StatusGroup, Glyph> = {
+  triage: "triage",
+  backlog: "backlog",
+  unstarted: "todo",
+  open: "todo",
+  new: "todo",
+  planned: "planned",
+  started: "progress",
+  working: "progress",
+  completed: "done",
+  won: "done",
+  qualified: "done",
+  active: "done",
+  canceled: "canceled",
+  lost: "canceled",
+  disqualified: "canceled",
+  inactive: "canceled",
+};
+
+/** The glyph a semantic key draws in place of its group's. */
+const KEY_GLYPH: Partial<Record<StatusSemanticKey, Glyph>> = {
+  in_review: "review",
+  duplicate: "duplicate",
+  paused: "paused",
+};
+
+/** The ink of each drawing when no hue is given — the group's default. */
+const GLYPH_INK: Record<Glyph, string> = {
+  backlog: "text-muted-foreground",
+  todo: "text-foreground",
+  progress: "text-warning-text",
+  review: "text-info-text",
+  done: "text-check",
+  canceled: "text-muted-foreground",
+  duplicate: "text-muted-foreground",
+  triage: "text-tag-orange-text",
+  planned: "text-foreground",
+  paused: "text-muted-foreground",
+};
+
+/** The ink of each hue. Static literals, so the Tailwind scanner sees every string. */
+const HUE_INK: Record<ChipHue, string> = {
+  neutral: "text-muted-foreground",
+  blue: "text-tag-blue-text",
+  cyan: "text-tag-cyan-text",
+  green: "text-tag-green-text",
+  lime: "text-tag-lime-text",
+  yellow: "text-tag-yellow-text",
+  orange: "text-tag-orange-text",
+  red: "text-tag-red-text",
+  pink: "text-tag-pink-text",
+  magenta: "text-tag-magenta-text",
+  purple: "text-tag-purple-text",
+  gray: "text-tag-gray-text",
+};
+
+/** Default accessible label per group, used when no `label` is supplied. */
+const GROUP_LABEL: Record<StatusGroup, string> = {
   triage: "Triage",
+  backlog: "Backlog",
+  unstarted: "Unstarted",
   planned: "Planned",
+  started: "Started",
+  completed: "Completed",
+  canceled: "Canceled",
+  open: "Open",
+  won: "Won",
+  lost: "Lost",
+  new: "New",
+  working: "Working",
+  qualified: "Qualified",
+  disqualified: "Disqualified",
+  active: "Active",
+  inactive: "Inactive",
+};
+
+/** Default accessible label of a semantic key that draws its own glyph. */
+const KEY_LABEL: Partial<Record<StatusSemanticKey, string>> = {
+  in_review: "In review",
+  duplicate: "Duplicate",
   paused: "Paused",
-  blocked: "Blocked",
-  cancelled: "Canceled",
 };
 
 /** The outline ring every open status shares: r 6, stroke 1.5, so its outer edge sits at 6.75. */
@@ -72,7 +162,7 @@ const disc = (
   <circle cx="8" cy="8" r="6.75" fill="currentColor" stroke="none" />
 );
 
-/** A filled disc with a cross — `canceled`, and the deprecated `cancelled` alias. */
+/** A filled disc with a cross — a closed-and-not-done group. */
 const canceled = (
   <>
     {disc}
@@ -83,8 +173,8 @@ const canceled = (
   </>
 );
 
-/** The glyph drawn for each status, inside a 16-unit viewBox. */
-const STATUS_GLYPH: Record<Status, React.ReactNode> = {
+/** Each drawing, inside a 16-unit viewBox. */
+const GLYPH: Record<Glyph, React.ReactNode> = {
   // Ten equal dashes: `pathLength` 20 with a 1/1 dash array.
   backlog: <circle cx="8" cy="8" r="6" pathLength={20} strokeDasharray="1 1" />,
   todo: ring,
@@ -139,13 +229,6 @@ const STATUS_GLYPH: Record<Status, React.ReactNode> = {
       <path d="M6.5 5.75V10.25M9.5 5.75V10.25" />
     </>
   ),
-  blocked: (
-    <>
-      {ring}
-      <path d="M4.29 11.71L11.71 4.29" />
-    </>
-  ),
-  cancelled: canceled,
 };
 
 /** Props accepted by `StatusIcon`. */
@@ -154,37 +237,32 @@ export interface StatusIconProps
     Omit<React.ComponentProps<"svg">, "color">,
     VariantProps<typeof statusIconVariants> {
   /**
-   * Workflow status to display (Linear's set). Selects both the glyph and its semantic colour:
-   * - `backlog` → dashed ring, `text-muted-foreground`
-   * - `todo` → empty ring, `text-foreground`
-   * - `progress` → ring with a half-filled pie, `text-warning-text`
-   * - `review` → ring with a three-quarter pie, `text-info-text`
-   * - `done` → filled disc with a check, `text-check`
-   * - `canceled` → filled disc with a cross, `text-muted-foreground`
-   * - `duplicate` → ring with two diagonal strokes, `text-muted-foreground`
-   * - `triage` → filled disc with a left-right arrow, `text-tag-orange-text`
-   * - `planned` → dashed ring, `text-foreground`
-   * - `paused` → ring with two upright bars, `text-muted-foreground`
-   * - `blocked` (deprecated) → slashed ring, `text-warning-text`
-   * - `cancelled` (deprecated) → renders `canceled`
-   * @default 'todo'
+   * The status's group. Picks the glyph:
+   * - `triage` → filled disc with a left-right arrow
+   * - `backlog` → dashed ring
+   * - `unstarted`, `open`, `new` → empty ring
+   * - `planned` → dashed ring in body ink
+   * - `started`, `working` → ring with a half-filled pie
+   * - `completed`, `won`, `qualified`, `active` → filled disc with a check
+   * - `canceled`, `lost`, `disqualified`, `inactive` → filled disc with a cross
    */
-  status?:
-    | "backlog"
-    | "todo"
-    | "progress"
-    | "review"
-    | "done"
-    | "canceled"
-    | "duplicate"
-    | "triage"
-    | "planned"
-    | "paused"
-    | "blocked"
-    | "cancelled";
+  group: StatusGroup;
   /**
-   * `progress` only: spin the glyph. Leave it off in lists and boards, where many rows would
-   * spin at once; turn it on for a single live item.
+   * The status's semantic key. `in_review` draws the three-quarter pie, `duplicate` a ring with
+   * two diagonal strokes, `paused` a ring with two upright bars; `won` and `other` keep the
+   * group's glyph.
+   * @default undefined
+   */
+  semanticKey?: StatusSemanticKey;
+  /**
+   * The status's workspace colour: the glyph takes `text-tag-{hue}-text` (`neutral` →
+   * `text-muted-foreground`). Without it, the group's default ink.
+   * @default undefined
+   */
+  hue?: ChipHue;
+  /**
+   * Started and working only: spin the glyph. Leave it off in lists and boards, where many rows
+   * would spin at once; turn it on for a single live item.
    * @default false
    */
   animated?: boolean;
@@ -194,35 +272,34 @@ export interface StatusIconProps
    */
   size?: "xs" | "sm" | "md" | "lg";
   /**
-   * Accessible label announced by assistive tech. Defaults to a human-readable
-   * name derived from `status` (e.g. `"In progress"`). Pass an empty string to
-   * make the icon decorative (`aria-hidden`) — only do this when adjacent text
-   * already conveys the status.
+   * Accessible label announced by assistive tech — pass the status's own name. Defaults to the
+   * group's word (or In review, Duplicate, Paused for a semantic key). Pass an empty string to make
+   * the icon decorative (`aria-hidden`) when adjacent text already names the status.
    * @default undefined
    */
   label?: string;
 }
 
 /**
- * `StatusIcon` — a small status indicator for Linear's workflow states: `backlog` / `todo` /
- * `progress` / `review` / `done` / `canceled` / `duplicate` / `triage`, plus `planned` and `paused`
- * for plans. Each status draws its own
- * 16-unit glyph in `currentColor` over a semantic colour token (no hardcoded colours).
+ * `StatusIcon` — a status's glyph, chosen by its group (refined by its semantic key) and drawn in
+ * its workspace colour. Each glyph is a 16-unit drawing in `currentColor` over a semantic or tag
+ * token (no hardcoded colours).
  *
- * Accessible by default: it renders `role="img"` with an `aria-label` derived
- * from `status` (or the `label` prop). When adjacent text already states the
- * status, pass `label=""` to mark the icon decorative (`aria-hidden`) and avoid
- * a redundant announcement.
+ * Accessible by default: it renders `role="img"` with an `aria-label` (the `label` prop, or the
+ * group's word). When adjacent text already states the status, pass `label=""` to mark the icon
+ * decorative (`aria-hidden`).
  *
- * Pure presentational and server-safe — no hooks, no `'use client'`. Forwards
- * its ref to the underlying `<svg>`.
+ * Pure presentational and server-safe — no hooks, no `'use client'`. Forwards its ref to the
+ * underlying `<svg>`.
  *
  * @example
- * <StatusIcon status="review" label="Awaiting review" />
+ * <StatusIcon group="started" semanticKey="in_review" hue="purple" label="In review" />
  */
 export function StatusIcon({
   className,
-  status = "todo",
+  group,
+  semanticKey,
+  hue,
   size = "md",
   label,
   animated = false,
@@ -230,8 +307,10 @@ export function StatusIcon({
   children,
   ...props
 }: StatusIconProps) {
-  const spinning = status === "progress" && animated;
-  const resolvedLabel = label ?? STATUS_LABEL[status];
+  const glyph = (semanticKey && KEY_GLYPH[semanticKey]) || GROUP_GLYPH[group];
+  const spinning = glyph === "progress" && animated;
+  const resolvedLabel =
+    label ?? (semanticKey && KEY_LABEL[semanticKey]) ?? GROUP_LABEL[group];
   const decorative = resolvedLabel === "";
   return (
     <svg
@@ -247,10 +326,13 @@ export function StatusIcon({
       strokeLinejoin="round"
       data-slot="status-icon"
       data-icon-tone=""
-      data-status={status}
+      data-group={group}
+      data-semantic-key={semanticKey}
+      data-hue={hue}
       data-size={size}
       className={cn(
-        statusIconVariants({ status, size }),
+        statusIconVariants({ size }),
+        hue ? HUE_INK[hue] : GLYPH_INK[glyph],
         spinning && "animate-spin",
         className,
       )}
@@ -259,7 +341,7 @@ export function StatusIcon({
         : { role: "img", "aria-label": resolvedLabel })}
       {...props}
     >
-      {STATUS_GLYPH[status]}
+      {GLYPH[glyph]}
       {children}
     </svg>
   );

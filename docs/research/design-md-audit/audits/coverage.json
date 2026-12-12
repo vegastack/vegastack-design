@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "c0c9bca0ece21969299bbb011976ae25efae0b5c2da2eca5b3dfbee16770a5be",
+  "contractSha256": "d0a4317a4e08e3b002e5f097bdc929001b99d44d1df11a5e5731cb7a92e1cbfb",
   "inventory": {
-    "expected": 852,
-    "actual": 852,
-    "unique": 852
+    "expected": 855,
+    "actual": 855,
+    "unique": 855
   },
   "classes": {
-    "components": 252,
+    "components": 255,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -17,8 +17,8 @@
   },
   "waves": {
     "Core controls": {
-      "expected": 23,
-      "actual": 23,
+      "expected": 24,
+      "actual": 24,
       "members": [
         "avatar",
         "badge",
@@ -38,6 +38,7 @@
         "skeleton",
         "slider",
         "spinner",
+        "stage-dot",
         "status-icon",
         "switch",
         "textarea",
@@ -46,8 +47,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 41,
-      "actual": 41,
+      "expected": 42,
+      "actual": 42,
       "members": [
         "accent",
         "auto-save-input",
@@ -83,6 +84,7 @@
         "settings-row",
         "sortable-list",
         "space-picker",
+        "status-group-editor",
         "suggestion-chip",
         "tag-group",
         "task-inline",
@@ -126,8 +128,8 @@
       ]
     },
     "Overlays": {
-      "expected": 23,
-      "actual": 23,
+      "expected": 24,
+      "actual": 24,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -142,6 +144,7 @@
         "hover-card",
         "icon-picker",
         "info-hint",
+        "option-merge-dialog",
         "peek",
         "permission-menu",
         "popover",
@@ -901,7 +904,7 @@
       ]
     }
   },
-  "componentRoutes": 246,
+  "componentRoutes": 249,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }
