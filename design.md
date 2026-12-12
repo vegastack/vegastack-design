@@ -2052,6 +2052,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   both ways on it. Motion never shifts layout (fixed-width glyphs, tabular figures), completion is a
   state change rather than a celebration, and nothing animates on history load. The dot-bolt
   `TextSpinner` is the one inline text loader (ICO-8, amended), Strike for work and Pulse for waiting; a turn shows at most one.
+- **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — serif only on the opening and the
+  thought; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
+  list with one card open, so Your work shows one filled answer button at a time. The frame reads its own width (a container
+  query): two columns with a right column that stays over 860px, one column below.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant
   variants, with no `@tailwindcss/typography`. `MarkdownView` and `TextEdit` both wear it, so rendered
   rich text is identical in both. Because it is descendant-expressed, an element-level class on a
