@@ -267,7 +267,7 @@ jobs:
           app-id: ${{ vars.VEGASTACK_APP_ID }}
           private-key: ${{ secrets.VEGASTACK_APP_PRIVATE_KEY }}
           owner: vegastack
-          repositories: engg-clients-regent-ai-platform-web-app-v2,vegastack-ai-platform-desktop-app
+          repositories: vegastack-ai-platform-web-app,vegastack-ai-platform-desktop-app
           permission-contents: write
       - name: Dispatch ds-release
         if: steps.configured.outputs.ok == 'true'
@@ -278,7 +278,7 @@ jobs:
         run: |
           node --input-type=module -e '
             const repos = [
-              "vegastack/engg-clients-regent-ai-platform-web-app-v2",
+              "vegastack/vegastack-ai-platform-web-app",
               "vegastack/vegastack-ai-platform-desktop-app",
             ];
             // Every app is told even when one dispatch fails; the step fails after, naming it.
