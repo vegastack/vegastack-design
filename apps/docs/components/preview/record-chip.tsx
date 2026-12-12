@@ -17,6 +17,15 @@ import {
   PropertyValue,
 } from "@/components/ui/property-list";
 import { RecordChip } from "@/components/ui/record-chip";
+import {
+  Peek,
+  PeekBody,
+  PeekClose,
+  PeekHeader,
+  PeekOpen,
+  PeekActions,
+  PeekTitle,
+} from "@/components/ui/peek";
 import { DateTime, DueLabel } from "@/components/ui/relative-time";
 import { StatusIcon } from "@/components/ui/status-icon";
 
@@ -230,6 +239,51 @@ export function recordChipStates(): ReactNode {
         />
         <RecordChip icon={<Folder />} value="Archived" disabled />
       </div>
+    </Wrapper>
+  );
+}
+
+/** `onOpen`: a click on ↗ opens the record in the peek; a ⌘- or Ctrl-click opens its page. */
+function RecordChipPeekDemo(): ReactNode {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <RecordChip
+        icon={<Folder />}
+        value="Q4 rollout"
+        href="#project-q4-rollout"
+        linkLabel="Open Q4 rollout"
+        onOpen={setOpen}
+      />
+      <RecordChip icon={<Folder />} restricted href="#private" />
+      <RecordChip icon={<Folder />} loading />
+      <Peek
+        open={open !== null}
+        onOpenChange={(next) => !next && setOpen(null)}
+        label="Project"
+      >
+        <PeekHeader>
+          <PeekActions>
+            {open ? <PeekOpen href={open} /> : null}
+            <PeekClose />
+          </PeekActions>
+        </PeekHeader>
+        <PeekBody>
+          <PeekTitle>Q4 rollout</PeekTitle>
+          <p className="text-sm text-muted-foreground">
+            The project in the peek: its fields, its tasks and its latest
+            comments. ⤢ opens the full page.
+          </p>
+        </PeekBody>
+      </Peek>
+    </div>
+  );
+}
+
+export function recordChipPeek(): ReactNode {
+  return (
+    <Wrapper>
+      <RecordChipPeekDemo />
     </Wrapper>
   );
 }

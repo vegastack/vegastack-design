@@ -448,7 +448,7 @@ A list fetched by cursor has no total and no page numbers. Pass `loadMore` and `
 next cursor page as the list nears its scroll container's edge, through the shared
 [`LoadMore`](/docs/components/load-more) tail below the table (above `footer`): skeleton rows the
 height of real ones are appended to the table while the page loads, a failed page shows an error
-line with _Try again_, and — only when you pass `endLabel` — a caption once `hasMore` is false.
+line with _Retry_, and — only when you pass `endLabel` — a caption once `hasMore` is false.
 There is no button. While `hasMore` is true
 the table reports `aria-rowcount="-1"`, because the total is unknown.
 

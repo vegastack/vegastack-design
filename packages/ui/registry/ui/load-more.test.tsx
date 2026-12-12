@@ -185,7 +185,7 @@ test("in a scroll container it waits until the end nears the edge", async () => 
   await expect.poll(() => onLoadMore.mock.calls.length).toBe(1);
 });
 
-test("an error shows the message and Try again, and pauses auto-loading", async () => {
+test("an error shows the message and Retry, and pauses auto-loading", async () => {
   const onLoadMore = vi.fn();
   const screen = await render(
     <LoadMore hasMore onLoadMore={onLoadMore} error="Couldn't load more." />,
@@ -196,7 +196,7 @@ test("an error shows the message and Try again, and pauses auto-loading", async 
   expect(root(screen.container)?.dataset.state).toBe("error");
   expect(sentinel(screen.container)).toBeNull();
   expect(onLoadMore).not.toHaveBeenCalled();
-  await screen.getByRole("button", { name: "Try again" }).click();
+  await screen.getByRole("button", { name: "Retry" }).click();
   expect(onLoadMore).toHaveBeenCalledOnce();
   await expectNoA11yViolations(screen.container);
   await screen.rerender(

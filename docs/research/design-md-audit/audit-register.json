@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7ddde793d4f7ee403112602952a84a299f8fd21131b085c9a97c736e3f67e7a2",
+  "contractSha256": "a775283d050340aaf4678e41d6a0a3244dd3a22a6a7c5d295a222b838efd94bd",
   "expectedCounts": {
-    "totalRegistryItems": 845,
-    "components": 248,
+    "totalRegistryItems": 852,
+    "components": 252,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 31,
+    "libs": 34,
     "chartBlocks": 68
   },
   "records": [
@@ -2761,6 +2761,50 @@
         "packages/ui/registry/ui/view-tabs.tsx"
       ],
       "docsSlug": "/docs/components/view-tabs",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "connection-icon",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/connection-icon.tsx"
+      ],
+      "docsSlug": "/docs/components/connection-icon",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "link-chip",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/link-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/link-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "file-chip",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/file-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/file-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "suggestion-chip",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/suggestion-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/suggestion-chip",
       "contractStatus": "reconciled"
     },
     {
@@ -9353,6 +9397,39 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/upload-progress.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "site",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/site.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "resource-kind",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/resource-kind.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "number-format",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/number-format.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

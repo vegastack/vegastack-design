@@ -1,0 +1,68 @@
+---
+title: Link Chip
+description: An outside web page in running text — its site's icon and the page's title, opening in a new tab.
+audience: public
+registry: link-chip
+status: stable
+since: 0.159.0
+a11y: a link named by its title; says it opens in a new tab
+preview: linkChip
+---
+
+## Install
+
+<InstallSteps name="link-chip" />
+
+## Usage
+
+```tsx
+import { LinkChip } from "@/components/ui/link-chip";
+
+<LinkChip href="https://www.ies.org/standards/lm-79" title="IES LM-79-24" />;
+```
+
+`LinkChip` shows an outside page where a bare address would otherwise sit in text — an agent's
+reply, a comment, a card's source. It reads as the page: the site's icon and the page's title, or
+the site ("ies.org") when there is no title. It is an `InlineChip`, so it sits on the text's
+baseline at the text's size, and hovering shows the title over the full address. The icon comes
+through the host app's favicon route (`siteIconPath`), so the browser never calls the outside site.
+
+`MarkdownView` draws one for you with `linkChips`: an outside link whose words are its own address
+(a pasted URL) becomes a chip, titled by `linkTitle(href)` when it answers and by the site
+otherwise. A link with words of its own stays a link.
+
+<ComponentPreview name="linkChip" file="components/preview/link-chip.tsx" />
+
+## Examples
+
+### States
+
+With a title, without one (the site stands in), and an icon that fails to load (a globe).
+
+<ComponentPreview
+  name="linkChipStates"
+  file="components/preview/link-chip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/link-chip.tsx"
+  name="LinkChipProps"
+/>
+
+## Accessibility
+
+- The chip is a link named by the page's title, with "(opens in new tab)"; it opens with
+  `target="_blank"` and `rel="noopener noreferrer"`.
+- The site's icon is decorative.
+- Hover and keyboard focus take the chip's own tint; there is no focus ring (FOC-13).
+
+<StatesTested name="link-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it for a page outside the app, where the address alone would say little."
+  dont="Use it for the person's own things (a Doc, a Slack message): that is ResourcePill."
+/>

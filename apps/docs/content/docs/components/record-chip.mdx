@@ -64,6 +64,18 @@ already a step lighter) — and never reads darker than its surface.
   file="components/preview/record-chip.tsx"
 />
 
+### Open in the peek
+
+With `onOpen`, a click on ↗ opens the record in the app's `Peek` instead of leaving the page; a ⌘-
+or Ctrl-click still opens the record's own page. Chips open a peek everywhere (see Interaction
+patterns). A record the person can't see is `restricted`: it reads "Private item", with no ↗. While
+the value loads, `loading` shows a skeleton.
+
+<ComponentPreview
+  name="recordChipPeek"
+  file="components/preview/record-chip.tsx"
+/>
+
 ### Ghost variant
 
 `variant="ghost"` is the quiet form for a property value in a `PropertyList`, such as a task's

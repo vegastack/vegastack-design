@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.158.7 sha256-a9aDBKFDeheypTWOuWQ40ecKdLfc9CLrEkKgdCjmK54=
+// @vegastack record-chip@0.158.7 sha256-QLvJ12ub60c8sGep4CzVQLAWLl1065+IuPOcxFUBBaE=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { PopoverContent } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Bundlers replace `process.env.NODE_ENV` at build time; declared here so consumers without
 // @types/node still type-check the dev-only warning below.
@@ -84,7 +85,25 @@ export interface RecordChipProps extends Omit<
     className: string;
     "aria-label": string;
     children: React.ReactNode;
+    onClick?: React.MouseEventHandler<HTMLElement>;
   }) => React.ReactNode;
+  /**
+   * Opens the linked record in the app's peek: a click on ↗ calls it with `href` instead of
+   * navigating; a ⌘- or Ctrl-click still follows the link. Wire it to `Peek`.
+   * @default undefined
+   */
+  onOpen?: (href: string) => void;
+  /**
+   * The person can't see the linked record: the value reads "Private item", with no ↗ and no
+   * `onOpen`.
+   * @default false
+   */
+  restricted?: boolean;
+  /**
+   * The value is still loading: a 10ch skeleton stands in for it.
+   * @default false
+   */
+  loading?: boolean;
 }
 
 /** A person shown by a RecordChip. */
@@ -216,14 +235,28 @@ export function RecordChip({
   href,
   linkLabel = "Open",
   renderLink = defaultRenderLink,
+  onOpen,
+  restricted = false,
+  loading = false,
   className,
   type = "button",
   ...props
 }: RecordChipProps) {
-  const value = person ? person.name : valueProp;
+  // A record the person can't see gives away nothing: no name, no photo, no badge, no actions.
+  if (restricted) person = null;
+  const value = restricted ? "Private item" : person ? person.name : valueProp;
   if (person && valueProp !== undefined) warnPersonValueOnce();
   const hasValue = value != null && value !== false && value !== "";
-  const showLink = hasValue && href !== undefined;
+  const showLink = hasValue && !restricted && !loading && href !== undefined;
+  const openInPeek =
+    onOpen && href !== undefined
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          // A modifier-click keeps the browser's own behaviour: open the record's page.
+          if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+          event.preventDefault();
+          onOpen(href);
+        }
+      : undefined;
   const ghost = variant === "ghost";
   const lead = person ? (
     <PersonAvatar
@@ -266,6 +299,8 @@ export function RecordChip({
       data-slot="record-chip"
       data-variant={variant}
       data-empty={hasValue ? undefined : ""}
+      data-restricted={restricted ? "" : undefined}
+      aria-busy={loading || undefined}
       className={cn(
         ghost
           ? // No border and no fill: the chip is the value's text; the button carries the tint.
@@ -293,13 +328,32 @@ export function RecordChip({
             : undefined
         }
         {...props}
+        {...(restricted || loading
+          ? {
+              disabled: true,
+              onClick: undefined,
+              "aria-label": loading ? "Loading" : "Private item",
+            }
+          : {})}
       >
         {lead}
         {hasValue || placeholder !== null ? (
           <>
-            <span className="min-w-0 truncate">
-              {hasValue ? value : placeholder}
-            </span>
+            {loading ? (
+              <Skeleton
+                data-slot="record-chip-skeleton"
+                className="h-3 w-[10ch]"
+              />
+            ) : (
+              <span
+                className={cn(
+                  "min-w-0 truncate",
+                  restricted && "text-muted-foreground",
+                )}
+              >
+                {hasValue ? value : placeholder}
+              </span>
+            )}
             {badge}
             <ChevronDown
               aria-hidden
@@ -323,6 +377,7 @@ export function RecordChip({
               ? cn(splitChipIconActionClassName, "size-6")
               : splitChipIconActionClassName,
             children: <ArrowUpRight aria-hidden />,
+            onClick: openInPeek,
           })}
         </>
       ) : null}

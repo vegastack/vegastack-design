@@ -1,6 +1,6 @@
 ---
 title: Badge
-description: Displays a badge, or a component that looks like one — nine variants, including the four semantic status families.
+description: Displays a badge, or a component that looks like one — two kinds, outlined for what a thing is and tinted for its state, and a filled badge for counts.
 audience: public
 registry: badge
 status: stable
@@ -27,9 +27,17 @@ import { Badge } from "@/components/ui/badge";
 
 ### Variants
 
-Use the `variant` prop to change the variant of the badge. Upstream ships six; the four semantic
-status families (COL-12) add `success`, `warning` and `info` beside `destructive`, written in
-upstream's own tinted shape.
+Use the `variant` prop to change the variant of the badge. A badge is one of two kinds (API-46):
+
+- **Outlined says what a thing is** — `outline`: a border and no fill, for kind labels such as
+  "Approve", "Automation" or "Maintainer".
+- **Tinted says its state** — `secondary` (neutral), `info`, `success`, `warning` and
+  `destructive`: a subtle fill under the family's strong `-text` ink (A11Y-13), contrast-checked
+  by `contrast-check.mjs`. The four status families (COL-12) are written in upstream's own
+  `destructive` shape.
+
+`default`, the filled badge, is for counts. Upstream's `ghost` and `link` variants are removed:
+they are neither kind.
 
 <ComponentPreview
   name="badgeVariantsExample"
@@ -159,6 +167,8 @@ Upstream's file plus `packages/ui/upstream/patches/badge.patch`. Every hunk:
 - **FOC-14** — the invalid border stays upstream's `aria-invalid:border-destructive`, held in
   every state, focused or not (FOC-14 retired FOC-5's `not-focus:` guard).
 - **COL-12** — `success`, `warning` and `info` variants, in upstream's own `destructive` shape.
+- **API-46** — two kinds of badge: `outline` says what a thing is, the tinted variants say its
+  state, `default` is for counts; upstream's `ghost` and `link` variants are removed.
 - **A11Y-13** — each tinted status variant takes the family's `-text` ink; `bg-<family>/10` under
   `text-<family>` measures between 3.98:1 and 4.35:1, under the AA floor A11Y-1 enforces.
 - **A11Y-8** — a badge is a labelled chip: the tint never carries the meaning alone.

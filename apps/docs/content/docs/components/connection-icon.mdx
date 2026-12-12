@@ -1,0 +1,83 @@
+---
+title: Connection Icon
+description: A connected app's logo on a small tile that stays light in dark mode, so every mark is readable.
+audience: public
+registry: connection-icon
+status: stable
+since: 0.159.0
+a11y: decorative; the app's name sits beside it
+preview: connectionIcon
+---
+
+## Install
+
+<InstallSteps name="connection-icon" />
+
+## Usage
+
+```tsx
+import { ConnectionIcon } from "@/components/ui/connection-icon";
+
+<span className="flex items-center gap-2">
+  <ConnectionIcon connectionKey="slack" />
+  Slack
+</span>;
+```
+
+`ConnectionIcon` names a connected app by its logo — in a connections list, a tool step, a
+permission line or an automation row. The logo is the app's own site icon, fetched through the host
+app's favicon route (`/api/favicon?site=` by default), so the browser never calls the outside site.
+A built-in connection (`gmail`, `google_drive`, `google_calendar`, `google_contacts`, `slack`,
+`github`) uses its service's site; a custom one (`outside:…`) uses its own `site`, checked by
+`normalizeSite` first.
+
+<ComponentPreview
+  name="connectionIcon"
+  file="components/preview/connection-icon.tsx"
+/>
+
+## Examples
+
+### States
+
+The tile is light in dark mode so a dark mark stays readable. With no site, or when the icon fails
+to load, a custom MCP server shows MCP's mark and anything else a plug. `disabled` dims the tile for
+a connection that is off.
+
+<ComponentPreview
+  name="connectionIconStates"
+  file="components/preview/connection-icon.tsx"
+/>
+
+### Sizes
+
+`sm` is a 16px tile for rows and pickers; `default` is 20px for a list's name cell.
+
+<ComponentPreview
+  name="connectionIconSizes"
+  file="components/preview/connection-icon.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/connection-icon.tsx"
+  name="ConnectionIconProps"
+/>
+
+`iconUrl` lets a host without the web app's route (the desktop app, this docs site) serve icons
+from elsewhere.
+
+## Accessibility
+
+- The tile is decorative (`aria-hidden`): the app's name beside it carries the meaning.
+- Nothing in it is focusable or interactive; the image loads lazily.
+
+<StatesTested name="connection-icon" />
+
+## Do / Don't
+
+<DoDont
+  do="Put the logo beside the app's name, at the size of the row."
+  dont="Use it for a model provider or tool brand; that is BrandLogo."
+/>

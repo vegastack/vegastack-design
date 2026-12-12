@@ -690,6 +690,105 @@
       }
     },
     {
+      "name": "connection-icon",
+      "type": "registry:ui",
+      "title": "Connection Icon",
+      "description": "A connected app's logo (Gmail, Slack, GitHub, a custom MCP server) on a small tile that is light in dark mode: the app's site icon through the host's favicon route, MCP's mark or a plug when there is none.",
+      "categories": ["display"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "registryDependencies": ["@vegastack/brand-logo", "@vegastack/site"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/connection-icon.tsx",
+          "type": "registry:ui",
+          "target": "@ui/connection-icon.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
+        "whenNotToUse": "A model provider or tool brand drawn as a monochrome mark (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "link-chip",
+      "type": "registry:ui",
+      "title": "Link Chip",
+      "description": "An outside web page in running text: its site's icon (through the host's favicon route) and the page's title, or the site, opening in a new tab. An InlineChip, on the text's baseline.",
+      "categories": ["display"],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/inline-chip",
+        "@vegastack/source-list",
+        "@vegastack/site",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/link-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/link-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A page outside the app in a reply, a comment or a card's source, where the bare address would say little.",
+        "whenNotToUse": "The person's own things — a Doc, a Slack message (ResourcePill); a record in the app (RecordChip, InlineChip).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "file-chip",
+      "type": "registry:ui",
+      "title": "File Chip",
+      "description": "One file in a row: its type's icon (FileTypeIcon) or a 20px thumbnail, its name and size, Google's mark for a Doc, Sheet or Slides deck; opens it, with uploading and failed states.",
+      "categories": ["display"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/spinner",
+        "@vegastack/file-kind",
+        "@vegastack/resource-kind"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/file-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
+        "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "suggestion-chip",
+      "type": "registry:ui",
+      "title": "Suggestion Chip",
+      "description": "A value the app proposes for a field: a dashed chip reading \"Suggested: {label}\" with a sparkle, an optional reason beside it, a click to accept and × to dismiss; pending and disabled states.",
+      "categories": ["display"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/record-chip",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/suggestion-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/suggestion-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Every \"Suggested: …\" value — a new task's space, a recording's project — shown beside the field until the person accepts it.",
+        "whenNotToUse": "A value already set (RecordChip); a list of options to pick from (Select, Combobox).",
+        "version": "0.158.6"
+      }
+    },
+    {
       "name": "reactions",
       "type": "registry:ui",
       "title": "Reactions",
@@ -2696,6 +2795,69 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.158.7"
+      }
+    },
+    {
+      "name": "site",
+      "type": "registry:lib",
+      "title": "Site",
+      "description": "A site as a bare host name, never an address: normalizeSite (typed site → host, or null), siteOfUrl (an http(s) address's host) and siteIconPath (the app's /api/favicon path), shared by site icons, connection logos and the app's favicon route.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/site.ts",
+          "type": "registry:lib",
+          "target": "@lib/site.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Turning a typed site or a web address into the host a favicon route accepts, on the client and on the server.",
+        "whenNotToUse": "The words a person reads for a cited page (source-list's siteOf, which falls back to the address).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "resource-kind",
+      "type": "registry:lib",
+      "title": "Resource Kind",
+      "description": "The one map from a Google Drive file's MIME type to its kind (Doc, Sheet, Slides, folder) with its icon, word and mark ink — shared by ResourcePill and FileChip.",
+      "categories": ["data"],
+      "dependencies": ["lucide-react@^1.47.0"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/resource-kind.ts",
+          "type": "registry:lib",
+          "target": "@lib/resource-kind.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Naming or drawing a Google Drive file by its kind.",
+        "whenNotToUse": "Any other file's kind (file-kind's fileKindOf).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "number-format",
+      "type": "registry:lib",
+      "title": "Number Format",
+      "description": "Numbers and amounts in a workspace's number style (intl, indian, european): formatNumber, resolveNumberStyle, and formatAmount, the one formatter for an amount of the workspace's money (a currency Intl refuses reads as the number and the code).",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/number-format.ts",
+          "type": "registry:lib",
+          "target": "@lib/number-format.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any number or amount of the workspace's money shown to people.",
+        "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
+        "version": "0.158.6"
       }
     },
     {
@@ -13885,7 +14047,8 @@
         "@vegastack/task-inline",
         "@vegastack/skeleton",
         "@vegastack/link-provider",
-        "@vegastack/resource-pill"
+        "@vegastack/resource-pill",
+        "@vegastack/link-chip"
       ],
       "files": [
         {
@@ -14225,7 +14388,8 @@
         "@vegastack/button",
         "@vegastack/person-avatar",
         "@vegastack/popover",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -17101,7 +17265,8 @@
       ],
       "registryDependencies": [
         "@vegastack/inline-chip",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/resource-kind"
       ],
       "files": [
         {

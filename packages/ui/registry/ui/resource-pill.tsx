@@ -1,4 +1,4 @@
-// @vegastack resource-pill@0.158.7 sha256-MLYYkXbDDU5GfGW5W1Mf3amoeoXValIs4BHpr6W01xc=
+// @vegastack resource-pill@0.158.7 sha256-ZzRo3gFnEWQjfdBMSYqzwmEzJ7wOH3gmMdfOs7x/dqU=
 
 "use client";
 
@@ -8,15 +8,11 @@ import {
   CalendarDays,
   CircleDot,
   File,
-  FileText,
-  Folder,
   GitPullRequest,
   Hash,
   Link2,
   Mail,
   MessageSquare,
-  Presentation,
-  Sheet,
   Video,
 } from "lucide-react";
 
@@ -29,6 +25,7 @@ import {
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
 import { linkAction, useLinkProvider } from "@/components/ui/link-provider";
+import { DRIVE_KIND, driveKindOf } from "@/lib/resource-kind";
 
 /* ------------------------------------------------------------------------------------------------
  * ResourcePill — something of the person's own that an agent touched: a Google Doc, Sheet or
@@ -80,10 +77,15 @@ export interface ResourceRef {
 const KINDS: Record<ResourceKind, { icon: React.ReactElement; noun: string }> =
   {
     drive_file: { icon: <File />, noun: "Drive file" },
-    folder: { icon: <Folder />, noun: "Drive folder" },
-    doc: { icon: <FileText />, noun: "Google Doc" },
-    sheet: { icon: <Sheet />, noun: "Google Sheet" },
-    slides: { icon: <Presentation />, noun: "Google Slides" },
+    ...(Object.fromEntries(
+      Object.entries(DRIVE_KIND).map(([kind, { icon: Icon, noun }]) => [
+        kind,
+        { icon: <Icon />, noun },
+      ]),
+    ) as Record<
+      keyof typeof DRIVE_KIND,
+      { icon: React.ReactElement; noun: string }
+    >),
     meet: { icon: <Video />, noun: "Google Meet" },
     calendar_event: { icon: <CalendarDays />, noun: "Calendar event" },
     github_pr: { icon: <GitPullRequest />, noun: "Pull request" },
@@ -98,13 +100,8 @@ const KINDS: Record<ResourceKind, { icon: React.ReactElement; noun: string }> =
 
 /** A Drive file's kind by its type: a Doc, Sheet or deck is named as one. */
 function kindOf(ref: ResourceRef): ResourceKind {
-  if (ref.kind !== "drive_file" || !ref.mimeType) return ref.kind;
-  const type = ref.mimeType.toLowerCase();
-  if (type === "application/vnd.google-apps.document") return "doc";
-  if (type === "application/vnd.google-apps.spreadsheet") return "sheet";
-  if (type === "application/vnd.google-apps.presentation") return "slides";
-  if (type === "application/vnd.google-apps.folder") return "folder";
-  return "drive_file";
+  if (ref.kind !== "drive_file") return ref.kind;
+  return driveKindOf(ref.mimeType) ?? "drive_file";
 }
 
 /** The word for a resource's kind, as its hover card says it ("Google Doc"). */

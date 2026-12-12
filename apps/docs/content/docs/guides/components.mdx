@@ -60,6 +60,32 @@ their own because there is nothing to choose: you get them by adding the compone
   [`AvatarPicker`](/docs/components/avatar-picker) all compose it; its API is on the
   PersonHoverCard page.
 
+### Libs you call yourself
+
+Three libs are worth importing directly, not only as a dependency:
+
+- **`@vegastack/number-format`** — numbers and amounts in a workspace's number style (`intl`
+  1,234,567.89, `indian` 12,34,567.89, `european` 1.234.567,89). `formatAmount` is the one
+  formatter for an amount of the workspace's money; never add an
+  `Intl.NumberFormat({ style: "currency" })` of your own. A currency code `Intl` refuses reads as
+  the number followed by the code. Show an amount with `whitespace-nowrap`, so it never breaks in
+  the middle.
+
+  ```ts
+  import { formatAmount } from "@/lib/number-format";
+
+  formatAmount(120000, { currency: "INR", style: "indian", language: null }); // "₹1,20,000.00"
+  ```
+
+- **`@vegastack/site`** — `normalizeSite`, `siteOfUrl` and `siteIconPath`: a site is a bare host
+  name, never an address, so a favicon route (`/api/favicon?site=`) can only ever fetch an icon.
+  [`ConnectionIcon`](/docs/components/connection-icon) and
+  [`LinkChip`](/docs/components/link-chip) read it; the app's route checks the same host with it.
+- **`@vegastack/resource-kind`** — `driveKindOf(mimeType)`: a Google Drive file's kind (a Doc, a
+  Sheet, a Slides deck, a folder), with its icon and word in `DRIVE_KIND`.
+  [`ResourcePill`](/docs/components/resource-pill) and [`FileChip`](/docs/components/file-chip)
+  share it.
+
 ### Hooks
 
 A hook renders nothing, so it has no page of its own; its contract is its JSDoc and the pages of the

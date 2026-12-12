@@ -90,10 +90,18 @@ sense as a whole. There the user owns when the change becomes everyone's, and an
 - **In-place drilldown** beats cascading flyouts for multi-step pickers (the filter builder):
   a back chevron swaps the panel content within one popover.
 
+## Chips open a peek
+
+A chip that names a record (`RecordChip` with `onOpen`, an `InlineChip` in text) opens the record
+in the app's `Peek`, so the reader keeps their place; a ⌘- or Ctrl-click opens the record's own
+page. A chip for an outside page (`LinkChip`) opens it in a new tab, and a file (`FileChip`) opens
+in the app's viewer.
+
 ## Density has tiers, not one size
 
 Chrome runs tighter than content. Button and its relatives ship four heights — `xs` 24px, `sm` 28px,
 `default` 32px, `lg` 36px — with matching `icon-xs` / `icon-sm` / `icon` / `icon-lg` squares. Reach
 for `size="sm"`, `text-xs font-medium` labels and `text-muted-foreground` secondary text on
 data-dense surfaces (a toolbar, a filter bar, a joined `ToggleGroup`); keep the default 32px tier
-for primary flows. Do not mix two tiers inside one control group.
+for primary flows. In content, a button is `default` (32px); `sm` (28px) is for inside dense rows
+only — list rows, table cells and chips. Do not mix two tiers inside one control group.

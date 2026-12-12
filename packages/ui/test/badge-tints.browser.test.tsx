@@ -72,27 +72,12 @@ test("A11Y-13: a status variant's ink is the family's -text token, never its fil
   }
 });
 
-test("ghost carries no fill at rest", async () => {
-  const screen = await render(
-    <Badge variant="ghost" data-testid="g">
-      Ghost
-    </Badge>,
-  );
-  expect(
-    isTransparent(
-      getComputedStyle(screen.getByTestId("g").element()).backgroundColor,
-    ),
-  ).toBe(true);
-});
-
 test("Badge is one height across every variant (upstream ships no size ladder)", async () => {
   const heights = new Set<number>();
   for (const variant of [
     "default",
     "secondary",
     "outline",
-    "ghost",
-    "link",
     ...STATUS,
   ] as const) {
     const screen = await render(
