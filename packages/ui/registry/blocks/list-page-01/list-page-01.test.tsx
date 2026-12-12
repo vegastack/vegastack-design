@@ -12,6 +12,24 @@ import { CustomerList } from "./components/customer-list";
 import { CUSTOMERS } from "./components/sample-customers";
 import ListPage01 from "./page";
 
+// `LoadMore` keeps fetching while its sentinel is near the viewport, and how near depends on where
+// the browser puts the test frame, so the count on screen at any moment is not fixed. Scroll until
+// every page is in (the sentinel is gone and nothing is in flight); after that no view can grow.
+const loadAll = () =>
+  expect
+    .poll(
+      () => {
+        const sentinel = document.querySelector(
+          '[data-slot="load-more-sentinel"]',
+        );
+        sentinel?.scrollIntoView({ block: "end" });
+        return sentinel == null;
+      },
+      // The sample list's stand-in fetch takes 500ms a page.
+      { timeout: 5000 },
+    )
+    .toBe(true);
+
 // The list remembers its view for the session; start every test on the default view.
 beforeEach(() => sessionStorage.clear());
 
@@ -25,8 +43,9 @@ test("grid and list show the same records, and the view switch never empties", a
   const screen = await render(<ListPage01 />);
   expect(document.querySelectorAll("h1")).toHaveLength(1);
   await expect.element(screen.getByText("Skyline Hotels")).toBeInTheDocument();
+  await loadAll();
   const listNames = names("tbody a");
-  expect(listNames).toHaveLength(8);
+  expect(listNames).toHaveLength(CUSTOMERS.length);
   await expectNoA11yViolations(document.body, ["color-contrast"]);
 
   const grid = screen.getByRole("button", { name: "Grid view", exact: true });
