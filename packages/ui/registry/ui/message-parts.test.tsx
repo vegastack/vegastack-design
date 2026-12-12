@@ -20,7 +20,7 @@ import {
   MessageBubble,
   MessageChange,
   MessageDisclaimer,
-  MessageHandoff,
+  MessageAsk,
   MessageNotice,
   MessagePlan,
   MessageSources,
@@ -191,15 +191,15 @@ test("a change row ends with its action; a hand-off is a divider", async () => {
       >
         Created task SR-41
       </MessageChange>
-      <MessageHandoff>Assistant asked BOQ processor</MessageHandoff>
+      <MessageAsk>Assistant asked BOQ processor</MessageAsk>
     </>,
   );
   await page.getByRole("button", { name: "Undo" }).click();
   expect(undo).toHaveBeenCalledTimes(1);
-  const handoff = slot(screen.container, "message-handoff")!;
-  expect(handoff.textContent).toBe("Assistant asked BOQ processor");
+  const ask = slot(screen.container, "message-ask")!;
+  expect(ask.textContent).toBe("Assistant asked BOQ processor");
   expect(
-    handoff.querySelector("[data-slot=separator]")!.getAttribute("aria-hidden"),
+    ask.querySelector("[data-slot=separator]")!.getAttribute("aria-hidden"),
   ).toBe("true");
   await expectNoA11yViolations(screen.container);
 });

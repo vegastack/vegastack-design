@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.135.0 sha256-m9hFij51MHwh1NHmZwGdvh024e5w5W1WdzOtoQbRuJQ=
+// @vegastack email-kit@0.135.0 sha256-vl8Kx7AfZIQQnLPhz4kFijC02S2KDJIO5fHWvJaSs/E=
 
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Lexer, type Token, type Tokens } from "marked";
@@ -309,6 +309,12 @@ export interface EmailMarkdownProps {
   markdown: string;
   /** The app's origin; in-app paths (`/tasks/1`) resolve against it. */
   appUrl: string;
+  /**
+   * Keep each single line break as a break (marked's `breaks`), as a person's typed comment
+   * means it, rather than joining the lines into one paragraph.
+   * @default false
+   */
+  breaks?: boolean;
 }
 
 /**
@@ -317,7 +323,11 @@ export interface EmailMarkdownProps {
  * @example
  * <EmailMarkdown markdown="## Decisions\n- Ship on **Friday**" appUrl="https://app.example.com" />
  */
-export function EmailMarkdown({ markdown, appUrl }: EmailMarkdownProps) {
-  const tokens = new Lexer({ gfm: true }).lex(markdown);
+export function EmailMarkdown({
+  markdown,
+  appUrl,
+  breaks = false,
+}: EmailMarkdownProps) {
+  const tokens = new Lexer({ gfm: true, breaks }).lex(markdown);
   return <>{tokens.map((token, i) => block(token, { appUrl }, i))}</>;
 }

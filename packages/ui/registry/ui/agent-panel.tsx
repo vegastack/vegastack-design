@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.163.0 sha256-c+ES/Yk0D2eFiZ7reMsZu5B1onMQ+7JsF1fDLbvS9j8=
+// @vegastack agent-panel@0.163.0 sha256-9eAwH0gVr6H0i8egFveX3wGKVU5Lyynj77ANunsi1OU=
 
 "use client";
 
@@ -9,16 +9,11 @@ import {
   ChevronRight,
   CircleAlert,
   CircleCheck,
-  CircleMinus,
-  CirclePause,
-  CircleX,
   Clock,
   Ellipsis,
-  Hourglass,
   MessageSquare,
   Pencil,
   RefreshCw,
-  Square,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
@@ -59,6 +54,7 @@ import {
   useDateTimeNow,
 } from "@/components/ui/relative-time";
 import { Spinner } from "@/components/ui/spinner";
+import { TextSpinner } from "@/components/ui/text-spinner";
 import { FieldCounter } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { TruncatedText } from "@/components/ui/truncated-text";
@@ -71,7 +67,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
 
 /* ------------------------------------------------------------------------------------------------
  * AgentPanel — an agent working on a record, as a collaborator: who it is and whom it acts for,
- * where it stands (queued, working, a question, an approval, failed, blocked, done, stopped) with
+ * where it stands (Queued, Working, Needs you with its reason, Done) with
  * the one action that state needs, its instructions, its latest messages and changes, a
  * reply box, and its runs with View and Undo. One part, two shapes: the rail card on a record page
  * (`variant="card"`) and the collapsible section in a peek (`variant="section"`). Around it:
@@ -80,7 +76,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  *   ("Delegate to an agent…") and its muted reason when the viewer can't delegate.
  * - `AgentChip` — the same, as a pill in a peek's pill row or a phone's facts row.
  * - `AgentStateBadge` — the state as an icon and a word; `AgentStateRing` — the avatar ring for
- *   lists and boards (amber: needs you, red: failed).
+ *   lists and boards (amber: needs you); `mostUrgentAgentState` — the one state of several.
  * An agent's name and its card are `AgentName` and `AgentCard` (`agent-name`).
  *
  * Presentational: the host owns the delegation and passes its state, data and callbacks. Which
@@ -89,75 +85,62 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * Where a delegation stands. `none` — nothing is delegated (the panel renders nothing). Waiting:
- * `queued`, and `not-started` once it has waited past the host's promise. On it: `working`,
- * `quiet` (no update for a while), `question` and `approval` (it needs someone), `paused` (held,
- * with a reason) and `blocked` (it can't start). Over: `done`, `no-action` (done, nothing needed
- * doing), `failed` and `stopped`.
+ * Where an agent on a record stands — four states and nothing else. `queued`: it waits for its
+ * turn (behind another agent, or until it next checks in). `working`: it is on the work.
+ * `needs-you`: it can't go on without someone — a question, an approval, a failure, a missing
+ * access, a pause or a stop; the reason is its sentence. `done`: it finished. No agent is no
+ * state: callers render nothing.
  */
-export type AgentState =
-  | "none"
-  | "queued"
-  | "not-started"
-  | "working"
-  | "quiet"
-  | "question"
-  | "approval"
-  | "paused"
-  | "failed"
-  | "blocked"
-  | "done"
-  | "no-action"
-  | "stopped";
+export type AgentState = "queued" | "working" | "needs-you" | "done";
+
+/** The four states in the order a summary puts first: the most urgent one. */
+const URGENCY: readonly AgentState[] = [
+  "needs-you",
+  "working",
+  "queued",
+  "done",
+];
 
 /**
- * `faceStateOfAgentState` — what an agent's face shows for a delegation's state: waiting to start
- * sleeps, working works, a quiet spell thinks, a question or an approval needs you, done replied,
- * failed or blocked failed, paused or stopped paused, nothing (or nothing needed) idle.
+ * `mostUrgentAgentState` — the one state a record with several agents shows: Needs you before
+ * Working before Queued before Done. `null` with no agents.
  *
- * @example faceStateOfAgentState("question") // "needs-you"
+ * @example mostUrgentAgentState(["queued", "working"]) // "working"
+ */
+export function mostUrgentAgentState(
+  states: readonly AgentState[],
+): AgentState | null {
+  for (const state of URGENCY) if (states.includes(state)) return state;
+  return null;
+}
+
+/**
+ * `faceStateOfAgentState` — what an agent's face shows for its state: queued sleeps, working
+ * works, needs you needs you, done replied.
+ *
+ * @example faceStateOfAgentState("needs-you") // "needs-you"
  */
 export function faceStateOfAgentState(state: AgentState): FaceState {
   switch (state) {
     case "queued":
-    case "not-started":
       return "scheduled";
     case "working":
       return "working";
-    case "quiet":
-      return "thinking";
-    case "question":
-    case "approval":
+    case "needs-you":
       return "needs-you";
     case "done":
       return "replied";
-    case "failed":
-    case "blocked":
-      return "failed";
-    case "paused":
-    case "stopped":
-      return "paused";
-    default:
-      return "idle";
   }
 }
 
 /** The short word for each state, as badges, slots and chips write it. */
-export type AgentStateLabels = Record<Exclude<AgentState, "none">, string>;
+export type AgentStateLabels = Record<AgentState, string>;
 
 const DEFAULT_STATE_LABELS: AgentStateLabels = {
   queued: "Queued",
-  "not-started": "Not started",
   working: "Working",
-  quiet: "Quiet",
-  question: "Needs you",
-  approval: "Needs approval",
-  paused: "Paused",
-  blocked: "Can't start",
-  failed: "Failed",
+  "needs-you": "Needs you",
   done: "Done",
-  "no-action": "Nothing to do",
-  stopped: "Stopped",
 };
 
 /** The agent an `AgentPanel` shows: a `Person` drawn as an agent, plus its access. */
@@ -173,74 +156,24 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
   provider?: string | null;
 }
 
-type Tone = "muted" | "info" | "warning" | "done";
-
-const STATE_TONE: Record<Exclude<AgentState, "none">, Tone> = {
-  queued: "muted",
-  "not-started": "warning",
-  working: "info",
-  quiet: "warning",
-  question: "warning",
-  approval: "warning",
-  paused: "muted",
-  blocked: "warning",
-  // COL-25: failed is muted and says so in words; done is `check` ink, never green.
-  failed: "muted",
-  done: "done",
-  "no-action": "muted",
-  stopped: "muted",
-};
-
-const TONE_TEXT: Record<Tone, string> = {
-  muted: "text-muted-foreground",
-  info: "text-info-text",
-  warning: "text-warning-text",
+/**
+ * Each state's ink: queued muted, working the text colour (the bolt carries the motion), needs
+ * you the amber glyph, done the check ink (COL-25: never green).
+ */
+const STATE_TEXT: Record<AgentState, string> = {
+  queued: "text-muted-foreground",
+  working: "text-foreground",
+  "needs-you": "text-warning-text",
   done: "text-check",
 };
 
-/** States the agent is still on: Stop applies, and a disconnect can still block it. */
-const ACTIVE: ReadonlySet<AgentState> = new Set([
-  "queued",
-  "not-started",
-  "working",
-  "quiet",
-  "question",
-  "approval",
-  "paused",
-  "blocked",
-]);
-
-/** States the work is over in: "Agent since disconnected" may follow. */
-const FINISHED: ReadonlySet<AgentState> = new Set([
-  "done",
-  "no-action",
-  "failed",
-  "stopped",
-]);
-
-/** States whose one action is Stop: on the status block, or a section's header. */
-const STOPPABLE: ReadonlySet<AgentState> = new Set([
-  "queued",
-  "not-started",
-  "working",
-  "quiet",
-]);
-
-/** States that need someone: the avatar ring is amber for these, red for a failure. */
-const NEEDS_SOMEONE: ReadonlySet<AgentState> = new Set([
-  "question",
-  "approval",
-  "blocked",
-  "failed",
-]);
-
-function toneOf(state: AgentState): Tone {
-  return state === "none" ? "muted" : STATE_TONE[state];
-}
+/** Why an agent needs you, read from the props the host passes, first given wins. */
+type NeedKind =
+  "question" | "approval" | "failed" | "blocked" | "paused" | "stopped";
 
 /**
- * The state's glyph, always beside its word: a clock (waiting; amber once late), a spinner, an
- * hourglass (quiet), "!", a pause, ✕, ✓, a dash (no action) or ■.
+ * The state's glyph, always beside its word: a clock (queued), the bolt loader (working), "!"
+ * (needs you) or ✓ (done).
  */
 function AgentStateIcon({
   state,
@@ -249,57 +182,28 @@ function AgentStateIcon({
   state: AgentState;
   className?: string;
 }) {
-  const cls = cn("size-3.5 shrink-0", TONE_TEXT[toneOf(state)], className);
+  const cls = cn("size-3.5 shrink-0", STATE_TEXT[state], className);
   switch (state) {
     case "queued":
-    case "not-started":
       return <Clock aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "working":
       return (
-        <Spinner
+        <TextSpinner
+          variant="working"
+          label=""
           aria-hidden
-          role={undefined}
-          aria-label={undefined}
           data-slot="agent-state-icon"
-          className={cls}
+          className={cn(STATE_TEXT.working, className)}
         />
       );
-    case "quiet":
-      return (
-        <Hourglass aria-hidden data-slot="agent-state-icon" className={cls} />
-      );
-    case "question":
-    case "approval":
-    case "blocked":
+    case "needs-you":
       return (
         <CircleAlert aria-hidden data-slot="agent-state-icon" className={cls} />
-      );
-    case "paused":
-      return (
-        <CirclePause aria-hidden data-slot="agent-state-icon" className={cls} />
-      );
-    case "failed":
-      return (
-        <CircleX aria-hidden data-slot="agent-state-icon" className={cls} />
       );
     case "done":
       return (
         <CircleCheck aria-hidden data-slot="agent-state-icon" className={cls} />
       );
-    case "no-action":
-      return (
-        <CircleMinus aria-hidden data-slot="agent-state-icon" className={cls} />
-      );
-    case "stopped":
-      return (
-        <Square
-          aria-hidden
-          data-slot="agent-state-icon"
-          className={cn(cls, "fill-current")}
-        />
-      );
-    default:
-      return null;
   }
 }
 
@@ -334,7 +238,7 @@ export interface AgentStateBadgeProps extends Omit<
   React.ComponentPropsWithRef<"span">,
   "children"
 > {
-  /** The state; `none` renders nothing. */
+  /** The state. No agent is no badge: render nothing. */
   state: AgentState;
   /** Replace any state word (`AgentStateLabels`). @default undefined */
   stateLabels?: Partial<AgentStateLabels>;
@@ -347,13 +251,13 @@ export interface AgentStateBadgeProps extends Omit<
 }
 
 /**
- * `AgentStateBadge` — a delegation's state as its icon and word in the state's ink: ◷ Queued,
- * ◌ Working, ! Needs you (amber glyph), ✕ Failed (muted, in words), ✓ Done (primary), ■ Stopped. In a narrow row
+ * `AgentStateBadge` — an agent's state as its icon and word in the state's ink: ◷ Queued,
+ * the bolt loader and Working, ! Needs you (amber glyph), ✓ Done (the check ink). In a narrow row
  * the word gives way before the name beside it: it truncates, then drops out, leaving the icon
  * whole. `iconOnly` shows only the icon, with the word in a tooltip.
  *
  * @example <AgentStateBadge state="working" />
- * @example <AgentStateBadge state="question" iconOnly />
+ * @example <AgentStateBadge state="needs-you" iconOnly />
  */
 export function AgentStateBadge({
   state,
@@ -362,7 +266,6 @@ export function AgentStateBadge({
   className,
   ...props
 }: AgentStateBadgeProps) {
-  if (state === "none") return null;
   const word = { ...DEFAULT_STATE_LABELS, ...stateLabels }[state];
   const badge = (
     <span
@@ -378,8 +281,7 @@ export function AgentStateBadge({
             // 999) keeps the name's share of the shrink under a layout unit, so it never shows
             // an ellipsis while the word still has room to give.
             "inline-flex h-lh min-w-3.5 shrink-9999 flex-wrap content-start items-center gap-x-1 overflow-hidden",
-        TONE_TEXT[toneOf(state)],
-        state === "working" && "text-foreground",
+        STATE_TEXT[state],
         className,
       )}
       {...props}
@@ -405,7 +307,7 @@ export function AgentStateBadge({
 
 /** Props for `AgentStateRing`. */
 export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span"> {
-  /** The state: amber ring while it needs you, red when it failed, none otherwise. */
+  /** The state: an amber ring while it needs you, none otherwise. */
   state: AgentState;
   /**
    * Say the state to screen readers after the avatar ("Needs you"). Turn it off when the state's
@@ -416,7 +318,7 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
   /** Replace any state word (`AgentStateLabels`). @default undefined */
   stateLabels?: Partial<AgentStateLabels>;
   /**
-   * Badge a ringed state's icon ("!" needs you, ✕ failed) on the avatar's corner, so the state
+   * Badge the "!" of Needs you on the avatar's corner, so the state
    * isn't told by colour alone where its word can't sit beside it — a grid's narrow name cell.
    * Leave it off where an `AgentStateBadge` stands next to the avatar.
    * @default false
@@ -426,16 +328,16 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
 
 /**
  * `AgentStateRing` — wraps an avatar in a list, a board card or a grid row header with its
- * delegation's state. An agent's face shows the state itself (`faceStateOfAgentState`: its cue,
- * or its badge at the row steps), so no ring is drawn round a face; anyone else gets a ring for
- * the states that need someone: amber while it needs you, red when it failed. The colour is never
+ * agent's state. An agent's face shows the state itself (`faceStateOfAgentState`: its cue,
+ * or its badge at the row steps), so no ring is drawn round a face; anyone else gets an amber
+ * ring while it needs you, and none in the other states. The colour is never
  * the only cue: the state is said to screen readers, and the host shows its word where there is
  * room, or badges the state's icon (`glyph`) on an avatar that isn't a face.
  *
  * @example
- * <AgentStateRing state="question"><PersonAvatar person={{ name: "Claude Code", kind: "agent" }} /></AgentStateRing>
+ * <AgentStateRing state="needs-you"><PersonAvatar person={{ name: "Claude Code", kind: "agent" }} /></AgentStateRing>
  * @example
- * <AgentStateRing state="failed" glyph><PersonAvatar person={{ name: "Codex", kind: "agent" }} size="2xs" /></AgentStateRing>
+ * <AgentStateRing state="needs-you" glyph><PersonAvatar person={{ name: "Codex", kind: "agent" }} size="2xs" /></AgentStateRing>
  */
 export function AgentStateRing({
   state,
@@ -446,13 +348,10 @@ export function AgentStateRing({
   children,
   ...props
 }: AgentStateRingProps) {
-  // Only the states that need someone ring; an amber wait or a quiet spell is its icon's alone.
-  const tone = NEEDS_SOMEONE.has(state) ? toneOf(state) : "muted";
-  const badged = glyph && NEEDS_SOMEONE.has(state);
-  const word =
-    state === "none"
-      ? null
-      : { ...DEFAULT_STATE_LABELS, ...stateLabels }[state];
+  // Only Needs you rings.
+  const needsYou = state === "needs-you";
+  const badged = glyph && needsYou;
+  const word = { ...DEFAULT_STATE_LABELS, ...stateLabels }[state];
   return (
     <span
       data-slot="agent-state-ring"
@@ -460,7 +359,7 @@ export function AgentStateRing({
       className={cn(
         "inline-flex shrink-0 rounded-full",
         badged && "relative",
-        tone === "warning" && "ring-2 ring-warning",
+        needsYou && "ring-2 ring-warning",
         // An agent's face shows its own state, so it takes no ring and no corner glyph.
         "has-data-[kind=agent]:ring-0 has-data-[kind=agent]:[&>[data-slot=agent-state-ring-glyph]]:hidden",
         className,
@@ -479,7 +378,7 @@ export function AgentStateRing({
           <AgentStateIcon state={state} className="size-2.5" />
         </span>
       ) : null}
-      {srLabel && word ? <span className="sr-only">, {word}</span> : null}
+      {srLabel ? <span className="sr-only">, {word}</span> : null}
     </span>
   );
 }
@@ -541,7 +440,7 @@ export function AgentSlot({
   className,
   ...props
 }: AgentSlotProps) {
-  const state = stateProp ?? (agent ? "working" : "none");
+  const state = stateProp ?? "working";
   // The text forms take the same host props (id, aria-*, data-*, the ref) on their span.
   const spanProps = props as unknown as React.ComponentPropsWithRef<"span">;
   if (!agent && disabledReason != null) {
@@ -566,7 +465,7 @@ export function AgentSlot({
         faceState={faceStateOfAgentState(state)}
       />
       <span className="min-w-0 truncate">{agent.name}</span>
-      {state !== "none" ? <span className="sr-only">, </span> : null}
+      <span className="sr-only">, </span>
       {/* The name gets the room; the state is its icon, the word in its tooltip (U3). */}
       <AgentStateBadge
         state={state}
@@ -597,7 +496,7 @@ export function AgentSlot({
     <Button
       variant="ghost"
       data-slot="agent-slot"
-      data-state={state}
+      data-state={agent ? state : undefined}
       data-empty={agent ? undefined : ""}
       className={cn(
         // A ghost RecordChip's 24px capsule: its tint is a pill like every other property picker's.
@@ -649,15 +548,14 @@ export function AgentChip({
   className,
   ...props
 }: AgentChipProps) {
-  const state = stateProp ?? (agent ? "working" : "none");
-  const word =
-    state === "none"
-      ? null
-      : { ...DEFAULT_STATE_LABELS, ...stateLabels }[state];
+  const state = stateProp ?? "working";
+  const word = agent
+    ? { ...DEFAULT_STATE_LABELS, ...stateLabels }[state]
+    : null;
   return (
     <SplitChip
       data-slot="agent-chip"
-      data-state={state}
+      data-state={agent ? state : undefined}
       data-empty={agent ? undefined : ""}
       className={cn(
         "data-empty:border-dashed data-empty:text-muted-foreground",
@@ -680,7 +578,7 @@ export function AgentChip({
                 className={cn(
                   // The word gives way before the name (shrink-9999), down to nothing.
                   "inline-flex min-w-0 shrink-9999 items-center gap-1 whitespace-nowrap",
-                  TONE_TEXT[toneOf(state)],
+                  STATE_TEXT[state],
                   state === "working" && "text-muted-foreground",
                 )}
               >
@@ -774,10 +672,6 @@ export interface AgentPanelLabels {
    * it next checks in." Hosts that know how the agent runs pass their own words as `queuedHint`.
    */
   queuedHint: (agent: string) => string;
-  /** The Quiet sentence, given how long since its last update: "No update for 30 min." */
-  noUpdate: (duration: string) => string;
-  /** The Quiet sentence with no time to give. */
-  noUpdateYet: string;
   /** Review (an approval decided elsewhere, such as an approval card). */
   review: string;
   /** Resume (paused). */
@@ -850,8 +744,6 @@ const DEFAULT_LABELS: AgentPanelLabels = {
   remove: "Remove",
   waiting: () => "Waiting to start.",
   queuedHint: (agent) => `${agent} starts when it next checks in.`,
-  noUpdate: (duration) => `No update for ${duration}.`,
-  noUpdateYet: "No update for a while.",
   review: "Review",
   resume: "Resume",
   giveAccess: "Give access",
@@ -898,7 +790,7 @@ export interface AgentPanelProps extends Omit<
   state: AgentState;
   /**
    * `card` — the record page's rail card. `section` — the peek's collapsible section, its header
-   * a one-line summary; open unless the work is over (done, no action needed, stopped).
+   * a one-line summary; open unless it is Done.
    * @default "card"
    */
   variant?: "card" | "section";
@@ -919,10 +811,10 @@ export interface AgentPanelProps extends Omit<
    * @default false
    */
   queuedHint?: boolean | React.ReactNode;
-  /** The agent's open question (state `question`). @default undefined */
+  /** The agent's open question (Needs you: the first reason). @default undefined */
   question?: React.ReactNode;
   /**
-   * Whom the open question waits on, for a viewer who may not answer it (state `question`): a
+   * Whom the open question waits on, for a viewer who may not answer it (Needs you): a
    * plain sentence ("Waiting on Priya to answer."), after the question's quoted words or alone
    * when the viewer isn't shown them. @default undefined
    */
@@ -931,7 +823,7 @@ export interface AgentPanelProps extends Omit<
   choices?: readonly AgentPanelChoice[];
   /** Answer the question with a choice; the choice buttons show when set. @default undefined */
   onAnswer?: (value: string) => void;
-  /** What the agent asks to do (state `approval`): "Move 3 tasks to Trash". @default undefined */
+  /** What the agent asks to approve (Needs you, after a question): "Move 3 tasks to Trash". @default undefined */
   approval?: React.ReactNode;
   /** Approve; shows when set. @default undefined */
   onApprove?: () => void;
@@ -942,48 +834,46 @@ export interface AgentPanelProps extends Omit<
   onReview?: () => void;
   /** Decline; shows when set. @default undefined */
   onDecline?: () => void;
-  /** The agent's problem (state `failed`): "Couldn't open M-15 — no access." @default undefined */
+  /** What went wrong (Needs you, after an approval): "Couldn't open M-15 — no access." @default undefined */
   error?: React.ReactNode;
-  /** Retry (failed); shows when set. @default undefined */
+  /** Retry (Needs you, with `error`); shows when set. @default undefined */
   onRetry?: () => void;
-  /** Why it can't go on (state `blocked`): "Its token expired". @default undefined */
+  /** Why it can't go on (Needs you, after `error`): "Its token expired". @default undefined */
   blockedReason?: React.ReactNode;
-  /** Reconnect (blocked) — pass it to the agent's owner only. @default undefined */
+  /** Reconnect (Needs you, with `blockedReason`) — pass it to the agent's owner only. @default undefined */
   onReconnect?: () => void;
   /**
-   * Give the agent access to what it can't see (blocked) — pass it only to a viewer who can share;
+   * Give the agent access to what it can't see (with `blockedReason`) — pass it only to a viewer who can share;
    * the blocked line's action when `onReconnect` is not set. @default undefined
    */
   onGiveAccess?: () => void;
-  /** When the agent last reported progress (quiet: "No update for 30 min."). @default undefined */
-  lastUpdateAt?: Date | string | number;
-  /** Why it is paused (state `paused`): "Reached its usage limit". @default undefined */
+  /** Why it is paused (Needs you, after `blockedReason`): "Reached its usage limit". @default undefined */
   pausedReason?: React.ReactNode;
   /**
    * What explains the reason (a Learn more link), after it and outside its quotes — states
-   * `paused`, `failed` and `blocked`, when their words show. @default undefined
+   * `pausedReason`, `error` and `blockedReason`, when their words show. @default undefined
    */
   reasonHelp?: React.ReactNode;
-  /** Resume (paused) — pass it only to a viewer who may. @default undefined */
+  /** Resume (with `pausedReason`) — pass it only to a viewer who may. @default undefined */
   onResume?: () => void;
-  /** When it finished (done) or was stopped (stopped). @default undefined */
+  /** When it finished (Done) or was stopped (with `stoppedBy`). @default undefined */
   finishedAt?: Date | string | number;
   /** How long the run took (done), in seconds: "3 min". @default undefined */
   durationSeconds?: number;
-  /** The agent's closing message (done, no-action): "Proposal drafted in P-42." @default undefined */
+  /** The agent's closing message (done): "Proposal drafted in P-42." @default undefined */
   summary?: React.ReactNode;
   /** Mark the record done (done, when it isn't done on its own); shows when set. @default undefined */
   onMarkDone?: () => void;
-  /** Who stopped it (stopped): "Priya". @default undefined */
+  /** Who stopped it (Needs you, the last reason): "Priya". @default undefined */
   stoppedBy?: string;
-  /** How many of its changes stay (stopped). @default undefined */
+  /** How many of its changes stay (with `stoppedBy`). @default undefined */
   changeCount?: number;
-  /** Delegate again (stopped); shows when set. @default undefined */
+  /** Delegate again (with `stoppedBy`); shows when set. @default undefined */
   onDelegateAgain?: () => void;
   /**
-   * The agent was disconnected since: a finished, failed or stopped card adds "Claude Code was
-   * disconnected since." to its sentence (with Reconnect when `onReconnect` is set and the state
-   * has no other action) and never turns back into Needs you.
+   * The agent was disconnected since: a Done card, or a Needs you card that failed or was
+   * stopped, adds "Claude Code has since been disconnected." to its sentence (with Reconnect when
+   * `onReconnect` is set and there is no other action); a Done card stays Done.
    * @default false
    */
   disconnected?: boolean;
@@ -1056,7 +946,7 @@ export interface AgentPanelProps extends Omit<
   /** Menu: Change agent; shows when set. @default undefined */
   onChangeAgent?: () => void;
   /**
-   * Stop (the waiting and working states, a paused card with no Resume, and the menu while it is
+   * Stop (Queued and Working, a paused Needs you card with no Resume, and the menu while it is
    * on the work); shows when set. @default undefined
    */
   onStop?: () => void;
@@ -1085,13 +975,6 @@ function LineButton({
   );
 }
 
-/** The states whose sentence is a reason `reasonHelp` explains. */
-const REASON_STATES: ReadonlySet<AgentState> = new Set([
-  "paused",
-  "failed",
-  "blocked",
-]);
-
 /** "· " between facts on a line. */
 function Dot() {
   return <span aria-hidden> · </span>;
@@ -1109,17 +992,39 @@ type ResolvedProps = Omit<
   stopInHeader: boolean;
 };
 
+/**
+ * Why a Needs you card needs someone, from the reason the host passes (first given wins): a
+ * question, an approval, a failure, a missing access, a pause or a stop. `null` outside Needs you,
+ * or with no reason given.
+ */
+function needKind(p: ResolvedProps): NeedKind | null {
+  if (p.state !== "needs-you") return null;
+  if (p.question != null || p.questionWait != null) return "question";
+  if (p.approval != null) return "approval";
+  if (p.error != null) return "failed";
+  if (p.blockedReason != null) return "blocked";
+  if (p.pausedReason != null) return "paused";
+  if (p.stoppedBy != null || p.changeCount != null) return "stopped";
+  return null;
+}
+
+/** The work is over, or stopped: "Agent since disconnected" may follow. */
+function isOver(p: ResolvedProps): boolean {
+  const kind = needKind(p);
+  return p.state === "done" || kind === "failed" || kind === "stopped";
+}
+
 /** The short facts after the state word, as one inline run: " · 4 min", " · Oct 14 · 3 min". */
 function StateFacts({ p }: { p: ResolvedProps }) {
   const { state, labels, nowMs } = p;
   const parts: React.ReactNode[] = [];
-  if (state === "working" || state === "quiet") {
+  if (state === "working") {
     if (p.startedAt != null && nowMs !== undefined)
       parts.push(
         labels.duration(Math.max(0, (nowMs - toMs(p.startedAt)) / 1000)),
       );
   }
-  if (state === "done" || state === "no-action" || state === "stopped") {
+  if (state === "done" || needKind(p) === "stopped") {
     if (p.finishedAt != null)
       parts.push(
         <DateTime
@@ -1129,7 +1034,7 @@ function StateFacts({ p }: { p: ResolvedProps }) {
         />,
       );
   }
-  if ((state === "done" || state === "no-action") && p.durationSeconds != null)
+  if (state === "done" && p.durationSeconds != null)
     parts.push(labels.duration(p.durationSeconds));
   return (
     <>
@@ -1143,7 +1048,7 @@ function StateFacts({ p }: { p: ResolvedProps }) {
   );
 }
 
-/** The one sentence under the state word: what it waits on, says, asks, or why it stopped. */
+/** The one sentence under the state word: what it waits on, says, asks, or why it needs you. */
 function stateSentence(p: ResolvedProps): {
   slot: string;
   text: React.ReactNode;
@@ -1151,7 +1056,6 @@ function stateSentence(p: ResolvedProps): {
   const { state, labels, agent } = p;
   switch (state) {
     case "queued":
-    case "not-started":
       return p.queuedHint
         ? {
             slot: "agent-panel-hint",
@@ -1165,18 +1069,12 @@ function stateSentence(p: ResolvedProps): {
       return p.progress != null
         ? { slot: "agent-panel-progress", text: <q>{p.progress}</q> }
         : null;
-    case "quiet":
-      return {
-        slot: "agent-panel-sentence",
-        text:
-          p.lastUpdateAt != null && p.nowMs !== undefined
-            ? labels.noUpdate(
-                labels.duration(
-                  Math.max(0, (p.nowMs - toMs(p.lastUpdateAt)) / 1000),
-                ),
-              )
-            : labels.noUpdateYet,
-      };
+    case "done":
+      return p.summary != null
+        ? { slot: "agent-panel-sentence", text: <q>{p.summary}</q> }
+        : null;
+  }
+  switch (needKind(p)) {
     case "question": {
       const wait =
         p.questionWait != null ? (
@@ -1201,55 +1099,45 @@ function stateSentence(p: ResolvedProps): {
       return wait ? { slot: "agent-panel-sentence", text: wait } : null;
     }
     case "approval":
-      return p.approval != null
-        ? { slot: "agent-panel-sentence", text: p.approval }
-        : null;
+      return { slot: "agent-panel-sentence", text: p.approval };
     case "paused":
-      return p.pausedReason != null
-        ? { slot: "agent-panel-sentence", text: p.pausedReason }
-        : null;
+      return { slot: "agent-panel-sentence", text: p.pausedReason };
     case "failed":
-      return p.error != null
-        ? { slot: "agent-panel-sentence", text: <q>{p.error}</q> }
-        : null;
+      return { slot: "agent-panel-sentence", text: <q>{p.error}</q> };
     case "blocked":
-      return p.blockedReason != null
-        ? { slot: "agent-panel-sentence", text: p.blockedReason }
+      return { slot: "agent-panel-sentence", text: p.blockedReason };
+    case "stopped": {
+      const parts = [
+        p.stoppedBy ? labels.stoppedBy(p.stoppedBy) : null,
+        p.changeCount != null && p.changeCount > 0
+          ? labels.changesStay(p.changeCount)
+          : null,
+      ].filter(Boolean);
+      return parts.length
+        ? { slot: "agent-panel-sentence", text: parts.join(". ") }
         : null;
-    case "done":
-    case "no-action":
-      return p.summary != null
-        ? { slot: "agent-panel-sentence", text: <q>{p.summary}</q> }
-        : null;
-    case "stopped":
-      return p.changeCount != null && p.changeCount > 0
-        ? {
-            slot: "agent-panel-sentence",
-            text: labels.changesStay(p.changeCount),
-          }
-        : null;
+    }
     default:
       return null;
   }
 }
 
-/** The state's word on the line: "Stopped by Priya", else the short word. */
+/** The state's word on the line. */
 function stateTitle(p: ResolvedProps): string {
-  if (p.state === "none") return "";
-  if (p.state === "stopped" && p.stoppedBy)
-    return p.labels.stoppedBy(p.stoppedBy);
   return p.stateLabels[p.state];
 }
 
 /**
- * The state's one action — the next step it asks for (Stop, Review, Resume, Retry, Reconnect or
- * Give access, Mark task done, Delegate again), or an approval's Approve and Decline, which are
- * one decision. Everything else is in the ⋯ menu. The main action is secondary, Stop and Remove
- * outline (never primary in a card).
+ * The state's one action — the next step it asks for (Stop while queued or working; for Needs you
+ * the reason's own: Review, Resume, Retry, Reconnect or Give access, Delegate again, or an
+ * approval's Approve and Decline, which are one decision; Mark task done when done). Everything
+ * else is in the ⋯ menu. The main action is secondary, Stop and Remove outline (never primary in
+ * a card).
  */
 function StateActions({ p }: { p: ResolvedProps }) {
   const { state, labels } = p;
-  const disconnected = p.disconnected && FINISHED.has(state);
+  const kind = needKind(p);
+  const disconnected = p.disconnected && isOver(p);
   const reconnect =
     disconnected && p.onReconnect ? (
       <LineButton key="reconnect" variant="secondary" onClick={p.onReconnect}>
@@ -1257,11 +1145,19 @@ function StateActions({ p }: { p: ResolvedProps }) {
       </LineButton>
     ) : null;
   let buttons: React.ReactNode = null;
-  if (STOPPABLE.has(state)) {
+  if (state === "queued" || state === "working") {
     // A section keeps Stop on its header, where it stays while collapsed.
     if (p.onStop && !p.stopInHeader)
       buttons = <LineButton onClick={p.onStop}>{labels.stop}</LineButton>;
-  } else if (state === "approval" && (p.onApprove || p.onDecline))
+  } else if (state === "done")
+    buttons = p.onMarkDone ? (
+      <LineButton variant="secondary" onClick={p.onMarkDone}>
+        {labels.markDone}
+      </LineButton>
+    ) : (
+      reconnect
+    );
+  else if (kind === "approval" && (p.onApprove || p.onDecline))
     buttons = (
       <>
         {p.onApprove ? (
@@ -1274,13 +1170,13 @@ function StateActions({ p }: { p: ResolvedProps }) {
         ) : null}
       </>
     );
-  else if (state === "approval" && p.onReview)
+  else if (kind === "approval" && p.onReview)
     buttons = (
       <LineButton variant="secondary" onClick={p.onReview}>
         {labels.review}
       </LineButton>
     );
-  else if (state === "paused")
+  else if (kind === "paused")
     buttons = p.onResume ? (
       <LineButton variant="secondary" onClick={p.onResume}>
         {labels.resume}
@@ -1288,7 +1184,7 @@ function StateActions({ p }: { p: ResolvedProps }) {
     ) : p.onStop ? (
       <LineButton onClick={p.onStop}>{labels.stop}</LineButton>
     ) : null;
-  else if (state === "failed")
+  else if (kind === "failed")
     buttons = p.onRetry ? (
       <LineButton variant="secondary" onClick={p.onRetry}>
         {labels.retry}
@@ -1299,7 +1195,7 @@ function StateActions({ p }: { p: ResolvedProps }) {
         <LineButton onClick={p.onRemove}>{labels.remove}</LineButton>
       ) : null))
     );
-  else if (state === "blocked")
+  else if (kind === "blocked")
     buttons = p.onReconnect ? (
       <LineButton variant="secondary" onClick={p.onReconnect}>
         {labels.reconnect}
@@ -1311,16 +1207,7 @@ function StateActions({ p }: { p: ResolvedProps }) {
     ) : p.onRemove ? (
       <LineButton onClick={p.onRemove}>{labels.remove}</LineButton>
     ) : null;
-  else if (state === "done")
-    buttons = p.onMarkDone ? (
-      <LineButton variant="secondary" onClick={p.onMarkDone}>
-        {labels.markDone}
-      </LineButton>
-    ) : (
-      reconnect
-    );
-  else if (state === "no-action") buttons = reconnect;
-  else if (state === "stopped")
+  else if (kind === "stopped")
     buttons = p.onDelegateAgain ? (
       <LineButton variant="secondary" onClick={p.onDelegateAgain}>
         {labels.delegateAgain}
@@ -1341,23 +1228,24 @@ function StateActions({ p }: { p: ResolvedProps }) {
 
 /**
  * The status block: the state's icon and word (with its short facts) on the first line, then one
- * sentence and at most one action, all in the word's inset.
+ * sentence — for Needs you, the reason — and at most one action, all in the word's inset.
  */
 function StateBlock({ p }: { p: ResolvedProps }) {
   const { state, labels } = p;
-  const tone = toneOf(state);
-  const question = state === "question";
+  const kind = needKind(p);
+  const question = kind === "question";
   const sentence = stateSentence(p);
-  const disconnected = p.disconnected && FINISHED.has(state);
+  const disconnected = p.disconnected && isOver(p);
   return (
     <div
       data-slot="agent-panel-state"
       data-state={state}
+      data-reason={kind ?? undefined}
       className={cn(
         "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1 text-sm",
         // A question or an approval sits on the chat card surface (COL-25): it is what the card
         // is for now. The ⚠ glyph carries the amber; the surface never does.
-        (question || state === "approval") &&
+        (question || kind === "approval") &&
           "rounded-card border border-chat-hairline bg-chat-card p-2",
       )}
     >
@@ -1365,13 +1253,7 @@ function StateBlock({ p }: { p: ResolvedProps }) {
         <AgentStateIcon state={state} />
       </span>
       <p data-slot="agent-panel-state-line" className="min-w-0 wrap-anywhere">
-        <span
-          className={cn(
-            "font-medium",
-            TONE_TEXT[tone],
-            state === "working" && "text-foreground",
-          )}
-        >
+        <span className={cn("font-medium", STATE_TEXT[state])}>
           {stateTitle(p)}
         </span>
         <span className="text-muted-foreground">
@@ -1387,7 +1269,9 @@ function StateBlock({ p }: { p: ResolvedProps }) {
           )}
         >
           {sentence?.text}
-          {sentence && p.reasonHelp != null && REASON_STATES.has(state) ? (
+          {sentence &&
+          p.reasonHelp != null &&
+          (kind === "paused" || kind === "failed" || kind === "blocked") ? (
             <> {p.reasonHelp}</>
           ) : null}
           {sentence && disconnected ? " " : null}
@@ -2021,7 +1905,8 @@ function HistoryBlock({ p }: { p: ResolvedProps }) {
 /** The ⋯ menu: Open agent · Change agent · Stop · Remove — each only when its handler is set. */
 function PanelMenu({ p }: { p: ResolvedProps }) {
   const { labels } = p;
-  const canStop = p.onStop !== undefined && ACTIVE.has(p.state);
+  // Stop applies while the agent is still on the work: not once it is done, failed or stopped.
+  const canStop = p.onStop !== undefined && !isOver(p);
   const first = [
     p.onOpenAgent ? (
       <DropdownMenuItem key="open" onClick={p.onOpenAgent}>
@@ -2076,7 +1961,7 @@ function SectionSummary({ p }: { p: ResolvedProps }) {
   const { state } = p;
   // Working says everything on the line; the other states keep their sentence in the body.
   const detail: React.ReactNode =
-    state === "working" || state === "question"
+    state === "working" || needKind(p) === "question"
       ? (stateSentence(p)?.text ?? null)
       : null;
   return (
@@ -2087,8 +1972,7 @@ function SectionSummary({ p }: { p: ResolvedProps }) {
       <span
         className={cn(
           "inline-flex items-center gap-1 align-[-0.125em] font-medium",
-          TONE_TEXT[toneOf(state)],
-          state === "working" && "text-foreground",
+          STATE_TEXT[state],
         )}
       >
         <AgentStateIcon state={state} />
@@ -2124,7 +2008,6 @@ const PANEL_KEYS = [
   "blockedReason",
   "onReconnect",
   "onGiveAccess",
-  "lastUpdateAt",
   "pausedReason",
   "reasonHelp",
   "questionWait",
@@ -2182,7 +2065,7 @@ function domProps(
  * the state's icon and word, one sentence and at most one action; its Instructions (✎ for a viewer
  * who may steer); Latest — its newest messages and changes with "Show all" (`showLatest={false}`
  * where the page has its own Activity feed); a Reply box; and Runs — its runs with View and Undo
- * (`runsLayout="line"` for one compact Runs line). `state="none"` renders nothing. A state change is announced politely. Put the card above Properties while it
+ * (`runsLayout="line"` for one compact Runs line). With no agent, render nothing. A state change is announced politely. Put the card above Properties while it
  * needs you (`data-attention`).
  *
  * @example
@@ -2203,7 +2086,7 @@ function domProps(
  * />
  *
  * @example
- * <AgentPanel variant="section" agent={agent} state="question" question="Which price list — v2 or the client's?" choices={[{ value: "v2" }, { value: "Client's" }]} onAnswer={answer} onReply={reply} />
+ * <AgentPanel variant="section" agent={agent} state="needs-you" question="Which price list — v2 or the client's?" choices={[{ value: "v2" }, { value: "Client's" }]} onAnswer={answer} onReply={reply} />
  */
 export function AgentPanel({
   variant = "card",
@@ -2226,17 +2109,15 @@ export function AgentPanel({
   const { announce, Announcer } = useAnnouncer();
 
   // Announce a live change of state, never the state the panel mounted with.
-  const message =
-    state === "none" ? "" : labels.announce(agent.name, stateLabels[state]);
+  const message = labels.announce(agent.name, stateLabels[state]);
   const [announced, setAnnounced] = React.useState(state);
   React.useEffect(() => {
     if (announced === state) return;
     setAnnounced(state);
-    if (message) announce(message);
+    announce(message);
   }, [announced, state, announce, message]);
 
-  const finished =
-    state === "done" || state === "no-action" || state === "stopped";
+  const finished = state === "done";
   const [openState, setOpenState] = React.useState(defaultOpen ?? !finished);
   // The section opens again when finished work comes back to life, and closes when it finishes.
   const [wasFinished, setWasFinished] = React.useState(finished);
@@ -2250,8 +2131,6 @@ export function AgentPanel({
     onOpenChange?.(next);
   };
 
-  if (state === "none") return <Announcer />;
-
   const p: ResolvedProps = {
     ...rest,
     labels,
@@ -2260,7 +2139,7 @@ export function AgentPanel({
     focusReply: () => replyRef.current?.focus(),
     stopInHeader: variant === "section",
   };
-  const attention = NEEDS_SOMEONE.has(state);
+  const attention = state === "needs-you";
 
   const body = (
     <>
@@ -2318,7 +2197,7 @@ export function AgentPanel({
               <SectionSummary p={p} />
             </CollapsibleTrigger>
           </h2>
-          {STOPPABLE.has(state) && onStop ? (
+          {(state === "queued" || state === "working") && onStop ? (
             <LineButton onClick={onStop}>{labels.stop}</LineButton>
           ) : null}
           <PanelMenu p={p} />

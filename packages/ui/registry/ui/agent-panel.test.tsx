@@ -10,6 +10,7 @@ import {
   AgentSlot,
   AgentStateBadge,
   AgentStateRing,
+  mostUrgentAgentState,
   type AgentPanelProps,
 } from "./agent-panel";
 import { PersonAvatar } from "./person-avatar";
@@ -149,12 +150,12 @@ test("queued: one sentence in the word's inset, the host's hint after a while, S
     .toBeVisible();
 });
 
-test("question: needs you, the question, one-tap choices and Reply… focuses the reply box", async () => {
+test("needs you, a question: the question, one-tap choices and Reply… focuses the reply box", async () => {
   const onAnswer = vi.fn();
   const screen = await render(
     <AgentPanel
       {...base}
-      state="question"
+      state="needs-you"
       question="Which price list — v2 or the client's?"
       choices={[{ value: "v2" }, { value: "client", label: "Client's" }]}
       onAnswer={onAnswer}
@@ -180,7 +181,7 @@ test("question for a viewer who may not answer: whom it waits on, unquoted, and 
   const hidden = await render(
     <AgentPanel
       {...base}
-      state="question"
+      state="needs-you"
       questionWait="Waiting on Priya to answer."
     />,
   );
@@ -192,7 +193,7 @@ test("question for a viewer who may not answer: whom it waits on, unquoted, and 
   await hidden.rerender(
     <AgentPanel
       {...base}
-      state="question"
+      state="needs-you"
       question="Which price list?"
       questionWait="Waiting on Priya to answer."
     />,
@@ -206,20 +207,20 @@ test("question for a viewer who may not answer: whom it waits on, unquoted, and 
   ).toBeNull();
 });
 
-test("approval, failed, blocked: each state's line and actions", async () => {
+test("needs you, an approval, a failure, a block: one word, the reason's line and its action", async () => {
   const onApprove = vi.fn();
   const onDecline = vi.fn();
   const approval = await render(
     <AgentPanel
       {...base}
-      state="approval"
+      state="needs-you"
       approval="Move 3 tasks to Trash"
       onApprove={onApprove}
       onDecline={onDecline}
     />,
   );
   expect(slot(approval.container, "agent-panel-state-line")!.textContent).toBe(
-    "Needs approval",
+    "Needs you",
   );
   expect(slot(approval.container, "agent-panel-sentence")!.textContent).toBe(
     "Move 3 tasks to Trash",
@@ -235,7 +236,7 @@ test("approval, failed, blocked: each state's line and actions", async () => {
   const failed = await render(
     <AgentPanel
       {...base}
-      state="failed"
+      state="needs-you"
       error="Couldn't open M-15 — no access."
       onRetry={onRetry}
       onRemove={onRemove}
@@ -243,14 +244,14 @@ test("approval, failed, blocked: each state's line and actions", async () => {
   );
   const failedLine = slot(failed.container, "agent-panel-state")!;
   expect(failedLine.textContent).toContain(
-    "FailedCouldn't open M-15 — no access.",
+    "Needs youCouldn't open M-15 — no access.",
   );
   expect(failedLine.querySelector("q")).not.toBeNull();
   // The reason's help follows the quote, never inside it.
   await failed.rerender(
     <AgentPanel
       {...base}
-      state="failed"
+      state="needs-you"
       error="Couldn't open M-15 — no access."
       reasonHelp={<a href="#why">Learn more</a>}
       onRetry={onRetry}
@@ -269,7 +270,7 @@ test("approval, failed, blocked: each state's line and actions", async () => {
     failedLine
       .querySelector("[data-slot=agent-state-icon]")!
       .getAttribute("class"),
-  ).toContain("text-muted-foreground"); // COL-25: failed is muted and says so in words
+  ).toContain("text-warning-text"); // a failure is Needs you: the amber glyph, never a fill
   // One action: Retry. Remove stays in the ⋯ menu.
   await failed.getByRole("button", { name: "Retry" }).click();
   expect(onRetry).toHaveBeenCalledTimes(1);
@@ -285,13 +286,13 @@ test("approval, failed, blocked: each state's line and actions", async () => {
   const blocked = await render(
     <AgentPanel
       {...base}
-      state="blocked"
+      state="needs-you"
       blockedReason="Its sign-in expired."
       onReconnect={onReconnect}
     />,
   );
   expect(slot(blocked.container, "agent-panel-state")!.textContent).toContain(
-    "Can't startIts sign-in expired.",
+    "Needs youIts sign-in expired.",
   );
   // Only a question or an approval sits on the warning tint.
   expect(slot(blocked.container, "agent-panel-state")!.className).not.toContain(
@@ -301,7 +302,7 @@ test("approval, failed, blocked: each state's line and actions", async () => {
   expect(onReconnect).toHaveBeenCalledTimes(1);
 });
 
-test("done and stopped: date, duration, summary, the action, and the disconnect note", async () => {
+test("done, and needs you after a stop: date, duration, summary, the action, and the disconnect note", async () => {
   const onMarkDone = vi.fn();
   const done = await render(
     <AgentPanel
@@ -337,7 +338,7 @@ test("done and stopped: date, duration, summary, the action, and the disconnect 
   const stopped = await render(
     <AgentPanel
       {...base}
-      state="stopped"
+      state="needs-you"
       stoppedBy="Priya"
       finishedAt={NOW - MINUTE}
       changeCount={12}
@@ -346,18 +347,22 @@ test("done and stopped: date, duration, summary, the action, and the disconnect 
   );
   expect(
     slot(stopped.container, "agent-panel-state-line")!.textContent,
-  ).toMatch(/^Stopped by Priya · .+$/);
+  ).toMatch(/^Needs you · .+$/);
   expect(slot(stopped.container, "agent-panel-sentence")!.textContent).toBe(
-    "Its 12 changes stay — undo them in Runs",
+    "Stopped by Priya. Its 12 changes stay — undo them in Runs",
   );
   await stopped.getByRole("button", { name: "Delegate again" }).click();
   expect(onDelegateAgain).toHaveBeenCalledTimes(1);
   await expectNoA11yViolations(stopped.container);
 });
 
-test("none renders no card", async () => {
-  const screen = await render(<AgentPanel {...base} state="none" />);
-  expect(slot(screen.container, "agent-panel")).toBeNull();
+test("mostUrgentAgentState: needs you, then working, then queued, then done", () => {
+  expect(mostUrgentAgentState([])).toBeNull();
+  expect(mostUrgentAgentState(["done", "queued"])).toBe("queued");
+  expect(mostUrgentAgentState(["queued", "working", "done"])).toBe("working");
+  expect(mostUrgentAgentState(["working", "needs-you", "queued"])).toBe(
+    "needs-you",
+  );
 });
 
 test("a live state change is announced; the mount state is not", async () => {
@@ -365,7 +370,7 @@ test("a live state change is announced; the mount state is not", async () => {
   const region = () =>
     screen.container.querySelector("[role=status][aria-live=polite]");
   expect(region()?.textContent ?? "").toBe("");
-  await screen.rerender(<AgentPanel {...base} state="question" />);
+  await screen.rerender(<AgentPanel {...base} state="needs-you" />);
   await expect.poll(() => region()?.textContent).toBe("Claude Code: Needs you");
 });
 
@@ -679,7 +684,7 @@ test("chip: the agent and its state as one pill, or the dashed Delegate pill", a
   const onClick = vi.fn();
   const screen = await render(
     <div>
-      <AgentChip agent={agent} state="question" onClick={onClick} />
+      <AgentChip agent={agent} state="needs-you" onClick={onClick} />
       <AgentChip />
     </div>,
   );
@@ -687,7 +692,7 @@ test("chip: the agent and its state as one pill, or the dashed Delegate pill", a
     "[data-slot=agent-chip]",
   );
   expect(chips[0]!.textContent).toBe("Claude Code, ·Needs you");
-  expect(chips[0]!.dataset.state).toBe("question");
+  expect(chips[0]!.dataset.state).toBe("needs-you");
   expect(chips[1]!.hasAttribute("data-empty")).toBe(true);
   expect(chips[1]!.textContent).toBe("Delegate");
   await screen.getByRole("button", { name: /Claude Code/ }).click();
@@ -695,15 +700,17 @@ test("chip: the agent and its state as one pill, or the dashed Delegate pill", a
   await expectNoA11yViolations(screen.container);
 });
 
-test("badge and ring: icon and word; amber ring for needs you, none otherwise (failed says so in words, COL-25)", async () => {
+test("badge and ring: icon and word for each of the four states; amber ring for needs you, none otherwise", async () => {
   const screen = await render(
     <div>
       <AgentStateBadge state="done" />
-      <AgentStateBadge state="none" />
-      <AgentStateRing state="question">
+      <AgentStateBadge state="queued" />
+      <AgentStateBadge state="working" />
+      <AgentStateBadge state="needs-you" />
+      <AgentStateRing state="needs-you">
         <PersonAvatar person={{ name: "Claude Code", kind: "agent" }} />
       </AgentStateRing>
-      <AgentStateRing state="failed" srLabel={false}>
+      <AgentStateRing state="done" srLabel={false}>
         <PersonAvatar person={{ name: "Codex", kind: "agent" }} />
       </AgentStateRing>
       <AgentStateRing state="working">
@@ -714,9 +721,20 @@ test("badge and ring: icon and word; amber ring for needs you, none otherwise (f
   const badges = screen.container.querySelectorAll(
     "[data-slot=agent-state-badge]",
   );
-  expect(badges).toHaveLength(1);
-  expect(badges[0]!.textContent).toBe("Done");
+  expect([...badges].map((b) => b.textContent)).toEqual([
+    "Done",
+    "Queued",
+    "Working",
+    "Needs you",
+  ]);
   expect(badges[0]!.className).toContain("text-check");
+  // Working is the bolt loader, never the page spinner.
+  expect(
+    badges[2]!
+      .querySelector("[data-slot=agent-state-icon]")!
+      .querySelector("[data-slot=text-spinner-bolt]"),
+  ).not.toBeNull();
+  expect(badges[3]!.className).toContain("text-warning-text");
   const rings = screen.container.querySelectorAll<HTMLElement>(
     "[data-slot=agent-state-ring]",
   );
@@ -734,23 +752,23 @@ test("badge and ring: icon and word; amber ring for needs you, none otherwise (f
   await expectNoA11yViolations(screen.container);
 });
 
-test("ring glyph: a ringed state's icon on a person's corner; none for the quiet states, none on a face", async () => {
+test("ring glyph: Needs you's icon on a person's corner; none for the other states, none on a face", async () => {
   const asha = { name: "Asha Rao", hue: "blue" as const };
   const screen = await render(
     <div className="flex gap-4 p-4">
-      <AgentStateRing state="question" glyph>
+      <AgentStateRing state="needs-you" glyph>
         <PersonAvatar person={asha} size="2xs" />
       </AgentStateRing>
-      <AgentStateRing state="failed" glyph>
+      <AgentStateRing state="done" glyph>
         <PersonAvatar person={asha} size="2xs" />
       </AgentStateRing>
       <AgentStateRing state="working" glyph>
         <PersonAvatar person={asha} size="2xs" />
       </AgentStateRing>
-      <AgentStateRing state="failed">
+      <AgentStateRing state="needs-you">
         <PersonAvatar person={asha} size="2xs" />
       </AgentStateRing>
-      <AgentStateRing state="failed" glyph>
+      <AgentStateRing state="needs-you" glyph>
         <PersonAvatar person={{ name: "Codex", kind: "agent" }} size="2xs" />
       </AgentStateRing>
     </div>,
@@ -763,9 +781,7 @@ test("ring glyph: a ringed state's icon on a person's corner; none for the quiet
   expect(
     glyphOf(rings[0]!)?.querySelector("svg")?.getAttribute("class"),
   ).toContain("text-warning-text");
-  expect(
-    glyphOf(rings[1]!)?.querySelector("svg")?.getAttribute("class"),
-  ).toContain("text-muted-foreground");
+  expect(glyphOf(rings[1]!)).toBeNull();
   expect(glyphOf(rings[2]!)).toBeNull();
   expect(glyphOf(rings[3]!)).toBeNull();
   // A face badges its own state, so the ring's glyph stands down.
@@ -774,9 +790,9 @@ test("ring glyph: a ringed state's icon on a person's corner; none for the quiet
     rings[4]!
       .querySelector("[data-slot=agent-face-badge]")!
       .getAttribute("data-badge"),
-  ).toBe("failed");
+  ).toBe("needs-you");
   // The state is still said once, in words.
-  expect(rings[1]!.textContent).toContain("Failed");
+  expect(rings[1]!.textContent).toContain("Done");
   await expectNoA11yViolations(screen.container);
 });
 
@@ -784,10 +800,12 @@ test("badge iconOnly: the state's icon, its word for screen readers and in a too
   const screen = await render(
     <TooltipProvider>
       <div className="flex w-24 p-10">
-        <AgentStateBadge state="question" iconOnly />
+        <AgentStateBadge state="needs-you" iconOnly />
         <AgentStateBadge
-          state="approval"
-          stateLabels={{ approval: "Waiting for your approval on the change" }}
+          state="needs-you"
+          stateLabels={{
+            "needs-you": "Waiting for your approval on the change",
+          }}
         />
       </div>
     </TooltipProvider>,
@@ -829,8 +847,8 @@ test("badge in a row: the word gives way first, then drops out; the name truncat
             Atlas reviewer
           </span>
           <AgentStateBadge
-            state="approval"
-            stateLabels={{ approval: "Waiting for your approval" }}
+            state="needs-you"
+            stateLabels={{ "needs-you": "Waiting for your approval" }}
           />
         </div>
       ))}
@@ -869,7 +887,7 @@ test("section: closes when the work finishes and opens when it comes back", asyn
   );
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   await screen.rerender(
-    <AgentPanel {...base} variant="section" state="question" />,
+    <AgentPanel {...base} variant="section" state="needs-you" />,
   );
   await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
 });
@@ -979,8 +997,7 @@ test("instructionsMaxLength: instructions already past the limit can't be saved 
   expect(onInstructionsChange).toHaveBeenCalledWith("Short");
 });
 
-test("the added states: quiet, not started, paused, no action, an approval to review and a block to give access", async () => {
-  const onStop = vi.fn();
+test("needs you's other reasons: a pause to resume, an approval to review and a block to give access", async () => {
   const onResume = vi.fn();
   const onReview = vi.fn();
   const onGiveAccess = vi.fn();
@@ -988,42 +1005,22 @@ test("the added states: quiet, not started, paused, no action, an approval to re
     <div className="flex w-80 flex-col gap-3">
       <AgentPanel
         {...base}
-        data-testid="quiet"
-        state="quiet"
-        startedAt={NOW - 45 * MINUTE}
-        lastUpdateAt={NOW - 30 * MINUTE}
-        onStop={onStop}
-      />
-      <AgentPanel
-        {...base}
-        data-testid="late"
-        state="not-started"
-        queuedHint="Claude checks in every few minutes."
-      />
-      <AgentPanel
-        {...base}
         data-testid="paused"
-        state="paused"
+        state="needs-you"
         pausedReason="Reached its usage limit"
         onResume={onResume}
       />
       <AgentPanel
         {...base}
-        data-testid="none-needed"
-        state="no-action"
-        summary="Nothing new since Friday."
-      />
-      <AgentPanel
-        {...base}
         data-testid="review"
-        state="approval"
+        state="needs-you"
         approval="Wants to share Quotation.xlsx with Acme."
         onReview={onReview}
       />
       <AgentPanel
         {...base}
         data-testid="blocked"
-        state="blocked"
+        state="needs-you"
         blockedReason="Can't see Showroom yet."
         onGiveAccess={onGiveAccess}
       />
@@ -1034,93 +1031,28 @@ test("the added states: quiet, not started, paused, no action, an approval to re
   const line = (id: string) =>
     slot(card(id), "agent-panel-state-line")!.textContent;
   const sentence = (id: string) =>
-    slot(card(id), "agent-panel-sentence")?.textContent ??
-    slot(card(id), "agent-panel-hint")?.textContent;
+    slot(card(id), "agent-panel-sentence")?.textContent;
 
-  expect(line("quiet")).toBe("Quiet · 45 min");
-  expect(sentence("quiet")).toBe("No update for 30 min.");
-  expect(
-    slot(card("quiet"), "agent-state-icon")!.getAttribute("class"),
-  ).toContain("text-warning-text");
-  await screen.getByRole("button", { name: "Stop" }).click();
-  expect(onStop).toHaveBeenCalledTimes(1);
-
-  expect(line("late")).toBe("Not started");
-  expect(sentence("late")).toBe("Claude checks in every few minutes.");
-
-  expect(line("paused")).toBe("Paused");
+  for (const id of ["paused", "review", "blocked"]) {
+    expect(line(id)).toBe("Needs you");
+    expect(card(id).dataset.attention).toBe("");
+  }
   expect(sentence("paused")).toBe("Reached its usage limit");
   await screen.getByRole("button", { name: "Resume" }).click();
   expect(onResume).toHaveBeenCalledTimes(1);
-
-  expect(line("none-needed")).toBe("Nothing to do");
-  expect(sentence("none-needed")).toBe("Nothing new since Friday.");
-  expect(slot(card("none-needed"), "agent-panel-state-actions")).toBeNull();
-
-  expect(line("review")).toBe("Needs approval");
   expect(sentence("review")).toBe("Wants to share Quotation.xlsx with Acme.");
   await screen.getByRole("button", { name: "Review" }).click();
   expect(onReview).toHaveBeenCalledTimes(1);
-  expect(card("review").dataset.attention).toBe("");
-
-  expect(line("blocked")).toBe("Can't start");
+  expect(sentence("blocked")).toBe("Can't see Showroom yet.");
   await screen.getByRole("button", { name: "Give access" }).click();
   expect(onGiveAccess).toHaveBeenCalledTimes(1);
   await expectNoA11yViolations(screen.container);
 });
 
-test("the chip writes Not started and Quiet in the warning ink", async () => {
-  await render(
-    <>
-      <AgentChip agent={{ name: "Claude Code" }} state="not-started" />
-      <AgentChip agent={{ name: "Orbit" }} state="quiet" />
-    </>,
-  );
-  for (const word of ["Not started", "Quiet"]) {
-    await expect.element(page.getByText(word)).toBeVisible();
-    expect(
-      page.getByText(word).element().parentElement!.getAttribute("class"),
-    ).toContain("text-warning-text");
-  }
-});
-
-test("the badge words for the added states; the ring stays for the states that need someone", async () => {
-  const screen = await render(
-    <TooltipProvider>
-      <AgentStateBadge state="quiet" />
-      <AgentStateBadge state="not-started" />
-      <AgentStateBadge state="paused" />
-      <AgentStateBadge state="no-action" />
-      <AgentStateBadge state="approval" />
-      <AgentStateRing state="quiet" data-testid="ring-quiet">
-        <PersonAvatar person={{ name: "A", kind: "agent" }} />
-      </AgentStateRing>
-      <AgentStateRing state="approval" data-testid="ring-approval">
-        <PersonAvatar person={{ name: "B", kind: "agent" }} />
-      </AgentStateRing>
-    </TooltipProvider>,
-  );
-  const words = [
-    ...screen.container.querySelectorAll('[data-slot="agent-state-badge"]'),
-  ].map((b) => b.textContent);
-  expect(words).toEqual([
-    "Quiet",
-    "Not started",
-    "Paused",
-    "Nothing to do",
-    "Needs approval",
-  ]);
-  const ring = (id: string) =>
-    screen.container.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
-      .className;
-  expect(ring("ring-quiet")).not.toContain("ring-warning");
-  expect(ring("ring-approval")).toContain("ring-warning");
-});
-
 test("a section has one Stop, on its header, in every state Stop applies to", async () => {
   const screen = await render(
     <div className="flex flex-col gap-2">
-      {(["queued", "not-started", "quiet"] as const).map((state) => (
+      {(["queued", "working"] as const).map((state) => (
         <AgentPanel
           key={state}
           {...base}
@@ -1132,7 +1064,7 @@ test("a section has one Stop, on its header, in every state Stop applies to", as
       ))}
     </div>,
   );
-  for (const state of ["queued", "not-started", "quiet"]) {
+  for (const state of ["queued", "working"]) {
     const buttons = [
       ...screen.container
         .querySelector(`[data-testid="${state}"]`)!

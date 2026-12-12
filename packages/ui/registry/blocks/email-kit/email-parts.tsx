@@ -1,6 +1,5 @@
-// @vegastack email-kit@0.135.0 sha256-m9hFij51MHwh1NHmZwGdvh024e5w5W1WdzOtoQbRuJQ=
+// @vegastack email-kit@0.135.0 sha256-vl8Kx7AfZIQQnLPhz4kFijC02S2KDJIO5fHWvJaSs/E=
 
-import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { Button, Heading, Hr, Link, Section, Text } from "react-email";
 
@@ -11,6 +10,7 @@ import {
   emailFontFamily,
   emailRadius,
 } from "./email-tokens";
+import { EmailMarkdown } from "./email-markdown";
 
 const c = emailColors.light;
 // Set on every text element: classic Outlook does not reliably inherit a font through tables.
@@ -280,17 +280,28 @@ export interface EmailQuoteProps {
    * @default undefined
    */
   time?: string;
-  /** The quoted text, as plain text. Each line break becomes a `<br>` (and a line in the plain-text part). */
-  body: string;
+  /**
+   * The quoted comment or message, as Markdown: bold, lists, links and code keep their
+   * formatting (`EmailMarkdown`), and each line break stays a break.
+   */
+  markdown: string;
+  /** The app's origin; in-app links in the quote resolve against it. */
+  appUrl: string;
 }
 
 /**
- * A quoted comment or message: a tinted block with a leading bar, the author and time above.
+ * A quoted comment or message: a tinted block with a leading bar, the author and time above, the
+ * text as `EmailMarkdown` with its line breaks kept.
  *
  * @example
- * <EmailQuote author="Priya" time="Fri 9 Oct, 10:00 IST" body="Can we ship this by Friday?" />
+ * <EmailQuote author="Priya" time="Fri 9 Oct, 10:00 IST" markdown="Can we ship this by **Friday**?" appUrl="https://app.example.com" />
  */
-export function EmailQuote({ author, time, body }: EmailQuoteProps) {
+export function EmailQuote({
+  author,
+  time,
+  markdown,
+  appUrl,
+}: EmailQuoteProps) {
   return (
     <Section
       className="vs-quote vs-quote-bar"
@@ -299,7 +310,9 @@ export function EmailQuote({ author, time, body }: EmailQuoteProps) {
         borderLeft: `3px solid ${c.quoteBar}`,
         borderRadius: emailRadius.block,
         margin: "0 0 16px",
-        padding: "12px 16px",
+        // No bottom padding: the quote's last block keeps the body's 12px margin, which
+        // matches the top padding.
+        padding: "12px 16px 0",
       }}
     >
       {author || time ? (
@@ -322,24 +335,7 @@ export function EmailQuote({ author, time, body }: EmailQuoteProps) {
           {time}
         </Text>
       ) : null}
-      <Text
-        className="vs-text"
-        style={{
-          color: c.text,
-          fontFamily: font,
-          fontSize: "15px",
-          lineHeight: "24px",
-          margin: 0,
-        }}
-      >
-        {/* Explicit breaks: classic Outlook ignores white-space, and the plain-text part needs them. */}
-        {body.split(/\r?\n/).map((line, index) => (
-          <Fragment key={index}>
-            {index > 0 ? <br /> : null}
-            {line}
-          </Fragment>
-        ))}
-      </Text>
+      <EmailMarkdown markdown={markdown} appUrl={appUrl} breaks />
     </Section>
   );
 }

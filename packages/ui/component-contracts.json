@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 873,
+    "components": 270,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -28,7 +28,7 @@
     "Data display": 71,
     "Content/marketing": 14,
     "Shared internals": 6,
-    "AI/chat": 53,
+    "AI/chat": 54,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -275,6 +275,7 @@
       "transcript",
       "agent-edit-banner",
       "agent-panel",
+      "contributor-row",
       "delegate-popover",
       "cited-list",
       "message-parts",
@@ -2315,7 +2316,7 @@
       "name": "agent-panel",
       "registryType": "registry:ui",
       "title": "Agent Panel",
-      "summary": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring. An agent's name and card are AgentName.",
+      "summary": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring, on four states: Queued, Working, Needs you, Done. An agent's name and card are AgentName.",
       "status": "stable",
       "since": "0.25.89",
       "family": "chat",
@@ -2488,6 +2489,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "mostUrgentAgentState",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/agent-panel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function over states, not a component."
+          }
         }
       ],
       "variants": {
@@ -2533,7 +2543,14 @@
             "chip",
             "ring",
             "last-action",
-            "labels"
+            "labels",
+            "needs-you",
+            "needs-you-question",
+            "needs-you-approval",
+            "needs-you-failed",
+            "needs-you-blocked",
+            "needs-you-stopped",
+            "most-urgent"
           ],
           "evidence": "packages/ui/registry/ui/agent-panel.tsx + packages/ui/registry/ui/agent-panel.test.tsx"
         },
@@ -2565,11 +2582,11 @@
         "rationale": "Lines wrap in a narrow rail; the agent's name truncates in the slot and pill while the state word never does; the section header's summary truncates on one line."
       },
       "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
+        "status": "modeled",
+        "mechanisms": ["keyframes"],
         "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion; the working spinner is Spinner's animate-spin and the menu, hover card and collapsible transitions are their own."
+          "status": "modeled",
+          "rationale": "Working is TextSpinner's bolt (motion-strike), which ends on the full bolt, so reduced motion shows a still bolt; the menu, hover card and collapsible transitions are their own."
         }
       },
       "engines": [],
@@ -2590,7 +2607,8 @@
         "@vegastack/disclosure-trigger",
         "@vegastack/field",
         "@vegastack/truncated-text",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/text-spinner"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -2701,6 +2719,227 @@
             {
               "name": "data-variant",
               "values": ["card", "section"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "contributor-row",
+      "registryType": "registry:ui",
+      "title": "Contributor Row",
+      "summary": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
+      "status": "stable",
+      "since": "0.166.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/contributor-row.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ContributorRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Props, including ref, spread onto the row div."
+          }
+        },
+        {
+          "name": "ContributorSummary",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "p",
+            "rationale": "Props, including ref, spread onto the line's p."
+          }
+        },
+        {
+          "name": "ContributorRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ContributorRowLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ContributorWho",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ContributorSummaryProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ContributorSummaryItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ContributorSummaryWords",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/contributor-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One row; who it is (a person or an agent) and the agent's state decide what shows."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A 36px row with a 24px avatar or face, a component dimension."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "person",
+            "agent-working",
+            "agent-queued",
+            "queued-after-unnamed",
+            "start-now",
+            "pending-start",
+            "read-only",
+            "summary",
+            "summary-single"
+          ],
+          "evidence": "packages/ui/registry/ui/contributor-row.tsx + packages/ui/registry/ui/contributor-row.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "named-remove",
+            "busy",
+            "decorative-face",
+            "summary-state-in-words",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/contributor-row.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "person",
+            "queued",
+            "working",
+            "needs-you",
+            "done",
+            "hover",
+            "pending",
+            "summary"
+          ],
+          "evidence": "packages/ui/registry/ui/contributor-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The name truncates before the state badge's word gives way; the status line and the summary cut to one line, the status line's whole text in a tooltip."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["keyframes"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The bolt loader of Working and of a pending press ends on the full bolt, so reduced motion shows a still bolt; × fades in through opacity only."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/contributor-row",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/agent-panel",
+        "@vegastack/button",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/contributor-row.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "contributor-row",
+      "dataAttributes": {
+        "ContributorRow": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "contributor-row",
+                "contributor-row-media",
+                "contributor-row-name",
+                "contributor-row-queue",
+                "contributor-row-remove",
+                "contributor-row-start",
+                "contributor-row-status"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ContributorSummary": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["contributor-summary", "contributor-summary-item"]
+            },
+            {
+              "name": "data-state",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -9122,6 +9361,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ASK_AGENT_TOOL",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/chat-message-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "The tool name an agent asks another agent with, so the app reads the same name; not a component."
+          }
         }
       ],
       "variants": {
@@ -13359,7 +13607,12 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default"],
+          "values": [
+            "default",
+            "agent-thread",
+            "resolved-folded",
+            "reply-note"
+          ],
           "evidence": "packages/ui/registry/ui/comments.tsx"
         }
       },
@@ -13395,7 +13648,8 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/field"
+        "@vegastack/field",
+        "@vegastack/agent-face"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -13513,6 +13767,10 @@
               "values": []
             },
             {
+              "name": "data-folded",
+              "values": [""]
+            },
+            {
               "name": "data-orphaned",
               "values": [""]
             },
@@ -13525,10 +13783,13 @@
               "values": [
                 "comment-thread",
                 "comment-thread-comments",
+                "comment-thread-fold",
                 "comment-thread-header",
+                "comment-thread-owner",
                 "comment-thread-quote",
                 "comment-thread-reply",
                 "comment-thread-reply-hint",
+                "comment-thread-reply-note",
                 "comment-thread-resolved",
                 "comment-thread-working"
               ]
@@ -33855,16 +34116,6 @@
           }
         },
         {
-          "name": "MessageHandoff",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/message-parts.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "Props, including ref, spread onto the row div."
-          }
-        },
-        {
           "name": "MessageSources",
           "kind": "component",
           "source": "packages/ui/registry/ui/message-parts.tsx",
@@ -34083,6 +34334,16 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MessageAsk",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Props, including ref, spread onto the row div."
+          }
         }
       ],
       "variants": {
@@ -34130,7 +34391,8 @@
             "thinking-note",
             "thinking-show-more",
             "nested-subagents",
-            "fold-row"
+            "fold-row",
+            "ask"
           ],
           "evidence": "packages/ui/registry/ui/message-parts.tsx + packages/ui/registry/ui/message-parts.test.tsx"
         },
@@ -34275,11 +34537,11 @@
           ],
           "cssVariables": []
         },
-        "MessageHandoff": {
+        "MessageAsk": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["message-handoff"]
+              "values": ["message-ask"]
             }
           ],
           "cssVariables": []

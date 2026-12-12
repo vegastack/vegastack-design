@@ -50,7 +50,9 @@ const { html, text } = await renderEmail(
     brand={{ name: workspace.name, url: workspace.url }}
     preview={`${actor.name}: ${quote}`}
     heading={`${actor.name} commented on ${task.title}`}
-    quotes={[{ author: actor.name, time: formatted, body: quote }]}
+    quotes={[
+      { author: actor.name, time: formatted, markdown: comment.body, appUrl },
+    ]}
     action={{ label: "View comment", href: commentUrl }}
     footer={{
       reason: "You're getting this because you follow this task.",
@@ -121,7 +123,7 @@ Compose your own template from the same pieces when none of the three fits.
 | `EmailLink`    | An underlined inline link                                                                    |
 | `EmailButton`  | The one call to action — 46px tall, full width on a phone                                    |
 | `EmailCard`    | A record summary: its title (linked) and label/value rows                                    |
-| `EmailQuote`   | A quoted comment with its author and time                                                    |
+| `EmailQuote`   | A quoted comment with its author and time; its Markdown keeps bold, lists, links and code    |
 | `EmailItems`   | Grouped rows for a digest: **Actor** did something · time                                    |
 | `EmailDivider` | A hairline                                                                                   |
 
@@ -226,7 +228,9 @@ preferences.
 - **Use the specific verb.** "Priya moved Fix login to In review", never "updated" when you know the
   field.
 - **No "!", emoji, capitals for emphasis, "please" or "successfully".**
-- **Quotes are plain text**: whitespace collapsed, cut at a word with "…".
+- **Quotes in-app and in push are plain text**: whitespace collapsed, cut at a word with "…". An
+  email's quote is the comment's Markdown in full (`EmailQuote`), with its bold, lists, links, code
+  and line breaks.
 - **Push title** is the person for people-to-you events and the record for system, agent and
   reminder events; the body is the action, plus the quote.
 - **Email subject** is the record's title, the same for every email about that record so clients

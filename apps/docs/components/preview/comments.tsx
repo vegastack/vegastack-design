@@ -14,6 +14,7 @@ import {
   type CommentThreadData,
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
+import { agentFaceFor } from "@/components/ui/agent-face";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { toggleReaction } from "@/components/ui/reactions";
 
@@ -684,6 +685,76 @@ export function commentsAgent(): ReactNode {
           ],
         }}
       />
+    </Demo>
+  );
+}
+
+const SCOUT = { name: "Scout", kind: "agent" as const };
+const SCOUT_OWNER = { name: "Scout", face: agentFaceFor({ name: "Scout" }) };
+const SCOUT_THREAD: CommentThreadData = {
+  id: "scout",
+  root: {
+    id: "sc1",
+    author: SCOUT,
+    body: "Drafted the BOQ from the site survey. Two fittings have no price in v2 — I used last quarter's.",
+    createdAt: NOW - 50 * 60_000,
+  },
+  replies: [
+    {
+      id: "sc2",
+      author: ARJUN,
+      body: "Use the v2 prices for those too, they changed in May.",
+      createdAt: NOW - 30 * 60_000,
+    },
+    {
+      id: "sc3",
+      author: SCOUT,
+      body: "Updated both lines to v2.",
+      createdAt: NOW - 25 * 60_000,
+    },
+  ],
+};
+
+/**
+ * An agent's thread on a task: "Scout Thread · 2 replies" above its first comment and the reply
+ * note over the box; once the task is Done the app resolves it (`by: null`) and it folds to one
+ * row that opens on a press.
+ */
+export function commentsAgentThread(): ReactNode {
+  return (
+    <Demo>
+      <div className="grid gap-4 md:grid-cols-2">
+        <CommentThread
+          now={NOW}
+          owner={SCOUT_OWNER}
+          thread={SCOUT_THREAD}
+          viewer={ME}
+          onReply={() => {}}
+          replyNote="Send back to Scout · the task leaves In review"
+          composer={{
+            placeholder: "Reply to Scout…",
+            submitLabel: "Send back",
+          }}
+        />
+        <div className="flex flex-col gap-4">
+          <CommentThread
+            now={NOW}
+            owner={SCOUT_OWNER}
+            foldResolved
+            thread={{
+              ...SCOUT_THREAD,
+              resolved: { by: null, at: NOW - 10 * 60_000 },
+            }}
+          />
+          <CommentThread
+            now={NOW}
+            thread={{
+              ...THREAD,
+              resolved: { by: null, at: NOW - 10 * 60_000 },
+            }}
+          />
+        </div>
+      </div>
     </Demo>
   );
 }
