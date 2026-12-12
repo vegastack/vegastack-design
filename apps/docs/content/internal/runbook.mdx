@@ -21,7 +21,7 @@ If a workflow or script disagrees with this file, the script is right: fix this 
 | Step              | Who                        | Command or trigger                                                         | Typical time   |
 | ----------------- | -------------------------- | -------------------------------------------------------------------------- | -------------- |
 | Change            | you                        | edit, then `pnpm gen` (the pre-commit hook runs it), then `pnpm changeset` | —              |
-| PR CI             | automatic                  | `PR quality`, i.e. `pnpm verify:affected`                                  | 3–10 min       |
+| PR CI             | automatic                  | `PR quality`: four parallel jobs (§ 4)                                     | 4–8 min        |
 | Review            | Codex (Claude as fallback) | see § 4a                                                                   | —              |
 | Merge             | you                        | `gh pr merge <n> --squash --match-head-commit <sha>`                       | —              |
 | Version + publish | automatic                  | `release.yml` on the push to `main`                                        | 2–5 min        |
@@ -71,20 +71,20 @@ Never commit screenshots.
 
 ## 4. What CI runs
 
-`PR quality` (`ci.yml`) is one job on the Linux `vsk-runner` pool, in the pinned Playwright container. It runs
-`pnpm verify:affected`, which prints each stage with its time:
+`ci.yml` runs four jobs in parallel on the Linux `vsk-runner` pool, in the pinned Playwright container.
+`tooling/ci-scope.mjs` decides, per job, whether the change affects it; a job with nothing to prove ends in
+seconds. The ruleset requires one check, `PR quality`, which passes only when all four succeeded.
 
-| Stage                 | Proves                                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| typecheck             | every workspace typechecks                                                                                |
-| lint                  | formatting, skills, changesets, upstream parity (`upstream:check`), tooling tests, package and docs lints |
-| design invariants     | `gen --check` (no stale generated file), contracts, tokens, RSC safety, registry integrity                |
-| affected Chromium     | tests for the changed items, their reverse dependents and their geometry fixtures                         |
-| real registry consume | the real `shadcn add` round-trip, only when the registry shape, CLI or public packages change             |
+| Job              | Runs                                                                                                                                                                                                                                                      | When                                                                                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static           | `verify.mjs static`: typecheck, lint (formatting, skills, changesets, upstream parity, tooling tests, package and docs lints), design invariants (`gen --check`, contracts, tokens, RSC safety, registry integrity); workflow lint, changeset, clean tree | always; `pnpm selftest` (every checker's `--self-test`) only when `tooling/`, `apps/docs/scripts/` or dependencies change                                                                          |
+| Browser tests    | `verify.mjs browser`: tests for the changed items, their reverse dependents and their geometry fixtures                                                                                                                                                   | always                                                                                                                                                                                             |
+| Docs build       | `verify.mjs docs`: the public `next build` with its metadata, export, emitted-CSS and docs-shell contracts                                                                                                                                                | the docs, the packages or registry they render, build tooling or dependencies change                                                                                                               |
+| Registry consume | `verify.mjs consume`: the real `shadcn add` round-trip                                                                                                                                                                                                    | the registry's shape (items, type, dependencies, registryDependencies, file targets), the CLI, the public packages, the lockfile or the consume tooling change; not titles, descriptions or `meta` |
 
-After that it runs the workflow lint (`tooling/verify-workflows.mjs`: actionlint, zizmor and house rules,
-fully only when `.github/**` changes), the changeset requirement, and a clean-tree check. The whole
-component suite runs only on demand (§ 8).
+`pnpm verify` runs static, browser and (when affected) consume locally, on a runner. The nightly
+`full-suite.yml` runs everything uncached: static, every self-test, every component test and the consume
+proof. The whole component suite also runs on demand (§ 8).
 
 ## 4a. Review
 
@@ -152,15 +152,14 @@ The app's drift check flags this until the real release is pulled.
 
 ## 7. Pull a release into an app
 
-In the VegaStack web app, once the deploy's `registry` job is green:
-
-```bash
-pnpm ds:pull --dry-run    # what would change
-pnpm ds:pull              # bump packages, overwrite non-current components, refresh skills, strict drift check
-```
-
-Commit the result as its own PR, `chore(ds): pull design system <version>`, then follow the app's
+In the VegaStack web app this is automatic. Once the deploy is green, the release workflow's
+`notify-apps` job sends `ds-release` to the app. Its **Design-system pull** workflow then opens or
+updates one bot PR, `chore(ds): pull design system <version>`, when the npm packages moved or any
+registry item the app copied in is no longer current. A daily schedule there catches a missed
+dispatch. Merge that PR rather than running `pnpm ds:pull` by hand (it never merges itself), then
+follow the app's
 [deploy runbook](https://github.com/vegastack/engg-clients-regent-ai-platform-web-app-v2/blob/develop/docs/deploy-runbook.md).
+`pnpm ds:pull --dry-run` previews what the next pull brings.
 Other apps use `pnpm exec vegastack-design check-updates` and `pnpm exec shadcn add @vegastack/<name> --overwrite`.
 
 ## 8. When something fails

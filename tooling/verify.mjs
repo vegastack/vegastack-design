@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 
-// One orchestrator, with non-overlapping responsibilities:
-//   static        repository-wide non-browser proof, once on a pull request
-//   affected      static + deterministic affected Chromium tests
-//   distribution public docs/registry artifact proof, no component regression suite
+// One orchestrator, with non-overlapping responsibilities. PR CI runs the first four as parallel jobs
+// (`ci.yml`, 12-12-2026); `tooling/ci-scope.mjs` decides whether `docs` and `consume` apply.
+//   static        repository-wide non-browser proof (typecheck, lint, design invariants)
+//   browser       deterministic affected Chromium tests
+//   docs          the public docs build with its export and docs-shell contracts
+//   consume       the real `shadcn add` round-trip over the built registry
+//   affected      a local all-in-one: static, browser, then consume when the change affects it
+//   distribution  public docs/registry artifact proof from a clean docs cache, consume included
+//
+// Checkers' own `--self-test`s are `pnpm selftest`: CI runs them when tooling changes, nightly always.
 //
 // The complete component suite lives behind the manual-only `pnpm test:full` command. Cleanup and
 // signal handling remain centralized here so a failed or interrupted run cannot leave artifacts or
@@ -93,21 +99,93 @@ const DISTRIBUTION_STEPS = [
   },
 ];
 
+// Registry freshness is `gen --check` in the static proof (it runs `registry:build`), so the browser
+// lane does not rebuild the registry a second time.
+const BROWSER_STEPS = [
+  {
+    name: "workspace packages the component tests import",
+    argv: [
+      "pnpm",
+      "exec",
+      "turbo",
+      "run",
+      "build",
+      "--filter=@vegastack/ui^...",
+    ],
+  },
+  {
+    name: "docs generated sources the geometry fixtures import",
+    argv: [
+      "pnpm",
+      "exec",
+      "turbo",
+      "run",
+      "prepare:content",
+      "--filter=@vegastack/docs",
+    ],
+  },
+  {
+    name: "affected Chromium tests",
+    argv: [
+      "node",
+      "tooling/affected-tests.mjs",
+      ...forwarded,
+      "--run",
+      "--assume-built",
+    ],
+  },
+];
+
+// The docs build itself runs outside turbo's cache: it reads registry sources and contracts through
+// aliases turbo does not hash, so a replayed docs build could hide a broken page.
+const DOCS_STEPS = [
+  {
+    name: "workspace build (everything but docs)",
+    argv: [
+      "pnpm",
+      "exec",
+      "turbo",
+      "run",
+      "build",
+      "--filter=!@vegastack/docs",
+    ],
+  },
+  {
+    name: "public docs build and export contracts",
+    argv: ["pnpm", "-F", "@vegastack/docs", "build"],
+    env: { SITE_VISIBILITY: "public" },
+  },
+  {
+    name: "public docs-shell contracts",
+    argv: ["node", "tooling/verify-docs-shell.mjs"],
+    env: { SITE_VISIBILITY: "public" },
+  },
+];
+
+const CONSUME_STEPS = [
+  {
+    name: "public packages the consume proof packs",
+    argv: [
+      "pnpm",
+      "exec",
+      "turbo",
+      "run",
+      "build",
+      "--filter=@vegastack/design",
+      "--filter=@vegastack/design-tokens",
+    ],
+  },
+  { name: "real registry consume", argv: ["pnpm", "registry:verify-consume"] },
+];
+
 const MODES = {
   static: STATIC_STEPS,
+  browser: BROWSER_STEPS,
+  docs: DOCS_STEPS,
+  consume: CONSUME_STEPS,
   affected: [
     ...STATIC_STEPS,
-    {
-      name: "affected Chromium tests",
-      argv: [
-        "node",
-        "tooling/affected-tests.mjs",
-        ...forwarded,
-        "--run",
-        "--assume-built",
-        "--verify-registry",
-      ],
-    },
+    ...BROWSER_STEPS,
     {
       // Moved here from the deploy workflow (30-10-2026): the real `shadcn add` proof runs on the
       // pull request that can break it, and only then (registry shape, CLI, consume tooling, the

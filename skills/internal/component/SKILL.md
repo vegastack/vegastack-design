@@ -482,8 +482,8 @@ pnpm gen                                       # after any edit: every generator
 pnpm -F @vegastack/docs dev                    # targeted light/dark + narrow/wide agent review
 ```
 
-The required PR job runs `verify:affected --base <sha> --head <sha>` (static proof once, then affected
-Chromium; `docs/RUNBOOK.md` § 4). `component-contracts.json` supplies source, test, preview and dependency ownership;
+PR CI runs the static proof, the affected Chromium tests, the docs build and (on a registry-shape change)
+the consume proof as parallel jobs behind the required `PR quality` check (`docs/RUNBOOK.md` § 4). `component-contracts.json` supplies source, test, preview and dependency ownership;
 `verify-registry-deps` reconciles dependency declarations against real imports. An unknown path,
 stale owner, empty fixture selection, or generated-file drift fails rather than selecting nothing.
 
