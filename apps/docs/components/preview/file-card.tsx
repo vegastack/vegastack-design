@@ -131,6 +131,24 @@ export function fileCardMuted(): ReactNode {
   );
 }
 
+/** A file an agent made: "Made by" and the agent's name, as the card's last line. */
+export function fileCardMadeBy(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-full max-w-xl">
+        <AttachmentGroup layout="list" role="list" aria-label="Files">
+          <FileCard
+            name="pune-site-boq.xlsx"
+            contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            descriptions={["24 rows"]}
+            madeBy={{ id: null, name: "Scout", face: null, status: "active" }}
+          />
+        </AttachmentGroup>
+      </div>
+    </Wrapper>
+  );
+}
+
 /** `UploadCard` beside finished cards: progress, preparing, and a failure with Retry. */
 export function uploadCard(): ReactNode {
   return (

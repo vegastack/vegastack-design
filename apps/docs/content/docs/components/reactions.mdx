@@ -84,6 +84,17 @@ The pill flips at once and stays busy until the promise settles. Here 👀 fails
 
 <ComponentPreview name="reactionsAdd" file="components/preview/reactions.tsx" />
 
+### Feedback on a reply
+
+`FeedbackChoices` is the thumbs-down under an agent's reply. It opens Not accurate, Didn't follow
+instructions, Too long and Other; Other asks "What went wrong?" in a note. It sends through
+`onChoose` and closes once the answer is in.
+
+<ComponentPreview
+  name="reactionsFeedback"
+  file="components/preview/reactions.tsx"
+/>
+
 ### In comments
 
 `CommentItem` and `CommentList` take `onReactionToggle` and read each comment's `reactions`; see
@@ -104,6 +115,11 @@ The pill flips at once and stays busy until the promise settles. Here 👀 fails
 <ApiTable
   path="../../packages/ui/registry/ui/reactions.tsx"
   name="ReactionUser"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/reactions.tsx"
+  name="FeedbackChoicesProps"
 />
 
 ## Accessibility

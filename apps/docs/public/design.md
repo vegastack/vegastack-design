@@ -2315,16 +2315,25 @@ always with words; ⚠ (needs you, partial, a cost warning) is `warning-text` as
 and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
-task list, a file preview — and it is `ChatCard`: `bg-chat-card`, `border-chat-hairline`,
-`rounded-card`, `p-4` (`p-3` under 640px), no shadow. Work, memory saves, answered asks and
-errors are flat lines in the column.
+task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
+diagram, a request) — and it is `ThreadBlock` (which replaces `ChatCard`): `bg-chat-card`,
+`border-chat-hairline`, `rounded-card`, `p-4` (`p-3` under 640px), no shadow; the app's icon, the
+title, an outlined kind badge and "Made by" the agent in the header, the actions in a row at the
+right, and once answered one muted settled line with a check or a cross. Work, memory saves,
+answered asks and errors are flat lines in the column.
 
-**Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates).** An agent
-asking a person's OK is one `AskCard` everywhere — a chat, For you, a phone's push preview. It draws
-only the choices the server offered, in its order and with their ids, so a press can never be refused:
-the preferred choice is `secondary`, the others outline (`never` in the destructive ink), and no card,
-row or bundle in agent UI draws a filled primary, which belongs to the page. One exception: an
-opened Inbox item's Respond is filled; it is the page's one primary. A send or delete shows
+**Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
+cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
+`ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the
+server offered, in its order and with its words, so a press can never be refused: Allow once is the
+filled button (Always allow ▾ instead when the server lists it first, or offers no Allow once),
+Always allow ▾ and Save as a draft are outline, and Decline ▾ is a quiet ghost split button whose
+arrow offers Decline with a note and Block in the same widths as Always allow. Answered, it settles
+into a `RequestLine` with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
+a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
+or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
+and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
+one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
 its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the

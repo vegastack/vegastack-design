@@ -98,6 +98,17 @@ put rows in a `RecordPanelList` so they share the other rows' left edge, inside 
 
 <ComponentPreview name="fileCardRow" file="components/preview/file-card.tsx" />
 
+### Made by an agent
+
+`madeBy` names the agent that made the file, as "Made by" and its name on the card's last line. On a
+card that is not itself a link, hovering or focusing the name opens the agent's card; its code loads
+on that first hover or focus, so a page of file cards pays nothing for it up front.
+
+<ComponentPreview
+  name="fileCardMadeBy"
+  file="components/preview/file-card.tsx"
+/>
+
 ### Actions
 
 `actions` is a `RowAction[]` — the same shape a table row's menu takes — drawn as a ⋯ menu named

@@ -162,6 +162,22 @@ groups are dropped). Each group has a stable `key` and a `label`.
   file="components/preview/relative-time.tsx"
 />
 
+For a thread list, `groupByDayAndMonth` (from `@/lib/date-time-months`, kept apart so pages that
+only group by day don't load it) gives Today, Yesterday, Earlier this week and Earlier this month,
+then one group per month, newest first. A month in this year reads its name
+("November"); an older one adds the year ("December 2025"). Their keys are `today`, `yesterday`,
+`this-week`, `this-month` and `month:YYYY-MM`.
+
+```ts
+groupByDayAndMonth(threads, (t) => t.updatedAt, { timeZone });
+// [{ key: "today", label: "Today", items }, …, { key: "month:2026-10", label: "October", items }]
+```
+
+<ComponentPreview
+  name="dateTimeGroupsMonths"
+  file="components/preview/relative-time.tsx"
+/>
+
 ### Components
 
 `<RelativeTime>`, `<DateTime>` and `<DueLabel>` follow the shared live clock; explicit

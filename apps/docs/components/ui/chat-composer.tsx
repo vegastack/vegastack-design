@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.165.0 sha256-NjdZGukTdgUbwHjLGaCd8rnzeQtHsydq6XiYma+whZU=
+// @vegastack chat-composer@0.165.0 sha256-LkbL20IJFK+S+LKzV01ehuK7HbxeeM2ax4TvpfZ6ako=
 
 "use client";
 
@@ -302,6 +302,13 @@ export interface ChatComposerProps extends Omit<
   onDropData?: (data: DataTransfer) => void;
   /** ↑ in the empty box: bring back the last message to edit. @default undefined */
   onEditLast?: () => void;
+  /**
+   * With `onLongPaste`: a paste whose plain text would take the box past this many characters is
+   * not inserted; it goes to `onLongPaste` instead. @default undefined
+   */
+  longPasteOver?: number;
+  /** A paste too long for the box (`longPasteOver`): the host attaches it as a file. @default undefined */
+  onLongPaste?: (text: string) => void;
   /** Steers waiting above the card. @default undefined */
   steers?: readonly ComposerSteer[];
   /** × on a queued steer. @default undefined */
@@ -370,6 +377,8 @@ export function ChatComposer({
   dropTypes,
   onDropData,
   onEditLast,
+  longPasteOver,
+  onLongPaste,
   steers,
   onCancelSteer,
   error: errorProp,
@@ -598,6 +607,8 @@ export function ChatComposer({
   const drags = React.useRef(0);
   const [dragging, setDragging] = React.useState(false);
   const takesFiles = !!onFiles && !disabled;
+  const takesLongPaste =
+    !!onLongPaste && longPasteOver !== undefined && !disabled;
   const canDrop = takesFiles || (!!dropTypes?.length && !disabled);
   React.useEffect(() => {
     if (canDrop) return;
@@ -728,15 +739,39 @@ export function ChatComposer({
             onEditLast();
           }}
           onPasteCapture={
-            takesFiles
+            takesFiles || takesLongPaste
               ? (event) => {
+                  const text = event.clipboardData?.getData("text/plain") ?? "";
+                  // Only a paste into the message editor; the length counts what the paste
+                  // replaces (the selection) as gone.
+                  const editor =
+                    event.target instanceof Element
+                      ? event.target.closest('[contenteditable="true"]')
+                      : null;
+                  const selection = editor ? window.getSelection() : null;
+                  const replaced =
+                    selection &&
+                    selection.rangeCount > 0 &&
+                    editor!.contains(selection.anchorNode) &&
+                    editor!.contains(selection.focusNode)
+                      ? selection.toString().length
+                      : 0;
+                  if (
+                    takesLongPaste &&
+                    text &&
+                    editor &&
+                    event.currentTarget.contains(editor) &&
+                    body.length - replaced + text.length > longPasteOver!
+                  ) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onLongPaste!(text);
+                    return;
+                  }
+                  if (!takesFiles) return;
                   const files = Array.from(event.clipboardData?.files ?? []);
                   // A spreadsheet's cells paste as text with a picture of them: the text is meant.
-                  if (
-                    !files.length ||
-                    event.clipboardData.getData("text/plain")
-                  )
-                    return;
+                  if (!files.length || text) return;
                   event.preventDefault();
                   event.stopPropagation();
                   onFiles?.(files);

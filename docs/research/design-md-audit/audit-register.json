@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "f27a83001bb553dd2149add60125061eb1517ca9c9714192524499f548cbd262",
+  "contractSha256": "2ebc348d77801edcdc675b42663f6aef41515ee6f9657e330d29df3f51579ced",
   "expectedCounts": {
-    "totalRegistryItems": 880,
-    "components": 277,
+    "totalRegistryItems": 889,
+    "components": 286,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -511,6 +511,95 @@
         "packages/ui/registry/ui/chat-request-card.tsx"
       ],
       "docsSlug": "/docs/components/chat-request-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-block.tsx",
+        "packages/ui/registry/ui/thread-block-rows.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-row",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-row.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-message",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-message.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-message",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "draft-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/draft-block.tsx"
+      ],
+      "docsSlug": "/docs/components/draft-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "review-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/review-block.tsx"
+      ],
+      "docsSlug": "/docs/components/review-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "svg-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/svg-block.tsx"
+      ],
+      "docsSlug": "/docs/components/svg-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-request-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-request-card.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-request-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "side-chat",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/side-chat.tsx"
+      ],
+      "docsSlug": "/docs/components/side-chat",
       "contractStatus": "reconciled"
     },
     {
@@ -2006,7 +2095,8 @@
       "wave": "Data display",
       "family": "display",
       "sourceFiles": [
-        "packages/ui/registry/ui/reactions.tsx"
+        "packages/ui/registry/ui/reactions.tsx",
+        "packages/ui/registry/ui/reactions-feedback.tsx"
       ],
       "docsSlug": "/docs/components/reactions",
       "contractStatus": "reconciled"
@@ -3082,6 +3172,17 @@
         "packages/ui/registry/ui/contact-menu.tsx"
       ],
       "docsSlug": "/docs/components/contact-menu",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-name-lazy",
+      "inventoryClass": "component",
+      "wave": "Shared internals",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/agent-name-lazy.tsx"
+      ],
+      "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
     },
     {
@@ -9442,7 +9543,8 @@
       "wave": "Libs",
       "family": "lib",
       "sourceFiles": [
-        "packages/ui/registry/lib/date-time.ts"
+        "packages/ui/registry/lib/date-time.ts",
+        "packages/ui/registry/lib/date-time-months.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

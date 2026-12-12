@@ -475,6 +475,11 @@
       "source": "Operator brief 2026-09-26 (comment reactions) \u2014 approved by MK 2026-09-26",
       "rationale": "Upstream ships no reactions. A fixed composition of upstream button, hover-card and our emoji-picker; no patch."
     },
+    "reactions-feedback": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of reactions (FeedbackChoices' thumbs-down menu, loaded on the first press so a page of replies carries only the button); web #2891 bundle budget. Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")"
+    },
     "record-aside": {
       "disposition": "keep",
       "family": "data",
@@ -1432,6 +1437,59 @@
       "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
       "rationale": "Upstream ships no contact value display. Ours: a link with upstream's buttons and dropdown menu for its actions; no patch."
     },
+    "thread-block": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no agent reply-block frame. chat-card rebuilt under the thread name: one frame, header, actions and settled line for the reply-block family, with ChatRow, ChatGroup and formatChatDuration moved unchanged (ChatRow gains a leading icon); no patch."
+    },
+    "thread-block-rows": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of thread-block (ChatRow, ChatGroup and formatChatDuration, apart so the chat parts that draw only rows don't load ThreadBlock's frame, badge and agent name); web #2891 bundle budget. Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")"
+    },
+    "thread-row": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no thread list row. Two lines, one status, an origin mark, an automation row and fixed-order actions composed from upstream's badge, avatar, button and dropdown-menu; no patch."
+    },
+    "thread-message": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no thread message. chat-user-bubble rebuilt with own and other sides, plus reply actions, the quoted-reply chip, the sticky day divider and Jump to latest composing upstream's message-scroller button; no patch."
+    },
+    "draft-block": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no draft-to-send block. An email, Slack or calendar draft in a ThreadBlock, composing upstream's input, select and textarea with our chip-input, date-picker and text-edit; no patch."
+    },
+    "review-block": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no change-review block. Items with before \u2192 after per field in a ThreadBlock, with a pickable list and per-row results; no patch."
+    },
+    "svg-block": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no SVG block view. An svg fence drawn as an image from a blob URL (no script runs), as a blockViews entry beside mermaidBlockView; no patch."
+    },
+    "thread-request-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no permission card. chat-request-card rebuilt on the server's answers: Allow once, Always allow and Block in two widths, Decline with a note through RespondStep; no patch."
+    },
+    "side-chat": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no side chat. A non-modal panel over the thread with Add to thread, its closed line, the composer button and the agent's prompt line; no patch."
+    },
     "source-mark": {
       "disposition": "keep",
       "family": "display",
@@ -1467,6 +1525,12 @@
       "family": "display",
       "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no contact menu. Ours: upstream button and dropdown menu over our contact-values formatting, loaded after mount; no patch."
+    },
+    "agent-name-lazy": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Catch-up program package DS-7 (thread parts) \u2014 operator approved 12-12-2026: \"Approve, go dark to end\"",
+      "rationale": "Upstream ships no agent names. FileCard shows \"Made by\" an agent on every page that lists files, and a static AgentName costs ~8.5 KB gzipped up front for a card that is rarely opened; this keeps the name as text until the first hover or focus loads AgentName. Composes person-hover-card (AgentName); no patch."
     }
   }
 }

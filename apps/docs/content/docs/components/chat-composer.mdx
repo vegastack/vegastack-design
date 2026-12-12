@@ -235,6 +235,16 @@ moves off the card.
   file="components/preview/chat-composer.tsx"
 />
 
+### A long paste
+
+With `longPasteOver` and `onLongPaste`, a paste that would take the message past that many
+characters — counting the selected text it replaces as gone — is not typed in: `onLongPaste`
+receives its text, and the host attaches it as a file. Pasted files keep their own path.
+
+```tsx
+<ChatComposer longPasteOver={4000} onLongPaste={(text) => attachAsFile(text)} />
+```
+
 ### Narrow and right to left
 
 At 320px the model's words shorten first and the agent's name truncates; +, Plan and Send keep
