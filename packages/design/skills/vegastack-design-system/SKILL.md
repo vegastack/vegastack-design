@@ -57,7 +57,8 @@ destructive · link`. Icon-only is `<Button size="icon">` (or `icon-xs|sm|lg`) w
    `CheckboxGroup`, `FieldInline`, `SplitButton`, `ProgressIndicator` (map in rules.md).
 2. **No focus rings, outlines or glows** — `base.css` paints the focus tint. Never
    `focus-visible:ring-*`, `focus-visible:outline-*`, `ring-3`, or a border that changes colour on
-   focus. Lint rejects them.
+   focus. Lint rejects them. Text entry is the one exception, and the DS components already darken
+   their border: never restate it in app code.
 3. **A check is never green.** Done, selected, approved, uploaded: `text-check` or `StatusGlyph`. In agent UI
    a status hue is a glyph or words, never a fill; ink on a status tint is `-text`
    (`bg-destructive/10 text-destructive-text`), and buttons inside a tinted `Alert` keep its hover.
