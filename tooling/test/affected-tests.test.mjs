@@ -61,6 +61,7 @@ describe("affected component closure", () => {
       // card wiring is MarkdownView's (agent chat ground up, Ph8).
       "file-preview",
       "file-viewer",
+      "home",
       "issue-detail-01",
       "library-01",
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
@@ -72,6 +73,7 @@ describe("affected component closure", () => {
       "page-editor-01",
       // TextEdit's read view is a MarkdownView (2026-09-27).
       "source-list",
+      "source-mark",
       "text-edit",
     ]);
     expect(result.componentTestFiles).toEqual([
@@ -89,12 +91,14 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/file-card.test.tsx",
       "packages/ui/registry/ui/file-preview.test.tsx",
       "packages/ui/registry/ui/file-viewer.test.tsx",
+      "packages/ui/registry/ui/home.test.tsx",
       "packages/ui/registry/ui/link-chip.test.tsx",
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
       "packages/ui/registry/ui/message-parts.test.tsx",
       "packages/ui/registry/ui/source-list.test.tsx",
+      "packages/ui/registry/ui/source-mark.test.tsx",
       "packages/ui/registry/ui/text-edit.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
@@ -123,6 +127,7 @@ describe("affected component closure", () => {
       "file-viewer",
       // floating-cell-editor's preview edits a text value in a FieldCellEditor.
       "floating-cell-editor",
+      "home",
       // inline-chip's preview renders mentions through a MarkdownView.
       "inline-chip",
       "issue-detail-01",
@@ -141,6 +146,7 @@ describe("affected component closure", () => {
       "resource-pill",
       "sortable-list",
       "source-list",
+      "source-mark",
       "text-edit",
       // version-compare's preview reads the selected version through a MarkdownView.
       "version-compare",
@@ -179,6 +185,7 @@ describe("affected component closure", () => {
       // card wiring is MarkdownView's (agent chat ground up, Ph8).
       "file-preview",
       "file-viewer",
+      "home",
       "issue-detail-01",
       "library-01",
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
@@ -192,6 +199,7 @@ describe("affected component closure", () => {
       "share-dialog",
       "source-list",
       // status-pages-01's error page copies its reference with CopyButton (DS-60).
+      "source-mark",
       "status-pages-01",
       "terminal",
       // text-edit's code-block node view carries the copy affordance.
@@ -234,6 +242,7 @@ describe("affected component closure", () => {
       // card wiring is MarkdownView's (agent chat ground up, Ph8).
       "file-preview",
       "file-viewer",
+      "home",
       "issue-detail-01",
       "library-01",
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
@@ -244,6 +253,7 @@ describe("affected component closure", () => {
       "page-editor-01",
       "provider",
       "source-list",
+      "source-mark",
       "text-edit",
     ]);
   });
