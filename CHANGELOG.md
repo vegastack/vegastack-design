@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.161.0] — December 12, 2026
+
+<!-- assembled from 1 changeset: c77b18c7474a -->
+
+### 🧩 New components
+
+- New **Quick Actions**: `QuickActionRow`, a person's quick actions as a row of cards that scrolls sideways with Edit last (the Edit card alone when empty); `QuickActionCard`; and `QuickActionsEditor`, the sheet with On Home in order and More alphabetically, a draft saved once on Done. New **Streak Count**: `StreakCount` (inline, cell, row) and `StreakDays`, the four weeks behind the check-in streak. New **Activity Type Chips**: the type chips of Log activity, with `ACTIVITY_TYPE_ICONS`.
+  [`7f2fb20`](https://github.com/VegaStack/vegastack-design/commit/7f2fb20)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.160.0 → 0.161.0.
+
 ## [0.160.0] — December 12, 2026
 
 <!-- assembled from 1 changeset: d49d777b603f -->

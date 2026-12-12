@@ -1,4 +1,4 @@
-// @vegastack activity-type-chips@0.158.6 sha256-O/M6bdTL++v8a2LZ5w3Q1FUQDdJIbhfr4b/cfghzHB4=
+// @vegastack activity-type-chips@0.161.0 sha256-jK9o6HD0r71jRl6ALmkOqX3wqKmoo31Fi/MFqt7rUP8=
 
 "use client";
 

@@ -21171,8 +21171,8 @@
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -21195,7 +21195,7 @@
       "meta": {
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
-        "version": "0.158.6"
+        "version": "0.161.0"
       }
     },
     {
@@ -21206,8 +21206,8 @@
       "categories": ["data"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -21226,7 +21226,7 @@
       "meta": {
         "whenToUse": "The check-in streak's number, wherever it shows, and the days behind it.",
         "whenNotToUse": "Ranking people, a leaderboard, or any other count (Badge, KpiCard).",
-        "version": "0.158.6"
+        "version": "0.161.0"
       }
     },
     {
@@ -21237,8 +21237,8 @@
       "categories": ["forms"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/skeleton",
@@ -21254,7 +21254,7 @@
       "meta": {
         "whenToUse": "Choosing an activity's type in Log activity.",
         "whenNotToUse": "Filtering a list by type (FilterRow), a view switch (ToggleGroup), or a form value with many options (Select).",
-        "version": "0.158.6"
+        "version": "0.161.0"
       }
     },
     {

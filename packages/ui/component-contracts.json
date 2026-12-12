@@ -57001,8 +57001,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/quick-actions.test.tsx"],
       "coverage": {
@@ -57191,8 +57191,8 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/streak-count.test.tsx"],
       "coverage": {
@@ -57340,8 +57340,8 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/activity-type-chips.test.tsx"],
       "coverage": {

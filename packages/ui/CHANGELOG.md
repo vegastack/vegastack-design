@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.161.0
+
+### Minor Changes
+
+- [#1144](https://github.com/vegastack/vegastack-design/pull/1144) [`7f2fb20`](https://github.com/vegastack/vegastack-design/commit/7f2fb20a7528d3d0df74102e06923c0f2608a6c7) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 New **Quick Actions**: `QuickActionRow`, a person's quick actions as a row of cards that scrolls sideways with Edit last (the Edit card alone when empty); `QuickActionCard`; and `QuickActionsEditor`, the sheet with On Home in order and More alphabetically, a draft saved once on Done. New **Streak Count**: `StreakCount` (inline, cell, row) and `StreakDays`, the four weeks behind the check-in streak. New **Activity Type Chips**: the type chips of Log activity, with `ACTIVITY_TYPE_ICONS`.
+
 ## 0.160.0
 
 ### Minor Changes
