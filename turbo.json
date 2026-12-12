@@ -18,7 +18,10 @@
         "$TURBO_ROOT$/packages/ui/component-contracts.json",
         "$TURBO_ROOT$/packages/ui/registry/ui/icons/**",
         "content/**",
-        "source.config.ts"
+        "source.config.ts",
+        "lib/mdx-markdown.ts",
+        "lib/mdx-manifest.ts",
+        "lib/shared.ts"
       ]
     },
     "@vegastack/docs#prepare:content": {
@@ -28,7 +31,10 @@
         "$TURBO_ROOT$/packages/ui/component-contracts.json",
         "$TURBO_ROOT$/packages/ui/registry/ui/icons/**",
         "content/**",
-        "source.config.ts"
+        "source.config.ts",
+        "lib/mdx-markdown.ts",
+        "lib/mdx-manifest.ts",
+        "lib/shared.ts"
       ],
       "outputs": [
         "lib/home-component-catalog.generated.ts",
@@ -56,6 +62,61 @@
         "$TURBO_ROOT$/tooling/verify-ui-use-client.mjs"
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
+    },
+    // Docs-only authorities outside the package (Codex review, 12-12-2026): content-lint scans the
+    // skills, changelog-lint reads the root CHANGELOG, and llms.txt renders the public skills.
+    "@vegastack/docs#build": {
+      "dependsOn": ["^build", "prepare:content"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/contrast-check.mjs",
+        "$TURBO_ROOT$/tooling/design-lint-emitted-css.mjs",
+        "$TURBO_ROOT$/tooling/design-lint.mjs",
+        "$TURBO_ROOT$/tooling/generate-email-tokens.mjs",
+        "$TURBO_ROOT$/tooling/lib/**",
+        "$TURBO_ROOT$/tooling/mirror-animated-icons.mjs",
+        "$TURBO_ROOT$/tooling/registry-hash.mjs",
+        "$TURBO_ROOT$/tooling/safe-path.mjs",
+        "$TURBO_ROOT$/tooling/sync-component-derived.mjs",
+        "$TURBO_ROOT$/tooling/verify-animated-icons.mjs",
+        "$TURBO_ROOT$/tooling/verify-design-lint-structural.mjs",
+        "$TURBO_ROOT$/tooling/verify-docs-export.mjs",
+        "$TURBO_ROOT$/tooling/verify-theme-parity.mjs",
+        "$TURBO_ROOT$/tooling/verify-ui-use-client.mjs",
+        "$TURBO_ROOT$/skills/**",
+        "$TURBO_ROOT$/packages/design/skills/**"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
+    },
+    "@vegastack/docs#lint": {
+      "dependsOn": ["^build", "prepare:content"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/changelog-assemble.mjs",
+        "$TURBO_ROOT$/tooling/changelog-lint.mjs",
+        "$TURBO_ROOT$/tooling/changeset-lint.mjs",
+        "$TURBO_ROOT$/tooling/content-lint.mjs",
+        "$TURBO_ROOT$/tooling/design-lint-emitted-css.mjs",
+        "$TURBO_ROOT$/tooling/design-lint.mjs",
+        "$TURBO_ROOT$/tooling/generate-email-tokens.mjs",
+        "$TURBO_ROOT$/tooling/lib/**",
+        "$TURBO_ROOT$/tooling/mirror-animated-icons.mjs",
+        "$TURBO_ROOT$/tooling/registry-hash.mjs",
+        "$TURBO_ROOT$/tooling/safe-path.mjs",
+        "$TURBO_ROOT$/tooling/sync-component-derived.mjs",
+        "$TURBO_ROOT$/tooling/trusted-tool.mjs",
+        "$TURBO_ROOT$/tooling/verify-animated-icons.mjs",
+        "$TURBO_ROOT$/tooling/verify-design-lint-structural.mjs",
+        "$TURBO_ROOT$/tooling/verify-docs-base-mirror.mjs",
+        "$TURBO_ROOT$/tooling/verify-docs-export.mjs",
+        "$TURBO_ROOT$/tooling/verify-preset-source.mjs",
+        "$TURBO_ROOT$/tooling/verify-provider-dogfood.mjs",
+        "$TURBO_ROOT$/tooling/verify-theme-parity.mjs",
+        "$TURBO_ROOT$/tooling/verify-workflows.mjs",
+        "$TURBO_ROOT$/skills/**",
+        "$TURBO_ROOT$/packages/design/skills/**",
+        "$TURBO_ROOT$/CHANGELOG.md"
+      ]
     },
     "dev": {
       "cache": false,
@@ -173,7 +234,22 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/docs/components/preview/**",
-        "$TURBO_ROOT$/apps/docs/components/preview-controls.tsx"
+        "$TURBO_ROOT$/apps/docs/components/preview-controls.tsx",
+        "$TURBO_ROOT$/apps/docs/components/animated-icon-card.tsx",
+        "$TURBO_ROOT$/apps/docs/public/schemas/chart-*.v1.json",
+        "$TURBO_ROOT$/apps/docs/public/preview/avatar-1.svg"
+      ]
+    },
+    // packages/ui/tsconfig.json resolves preview imports into the docs app, and its tests import
+    // the docs' animated-icon card and the published chart schemas.
+    "@vegastack/ui#typecheck": {
+      "dependsOn": ["^build", "prepare:content"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/docs/components/preview/**",
+        "$TURBO_ROOT$/apps/docs/components/preview-controls.tsx",
+        "$TURBO_ROOT$/apps/docs/components/animated-icon-card.tsx",
+        "$TURBO_ROOT$/apps/docs/public/schemas/chart-*.v1.json"
       ]
     },
     "typecheck": {
