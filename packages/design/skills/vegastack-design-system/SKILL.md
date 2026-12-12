@@ -51,8 +51,8 @@ destructive · link`. Icon-only is `<Button size="icon">` (or `icon-xs|sm|lg`) w
    `aria-label`. A row's, card's or inline block's actions are `secondary` (the main one) and
    `outline` (the rest); the filled primary is only the page's top-bar action and a dialog's
    confirm. A view switch is `Tabs` (toolbar scope) or a joined `ToggleGroup`; a status notice is
-   `Alert`; the one pill is `Chip` (`onRemove` for removable, `shape="pill"` on a button among
-   chips); a person is `PersonAvatar`; a page title is `PageHeader`; a table is `DataList`; empty is
+   `Alert`; the one pill is `Chip` (`onRemove` for removable). One shape per row: a button in a
+   row of chips (a filter row's Clear or + Filter) is `Button shape="pill"`; a person is `PersonAvatar`; a page title is `PageHeader`; a table is `DataList`; empty is
    `Empty`, tiered. Retired with no drop-in: `IconButton`, `Segmented`, `OTPInput`,
    `CheckboxGroup`, `FieldInline`, `SplitButton`, `ProgressIndicator` (map in rules.md).
 2. **No focus rings, outlines or glows** — `base.css` paints the focus tint. Never
