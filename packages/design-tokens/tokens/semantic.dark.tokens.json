@@ -61,6 +61,14 @@
       "alpha": 0.7
     }
   },
+  "primary-focus": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.605, 0, 0],
+      "alpha": 1
+    }
+  },
   "primary-text": {
     "$type": "color",
     "$value": "{primary}"

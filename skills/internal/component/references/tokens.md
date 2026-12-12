@@ -35,6 +35,7 @@ shadcn's `neutral` base, verbatim except for the two rows the register marks **o
 | `bg-popover` / `text-popover-foreground`                                         | every floating surface                                          |
 | `bg-primary` / `text-primary-foreground`                                         | the solid action fill and every checked control                 |
 | `bg-primary-hover` / `bg-primary-pressed` / `text-primary-text`                  | its hover, its press, and the accent as ink (COL-27)            |
+| `focus-visible:bg-primary-focus focus-visible:bg-none`                           | its keyboard focus: no tint on a solid fill, no ring (FOC-13)   |
 | `text-link` / `hover:text-link-hover`                                            | a link inside text, always underlined                           |
 | `bg-unread`                                                                      | an unread dot or bar                                            |
 | `bg-nav-selected` / `text-nav-selected-foreground` / `-icon`                     | the selected row of navigation only                             |

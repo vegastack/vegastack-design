@@ -87,7 +87,8 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   design-lint `accent-role` (Foundations › Accent).
 - **No focus rings anywhere, Tabs included** (FOC-13, MK 2026-09-25) — `base.css` owns the one focus cue: a
   subtle `accent`/50 background tint on every focusable element EXCEPT text entry, which takes no
-  fill (FOC-14's text-entry exception below); the contenteditable document editor (TextEdit
+  fill (FOC-14's text-entry exception below), and a solid primary fill, which steps to
+  `primary-focus` instead, 3:1 or more from the resting fill (MK 2026-12-13: still no ring); the contenteditable document editor (TextEdit
   `document`) and the ghost Input are caret-only; forced colours restore the outline.
 - **A border never changes colour on focus or while active** (FOC-14, MK 2026-09-26) — every
   control and wrapper keeps its resting `border-border`/`border-input` in every state: no

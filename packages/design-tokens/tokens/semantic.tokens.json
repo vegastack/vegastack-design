@@ -61,6 +61,15 @@
     },
     "$description": "COL-27: the pressed fill of a primary control. Black: `primary` at 70%. An accent: one further darker step."
   },
+  "primary-focus": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.516, 0, 0],
+      "alpha": 1
+    },
+    "$description": "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: a lighter grey in light, a darker grey in dark. An accent: a deep shade of its own hue."
+  },
   "primary-text": {
     "$type": "color",
     "$value": "{primary}",

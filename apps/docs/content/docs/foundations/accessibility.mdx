@@ -27,10 +27,13 @@ for keyboard users, owned by `base.css` and never restated by a component:
 - **Everything focusable** — buttons, chips, rows, menu items, toggles, cards, links, checkboxes,
   switches — shows a **background tint** on `:focus-visible`: `--state-focus`, a soft info-hue wash
   (18% light / 24% dark), laid over the control's own fill as a background image and replacing the
-  hover layer, so it reads on a primary button as well as a ghost one and never looks like
-  "selected". It measures 1.28–1.54:1 against the ground — a tint cannot reach 3:1, and the system
-  draws no ring by decision (FOC-13, FOC-15). It appears only on keyboard focus, never on a mouse
-  click.
+  hover layer, so it never looks like "selected". It measures 1.28–1.54:1 against the ground — a
+  tint cannot reach 3:1, and the system draws no ring by decision (FOC-13, FOC-15). It appears only
+  on keyboard focus, never on a mouse click.
+- **A solid primary fill** — a primary `Button`, a pressed `solid` `Toggle`, a `Badge` link — cannot
+  show a tint, so it steps to its own focus fill instead: `bg-primary-focus`, 3:1 or more against the
+  resting fill with the label still at AA. Black steps to a lighter grey in light and a darker grey
+  in dark; a colour accent steps to a deep shade of its own hue.
 - **Text entry** — `Input`, `Textarea`, the OTP slots, questionnaire answers, and the bordered field
   groups that frame a text field (`InputGroup`, `NumberField`, `ChipInput`, `ComboboxChips`, the
   panel search row, the Command input and the popup search rows) — takes **no background change at

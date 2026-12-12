@@ -43,6 +43,7 @@ export const designMdConfig = {
       foreground: "{primary-foreground}",
       hover: "{primary-hover}",
       pressed: "{primary-pressed}",
+      focus: "{primary-focus}",
       radius: "{radius}",
       typography: "text-sm/500",
     },
