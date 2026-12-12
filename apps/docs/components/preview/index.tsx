@@ -180,6 +180,7 @@ export * from "./members-stack";
 export * from "./permission-menu";
 export * from "./respond";
 export * from "./snooze-menu";
+export * from "./home";
 export * from "./permission-table";
 export * from "./responsive-dialog";
 export * from "./space-picker";
