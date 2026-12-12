@@ -1431,6 +1431,42 @@
       "family": "display",
       "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
       "rationale": "Upstream ships no contact value display. Ours: a link with upstream's buttons and dropdown menu for its actions; no patch."
+    },
+    "source-mark": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no provenance mark. Ours: upstream button and hover card around a body of our site icon, date and skeleton; no patch."
+    },
+    "touchpoint-item": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no activity timeline entry. Ours: our activity feed's kind icons with upstream badge and our relative time; no patch."
+    },
+    "activity-filters": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no activity filter. Ours: upstream toggle group and switch with our filter row's people and date facets; no patch."
+    },
+    "interaction-summary": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no interaction summary. Ours: our stat, person avatar and empty with upstream tooltip; the strength meter is five bars with role meter; no patch."
+    },
+    "confirm-row": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no proposal row. Ours: upstream button with our value change; no patch."
+    },
+    "contact-menu": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no contact menu. Ours: upstream button and dropdown menu over our contact-values formatting, loaded after mount; no patch."
     }
   }
 }

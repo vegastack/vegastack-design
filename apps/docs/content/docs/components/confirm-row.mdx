@@ -1,0 +1,122 @@
+---
+title: Confirm Row
+description: A proposed change with Dismiss and Confirm, its before → after and its source, in every state.
+audience: public
+registry: confirm-row
+status: stable
+since: 0.165.0
+a11y: two named buttons; the row text opens it by keyboard
+preview: confirmRow
+---
+
+## Install
+
+<InstallSteps name="confirm-row" />
+
+## Usage
+
+```tsx
+import { ConfirmRow, ConfirmStrip } from "@/components/ui/confirm-row";
+
+<ConfirmRow
+  icon={<StageDot hue="green" />}
+  title="ABC Lighting"
+  change={{ field: "Stage", before: "Proposal", after: "Won" }}
+  source={{ label: "Call with Vikram", quote: canRead ? quote : undefined }}
+  state={row.state}
+  readOnly={!canConfirm}
+  pending={row.pending}
+  onConfirm={confirm}
+  onDismiss={dismiss}
+  onUndo={undo}
+  onOpen={edit}
+/>;
+```
+
+A change an agent, a recording or a check-in proposes waits in its own place — a request, a
+recording's draft rows, a check-in's items — and every one of them draws this row. A pending row
+offers Dismiss and Confirm and nothing else; tapping the row edits it. After the title come the
+value's before → after and " · " the source; under it the source's quote, the one explanatory line
+a row carries. The host leaves the quote out for a reader who can't read the source.
+
+Who may confirm is the person it is for and anyone who can edit the record; everyone else sees the
+row read-only, with no buttons. `ConfirmStrip` lists rows in a card under "3 to confirm", or
+"2 waiting" when the reader may only watch, and renders nothing when none wait.
+
+## Anatomy
+
+<Anatomy name="confirm-row" />
+
+## Examples
+
+### A row
+
+Confirm or Dismiss it: the button shows its spinner, then the row settles; Undo brings it back.
+
+<ComponentPreview name="confirmRow" file="components/preview/confirm-row.tsx" />
+
+### Every state
+
+Pending; confirmed with Undo; dismissed; changed since it was proposed ("Confirm again" and the
+fact); its record gone (Dismiss only); replaced by a newer row; already confirmed; and a confirm in
+flight. Settled rows dim.
+
+<ComponentPreview
+  name="confirmRowStates"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### The strip
+
+<ComponentPreview
+  name="confirmRowStrip"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### Read-only
+
+<ComponentPreview
+  name="confirmRowStripReadOnly"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### Loading and error
+
+<ComponentPreview
+  name="confirmRowStripStates"
+  file="components/preview/confirm-row.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/confirm-row.tsx"
+  name="ConfirmRowProps"
+/>
+
+### ConfirmStrip
+
+<ApiTable
+  path="../../packages/ui/registry/ui/confirm-row.tsx"
+  name="ConfirmStripProps"
+/>
+
+## Accessibility
+
+- Dismiss and Confirm are named buttons; while one runs it is `aria-busy` and both are off.
+- The row's text is its keyboard handle, one button: Enter or Space on it opens the row, as a tap does.
+- The strip is a section named by its header.
+
+| Key                                 | Action                          |
+| ----------------------------------- | ------------------------------- |
+| <kbd>Tab</kbd>                      | Move to the text and buttons    |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the row, or press a button |
+
+<StatesTested name="confirm-row" />
+
+## Do / Don't
+
+<DoDont
+  do="Offer Confirm and Dismiss only, and open the row to edit it."
+  dont="Add Edit, Accept or Skip buttons, or a line saying who else the row is waiting for."
+/>

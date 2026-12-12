@@ -1,0 +1,88 @@
+---
+title: Contact Menu
+description: A record header's Contact ▾ — Call and WhatsApp per number, Email per address, then Copy.
+audience: public
+registry: contact-menu
+status: stable
+since: 0.165.0
+a11y: a menu button; Call, WhatsApp and Email are links
+preview: contactMenu
+---
+
+## Install
+
+<InstallSteps name="contact-menu" />
+
+## Usage
+
+```tsx
+import { ContactMenu } from "@/components/ui/contact-menu";
+
+<ContactMenu
+  phones={contact.phones} // [{ e164, ext?, label?, homeCountry? }]
+  emails={contact.emails} // [{ address }]
+  doNotContact={contact.doNotContact}
+  onAction={(action) => preselectLogActivity(action.kind)}
+/>;
+```
+
+The one menu of a Company, Contact, lead or deal header, beside Log activity. One number gives Call
+and WhatsApp; several give a group per number headed "Mobile · 098765 43210". One address gives
+Email; several, an Email per address. Then a separator and Copy for each value. Numbers read in
+national format in the reader's country and international elsewhere, with their extension, which a
+call dials (`tel:…;ext=12`) and a copy keeps; WhatsApp takes no extension. Every choice calls
+`onAction` first, so the host can preselect Log activity's type.
+
+Do not contact removes Call, WhatsApp and Email; only Copy stays. With no number and no address
+there is no button. The phone formatting loads after the button mounts, so it never weighs on the
+page's first paint.
+
+## Examples
+
+### One number
+
+<ComponentPreview
+  name="contactMenu"
+  file="components/preview/contact-menu.tsx"
+/>
+
+### Several
+
+<ComponentPreview
+  name="contactMenuSeveral"
+  file="components/preview/contact-menu.tsx"
+/>
+
+### Do not contact and disabled
+
+<ComponentPreview
+  name="contactMenuStates"
+  file="components/preview/contact-menu.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contact-menu.tsx"
+  name="ContactMenuProps"
+/>
+
+## Accessibility
+
+- The trigger is a button named "Contact" that opens a menu; its items are menu items, Call,
+  WhatsApp and Email being links.
+
+| Key                                 | Action                |
+| ----------------------------------- | --------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the menu; choose |
+| <kbd>↑</kbd> / <kbd>↓</kbd>         | Move between items    |
+| <kbd>Escape</kbd>                   | Close the menu        |
+
+<StatesTested name="contact-menu" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep Contact ▾ as the header's one menu, next to Log activity."
+  dont="Show Call, WhatsApp and Email as separate header buttons, or keep them for a Do not contact record."
+/>

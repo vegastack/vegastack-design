@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "b7f89a9433d2755f5b3d1117b73cdbf34649ed2553876517a25c1b4692dc3b41",
+  "contractSha256": "0f414ccda393c11d0487d8100751e26dd193a51882602410c326849ff9689e05",
   "inventory": {
-    "expected": 874,
-    "actual": 874,
-    "unique": 874
+    "expected": 880,
+    "actual": 880,
+    "unique": 880
   },
   "classes": {
-    "components": 271,
+    "components": 277,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -166,10 +166,11 @@
       ]
     },
     "Data display": {
-      "expected": 71,
-      "actual": 71,
+      "expected": 77,
+      "actual": 77,
       "members": [
         "activity-feed",
+        "activity-filters",
         "add-filter-menu",
         "basis-badge",
         "block-header",
@@ -185,7 +186,9 @@
         "cohort-grid",
         "comment-margin",
         "comments",
+        "confirm-row",
         "connection-icon",
+        "contact-menu",
         "contact-value",
         "country-flag",
         "cursor-pager",
@@ -206,6 +209,7 @@
         "home",
         "icon-glyph",
         "inbox",
+        "interaction-summary",
         "kpi-card",
         "link-chip",
         "list-error",
@@ -230,12 +234,14 @@
         "record-header",
         "record-list",
         "sort-menu",
+        "source-mark",
         "stack-bar",
         "stat",
         "streak-count",
         "table",
         "thumbnail",
         "timeline",
+        "touchpoint-item",
         "value-change",
         "version-compare",
         "version-list",
@@ -920,7 +926,7 @@
       ]
     }
   },
-  "componentRoutes": 265,
+  "componentRoutes": 271,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -9,6 +9,7 @@ import {
   Clock,
   Ellipsis,
   FileText,
+  Plus,
   Share2,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -20,6 +21,7 @@ import { MetaLine, MetaLineItem } from "@/components/ui/meta-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MembersStack } from "@/components/ui/members-stack";
+import { ContactMenu } from "@/components/ui/contact-menu";
 
 const PEOPLE = [
   { name: "Asha Kumar", hue: "blue" as const },
@@ -58,6 +60,34 @@ export function recordHeader(): ReactNode {
             <MetaLineItem icon={<Calendar />}>Created 12 Oct</MetaLineItem>
             <MetaLineItem icon={<Clock />}>Updated 2h ago</MetaLineItem>
           </MetaLine>
+        }
+      />
+    </Wrapper>
+  );
+}
+
+/** A Sales record's head: Log activity (the one primary), Contact ▾ (the one menu), then ⋯. */
+export function recordHeaderSales(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        eyebrow={<span className="truncate">Sales · Companies</span>}
+        title="ABC Lighting"
+        actions={
+          <>
+            <Button size="sm">
+              <Plus />
+              Log activity
+            </Button>
+            <ContactMenu
+              className="h-7 px-2.5 text-xs"
+              phones={[{ e164: "+919876543210", homeCountry: "IN" }]}
+              emails={[{ address: "purchase@abclighting.in" }]}
+            />
+            <Button variant="ghost" size="icon-sm" aria-label="More actions">
+              <Ellipsis />
+            </Button>
+          </>
         }
       />
     </Wrapper>

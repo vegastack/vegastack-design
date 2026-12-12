@@ -121,11 +121,23 @@ when an on-screen batch keeps the action visible. An `agent` event says "Agent" 
 
 ### Event kinds
 
-`ActivityKindIcon` draws a 14px muted icon for twenty-eight common kinds; `approved`, `rejected`,
+`ActivityKindIcon` draws a 14px muted icon for twenty-eight common kinds and the eleven touchpoint kinds; `approved`, `rejected`,
 `requested` and the agent-run kinds keep their status colour.
 
 <ComponentPreview
   name="activityFeedKinds"
+  file="components/preview/activity-feed.tsx"
+/>
+
+### Touchpoint kinds
+
+The kinds of a record's Activity tab (`TouchpointKind`): logged activity of the seeded types (Call,
+WhatsApp, Email, Meeting, Site visit, Note) and the entries a record gathers (a recording, a clip, a
+voice note, a calendar event, a task). WhatsApp is lucide's speech bubble: the registry carries no
+brand marks. `TouchpointItem` draws one entry with its icon in a tile.
+
+<ComponentPreview
+  name="activityFeedTouchpointKinds"
   file="components/preview/activity-feed.tsx"
 />
 
