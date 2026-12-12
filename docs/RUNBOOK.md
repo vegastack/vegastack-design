@@ -73,6 +73,34 @@ Registry credentials (`CF_ACCESS_CLIENT_ID`/`_SECRET`) are needed only to consum
 For UI changes, look at the affected previews in light and dark, at 320px and wide, with their states.
 Never commit screenshots.
 
+## 3a. Generated surfaces and repo map
+
+`pnpm gen` runs every generator below in order (about 5 s); the pre-commit hook runs it when you stage an
+authority, and CI fails only if it would still change the tree.
+
+| Authority                              | Regenerate with                      | Output                                                           |
+| -------------------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| `packages/ui/registry/ui/*`            | `pnpm registry:build`                | docs copy-in `apps/docs/components/ui/*`, `apps/docs/public/r/*` |
+| `packages/ui/component-contracts.json` | `pnpm design:derived`                | matrix, skill roster, README inventory, page `status`/`since`    |
+| `.changeset/*.md`                      | release (`changelog-assemble`)       | `/CHANGELOG.md` and the docs changelog page                      |
+| `docs/RUNBOOK.md`                      | `node tooling/sync-runbook-page.mjs` | `apps/docs/content/internal/runbook.mdx`                         |
+| `design.md`                            | `pnpm design:sync`                   | its derived doc surfaces                                         |
+
+The repo:
+
+```
+packages/design-tokens/  zero-dep DTCG token contract (theme/base/utilities CSS + JSON)
+packages/design/         cn() · icon runtime · Tailwind preset · vegastack-design CLI · public skills (authored here)
+packages/ui/             private registry workspace — canonical sources, tests, contracts, registry.json
+packages/ui/upstream/    patches · decisions.json · exception-map.json · ours.json · excluded.json
+vendor/shadcn/4.21.0/    pristine pinned upstream — never hand-edited, hashed in its manifest.json
+apps/docs/               Fumadocs site and the registry host (public/r)
+tooling/                 verify.mjs (the one check command) · upstream/ · registry hashing · design-lint · test/
+skills/                  internal/ maintainer skills (public ones are authored in packages/design/skills/)
+docs/                    RUNBOOK · decisions · runbooks/ (machines) · historical plans, audits, ledgers, archive
+.github/workflows/       ci · release · deploy · full-suite
+```
+
 ## 4. What CI runs
 
 `ci.yml` runs four jobs in parallel on the Linux `vsk-runner` pool, in the pinned Playwright container.
