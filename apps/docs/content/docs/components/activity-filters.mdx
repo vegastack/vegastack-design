@@ -1,0 +1,85 @@
+---
+title: Activity Filters
+description: The filters of a record's Activity tab — type chips in the workspace's order, Teammate, the date and the roll-up switch.
+audience: public
+registry: activity-filters
+status: stable
+since: 0.169.0
+a11y: pressed type chips; a labelled roll-up switch
+preview: activityFilters
+---
+
+## Install
+
+<InstallSteps name="activity-filters" />
+
+## Usage
+
+```tsx
+import { ActivityFilters } from "@/components/ui/activity-filters";
+
+<ActivityFilters
+  types={activityTypeOptions} // the workspace's selectable types, in its order
+  people={members}
+  rollupLabel="Include contacts, leads and deals"
+  value={filters}
+  onChange={setFilters}
+/>;
+```
+
+One row on `FilterRow`. The type chips come first, one chosen: All, then one chip per activity type
+the host passes, in the workspace's order and with its names as stored (renamed and custom types
+included, as edited in Settings › Fields), then Tasks and Changes. The component holds no list of
+types of its own. Then Teammate, the date and, on a Company, the switch "Include contacts, leads and
+deals" (on a Project the host passes "Include tagged work"); a Contact has no switch. The phone
+draws the same chips from the same list in the same order.
+
+## Examples
+
+### A Company
+
+<ComponentPreview
+  name="activityFilters"
+  file="components/preview/activity-filters.tsx"
+/>
+
+### A Project with a custom type
+
+<ComponentPreview
+  name="activityFiltersProject"
+  file="components/preview/activity-filters.tsx"
+/>
+
+### Disabled
+
+<ComponentPreview
+  name="activityFiltersDisabled"
+  file="components/preview/activity-filters.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/activity-filters.tsx"
+  name="ActivityFiltersProps"
+/>
+
+## Accessibility
+
+- The type chips are toggle buttons with `aria-pressed` in a group named "Type"; one is always
+  pressed.
+- The roll-up switch is labelled by its text.
+
+| Key                                 | Action                            |
+| ----------------------------------- | --------------------------------- |
+| <kbd>Tab</kbd>                      | Move between the chips and facets |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Choose a chip; flip the switch    |
+
+<StatesTested name="activity-filters" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the workspace's activity types in its order, so a renamed or custom type shows as people named it."
+  dont="Hard-code Calls, WhatsApp and Emails in the host, or sort the types."
+/>

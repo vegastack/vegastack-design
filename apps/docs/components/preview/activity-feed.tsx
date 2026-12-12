@@ -525,6 +525,36 @@ export function activityFeedKinds(): ReactNode {
   );
 }
 
+const TOUCHPOINT_KINDS = [
+  ["call", "Call"],
+  ["whatsapp", "WhatsApp"],
+  ["email", "Email"],
+  ["meeting", "Meeting"],
+  ["site-visit", "Site visit"],
+  ["note", "Note"],
+  ["recording", "Recording"],
+  ["clip", "Clip"],
+  ["voice-note", "Voice note"],
+  ["event", "Event"],
+  ["task", "Task"],
+] as const;
+
+/** The touchpoint kinds a record's Activity tab draws (`TouchpointItem` shows them in a tile). */
+export function activityFeedTouchpointKinds(): ReactNode {
+  return (
+    <Demo>
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
+        {TOUCHPOINT_KINDS.map(([kind, word]) => (
+          <span key={kind} className="flex items-center gap-1.5 text-xs">
+            <ActivityKindIcon kind={kind} />
+            {word}
+          </span>
+        ))}
+      </div>
+    </Demo>
+  );
+}
+
 const STATUSES = [
   ["backlog", "Backlog"],
   ["todo", "Todo"],

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 878,
+    "components": 275,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 48,
     "Navigation/layout": 27,
     "Overlays": 26,
-    "Data display": 71,
+    "Data display": 77,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -238,7 +238,13 @@
       "list-error",
       "agent-name",
       "contact-value",
-      "country-flag"
+      "country-flag",
+      "source-mark",
+      "touchpoint-item",
+      "activity-filters",
+      "interaction-summary",
+      "confirm-row",
+      "contact-menu"
     ],
     "Content/marketing": [
       "alert",
@@ -1342,6 +1348,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TouchpointKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -59178,6 +59193,1168 @@
                 "contact-value-action",
                 "contact-value-actions",
                 "contact-value-link"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "source-mark",
+      "registryType": "registry:ui",
+      "title": "Source Mark",
+      "summary": "The small mark after a value an agent or a source filled; hover, focus or tap shows who filled it, how sure, and each source with its date and quote.",
+      "status": "stable",
+      "since": "0.169.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/source-mark.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SourceConfidence",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourceEntry",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourceKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourceLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourceMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourceMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourcePopover",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SourcePopoverProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/source-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content and state come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "mark",
+            "open-on-focus",
+            "sources",
+            "quote",
+            "no-quote",
+            "loading",
+            "error",
+            "no-sources"
+          ],
+          "evidence": "packages/ui/registry/ui/source-mark.tsx + packages/ui/registry/ui/source-mark.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "named-mark",
+            "keyboard-open",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/source-mark.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "loading", "error"],
+          "evidence": "packages/ui/registry/ui/source-mark.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The card is 288px; a source's name truncates before its date."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["base-ui-lifecycle"],
+        "reducedMotion": {
+          "status": "inherited-global",
+          "rationale": "The hover card's enter and exit are upstream's, collapsed by the global reduced-motion reset."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/source-mark",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/source-list"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/source-mark.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "source-mark",
+      "dataAttributes": {
+        "SourcePopover": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["source-popover", "source-popover-head"]
+            },
+            {
+              "name": "data-state",
+              "values": ["error", "loading"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SourceMark": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["source-mark"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "touchpoint-item",
+      "registryType": "registry:ui",
+      "title": "Touchpoint Item",
+      "summary": "One entry on a record's Activity tab: the kind's icon tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
+      "status": "stable",
+      "since": "0.169.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/touchpoint-item.tsx"],
+      "publicSymbols": [
+        {
+          "name": "TouchpointItem",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/touchpoint-item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TouchpointItemProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/touchpoint-item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TouchpointItemSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/touchpoint-item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TouchpointName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/touchpoint-item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TouchpointNameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/touchpoint-item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content and state come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "kinds",
+            "secondary",
+            "via",
+            "open",
+            "deleted-counterpart",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/touchpoint-item.tsx + packages/ui/registry/ui/touchpoint-item.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "row-button",
+            "single-tab-stop",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/touchpoint-item.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "deleted-counterpart", "loading"],
+          "evidence": "packages/ui/registry/ui/touchpoint-item.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Title and line truncate; the tile and the time keep their width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/touchpoint-item",
+      "registryDependencies": [
+        "@vegastack/activity-feed",
+        "@vegastack/badge",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/touchpoint-item.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "touchpoint-item",
+      "dataAttributes": {
+        "TouchpointItem": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "touchpoint-item",
+                "touchpoint-item-secondary",
+                "touchpoint-item-tile",
+                "touchpoint-item-title",
+                "touchpoint-item-via"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TouchpointName": {
+          "attributes": [
+            {
+              "name": "data-deleted",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["touchpoint-name"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TouchpointItemSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["touchpoint-item-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "activity-filters",
+      "registryType": "registry:ui",
+      "title": "Activity Filters",
+      "summary": "The filters of a record's Activity tab on a FilterRow: type chips (All, the workspace's types in its order, Tasks, Changes), Teammate, the date and the roll-up switch.",
+      "status": "stable",
+      "since": "0.169.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/activity-filters.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ActivityFilters",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-filters.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFiltersLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-filters.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFiltersProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-filters.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFiltersValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-filters.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFilterType",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/activity-filters.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content and state come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "type-order",
+            "custom-type",
+            "choose-type",
+            "rollup",
+            "no-rollup",
+            "disabled"
+          ],
+          "evidence": "packages/ui/registry/ui/activity-filters.tsx + packages/ui/registry/ui/activity-filters.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "pressed-chips",
+            "labelled-switch",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/activity-filters.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "disabled"],
+          "evidence": "packages/ui/registry/ui/activity-filters.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "One line that scrolls sideways, as FilterRow does."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; the facets' popovers carry upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/activity-filters",
+      "registryDependencies": [
+        "@vegastack/filter-row",
+        "@vegastack/people-picker",
+        "@vegastack/switch",
+        "@vegastack/toggle-group"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/activity-filters.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "activity-filters",
+      "dataAttributes": {
+        "ActivityFilters": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "activity-filters-rollup",
+                "activity-filters-type",
+                "activity-filters-types"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "interaction-summary",
+      "registryType": "registry:ui",
+      "title": "Interaction Summary",
+      "summary": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
+      "status": "stable",
+      "since": "0.169.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/interaction-summary.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Connection",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConnectionsList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConnectionsListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionCounts",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionCountsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionSummary",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionSummaryLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionSummaryProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionSummarySkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionTiles",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionTilesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InteractionTouch",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "NextActivity",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StrengthLevel",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StrengthMeter",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StrengthMeterProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/interaction-summary.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content and state come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "tiles",
+            "tile-none",
+            "counts-order",
+            "counts-zero-hidden",
+            "connections",
+            "strongest-first",
+            "empty",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/interaction-summary.tsx + packages/ui/registry/ui/interaction-summary.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "meter-valuetext",
+            "connections-heading",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/interaction-summary.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "empty", "loading"],
+          "evidence": "packages/ui/registry/ui/interaction-summary.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The tiles stack below sm; the counts wrap; a connection's name and line truncate before the meter."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; the tooltip carries upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/interaction-summary",
+      "registryDependencies": [
+        "@vegastack/empty",
+        "@vegastack/person-avatar",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/stat",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/interaction-summary.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "interaction-summary",
+      "dataAttributes": {
+        "StrengthMeter": {
+          "attributes": [
+            {
+              "name": "data-filled",
+              "values": [""]
+            },
+            {
+              "name": "data-level",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["strength-meter"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InteractionTiles": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["interaction-tile", "interaction-tiles"]
+            },
+            {
+              "name": "data-tile",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InteractionCounts": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["interaction-count", "interaction-counts"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ConnectionsList": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["connection", "connections-list"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InteractionSummarySkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["interaction-summary-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InteractionSummary": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["interaction-summary"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "confirm-row",
+      "registryType": "registry:ui",
+      "title": "Confirm Row",
+      "summary": "A proposed change with Dismiss and Confirm, its before → after and source quote, in every state; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
+      "status": "stable",
+      "since": "0.169.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/confirm-row.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ConfirmRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmRowLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmRowState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmStrip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmStripProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmStripRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content and state come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "pending",
+            "confirmed",
+            "undo",
+            "dismissed",
+            "changed",
+            "gone",
+            "superseded",
+            "already",
+            "read-only",
+            "open",
+            "busy",
+            "strip",
+            "strip-read-only",
+            "strip-empty",
+            "strip-error"
+          ],
+          "evidence": "packages/ui/registry/ui/confirm-row.tsx + packages/ui/registry/ui/confirm-row.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "only-two-buttons",
+            "keyboard-open",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/confirm-row.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["pending", "confirmed", "dimmed", "loading", "error"],
+          "evidence": "packages/ui/registry/ui/confirm-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The text wraps beside the buttons, which keep their width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; the button's spinner is Spinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/confirm-row",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/skeleton",
+        "@vegastack/value-change"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/confirm-row.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "confirm-row",
+      "dataAttributes": {
+        "ConfirmRow": {
+          "attributes": [
+            {
+              "name": "data-readonly",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "confirm-row",
+                "confirm-row-actions",
+                "confirm-row-icon",
+                "confirm-row-note",
+                "confirm-row-quote",
+                "confirm-row-source",
+                "confirm-row-title"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ConfirmStrip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["confirm-strip"]
+            },
+            {
+              "name": "data-state",
+              "values": ["error", "loading"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "contact-menu",
+      "registryType": "registry:ui",
+      "title": "Contact Menu",
+      "summary": "A record header's Contact ▾: Call and WhatsApp per number, Email per address, then Copy for each; Do not contact leaves only Copy; nothing to show, no button.",
+      "status": "stable",
+      "since": "0.169.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/contact-menu.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ContactMenu",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/contact-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ContactMenuAction",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contact-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ContactMenuLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contact-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ContactMenuPhone",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contact-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ContactMenuProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contact-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content and state come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "one-number",
+            "several-numbers",
+            "emails",
+            "copy",
+            "do-not-contact",
+            "nothing",
+            "disabled"
+          ],
+          "evidence": "packages/ui/registry/ui/contact-menu.tsx + packages/ui/registry/ui/contact-menu.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["menu-links", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/contact-menu.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "open"],
+          "evidence": "packages/ui/registry/ui/contact-menu.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The menu is clamped to the window; a long address truncates."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["base-ui-lifecycle"],
+        "reducedMotion": {
+          "status": "inherited-global",
+          "rationale": "The menu's enter and exit are upstream's, collapsed by the global reduced-motion reset."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/contact-menu",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/contact-values"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/contact-menu.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "contact-menu",
+      "dataAttributes": {
+        "ContactMenu": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "contact-menu",
+                "contact-menu-call",
+                "contact-menu-copy",
+                "contact-menu-email",
+                "contact-menu-trigger",
+                "contact-menu-whatsapp"
               ]
             }
           ],

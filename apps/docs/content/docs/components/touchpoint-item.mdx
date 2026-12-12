@@ -1,0 +1,116 @@
+---
+title: Touchpoint Item
+description: One entry on a record's Activity tab — the kind's icon, one title line, one muted line and the time.
+audience: public
+registry: touchpoint-item
+status: stable
+since: 0.169.0
+a11y: the row is one button when it opens; no other controls
+preview: touchpointItem
+---
+
+## Install
+
+<InstallSteps name="touchpoint-item" />
+
+## Usage
+
+```tsx
+import {
+  ActivityFeedItem,
+  ActivityFeedList,
+} from "@/components/ui/activity-feed";
+import {
+  TouchpointItem,
+  TouchpointName,
+} from "@/components/ui/touchpoint-item";
+
+<ActivityFeedList>
+  {entries.map((entry) => (
+    <ActivityFeedItem key={entry.id}>
+      <TouchpointItem
+        kind={entry.kind}
+        title={
+          <>
+            {entry.typeName} · with{" "}
+            <TouchpointName>{entry.counterpart}</TouchpointName>
+          </>
+        }
+        secondary={entry.summary}
+        at={entry.at}
+        via={entry.rolledUpFrom}
+        onOpen={() => open(entry)}
+      />
+    </ActivityFeedItem>
+  ))}
+</ActivityFeedList>;
+```
+
+The Activity tab of a Company, Contact, lead, deal or Project lists one entry per call, WhatsApp,
+email, meeting, site visit, note, recording, clip, voice note, calendar event and task. A row is a
+name, one secondary line at most and one cue: the 28px tile with the kind's icon, the title the host
+builds ("Call · with Vikram Rao"), one muted line, and the time at the end with the full date on
+hover. An entry rolled up from a related record (a Contact's call on its Company) names that record
+in an outline badge. The row holds no buttons: Log activity is in the record's header, and opening
+the entry is the row itself.
+
+The host lists only entries the reader can open; the row never says how many it left out.
+
+## Anatomy
+
+<Anatomy name="touchpoint-item" />
+
+## Examples
+
+### A Company's Activity
+
+<ComponentPreview
+  name="touchpointItem"
+  file="components/preview/touchpoint-item.tsx"
+/>
+
+### Kinds
+
+<ComponentPreview
+  name="touchpointItemKinds"
+  file="components/preview/touchpoint-item.tsx"
+/>
+
+### A deleted counterpart and loading
+
+<ComponentPreview
+  name="touchpointItemStates"
+  file="components/preview/touchpoint-item.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/touchpoint-item.tsx"
+  name="TouchpointItemProps"
+/>
+
+### TouchpointName
+
+<ApiTable
+  path="../../packages/ui/registry/ui/touchpoint-item.tsx"
+  name="TouchpointNameProps"
+/>
+
+## Accessibility
+
+- With `onOpen` the row is one button and the only tab stop; its time takes none of its own.
+- Without it the row is plain text; a rolled-up entry's badge links to its record when given `href`.
+
+| Key                                 | Action         |
+| ----------------------------------- | -------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the entry |
+
+<StatesTested name="touchpoint-item" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep each entry to its title, one line and the time; open it from the row."
+  dont="Put Log activity, Reply or Call buttons on every entry, or a line counting entries the reader can't open."
+/>

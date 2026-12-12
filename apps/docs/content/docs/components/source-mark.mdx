@@ -1,0 +1,113 @@
+---
+title: Source Mark
+description: The small mark after a value an agent or a source filled — who filled it, how sure, and where it was read.
+audience: public
+registry: source-mark
+status: stable
+since: 0.169.0
+a11y: a button named Source; opens on hover, focus and tap
+preview: sourceMark
+---
+
+## Install
+
+<InstallSteps name="source-mark" />
+
+## Usage
+
+```tsx
+import { SourceMark } from "@/components/ui/source-mark";
+
+<span>
+  {company.city}
+  <SourceMark
+    by="Sales agent"
+    confidence="medium"
+    sources={sources}
+    onOpenChange={(open) => open && loadSources()}
+  />
+</span>;
+```
+
+A value on a Company, Contact, lead, deal or Project that an agent, a business card, an email, a
+recording, a web page or a provider filled carries a ✦ after it. Hover or focus it, or tap it on
+touch, for its Source: "Sales agent · Medium confidence", then one box per source with its icon, its
+name and date, and the words it was read from in italics. A value a person typed has no mark: the
+host renders none. For a reader who can't open the source (a private email, a recording they aren't
+in), the host leaves `quote` out and the box shows only the name and date.
+
+`SourcePopover` is the body alone, for a phone sheet or anywhere the card is already open.
+
+## Anatomy
+
+<Anatomy name="source-mark" />
+
+## Examples
+
+### The mark
+
+<ComponentPreview name="sourceMark" file="components/preview/source-mark.tsx" />
+
+### The card
+
+<ComponentPreview
+  name="sourceMarkPopover"
+  file="components/preview/source-mark.tsx"
+/>
+
+### Other sources
+
+A business card, a recording, a provider; a web page shows its site's icon, the rest an icon by kind.
+
+<ComponentPreview
+  name="sourceMarkKinds"
+  file="components/preview/source-mark.tsx"
+/>
+
+### Loading, error and no sources
+
+<ComponentPreview
+  name="sourceMarkStates"
+  file="components/preview/source-mark.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/source-mark.tsx"
+  name="SourceMarkProps"
+/>
+
+### SourcePopover
+
+<ApiTable
+  path="../../packages/ui/registry/ui/source-mark.tsx"
+  name="SourcePopoverProps"
+/>
+
+### SourceEntry
+
+<ApiTable
+  path="../../packages/ui/registry/ui/source-mark.tsx"
+  name="SourceEntry"
+/>
+
+## Accessibility
+
+- The mark is a button named "Source"; hover, keyboard focus and a tap open the card.
+- The card is supplementary: what it says is also reachable where the value's history is shown.
+
+| Key               | Action                   |
+| ----------------- | ------------------------ |
+| <kbd>Tab</kbd>    | Focus the mark; it opens |
+| <kbd>Enter</kbd>  | Open or close the card   |
+| <kbd>Escape</kbd> | Close the card           |
+
+<StatesTested name="source-mark" />
+
+## Do / Don't
+
+<DoDont
+  do="Mark a value an agent or a source filled, and leave the quote out for a reader who can't open the source."
+  dont="Mark a value a person typed, or call it Provenance on screen."
+/>

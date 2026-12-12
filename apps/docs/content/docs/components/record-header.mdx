@@ -55,6 +55,17 @@ inside a peek they belong here, with `level={2}`.
   file="components/preview/record-header.tsx"
 />
 
+### A Sales record
+
+A company, contact, lead or deal: Log activity is the one primary button, Contact ▾
+(`ContactMenu`) the one menu, and everything else sits under ⋯. Log activity lives only here, never
+on each Activity entry.
+
+<ComponentPreview
+  name="recordHeaderSales"
+  file="components/preview/record-header.tsx"
+/>
+
 ### In a peek
 
 `level={2}` makes the title an `h2` at the peek's size, under the peek's own name.
@@ -110,6 +121,11 @@ order and is centred on the title's first line.
 <StatesTested name="record-header" />
 
 ## Do / Don't
+
+<DoDont
+  do="Give the header one primary button and one menu (Log activity · Contact ▾); everything else goes under ⋯."
+  dont="Line up several outlined buttons (Call, Email, WhatsApp, Edit) beside the primary."
+/>
 
 <DoDont
   do="Head every record — task, meeting, row, page, customer — with RecordHeader, on its page and in its peek."

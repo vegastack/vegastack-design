@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7f9f4b8a031ca842ed5011d111f397cf7d7d1130c3877d74add2465a3dce10e8",
+  "contractSha256": "9505a97e4dce266696a5ab0a69f4160a828bc6b7afb65db7a1cb7a8dc1f58fd3",
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 878,
+    "components": 275,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -2992,6 +2992,72 @@
         "packages/ui/registry/ui/contact-value.tsx"
       ],
       "docsSlug": "/docs/components/contact-value",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "source-mark",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/source-mark.tsx"
+      ],
+      "docsSlug": "/docs/components/source-mark",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "touchpoint-item",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/touchpoint-item.tsx"
+      ],
+      "docsSlug": "/docs/components/touchpoint-item",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "activity-filters",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/activity-filters.tsx"
+      ],
+      "docsSlug": "/docs/components/activity-filters",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "interaction-summary",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/interaction-summary.tsx"
+      ],
+      "docsSlug": "/docs/components/interaction-summary",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "confirm-row",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/confirm-row.tsx"
+      ],
+      "docsSlug": "/docs/components/confirm-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "contact-menu",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/contact-menu.tsx"
+      ],
+      "docsSlug": "/docs/components/contact-menu",
       "contractStatus": "reconciled"
     },
     {

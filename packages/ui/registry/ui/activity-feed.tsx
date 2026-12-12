@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.163.0 sha256-gw2nnSYRKxWSTJiLeSoNH3OCWyW9fgYD9A9PjE6rrpU=
+// @vegastack activity-feed@0.163.0 sha256-3Rxtioz8uUV1Kpat+e+tGIOL+yAr8EBzLS1aQFmhzBs=
 
 "use client";
 
@@ -9,9 +9,11 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  AudioLines,
   Bot,
   BotOff,
   Calendar,
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -20,17 +22,26 @@ import {
   CirclePlay,
   CirclePlus,
   CircleX,
+  Clapperboard,
   Clock,
   CornerDownRight,
   Flag,
   FolderInput,
+  HardHat,
   Link2,
+  ListTodo,
+  Mail,
+  MessageCircle,
   MessageSquare,
+  Mic,
   Paperclip,
   Pencil,
+  Phone,
+  StickyNote,
   Trash2,
   UserMinus,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
@@ -537,12 +548,32 @@ export function ActivityFeedItem({
  * ----------------------------------------------------------------------------------------------*/
 
 /**
+ * The kinds of a touchpoint on a record's Activity tab (`TouchpointItem`): logged activity of the
+ * seeded types (`call`, `whatsapp`, `email`, `meeting`, `site-visit`, `note`), and the entries the
+ * record gathers — a `recording`, a `clip`, a `voice-note`, a calendar `event`, a `task`.
+ */
+export type TouchpointKind =
+  | "call"
+  | "whatsapp"
+  | "email"
+  | "meeting"
+  | "site-visit"
+  | "note"
+  | "recording"
+  | "clip"
+  | "voice-note"
+  | "event"
+  | "task";
+
+/**
  * Common event kinds `ActivityKindIcon` draws. The agent kinds: `delegated` / `undelegated` (a
  * member hands a record to their agent, or takes it back), the agent's own run — `agent-queued`,
  * `agent-working`, `agent-needs-you`, `agent-done`, `agent-failed` — and `agent-step`, one
- * server-written step of a run ("Updated the description").
+ * server-written step of a run ("Updated the description"). The touchpoint kinds
+ * (`TouchpointKind`) are kinds too.
  */
 export type ActivityKind =
+  | TouchpointKind
   | "created"
   | "edited"
   | "renamed"
@@ -605,6 +636,18 @@ const KIND_ICONS: Record<
   "agent-done": CircleCheck,
   "agent-failed": CircleX,
   "agent-step": CornerDownRight,
+  call: Phone,
+  // The registry carries no brand marks: WhatsApp is lucide's speech bubble (ICO rules).
+  whatsapp: MessageCircle,
+  email: Mail,
+  meeting: Users,
+  "site-visit": HardHat,
+  note: StickyNote,
+  recording: AudioLines,
+  clip: Clapperboard,
+  "voice-note": Mic,
+  event: CalendarDays,
+  task: ListTodo,
 };
 
 /** Semantic kinds keep their colour (an agent run's in its status tone); the rest are muted. */
