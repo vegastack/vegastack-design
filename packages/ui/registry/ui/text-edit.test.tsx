@@ -3693,6 +3693,59 @@ test("mentions: a remembered empty answer for a phrase past a space closes the m
 
 /* --- uploads pending (A7) ---------------------------------------------------------------------*/
 
+test("dictation: words not yet settled are never sent, saved or undone; settled ones are text", async () => {
+  const onSubmit = vi.fn();
+  const onValueChange = vi.fn();
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await markdownEditor({
+    defaultValue: "Hello",
+    onSubmit,
+    onValueChange,
+    handleRef,
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  await box.click();
+  await userEvent.keyboard(END);
+  handleRef.current!.setInterim("wor");
+  const interim = () =>
+    box.element().querySelector<HTMLElement>('[data-slot="text-edit-interim"]');
+  await vi.waitFor(() => expect(interim()?.textContent).toBe("wor"));
+  expect(interim()!.className).toContain("italic");
+  handleRef.current!.setInterim("world is");
+  await vi.waitFor(() => expect(interim()?.textContent).toBe("world is"));
+  // A send while they show carries only what is settled.
+  box.element().dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalled());
+  expect(onSubmit.mock.calls.at(-1)?.[0]).toBe("Hello");
+  for (const [value] of onValueChange.mock.calls)
+    expect(value).not.toContain("wor");
+  // Settled: the words become text, with a space, and the unsettled ones go.
+  handleRef.current!.setInterim("wor");
+  handleRef.current!.commitInterim("world");
+  await vi.waitFor(() =>
+    expect(onValueChange).toHaveBeenLastCalledWith("Hello world"),
+  );
+  expect(interim()).toBeNull();
+  // The settled words are one undo step; the unsettled ones were never in the history.
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() => expect(box.element().textContent).toBe("Hello"));
+  await userEvent.keyboard("{ControlOrMeta>}{Shift>}z{/Shift}{/ControlOrMeta}");
+  await vi.waitFor(() => expect(box.element().textContent).toBe("Hello world"));
+  // Cleared: nothing is inserted.
+  handleRef.current!.setInterim("again");
+  await vi.waitFor(() => expect(interim()).not.toBeNull());
+  handleRef.current!.clearInterim();
+  await vi.waitFor(() => expect(interim()).toBeNull());
+  expect(box.element().textContent).toBe("Hello world");
+});
+
 test("pendingUploads counts uploads still landing, and onPendingUploadsChange reports each change (A7)", async () => {
   let land!: (result: { src: string }) => void;
   const onImageUpload = vi.fn(
@@ -4648,6 +4701,26 @@ test("collaboration: a key pressed before the editor read a click's caret acts a
       "Third",
     ]),
   );
+});
+
+test("dictation in a shared document: a collaborator's change keeps the unsettled words where they were", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { screen } = await twoEditors("Hello", { a: { handleRef } });
+  const a = screen.getByRole("textbox", { name: "A" });
+  const b = screen.getByRole("textbox", { name: "B" });
+  await a.click();
+  await userEvent.keyboard(END);
+  handleRef.current!.setInterim("wor");
+  await b.click();
+  await userEvent.keyboard("{ControlOrMeta>}{ArrowUp}{/ControlOrMeta}X");
+  const docOf = () =>
+    (editorOf(a.element()) as unknown as Editor).state.doc.textContent;
+  await vi.waitFor(() => expect(docOf()).toBe("XHello"));
+  // The words still follow "Hello", and are not in the shared text.
+  const interim = a.element().querySelector('[data-slot="text-edit-interim"]')!;
+  expect(interim.previousSibling?.textContent).toMatch(/Hello$/);
+  handleRef.current!.commitInterim("world");
+  await vi.waitFor(() => expect(docOf()).toBe("XHello world"));
 });
 
 test("a shortcut pressed before the editor read a moved caret acts where the caret is now (⌘A out of a code block)", async () => {

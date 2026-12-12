@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 871,
-    "components": 268,
+    "totalRegistryItems": 872,
+    "components": 269,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -28,7 +28,7 @@
     "Data display": 70,
     "Content/marketing": 14,
     "Shared internals": 6,
-    "AI/chat": 53,
+    "AI/chat": 54,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -278,6 +278,7 @@
       "cited-list",
       "message-parts",
       "chat-composer",
+      "check-in-mic",
       "agent-question-form",
       "task-list",
       "run-usage",
@@ -8587,6 +8588,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ComposerMic",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ComposerMic does not forward a stable public ref; its button is incidental."
+          }
+        },
+        {
+          "name": "ComposerMicProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -8628,7 +8647,15 @@
             "context-strip",
             "long-text",
             "narrow",
-            "rtl"
+            "rtl",
+            "dictation-interim",
+            "dictation-commit",
+            "dictation-clear",
+            "mic-idle",
+            "mic-connecting",
+            "mic-listening",
+            "mic-stopping",
+            "mic-disabled"
           ],
           "evidence": "packages/ui/registry/ui/chat-composer.tsx + packages/ui/registry/ui/chat-composer.test.tsx"
         },
@@ -8848,6 +8875,161 @@
             }
           ],
           "cssVariables": []
+        },
+        "ComposerMic": {
+          "attributes": [
+            {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["chat-composer-mic"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--mic-level"]
+        }
+      }
+    },
+    {
+      "name": "check-in-mic",
+      "registryType": "registry:ui",
+      "title": "Check-in Mic",
+      "summary": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.",
+      "status": "stable",
+      "since": "0.165.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/check-in-mic.tsx"],
+      "publicSymbols": [
+        {
+          "name": "CheckInMic",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/check-in-mic.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "CheckInMic does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "CheckInMicProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/check-in-mic.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "CheckInMicLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/check-in-mic.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One mic; its look follows state."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "64px on the web, a component dimension; the phone's 72px is M-12's."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "idle",
+            "connecting",
+            "listening",
+            "listening-words",
+            "stopping",
+            "disabled",
+            "keyboard"
+          ],
+          "evidence": "packages/ui/registry/ui/check-in-mic.tsx + packages/ui/registry/ui/check-in-mic.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "named-mic",
+            "busy",
+            "live-words",
+            "named-keyboard",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/check-in-mic.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["idle", "listening", "stopping"],
+          "evidence": "packages/ui/registry/ui/check-in-mic.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Centred; the words wrap at the reading width."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The rings follow the level on duration-quick, which is 0ms under reduced motion, so they change without the transition and still show the level; the spinner is Spinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/check-in-mic",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/check-in-mic.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "check-in-mic",
+      "dataAttributes": {
+        "CheckInMic": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "check-in-mic",
+                "check-in-mic-button",
+                "check-in-mic-hint",
+                "check-in-mic-interim",
+                "check-in-mic-keyboard",
+                "check-in-mic-words"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--mic-level"]
         }
       }
     },

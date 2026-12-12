@@ -20202,7 +20202,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.160.0",
-        "integrity": "sha256-QWnlxkUxuuI/Eqog4Sy9p7s3Fu1YUPTFAUlfpcTPHz4="
+        "integrity": "sha256-HW+EbRN37+EKSKl3AnTbf/+BIfQBZiniisDg3stIa2Q="
       }
     },
     {
@@ -21667,7 +21667,39 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.160.0",
-        "integrity": "sha256-mwlsIGPpWjbZ9QSFBNe3dX3frSmmf1UOtX+HG81yGVo="
+        "integrity": "sha256-UwC+6G+TMD3D8mwXmTv9H1aAyqMkXJcwk8dr9ScD6vU="
+      }
+    },
+    {
+      "name": "check-in-mic",
+      "type": "registry:ui",
+      "title": "Check-in Mic",
+      "description": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/check-in-mic.tsx",
+          "type": "registry:ui",
+          "target": "@ui/check-in-mic.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
+        "whenNotToUse": "A composer's small mic (ComposerMic in chat-composer), or recording a meeting (the recorder).",
+        "version": "0.165.0",
+        "integrity": "sha256-P8V7i0ul87UjW+7jftckaTEv2+GJuPR4r/kk7pt0bwg="
       }
     },
     {

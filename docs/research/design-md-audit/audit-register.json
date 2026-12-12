@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "f6557f8d2dd62435b8de5e9c51e381b352ed21ade509789ed3611b060afb9dbd",
+  "contractSha256": "bd05c4545917a41ab9a14921d90fd445dcb44a341b5126cc11c80a2378ff059f",
   "expectedCounts": {
-    "totalRegistryItems": 871,
-    "components": 268,
+    "totalRegistryItems": 872,
+    "components": 269,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -434,6 +434,17 @@
         "packages/ui/registry/ui/chat-composer.tsx"
       ],
       "docsSlug": "/docs/components/chat-composer",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "check-in-mic",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/check-in-mic.tsx"
+      ],
+      "docsSlug": "/docs/components/check-in-mic",
       "contractStatus": "reconciled"
     },
     {

@@ -2052,6 +2052,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   both ways on it. Motion never shifts layout (fixed-width glyphs, tabular figures), completion is a
   state change rather than a celebration, and nothing animates on history load. The dot-bolt
   `TextSpinner` is the one inline text loader (ICO-8, amended), Strike for work and Pulse for waiting; a turn shows at most one.
+- **Dictation** (composer and check-in, Regent operator 12-12-2026) — dictation's words not yet settled are
+  italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
+  that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
+  (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant
   variants, with no `@tailwindcss/typography`. `MarkdownView` and `TextEdit` both wear it, so rendered
   rich text is identical in both. Because it is descendant-expressed, an element-level class on a
