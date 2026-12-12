@@ -23,6 +23,10 @@ const config = {
   // hand-authored one has no owner. It would also drop two untracked files into apps/docs/ and
   // trip the `git status --porcelain` idempotency gates.
   agentRules: false,
+  // Same reasoning for Next 16.5's upgrade reminders (default policy 'security'): they stop an agent's
+  // `next dev`/`next build` at the first reminder and write a managed upgrade block into AGENTS.md on
+  // every dev start. Upgrades come in planned PRs.
+  experimental: { agentUpgrade: false },
   serverExternalPackages: ["typescript", "twoslash"],
 };
 
