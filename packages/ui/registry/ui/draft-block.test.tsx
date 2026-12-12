@@ -1,5 +1,6 @@
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
+import { expectNoA11yViolations } from "../../test/a11y";
 import { DraftBlock, type SlackDraft } from "./draft-block";
 
 const value: SlackDraft = { to: "sales", text: "Weekly summary is up." };
@@ -26,10 +27,15 @@ test("Send, Save as draft, Discard, in that order; offline holds them and says w
     "Save as draft",
     "Discard",
   ]);
-  expect(actions.every((b) => b.disabled)).toBe(true);
+  expect(
+    actions.every(
+      (b) => b.disabled || b.getAttribute("aria-disabled") === "true",
+    ),
+  ).toBe(true);
   await expect
     .element(screen.getByText("Needs a connection"))
     .toBeInTheDocument();
+  await expectNoA11yViolations(screen.container);
 });
 
 test("a draft kept here settles into its line with Edit and Send", async () => {

@@ -1,3 +1,5 @@
+// @vegastack draft-block@0.168.0 sha256-EOogj+ZKx7bW4nPInQGPNZkZ3NKV7K6FPJdRouXloa4=
+
 "use client";
 
 import * as React from "react";

@@ -1,3 +1,5 @@
+// @vegastack svg-block@0.168.0 sha256-3DrDoHbjhh8g/2NFUub+9PE2s45x8uXa1xUn6T0bgtc=
+
 "use client";
 
 import * as React from "react";

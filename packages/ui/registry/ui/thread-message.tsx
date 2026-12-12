@@ -1,3 +1,5 @@
+// @vegastack thread-message@0.168.0 sha256-79bY0jNYBM1TExmTN1u9x6e0fe9iT1BdMJQ113rwSZU=
+
 "use client";
 
 import * as React from "react";
@@ -434,7 +436,7 @@ function QuotedReplyChip({
           title={text}
           onClick={onOpen}
           data-slot="quoted-reply-text"
-          className="h-auto min-w-0 flex-1 justify-start px-0 font-normal text-muted-foreground hover:text-foreground"
+          className="h-6 min-w-0 flex-1 justify-start px-0 font-normal text-muted-foreground hover:text-foreground"
         >
           <span className="min-w-0 truncate">{line}</span>
         </Button>

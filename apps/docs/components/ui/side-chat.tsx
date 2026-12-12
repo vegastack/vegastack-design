@@ -1,0 +1,329 @@
+// @vegastack side-chat@0.168.0 sha256-fG8qiJNQrEtA7fZE0+AT+1Pj6NtpTH8ISdi0A95+uWk=
+
+"use client";
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+import { Check, CornerDownLeft, MessagesSquare, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  ChatComposer,
+  ChatComposerActions,
+  ChatComposerActionsEnd,
+  ChatComposerInput,
+  ChatComposerSubmit,
+} from "@/components/ui/chat-composer";
+import { MarkdownView } from "@/components/ui/markdown-view";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ThreadMessage } from "@/components/ui/thread-message";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+/* ------------------------------------------------------------------------------------------------
+ * SideChat — a short aside with the agent about the thread, over the thread while the work carries
+ * on. An agent reply can be added to the thread. Closed, it leaves one line ("Side chat · 3
+ * messages") that reopens it. Three ways in: SideChatButton beside the composer, Start side chat
+ * on the agent's AgentPromptLine, and Reply on a question.
+ * ----------------------------------------------------------------------------------------------*/
+
+/** One message in a side chat. */
+export interface SideChatMessage {
+  id: string;
+  /** `user` — the person, on the right; `agent` — the agent's reply, as plain text. */
+  role: "user" | "agent";
+  /** The message, as Markdown. */
+  text: string;
+  /** An agent reply already added to the thread: its button reads Added. @default false */
+  added?: boolean;
+}
+
+/** Props accepted by `SideChat`. */
+export interface SideChatProps extends Omit<
+  React.ComponentProps<"div">,
+  "children" | "onSubmit"
+> {
+  /** Whether it is open. */
+  open: boolean;
+  /** Opens or closes it (the close button, Esc). */
+  onOpenChange: (open: boolean) => void;
+  /** The side chat's messages, oldest first. */
+  messages: readonly SideChatMessage[];
+  /** Sends a message; a rejection puts the text back. */
+  onSend: (text: string) => void | boolean | Promise<unknown>;
+  /** Adds an agent reply to the thread. */
+  onAddToThread: (messageId: string) => void;
+  /** A message is on its way or the agent is answering. @default false */
+  pending?: boolean;
+  /** The messages are loading. @default false */
+  loading?: boolean;
+  /** Why the last message didn't go, under the composer. @default undefined */
+  error?: React.ReactNode;
+}
+
+/**
+ * A floating panel over the thread, anchored to the thread view's bottom-right (put it in the
+ * thread view's `relative` box): "Side chat" and close, the messages — the person's as
+ * `ThreadMessage`, the agent's as plain text with Add to thread on hover — and a compact composer.
+ * 384px wide and at most 480px (70% of the viewport) tall; on a phone it spans the width less the
+ * margins. Non-modal: the thread keeps working under it. Esc closes it.
+ *
+ * @example
+ * <SideChat open={open} onOpenChange={setOpen} messages={messages} onSend={send} onAddToThread={add} />
+ */
+function SideChat({
+  open,
+  onOpenChange,
+  messages,
+  onSend,
+  onAddToThread,
+  pending = false,
+  loading = false,
+  error,
+  className,
+  ...props
+}: SideChatProps) {
+  const titleId = React.useId();
+  const endRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (open) endRef.current?.scrollIntoView({ block: "end" });
+  }, [open, messages.length]);
+  if (!open) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      data-slot="side-chat"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.defaultPrevented) {
+          event.stopPropagation();
+          onOpenChange(false);
+        }
+      }}
+      className={cn(
+        "absolute end-4 bottom-4 z-50 flex max-h-[min(480px,70dvh)] w-96 flex-col overflow-hidden rounded-overlay border border-border bg-popover text-popover-foreground shadow-lg max-sm:inset-x-3 max-sm:w-auto",
+        "animate-in fade-in-0 slide-in-from-bottom-2 duration-state ease-enter",
+        className,
+      )}
+      {...props}
+    >
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border ps-4 pe-2">
+        <h2 id={titleId} className="flex-1 text-sm font-semibold">
+          Side chat
+        </h2>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Close side chat"
+          onClick={() => onOpenChange(false)}
+        >
+          <X aria-hidden="true" strokeWidth={1.5} />
+        </Button>
+      </div>
+      <div
+        data-slot="side-chat-messages"
+        role="log"
+        aria-busy={loading || undefined}
+        className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3"
+      >
+        {loading ? (
+          <div aria-hidden="true" className="flex flex-col gap-3">
+            <Skeleton className="h-8 w-2/3 self-end rounded-bubble" />
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-4/5" />
+          </div>
+        ) : messages.length === 0 ? (
+          <p
+            data-slot="side-chat-empty"
+            className="my-auto text-center text-sm text-muted-foreground"
+          >
+            Ask anything about this thread. The work carries on.
+          </p>
+        ) : (
+          messages.map((message) =>
+            message.role === "user" ? (
+              <ThreadMessage key={message.id} side="own" text={message.text} />
+            ) : (
+              <div
+                key={message.id}
+                data-slot="side-chat-reply"
+                className="group/side-chat-reply flex min-w-0 flex-col gap-1"
+              >
+                <MarkdownView typeScale="compact" untrusted>
+                  {message.text}
+                </MarkdownView>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        data-added={message.added ? "" : undefined}
+                        aria-label={
+                          message.added ? "Added to thread" : "Add to thread"
+                        }
+                        aria-disabled={message.added || undefined}
+                        onClick={() => {
+                          if (!message.added) onAddToThread(message.id);
+                        }}
+                        className="opacity-0 transition-opacity duration-instant group-focus-within/side-chat-reply:opacity-100 group-hover/side-chat-reply:opacity-100 data-added:opacity-100 pointer-coarse:opacity-100"
+                      />
+                    }
+                  >
+                    {message.added ? (
+                      <Check
+                        aria-hidden="true"
+                        strokeWidth={1.5}
+                        className="text-check"
+                      />
+                    ) : (
+                      <CornerDownLeft aria-hidden="true" strokeWidth={1.5} />
+                    )}
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {message.added ? "Added" : "Add to thread"}
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            ),
+          )
+        )}
+        <div ref={endRef} />
+      </div>
+      <div className="shrink-0 p-2 pt-0">
+        <ChatComposer
+          onSubmit={onSend}
+          state={pending ? "sending" : "idle"}
+          error={error}
+          autoFocus
+        >
+          <ChatComposerInput placeholder="Ask about this thread…" minRows={1} />
+          <ChatComposerActions>
+            <ChatComposerActionsEnd>
+              <ChatComposerSubmit />
+            </ChatComposerActionsEnd>
+          </ChatComposerActions>
+        </ChatComposer>
+      </div>
+    </div>
+  );
+}
+
+/** Props accepted by `SideChatLine`. */
+export interface SideChatLineProps extends Omit<
+  React.ComponentProps<"button">,
+  "children"
+> {
+  /** How many messages the side chat holds. */
+  count: number;
+}
+
+/**
+ * The closed side chat's line in the thread: "Side chat · 3 messages". A click reopens it.
+ *
+ * @example
+ * <SideChatLine count={3} onClick={() => setOpen(true)} />
+ */
+function SideChatLine({ count, className, ...props }: SideChatLineProps) {
+  return (
+    <Button
+      variant="ghost"
+      data-slot="side-chat-line"
+      className={cn(
+        "h-8 w-fit max-w-full justify-start gap-2 rounded-control bg-muted px-3 font-normal text-muted-foreground hover:text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <MessagesSquare aria-hidden="true" strokeWidth={1.5} />
+      <span className="truncate">
+        Side chat · {count === 1 ? "1 message" : `${count} messages`}
+      </span>
+    </Button>
+  );
+}
+
+/**
+ * The composer's Side chat button, in `ChatComposerActionsStart`: ghost, 32px, with its icon.
+ *
+ * @example
+ * <ChatComposerActionsStart><SideChatButton onClick={() => setOpen(true)} /></ChatComposerActionsStart>
+ */
+function SideChatButton({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"button">, "children">) {
+  return (
+    <Button
+      variant="ghost"
+      data-slot="side-chat-button"
+      className={cn("text-muted-foreground", className)}
+      {...props}
+    >
+      <MessagesSquare aria-hidden="true" strokeWidth={1.5} />
+      Side chat
+    </Button>
+  );
+}
+
+/** Props accepted by `AgentPromptLine`. */
+export interface AgentPromptLineProps extends Omit<
+  React.ComponentProps<"div">,
+  "children"
+> {
+  /** The agent's one sentence ("I read this as the Pune site — say if you meant Mumbai."). */
+  text: React.ReactNode;
+  /** Starts a side chat about it. */
+  onStart: () => void;
+  /** The reading it went with, once settled without a side chat: "Went with: <reading>". @default undefined */
+  wentWith?: React.ReactNode;
+}
+
+/**
+ * The agent's prompt in the thread: its one sentence and Start side chat, on a hairline line. When
+ * the person didn't start one it settles to "Went with: <best reading>".
+ *
+ * @example
+ * <AgentPromptLine text="I read this as the Pune site." onStart={() => openSideChat()} />
+ */
+function AgentPromptLine({
+  text,
+  onStart,
+  wentWith,
+  className,
+  ...props
+}: AgentPromptLineProps) {
+  if (wentWith != null)
+    return (
+      <p
+        data-slot="agent-prompt-line"
+        data-state="settled"
+        className={cn("px-1 text-sm text-muted-foreground", className)}
+        {...props}
+      >
+        Went with: {wentWith}
+      </p>
+    );
+  return (
+    <div
+      data-slot="agent-prompt-line"
+      data-state="open"
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-block border border-chat-hairline bg-chat-card px-3 py-2 text-sm",
+        className,
+      )}
+      {...props}
+    >
+      <p className="min-w-0 flex-1 text-foreground">{text}</p>
+      <Button variant="outline" size="sm" onClick={onStart}>
+        Start side chat
+      </Button>
+    </div>
+  );
+}
+
+export { SideChat, SideChatLine, SideChatButton, AgentPromptLine };

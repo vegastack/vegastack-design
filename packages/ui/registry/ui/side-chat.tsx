@@ -1,3 +1,5 @@
+// @vegastack side-chat@0.168.0 sha256-fG8qiJNQrEtA7fZE0+AT+1Pj6NtpTH8ISdi0A95+uWk=
+
 "use client";
 
 import * as React from "react";

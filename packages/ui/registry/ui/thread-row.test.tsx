@@ -42,19 +42,19 @@ test("an automation's row reads Last run · Next, or what is missing", () => {
       },
       opts,
     ),
-  ).toMatch(/^Last run Today.+ · Next Tomorrow.+$/);
+  ).toMatch(/^Last run Today.+ · Next Tomorrow.+$/);
   expect(
     automationLine(
       { ...base, lastRunAt: null, nextRunAt: "2026-12-13T09:00:00Z" },
       opts,
     ),
-  ).toMatch(/^Not run yet · Next Tomorrow/);
+  ).toMatch(/^Not run yet · Next Tomorrow/);
   expect(
     automationLine(
       { ...base, lastRunAt: "2026-12-12T09:00:00Z", nextRunAt: null },
       opts,
     ),
-  ).toMatch(/^Last run Today.+ · Not scheduled$/);
+  ).toMatch(/^Last run Today.+ · Not scheduled$/);
   expect(
     automationLine(
       {
@@ -65,7 +65,7 @@ test("an automation's row reads Last run · Next, or what is missing", () => {
       },
       opts,
     ),
-  ).toMatch(/^Last run Today.+ · Paused$/);
+  ).toMatch(/^Last run Today.+ · Paused$/);
 });
 
 test("the menu lists its actions in the fixed order, whatever order they come in", async () => {

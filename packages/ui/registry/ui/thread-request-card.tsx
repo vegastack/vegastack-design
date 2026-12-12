@@ -1,3 +1,5 @@
+// @vegastack thread-request-card@0.168.0 sha256-ZSQMErX/bZZog30bwwM2zgHRJj9TOqcAHKetk44/YoQ=
+
 "use client";
 
 import * as React from "react";

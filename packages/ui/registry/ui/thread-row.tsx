@@ -1,3 +1,5 @@
+// @vegastack thread-row@0.168.0 sha256-eF3YNeqw/5FtRgJoFXdIzc3nFkd5uRqX27z1Ocn1UUI=
+
 "use client";
 
 import * as React from "react";
@@ -237,7 +239,7 @@ function StatusSlot({
         <span
           data-slot="thread-row-status"
           data-status="waiting"
-          className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+          className="min-w-0 truncate text-xs text-muted-foreground tabular-nums"
         >
           Waiting until{" "}
           {dayDelta(status.until, options) === 0
@@ -371,7 +373,7 @@ function ThreadRow({
             href={href}
             data-slot="thread-row-link"
             aria-current={selected ? "page" : undefined}
-            className="min-w-0 flex-1 truncate text-sm font-medium text-foreground no-underline outline-none after:absolute after:inset-0 after:content-[''] max-sm:line-clamp-2 max-sm:whitespace-normal"
+            className="-my-0.5 min-w-0 flex-1 truncate py-0.5 text-sm font-medium text-foreground no-underline outline-none after:absolute after:inset-0 after:content-[''] max-sm:line-clamp-2 max-sm:whitespace-normal"
           >
             {name}
             {shown?.kind === "unread" ? (
@@ -450,7 +452,7 @@ function ThreadRow({
         </div>
       </div>
       {shown || ordered.length ? (
-        <div className="flex h-5 shrink-0 items-center gap-1 self-center">
+        <div className="flex h-5 max-w-[45%] min-w-0 shrink-0 items-center gap-1 self-center">
           {shown ? <StatusSlot status={shown} options={options} /> : null}
           {ordered.length ? (
             <DropdownMenu>

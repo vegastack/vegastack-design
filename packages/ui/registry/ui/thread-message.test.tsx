@@ -29,7 +29,7 @@ test("your own message offers Edit, then Copy; someone else's carries their name
     b.getAttribute("aria-label"),
   );
   expect(ownButtons).toEqual(["Edit message", "Copy message"]);
-  expect(other).toHaveTextContent("Priya Shah");
+  expect(other!.textContent).toContain("Priya Shah");
   expect(other!.querySelector('[aria-label="Edit message"]')).toBeNull();
   await expectNoA11yViolations(screen.container);
 });
@@ -64,7 +64,7 @@ test("the quote chip reads Quoting <name> and × removes it", async () => {
       onRemove={onRemove}
     />,
   );
-  await expect.element(screen.getByText(/Quoting/)).toHaveTextContent(/Scout/);
+  expect(screen.container.textContent).toMatch(/Quoting\s*Scout/);
   await screen.getByRole("button", { name: "Remove quote" }).click();
   expect(onRemove).toHaveBeenCalledOnce();
 });

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7f9f4b8a031ca842ed5011d111f397cf7d7d1130c3877d74add2465a3dce10e8",
+  "contractSha256": "42ea731b29df19a0c73ef924dc86a76f63e829a927c0204156036bf5e1dd5e04",
   "inventory": {
-    "expected": 872,
-    "actual": 872,
-    "unique": 872
+    "expected": 880,
+    "actual": 880,
+    "unique": 880
   },
   "classes": {
-    "components": 269,
+    "components": 277,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -275,8 +275,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 53,
-      "actual": 53,
+      "expected": 61,
+      "actual": 61,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -307,6 +307,7 @@
         "delegate-popover",
         "delegate-row",
         "digest-group",
+        "draft-block",
         "effect-pill",
         "file-preview",
         "for-you-card",
@@ -320,14 +321,21 @@
         "questionnaire",
         "request-status-chip",
         "resource-pill",
+        "review-block",
         "routine-row",
         "run-timeline",
         "run-usage",
         "shell-assistant",
+        "side-chat",
         "source-list",
         "status-glyph",
+        "svg-block",
         "task-list",
         "text-spinner",
+        "thread-block",
+        "thread-message",
+        "thread-request-card",
+        "thread-row",
         "tool-call-chip",
         "tool-permission-list",
         "transcript"
@@ -918,7 +926,7 @@
       ]
     }
   },
-  "componentRoutes": 263,
+  "componentRoutes": 271,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }
