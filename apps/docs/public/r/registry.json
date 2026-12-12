@@ -294,7 +294,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.160.0",
-        "integrity": "sha256-RUFMyL4Uw5aieUXM92dB6+XL7kG2sNzkndS9fB/YfO4="
+        "integrity": "sha256-n6Tvn+pwEW5GZuEWoALZhmEnSocjCIXQ14oNiPJtpfY="
       }
     },
     {

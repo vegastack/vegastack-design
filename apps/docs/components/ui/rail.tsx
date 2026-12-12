@@ -1,4 +1,4 @@
-// @vegastack rail@0.160.0 sha256-RUFMyL4Uw5aieUXM92dB6+XL7kG2sNzkndS9fB/YfO4=
+// @vegastack rail@0.160.0 sha256-n6Tvn+pwEW5GZuEWoALZhmEnSocjCIXQ14oNiPJtpfY=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
