@@ -305,6 +305,25 @@ author's name — a person's or an agent's — opens their hover card.
 
 <ComponentPreview name="commentsAgent" file="components/preview/comments.tsx" />
 
+### An agent's thread
+
+Each agent on a task has one thread. Pass `owner` (its name and face) and the thread gets a header
+row above the first comment: the agent's face, its name, then "Thread · 2 replies". It shows no
+state word and no status line; what the agent is doing is on its
+[Contributor row](/docs/components/contributor-row). `replyNote` is one line above the reply box,
+such as "Send back to Scout · the task leaves In review", and `composer`'s `placeholder` and
+`submitLabel` name the box and its button.
+
+When the task is marked Done the app resolves each agent's thread, with `resolved.by` set to `null`.
+With `foldResolved` a resolved thread folds to one row, "Thread resolved · 2 replies", a button
+that opens it again; without `owner` the same row shows the words alone. A resolved thread that
+doesn't fold reads "Resolved" and its time when no person resolved it.
+
+<ComponentPreview
+  name="commentsAgentThread"
+  file="components/preview/comments.tsx"
+/>
+
 ### Something still answering
 
 While an agent answers in a thread, pass a `CommentWorkingRow` in `working`: it sits under the last
@@ -378,6 +397,8 @@ threads (`LoadMore`'s `skeleton`). `CommentListSkeleton` is the whole list's fir
 - A thread is an `article` named for its first comment's author; its first comment's ✓ is a
   button named "Resolve" (a hover action, shown on focus), and the reply box is a textbox named "Reply". In a compact thread, Reply is a button
   that stays in the tab order while hidden and shows on focus.
+- A folding resolved thread's row ("Thread resolved · 2 replies") is a button with
+  `aria-expanded`; an agent's face in a thread header is decoration, and its name is the words.
 
 | Key                               | Action                            |
 | --------------------------------- | --------------------------------- |

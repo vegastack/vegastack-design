@@ -444,6 +444,7 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/attachment",
         "@vegastack/button",
         "@vegastack/date-time",
@@ -473,7 +474,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.163.0",
-        "integrity": "sha256-bGHABr4qmJHgTy5hmMXhrgZ3J3E8X58QDy5U+QHWPbQ="
+        "integrity": "sha256-JXEL2XUe5oJDxUuVpnHyHV8EZ0tTQvO5693+T9tGmYM="
       }
     },
     {
@@ -20626,7 +20627,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-CV08h3y00il3up4Rdyj4W6bwB29O4DrQCnfNfNVn6/k="
+        "integrity": "sha256-vS51NcOIaTBzzS9vLP5DrkZ9arwGUJDOWjKSZorwl68="
       }
     },
     {
@@ -21068,7 +21069,7 @@
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
         "version": "0.160.0",
-        "integrity": "sha256-UlNneFx2Se9m0yChaSDVFFiB6WBzzqU9dGh9lAuLmP8="
+        "integrity": "sha256-v7zqtzpGhYBKwNxUB0bSkRF3DMIzEF96bW7DXB4qaUw="
       }
     },
     {
@@ -21802,7 +21803,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.160.0",
-        "integrity": "sha256-yKgzcijA+ERw3aIMv7b/rbGcKlg63CNlNZBQAyupomg="
+        "integrity": "sha256-S3ZzUs4ZoYiJGbQ9XiLStpqPwt7KT1aOiMc/B/dxylk="
       }
     },
     {
@@ -24951,7 +24952,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.135.0",
-        "integrity": "sha256-m9hFij51MHwh1NHmZwGdvh024e5w5W1WdzOtoQbRuJQ="
+        "integrity": "sha256-lHW7VEXzNanrwPceAKAyre6bqQlIAetsPbka58na7Yg="
       }
     },
     {
@@ -25496,6 +25497,7 @@
         "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
+        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
@@ -25512,7 +25514,42 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.163.0",
-        "integrity": "sha256-57mnnX2FvAN6htV/aR0gMX8hjU3s6TeYMz8vFCIIjdE="
+        "integrity": "sha256-TBi1mqY78xfUYz+6zpJsPF+HBx9Zk+wTSTD5XjUeGSo="
+      }
+    },
+    {
+      "name": "contributor-row",
+      "type": "registry:ui",
+      "title": "Contributor Row",
+      "description": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/agent-panel",
+        "@vegastack/button",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/contributor-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/contributor-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
+        "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
+        "version": "0.166.0",
+        "integrity": "sha256-0TUYBtnDbCF5mSjF4+MXDTCkI7X0hlg2lXm0pRtcfZ8="
       }
     },
     {

@@ -73,6 +73,7 @@ export function agentPanel(): ReactNode {
   // The task page's rail card while the agent works: Stop, steer, reply, undo a run. The page has
   // its own Activity feed, so the card drops Latest and keeps one compact Runs line.
   const [state, setState] = useState<AgentState>("working");
+  const [removed, setRemoved] = useState(false);
   const [instructions, setInstructions] = useState(
     "Draft the proposal from M-15.",
   );
@@ -80,49 +81,56 @@ export function agentPanel(): ReactNode {
   return (
     <Wrapper className="items-start">
       <Rail>
-        <AgentPanel
-          agent={claude}
-          state={state}
-          now={NOW}
-          startedAt={NOW - 4 * MINUTE}
-          progress="Reading the 3 linked pages…"
-          stoppedBy="Priya"
-          finishedAt={NOW}
-          changeCount={3}
-          instructions={instructions}
-          onInstructionsChange={setInstructions}
-          latest={events}
-          showLatest={false}
-          onReply={(text) =>
-            setEvents((list) => [
-              {
-                id: String(list.length + 1),
-                kind: "message",
-                text: `You: ${text}`,
-                at: NOW,
-              },
-              ...list,
-            ])
-          }
-          runs={runs}
-          runsLayout="line"
-          onOpenAgent={noop}
-          onChangeAgent={noop}
-          onStop={() => setState("stopped")}
-          onRemove={() => setState("none")}
-          onDelegateAgain={() => setState("working")}
-        />
-        {state === "none" ? (
-          <AgentSlot onClick={() => setState("working")} />
-        ) : null}
+        {removed ? (
+          <AgentSlot
+            onClick={() => {
+              setRemoved(false);
+              setState("working");
+            }}
+          />
+        ) : (
+          <AgentPanel
+            agent={claude}
+            state={state}
+            now={NOW}
+            startedAt={NOW - 4 * MINUTE}
+            progress="Reading the 3 linked pages…"
+            stoppedBy="Priya"
+            finishedAt={NOW}
+            changeCount={3}
+            instructions={instructions}
+            onInstructionsChange={setInstructions}
+            latest={events}
+            showLatest={false}
+            onReply={(text) =>
+              setEvents((list) => [
+                {
+                  id: String(list.length + 1),
+                  kind: "message",
+                  text: `You: ${text}`,
+                  at: NOW,
+                },
+                ...list,
+              ])
+            }
+            runs={runs}
+            runsLayout="line"
+            onOpenAgent={noop}
+            onChangeAgent={noop}
+            onStop={() => setState("needs-you")}
+            onRemove={() => setRemoved(true)}
+            onDelegateAgain={() => setState("working")}
+          />
+        )}
       </Rail>
     </Wrapper>
   );
 }
 
 export function agentPanelStates(): ReactNode {
-  // Every state of the same card (mockup §3): queued, needs you, approval, failed, blocked,
-  // done, stopped — and a finished card whose agent was disconnected since.
+  // The four states of the same card: Queued, Working, Needs you with each reason it can carry (a
+  // question, an approval, a failure, a missing access, a pause, a stop), Done — and a Done card
+  // whose agent was disconnected since.
   return (
     <Wrapper className="grid items-start justify-items-center gap-4 md:grid-cols-2 xl:grid-cols-3">
       <AgentPanel
@@ -145,7 +153,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="question"
+        state="needs-you"
         now={NOW}
         question="Which price list — v2 or the client's?"
         choices={[{ value: "v2" }, { value: "client", label: "Client's" }]}
@@ -156,7 +164,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="approval"
+        state="needs-you"
         now={NOW}
         approval="Move 3 tasks to Trash"
         onApprove={noop}
@@ -165,7 +173,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="failed"
+        state="needs-you"
         now={NOW}
         error="Couldn't open M-15 — no access."
         onRetry={noop}
@@ -174,7 +182,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="blocked"
+        state="needs-you"
         now={NOW}
         blockedReason="Its sign-in expired."
         onReconnect={noop}
@@ -202,7 +210,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="stopped"
+        state="needs-you"
         now={NOW}
         stoppedBy="Priya"
         finishedAt={NOW - 24 * 60 * MINUTE}
@@ -222,24 +230,16 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="quiet"
+        state="working"
         now={NOW}
         startedAt={NOW - 45 * MINUTE}
-        lastUpdateAt={NOW - 30 * MINUTE}
+        progress="Checking the prices against v2…"
         onStop={noop}
       />
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="not-started"
-        now={NOW}
-        queuedHint="Starts when Claude Code next checks in."
-        onStop={noop}
-      />
-      <AgentPanel
-        className="w-full max-w-80"
-        agent={claude}
-        state="paused"
+        state="needs-you"
         now={NOW}
         pausedReason="Reached its usage limit."
         onResume={noop}
@@ -247,7 +247,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="approval"
+        state="needs-you"
         now={NOW}
         approval="Wants to share Quotation.xlsx with Acme."
         onReview={noop}
@@ -255,7 +255,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="blocked"
+        state="needs-you"
         now={NOW}
         blockedReason="Can't see Showroom yet."
         onGiveAccess={noop}
@@ -263,7 +263,7 @@ export function agentPanelStates(): ReactNode {
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}
-        state="no-action"
+        state="done"
         now={NOW}
         finishedAt={NOW - 60 * MINUTE}
         summary="Nothing new in Sales East since Friday."
@@ -284,7 +284,7 @@ export function agentPanelStates(): ReactNode {
 }
 
 export function agentPanelSection(): ReactNode {
-  // The peek's section: the one-line summary in its header, open unless done or stopped.
+  // The peek's section: the one-line summary in its header, open unless Done.
   return (
     <Wrapper className="flex-col items-stretch">
       <div className="mx-auto flex w-full max-w-160 flex-col gap-3">
@@ -308,7 +308,7 @@ export function agentPanelSection(): ReactNode {
         <AgentPanel
           variant="section"
           agent={claude}
-          state="question"
+          state="needs-you"
           now={NOW}
           question="Which price list — v2 or the client's?"
           choices={[{ value: "v2" }, { value: "client", label: "Client's" }]}
@@ -364,40 +364,28 @@ export function agentPanelSlot(): ReactNode {
           <PropertyValue>
             <AgentSlot
               agent={{ name: "Claude Code with a long agent name" }}
-              state="question"
+              state="needs-you"
             />
           </PropertyValue>
         </PropertyRow>
       </PropertyList>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
+          <AgentChip agent={claude} state="queued" />
           <AgentChip agent={claude} state="working" />
-          <AgentChip agent={claude} state="question" />
-          <AgentChip agent={claude} state="failed" />
+          <AgentChip agent={claude} state="needs-you" />
+          <AgentChip agent={claude} state="done" />
           <AgentChip />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          {(
-            [
-              "queued",
-              "not-started",
-              "working",
-              "quiet",
-              "question",
-              "approval",
-              "paused",
-              "blocked",
-              "failed",
-              "done",
-              "no-action",
-              "stopped",
-            ] as const
-          ).map((state) => (
-            <AgentStateBadge key={state} state={state} />
-          ))}
+          {(["queued", "working", "needs-you", "done"] as const).map(
+            (state) => (
+              <AgentStateBadge key={state} state={state} />
+            ),
+          )}
         </div>
         <div className="flex items-center gap-4">
-          {(["working", "question", "failed"] as const).map((state) => (
+          {(["working", "needs-you"] as const).map((state) => (
             <span key={state} className="flex items-center gap-1">
               <PersonAvatar person={priya} />
               <AgentStateRing state={state}>

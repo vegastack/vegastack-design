@@ -428,13 +428,13 @@ export function personHoverCardIndicators(): ReactNode {
         ))}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-4">
-        <AgentStateRing state="question">
+        <AgentStateRing state="needs-you">
           <PersonAvatar size="default" person={AGENTS[0]!} />
         </AgentStateRing>
-        <AgentStateRing state="failed">
+        <AgentStateRing state="working">
           <PersonAvatar size="default" person={AGENTS[1]!} />
         </AgentStateRing>
-        <AgentStateRing state="question">
+        <AgentStateRing state="needs-you">
           <PersonAvatar
             size="default"
             person={{ name: "Asha Rao", hue: "blue" }}
@@ -450,7 +450,7 @@ export function personHoverCardIndicators(): ReactNode {
         <div className="flex h-5 min-w-0 items-center gap-1.5">
           <PersonAvatar size="2xs" person={AGENTS[0]!} />
           <PersonName person={AGENTS[0]!} className="min-w-0 truncate" />
-          <AgentStateBadge state="question" iconOnly />
+          <AgentStateBadge state="needs-you" iconOnly />
         </div>
         {[240, 170, 120].map((width) => (
           <div
@@ -461,8 +461,8 @@ export function personHoverCardIndicators(): ReactNode {
             <PersonAvatar size="xs" person={AGENTS[3]!} />
             <span className="min-w-0 truncate">Atlas reviewer</span>
             <AgentStateBadge
-              state="approval"
-              stateLabels={{ approval: "Waiting for your approval" }}
+              state="needs-you"
+              stateLabels={{ "needs-you": "Waiting for your approval" }}
             />
           </div>
         ))}

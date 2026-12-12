@@ -908,6 +908,12 @@
       "source": "Regent product-cohesion W1-DS3 item 12 (UXP-08), approved by the operator 2026-10-27",
       "rationale": "Upstream ships no block chrome; a small composition of Button, Tooltip and DropdownMenu with no patch."
     },
+    "contributor-row": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-8 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no task-contributor row. A composition of our agent-face, agent-panel's AgentStateBadge, text-spinner and truncated-text with upstream button and tooltip: one 36px row for a person or an agent, After <agent> and Start now while queued, a one-line status, a hover-revealed remove, and the task's summary line led by the most urgent state; no patch."
+    },
     "agent-panel": {
       "disposition": "keep",
       "family": "chat",
