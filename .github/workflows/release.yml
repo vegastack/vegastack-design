@@ -232,7 +232,7 @@ jobs:
   # `ds-release` dispatch; its schedule there drops to a daily fallback once dispatches arrive. The
   # token is an installation token of the existing VegaStack (Dev) App (installed on every vegastack
   # repo, contents write, which `repository_dispatch` needs), scoped here to the web repo alone:
-  # variable NOTIFY_APP_ID and secret NOTIFY_APP_PRIVATE_KEY in the `release` environment, placed by
+  # variable VEGASTACK_APP_ID and secret VEGASTACK_APP_PRIVATE_KEY in the `release` environment, placed by
   # the operator. Unconfigured or failing, it never fails the release.
   notify-apps:
     name: Tell the apps a release is live
@@ -252,19 +252,19 @@ jobs:
       - name: Configured?
         id: configured
         env:
-          APP_ID: ${{ vars.NOTIFY_APP_ID }}
-          HAS_KEY: ${{ secrets.NOTIFY_APP_PRIVATE_KEY != '' }}
+          APP_ID: ${{ vars.VEGASTACK_APP_ID }}
+          HAS_KEY: ${{ secrets.VEGASTACK_APP_PRIVATE_KEY != '' }}
         run: |
           if [ -n "$APP_ID" ] && [ "$HAS_KEY" = true ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
-            echo "::notice::NOTIFY_APP_ID / NOTIFY_APP_PRIVATE_KEY are not set in the release environment; the web app's scheduled pull picks this release up"
+            echo "::notice::VEGASTACK_APP_ID / VEGASTACK_APP_PRIVATE_KEY are not set in the release environment; the web app's scheduled pull picks this release up"
           fi
       - name: Mint the dispatch token
         id: app-token
         if: steps.configured.outputs.ok == 'true'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          app-id: ${{ vars.NOTIFY_APP_ID }}
-          private-key: ${{ secrets.NOTIFY_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.VEGASTACK_APP_ID }}
+          private-key: ${{ secrets.VEGASTACK_APP_PRIVATE_KEY }}
           owner: vegastack
           repositories: engg-clients-regent-ai-platform-web-app-v2
           permission-contents: write
