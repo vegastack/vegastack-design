@@ -1,3 +1,4 @@
+import "../../test/geometry.css";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";

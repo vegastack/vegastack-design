@@ -26493,7 +26493,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.169.0",
-        "integrity": "sha256-pPhRHWPI7Mf7V4hCamTMRfCSC9iXzbYPQ+sSClB5CqI="
+        "integrity": "sha256-bhHu8astHHN3nMYAHvdqsLGBE1+1aTydtGY0Rc5vtsw="
       }
     },
     {

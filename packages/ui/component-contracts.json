@@ -60183,6 +60183,7 @@
               "values": [
                 "confirm-row",
                 "confirm-row-actions",
+                "confirm-row-body",
                 "confirm-row-icon",
                 "confirm-row-note",
                 "confirm-row-quote",

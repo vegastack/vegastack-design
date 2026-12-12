@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.169.0 sha256-pPhRHWPI7Mf7V4hCamTMRfCSC9iXzbYPQ+sSClB5CqI=
+// @vegastack confirm-row@0.169.0 sha256-bhHu8astHHN3nMYAHvdqsLGBE1+1aTydtGY0Rc5vtsw=
 
 "use client";
 
@@ -179,28 +179,28 @@ export function ConfirmRow({
           {icon}
         </span>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-1">
-        <p className="min-w-0 text-sm">
-          {onOpen ? (
-            <span
-              role="button"
-              tabIndex={0}
-              data-slot="confirm-row-title"
-              className="rounded-inline font-medium"
-              onKeyDown={(event) => {
+      <div
+        data-slot="confirm-row-body"
+        // The row's keyboard handle: its text is one button that opens it, as a tap on the row does.
+        {...(onOpen
+          ? {
+              role: "button",
+              tabIndex: 0,
+              onKeyDown: (event: React.KeyboardEvent) => {
+                if (event.target !== event.currentTarget) return;
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   onOpen();
                 }
-              }}
-            >
-              {title}
-            </span>
-          ) : (
-            <span data-slot="confirm-row-title" className="font-medium">
-              {title}
-            </span>
-          )}
+              },
+            }
+          : {})}
+        className="flex min-h-7 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-block py-1"
+      >
+        <p className="min-w-0 text-sm">
+          <span data-slot="confirm-row-title" className="font-medium">
+            {title}
+          </span>
           {change ? (
             <>
               {" "}

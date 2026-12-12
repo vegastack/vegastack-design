@@ -5,7 +5,7 @@ audience: public
 registry: confirm-row
 status: stable
 since: 0.169.0
-a11y: two named buttons; the title opens the row by keyboard
+a11y: two named buttons; the row text opens it by keyboard
 preview: confirmRow
 ---
 
@@ -104,12 +104,12 @@ flight. Settled rows dim.
 ## Accessibility
 
 - Dismiss and Confirm are named buttons; while one runs it is `aria-busy` and both are off.
-- The title is the row's keyboard handle: Enter or Space on it opens the row, as a tap does.
+- The row's text is its keyboard handle, one button: Enter or Space on it opens the row, as a tap does.
 - The strip is a section named by its header.
 
 | Key                                 | Action                          |
 | ----------------------------------- | ------------------------------- |
-| <kbd>Tab</kbd>                      | Move to the title and buttons   |
+| <kbd>Tab</kbd>                      | Move to the text and buttons    |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the row, or press a button |
 
 <StatesTested name="confirm-row" />
