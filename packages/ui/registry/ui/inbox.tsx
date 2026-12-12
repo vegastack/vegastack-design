@@ -1,4 +1,4 @@
-// @vegastack inbox@0.160.0 sha256-hXjakI838AOP7Ly6+YSj3AEXMuuC12Ptk5af419ySNc=
+// @vegastack inbox@0.160.0 sha256-jFZwZleAic2ZYWBYJaIjceBRH5BplZ/lWsz87LCEsE8=
 
 "use client";
 
@@ -1850,7 +1850,10 @@ export interface InboxRowProps extends Omit<
 > {
   /** The item's id: the {@link Inbox}'s active row, J / K and `onOpen`. */
   value: string;
-  /** Opens the item. */
+  /**
+   * Opens the item; without it the row opens through the {@link Inbox}'s `onOpen`.
+   * @default undefined
+   */
   onOpen?: () => void;
   /** The kind: picks the tile's icon and is never printed (its word is in `kindLine`). */
   label: InboxLabel;
@@ -2152,7 +2155,10 @@ export interface InboxUpdateGroupProps extends Omit<
   latest: InboxUpdateLatest;
   /** How many more lines it holds (`count − 1`): "3 more". */
   more: number;
-  /** Opens the group: the caller lists its lines with {@link InboxUpdateLine}. */
+  /**
+   * Opens the group: the caller lists its lines with {@link InboxUpdateLine}.
+   * @default undefined
+   */
   onOpen?: () => void;
 }
 
