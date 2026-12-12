@@ -2603,7 +2603,6 @@
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
-        "@vegastack/agent-face",
         "@vegastack/text-spinner"
       ],
       "npmDependencies": [
@@ -2727,7 +2726,7 @@
       "title": "Contributor Row",
       "summary": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
       "status": "stable",
-      "since": "0.166.0",
+      "since": "0.165.0",
       "family": "chat",
       "wave": "AI/chat",
       "sourceFiles": ["packages/ui/registry/ui/contributor-row.tsx"],
@@ -13826,9 +13825,7 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/field",
-        "@vegastack/agent-face",
-        "@vegastack/person-hover-card"
+        "@vegastack/agent-face"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -58333,7 +58330,7 @@
       "title": "Home",
       "summary": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the serif HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
       "status": "stable",
-      "since": "0.167.0",
+      "since": "0.165.0",
       "family": "data-display",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/home.tsx"],

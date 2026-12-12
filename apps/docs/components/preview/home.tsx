@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { FileText, Zap } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
-import { PersonName } from "@/components/ui/person-avatar";
+import { PersonName } from "@/components/ui/person-hover-card";
 import type { RequestAnswer } from "@/components/ui/respond";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
 import type { SnoozeChoice } from "@/components/ui/snooze-menu";

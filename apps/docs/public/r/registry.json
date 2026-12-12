@@ -25548,8 +25548,8 @@
       "meta": {
         "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
         "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
-        "version": "0.166.0",
-        "integrity": "sha256-0TUYBtnDbCF5mSjF4+MXDTCkI7X0hlg2lXm0pRtcfZ8="
+        "version": "0.165.0",
+        "integrity": "sha256-OSs/pDHnyht7S7Lrx2QXNgAPYviwLXXgnoLXj9U6kWE="
       }
     },
     {
@@ -26062,8 +26062,8 @@
       "meta": {
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
-        "version": "0.167.0",
-        "integrity": "sha256-kLAGx8w2XediXqA2Z1A0mFTpmlyzCeiGxOUFKpRkjjY="
+        "version": "0.165.0",
+        "integrity": "sha256-gNHjex7MWrfwGLtyDYRfMX3zw9DZCgvI9xlmsFEY7uE="
       }
     },
     {
