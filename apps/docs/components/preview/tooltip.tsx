@@ -98,6 +98,33 @@ export function tooltipWithKeyboardShortcut(): ReactNode {
   );
 }
 
+/**
+ * `shortcut` draws the key after the text as `Kbd`: one key ("R"), or a chord in order. A
+ * `Button` has no tooltip prop, so wrap it in `Tooltip` and give the trigger `aria-keyshortcuts`.
+ */
+export function tooltipShortcut(): ReactNode {
+  return (
+    <Wrapper className="min-h-40">
+      <TooltipProvider>
+        <Tooltip defaultOpen>
+          <TooltipTrigger render={<Button aria-keyshortcuts="R" />}>
+            Respond
+          </TooltipTrigger>
+          <TooltipContent shortcut="R">Respond</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={<Button variant="outline" aria-keyshortcuts="Meta+K" />}
+          >
+            Search
+          </TooltipTrigger>
+          <TooltipContent shortcut={["⌘", "K"]}>Search</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    </Wrapper>
+  );
+}
+
 export function tooltipDisabledButton(): ReactNode {
   return (
     <Wrapper className="min-h-40">

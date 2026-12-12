@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.160.0 sha256-yiMf3HJwgs756CaCsrqNK+IoTFIzng0dOuHvf+oARI0=
+// @vegastack notifications-01@0.160.0 sha256-BG2qoe152fo/+M1AhEK/TwdfH9MUTuL6nLAni5RAxY4=
 
 "use client";
 
@@ -164,7 +164,7 @@ function Row({
 
 /**
  * The Inbox: a side `Sheet` holding the `Inbox` panel — "Mark all read" and a ⋯ menu in the
- * header, For you · Updates · Archived tabs, rows grouped by day (Today,
+ * header, For you · Updates · Done tabs, rows grouped by day (Today,
  * Yesterday, This week, Last week, Earlier), each row one link with an avatar or icon, an unread
  * tint, a rich title, a grouped row's actors and expandable updates, the time over its read toggle
  * and ⋯, and optional action chips; J / K walk the rows. The list pages 15 rows
@@ -197,9 +197,7 @@ export function InboxSheet({
   const unread = notifications.filter((n) => n.unread).length;
   // For you: what a person did to or asked of you; Updates: everything else you follow.
   const inTab = (n: InboxNotification) =>
-    tab === "archived"
-      ? !!n.archived
-      : !n.archived && (tab === "for-you") === !!n.actor;
+    tab === "done" ? !!n.done : !n.done && (tab === "for-you") === !!n.actor;
   const visible = notifications.filter(inTab);
 
   let body: React.ReactNode;
@@ -215,11 +213,8 @@ export function InboxSheet({
     );
   } else if (visible.length === 0) {
     body =
-      tab === "archived" ? (
-        <InboxEmpty
-          title="Nothing archived"
-          description="Archive a notification from its ⋯ menu to keep it here."
-        />
+      tab === "done" ? (
+        <InboxEmpty title="Nothing done yet" />
       ) : (
         <InboxEmpty
           title="No notifications"

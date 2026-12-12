@@ -265,6 +265,12 @@
       "family": "media",
       "source": "extras.md"
     },
+    "list-error": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no failed-load state. InboxError made general for every list: an alert with what did not load and one upstream outline button reading Retry that shows its progress in place; no patch."
+    },
     "info-hint": {
       "disposition": "keep",
       "family": "overlay",
@@ -393,6 +399,18 @@
       "family": "overlay",
       "source": "Operator brief 2026-10-01 (Regent access, spaces and sharing \u2014 Phase DS, implementation.md \u00a74) \u2014 approved by MK 2026-10-01 (A11: DS patch releases approved)",
       "rationale": "Upstream ships no access-level menu. A recipe over upstream dropdown-menu (radio items with ItemTitle + ItemDescription, API-19) and button, with a read-only text mode; no patch."
+    },
+    "respond": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no request answer surface. RespondMenu is the one filled Respond over upstream dropdown-menu (an answer per row with its line, ItemTitle + ItemDescription) and the responsive-dialog sheet at phone width; RespondStep continues an answer in place with upstream textarea, input, radio-group, the date-picker calendar and the people-picker list; AnswerPair is two upstream buttons; no patch."
+    },
+    "snooze-menu": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no snooze menu. The served choices with their return times over upstream dropdown-menu (the responsive-dialog sheet at phone width), and Pick a time with the date-picker calendar and time-field up to a limit; no patch."
     },
     "permission-table": {
       "disposition": "keep",

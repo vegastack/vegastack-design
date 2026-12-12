@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.160.0 sha256-B9hIGoQnuQ6EG87gDsRA9+AT4Ln/7GKSN8H+eia+qb8=
+// @vegastack for-you-card@0.160.0 sha256-QPbVYMyFJtxd7iVV0PdzWUnExKGcwgsllH6bmADcbkk=
 
 "use client";
 
@@ -35,7 +35,7 @@ import {
   InboxRowMenu,
   InboxRowTitle,
   useInboxRow,
-  type InboxRow,
+  type InboxRowState,
 } from "@/components/ui/inbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusGlyph } from "@/components/ui/status-glyph";
@@ -368,7 +368,7 @@ function CardMore({
   hold,
   title,
 }: {
-  row: InboxRow;
+  row: InboxRowState;
   onSnooze?: () => void;
   onFewerLikeThis?: () => void;
   menu?: React.ReactNode;

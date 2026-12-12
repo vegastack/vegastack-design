@@ -103,6 +103,31 @@ const id = toast.add({
 toast.update(id, { title: "2 tasks done" });
 ```
 
+**Undo.** An action that applied at once and can be undone gets `UndoToast`, a preset that returns
+the options for `toast.add`: the title, one Undo, and a timeout of `UNDO_MS` — ten seconds,
+everywhere (OVL-28). Undo calls `onUndo` and closes the toast; left alone, it closes by itself after
+ten seconds. Import `UNDO_MS` from `@/lib/undo` wherever else the window matters, such as the
+server's grace period, so the two never disagree.
+
+```tsx
+toast.add(UndoToast({ title: "Marked done", onUndo: restore }));
+```
+
+<ComponentPreview name="toastUndo" file="components/preview/toast.tsx" />
+
+Pass `shortcut` and Undo's tooltip shows the key in a `Kbd`; without one, no key shows. The toast
+does not bind the key — the caller does, as the Inbox binds Z. A `data.actions` item takes the same
+`shortcut`.
+
+```tsx
+toast.add(UndoToast({ title: "Marked done", onUndo: restore, shortcut: "Z" }));
+```
+
+<ComponentPreview
+  name="toastUndoShortcut"
+  file="components/preview/toast.tsx"
+/>
+
 ### Promise
 
 `toast.promise` drives one toast through loading, success and error rather than firing three. Each
@@ -273,6 +298,10 @@ focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outlin
   `Loader2Icon`, which is an alias of `LoaderCircle`. One loader shape across the system:
   [`Spinner`](/docs/components/spinner) and this icon are the same object spinning.
   `animate-spin` and `aria-hidden` are upstream's.
+- **OVL-28** — `UndoToast` is the preset for an action that can be undone: one Undo action and a
+  timeout of `UNDO_MS` (ten seconds), imported from the `undo` lib. A `data.actions` item may carry
+  a `shortcut`, which wraps its button in a `Tooltip` whose content shows the key as `Kbd`, and sets
+  `aria-keyshortcuts` on it.
 - **OVL-17** — one toast store. `ToastProvider` marks its subtree, and a `Toaster` on the module
   `toast` manager renders only its viewport under an existing provider instead of mounting a second
   one. Under `VegaStackProvider`, which mounts `ToastProvider toastManager={toast}`, `toast()` and

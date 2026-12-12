@@ -1,15 +1,20 @@
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { DropdownMenuItem } from "./dropdown-menu";
 import {
+  INBOX_TABS,
   Inbox,
   InboxEmphasis,
   InboxError,
   InboxFilters,
   InboxGroup,
   InboxItem,
+  InboxList,
+  InboxRow,
+  InboxUpdateGroup,
+  InboxUpdateLine,
 } from "./inbox";
 
 test("groups are named lists, rows are links, and the read toggle is reachable", async () => {
@@ -132,7 +137,7 @@ test("the error state offers Try again", async () => {
   expect(onRetry).toHaveBeenCalledOnce();
 });
 
-test("InboxFilters: For you · Updates · Archived tabs, and no Unread toggle (T31)", async () => {
+test("InboxFilters: For you · Updates · Done tabs, and no Unread toggle (T31)", async () => {
   const onValueChange = vi.fn();
   const screen = await render(
     <InboxFilters value="for-you" onValueChange={onValueChange} />,
@@ -142,12 +147,12 @@ test("InboxFilters: For you · Updates · Archived tabs, and no Unread toggle (T
     tabs.element().querySelectorAll('[role="tab"]'),
     (tab) => tab.textContent,
   );
-  expect(names).toEqual(["For you", "Updates", "Archived"]);
+  expect(names).toEqual(["For you", "Updates", "Done"]);
   await expect
     .element(tabs.getByRole("tab", { name: "For you" }))
     .toHaveAttribute("aria-selected", "true");
-  await tabs.getByRole("tab", { name: "Archived" }).click();
-  expect(onValueChange).toHaveBeenCalledWith("archived");
+  await tabs.getByRole("tab", { name: "Done" }).click();
+  expect(onValueChange).toHaveBeenCalledWith("done");
   expect(
     screen.container.querySelectorAll("button[aria-pressed]"),
   ).toHaveLength(0);
@@ -552,4 +557,158 @@ test("on touch, a press that moves is a scroll, not a long press", async () => {
     40,
   );
   expect(screen.getByRole("menuitem", { name: "Archive" }).query()).toBeNull();
+});
+
+// --- InboxRow, InboxUpdateGroup, InboxUpdateLine (catch-up DS-5) --------------------------------
+
+test("the default tabs read For you · Updates · Done", () => {
+  expect(INBOX_TABS.map((tab) => tab.label)).toEqual([
+    "For you",
+    "Updates",
+    "Done",
+  ]);
+});
+
+test("an InboxRow is named by its kind line then its title, opens, and has no button at rest", async () => {
+  const onOpen = vi.fn();
+  const screen = await render(
+    <Inbox>
+      <InboxList>
+        <InboxRow
+          value="a"
+          label="approve"
+          kindLine="Approve · Priya"
+          title="Discount for Northwind"
+          why="Above the 10% limit"
+          unread
+          onOpen={onOpen}
+        />
+      </InboxList>
+    </Inbox>,
+  );
+  const open = screen.getByRole("button", {
+    name: "Unread: Approve · Priya, Discount for Northwind",
+  });
+  await expect.element(open).toBeInTheDocument();
+  expect(screen.container.querySelectorAll("button")).toHaveLength(0);
+  // The row's button is an empty overlay; the test page loads no CSS, so it has no box to click.
+  (open.element() as HTMLElement).click();
+  expect(onOpen).toHaveBeenCalledOnce();
+  await expectNoA11yViolations(screen.container, ["color-contrast"]);
+});
+
+test("a snoozed row says when it returns and offers Unsnooze; a Done row shows its result", async () => {
+  const onUnsnooze = vi.fn();
+  const screen = await render(
+    <InboxList>
+      <InboxRow
+        value="s"
+        label="reminder"
+        kindLine="Reminder · VegaStack"
+        title="Send the quote"
+        unread={false}
+        returns={{ text: "Tomorrow, 9:30", onUnsnooze }}
+      />
+      <InboxRow
+        value="d"
+        label="approve"
+        kindLine="Approve · Priya"
+        title="Discount for Northwind"
+        unread={false}
+        result="Approved"
+        settledBy="Ravi"
+      />
+    </InboxList>,
+  );
+  await expect
+    .element(screen.getByText("Returns Tomorrow, 9:30"))
+    .toBeInTheDocument();
+  await screen.getByRole("button", { name: "Unsnooze" }).click();
+  expect(onUnsnooze).toHaveBeenCalledOnce();
+  await expect
+    .element(screen.getByText("Approved · Settled by Ravi"))
+    .toBeInTheDocument();
+});
+
+test("J / K walk InboxRows", async () => {
+  const screen = await render(
+    <Inbox onOpen={() => {}}>
+      <InboxList>
+        <InboxRow
+          value="a"
+          label="fyi"
+          kindLine="FYI · Asha"
+          title="First"
+          unread={false}
+        />
+        <InboxRow
+          value="b"
+          label="fyi"
+          kindLine="FYI · Asha"
+          title="Second"
+          unread={false}
+        />
+      </InboxList>
+    </Inbox>,
+  );
+  (
+    screen
+      .getByRole("button", { name: "FYI · Asha, First" })
+      .element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("j");
+  await expect
+    .element(screen.getByRole("button", { name: "FYI · Asha, First" }))
+    .toHaveAttribute("aria-current", "true");
+  await userEvent.keyboard("j");
+  await expect
+    .element(screen.getByRole("button", { name: "FYI · Asha, Second" }))
+    .toHaveFocus();
+});
+
+test("an Updates group shows its newest line, how many more, and Undo", async () => {
+  const onUndo = vi.fn();
+  const onOpen = vi.fn();
+  const screen = await render(
+    <InboxList>
+      <InboxUpdateGroup
+        value="task:39"
+        recordName="Quote for Northwind"
+        icon={<svg aria-hidden />}
+        unread
+        more={3}
+        onOpen={onOpen}
+        latest={{
+          line: "Scout set the due date",
+          at: new Date(),
+          undoLabel: "Undo",
+          onUndo,
+        }}
+      />
+    </InboxList>,
+  );
+  await expect.element(screen.getByText("3 more")).toBeInTheDocument();
+  await screen.getByRole("button", { name: "Undo" }).click();
+  expect(onUndo).toHaveBeenCalledOnce();
+  expect(onOpen).not.toHaveBeenCalled();
+  await expectNoA11yViolations(screen.container, ["color-contrast"]);
+});
+
+test("an opened group's line carries Undo, which spins while undoing", async () => {
+  const screen = await render(
+    <InboxList>
+      <InboxUpdateLine
+        line="Scout moved it to Review"
+        why="The checklist was done"
+        at={new Date()}
+        agent={{ name: "Scout" }}
+        undoLabel="Undo"
+        onUndo={() => {}}
+        undoing
+      />
+    </InboxList>,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: /Undo/ }))
+    .toHaveAttribute("aria-busy", "true");
 });

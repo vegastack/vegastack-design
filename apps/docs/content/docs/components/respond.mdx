@@ -1,0 +1,206 @@
+---
+title: Respond
+description: Answering a request — Respond opens the answers with a line each, an answer that needs more continues in place, and AnswerPair holds one or two answers.
+audience: public
+registry: respond
+status: stable
+since: 0.159.0
+a11y: menu button with R; steps are labelled forms; no key answers
+preview: respond
+---
+
+## Install
+
+<InstallSteps name="respond" />
+
+## Usage
+
+```tsx
+import { AnswerPair, RespondMenu } from "@/components/ui/respond";
+
+{
+  request.answers.length > 2 ? (
+    <RespondMenu
+      answers={request.answers}
+      fields={request.fields}
+      onAnswer={answer}
+      loadPeople={loadPeople}
+      error={error}
+    />
+  ) : (
+    <AnswerPair
+      answers={request.answers}
+      fields={request.fields}
+      onAnswer={answer}
+      loadPeople={loadPeople}
+      error={error}
+    />
+  );
+}
+```
+
+`RespondMenu` is Respond, the one filled button on an opened item — the one exception to "no filled
+primary in agent UI". It takes the server's answers as served (`RequestAnswer`, main first) and
+opens their list: each answer is its own row with its `label` and, under it, a `line` saying what
+it does. An answer whose `needs` is `none` applies when chosen. Any other continues in the same menu
+with `RespondStep`, and applies only on the one filled button that names the result ("Move to Fri 11
+Dec", "Ask Priya") — never "OK" or "Submit". `onAnswer(id, { note, fields })` hands back the
+answer's body; resolving closes the menu, rejecting keeps it open with `error` under it. At phone
+width (below 640px) the list and its steps are a bottom sheet headed Respond, with 48px rows.
+
+<ComponentPreview name="respond" file="components/preview/respond.tsx" />
+
+## Scope
+
+- Owns: the Respond button and its R key, the answer list, each answer's step and its named button,
+  the one- and two-button form, and the busy and error states.
+- Does not own: the answers, their words or what an answer does — the server serves them and
+  `onAnswer` sends them.
+- Compose with: `InboxRow` and the opened Inbox item, and Home's request cards.
+
+## Anatomy
+
+<Anatomy name="respond" />
+
+- `RespondMenu` — the filled Respond (`data-slot="respond-trigger"`, `aria-keyshortcuts`), its menu
+  (`respond-menu`; at phone width the sheet, `respond-sheet`) and one row per answer
+  (`respond-answer`), at least 36px tall in the menu and 48px in the sheet. A `decline` answer's
+  label takes the destructive ink.
+- `RespondStep` — an answer that needs more (`respond-step`, `data-needs`): a back arrow with the
+  answer's label and line, the inputs its `needs` names, and the button that names the result.
+- `AnswerPair` — one or two buttons side by side (`answer-pair-button`): the first filled, the
+  second outline. An answer that needs more opens its step in a menu under its button.
+
+## Examples
+
+### Hand over
+
+`needs: "person_note"`: a person picker for one person, then a note, both required. The picker
+lists the answer's `people.first` first, under its own words ("The creator"), then the people
+`loadPeople(people.route, query)` returns. A person whose `canOpen` is false is listed but
+disabled. The button fills `{person}` with the picked person's first name: "Ask Priya".
+
+<ComponentPreview
+  name="respondHandOver"
+  file="components/preview/respond.tsx"
+/>
+
+### Blocked
+
+`needs: "reason_person"`: the reason is required, the person is not. It sends the reason as `note`
+and `fields.personId` only when someone was picked.
+
+<ComponentPreview name="respondBlocked" file="components/preview/respond.tsx" />
+
+### New date
+
+`needs: "date"`: the calendar, shown inline. The button fills `{date}` with the picked day in the
+workspace's date format — "Move to Fri 11 Dec" — and sends `fields.date` as an ISO day.
+
+<ComponentPreview name="respondNewDate" file="components/preview/respond.tsx" />
+
+### Fields
+
+`needs: "fields"`: one input per field of the answer, or of the request's own `fields` when the
+answer has none, each under its label — a text box, a choice as radio rows, a day or a person. An
+optional field left empty is not sent. The button is enabled once every required field is filled.
+
+<ComponentPreview name="respondFields" file="components/preview/respond.tsx" />
+
+### Confirm
+
+A `fields` answer with no field at all is a confirm step: the line and the named button, nothing
+else.
+
+<ComponentPreview name="respondConfirm" file="components/preview/respond.tsx" />
+
+### Error
+
+When an answer does not go through, the server's sentence (or "Couldn’t send your answer. Try
+again.") shows under the list or the step, which stays open.
+
+<ComponentPreview name="respondError" file="components/preview/respond.tsx" />
+
+### Answer pair
+
+`AnswerPair` is for an item with one or two answers: no list, the buttons themselves. The first is
+filled, the second outline, both 32px; neither has a key. "Send back" here is a `fields` answer
+with one choice and one text field, so it opens its step under the button and applies only on the
+named button.
+
+<ComponentPreview name="answerPair" file="components/preview/respond.tsx" />
+
+### Optional note
+
+An answer whose only field is optional still opens its step before it applies, and its named
+button is enabled before anything is typed.
+
+<ComponentPreview
+  name="answerPairOptionalNote"
+  file="components/preview/respond.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/respond.tsx"
+  name="RespondMenuProps"
+/>
+
+### RespondStep
+
+<ApiTable
+  path="../../packages/ui/registry/ui/respond.tsx"
+  name="RespondStepProps"
+/>
+
+### AnswerPair
+
+<ApiTable
+  path="../../packages/ui/registry/ui/respond.tsx"
+  name="AnswerPairProps"
+/>
+
+### RequestAnswer
+
+<ApiTable
+  path="../../packages/ui/registry/ui/respond.tsx"
+  name="RequestAnswer"
+/>
+
+### AnswerField
+
+<ApiTable path="../../packages/ui/registry/ui/respond.tsx" name="AnswerField" />
+
+## Accessibility
+
+- Respond is a menu button. Its tooltip reads "Respond" with the key in a `Kbd`, and the button
+  carries `aria-keyshortcuts`. Pass `shortcut={null}` where another Respond on the page owns R.
+- The answers are menu items named by their label, with the line read after it. Nothing applies on
+  a key alone: R only opens the list, and an answer is chosen with the arrow keys and Enter.
+- A step is a form labelled by its answer, and its back arrow is named Back. Esc in a step returns
+  to the list; closing the menu or the sheet changes nothing.
+- While an answer is sent the menu and the step are `aria-busy` and the chosen row or the named
+  button shows a spinner. An error is a `role="alert"` line.
+- Focus returns to the button that opened the menu or the sheet when it closes.
+
+| Key                         | Action                                     |
+| --------------------------- | ------------------------------------------ |
+| <kbd>R</kbd>                | Open the answer list (not while typing)    |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Move between answers                       |
+| <kbd>Enter</kbd>            | Choose the answer, or open its step        |
+| <kbd>Esc</kbd>              | In a step, back to the list; else close it |
+
+<StatesTested name="respond" />
+
+## Do / Don't
+
+<DoDont
+  do="Give every answer a line that says what it does, and a confirm that names the result."
+  dont="Label the step's button OK or Submit, or apply an answer that needs a note before the named button."
+/>
+
+<DoDont
+  do="Use AnswerPair for one or two answers and RespondMenu for three or more."
+  dont="Bind a single key to an answer — R opens the list; the choice is always explicit."
+/>

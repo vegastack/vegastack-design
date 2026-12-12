@@ -1,6 +1,6 @@
 ---
 title: Inbox
-description: The notification Inbox — For you · Updates · Archived tabs, rows grouped per record, inline Allow / Decline and J / K triage.
+description: The notification Inbox — For you · Updates · Done tabs, calm rows that print the served kind line, Updates grouped per record with Undo, and J / K triage.
 audience: public
 registry: inbox
 status: stable
@@ -18,42 +18,30 @@ preview: inbox
 ```tsx
 import {
   Inbox,
-  InboxEmphasis,
   InboxFilters,
-  InboxGroup,
-  InboxItem,
-  InboxMarkAllRead,
+  InboxList,
+  InboxRow,
 } from "@/components/ui/inbox";
 
 <Inbox
-  onClose={close}
-  actions={<InboxMarkAllRead onClick={markAllRead} />}
   filters={<InboxFilters value={tab} onValueChange={setTab} />}
-  activeId={peekId}
-  onActiveChange={setPeekId}
-  onOpen={setPeekId}
-  onLoadMore={loadOlder}
-  hasMore={hasMore}
-  loadingMore={loadingOlder}
+  activeId={openId}
+  onActiveChange={setOpenId}
+  onOpen={setOpenId}
 >
-  <InboxGroup label="Today">
-    <InboxItem
-      value="task-39"
-      unread
-      icon={<SquareCheck />}
-      title={<InboxEmphasis>#39 Agent link RCA test</InboxEmphasis>}
-      actors={[sanjay, arjun]}
-      count={9}
-      events={latestEvents}
-      meta="Sanjay commented"
-      time={updatedAt}
-      href="/tasks/39"
-      onToggleRead={toggleRead}
-      menu={rowMenu}
-    />
-  </InboxGroup>
+  <InboxList aria-label="For you">
+    {items.map((item) => (
+      <InboxRow key={item.id} value={item.id} {...item} menu={rowMenu(item)} />
+    ))}
+  </InboxList>
 </Inbox>;
 ```
+
+`InboxRow` takes the fields of the server's Inbox item under the same names (`label`, `kindLine`,
+`title`, `why`, `dueAt`, `overdue`, `unread`, `via`, `agent`, `avatar`, `returns`, `result`,
+`settledBy`) and defines none of its own. The Updates tab is one `InboxUpdateGroup` per record;
+opening it lists the record's lines with `InboxUpdateLine`. The older `InboxItem`, a grouped row
+with inline actions, is documented below until the web Inbox moves to `InboxRow`.
 
 ### When to use
 
@@ -70,7 +58,7 @@ import {
 - **Don't use it** for transient confirmations (Toast), a record's history (Activity Feed), or a bare
   unread marker in the chrome (NotificationDot).
 
-`InboxFilters` draws its For you · Updates · Archived tabs as the list pages' scope tabs (the segmented
+`InboxFilters` draws its For you · Updates · Done tabs as the list pages' scope tabs (the segmented
 `TabsList`). There is no Unread toggle: unread rows read as unread in every tab.
 
 ## Anatomy
@@ -81,20 +69,92 @@ import {
   `InboxHeaderAction`), the ✕ when `onClose` is set, the `filters` row, a scrolling body and a `footer`
   — or, with `onLoadMore`, the infinite-scroll end. `activeId` / `onActiveChange` / `onOpen` drive
   triage.
-- `InboxFilters` — tabs (For you · Updates · Archived unless you pass `tabs`, each with an optional
+- `InboxFilters` — tabs (For you · Updates · Done unless you pass `tabs`, each with an optional
   count). No Unread toggle: unread rows read as unread in every tab.
 - `InboxGroup` — a label that sticks within the scroll area, with no divider above or below it
   (16px above, except on the first group; 6px below), over a list it names. `InboxList` is the ungrouped list.
-- `InboxItem` — one row. Title 14px regular — foreground when unread, muted once read — with the actor and
+- `InboxRow` — the calm row (`data-unread`, `data-done`, `data-snoozed`): a 28px tile (the agent's
+  face, else the actor's avatar, else the label's icon from `INBOX_LABEL_ICONS`); a 12px line
+  (`data-slot="inbox-row-kind"`) with `kindLine` as served, then the due text, the connected app's
+  logo and the unread dot (`inbox-item-unread`); the 14px medium title, up to three lines; one muted
+  `why` line. No button at rest: the row menu shows on hover or focus, Unsnooze on a snoozed row.
+  The whole row is one open control (`inbox-item-link`).
+- `InboxUpdateGroup` — one record's row on the Updates tab: a 28px tile with the record's icon, the
+  record's name with the unread dot and the newest line's time, the newest line, then "3 more" and
+  Undo.
+- `InboxUpdateLine` — one line of an opened group (`data-slot="inbox-update-line"`, `data-undoing`):
+  a 24px face or avatar, the line, the muted `why` and time, and an outline Undo.
+- `InboxItem` — the older grouped row. Title 14px regular — foreground when unread, muted once read — with the actor and
   record (`InboxEmphasis`) in medium; a 6px dot just before the time marks unread, a 2px start
   bar the active row. An optional `badge` glyph on the avatar's corner names the kind of event. Under
   the title, `meta` (12px muted — a grouped row's latest event), then a line with the stacked `actors`
   and the `count` ("9 updates", a disclosure for the `events` behind it), then the inline `actions`,
   or the `answeredLabel` once a request is answered. 16px sides and 12px vertical padding; a 1px divider between rows only, and a
   tint, reaching both edges. The ⋯ menu sizes to its content (224–320px).
-- `InboxEmpty`, `InboxSkeleton`, `InboxError` — the empty, first-load and failed-load states.
+- `InboxEmpty`, `InboxSkeleton`, `InboxError` — the empty, first-load and failed-load states. A
+  new list's failed-load state is [`ListError`](/docs/components/list-error), with Retry.
 
 ## Examples
+
+### Calm rows
+
+One `InboxRow` per item. The 12px line prints the server's `kindLine` once ("Approve · Scout",
+"Confirm · Quote check, for Ravi") and never a label of its own; `label` only picks the tile's icon
+when there is no agent and no actor. The line ends with the due text ("Due tomorrow", "Overdue 2d"
+in the overdue ink when `overdue`), the connected app's logo when the item came from one (`via`)
+and the unread dot. An unread row and a read one differ only by the dot. The title wraps to three
+lines and never breaks a word; the whole title and the whole `why` show on hover. Give each row a
+`value`, and the Inbox's `activeId` marks the selected row (here, the Confirm row). The row menu
+the Inbox passes holds Done (for Assigned, Mention and FYI only), then Snooze.
+
+<ComponentPreview name="inboxRows" file="components/preview/inbox.tsx" />
+
+### Labels
+
+The eight labels and their icons, the tile of a row with no agent and no actor: Approve `check`,
+Answer `circle-help`, Confirm `circle-check`, Reminder `alarm-clock`, Fix `wrench`, Assigned
+`user-check`, Mention `at-sign`, FYI `info`. The phone draws the same eight.
+
+<ComponentPreview name="inboxRowLabels" file="components/preview/inbox.tsx" />
+
+### Snoozed
+
+A row in the Snoozed filter passes `returns`: the 12px line ends with "Returns tomorrow, 9:30" in
+place of the due text, and one outline Unsnooze sits under the title. It is the one row with a
+button.
+
+<ComponentPreview name="inboxRowSnoozed" file="components/preview/inbox.tsx" />
+
+### Done
+
+A row in Done passes `result`, which takes the `why` line's place, and `settledBy` ("Approved ·
+Settled by Priya"). Its title is muted and it has no dot.
+
+<ComponentPreview name="inboxRowDone" file="components/preview/inbox.tsx" />
+
+### Updates
+
+The Updates tab is one `InboxUpdateGroup` per record: the record's icon and name, the unread dot and
+the newest line's time, the newest line, then "3 more" (`more`, the group's count less one) and,
+when the newest change can be undone, Undo with the server's `undoLabel`. Undo is the undo: no
+confirm and no toast; it spins while `undoing`. A click on the row opens the group.
+
+<ComponentPreview name="inboxUpdates" file="components/preview/inbox.tsx" />
+
+### Opened group
+
+An opened group lists the record's lines with `InboxUpdateLine`: the agent's face or the person's
+avatar, the line, the muted `why` and the time, and an outline Undo at the end of a line that can be
+undone.
+
+<ComponentPreview name="inboxUpdateLines" file="components/preview/inbox.tsx" />
+
+### Error
+
+A list that failed to load shows [`ListError`](/docs/components/list-error) in the rows' place:
+what did not load, and Retry.
+
+<ComponentPreview name="inboxError" file="components/preview/inbox.tsx" />
 
 ### Grouped rows, requests and triage
 
@@ -103,7 +163,7 @@ One row per record: give it the record's `icon`, its latest event as `meta`, eve
 themselves and the count becomes a disclosure that lists them under the row. A request carries
 `status`: `pending` shows its inline Allow / Decline (`actions`), `answered` replaces them with the
 `answeredLabel` line. Row actions are never primary: the first (the main one) is secondary, the
-rest outline — primary is for the page's top-bar button and a dialog's confirm ("Granted by Sanjay · 5d"). The ⋯ `menu` holds the host's items — Archive,
+rest outline — primary is for the page's top-bar button and a dialog's confirm ("Granted by Sanjay · 5d"). The ⋯ `menu` holds the host's items — Done,
 Mark unread, Unwatch, Mute this type. Give each row a `value`, then J / K (or ↓ / ↑) walk the rows:
 the active row gets a start bar, focus follows and `onActiveChange` reports it; Enter or a click calls
 `onOpen` without navigating, so the host's peek opens beside the Inbox.
@@ -158,7 +218,7 @@ ends the list on "You’re all caught up".
 
 ### Tabs
 
-`tabs` replaces For you · Updates · Archived with your own — each `{ value, label, count? }` — and
+`tabs` replaces For you · Updates · Done with your own — each `{ value, label, count? }` — and
 `onValueChange` receives the tab's `value`. There is no Unread toggle: an unread row reads as
 unread in every tab (the dot and the title's ink), and Mark all read clears them. The tabs fold into one
 dropdown only when they do not fit the row.
@@ -196,6 +256,24 @@ same three.
 ## API Reference
 
 <ApiTable path="../../packages/ui/registry/ui/inbox.tsx" name="InboxProps" />
+
+### InboxRow
+
+<ApiTable path="../../packages/ui/registry/ui/inbox.tsx" name="InboxRowProps" />
+
+### InboxUpdateGroup
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxUpdateGroupProps"
+/>
+
+### InboxUpdateLine
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxUpdateLineProps"
+/>
 
 ### InboxFilters
 
@@ -256,6 +334,11 @@ same three.
 | Tab          | Each row's link, its count disclosure, its chips and its hover controls, in order |
 | ← / → (tabs) | Move between the filter tabs                                                      |
 
+- An `InboxRow` is one open control named by `kindLine` and then the title ("Unread: Approve ·
+  Scout, Discount of 14%…"); the tile, the dot and the logo are decorative. Its menu is in the tab
+  order and shows on focus; a snoozed row's Unsnooze is a button of its own. An `InboxUpdateGroup`
+  is named by the record and its newest line; Undo on a group or a line is a button that shows its
+  progress while `undoing`.
 - Each group is a list named by its label; the whole row is one link (`href`, or your router link
   through `linkRender`), and the chips, the count disclosure and the hover controls sit above it.
 - A row without `href` but with `onOpen` gets its title as a button (Enter or Space opens it). The
@@ -277,6 +360,11 @@ same three.
 <StatesTested name="inbox" />
 
 ## Do / Don't
+
+<DoDont
+  do="Print the server's kindLine as served — the label's word is already in it."
+  dont="Add a label chip or a second kind word to a row, or a button at rest other than a snoozed row's Unsnooze."
+/>
 
 <DoDont
   do="Group one record's events into one row — its latest event as meta, the actors stacked, the count expanding to the events."

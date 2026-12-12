@@ -1,0 +1,93 @@
+---
+title: Snooze Menu
+description: The one Snooze menu — the server's choices with the time each returns, then Pick a time, for the Inbox and Home.
+audience: public
+registry: snooze-menu
+status: stable
+since: 0.159.0
+a11y: menu button; Pick a time is a labelled calendar and time field; Esc goes back
+preview: snoozeMenu
+---
+
+## Install
+
+<InstallSteps name="snooze-menu" />
+
+## Usage
+
+```tsx
+import { SnoozeMenu } from "@/components/ui/snooze-menu";
+
+<SnoozeMenu choices={choices} maxUntil={maxUntil} onSnooze={snooze}>
+  <Button variant="outline" size="sm">
+    Snooze
+  </Button>
+</SnoozeMenu>;
+```
+
+The menu is headed Snooze. It lists the server's choices in its order — In 1 hour, Next working
+day, Next week — each with its `label` and, at the row's end in muted text, the `timeLabel` it
+returns at ("Tomorrow, 9:30", "Mon, 9:30") when the choice has one; choosing one calls
+`onSnooze(until)`. The last row, Pick a time, turns the menu into a calendar and a time field, up
+to `maxUntil`, with one filled button that names the moment: "Snooze until Fri 11 Dec, 14:00". It
+holds no choices and no times of its own. At phone width (below 640px) it is a bottom sheet with
+48px rows.
+
+## Scope
+
+- Owns: the menu or sheet, the choice rows with their times, and the Pick a time step.
+- Does not own: the choices, their times or the limit — the server serves them — or what a snooze
+  does.
+- Compose with: `InboxRow`'s row menu and the opened Inbox item, and Home's cards.
+
+## Examples
+
+### Choices and Pick a time
+
+Open the menu for the three choices and their times. Choose Pick a time, then a day and a time. Days before today and after `maxUntil` are disabled, and
+the time field is held to the window on the first and last day. The button stays disabled until the
+moment is later than now and no later than `maxUntil`; Back or Esc returns to the choices.
+
+<ComponentPreview name="snoozeMenu" file="components/preview/snooze-menu.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/snooze-menu.tsx"
+  name="SnoozeMenuProps"
+/>
+
+### SnoozeChoice
+
+<ApiTable
+  path="../../packages/ui/registry/ui/snooze-menu.tsx"
+  name="SnoozeChoice"
+/>
+
+## Accessibility
+
+- The trigger is the caller's button, made a menu button; the choices are menu items named by their
+  label and their time.
+- Pick a time is a step inside the menu: its back arrow is named Back, the calendar is a grid of
+  days and the time field is labelled Time. Esc in the step returns to the choices.
+- Focus returns to the trigger when the menu or the sheet closes.
+
+| Key                         | Action                                          |
+| --------------------------- | ----------------------------------------------- |
+| <kbd>Enter</kbd>            | Open the menu; choose a choice                  |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Move between choices                            |
+| <kbd>Esc</kbd>              | In Pick a time, back to the choices; else close |
+
+<StatesTested name="snooze-menu" />
+
+## Do / Don't
+
+<DoDont
+  do="List the server's choices as served, each with the time it returns."
+  dont="Compute the choices or their times in the client, or offer a second Snooze menu elsewhere."
+/>
+
+<DoDont
+  do="Name the moment on Pick a time's button: Snooze until Fri 11 Dec, 14:00."
+  dont="Label it Snooze or OK, so the person has to read the calendar again to know when."
+/>

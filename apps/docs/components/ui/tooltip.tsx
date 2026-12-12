@@ -1,10 +1,12 @@
-// @vegastack tooltip@0.160.0 sha256-BhHQPpI0GvJL9J0LKfFsTReKowsifDLBEWy+pAtg+H4=
+// @vegastack tooltip@0.160.0 sha256-a+qD7M3bPsj0wmVUEqcsUfZpMheViFE6AtIrtLsqjTA=
 
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { cn } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
+
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
 function TooltipProvider({
   delay = 0,
@@ -34,6 +36,7 @@ function TooltipContent({
   sideOffset = 4,
   align = "center",
   alignOffset = 0,
+  shortcut,
   children,
   ...props
 }: TooltipPrimitive.Popup.Props &
@@ -41,7 +44,15 @@ function TooltipContent({
     TooltipPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   > &
-  Pick<TooltipPrimitive.Portal.Props, "container">) {
+  Pick<TooltipPrimitive.Portal.Props, "container"> & {
+    /**
+     * OVL-24: the action's keyboard shortcut, drawn after the text as `Kbd` — one key ("R") or a
+     * chord in order (`["⌘", "K"]`).
+     * @default undefined
+     */
+    shortcut?: string | readonly string[];
+  }) {
+  const keys = shortcut === undefined ? [] : [shortcut].flat();
   const themeScope = useInternalThemeScope();
 
   return (
@@ -62,6 +73,13 @@ function TooltipContent({
           {...props}
         >
           {children}
+          {keys.length ? (
+            <KbdGroup data-slot="tooltip-shortcut" className="ms-auto">
+              {keys.map((key, index) => (
+                <Kbd key={index}>{key}</Kbd>
+              ))}
+            </KbdGroup>
+          ) : null}
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>

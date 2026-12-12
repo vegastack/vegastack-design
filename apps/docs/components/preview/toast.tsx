@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/toast` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   ToastTitle,
   ToastViewport,
   Toaster,
+  UndoToast,
   createToastManager,
   useToastManager,
   type ToastData,
@@ -35,6 +36,8 @@ const positionToast = createToastManager();
 const anchoredToast = createToastManager();
 const customToast = createToastManager();
 const updateToast = createToastManager();
+const undoToast = createToastManager();
+const undoKeyToast = createToastManager();
 
 export function toast(): ReactNode {
   function showToast() {
@@ -353,6 +356,97 @@ export function toastUpdate(): ReactNode {
           Upload file
         </Button>
       </Toaster>
+    </Wrapper>
+  );
+}
+
+/**
+ * `UndoToast`: an action that applied at once, with Undo for ten seconds (`UNDO_MS`). Undo calls
+ * `onUndo` and closes the toast; left alone, it closes by itself.
+ */
+export function toastUndo(): ReactNode {
+  const [done, setDone] = useState(false);
+  return (
+    <Wrapper className="flex-col">
+      <Toaster toastManager={undoToast}>
+        <Button
+          variant="outline"
+          disabled={done}
+          onClick={() => {
+            setDone(true);
+            undoToast.add(
+              UndoToast({ title: "Marked done", onUndo: () => setDone(false) }),
+            );
+          }}
+        >
+          Mark done
+        </Button>
+      </Toaster>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {done ? "Done." : "Not done."}
+      </p>
+    </Wrapper>
+  );
+}
+
+/**
+ * With `shortcut="Z"`, Undo's tooltip shows the key. The caller binds the key: here Z undoes the
+ * last change while its toast is up.
+ */
+export function toastUndoShortcut(): ReactNode {
+  const [done, setDone] = useState(false);
+  const live = useRef<{ id: string; undo: () => void } | null>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        event.key.toLowerCase() !== "z" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        target?.closest("input, textarea, [contenteditable=true]") ||
+        !live.current
+      )
+        return;
+      event.preventDefault();
+      const { id, undo } = live.current;
+      undo();
+      undoKeyToast.close(id);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <Wrapper className="flex-col">
+      <Toaster toastManager={undoKeyToast}>
+        <Button
+          variant="outline"
+          disabled={done}
+          onClick={() => {
+            setDone(true);
+            const undo = () => {
+              live.current = null;
+              setDone(false);
+            };
+            const id = undoKeyToast.add({
+              ...UndoToast({
+                title: "Marked done",
+                onUndo: undo,
+                shortcut: "Z",
+              }),
+              onRemove: () => {
+                live.current = null;
+              },
+            });
+            live.current = { id, undo };
+          }}
+        >
+          Mark done
+        </Button>
+      </Toaster>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {done ? "Done. Press Z to undo." : "Not done."}
+      </p>
     </Wrapper>
   );
 }

@@ -12,20 +12,20 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 858,
-    "components": 258,
+    "totalRegistryItems": 862,
+    "components": 261,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 34,
+    "libs": 35,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 24,
     "Forms/editing": 43,
     "Navigation/layout": 27,
-    "Overlays": 24,
-    "Data display": 67,
+    "Overlays": 26,
+    "Data display": 68,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -158,7 +158,9 @@
       "shortcut-overlay",
       "toast",
       "tooltip",
-      "option-merge-dialog"
+      "option-merge-dialog",
+      "respond",
+      "snooze-menu"
     ],
     "Data display": [
       "activity-feed",
@@ -227,7 +229,8 @@
       "link-chip",
       "file-chip",
       "quick-actions",
-      "streak-count"
+      "streak-count",
+      "list-error"
     ],
     "Content/marketing": [
       "alert",
@@ -27786,7 +27789,7 @@
       "name": "inbox",
       "registryType": "registry:ui",
       "title": "Inbox",
-      "summary": "The notification Inbox: frame with header actions, For you · Updates · Archived tabs, sticky day groups, full-bleed rows grouped per record (stacked actors, a count that expands to the events), inline Allow / Decline or an answered line, J / K triage with an active row driving a peek, a fixed right column with the time over the hover actions (read toggle and menu), and empty, loading and error states.",
+      "summary": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, the older grouped InboxItem, J / K triage driving a peek, and empty and loading states.",
       "status": "stable",
       "since": "0.23.4",
       "family": "media",
@@ -27983,6 +27986,105 @@
           }
         },
         {
+          "name": "InboxLabel",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "INBOX_LABEL_ICONS",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "The kind → icon map, not a component."
+          }
+        },
+        {
+          "name": "InboxRowAgent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InboxRowActor",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InboxRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InboxRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "InboxRow does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "InboxUpdateLatest",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InboxUpdateGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InboxUpdateGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "InboxUpdateGroup does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "InboxUpdateLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InboxUpdateLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "InboxUpdateLine does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
           "name": "InboxEmptyProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inbox.tsx",
@@ -28037,7 +28139,7 @@
           }
         },
         {
-          "name": "InboxRow",
+          "name": "InboxRowState",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inbox.tsx",
           "ref": {
@@ -28103,7 +28205,7 @@
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "No local variant scale; rows vary by props (unread, avatar or icon, destructive)."
+        "rationale": "No local variant scale; rows vary by props (unread, avatar or icon, destructive; InboxRow's label picks the tile's icon)."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -28121,11 +28223,17 @@
             "request-pending",
             "request-answered",
             "active",
+            "selected",
+            "done",
+            "snoozed",
+            "update-group",
+            "update-undo",
+            "undoing",
             "loading",
             "empty",
             "error"
           ],
-          "evidence": "InboxItem unread, grouped (actors, count, events disclosure) and status branches; Inbox activeId; InboxSkeleton, InboxEmpty and InboxError states."
+          "evidence": "InboxItem unread, grouped (actors, count, events disclosure) and status branches; InboxRow unread, done (result, settledBy) and snoozed (returns, Unsnooze); InboxUpdateGroup and InboxUpdateLine with Undo and undoing; Inbox activeId; InboxSkeleton, InboxEmpty and InboxError states (ListError for new lists)."
         },
         "accessibility": {
           "status": "observed",
@@ -28160,13 +28268,16 @@
       "engines": [],
       "docsSlug": "/docs/components/inbox",
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/button",
+        "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -28259,6 +28370,57 @@
             },
             {
               "name": "data-status",
+              "values": []
+            },
+            {
+              "name": "data-unread",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxRow": {
+          "attributes": [
+            {
+              "name": "data-done",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["inbox-item-unread", "inbox-row-kind"]
+            },
+            {
+              "name": "data-snoozed",
+              "values": []
+            },
+            {
+              "name": "data-unread",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxUpdateGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-item-unread"]
+            },
+            {
+              "name": "data-unread",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxUpdateLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-item-unread", "inbox-update-line"]
+            },
+            {
+              "name": "data-undoing",
               "values": []
             },
             {
@@ -53262,7 +53424,7 @@
       "name": "toast",
       "registryType": "registry:ui",
       "title": "Toast",
-      "summary": "Brief, non-blocking notifications — a stacking Base UI Toast surface with typed icons, actions and promise toasts.",
+      "summary": "Brief, non-blocking notifications — a stacking Base UI Toast surface with typed icons, actions, promise toasts and the ten-second UndoToast.",
       "status": "stable",
       "since": "0.7.0",
       "family": "feedback",
@@ -53390,6 +53552,15 @@
           }
         },
         {
+          "name": "UndoToast",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/toast.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "UndoToast returns the options for toast.add; it renders nothing itself."
+          }
+        },
+        {
           "name": "ToastPosition",
           "kind": "type",
           "source": "packages/ui/registry/ui/toast.tsx",
@@ -53445,6 +53616,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "UndoToastOptions",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/toast.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -53479,7 +53659,8 @@
             "expanded",
             "swiping",
             "limited",
-            "promise"
+            "promise",
+            "undo"
           ],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
@@ -53524,7 +53705,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/toast",
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/tooltip",
+        "@vegastack/undo"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -54283,7 +54468,7 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default", "open"],
+          "values": ["default", "open", "shortcut"],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
         "accessibility": {
@@ -54317,7 +54502,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/tooltip",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/kbd"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.40.0",
@@ -54365,7 +54550,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["tooltip-content"]
+              "values": ["tooltip-content", "tooltip-shortcut"]
             }
           ],
           "cssVariables": []
@@ -57363,6 +57548,515 @@
             {
               "name": "data-slot",
               "values": ["activity-type-chip", "activity-type-chips"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "list-error",
+      "registryType": "registry:ui",
+      "title": "List Error",
+      "summary": "The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "feedback",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/list-error.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ListErrorProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-error.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ListError",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-error.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ListError does not forward a stable public ref; its root node is incidental."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One state; the description line is optional."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A 40px icon tile and Button's sm tier."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "described", "retrying"],
+          "evidence": "packages/ui/registry/ui/list-error.tsx + packages/ui/registry/ui/list-error.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["alert", "labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/list-error.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "retrying"],
+          "evidence": "packages/ui/registry/ui/list-error.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Centred in the list's place; the description wraps at 16rem."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion; Retry's spinner is Button's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/list-error",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/list-error.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "list-error",
+      "dataAttributes": {
+        "ListError": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-error"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "respond",
+      "registryType": "registry:ui",
+      "title": "Respond",
+      "summary": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/respond.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AnswerNeeds",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AnswerField",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AnswerPeople",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestAnswer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AnswerInput",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AnswerPerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "LoadAnswerPeople",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RespondStepProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RespondStep",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A form inside a menu or sheet; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "RespondMenuProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RespondMenu",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A DropdownMenu (or ResponsiveDialog sheet) recipe; the trigger is the Respond Button and it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "AnswerPairProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AnswerPair",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/respond.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A row of one or two Buttons, each its own trigger; it forwards no ref of its own."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "needs",
+            "values": [
+              "none",
+              "note",
+              "date",
+              "person_note",
+              "reason_person",
+              "fields"
+            ]
+          },
+          {
+            "name": "kind",
+            "values": ["primary", "neutral", "decline"]
+          }
+        ],
+        "rationale": "An answer's needs pick the step's inputs; a decline answer takes the destructive ink."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Button's default 32px tier; menu rows at least 36px, sheet rows at least 48px."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "closed",
+            "open",
+            "step",
+            "back",
+            "submitting",
+            "error",
+            "sheet",
+            "shortcut"
+          ],
+          "evidence": "packages/ui/registry/ui/respond.tsx + packages/ui/registry/ui/respond.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labeled",
+            "keyboard",
+            "keyshortcuts",
+            "busy",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/respond.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "default",
+            "hover",
+            "focus",
+            "open",
+            "disabled",
+            "decline",
+            "submitting",
+            "error"
+          ],
+          "evidence": "packages/ui/registry/ui/respond.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["phone-width-sheet"],
+        "rationale": "Below 640px the list and steps are a ResponsiveDialog bottom sheet with 48px rows."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion; the menu's and sheet's transitions are DropdownMenu's and ResponsiveDialog's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/respond",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/date-picker",
+        "@vegastack/dropdown-menu",
+        "@vegastack/input",
+        "@vegastack/item",
+        "@vegastack/label",
+        "@vegastack/people-picker",
+        "@vegastack/popover",
+        "@vegastack/radio-group",
+        "@vegastack/relative-time",
+        "@vegastack/responsive-dialog",
+        "@vegastack/spinner",
+        "@vegastack/textarea",
+        "@vegastack/tooltip",
+        "@vegastack/use-mobile",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/respond.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "respond",
+      "dataAttributes": {
+        "RespondStep": {
+          "attributes": [
+            {
+              "name": "data-needs",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["respond-step"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "RespondMenu": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "respond-answer",
+                "respond-menu",
+                "respond-sheet",
+                "respond-trigger"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AnswerPair": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["answer-pair"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "snooze-menu",
+      "registryType": "registry:ui",
+      "title": "Snooze Menu",
+      "summary": "The one Snooze menu: the server's choices with the time each returns at the row's end, then Pick a time, a calendar and a time field up to a limit with a button naming the time. A bottom sheet at phone width.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/snooze-menu.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SnoozeChoice",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/snooze-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SnoozeMenuProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/snooze-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SnoozeMenu",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/snooze-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A DropdownMenu (or ResponsiveDialog sheet) recipe; the trigger is the caller's element and it forwards no ref of its own."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One menu; the choices are the server's."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Menu rows at least 36px, sheet rows at least 48px; the trigger is the caller's."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "closed",
+            "open",
+            "pick-a-time",
+            "back",
+            "invalid-time",
+            "sheet"
+          ],
+          "evidence": "packages/ui/registry/ui/snooze-menu.tsx + packages/ui/registry/ui/snooze-menu.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/snooze-menu.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "open", "disabled"],
+          "evidence": "packages/ui/registry/ui/snooze-menu.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["phone-width-sheet"],
+        "rationale": "Below 640px the menu is a ResponsiveDialog bottom sheet with 48px rows."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion; the menu's and sheet's transitions are DropdownMenu's and ResponsiveDialog's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/snooze-menu",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/date-picker",
+        "@vegastack/dropdown-menu",
+        "@vegastack/label",
+        "@vegastack/relative-time",
+        "@vegastack/responsive-dialog",
+        "@vegastack/time-field",
+        "@vegastack/use-mobile",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/snooze-menu.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "snooze-menu",
+      "dataAttributes": {
+        "SnoozeMenu": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["snooze-choice", "snooze-menu", "snooze-sheet"]
             }
           ],
           "cssVariables": []
@@ -70160,6 +70854,82 @@
       },
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/lib/number-format.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "undo",
+      "registryType": "registry:lib",
+      "title": "Undo",
+      "summary": "UNDO_MS, the one Undo window: ten seconds, read by UndoToast and by server code that holds an action open for its Undo. No React, so a route handler imports it as readily as a component.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/undo.ts"],
+      "publicSymbols": [
+        {
+          "name": "UNDO_MS",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/undo.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "One constant: UndoToast and the server's grace period read it."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": [
+        "packages/ui/registry/lib/undo.test.ts",
+        "packages/ui/registry/ui/toast.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "required",

@@ -8,6 +8,12 @@ import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Button } from "@/components/ui/button";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { UNDO_MS } from "@/lib/undo";
+import {
   XIcon,
   CircleCheckIcon,
   InfoIcon,
@@ -159,6 +165,12 @@ type ToastActionItem = {
   label: React.ReactNode;
   /** Runs when the button is pressed; the toast then closes unless `data.keepOpen`. */
   onClick: () => void;
+  /**
+   * OVL-28: the key that takes the action ("Z"), shown in the button's tooltip; the caller binds
+   * the key itself.
+   * @default undefined
+   */
+  shortcut?: string;
 };
 
 // OVL-17: the manager of the `ToastProvider` mounted above, if any. A `Toaster` given the same
@@ -407,23 +419,81 @@ function ToastActionButtons({
   onTaken: () => void;
 }) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
-  return actions.map((action, index) => (
-    <Button
-      key={index}
-      variant="outline"
-      size="sm"
-      data-slot="toast-action"
-      // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
-      tabIndex={hiddenFromAt ? -1 : 0}
-      className="shrink-0"
-      onClick={() => {
-        action.onClick();
-        onTaken();
-      }}
-    >
-      {action.label}
-    </Button>
-  ));
+  return actions.map((action, index) => {
+    const button = (
+      <Button
+        variant="outline"
+        size="sm"
+        data-slot="toast-action"
+        // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
+        tabIndex={hiddenFromAt ? -1 : 0}
+        aria-keyshortcuts={action.shortcut}
+        className="shrink-0"
+        onClick={() => {
+          action.onClick();
+          onTaken();
+        }}
+      >
+        {action.label}
+      </Button>
+    );
+    // OVL-28: a key that takes the action shows where the action is, in its tooltip.
+    return action.shortcut ? (
+      <Tooltip key={index}>
+        <TooltipTrigger render={button} />
+        <TooltipContent shortcut={action.shortcut}>
+          {action.label}
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      <React.Fragment key={index}>{button}</React.Fragment>
+    );
+  });
+}
+
+/** Options for {@link UndoToast}. */
+interface UndoToastOptions {
+  /** What was done, in a few words ("Marked done"). */
+  title: React.ReactNode;
+  /** One more line under the title. @default undefined */
+  description?: React.ReactNode;
+  /** Puts it back. The toast closes once it is called. */
+  onUndo: () => void;
+  /**
+   * The key that undoes it ("Z"), shown in Undo's tooltip; without one, no key shows. The caller
+   * binds the key.
+   * @default undefined
+   */
+  shortcut?: string;
+}
+
+/**
+ * OVL-28: the toast for an action that applied at once and can be undone — the title, one Undo
+ * button, and `UNDO_MS` (ten seconds) before it closes by itself. Undo calls `onUndo` once and
+ * closes the toast.
+ *
+ * @example
+ * toast.add(UndoToast({ title: "Marked done", onUndo: restore, shortcut: "Z" }));
+ */
+function UndoToast({
+  title,
+  description,
+  onUndo,
+  shortcut,
+}: UndoToastOptions): Parameters<typeof toast.add>[0] {
+  // Once only: the closing toast stays pressable while it leaves.
+  let undone = false;
+  const undo = () => {
+    if (undone) return;
+    undone = true;
+    onUndo();
+  };
+  return {
+    title,
+    description,
+    timeout: UNDO_MS,
+    data: { actions: [{ label: "Undo", onClick: undo, shortcut }] },
+  };
 }
 
 function ToastList({
@@ -541,10 +611,12 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
+  UndoToast,
   createToastManager,
   toast,
   useToastManager,
   type ToastActionItem,
   type ToastData,
   type ToastPosition,
+  type UndoToastOptions,
 };
