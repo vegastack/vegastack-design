@@ -50,7 +50,7 @@ Always the semantic utility, never a raw value.
 destructive · link`. Icon-only is `<Button size="icon">` (or `icon-xs|sm|lg`) with an
    `aria-label`. A row's, card's or inline block's actions are `secondary` (the main one) and
    `outline` (the rest); the filled primary is only the page's top-bar action and a dialog's
-   confirm. A view switch is `Tabs` (toolbar scope) or a joined `ToggleGroup`; a status notice is
+   confirm. A toolbar scope switch is `Tabs`, Grid | List | Board is the `ListToolbar` Layout tool, a form choice is `RadioGroup`, and `ToggleGroup` is only for pressed action/value choices; a status notice is
    `Alert`; the one pill is `Chip` (`onRemove` for removable). One shape per row: a button in a
    row of chips (a filter row's Clear or + Filter) is `Button shape="pill"`; a person is `PersonAvatar`; a page title is `PageHeader`; a table is `DataList`; empty is
    `Empty`, tiered. Retired with no drop-in: `IconButton`, `Segmented`, `OTPInput`,
@@ -58,8 +58,8 @@ destructive · link`. Icon-only is `<Button size="icon">` (or `icon-xs|sm|lg`) w
 2. **No focus rings, outlines or glows** — `base.css` paints the focus tint. Never
    `focus-visible:ring-*`, `focus-visible:outline-*`, `ring-3`, or a border that changes colour on
    focus. Lint rejects them.
-3. **A check is never green.** Done, selected, approved, uploaded: `text-check` or `StatusGlyph`. A
-   status hue is a glyph or words, never a fill; ink on a status tint is `-text`
+3. **A check is never green.** Done, selected, approved, uploaded: `text-check` or `StatusGlyph`. In agent UI
+   a status hue is a glyph or words, never a fill; ink on a status tint is `-text`
    (`bg-destructive/10 text-destructive-text`), and buttons inside a tinted `Alert` keep its hover.
 4. **Numbers are tabular, not mono.** Counts, dates, amounts: regular font with `tabular-nums`,
    numeric columns right-aligned. `font-mono` is for code and identifiers (`SYS-1042`) only.
