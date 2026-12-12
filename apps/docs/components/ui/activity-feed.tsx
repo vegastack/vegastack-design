@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.163.0 sha256-gw2nnSYRKxWSTJiLeSoNH3OCWyW9fgYD9A9PjE6rrpU=
+// @vegastack activity-feed@0.163.0 sha256-XA2Jf8tVsTMhwzpLtcTy1EN8aWsRkCncf6lpIvsZPHA=
 
 "use client";
 
@@ -34,10 +34,13 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
-import type { Person } from "@/components/ui/person-avatar";
-import { PersonAvatar, PersonName } from "@/components/ui/person-avatar";
+import {
+  PersonAvatar,
+  PersonBadge,
+  type Person,
+} from "@/components/ui/person-avatar";
+import { PersonName } from "@/components/ui/person-hover-card";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { PersonBadge } from "@/components/ui/searchable-select";
 import {
   Select,
   SelectContent,

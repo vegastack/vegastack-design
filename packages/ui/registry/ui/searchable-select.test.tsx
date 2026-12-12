@@ -4,12 +4,12 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { userEvent } from "vitest/browser";
 import { expectNoA11yViolations } from "../../test/a11y";
+import { PersonAvatar } from "./person-avatar";
 import {
   PersonOption,
   SearchableSelect,
   type SearchableSelectProps,
 } from "./searchable-select";
-import { PersonAvatar } from "./person-avatar";
 import { Button } from "./button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 import { paintedColor } from "../../test/color";

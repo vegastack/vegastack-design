@@ -401,6 +401,7 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/attachment",
         "@vegastack/button",
         "@vegastack/date-time",
@@ -410,9 +411,9 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/text-edit",
@@ -446,8 +447,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/skeleton"
       ],
@@ -505,7 +506,6 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/switch",
         "@vegastack/use-list-nav"
@@ -3226,6 +3226,11 @@
           "path": "packages/ui/registry/ui/field-cell.tsx",
           "type": "registry:ui",
           "target": "@ui/field-cell.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "type": "registry:ui",
+          "target": "@ui/field-cell-contact.tsx"
         }
       ],
       "meta": {
@@ -14942,17 +14947,21 @@
       "description": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead.",
       "categories": ["data"],
       "dependencies": [
+        "@base-ui/react@^1.8.0",
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
+        "@vegastack/agent-face",
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/hover-card",
+        "@vegastack/link-provider",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
-        "@vegastack/toast"
+        "@vegastack/skeleton",
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -14962,42 +14971,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Preview a person behind their avatar (a comment's author, an activity's actor, a participant). A name alone is PersonName or AgentName, which open their own card; stacks of people are MembersStack.",
-        "whenNotToUse": "A picker of people (SearchableSelect) or a full member list (DataList).",
-        "version": "0.163.0"
-      }
-    },
-    {
-      "name": "agent-name",
-      "type": "registry:ui",
-      "title": "Agent Name",
-      "description": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
-      "categories": ["data"],
-      "dependencies": [
-        "@base-ui/react@^1.8.0",
-        "@vegastack/design@^0.40.0",
-        "@vegastack/design-tokens@^0.40.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/link-provider",
-        "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
-        "@vegastack/skeleton",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/agent-name.tsx",
-          "type": "registry:ui",
-          "target": "@ui/agent-name.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Any place that names an agent: a feed's actor, a thread header, a picker row, \"agent, for person\". Its name opens its card.",
-        "whenNotToUse": "A person (PersonName), plain text such as a notice or an email (plainAgentName), or an agent's working panel on a record (AgentPanel).",
+        "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
+        "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.163.0"
       }
     },
@@ -15013,7 +14988,6 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
@@ -15300,10 +15274,8 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/agent-name",
         "@vegastack/avatar",
         "@vegastack/badge",
-        "@vegastack/person-hover-card",
         "@vegastack/skeleton"
       ],
       "files": [
@@ -15334,12 +15306,11 @@
         "@vegastack/button",
         "@vegastack/card",
         "@vegastack/collapsible",
+        "@vegastack/disclosure-trigger",
         "@vegastack/item",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -17937,6 +17908,35 @@
       }
     },
     {
+      "name": "check-in-mic",
+      "type": "registry:ui",
+      "title": "Check-in Mic",
+      "description": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/check-in-mic.tsx",
+          "type": "registry:ui",
+          "target": "@ui/check-in-mic.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
+        "whenNotToUse": "A composer's small mic (ComposerMic in chat-composer), or recording a meeting (the recorder).",
+        "version": "0.165.0"
+      }
+    },
+    {
       "name": "model-effort-menu",
       "type": "registry:ui",
       "title": "Model Effort Menu",
@@ -18551,11 +18551,11 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
         "@vegastack/skeleton"
@@ -21035,6 +21035,7 @@
         "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
+        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
@@ -21051,6 +21052,38 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.163.0"
+      }
+    },
+    {
+      "name": "contributor-row",
+      "type": "registry:ui",
+      "title": "Contributor Row",
+      "description": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/agent-panel",
+        "@vegastack/button",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/contributor-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/contributor-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
+        "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
+        "version": "0.165.0"
       }
     },
     {
@@ -21476,6 +21509,42 @@
         "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
         "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
         "version": "0.162.0"
+      }
+    },
+    {
+      "name": "home",
+      "type": "registry:ui",
+      "title": "Home",
+      "description": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the serif HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
+      "categories": ["data-display"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-chip",
+        "@vegastack/link-provider",
+        "@vegastack/list-error",
+        "@vegastack/record-chip",
+        "@vegastack/respond",
+        "@vegastack/skeleton",
+        "@vegastack/snooze-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/home.tsx",
+          "type": "registry:ui",
+          "target": "@ui/home.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
+        "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
+        "version": "0.165.0"
       }
     },
     {

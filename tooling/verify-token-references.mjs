@@ -131,6 +131,10 @@ const RUNTIME_VARIABLES = new Set([
   // mounted, and the Toast viewport's bottom positions read it with a `0px` fallback to rise
   // above the footer. It is the consumer's to declare, not a theme token.
   "--toaster-offset-bottom",
+  // Home's sticky offset: the host sets it on or above `HomeFrame` to the height of a bar that
+  // overlaps the scroll area's top, and the frame's right column reads it with a `0` fallback.
+  // The host's to declare, not a theme token.
+  "--home-frame-top",
 ]);
 
 // Chart series colours are CONSUMER data: `chart.tsx` writes `--color-<seriesKey>` from the

@@ -463,3 +463,45 @@ export function shapeToggles(): ReactNode {
     </Wrapper>
   );
 }
+
+const WEEK = [
+  ["1", "M", "Monday"],
+  ["2", "T", "Tuesday"],
+  ["3", "W", "Wednesday"],
+  ["4", "T", "Thursday"],
+  ["5", "F", "Friday"],
+  ["6", "S", "Saturday"],
+  ["7", "S", "Sunday"],
+] as const;
+
+/** `variant="solid"`: a week's day chips — a chosen day is solid ink; focus is a bar at its foot. */
+export function toggleGroupSolid(): ReactNode {
+  return <DayChips />;
+}
+
+function DayChips(): ReactNode {
+  const [days, setDays] = React.useState<string[]>(["1", "2", "3", "4", "5"]);
+  return (
+    <Wrapper>
+      <ToggleGroup
+        aria-label="Days"
+        variant="solid"
+        spacing={1}
+        multiple
+        value={days}
+        onValueChange={(next) => setDays(next as string[])}
+      >
+        {WEEK.map(([value, narrow, long]) => (
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            aria-label={long}
+            className="w-8 px-0"
+          >
+            {narrow}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </Wrapper>
+  );
+}

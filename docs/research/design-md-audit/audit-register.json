@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7f9f4b8a031ca842ed5011d111f397cf7d7d1130c3877d74add2465a3dce10e8",
+  "contractSha256": "a7f0f618d1e1a3f3bffae095cde2de71703c3f0fa285133049b54a7b426b8936",
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 874,
+    "components": 271,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -113,6 +113,17 @@
         "packages/ui/registry/ui/agent-panel.tsx"
       ],
       "docsSlug": "/docs/components/agent-panel",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "contributor-row",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/contributor-row.tsx"
+      ],
+      "docsSlug": "/docs/components/contributor-row",
       "contractStatus": "reconciled"
     },
     {
@@ -434,6 +445,17 @@
         "packages/ui/registry/ui/chat-composer.tsx"
       ],
       "docsSlug": "/docs/components/chat-composer",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "check-in-mic",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/check-in-mic.tsx"
+      ],
+      "docsSlug": "/docs/components/check-in-mic",
       "contractStatus": "reconciled"
     },
     {
@@ -1052,7 +1074,8 @@
       "wave": "Forms/editing",
       "family": "form",
       "sourceFiles": [
-        "packages/ui/registry/ui/field-cell.tsx"
+        "packages/ui/registry/ui/field-cell.tsx",
+        "packages/ui/registry/ui/field-cell-contact.tsx"
       ],
       "docsSlug": "/docs/components/field-cell",
       "contractStatus": "reconciled"
@@ -2885,6 +2908,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "home",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data-display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/home.tsx"
+      ],
+      "docsSlug": "/docs/components/home",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "respond",
       "inventoryClass": "component",
       "wave": "Overlays",
@@ -2904,17 +2938,6 @@
         "packages/ui/registry/ui/snooze-menu.tsx"
       ],
       "docsSlug": "/docs/components/snooze-menu",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "agent-name",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "data",
-      "sourceFiles": [
-        "packages/ui/registry/ui/agent-name.tsx"
-      ],
-      "docsSlug": "/docs/components/agent-name",
       "contractStatus": "reconciled"
     },
     {

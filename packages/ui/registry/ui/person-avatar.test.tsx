@@ -6,11 +6,11 @@ import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/contrast.css";
 import {
   AgentFaceStateProvider,
-  PersonAvatar,
-  PersonName,
   personAccessibleName,
+  PersonAvatar,
   personInitials,
 } from "./person-avatar";
+import { PersonName } from "./person-hover-card";
 
 const fallback = (c: HTMLElement) =>
   c.querySelector<HTMLElement>('[data-slot="avatar-fallback"]')!;

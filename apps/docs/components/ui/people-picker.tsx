@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.163.0 sha256-1S36LjyvtMkesUB4mN/E4bAFnlR2kqytotnRZUZb+uo=
+// @vegastack people-picker@0.163.0 sha256-9pubbs78pmFb6Ast4ZCsFqnPgklE8IQB2EoRcS6ZfxE=
 
 "use client";
 
@@ -28,18 +28,21 @@ import {
 import {
   PERSON_AVATAR_STACK_RING,
   PersonAvatar,
-  PersonName,
   type Person,
 } from "@/components/ui/person-avatar";
-import { AgentName, agentOf } from "@/components/ui/agent-name";
-import { NoNameCards } from "@/components/ui/person-hover-card";
+import {
+  AgentName,
+  agentOf,
+  NoNameCards,
+  PersonName,
+} from "@/components/ui/person-hover-card";
+import { PersonOption } from "@/components/ui/searchable-select";
 import { plainAgentName, plainName } from "@/lib/person-name";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { PersonOption } from "@/components/ui/searchable-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAsyncSearch,

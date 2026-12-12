@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { GitBranch } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/searchable-select` (dogfoods the registry).
-import { SearchableSelect } from "@/components/ui/searchable-select";
 import type { Person } from "@/components/ui/person-avatar";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useAsyncSearch } from "@/components/ui/use-async-search";
 import {
   Field,

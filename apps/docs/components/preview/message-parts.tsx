@@ -40,7 +40,7 @@ import {
   MessageBubble,
   MessageChange,
   MessageDisclaimer,
-  MessageHandoff,
+  MessageAsk,
   MessageNotice,
   MessagePlan,
   MessageSources,
@@ -615,7 +615,7 @@ export function messagePartsChanges(): ReactNode {
       >
         12 changes
       </MessageChange>
-      <MessageHandoff>Assistant asked BOQ processor</MessageHandoff>
+      <MessageAsk>Assistant asked BOQ processor</MessageAsk>
     </Wrapper>
   );
 }

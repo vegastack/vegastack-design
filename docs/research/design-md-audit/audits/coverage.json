@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7f9f4b8a031ca842ed5011d111f397cf7d7d1130c3877d74add2465a3dce10e8",
+  "contractSha256": "a7f0f618d1e1a3f3bffae095cde2de71703c3f0fa285133049b54a7b426b8936",
   "inventory": {
-    "expected": 872,
-    "actual": 872,
-    "unique": 872
+    "expected": 874,
+    "actual": 874,
+    "unique": 874
   },
   "classes": {
-    "components": 269,
+    "components": 271,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -171,7 +171,6 @@
       "members": [
         "activity-feed",
         "add-filter-menu",
-        "agent-name",
         "basis-badge",
         "block-header",
         "board-card",
@@ -204,6 +203,7 @@
         "funnel-chart",
         "health-indicator",
         "heatmap",
+        "home",
         "icon-glyph",
         "inbox",
         "kpi-card",
@@ -275,8 +275,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 53,
-      "actual": 53,
+      "expected": 55,
+      "actual": 55,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -299,10 +299,12 @@
         "chat-task-list",
         "chat-user-bubble",
         "chat-work-log",
+        "check-in-mic",
         "cited-list",
         "composer-chip",
         "context-panel",
         "context-ring",
+        "contributor-row",
         "coverage-banner",
         "delegate-popover",
         "delegate-row",
@@ -918,7 +920,7 @@
       ]
     }
   },
-  "componentRoutes": 263,
+  "componentRoutes": 265,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -271,6 +271,12 @@
       "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no failed-load state. InboxError made general for every list: an alert with what did not load and one upstream outline button reading Retry that shows its progress in place; no patch."
     },
+    "home": {
+      "disposition": "keep",
+      "family": "data-display",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-6 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no Home. Home's parts over upstream button, collapsible, dropdown-menu and skeleton with our respond, snooze-menu, list-error, link-chip and record-chip pill: a frame on a container query with a column that stays, the serif opening, Your work's cards that open in place, the one Check-in card on bg-check-in, the plain live lists and For you today's cards; no patch."
+    },
     "info-hint": {
       "disposition": "keep",
       "family": "overlay",
@@ -429,12 +435,6 @@
       "family": "data",
       "source": "Operator brief 2026-09-25 (meeting participants) \u2014 approved by MK 2026-09-25",
       "rationale": "Upstream ships no person preview. A fixed composition of upstream hover-card and button; no patch. Stacks of people moved to members-stack."
-    },
-    "agent-name": {
-      "disposition": "keep",
-      "family": "data",
-      "source": "Catch-up program package DS-2 (one person name, one agent name) \u2014 operator approved 12-12-2026: \"Approve, go dark to end\"",
-      "rationale": "Upstream ships no agent name or agent card. The one way an agent is named: its name opens AgentCard (face, name, what it does, Maintainers, Open agent) through person-hover-card's NameCard; \"agent, for person\" is two names. Composes badge, button, link-provider, skeleton, truncated-text, person-avatar and person-hover-card; no patch."
     },
     "members-stack": {
       "disposition": "keep",
@@ -801,6 +801,11 @@
       "source": "Regent Tables plan 1.4 (DS R5), approved by the operator 2026-10-23",
       "rationale": "Upstream ships controls but no per-field-type display and editor set. Composes the system's controls and displays unchanged; carries no patch."
     },
+    "field-cell-contact": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of field-cell (its contact values \u2014 phones, emails, URLs and addresses \u2014 loaded on demand so libphonenumber-js and the contact inputs stay off a page with none); web #2891 bundle budget, catch-up program, operator approved 12-12-2026: \"Approve, go dark to end\""
+    },
     "qr-code": {
       "disposition": "keep",
       "family": "display",
@@ -908,6 +913,12 @@
       "family": "form",
       "source": "Regent product-cohesion W1-DS3 item 12 (UXP-08), approved by the operator 2026-10-27",
       "rationale": "Upstream ships no block chrome; a small composition of Button, Tooltip and DropdownMenu with no patch."
+    },
+    "contributor-row": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-8 (\"Approve, go dark to end\"; \"Take all recommendations\")",
+      "rationale": "Upstream ships no task-contributor row. A composition of our agent-face, agent-panel's AgentStateBadge, text-spinner and truncated-text with upstream button and tooltip: one 36px row for a person or an agent, After <agent> and Start now while queued, a one-line status, a hover-revealed remove, and the task's summary line led by the most urgent state; no patch."
     },
     "agent-panel": {
       "disposition": "keep",
@@ -1046,6 +1057,12 @@
       "family": "chat",
       "source": "Regent agents platform P3 (talk to agents), DS-2 \u2014 operator approval 2026-11-04 (go-dark, \"You've my approval for all changes as required\")",
       "rationale": "Upstream ships no chat box with mentions. A composition of our text-edit (Markdown, the same mention chips as a comment) with upstream button and tooltip: Enter sends, the send button swaps to Stop while the agent answers, chips above the text; no patch."
+    },
+    "check-in-mic": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, work-structure plan DS-4 (\"Approve, go dark to end\"; \"Take all recommendations\"; answers Q31: \"while listening the mic becomes a stop square with a pulse, words appear grey italic as spoken, no bars anywhere; big mic 64 on web\")",
+      "rationale": "Upstream ships no dictation control. The check-in's large mic over upstream button and our spinner: primary at rest with a keyboard switch, a stop square on the destructive colour with two level-driven box-shadow rings while listening, the words in a polite status region above; no patch."
     },
     "agent-question-form": {
       "disposition": "keep",

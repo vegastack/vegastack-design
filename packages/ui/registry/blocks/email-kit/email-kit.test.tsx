@@ -36,7 +36,8 @@ const TEMPLATES: Record<string, { element: ReactElement; href: string }> = {
           {
             author: "Priya",
             time: "Fri 9 Oct, 10:00 IST",
-            body: "Can we ship this by Friday?",
+            markdown: "Can we ship this by Friday?",
+            appUrl: "https://acme.example",
           },
         ]}
         card={{
@@ -287,7 +288,13 @@ test("classic Outlook gets a 600px ghost table, and quotes keep their line break
       brand={brand}
       preview="Priya replied"
       heading="Priya commented on Fix login"
-      quotes={[{ author: "Priya", body: "First line\nSecond line" }]}
+      quotes={[
+        {
+          author: "Priya",
+          markdown: "First line\nSecond line, **bold**",
+          appUrl: "https://acme.example",
+        },
+      ]}
       action={{ label: "View comment", href: "https://acme.example/c/1" }}
     />,
   );
@@ -296,8 +303,12 @@ test("classic Outlook gets a 600px ghost table, and quotes keep their line break
   );
   expect(html).toContain("<!--[if mso]></td></tr></table><![endif]-->");
   expect(html).not.toContain("data-vs-mso");
-  expect(html).toContain("First line<br/>Second line");
+  expect(html).toMatch(
+    /First line<br\/>Second line, <strong[^>]*>bold<\/strong>/,
+  );
   expect(text).toMatch(/First line\nSecond line/);
+  // The quote pads its text evenly: its last block keeps no bottom margin.
+  expect(html).toMatch(/margin:0 0 0 0[^>]*>First line/);
   expect(html.match(/<style>/g)).toHaveLength(2);
 });
 

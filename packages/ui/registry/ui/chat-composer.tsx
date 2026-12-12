@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.160.0 sha256-mwlsIGPpWjbZ9QSFBNe3dX3frSmmf1UOtX+HG81yGVo=
+// @vegastack chat-composer@0.160.0 sha256-UwC+6G+TMD3D8mwXmTv9H1aAyqMkXJcwk8dr9ScD6vU=
 
 "use client";
 
@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   FileText,
   Info,
+  Mic,
   Plus,
   RotateCw,
   Square,
@@ -106,6 +107,15 @@ export interface ChatComposerHandle {
   setValue: (value: string, options?: { focus?: boolean }) => void;
   /** Open the `@` list at the caret, as typing `@` would. */
   openMentionMenu: () => void;
+  /**
+   * Dictation: show words not yet settled at the caret, muted italic, never part of the text and
+   * never sent (null removes them). Each call replaces them.
+   */
+  setInterim: (text: string | null) => void;
+  /** Dictation: the words are settled; they become the text where the unsettled words stood. */
+  commitInterim: (text: string) => void;
+  /** Dictation stopped or failed: the unsettled words go and nothing is inserted. */
+  clearInterim: () => void;
 }
 
 /** The composer's words. */
@@ -426,6 +436,9 @@ export function ChatComposer({
       focus: () => box.current?.focus("end"),
       setValue: (value, options) => replace(value, options?.focus ?? true),
       openMentionMenu: () => box.current?.openMentionMenu(),
+      setInterim: (text) => box.current?.setInterim(text),
+      commitInterim: (text) => box.current?.commitInterim(text),
+      clearInterim: () => box.current?.clearInterim(),
     }),
     [replace],
   );
@@ -1661,6 +1674,108 @@ export function ChatComposerMentionButton({
     >
       <AtSign aria-hidden />
     </ChatComposerIconButton>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Dictation — the small mic
+ * ----------------------------------------------------------------------------------------------*/
+
+/** The sound level as the rings read it: 0..1, anything else clamped. */
+function micLevel(level: number | undefined): number {
+  return Number.isFinite(level) ? Math.min(1, Math.max(0, level ?? 0)) : 0;
+}
+
+/** Props accepted by `ComposerMic`. */
+export interface ComposerMicProps {
+  /**
+   * `idle` — the mic. `connecting` — on its way (the loader). `listening` — a stop square on the
+   * destructive colour, its rings following `level`. `stopping` — the last words settle (the loader
+   * on the same red).
+   */
+  state: "idle" | "connecting" | "listening" | "stopping";
+  /** The latest sound level, 0..1: the rings grow with it and vanish at silence. @default 0 */
+  level?: number;
+  /** Start or stop: the host owns the capture and moves `state`. */
+  onToggle: () => void;
+  /** The idle mic is off (a read-only or sending composer); a listening one can always stop. @default false */
+  disabled?: boolean;
+  /** The button's names. @default { speak: "Speak", stop: "Stop" } */
+  labels?: { speak?: string; stop?: string };
+  /** @default undefined */
+  className?: string;
+}
+
+/**
+ * `ComposerMic` — the small mic in a composer's actions row, just before Send. While it listens it
+ * is a stop square on the destructive colour with two soft rings that grow and shrink with the
+ * voice; it never draws bars. It draws only: the host captures the audio, shows errors as a toast
+ * and feeds the words through the handle's `setInterim` and `commitInterim`.
+ *
+ * @example
+ * <ChatComposerActionsEnd>
+ *   <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} />
+ *   <ChatComposerSubmit />
+ * </ChatComposerActionsEnd>
+ */
+export function ComposerMic({
+  state,
+  level,
+  onToggle,
+  disabled = false,
+  labels,
+  className,
+}: ComposerMicProps) {
+  const composer = useComposer("ComposerMic");
+  const live = state === "listening" || state === "stopping";
+  const busy = state === "connecting" || state === "stopping";
+  const label = live ? (labels?.stop ?? "Stop") : (labels?.speak ?? "Speak");
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant={live ? "destructive" : "ghost"}
+            size="icon"
+            aria-label={label}
+            aria-pressed={live}
+            aria-busy={busy || undefined}
+            data-slot="chat-composer-mic"
+            data-state={state}
+            // A listening mic stays in reach when the card rests, so it can always be stopped.
+            data-rest-keep={live ? "" : undefined}
+            disabled={!live && (disabled || composer.disabled)}
+            onClick={onToggle}
+            style={
+              {
+                "--mic-level": state === "listening" ? micLevel(level) : 0,
+              } as React.CSSProperties
+            }
+            className={cn(
+              "shrink-0",
+              !live && "text-muted-foreground hover:text-foreground",
+              // The pulse: two rings at 11% and 23% of the button, in the destructive colour at 16%
+              // and 7%, spread by the level. A transition, never a loop (MOT-8); reduced motion
+              // zeroes the duration, so the rings jump to the level.
+              "shadow-[0_0_0_calc(var(--mic-level)*0.22rem)_color-mix(in_oklab,var(--destructive)_16%,transparent),0_0_0_calc(var(--mic-level)*0.46rem)_color-mix(in_oklab,var(--destructive)_7%,transparent)] transition-[box-shadow,background-color,color] duration-quick ease-standard",
+              className,
+            )}
+          />
+        }
+      >
+        {busy ? (
+          <TextSpinner
+            label=""
+            className={live ? "text-destructive-text" : "text-muted-foreground"}
+          />
+        ) : live ? (
+          <Square aria-hidden className="size-3 fill-current" />
+        ) : (
+          <Mic aria-hidden />
+        )}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 

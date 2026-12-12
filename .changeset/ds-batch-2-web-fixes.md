@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+⚠ Names and their cards are one part, and phones load on demand. **PersonName**, **AgentName**, **AgentCard**, `Agent` and `agentOf` now live in [`person-hover-card`](/docs/components/person-hover-card), with the cards they open, and the `agent-name` item is removed; **PersonBadge** moves from `searchable-select` to `person-avatar`. `person-avatar` no longer imports any of them, so the four files no longer import each other in a loop. **FieldCell** shows and edits phones, emails, URLs and addresses through a new internal file, `field-cell-contact`, loaded the first time such a value is drawn, so a page with none never loads `libphonenumber-js` or the contact inputs; `isValidFieldText` is replaced by `isValidContactText` there (emails and phones). **Toggle** and **ToggleGroup** gain `variant="solid"`: a chosen item is solid ink (a week's day chips), and keyboard focus is a bar in the label's ink across the item's foot, 12:1 or more against the unfocused item. It is not a ring.
