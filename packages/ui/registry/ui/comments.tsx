@@ -1,4 +1,4 @@
-// @vegastack comments@0.163.0 sha256-w2y5wTDQKFvVGUVlp6aqmMn48EpCQELAvqbDKnlbMUs=
+// @vegastack comments@0.163.0 sha256-bGHABr4qmJHgTy5hmMXhrgZ3J3E8X58QDy5U+QHWPbQ=
 
 "use client";
 
@@ -41,15 +41,15 @@ import {
 } from "@/components/ui/markdown-view";
 import {
   PersonAvatar,
-  PersonName,
+  PersonBadge,
   type Person,
 } from "@/components/ui/person-avatar";
+import { PersonName } from "@/components/ui/person-hover-card";
 import {
   ReactionAdd,
   Reactions,
   type ReactionData,
 } from "@/components/ui/reactions";
-import { PersonBadge } from "@/components/ui/searchable-select";
 import {
   RelativeTime,
   useDateFormat,

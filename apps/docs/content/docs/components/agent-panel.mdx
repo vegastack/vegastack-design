@@ -81,7 +81,7 @@ Properties — above it while it needs you, `data-attention`), **the section in 
 (`variant="section"`), **the pill in a peek's pill row and a phone's facts row** (`AgentChip`),
 **the one-line Delegate property** (`AgentSlot`) and **the state mark or ring in lists and boards**
 (`AgentStateBadge`, `AgentStateRing`). An agent's name, and the card behind it, is
-[`AgentName`](/docs/components/agent-name) anywhere it appears. Choosing an agent is the `DelegatePopover`; an agent's edit to a document
+[`AgentName`](/docs/components/person-hover-card#agent-names) anywhere it appears. Choosing an agent is the `DelegatePopover`; an agent's edit to a document
 is the `AgentEditBanner`. Every string comes in through `labels` and `stateLabels`, with the English
 defaults shown here.
 
@@ -135,7 +135,7 @@ word; `AgentStateRing` rings an agent's avatar amber while it needs you (a faile
 and with `glyph` badges the state's icon on the avatar's corner where no word sits beside it (a
 grid's narrow name cell), so the state is never told by colour alone.
 The agent's card — its face, name, what it does, its Maintainers and Open agent — is `AgentCard`
-in [`agent-name`](/docs/components/agent-name); put what this record knows about its work (its
+in [`person-hover-card`](/docs/components/person-hover-card#the-agent-card); put what this record knows about its work (its
 state, its latest step) in the card's children.
 
 <ComponentPreview

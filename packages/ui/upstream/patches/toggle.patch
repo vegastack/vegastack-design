@@ -1,5 +1,5 @@
 # component: toggle
-# decisions: A11Y-1, A11Y-12, API-5, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, API-39, COL-24, INT-4, BRD-12, COL-27
+# decisions: A11Y-1, A11Y-12, API-5, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, API-39, COL-24, INT-4, BRD-12, COL-27, FOC-13, FOC-15
 # hunks:
 #   COL-27: the pressed outline is `ink` around its grey fill, so no accent colours it (Black is unchanged).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -32,6 +32,11 @@
 #     their own API-39 hunk in `toggle-group`. Amended 2026-11-19 (Regent side panel polish C3):
 #     the `bare` variant — a page bar's star or bell — takes no pressed fill (its icon says it) and
 #     keeps the hover layer while pressed.
+#   FOC-13, FOC-15 (2026-12-12): the `solid` variant fills a pressed choice with solid ink (`primary`,
+#     a week's day chips). The focus tint cannot show on that fill (about 1.2:1), so while it has
+#     keyboard focus the variant draws a bar in the label's own ink across the foot of the chip
+#     (`after:` 2px, `bg-current`) — no ring (FOC-13), no border change (FOC-14); 12:1 or more against
+#     the unfocused chip in both themes.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
@@ -40,10 +45,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/toggle.tsx b/toggle.tsx
-index 1651768..ff82998 100644
+index 1651768..d842135 100644
 --- a/toggle.tsx
 +++ b/toggle.tsx
-@@ -1,21 +1,27 @@
+@@ -1,21 +1,34 @@
 -"use client"
 +"use client";
  
@@ -66,6 +71,13 @@ index 1651768..ff82998 100644
 -        outline: "border border-input bg-transparent hover:bg-muted",
 +        outline:
 +          "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
++        // A choice whose pressed state is a solid ink fill (a week's day chips). The focus tint
++        // cannot show on that fill (about 1.2:1), so this variant adds a bar in the label's own ink
++        // across the foot of the chip while it has keyboard focus — not a ring (FOC-13) and not a
++        // border (FOC-14). The bar is the label's colour on the chip's fill: 12:1 or more against
++        // the unfocused chip, pressed or not, in both themes.
++        solid:
++          "border border-input bg-transparent aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-primary-foreground data-[state=on]:**:[svg:not([data-icon-tone])]:text-primary-foreground focus-visible:after:absolute focus-visible:after:inset-x-2 focus-visible:after:bottom-1 focus-visible:after:h-0.5 focus-visible:after:rounded-capsule focus-visible:after:bg-current",
 +        // A page bar's star or bell: pressed takes no fill — the icon says it (a filled gold
 +        // star, a ringing bell) — and still takes the hover layer, never over the focus tint or while disabled (API-39).
 +        bare: "bg-transparent aria-pressed:bg-transparent data-[state=on]:bg-transparent aria-pressed:not-focus-visible:not-disabled:hover:layer-hover data-[state=on]:not-focus-visible:not-disabled:hover:layer-hover",
@@ -78,7 +90,7 @@ index 1651768..ff82998 100644
          lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
        },
      },
-@@ -23,22 +29,55 @@ const toggleVariants = cva(
+@@ -23,22 +36,55 @@ const toggleVariants = cva(
        variant: "default",
        size: "default",
      },

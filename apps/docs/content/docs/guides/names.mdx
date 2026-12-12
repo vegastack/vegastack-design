@@ -8,17 +8,17 @@ audience: public
 `plainName`.** One part names each kind, so every name in the product looks the same, opens the
 same card and reads the same states. Printing `person.name` on screen skips all three.
 
-| Where the name goes                                   | Use                                                          |
-| ----------------------------------------------------- | ------------------------------------------------------------ |
-| On screen, a person                                   | `PersonName` (in [`person-avatar`](/docs/guides/components)) |
-| On screen, an agent                                   | [`AgentName`](/docs/components/agent-name)                   |
-| On screen, inside a link, a button or a picker option | either, wrapped in `NoNameCards`                             |
-| As text: a notice, an email, a toast, a label         | `plainName` / `plainAgentName` (`lib/person-name`)           |
+| Where the name goes                                   | Use                                                                         |
+| ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| On screen, a person                                   | `PersonName` (in [`person-hover-card`](/docs/components/person-hover-card)) |
+| On screen, an agent                                   | [`AgentName`](/docs/components/person-hover-card#agent-names)               |
+| On screen, inside a link, a button or a picker option | either, wrapped in `NoNameCards`                                            |
+| As text: a notice, an email, a toast, a label         | `plainName` / `plainAgentName` (`lib/person-name`)                          |
 
 ## PersonName
 
 ```tsx
-import { PersonName } from "@/components/ui/person-avatar";
+import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
 
 <PersonName person={asha} />;
 <PersonName person={asha} variant="row" showAvatar />;
@@ -45,7 +45,7 @@ the width of a name. `person={null}` reads "Someone" in muted text, with no card
 
 ## Agent, for person
 
-An agent is named by [`AgentName`](/docs/components/agent-name); `PersonName` given a `Person`
+An agent is named by [`AgentName`](/docs/components/person-hover-card#agent-names); `PersonName` given a `Person`
 with `kind: "agent"` draws it through `AgentName`, so a feed of people and agents needs no branch.
 An agent acting for someone is two names, "Scout, for Manoj Kumar": the agent's opens the agent's
 card and the person's opens theirs. A removed agent reads "Removed" the way someone who left reads
@@ -53,12 +53,12 @@ card and the person's opens theirs. A removed agent reads "Removed" the way some
 
 <ComponentPreview
   name="agentNameForPerson"
-  file="components/preview/agent-name.tsx"
+  file="components/preview/person-hover-card.tsx"
 />
 
 <ComponentPreview
   name="agentNameStates"
-  file="components/preview/agent-name.tsx"
+  file="components/preview/person-hover-card.tsx"
 />
 
 ## NoNameCards
@@ -70,14 +70,12 @@ in the same states, with no card of its own. The cards, their triggers and the p
 themselves.
 
 ```tsx
-import { NoNameCards } from "@/components/ui/person-hover-card";
-
 <a href={`/tasks/${task.id}`}>
   {task.title}
   <NoNameCards>
     <PersonName person={task.assignee} variant="compact" />
   </NoNameCards>
-</a>;
+</a>
 ```
 
 <ComponentPreview

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 871,
+    "components": 268,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 48,
     "Navigation/layout": 27,
     "Overlays": 26,
-    "Data display": 71,
+    "Data display": 70,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -236,7 +236,6 @@
       "quick-actions",
       "streak-count",
       "list-error",
-      "agent-name",
       "contact-value",
       "country-flag"
     ],
@@ -1413,8 +1412,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/skeleton"
       ],
@@ -1695,10 +1694,10 @@
       "docsSlug": "/docs/components/add-filter-menu",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/field",
         "@vegastack/input-group",
         "@vegastack/list-toolbar",
-        "@vegastack/spinner",
-        "@vegastack/field"
+        "@vegastack/spinner"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -2079,9 +2078,9 @@
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-name",
         "@vegastack/popover",
-        "@vegastack/relative-time",
-        "@vegastack/person-name"
+        "@vegastack/relative-time"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -2575,9 +2574,12 @@
       "engines": [],
       "docsSlug": "/docs/components/agent-panel",
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/button",
         "@vegastack/collapsible",
+        "@vegastack/disclosure-trigger",
         "@vegastack/dropdown-menu",
+        "@vegastack/field",
         "@vegastack/input-group",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
@@ -2586,11 +2588,8 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-announcer",
-        "@vegastack/disclosure-trigger",
-        "@vegastack/field",
         "@vegastack/truncated-text",
-        "@vegastack/agent-face"
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -3553,11 +3552,11 @@
       "docsSlug": "/docs/components/ask-card",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/button-group",
         "@vegastack/dropdown-menu",
         "@vegastack/item",
         "@vegastack/status-glyph",
-        "@vegastack/textarea",
-        "@vegastack/button-group"
+        "@vegastack/textarea"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -5573,12 +5572,12 @@
       "engines": [],
       "docsSlug": "/docs/guides/components",
       "registryDependencies": [
+        "@vegastack/block-toolbar",
         "@vegastack/button",
         "@vegastack/code-block",
         "@vegastack/dialog",
         "@vegastack/dropdown-menu",
-        "@vegastack/toast",
-        "@vegastack/block-toolbar"
+        "@vegastack/toast"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -5782,6 +5781,7 @@
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
+        "@vegastack/link-provider",
         "@vegastack/load-more",
         "@vegastack/skeleton",
         "@vegastack/toast",
@@ -5790,8 +5790,7 @@
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
         "@vegastack/use-media-query",
-        "@vegastack/use-mobile",
-        "@vegastack/link-provider"
+        "@vegastack/use-mobile"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -6076,9 +6075,9 @@
         "@vegastack/checkbox",
         "@vegastack/date-time",
         "@vegastack/hover-card",
+        "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/link-provider",
         "@vegastack/relative-time"
       ],
       "npmDependencies": [
@@ -6650,9 +6649,9 @@
         "@vegastack/breadcrumb",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/use-drag-reorder",
+        "@vegastack/link-provider",
         "@vegastack/truncated-text",
-        "@vegastack/link-provider"
+        "@vegastack/use-drag-reorder"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -8684,10 +8683,10 @@
       "docsSlug": "/docs/components/chat-composer",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/text-edit",
-        "@vegastack/tooltip",
         "@vegastack/chat-menu",
-        "@vegastack/text-spinner"
+        "@vegastack/text-edit",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -9171,8 +9170,8 @@
         "@vegastack/chat-subagents",
         "@vegastack/chat-task-list",
         "@vegastack/chat-work-log",
-        "@vegastack/markdown-view",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/markdown-view"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -9694,11 +9693,11 @@
       "docsSlug": "/docs/components/chat-request-card",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/button-group",
         "@vegastack/chat-card",
         "@vegastack/chat-menu",
         "@vegastack/status-glyph",
-        "@vegastack/textarea",
-        "@vegastack/button-group"
+        "@vegastack/textarea"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -11556,9 +11555,9 @@
       "engines": [],
       "docsSlug": "/docs/components/code-block",
       "registryDependencies": [
-        "@vegastack/copy-button",
+        "@vegastack/block-toolbar",
         "@vegastack/code-highlight",
-        "@vegastack/block-toolbar"
+        "@vegastack/copy-button"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -12848,9 +12847,9 @@
       "registryDependencies": [
         "@vegastack/command",
         "@vegastack/dropdown-menu",
+        "@vegastack/notification-dot",
         "@vegastack/toggle",
-        "@vegastack/toggle-group",
-        "@vegastack/notification-dot"
+        "@vegastack/toggle-group"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -13383,19 +13382,19 @@
         "@vegastack/button",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
+        "@vegastack/field",
         "@vegastack/file-viewer",
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
-        "@vegastack/use-media-query",
-        "@vegastack/field"
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -14397,9 +14396,9 @@
       "docsSlug": "/docs/components/context-ring",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/context-panel",
         "@vegastack/popover",
-        "@vegastack/use-announcer",
-        "@vegastack/context-panel"
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -15054,13 +15053,17 @@
       ],
       "docsSlug": "/docs/components/data-grid",
       "registryDependencies": [
+        "@vegastack/action-bar",
         "@vegastack/auto-save-input",
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/context-menu",
         "@vegastack/cursor-pager",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/editable-cell",
+        "@vegastack/empty",
+        "@vegastack/floating-cell-editor",
         "@vegastack/grid-clipboard",
         "@vegastack/load-more",
         "@vegastack/skeleton",
@@ -15068,11 +15071,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection",
-        "@vegastack/checkbox",
-        "@vegastack/empty",
-        "@vegastack/action-bar",
-        "@vegastack/floating-cell-editor"
+        "@vegastack/use-grid-selection"
       ],
       "npmDependencies": [
         "@tanstack/react-table@^9.2.4",
@@ -15539,23 +15538,23 @@
       "engines": [],
       "docsSlug": "/docs/components/data-list",
       "registryDependencies": [
-        "@vegastack/data-table-parts",
-        "@vegastack/load-more",
-        "@vegastack/table",
-        "@vegastack/truncated-text",
-        "@vegastack/button",
-        "@vegastack/empty",
-        "@vegastack/board",
-        "@vegastack/media-card",
-        "@vegastack/board-card",
-        "@vegastack/skeleton",
-        "@vegastack/thumbnail",
-        "@vegastack/use-drag-reorder",
-        "@vegastack/checkbox",
         "@vegastack/action-bar",
-        "@vegastack/list-toolbar",
+        "@vegastack/board",
+        "@vegastack/board-card",
+        "@vegastack/button",
+        "@vegastack/checkbox",
+        "@vegastack/data-table-parts",
         "@vegastack/display-menu",
-        "@vegastack/link-provider"
+        "@vegastack/empty",
+        "@vegastack/link-provider",
+        "@vegastack/list-toolbar",
+        "@vegastack/load-more",
+        "@vegastack/media-card",
+        "@vegastack/skeleton",
+        "@vegastack/table",
+        "@vegastack/thumbnail",
+        "@vegastack/truncated-text",
+        "@vegastack/use-drag-reorder"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -16520,17 +16519,17 @@
       "engines": [],
       "docsSlug": "/docs/guides/components",
       "registryDependencies": [
+        "@vegastack/action-bar",
         "@vegastack/button",
         "@vegastack/checkbox",
+        "@vegastack/disclosure-trigger",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
         "@vegastack/panel-search",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/table",
-        "@vegastack/tooltip",
-        "@vegastack/action-bar",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -17032,12 +17031,12 @@
       ],
       "docsSlug": "/docs/components/date-picker",
       "registryDependencies": [
-        "@vegastack/date-time",
-        "@vegastack/calendar",
-        "@vegastack/popover",
         "@vegastack/button",
-        "@vegastack/relative-time",
+        "@vegastack/calendar",
+        "@vegastack/date-time",
         "@vegastack/input",
+        "@vegastack/popover",
+        "@vegastack/relative-time",
         "@vegastack/toggle-group"
       ],
       "npmDependencies": [
@@ -17238,13 +17237,13 @@
       "engines": [],
       "docsSlug": "/docs/components/range-picker",
       "registryDependencies": [
+        "@vegastack/analytics-range",
         "@vegastack/button",
         "@vegastack/date-picker",
-        "@vegastack/dropdown-menu",
-        "@vegastack/switch",
-        "@vegastack/analytics-range",
         "@vegastack/date-time",
-        "@vegastack/relative-time"
+        "@vegastack/dropdown-menu",
+        "@vegastack/relative-time",
+        "@vegastack/switch"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -17414,18 +17413,18 @@
       "engines": [],
       "docsSlug": "/docs/components/delegate-popover",
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/button",
         "@vegastack/empty",
         "@vegastack/label",
+        "@vegastack/link-provider",
         "@vegastack/people-picker",
         "@vegastack/popover",
         "@vegastack/select",
         "@vegastack/separator",
         "@vegastack/skeleton",
         "@vegastack/spinner",
-        "@vegastack/textarea",
-        "@vegastack/link-provider",
-        "@vegastack/agent-face"
+        "@vegastack/textarea"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -19405,8 +19404,8 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/input-group",
-        "@vegastack/skeleton",
         "@vegastack/item",
+        "@vegastack/skeleton",
         "@vegastack/use-overflow"
       ],
       "npmDependencies": [
@@ -21221,14 +21220,14 @@
         "@vegastack/auto-save-input",
         "@vegastack/button",
         "@vegastack/date-picker",
+        "@vegastack/date-time",
+        "@vegastack/relative-time",
         "@vegastack/select",
         "@vegastack/spinner",
         "@vegastack/toast",
         "@vegastack/use-announcer",
         "@vegastack/use-inline-edit",
-        "@vegastack/use-overflow",
-        "@vegastack/date-time",
-        "@vegastack/relative-time"
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -22371,7 +22370,10 @@
       "since": "0.25.72",
       "family": "form",
       "wave": "Forms/editing",
-      "sourceFiles": ["packages/ui/registry/ui/field-cell.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/field-cell.tsx",
+        "packages/ui/registry/ui/field-cell-contact.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "FieldCellDisplay",
@@ -22528,15 +22530,6 @@
           }
         },
         {
-          "name": "isValidFieldText",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/field-cell.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "This exported helper is not a rendered component root."
-          }
-        },
-        {
           "name": "FIELD_TYPE_LABELS",
           "kind": "component-constant",
           "source": "packages/ui/registry/ui/field-cell.tsx",
@@ -22579,6 +22572,87 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "isValidContactText",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "FieldContactDisplay",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its control or display; it forwards no ref."
+          }
+        },
+        {
+          "name": "FieldContactDisplayProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PhoneFieldInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its control or display; it forwards no ref."
+          }
+        },
+        {
+          "name": "PhoneFieldInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmailFieldInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its control or display; it forwards no ref."
+          }
+        },
+        {
+          "name": "EmailFieldInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AddressText",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its control or display; it forwards no ref."
+          }
+        },
+        {
+          "name": "AddressFieldInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its control or display; it forwards no ref."
           }
         }
       ],
@@ -22648,13 +22722,17 @@
       "engines": [],
       "docsSlug": "/docs/components/field-cell",
       "registryDependencies": [
+        "@vegastack/address-input",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/chip",
+        "@vegastack/contact-value",
+        "@vegastack/contact-values",
         "@vegastack/date-picker",
         "@vegastack/date-time",
         "@vegastack/editable-cell",
+        "@vegastack/email-input",
         "@vegastack/field",
         "@vegastack/file-kind",
         "@vegastack/inline-chip",
@@ -22662,6 +22740,9 @@
         "@vegastack/number-field",
         "@vegastack/people-picker",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
+        "@vegastack/phone-input",
         "@vegastack/popover",
         "@vegastack/property-list",
         "@vegastack/relative-time",
@@ -22671,19 +22752,12 @@
         "@vegastack/text-edit",
         "@vegastack/text-edit-grammar",
         "@vegastack/textarea",
+        "@vegastack/thumbnail",
         "@vegastack/toast",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
-        "@vegastack/use-async-search",
-        "@vegastack/thumbnail",
-        "@vegastack/person-hover-card",
-        "@vegastack/person-name",
-        "@vegastack/address-input",
-        "@vegastack/contact-value",
-        "@vegastack/email-input",
-        "@vegastack/phone-input",
-        "@vegastack/contact-values"
+        "@vegastack/use-async-search"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -22753,23 +22827,6 @@
             {
               "name": "data-slot",
               "values": ["field-input-read-only"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "FieldCellEditor": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["field-cell-editor"]
-            },
-            {
-              "name": "data-type",
-              "values": []
-            },
-            {
-              "name": "data-variant",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -23243,10 +23300,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/chat-card",
+        "@vegastack/file-kind",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
-        "@vegastack/use-overflow",
-        "@vegastack/file-kind"
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -24365,6 +24422,7 @@
       "engines": [],
       "docsSlug": "/docs/components/filter-row",
       "registryDependencies": [
+        "@vegastack/add-filter-menu",
         "@vegastack/button",
         "@vegastack/calendar",
         "@vegastack/chip",
@@ -24373,11 +24431,10 @@
         "@vegastack/page-layout",
         "@vegastack/people-picker",
         "@vegastack/popover",
+        "@vegastack/relative-time",
         "@vegastack/searchable-select",
         "@vegastack/toast",
-        "@vegastack/use-media-query",
-        "@vegastack/relative-time",
-        "@vegastack/add-filter-menu"
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -25093,11 +25150,11 @@
         "@vegastack/agent-question-form",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/inbox",
         "@vegastack/skeleton",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner",
-        "@vegastack/tooltip",
-        "@vegastack/inbox"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -25739,12 +25796,12 @@
       "docsSlug": "/docs/components/chart-view",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/kpi-card",
-        "@vegastack/table",
         "@vegastack/chart-check",
-        "@vegastack/chart-spec",
         "@vegastack/chart-scene",
-        "@vegastack/date-time"
+        "@vegastack/chart-spec",
+        "@vegastack/date-time",
+        "@vegastack/kpi-card",
+        "@vegastack/table"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -25947,17 +26004,17 @@
         "@vegastack/basis-badge",
         "@vegastack/button",
         "@vegastack/card",
+        "@vegastack/chart-check",
+        "@vegastack/chart-csv",
+        "@vegastack/chart-format",
+        "@vegastack/chart-scene",
+        "@vegastack/chart-spec",
         "@vegastack/chart-view",
+        "@vegastack/date-time",
         "@vegastack/dialog",
         "@vegastack/dropdown-menu",
         "@vegastack/info-hint",
-        "@vegastack/skeleton",
-        "@vegastack/chart-check",
-        "@vegastack/chart-spec",
-        "@vegastack/chart-format",
-        "@vegastack/chart-csv",
-        "@vegastack/chart-scene",
-        "@vegastack/date-time"
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -26223,8 +26280,8 @@
       "engines": [],
       "docsSlug": "/docs/components/funnel-chart",
       "registryDependencies": [
-        "@vegastack/chart-spec",
-        "@vegastack/chart-format"
+        "@vegastack/chart-format",
+        "@vegastack/chart-spec"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -26343,10 +26400,10 @@
       "engines": [],
       "docsSlug": "/docs/components/stack-bar",
       "registryDependencies": [
-        "@vegastack/chart-spec",
+        "@vegastack/chart",
         "@vegastack/chart-format",
-        "@vegastack/chart-tones",
-        "@vegastack/chart"
+        "@vegastack/chart-spec",
+        "@vegastack/chart-tones"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -26838,8 +26895,8 @@
       "engines": [],
       "docsSlug": "/docs/components/basis-badge",
       "registryDependencies": [
-        "@vegastack/chart-spec",
-        "@vegastack/chart-format"
+        "@vegastack/chart-format",
+        "@vegastack/chart-spec"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -28674,12 +28731,12 @@
       "engines": [],
       "docsSlug": "/docs/components/inline-chip",
       "registryDependencies": [
-        "@vegastack/file-kind",
-        "@vegastack/hover-card",
-        "@vegastack/person-avatar",
         "@vegastack/avatar",
         "@vegastack/badge",
-        "@vegastack/link-provider"
+        "@vegastack/file-kind",
+        "@vegastack/hover-card",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -29810,13 +29867,13 @@
       "engines": [],
       "docsSlug": "/docs/components/kpi-card",
       "registryDependencies": [
+        "@vegastack/basis-badge",
         "@vegastack/card",
+        "@vegastack/chart-format",
+        "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat",
-        "@vegastack/basis-badge",
-        "@vegastack/chart-format",
-        "@vegastack/chart-spec"
+        "@vegastack/stat"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -30371,13 +30428,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/page-layout",
         "@vegastack/popover",
         "@vegastack/search-input",
         "@vegastack/sheet",
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
-        "@vegastack/use-media-query",
-        "@vegastack/page-layout"
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -31267,23 +31324,23 @@
       ],
       "docsSlug": "/docs/components/markdown-view",
       "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/block-view",
+        "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/code-block",
+        "@vegastack/embed-providers",
         "@vegastack/inline-chip",
-        "@vegastack/button",
+        "@vegastack/link-chip",
+        "@vegastack/link-provider",
         "@vegastack/popover",
-        "@vegastack/alert",
+        "@vegastack/resource-pill",
+        "@vegastack/skeleton",
+        "@vegastack/task-inline",
+        "@vegastack/text-anchor",
         "@vegastack/text-edit-grammar",
         "@vegastack/toast",
-        "@vegastack/use-announcer",
-        "@vegastack/text-anchor",
-        "@vegastack/embed-providers",
-        "@vegastack/block-view",
-        "@vegastack/task-inline",
-        "@vegastack/skeleton",
-        "@vegastack/link-provider",
-        "@vegastack/resource-pill",
-        "@vegastack/link-chip"
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "marked@^17.0.1",
@@ -32531,10 +32588,10 @@
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
         "@vegastack/scroll-area",
-        "@vegastack/skeleton",
-        "@vegastack/agent-name",
-        "@vegastack/person-name"
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -32729,8 +32786,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/popover",
-        "@vegastack/tooltip",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -34177,17 +34234,17 @@
       "engines": [],
       "docsSlug": "/docs/components/message-parts",
       "registryDependencies": [
+        "@vegastack/bubble",
         "@vegastack/button",
         "@vegastack/collapsible",
+        "@vegastack/date-time",
         "@vegastack/disclosure-trigger",
+        "@vegastack/relative-time",
         "@vegastack/separator",
+        "@vegastack/source-list",
         "@vegastack/spinner",
         "@vegastack/status-line",
-        "@vegastack/tool-call-chip",
-        "@vegastack/bubble",
-        "@vegastack/date-time",
-        "@vegastack/relative-time",
-        "@vegastack/source-list"
+        "@vegastack/tool-call-chip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -35424,8 +35481,8 @@
         "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/stepper",
-        "@vegastack/use-mobile",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-mobile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -36514,14 +36571,14 @@
       "engines": [],
       "docsSlug": "/docs/components/option-list-editor",
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
-        "@vegastack/dropdown-menu-form",
-        "@vegastack/input",
-        "@vegastack/badge",
         "@vegastack/data-table-parts",
+        "@vegastack/dropdown-menu-form",
         "@vegastack/empty",
+        "@vegastack/input",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/stage-dot"
@@ -36669,8 +36726,8 @@
       "docsSlug": "/docs/components/page-header",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/truncated-text",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -37891,13 +37948,12 @@
         "@vegastack/dropdown-menu",
         "@vegastack/panel-search",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search",
-        "@vegastack/agent-name",
-        "@vegastack/person-hover-card",
-        "@vegastack/person-name"
+        "@vegastack/use-async-search"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -38395,16 +38451,6 @@
           }
         },
         {
-          "name": "PersonName",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/person-avatar.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "span",
-            "rationale": "Props, including ref, spread onto the span root."
-          }
-        },
-        {
           "name": "PersonAgentLabel",
           "kind": "component",
           "source": "packages/ui/registry/ui/person-avatar.tsx",
@@ -38412,15 +38458,6 @@
             "status": "observed",
             "target": "span",
             "rationale": "Props, including ref, spread onto the span root."
-          }
-        },
-        {
-          "name": "PersonNameProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/person-avatar.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -38496,12 +38533,12 @@
           }
         },
         {
-          "name": "PersonNameVariant",
-          "kind": "type",
+          "name": "PersonBadge",
+          "kind": "component",
           "source": "packages/ui/registry/ui/person-avatar.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "No stable public ref target is forwarded by PersonBadge in packages/ui/registry/ui/searchable-select.tsx; incidental internal nodes are not part of its API."
           }
         }
       ],
@@ -38574,11 +38611,9 @@
       "engines": [],
       "docsSlug": "/docs/guides/components",
       "registryDependencies": [
-        "@vegastack/avatar",
         "@vegastack/agent-face",
-        "@vegastack/agent-name",
+        "@vegastack/avatar",
         "@vegastack/badge",
-        "@vegastack/person-hover-card",
         "@vegastack/skeleton"
       ],
       "npmDependencies": [
@@ -38623,19 +38658,11 @@
           ],
           "cssVariables": []
         },
-        "PersonName": {
+        "PersonBadge": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["person-name", "person-name-inactive"]
-            },
-            {
-              "name": "data-status",
-              "values": ["inactive"]
-            },
-            {
-              "name": "data-variant",
-              "values": []
+              "values": ["person-badge"]
             }
           ],
           "cssVariables": []
@@ -38779,6 +38806,107 @@
             "status": "not-applicable",
             "rationale": "A hook that reads context; it renders nothing and takes no ref."
           }
+        },
+        {
+          "name": "Agent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "The card's body, a plain div with fixed children; it takes no ref."
+          }
+        },
+        {
+          "name": "AgentCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentLanyardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/person-hover-card.tsx."
+          }
+        },
+        {
+          "name": "AgentNameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "agentOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "PersonName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "Props, including ref, spread onto the span root."
+          }
+        },
+        {
+          "name": "PersonNameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PersonNameVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -38804,13 +38932,27 @@
             "groups",
             "away",
             "inactive",
-            "no-name-cards"
+            "no-name-cards",
+            "name-card",
+            "for-person",
+            "removed",
+            "no-id",
+            "loading",
+            "empty",
+            "card-open-agent",
+            "card-no-open",
+            "card-loading",
+            "card-removed"
           ],
           "evidence": "packages/ui/registry/ui/person-hover-card.tsx + packages/ui/registry/ui/person-hover-card.test.tsx"
         },
         "accessibility": {
           "status": "covered",
-          "values": ["labeled", "browser-accessibility-test"],
+          "values": [
+            "labeled",
+            "browser-accessibility-test",
+            "agent-word-not-colour"
+          ],
           "evidence": "packages/ui/registry/ui/person-hover-card.test.tsx"
         },
         "visual": {
@@ -38835,16 +38977,20 @@
       "engines": [],
       "docsSlug": "/docs/components/person-hover-card",
       "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/hover-card",
+        "@vegastack/link-provider",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
-        "@vegastack/agent-name",
-        "@vegastack/toast"
+        "@vegastack/skeleton",
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.40.0",
+        "@base-ui/react@^1.8.0",
         "@vegastack/design-tokens@^0.40.0",
+        "@vegastack/design@^0.40.0",
         "lucide-react@^1.47.0"
       ],
       "testFiles": ["packages/ui/registry/ui/person-hover-card.test.tsx"],
@@ -38881,6 +39027,61 @@
                 "person-card-groups",
                 "person-card-inactive"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "agent-card",
+                "agent-card-description",
+                "agent-card-footer",
+                "agent-card-identity",
+                "agent-card-maintainers",
+                "agent-card-open",
+                "agent-card-removed"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "PersonName": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["person-name", "person-name-inactive"]
+            },
+            {
+              "name": "data-status",
+              "values": ["inactive"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentName": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["agent-name", "agent-name-for", "agent-name-removed"]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -39223,12 +39424,12 @@
       "engines": [],
       "docsSlug": "/docs/components/plan-card",
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/button",
         "@vegastack/effect-pill",
         "@vegastack/person-avatar",
         "@vegastack/textarea",
-        "@vegastack/use-announcer",
-        "@vegastack/agent-face"
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -41488,10 +41689,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
+        "@vegastack/link-provider",
         "@vegastack/skeleton",
         "@vegastack/use-list-nav",
-        "@vegastack/use-media-query",
-        "@vegastack/link-provider"
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -41843,12 +42044,11 @@
         "@vegastack/button",
         "@vegastack/card",
         "@vegastack/collapsible",
+        "@vegastack/disclosure-trigger",
         "@vegastack/item",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -42151,9 +42351,9 @@
       "registryDependencies": [
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/popover",
-        "@vegastack/link-provider",
         "@vegastack/skeleton"
       ],
       "npmDependencies": [
@@ -42769,13 +42969,13 @@
       "docsSlug": "/docs/components/record-layout",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/kbd",
         "@vegastack/peek",
         "@vegastack/skeleton",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/use-platform",
-        "@vegastack/collapsible",
-        "@vegastack/kbd"
+        "@vegastack/use-platform"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -43634,9 +43834,9 @@
       "engines": [],
       "docsSlug": "/docs/components/recurrence-picker",
       "registryDependencies": [
-        "@vegastack/date-time",
         "@vegastack/badge",
         "@vegastack/date-picker",
+        "@vegastack/date-time",
         "@vegastack/label",
         "@vegastack/number-field",
         "@vegastack/radio-group",
@@ -44716,11 +44916,11 @@
       "engines": [],
       "docsSlug": "/docs/components/route-tabs",
       "registryDependencies": [
-        "@vegastack/tabs",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow-fold",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/tabs",
+        "@vegastack/use-overflow-fold"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -45610,7 +45810,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/search-input",
-      "registryDependencies": ["@vegastack/input-group", "@vegastack/button"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/input-group"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.40.0",
@@ -45654,15 +45854,6 @@
       "wave": "Forms/editing",
       "sourceFiles": ["packages/ui/registry/ui/searchable-select.tsx"],
       "publicSymbols": [
-        {
-          "name": "PersonBadge",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/searchable-select.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "No stable public ref target is forwarded by PersonBadge in packages/ui/registry/ui/searchable-select.tsx; incidental internal nodes are not part of its API."
-          }
-        },
         {
           "name": "PersonOption",
           "kind": "component",
@@ -45784,9 +45975,9 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/skeleton",
-        "@vegastack/spinner",
-        "@vegastack/person-hover-card"
+        "@vegastack/spinner"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -45846,15 +46037,6 @@
             {
               "name": "data-wrap",
               "values": [""]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PersonBadge": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["person-badge"]
             }
           ],
           "cssVariables": []
@@ -46658,6 +46840,8 @@
         "@vegastack/checkbox",
         "@vegastack/collapsible",
         "@vegastack/copy-button",
+        "@vegastack/disclosure-trigger",
+        "@vegastack/field",
         "@vegastack/icon-glyph",
         "@vegastack/input-group",
         "@vegastack/member-list",
@@ -46671,9 +46855,7 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger",
-        "@vegastack/field"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -47666,13 +47848,13 @@
       "docsSlug": "/docs/components/shell",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/page-layout",
-        "@vegastack/input-group",
-        "@vegastack/use-platform",
-        "@vegastack/shell-layout",
         "@vegastack/date-time",
+        "@vegastack/input-group",
+        "@vegastack/page-layout",
         "@vegastack/rail",
-        "@vegastack/scroll-area"
+        "@vegastack/scroll-area",
+        "@vegastack/shell-layout",
+        "@vegastack/use-platform"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -49498,8 +49680,8 @@
       "engines": [],
       "docsSlug": "/docs/components/stat",
       "registryDependencies": [
-        "@vegastack/skeleton",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -50408,12 +50590,12 @@
       "engines": [],
       "docsSlug": "/docs/guides/components",
       "registryDependencies": [
-        "@vegastack/skeleton",
-        "@vegastack/use-announcer",
-        "@vegastack/use-media-query",
+        "@vegastack/button",
         "@vegastack/panel-search",
         "@vegastack/sheet",
-        "@vegastack/button"
+        "@vegastack/skeleton",
+        "@vegastack/use-announcer",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -51735,8 +51917,8 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/disclosure-trigger",
         "@vegastack/date-time",
+        "@vegastack/disclosure-trigger",
         "@vegastack/spinner",
         "@vegastack/use-announcer"
       ],
@@ -52692,48 +52874,48 @@
       ],
       "docsSlug": "/docs/components/text-edit",
       "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/avatar",
+        "@vegastack/block-toolbar",
+        "@vegastack/block-view",
         "@vegastack/button",
         "@vegastack/checkbox",
+        "@vegastack/chip",
         "@vegastack/code-block",
+        "@vegastack/code-highlight",
         "@vegastack/command",
         "@vegastack/copy-button",
         "@vegastack/drag-item",
         "@vegastack/dropdown-menu",
+        "@vegastack/dropzone",
+        "@vegastack/embed-providers",
+        "@vegastack/emoji-data",
+        "@vegastack/empty",
         "@vegastack/file-kind",
         "@vegastack/file-viewer",
         "@vegastack/inline-chip",
         "@vegastack/input",
+        "@vegastack/kbd",
+        "@vegastack/link-provider",
         "@vegastack/markdown-view",
+        "@vegastack/person-avatar",
         "@vegastack/popover",
+        "@vegastack/separator",
+        "@vegastack/sheet",
+        "@vegastack/suggestion-menu",
+        "@vegastack/tabs",
+        "@vegastack/task-inline",
         "@vegastack/text-anchor",
         "@vegastack/text-anchor-doc",
+        "@vegastack/text-edit-grammar",
+        "@vegastack/text-edit-markdown",
+        "@vegastack/text-edit-schema",
+        "@vegastack/toast",
         "@vegastack/toggle",
         "@vegastack/tooltip",
-        "@vegastack/use-file-drop",
-        "@vegastack/code-highlight",
-        "@vegastack/alert",
-        "@vegastack/dropzone",
-        "@vegastack/empty",
-        "@vegastack/tabs",
-        "@vegastack/toast",
-        "@vegastack/suggestion-menu",
-        "@vegastack/text-edit-grammar",
-        "@vegastack/text-edit-schema",
-        "@vegastack/text-edit-markdown",
-        "@vegastack/avatar",
-        "@vegastack/embed-providers",
-        "@vegastack/sheet",
-        "@vegastack/separator",
         "@vegastack/use-announcer",
-        "@vegastack/emoji-data",
-        "@vegastack/block-view",
-        "@vegastack/person-avatar",
-        "@vegastack/task-inline",
-        "@vegastack/block-toolbar",
-        "@vegastack/use-platform",
-        "@vegastack/chip",
-        "@vegastack/kbd",
-        "@vegastack/link-provider"
+        "@vegastack/use-file-drop",
+        "@vegastack/use-platform"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -54407,8 +54589,8 @@
         "@vegastack/search-input",
         "@vegastack/skeleton",
         "@vegastack/toggle",
-        "@vegastack/tooltip",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -54775,16 +54957,16 @@
       "engines": [],
       "docsSlug": "/docs/components/transcript",
       "registryDependencies": [
-        "@vegastack/message-scroller",
-        "@vegastack/item",
         "@vegastack/button",
-        "@vegastack/panel-search",
-        "@vegastack/use-announcer",
-        "@vegastack/skeleton",
-        "@vegastack/media-player-controls",
-        "@vegastack/use-media-query",
+        "@vegastack/editable-cell",
         "@vegastack/input",
-        "@vegastack/editable-cell"
+        "@vegastack/item",
+        "@vegastack/media-player-controls",
+        "@vegastack/message-scroller",
+        "@vegastack/panel-search",
+        "@vegastack/skeleton",
+        "@vegastack/use-announcer",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -55685,12 +55867,11 @@
         "@vegastack/badge",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-list-nav",
-        "@vegastack/person-hover-card"
+        "@vegastack/use-list-nav"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -55953,8 +56134,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/media-player-controls",
-        "@vegastack/use-media-query",
-        "@vegastack/text-spinner"
+        "@vegastack/text-spinner",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -56362,9 +56543,9 @@
       "docsSlug": "/docs/components/link-chip",
       "registryDependencies": [
         "@vegastack/inline-chip",
-        "@vegastack/source-list",
+        "@vegastack/link-provider",
         "@vegastack/site",
-        "@vegastack/link-provider"
+        "@vegastack/source-list"
       ],
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/ui/link-chip.test.tsx"],
@@ -56475,10 +56656,10 @@
       "docsSlug": "/docs/components/file-chip",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/link-provider",
-        "@vegastack/spinner",
         "@vegastack/file-kind",
-        "@vegastack/resource-kind"
+        "@vegastack/link-provider",
+        "@vegastack/resource-kind",
+        "@vegastack/spinner"
       ],
       "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.40.0"],
       "testFiles": ["packages/ui/registry/ui/file-chip.test.tsx"],
@@ -57229,9 +57410,9 @@
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
+        "@vegastack/use-drag-reorder",
         "@vegastack/use-list-nav",
-        "@vegastack/use-mobile",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-mobile"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -57419,10 +57600,10 @@
       "docsSlug": "/docs/components/streak-count",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/popover",
-        "@vegastack/skeleton",
         "@vegastack/date-time",
-        "@vegastack/relative-time"
+        "@vegastack/popover",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -57918,6 +58099,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/date-picker",
+        "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/input",
         "@vegastack/item",
@@ -57930,8 +58112,7 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
-        "@vegastack/date-time"
+        "@vegastack/use-mobile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -58078,13 +58259,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/date-picker",
+        "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/label",
         "@vegastack/relative-time",
         "@vegastack/responsive-dialog",
         "@vegastack/time-field",
-        "@vegastack/use-mobile",
-        "@vegastack/date-time"
+        "@vegastack/use-mobile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -58107,222 +58288,6 @@
             {
               "name": "data-slot",
               "values": ["snooze-choice", "snooze-menu", "snooze-sheet"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "agent-name",
-      "registryType": "registry:ui",
-      "title": "Agent Name",
-      "summary": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
-      "status": "stable",
-      "since": "0.163.0",
-      "family": "data",
-      "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/agent-name.tsx"],
-      "publicSymbols": [
-        {
-          "name": "Agent",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "The card's body, a plain div with fixed children; it takes no ref."
-          }
-        },
-        {
-          "name": "AgentCardLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentLanyardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentName",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "span",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/agent-name.tsx."
-          }
-        },
-        {
-          "name": "AgentNameProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "agentOf",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/agent-name.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "`variant` (sentence, compact, row) is PersonName's PersonNameVariant, shared rather than owned; the card composes Badge and Button."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Inherits the surrounding text size; the card's face is PersonAvatar's lg step."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": [
-            "name-card",
-            "for-person",
-            "removed",
-            "no-id",
-            "loading",
-            "empty",
-            "no-name-cards",
-            "card-open-agent",
-            "card-no-open",
-            "card-loading",
-            "card-removed"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-name.tsx + packages/ui/registry/ui/agent-name.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": [
-            "labeled",
-            "agent-word-not-colour",
-            "browser-accessibility-test"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-name.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": [
-            "default",
-            "hover",
-            "removed",
-            "loading",
-            "for-person",
-            "card"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-name.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["responsive-or-container-layout"],
-        "rationale": "The name truncates inside a min-w-0 parent; the card caps its width (w-72) and wraps long names and Maintainers."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism; the card's motion is HoverCard's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/agent-name",
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/link-provider",
-        "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
-        "@vegastack/skeleton",
-        "@vegastack/truncated-text"
-      ],
-      "npmDependencies": [
-        "@base-ui/react@^1.8.0",
-        "@vegastack/design@^0.40.0",
-        "@vegastack/design-tokens@^0.40.0"
-      ],
-      "testFiles": ["packages/ui/registry/ui/agent-name.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "required",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "agent-name",
-      "dataAttributes": {
-        "AgentCard": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "agent-card",
-                "agent-card-description",
-                "agent-card-footer",
-                "agent-card-identity",
-                "agent-card-maintainers",
-                "agent-card-open",
-                "agent-card-removed"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentName": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["agent-name", "agent-name-for", "agent-name-removed"]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            },
-            {
-              "name": "data-variant",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -58535,10 +58500,10 @@
       "docsSlug": "/docs/components/phone-input",
       "registryDependencies": [
         "@vegastack/command",
+        "@vegastack/contact-values",
         "@vegastack/country-flag",
         "@vegastack/input-group",
-        "@vegastack/popover",
-        "@vegastack/contact-values"
+        "@vegastack/popover"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -58647,7 +58612,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/email-input",
-      "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
+      "registryDependencies": ["@vegastack/contact-values", "@vegastack/input"],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0"
@@ -58746,7 +58711,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/domain-input",
-      "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
+      "registryDependencies": ["@vegastack/contact-values", "@vegastack/input"],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0"
@@ -59011,11 +58976,11 @@
       "docsSlug": "/docs/components/address-input",
       "registryDependencies": [
         "@vegastack/combobox",
+        "@vegastack/contact-values",
         "@vegastack/country-flag",
         "@vegastack/field",
         "@vegastack/input",
-        "@vegastack/input-group",
-        "@vegastack/contact-values"
+        "@vegastack/input-group"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -59140,10 +59105,10 @@
       "registryDependencies": [
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/contact-values",
         "@vegastack/copy-button",
         "@vegastack/country-flag",
-        "@vegastack/dropdown-menu",
-        "@vegastack/contact-values"
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

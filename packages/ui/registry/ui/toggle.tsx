@@ -1,4 +1,4 @@
-// @vegastack toggle@0.160.0 sha256-Pcg/agB0q+HTPA7cdoeyCL3xK5jeK/YgbwLYf1VoG90=
+// @vegastack toggle@0.160.0 sha256-fWqECPdfKxGmEz2K0NRbkmSA7KoPGqFlox5XBU9VXdo=
 
 "use client";
 
@@ -16,6 +16,13 @@ const toggleVariants = cva(
         default: "bg-transparent",
         outline:
           "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
+        // A choice whose pressed state is a solid ink fill (a week's day chips). The focus tint
+        // cannot show on that fill (about 1.2:1), so this variant adds a bar in the label's own ink
+        // across the foot of the chip while it has keyboard focus — not a ring (FOC-13) and not a
+        // border (FOC-14). The bar is the label's colour on the chip's fill: 12:1 or more against
+        // the unfocused chip, pressed or not, in both themes.
+        solid:
+          "border border-input bg-transparent aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-primary-foreground data-[state=on]:**:[svg:not([data-icon-tone])]:text-primary-foreground focus-visible:after:absolute focus-visible:after:inset-x-2 focus-visible:after:bottom-1 focus-visible:after:h-0.5 focus-visible:after:rounded-capsule focus-visible:after:bg-current",
         // A page bar's star or bell: pressed takes no fill — the icon says it (a filled gold
         // star, a ringing bell) — and still takes the hover layer, never over the focus tint or while disabled (API-39).
         bare: "bg-transparent aria-pressed:bg-transparent data-[state=on]:bg-transparent aria-pressed:not-focus-visible:not-disabled:hover:layer-hover data-[state=on]:not-focus-visible:not-disabled:hover:layer-hover",
