@@ -34,8 +34,6 @@ export function badgeVariantsExample(): ReactNode {
       <Badge variant="warning">Warning</Badge>
       <Badge variant="info">Info</Badge>
       <Badge variant="outline">Outline</Badge>
-      <Badge variant="ghost">Ghost</Badge>
-      <Badge variant="link">Link</Badge>
     </Wrapper>
   );
 }

@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 161,
+    "total": 164,
     "fromExtras": 40
   },
   "items": {
@@ -1289,6 +1289,24 @@
       "family": "display",
       "source": "Regent catch-up plan DS-3 (brief:L1357, questions.md \u00a74) \u2014 operator batch approval 12-12-2026 \"Approve, go dark to end\"",
       "rationale": "Upstream ships no app logo. Ours: the host app's favicon route behind a site check (lib/site), on a tile light in dark mode, with BrandLogo's MCP mark or a lucide plug as the fallback; no patch."
+    },
+    "link-chip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent catch-up plan DS-3 (brief:L1367\u20131374) \u2014 operator batch approval 12-12-2026 \"Approve, go dark to end\"",
+      "rationale": "Upstream has no outside-link chip. Ours: InlineChip's frame with SourceList's SiteIcon and the site lib; no patch."
+    },
+    "file-chip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent catch-up plan DS-3 (brief:L1367\u20131374) \u2014 operator batch approval 12-12-2026 \"Approve, go dark to end\"",
+      "rationale": "Upstream has no file chip. Ours: upstream button (outline, sm) as the frame, with file-kind and resource-kind for the icon; no patch."
+    },
+    "suggestion-chip": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Regent catch-up plan DS-3 (brief:L1367\u20131374) \u2014 operator batch approval 12-12-2026 \"Approve, go dark to end\"",
+      "rationale": "Upstream has no suggestion chip. Ours: RecordChip's SplitChip shell with a dashed border, upstream button and tooltip for \u00d7; no patch."
     }
   }
 }

@@ -1,0 +1,75 @@
+---
+title: Suggestion Chip
+description: A value the app proposes for a field — "Suggested: …" in a dashed chip, accepted with a click and dismissed with ×.
+audience: public
+registry: suggestion-chip
+status: stable
+since: 0.159.0
+a11y: a button named "Suggested: {value}" and a "Dismiss suggestion" button
+preview: suggestionChip
+---
+
+## Install
+
+<InstallSteps name="suggestion-chip" />
+
+## Usage
+
+```tsx
+import { SuggestionChip } from "@/components/ui/suggestion-chip";
+
+<SuggestionChip
+  label="Lighting retrofit"
+  reason="From the meeting's title"
+  onClick={() => setProject(suggested)}
+  onDismiss={() => setSuggested(null)}
+/>;
+```
+
+`SuggestionChip` is the one part for every "Suggested: …" value — the space for a new task, the
+project for a recording. It stays a proposal until the person accepts it: a dashed chip with a
+sparkle reads "Suggested: {label}", an optional muted line beside it says why, and × dismisses it.
+The phone app's `SuggestionChip` has the same words, actions and states.
+
+<ComponentPreview
+  name="suggestionChip"
+  file="components/preview/suggestion-chip.tsx"
+/>
+
+## Examples
+
+### States
+
+Without a reason or a ×; saving (busy, no second accept); disabled (no actions).
+
+<ComponentPreview
+  name="suggestionChipStates"
+  file="components/preview/suggestion-chip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/suggestion-chip.tsx"
+  name="SuggestionChipProps"
+/>
+
+## Accessibility
+
+| Key                                 | Action                            |
+| ----------------------------------- | --------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Accept the suggestion.            |
+| <kbd>Backspace</kbd>                | Dismiss it (when it can be).      |
+| <kbd>Tab</kbd>                      | Move to × ("Dismiss suggestion"). |
+
+- The reason is also the chip's title. While the accept saves, the chip is `aria-busy`.
+- Hover and keyboard focus take the button's tint; there is no focus ring (FOC-13).
+
+<StatesTested name="suggestion-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Show a suggestion beside the empty field it would fill, with a short reason."
+  dont="Fill the field with the suggested value before the person accepts it."
+/>

@@ -24,6 +24,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { CodeBlock } from "@/components/ui/code-block";
 import { InlineChip, type InlineChipProps } from "@/components/ui/inline-chip";
 import { ResourcePill, type ResourceRef } from "@/components/ui/resource-pill";
+import { LinkChip } from "@/components/ui/link-chip";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
 import {
   BOOKMARK_TITLE,
@@ -1785,6 +1786,18 @@ interface UrlTarget {
  * way the browser will, against both schemes, so `//evil.com`, `\\\\evil.com` and `http:evil.com` count:
  * they have no `https://` for a prefix test to see, and each leaves the page.
  */
+/** A link's words are its own address: "https://ies.org/a", "ies.org/a/" or "www.ies.org/a". */
+function wordsAreAddress(words: string, href: string): boolean {
+  const bare = (value: string) =>
+    value
+      .trim()
+      .replace(/^https?:\/\//i, "")
+      .replace(/^www\./i, "")
+      .replace(/\/$/, "")
+      .toLowerCase();
+  return words.trim() !== "" && bare(words) === bare(href);
+}
+
 function urlTarget(url: string): UrlTarget | null {
   for (const base of ["https://here-a.invalid/", "http://here-b.invalid/"]) {
     try {
@@ -1940,6 +1953,10 @@ interface RenderContext {
   citation?: (n: number) => MarkdownCitation | null | undefined;
   /** A link that names one of the person's own things draws as its `ResourcePill` (`linkResource`). */
   linkResource?: (href: string) => ResourceRef | null | undefined;
+  /** An outside link whose words are its own address draws as a `LinkChip` (`linkChips`). */
+  linkChips: boolean;
+  /** The page title for a `LinkChip` (`linkTitle`). */
+  linkTitle?: (href: string) => string | null | undefined;
   /** Fenced languages drawn by a block view (```mermaid → a diagram). */
   blockViews?: BlockViews;
   /** Draws a live block in place of its stored snapshot (`liveBlockRenderer`). */
@@ -2502,6 +2519,15 @@ function renderNode(
         (href !== raw ? ctx.linkResource?.(href) : null);
       if (resource) return <ResourcePill key={key} data={resource} />;
       const target = urlTarget(href);
+      if (ctx.linkChips && target && wordsAreAddress(textOf(node), href)) {
+        return (
+          <LinkChip
+            key={key}
+            href={href}
+            title={ctx.linkTitle?.(href) ?? null}
+          />
+        );
+      }
       // A `mailto:` has no host, and its words can say anything too.
       const address = /^mailto:([^?]*)/i.exec(href)?.[1];
       const domain = !ctx.linkDomains
@@ -3320,6 +3346,19 @@ export interface MarkdownViewProps extends React.ComponentPropsWithRef<"div"> {
    */
   linkResource?: (href: string) => ResourceRef | null | undefined;
   /**
+   * An outside link whose words are its own address (a pasted or autolinked URL) draws as a
+   * `LinkChip`: the site's icon and the page's title (`linkTitle`, else the site), opening in a new
+   * tab. A link with words of its own stays a link and keeps `showLinkDomains`. The chip is a client
+   * component, so turn this on from a client component.
+   * @default false
+   */
+  linkChips?: boolean;
+  /**
+   * The title of the page at `href`, for a `LinkChip` (`linkChips`); `null` names it by its site.
+   * @default undefined
+   */
+  linkTitle?: (href: string) => string | null | undefined;
+  /**
    * Fenced languages drawn by a block view instead of as code: `{ mermaid: mermaidBlockView }`
    * draws ```` ```mermaid ```` fences as diagrams. The block shows a header with the view's label,
    * Preview / Code, Expand and a ⋯ menu (Copy source and the view's own actions). The preview is
@@ -3412,6 +3451,8 @@ export function MarkdownView({
   fileContentType,
   citation,
   linkResource,
+  linkChips = false,
+  linkTitle,
   blockViews,
   renderTaskQuery,
   renderLiveBlock,
@@ -3568,6 +3609,8 @@ export function MarkdownView({
         fileContentType,
         citation,
         linkResource,
+        linkChips,
+        linkTitle,
         blockViews,
         renderLiveBlock: liveBlockRenderer(renderLiveBlock, renderTaskQuery),
         liveBlockKinds,

@@ -50,7 +50,7 @@ props and `useAsyncSearch` pass around. Reach for the component directly only fo
 - **Idle** — a 1px sentinel; nothing visible.
 - **Loading** — skeleton rows (three 36px bars by default) where the next rows will land. Nothing
   else fires until the host answers.
-- **Error** — the message above a _Try again_ button, which calls `onLoadMore` again. Rows already
+- **Error** — the message above a _Retry_ button, which calls `onLoadMore` again. Rows already
   loaded stay, and loading pauses: a broken endpoint is never retried on scroll.
 - **Done** — nothing, unless the host passes `endLabel`: a list that simply stops needs no caption.
 
@@ -94,14 +94,14 @@ a data hook passes through as one value.
 - Nothing takes or moves focus, and appending below the reader never moves the scroll position, so
   a keyboard reader's row cursor stays where it was. Arrowing toward the end scrolls the sentinel
   into view, which loads the next page; `DataGrid` also loads it on <kbd>↓</kbd> past the last row.
-- A failed fetch renders its message as `role="alert"`, with a real _Try again_ button.
+- A failed fetch renders its message as `role="alert"`, with a real _Retry_ button.
 - `DataList` and `DataGrid` set `aria-rowcount="-1"` on the table while `hasMore` is true, because
   the total is unknown.
 
-| Key                                 | Action                          |
-| ----------------------------------- | ------------------------------- |
-| <kbd>Tab</kbd>                      | Move to _Try again_ (on error). |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Retry the failed page.          |
+| Key                                 | Action                      |
+| ----------------------------------- | --------------------------- |
+| <kbd>Tab</kbd>                      | Move to _Retry_ (on error). |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Retry the failed page.      |
 
 <StatesTested name="load-more" />
 

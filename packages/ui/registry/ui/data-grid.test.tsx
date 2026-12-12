@@ -1286,7 +1286,7 @@ test("the load-more tail is the shared LoadMore and loads on scroll (DS-30)", as
   await expectNoA11yViolations(screen.container);
 });
 
-test("a failed load keeps the rows and offers Try again (DS-30)", async () => {
+test("a failed load keeps the rows and offers Retry (DS-30)", async () => {
   const onLoadMore = vi.fn();
   const screen = await render(
     <DataGrid
@@ -1304,7 +1304,7 @@ test("a failed load keeps the rows and offers Try again (DS-30)", async () => {
   await expect
     .element(screen.getByRole("alert"))
     .toHaveTextContent("Couldn't load more deals.");
-  await screen.getByRole("button", { name: "Try again" }).click();
+  await screen.getByRole("button", { name: "Retry" }).click();
   expect(onLoadMore).toHaveBeenCalledOnce();
   expect(
     screen.container.querySelectorAll('[data-slot="data-grid-row"]').length,

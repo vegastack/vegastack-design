@@ -12,20 +12,20 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 847,
-    "components": 249,
+    "totalRegistryItems": 852,
+    "components": 252,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 32,
+    "libs": 34,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 23,
-    "Forms/editing": 40,
+    "Forms/editing": 41,
     "Navigation/layout": 27,
     "Overlays": 23,
-    "Data display": 63,
+    "Data display": 65,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -99,7 +99,8 @@
       "option-list-editor",
       "time-field",
       "recurrence-picker",
-      "accent"
+      "accent",
+      "suggestion-chip"
     ],
     "Navigation/layout": [
       "accordion",
@@ -218,7 +219,9 @@
       "meeting-icon",
       "milestone-list",
       "timeline",
-      "connection-icon"
+      "connection-icon",
+      "link-chip",
+      "file-chip"
     ],
     "Content/marketing": [
       "alert",
@@ -31190,7 +31193,8 @@
         "@vegastack/task-inline",
         "@vegastack/skeleton",
         "@vegastack/link-provider",
-        "@vegastack/resource-pill"
+        "@vegastack/resource-pill",
+        "@vegastack/link-chip"
       ],
       "npmDependencies": [
         "marked@^17.0.1",
@@ -41868,7 +41872,8 @@
         "@vegastack/button",
         "@vegastack/person-avatar",
         "@vegastack/popover",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -44037,7 +44042,8 @@
       "docsSlug": "/docs/components/resource-pill",
       "registryDependencies": [
         "@vegastack/inline-chip",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/resource-kind"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.38.0",
@@ -55921,6 +55927,286 @@
         "vrt": "required"
       },
       "previewModule": "connection-icon",
+      "dataAttributes": {}
+    },
+    {
+      "name": "link-chip",
+      "registryType": "registry:ui",
+      "title": "Link Chip",
+      "summary": "An outside web page in running text: an InlineChip with the site's icon (SiteIcon through the host's favicon route, a globe when it fails) and the page's title or the site, opening in a new tab; the hover card shows the full address.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/link-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "LinkChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/link-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Refs are not part of its contract."
+          }
+        },
+        {
+          "name": "LinkChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/link-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["titled", "untitled", "icon-failed"],
+          "evidence": "packages/ui/registry/ui/link-chip.tsx + packages/ui/registry/ui/link-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-link", "new-tab", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/link-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover"],
+          "evidence": "packages/ui/registry/ui/link-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Inline; nothing reflows."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/link-chip",
+      "registryDependencies": [
+        "@vegastack/inline-chip",
+        "@vegastack/source-list",
+        "@vegastack/site"
+      ],
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/ui/link-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "link-chip",
+      "dataAttributes": {}
+    },
+    {
+      "name": "file-chip",
+      "registryType": "registry:ui",
+      "title": "File Chip",
+      "summary": "One file in a row: FileTypeIcon or a 20px thumbnail, the name and formatBytes size, Google's Docs, Sheets or Slides mark from resource-kind; a button (onOpen) or link (href); uploading shows a spinner, failed a warning icon and \"Upload failed\".",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/file-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FileChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Refs are not part of its contract."
+          }
+        },
+        {
+          "name": "FileChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "button",
+            "link",
+            "static",
+            "thumbnail",
+            "drive-mark",
+            "uploading",
+            "failed"
+          ],
+          "evidence": "packages/ui/registry/ui/file-chip.tsx + packages/ui/registry/ui/file-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named", "busy", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/file-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "uploading", "failed"],
+          "evidence": "packages/ui/registry/ui/file-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "A 28px chip whose name truncates inside its row."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/file-chip",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/spinner",
+        "@vegastack/file-kind",
+        "@vegastack/resource-kind"
+      ],
+      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "testFiles": ["packages/ui/registry/ui/file-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "file-chip",
+      "dataAttributes": {}
+    },
+    {
+      "name": "suggestion-chip",
+      "registryType": "registry:ui",
+      "title": "Suggestion Chip",
+      "summary": "A value the app proposes: a dashed SplitChip reading \"Suggested: {label}\" with a sparkle, a click or Enter to accept, × or Backspace to dismiss, an optional muted reason; pending is busy, disabled takes no action.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/suggestion-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SuggestionChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggestion-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Refs are not part of its contract."
+          }
+        },
+        {
+          "name": "SuggestionChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggestion-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["accept", "dismiss", "keyboard", "pending", "disabled"],
+          "evidence": "packages/ui/registry/ui/suggestion-chip.tsx + packages/ui/registry/ui/suggestion-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-buttons", "busy", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/suggestion-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "pending", "disabled"],
+          "evidence": "packages/ui/registry/ui/suggestion-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Inline; nothing reflows."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/suggestion-chip",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/record-chip",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "testFiles": ["packages/ui/registry/ui/suggestion-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "suggestion-chip",
       "dataAttributes": {}
     }
   ],
@@ -68496,6 +68782,224 @@
       },
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/lib/site.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "resource-kind",
+      "registryType": "registry:lib",
+      "title": "Resource Kind",
+      "summary": "driveKindOf and DRIVE_KIND: the one map from a Google Drive file's MIME type to its kind, icon, word and mark ink, shared by ResourcePill and FileChip.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/resource-kind.ts"],
+      "publicSymbols": [
+        {
+          "name": "DriveKind",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/resource-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "driveKindOf",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/resource-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "DRIVE_KIND",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/resource-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "A pure lookup, proven in resource-kind.test.ts."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": ["lucide-react@^1.47.0"],
+      "testFiles": ["packages/ui/registry/lib/resource-kind.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "number-format",
+      "registryType": "registry:lib",
+      "title": "Number Format",
+      "summary": "Numbers and amounts in a workspace's number style: NUMBER_STYLES, numberStyleOfLanguage, resolveNumberStyle, formatNumber and formatAmount (the one amount formatter; a refused currency reads as the number and the code).",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/number-format.ts"],
+      "publicSymbols": [
+        {
+          "name": "NUMBER_STYLES",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "NumberStyle",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "numberStyleOfLanguage",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "resolveNumberStyle",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "formatNumber",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "FormatAmountOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatAmount",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions, proven in number-format.test.ts."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/number-format.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",

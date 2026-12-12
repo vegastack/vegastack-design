@@ -1,0 +1,70 @@
+---
+title: File Chip
+description: One file in a row — its type's icon or a thumbnail, its name and size, opening it; Google's mark for a Doc, Sheet or Slides deck.
+audience: public
+registry: file-chip
+status: stable
+since: 0.159.0
+a11y: a button or link named by the file's name
+preview: fileChip
+---
+
+## Install
+
+<InstallSteps name="file-chip" />
+
+## Usage
+
+```tsx
+import { FileChip } from "@/components/ui/file-chip";
+
+<FileChip
+  name="Q3 pricing.pdf"
+  size={2_516_582}
+  mimeType="application/pdf"
+  onOpen={() => view(id)}
+/>;
+```
+
+`FileChip` is a file in a list or a row — a chat's Files tab, an attachment line. It shows the
+file's type icon from `FileTypeIcon` (the name's extension when the type is missing), a 20px
+thumbnail for an image that has one, the name and the size ("2.4 MB", `formatBytes`). A Google Doc,
+Sheet or Slides deck shows Google's mark for it, read from the same `resource-kind` map
+`ResourcePill` uses. It opens the file with `onOpen` (the app's viewer), or as a link with `href`.
+
+<ComponentPreview name="fileChip" file="components/preview/file-chip.tsx" />
+
+## Examples
+
+### States
+
+An upload, Google's own files, an image with a thumbnail, a file uploading (a spinner in place of
+the icon, no action) and a failed upload (a warning icon, the name kept, "Upload failed").
+
+<ComponentPreview
+  name="fileChipStates"
+  file="components/preview/file-chip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/file-chip.tsx"
+  name="FileChipProps"
+/>
+
+## Accessibility
+
+- With `onOpen` the chip is a button, with `href` a link, both named by the file's name and size; a
+  Google file adds its kind ("Google Doc") for screen readers.
+- An uploading chip is `aria-busy`, and its spinner is a `status`.
+- Hover and keyboard focus take the button's tint; there is no focus ring (FOC-13).
+
+<StatesTested name="file-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it for a file in a row or a list, opening the app's viewer."
+  dont="Use it for a grid of files with previews; that is FileCard."
+/>

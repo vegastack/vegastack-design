@@ -18,8 +18,6 @@ const VARIANTS = [
   "warning",
   "info",
   "outline",
-  "ghost",
-  "link",
 ] as const;
 
 /** The tinted status variants: `bg-<family>/10` plus the family's ink (A11Y-13). */
