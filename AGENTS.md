@@ -95,14 +95,15 @@ authority, and CI fails only if it would still change the tree.
 
 ## Task router
 
-| You are about to…                          | Do this                                                        |
-| ------------------------------------------ | -------------------------------------------------------------- |
-| Add or change a component, hook or block   | `component` skill (first question: does upstream ship it?)     |
-| Review or audit                            | `review` skill                                                 |
-| Release, deploy, recover, pull into an app | `docs/RUNBOOK.md` (the `ship` skill points there)              |
-| A red CI run                               | read the named failing stage; `docs/RUNBOOK.md` § What CI runs |
-| Write a docs page                          | `design.md` § Docs canon, `docs/decisions.md` § Docs authoring |
-| "Why does this differ from shadcn?"        | `packages/ui/upstream/decisions.json`                          |
+| You are about to…                          | Do this                                                                                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Add or change a component, hook or block   | `component` skill (first question: does upstream ship it?)                                                                         |
+| Review or audit                            | `review` skill                                                                                                                     |
+| Release, deploy, recover, pull into an app | `docs/RUNBOOK.md` (the `ship` skill points there)                                                                                  |
+| A red CI run                               | read the named failing stage; `docs/RUNBOOK.md` § What CI runs                                                                     |
+| Runners, schedules, cross-repo CI          | [web's `docs/ci-architecture.md`](https://github.com/vegastack/vegastack-ai-platform-web-app/blob/develop/docs/ci-architecture.md) |
+| Write a docs page                          | `design.md` § Docs canon, `docs/decisions.md` § Docs authoring                                                                     |
+| "Why does this differ from shadcn?"        | `packages/ui/upstream/decisions.json`                                                                                              |
 
 ## Repo map
 
