@@ -1047,6 +1047,12 @@
       "source": "Regent agents platform P3 (talk to agents), DS-2 \u2014 operator approval 2026-11-04 (go-dark, \"You've my approval for all changes as required\")",
       "rationale": "Upstream ships no chat box with mentions. A composition of our text-edit (Markdown, the same mention chips as a comment) with upstream button and tooltip: Enter sends, the send button swaps to Stop while the agent answers, chips above the text; no patch."
     },
+    "check-in-mic": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, work-structure plan DS-4 (\"Approve, go dark to end\"; \"Take all recommendations\"; answers Q31: \"while listening the mic becomes a stop square with a pulse, words appear grey italic as spoken, no bars anywhere; big mic 64 on web\")",
+      "rationale": "Upstream ships no dictation control. The check-in's large mic over upstream button and our spinner: primary at rest with a keyboard switch, a stop square on the destructive colour with two level-driven box-shadow rings while listening, the words in a polite status region above; no patch."
+    },
     "agent-question-form": {
       "disposition": "keep",
       "family": "chat",

@@ -25,7 +25,9 @@ import {
   ChatComposerInput,
   ChatComposerNotice,
   ChatComposerSubmit,
+  ComposerMic,
   type ChatComposerHandle,
+  type ComposerMicProps,
   type ChatComposerProps,
   type ComposerAttachment,
   type ComposerState,
@@ -266,6 +268,7 @@ function Composer({
   notice,
   chips,
   ring = false,
+  mic,
   ...props
 }: Omit<ChatComposerProps, "children"> & {
   placeholder?: string;
@@ -275,6 +278,8 @@ function Composer({
   notice?: ReactNode;
   chips?: ReactNode;
   ring?: boolean;
+  /** A `ComposerMic`, just before Send. */
+  mic?: ReactNode;
 }): ReactNode {
   return (
     <ChatComposer onSubmit={() => {}} onStop={() => {}} {...props}>
@@ -293,6 +298,7 @@ function Composer({
         <ChatComposerActionsEnd>
           {ring ? <Ring /> : null}
           <Model />
+          {mic}
           <ChatComposerSubmit />
         </ChatComposerActionsEnd>
       </ChatComposerActions>
@@ -654,6 +660,135 @@ export function chatComposerAgentName(): ReactNode {
         agentName="Regional distributor pricing reconciliation agent"
         placeholder="Ask anything…"
       />
+    </Column>
+  );
+}
+
+/** A made-up voice for the demos: a level that rises and falls, silent every few seconds. */
+function useFakeLevel(on: boolean): number {
+  const [level, setLevel] = useState(0);
+  useEffect(() => {
+    if (!on) {
+      setLevel(0);
+      return;
+    }
+    const start = Date.now();
+    const id = setInterval(() => {
+      const t = (Date.now() - start) / 1000;
+      // Two seconds of speech, then a second of silence.
+      const speaking = t % 3 < 2;
+      setLevel(
+        speaking
+          ? 0.35 + 0.65 * Math.abs(Math.sin(t * 5.3) * Math.cos(t * 1.7))
+          : 0,
+      );
+    }, 120);
+    return () => clearInterval(id);
+  }, [on]);
+  return level;
+}
+
+const DICTATED = "Met Rao at the Pune site, he wants samples by Monday";
+
+/**
+ * Dictation: the mic starts listening, words not yet settled show at the caret in muted italic,
+ * then settle into the text. Send while they show sends only what is settled.
+ */
+export function chatComposerDictation(): ReactNode {
+  function Demo(): ReactNode {
+    const box = useRef<ChatComposerHandle>(null);
+    const [state, setState] = useState<ComposerMicProps["state"]>("idle");
+    const [sent, setSent] = useState<string | null>(null);
+    const level = useFakeLevel(state === "listening");
+    const toggle = () => {
+      if (state === "idle") {
+        setState("connecting");
+        setTimeout(() => setState("listening"), 600);
+      } else if (state === "listening") {
+        setState("stopping");
+        setTimeout(() => {
+          box.current?.clearInterim();
+          setState("idle");
+        }, 600);
+      }
+    };
+    return (
+      <div className="flex w-full flex-col gap-3">
+        <Composer
+          handleRef={box}
+          placeholder="Ask William anything…"
+          onSubmit={(value) => setSent(value)}
+          mic={<ComposerMic state={state} level={level} onToggle={toggle} />}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => box.current?.setInterim(DICTATED)}
+          >
+            setInterim
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => box.current?.commitInterim(DICTATED)}
+          >
+            commitInterim
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => box.current?.clearInterim()}
+          >
+            clearInterim
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {sent === null ? "Nothing sent yet." : `Sent: ${sent || "(empty)"}`}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <Column>
+      <Demo />
+    </Column>
+  );
+}
+
+/** The small mic in each state: idle, connecting, listening at a steady level, stopping, turned off. */
+export function chatComposerMicStates(): ReactNode {
+  const states: {
+    state: ComposerMicProps["state"];
+    level?: number;
+    disabled?: boolean;
+  }[] = [
+    { state: "idle" },
+    { state: "connecting" },
+    { state: "listening", level: 0.7 },
+    { state: "listening", level: 0 },
+    { state: "stopping" },
+    { state: "idle", disabled: true },
+  ];
+  return (
+    <Column>
+      <div className="flex flex-col gap-3">
+        {states.map(({ state, level, disabled }, index) => (
+          <Composer
+            key={index}
+            placeholder="Ask William anything…"
+            agent={false}
+            mic={
+              <ComposerMic
+                state={state}
+                level={level}
+                disabled={disabled}
+                onToggle={() => {}}
+              />
+            }
+          />
+        ))}
+      </div>
     </Column>
   );
 }

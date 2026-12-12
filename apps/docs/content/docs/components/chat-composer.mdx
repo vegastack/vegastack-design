@@ -268,6 +268,57 @@ const composer = useRef<ChatComposerHandle>(null);
 </ChatComposer>;
 ```
 
+### Dictation
+
+`ComposerMic` is the small mic, in `ChatComposerActionsEnd` just before `ChatComposerSubmit`. It
+draws and never captures audio: the host records, moves `state` (`idle`, `connecting`, `listening`,
+`stopping`) and passes the latest sound `level` (0 to 1). While it listens it is a stop square on the
+destructive colour with two soft rings at 11% and 23% of the button, spread by the level and gone at
+silence; it never draws bars. The rings follow the level through a short transition, never a loop,
+so with reduced motion they change without it. A listening mic stays in reach when the card rests.
+An error is the host's toast; the mic goes back to `idle`.
+
+The words go in through `handleRef`:
+
+- `setInterim(text)` shows words not yet settled at the caret, muted italic. They are drawn over the
+  text and are never part of it: Send sends only what is settled, and undo never sees them. Each
+  call replaces them; `null` removes them.
+- `commitInterim(text)` settles them: `text` goes in where they stood, as one undo step, with a
+  space before it when needed, and the caret after it.
+- `clearInterim()` removes them and inserts nothing (stopped or failed).
+
+```tsx
+const composer = useRef<ChatComposerHandle>(null);
+
+<ChatComposer handleRef={composer} onSubmit={send}>
+  <ChatComposerInput placeholder="Ask William anything…" />
+  <ChatComposerActions>
+    <ChatComposerActionsEnd>
+      <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} />
+      <ChatComposerSubmit />
+    </ChatComposerActionsEnd>
+  </ChatComposerActions>
+</ChatComposer>;
+
+// As the speech service answers:
+composer.current?.setInterim(partial); // words not yet settled
+composer.current?.commitInterim(final); // settled
+composer.current?.clearInterim(); // stopped or failed
+```
+
+<ComponentPreview
+  name="chatComposerDictation"
+  file="components/preview/chat-composer.tsx"
+/>
+
+Every state of the mic: idle, connecting, listening at a level and at silence, stopping, and turned
+off.
+
+<ComponentPreview
+  name="chatComposerMicStates"
+  file="components/preview/chat-composer.tsx"
+/>
+
 ### Migrating from the meta line
 
 `ComposerMeta` and the props `placeholder`, `mentions`, `addMenu`, `onAttach`, `chips`, `notice`,
@@ -345,6 +396,11 @@ agent while it is on.
 
 <ApiTable
   path="../../packages/ui/registry/ui/chat-composer.tsx"
+  name="ComposerMicProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/chat-composer.tsx"
   name="ChatComposerLabels"
 />
 
@@ -358,6 +414,9 @@ agent while it is on.
 - A failed send is `role="alert"`. It appears because of what the person did.
 - Send, Stop and + are named buttons in the Tab order with a tooltip each; Send's name follows its
   face ("Send", "Sending", "Stop", "Stopping"), and Sending is `aria-busy`.
+- The mic is a button named "Speak", then "Stop" while it listens (`aria-pressed`); connecting and
+  stopping are `aria-busy`. Words not yet settled are drawn, not text: a screen reader reads what
+  is settled.
 - Each attachment's × is named "Remove q3-prices.pdf"; upload progress is also read as a percentage.
 - Steers are a list named "Waiting to be read"; each × is named with its words.
 - Every part is a named child of the root; using one outside `ChatComposer` throws.

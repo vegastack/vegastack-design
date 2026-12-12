@@ -77,6 +77,7 @@ export * from "./file-preview";
 export * from "./source-list";
 export * from "./resource-pill";
 export * from "./chat-composer";
+export * from "./check-in-mic";
 export * from "./message-parts";
 export * from "./agent-edit-banner";
 export * from "./agent-name";
