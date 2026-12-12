@@ -35,7 +35,8 @@ Always the semantic utility, never a raw value.
   with `-foreground` on the fill and `-text` on the page or on the family's own `/10` tint.
 - **Roles, not `text-primary`:** `text-link`, `text-primary-text`, `bg-unread`, `text-check` (a done
   check), `bg-mark`, `bg-ink`.
-- **Border:** `border border-border` for a card or floating edge (never a ring), `border-input`.
+- **Border:** `border border-border` for a card's edge (never a ring), `border-input` for a field;
+  a popup or floating bar is `border-popover-border` + `surface-popup`.
 - **Radius is a role:** `rounded-{control,segment,chip,capsule,item,card,overlay,tile,…}`, `row-fill`
   for a table row. Never `rounded-sm|md|lg|xl…`, bare `rounded` or `rounded-[…]`; on a VegaStack
   control take shape from its `shape` prop.
@@ -47,12 +48,12 @@ Always the semantic utility, never a raw value.
 ## The rules that decide most code
 
 1. **Right component, right variant.** `Button` variants are `default · outline · secondary · ghost ·
-destructive · link`. Icon-only is `<Button size="icon">` (or `icon-xs|sm|lg`) with an
-   `aria-label`. A row's, card's or inline block's actions are `secondary` (the main one) and
+destructive · link`. An icon-only action is `<Button size="icon">` (or `icon-xs|sm|lg`) with
+   an `aria-label`; an icon-only link stays an `<a>` with `buttonVariants({ size: "icon" })`. A row's, card's or inline block's actions are `secondary` (the main one) and
    `outline` (the rest); the filled primary is only the page's top-bar action and a dialog's
    confirm. A toolbar scope switch is `Tabs`, Grid | List | Board is the `ListToolbar` Layout tool, a form choice is `RadioGroup`, and `ToggleGroup` is only for pressed action/value choices; a status notice is
    `Alert`; the one pill is `Chip` (`onRemove` for removable). One shape per row: a button in a
-   row of chips (a filter row's Clear or + Filter) is `Button shape="pill"`; a person is `PersonAvatar`; a page title is `PageHeader`; a table is `DataList`; empty is
+   row of chips (a filter row's Clear or + Filter) is `Button shape="pill"`; a person is `PersonAvatar`; a page title is `PageHeader`; a record list is `DataList` (static markup `Table`, editable `DataGrid`); empty is
    `Empty`, tiered. Retired with no drop-in: `IconButton`, `Segmented`, `OTPInput`,
    `CheckboxGroup`, `FieldInline`, `SplitButton`, `ProgressIndicator` (map in rules.md).
 2. **No focus rings, outlines or glows** — `base.css` paints the focus tint. Never
@@ -64,8 +65,8 @@ destructive · link`. Icon-only is `<Button size="icon">` (or `icon-xs|sm|lg`) w
    (`bg-destructive/10 text-destructive-text`), and buttons inside a tinted `Alert` keep its hover.
 4. **Numbers are tabular, not mono.** Counts, dates, amounts: regular font with `tabular-nums`,
    numeric columns right-aligned. `font-mono` is for code and identifiers (`SYS-1042`) only.
-5. **The parent sets a control's width** — every control is `w-full`; never `w-56`/`w-64` on a
-   control. Truncate on an inner span with `min-w-0` on the flex container.
+5. **The parent sets a control's width** — every form control is `w-full`; never `w-56`/`w-64`
+   on one. Buttons keep their own size (icon buttons stay square). Truncate on an inner span with `min-w-0` on the flex container.
 6. **Icons:** `Icon`/`BrandIcon` from `@vegastack/design/icons` or `lucide-react` for internal
    chrome; never `size`/`width`/`height` on a lucide icon (size it with `size-4`), never inline
    `<svg>`, never a second icon library. People icons are the round set (`UserRound`).
