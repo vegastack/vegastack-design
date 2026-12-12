@@ -4,9 +4,8 @@ Agent skills for the VegaStack design system, split by **audience**. This file i
 documentation, not a skill — it is deliberately not a `SKILL.md`.
 
 ```
-skills/
-├── internal/    consumed WHILE developing this repo. Never published.
-└── public/      OUTPUT of this repo. Mirrored into @vegastack/design and shipped to consumers.
+skills/internal/          consumed WHILE developing this repo. Never published.
+packages/design/skills/   OUTPUT of this repo. Authored here and shipped inside @vegastack/design.
 ```
 
 ## Internal — maintainers of this repo
@@ -19,12 +18,12 @@ skills/
 
 ## Public — downstream consumers
 
-| Skill                                                                | Use when                                               |
-| -------------------------------------------------------------------- | ------------------------------------------------------ |
-| [`vegastack-design-system`](public/vegastack-design-system/SKILL.md) | Building product UI on VegaStack                       |
-| [`vegastack-consume`](public/vegastack-consume/SKILL.md)             | Setting up a project, adding components, registry auth |
-| [`vegastack-design-audit`](public/vegastack-design-audit/SKILL.md)   | Auditing a consumer app for alignment and drift        |
-| [`vegastack-brand`](public/vegastack-brand/SKILL.md)                 | Marketing identity — a stub until assets land          |
+| Skill                                                                                   | Use when                                               |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [`vegastack-design-system`](../packages/design/skills/vegastack-design-system/SKILL.md) | Building product UI on VegaStack                       |
+| [`vegastack-consume`](../packages/design/skills/vegastack-consume/SKILL.md)             | Setting up a project, adding components, registry auth |
+| [`vegastack-design-audit`](../packages/design/skills/vegastack-design-audit/SKILL.md)   | Auditing a consumer app for alignment and drift        |
+| [`vegastack-brand`](../packages/design/skills/vegastack-brand/SKILL.md)                 | Marketing identity — a stub until assets land          |
 
 ## How discovery works
 
@@ -32,8 +31,8 @@ Neither Claude Code nor Codex reads a bare `skills/` directory. Each reads its o
 skill is symlinked into both:
 
 ```
-.claude/skills/<name>  →  ../../skills/{internal,public}/<name>     # Claude Code
-.agents/skills/<name>  →  ../../skills/{internal,public}/<name>     # Codex
+.claude/skills/<name>  →  ../../skills/internal/<name> or ../../packages/design/skills/<name>   # Claude Code
+.agents/skills/<name>  →  ../../skills/internal/<name> or ../../packages/design/skills/<name>   # Codex
 ```
 
 Both vendors document this, and both follow symlink targets — verified against primary sources, not
@@ -56,20 +55,21 @@ the published path copies files rather than linking them.
 
 ## How public skills reach consumers
 
-`skills/public/**` is mirrored byte-for-byte into `packages/design/skills/**`, which is listed in
-that package's `files`, so it ships inside the public `@vegastack/design` npm package. Consumers run:
+The public skills live in `packages/design/skills/**`, the one copy: they are authored there, and that
+directory is listed in the package's `files`, so it ships inside the public `@vegastack/design` npm
+package (`packages/design/test/skills-install.test.mjs` proves it with `npm pack --dry-run`). Consumers run:
 
 ```bash
 npx --package=@vegastack/design vegastack-design skills install
 ```
 
-The mirror is committed, not a build artifact, so it is present at `npm pack` time regardless of
-build order.
+They are committed source, not a build artifact, so they are present at `npm pack` time regardless
+of build order.
 
 ## Rules
 
-- **Edit the canonical skill under `skills/`, never the mirror** under `packages/design/skills/`.
-  Re-mirror with `node tooling/sync-package-skills.mjs`; `--check` gates drift in `pnpm lint`.
+- **Edit internal skills under `skills/internal/` and public skills under `packages/design/skills/`.**
+  There is no mirror; `.claude/skills/` and `.agents/skills/` are symlinks to both.
 - **Public skills must not reference repo-internal paths** (`packages/`, `tooling/`, `apps/`,
   `docs/`, `.changeset/`). A consumer has none of those directories. `tooling/skill-lint.mjs`
   enforces this.
@@ -83,7 +83,7 @@ build order.
 - **The description carries every trigger.** Only the description is in context until the skill
   fires, so a "when to use this skill" section in the body is dead weight — put it in the
   description.
-- **A change under `skills/public/` needs a changeset** for `@vegastack/design`; it is
+- **A change under `packages/design/skills/` needs a changeset** for `@vegastack/design`; it is
   consumer-visible.
 - **The audit rule reference is gated against the linter** — the ids documented in
   `internal/review/references/lint-rules.md` and the ids `tooling/design-lint.mjs` actually

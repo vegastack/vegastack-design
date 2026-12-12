@@ -471,7 +471,7 @@ different constraints. `skills/README.md` is the operational canon; this table i
 | `review`    | Release-safety | Review and audit of THIS repo in one skill: runs the real gates, triages against the design-lint rule set, checks registry integrity and VRT baseline discipline, then adversarially hunts what the gates cannot see. Verify by execution, classify high/medium/low, fix at the root, record the round. |
 | `ship`      | Release-safety | Approval-gated changesets, npm OIDC, signed registry/docs deploy, Access cutover, and verification.                                                                                                                                                                                                     |
 
-**Public** (`skills/public/`) — the OUTPUT of this repo, consumed downstream.
+**Public** (`packages/design/skills/`) — the OUTPUT of this repo, consumed downstream.
 
 | Skill                     | Type           | Does                                                                                                                                                                            |
 | ------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

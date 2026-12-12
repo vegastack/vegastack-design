@@ -34,8 +34,8 @@ apps/docs/         Fumadocs showcase + guides + the registry host (public/r)
 tooling/           verify.mjs (the one command) · upstream/ (pull · diff · parity · variant coverage)
                    registry hashing/verification · design-lint · lints
 .husky/            pre-commit · commit-msg — a cheap static signal only; no hook runs a browser
-skills/internal/   maintainer skills — component · review · ship
-skills/public/     consumer skills — shipped inside @vegastack/design (see skills/README.md)
+skills/internal/         maintainer skills — component · review · ship
+packages/design/skills/  consumer skills — authored here, shipped inside @vegastack/design (see skills/README.md)
 .github/workflows/ ci · release (npm OIDC) · deploy
                    every job is self-hosted: Linux runs affected browser/distribution proof;
                    Linux runners own credential-bearing publish/deploy work too

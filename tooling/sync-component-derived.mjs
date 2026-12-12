@@ -399,7 +399,7 @@ const outputs = new Map([
   ],
   ["docs/ledger/component-matrix.md", matrix],
   [
-    "skills/public/vegastack-design-system/references/components.md",
+    "packages/design/skills/vegastack-design-system/references/components.md",
     componentRoster,
   ],
   ["docs/research/design-md-audit/audit-register.json", json(auditRegister)],

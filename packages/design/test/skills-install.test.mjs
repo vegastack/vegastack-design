@@ -17,6 +17,7 @@ import {
 } from "node:fs";
 import { join, dirname, relative, sep } from "node:path";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -75,7 +76,7 @@ console.log("skills-install");
 test("the package actually bundles the public skills", () => {
   assert.ok(
     existsSync(SKILLS),
-    "packages/design/skills is missing — run tooling/sync-package-skills.mjs",
+    "packages/design/skills is missing — the public skills are authored there",
   );
   const skills = readdirSync(SKILLS, { withFileTypes: true }).filter((e) =>
     e.isDirectory(),
@@ -91,6 +92,22 @@ test("the package actually bundles the public skills", () => {
       `${skill.name} is not vegastack-prefixed — it could collide in a consumer's skills dir`,
     );
   }
+});
+
+// The skills are authored in packages/design/skills itself (no committed mirror since 12-12-2026),
+// so the published tarball is the only thing that proves consumers receive every file.
+test("npm pack ships every skill file", () => {
+  const packed = spawnSync(
+    "npm",
+    ["pack", "--dry-run", "--json", "--ignore-scripts"],
+    { cwd: PKG, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  assert.equal(packed.status, 0, `npm pack --dry-run failed: ${packed.stderr}`);
+  const listed = new Set(JSON.parse(packed.stdout)[0].files.map((f) => f.path));
+  const expected = filesUnder(SKILLS).map((rel) => `skills/${rel}`);
+  assert.ok(expected.length > 0, "no skill files to pack");
+  const missing = expected.filter((path) => !listed.has(path));
+  assert.deepEqual(missing, [], "skill files missing from the tarball");
 });
 
 test("install writes both surfaces, byte-identical to the bundled source", () => {
