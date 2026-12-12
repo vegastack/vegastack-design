@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7f9f4b8a031ca842ed5011d111f397cf7d7d1130c3877d74add2465a3dce10e8",
+  "contractSha256": "42ea731b29df19a0c73ef924dc86a76f63e829a927c0204156036bf5e1dd5e04",
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 880,
+    "components": 277,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -489,6 +489,94 @@
         "packages/ui/registry/ui/chat-request-card.tsx"
       ],
       "docsSlug": "/docs/components/chat-request-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-block.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-row",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-row.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-message",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-message.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-message",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "draft-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/draft-block.tsx"
+      ],
+      "docsSlug": "/docs/components/draft-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "review-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/review-block.tsx"
+      ],
+      "docsSlug": "/docs/components/review-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "svg-block",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/svg-block.tsx"
+      ],
+      "docsSlug": "/docs/components/svg-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-request-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-request-card.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-request-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "side-chat",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/side-chat.tsx"
+      ],
+      "docsSlug": "/docs/components/side-chat",
       "contractStatus": "reconciled"
     },
     {

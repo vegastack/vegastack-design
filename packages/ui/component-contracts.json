@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 880,
+    "components": 277,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -28,7 +28,7 @@
     "Data display": 71,
     "Content/marketing": 14,
     "Shared internals": 6,
-    "AI/chat": 53,
+    "AI/chat": 61,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -317,7 +317,15 @@
       "coverage-banner",
       "delegate-row",
       "routine-row",
-      "run-timeline"
+      "run-timeline",
+      "thread-block",
+      "thread-row",
+      "thread-message",
+      "thread-request-card",
+      "draft-block",
+      "review-block",
+      "svg-block",
+      "side-chat"
     ],
     "Hooks": [
       "use-announcer",
@@ -9167,12 +9175,12 @@
       "engines": [],
       "docsSlug": "/docs/components/chat-message-parts",
       "registryDependencies": [
-        "@vegastack/chat-card",
         "@vegastack/chat-subagents",
         "@vegastack/chat-task-list",
         "@vegastack/chat-work-log",
         "@vegastack/markdown-view",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -9336,11 +9344,11 @@
       "docsSlug": "/docs/components/chat-plan-card",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/chat-menu",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -9507,9 +9515,9 @@
       "docsSlug": "/docs/components/chat-question-card",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/status-glyph",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -9742,6 +9750,1623 @@
             {
               "name": "data-slot",
               "values": ["request-bundle-card", "request-bundle-items"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "thread-block",
+      "registryType": "registry:ui",
+      "title": "Thread Block",
+      "summary": "The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow) and a fold of work (ChatGroup).",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-block.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChatGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ChatGroup takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ChatGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ChatRow takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ChatRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatChatDuration",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Function exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadBlock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadBlock takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadBlockProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "header",
+            "kind-badge",
+            "made-by",
+            "actions",
+            "footnote",
+            "settled",
+            "settled-actions",
+            "row-icon",
+            "group-open"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-block.tsx + packages/ui/registry/ui/thread-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["section-landmark", "settled-glyph-hidden"],
+          "evidence": "packages/ui/registry/ui/thread-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "settled"],
+          "evidence": "packages/ui/registry/ui/thread-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; the block pads 12px under 640px."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-block",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-block",
+      "dataAttributes": {
+        "ThreadBlock": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "thread-block",
+                "thread-block-actions",
+                "thread-block-aside",
+                "thread-block-body",
+                "thread-block-footnote",
+                "thread-block-header",
+                "thread-block-icon",
+                "thread-block-kind",
+                "thread-block-meta",
+                "thread-block-settled",
+                "thread-block-settled-actions",
+                "thread-block-title"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": ["open", "settled"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChatRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "chat-row",
+                "chat-row-button",
+                "chat-row-duration",
+                "chat-row-icon",
+                "chat-row-link",
+                "chat-row-meta",
+                "chat-row-subject",
+                "chat-row-verb"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChatGroup": {
+          "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
+              "name": "data-live",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "chat-group",
+                "chat-group-content",
+                "chat-group-summary",
+                "chat-group-trigger"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "thread-row",
+      "registryType": "registry:ui",
+      "title": "Thread Row",
+      "summary": "One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-row.tsx"],
+      "publicSymbols": [
+        {
+          "name": "automationLine",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Function exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "producedLine",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Function exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadListEmpty",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadListEmpty takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadListEmptyProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadRow takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadRowAction",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRowOrigin",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRowSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadRowSkeleton takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadRowStatus",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/thread-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "selected",
+            "needs-you",
+            "working",
+            "waiting",
+            "unread",
+            "automation",
+            "paused",
+            "origin",
+            "produced",
+            "people",
+            "shared-by",
+            "skeleton",
+            "empty"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-row.tsx + packages/ui/registry/ui/thread-row.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-link", "unread-named", "menu-named"],
+          "evidence": "packages/ui/registry/ui/thread-row.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "selected", "skeleton", "empty"],
+          "evidence": "packages/ui/registry/ui/thread-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The title and summary truncate; produced counts and Shared by hide under 640px; the title wraps to two lines there."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion beyond opacity reveals; the loader is TextSpinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-row",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/connection-icon",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-row.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-row",
+      "dataAttributes": {
+        "ThreadRow": {
+          "attributes": [
+            {
+              "name": "data-action",
+              "values": []
+            },
+            {
+              "name": "data-origin",
+              "values": []
+            },
+            {
+              "name": "data-pinned",
+              "values": [""]
+            },
+            {
+              "name": "data-selected",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "thread-row",
+                "thread-row-by",
+                "thread-row-link",
+                "thread-row-menu",
+                "thread-row-people",
+                "thread-row-produced",
+                "thread-row-summary",
+                "thread-row-time"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadRowSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-row-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadListEmpty": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-list-empty"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "thread-message",
+      "registryType": "registry:ui",
+      "title": "Thread Message",
+      "summary": "A person's message in a thread on its side, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-message.tsx"],
+      "publicSymbols": [
+        {
+          "name": "QuotedReplyChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "QuotedReplyChip takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "QuotedReplyChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadDayDivider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadDayDivider takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadDayDividerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadJumpToLatest",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadJumpToLatest takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadJumpToLatestProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadMessage",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadMessage takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadMessageFile",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadMessageProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadReplyActions",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadReplyActions takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadReplyActionsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "own",
+            "other",
+            "queued",
+            "clipped",
+            "expanded",
+            "reply-actions",
+            "quote-chip",
+            "day-divider",
+            "jump-count"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-message.tsx + packages/ui/registry/ui/thread-message.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-actions", "separator-named", "jump-named"],
+          "evidence": "packages/ui/registry/ui/thread-message.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["own", "other", "quote-chip", "day-divider"],
+          "evidence": "packages/ui/registry/ui/thread-message.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Messages take at most 85% (90% under 640px); the quote chip cuts its text by width."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-message",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/chat-chip",
+        "@vegastack/copy-button",
+        "@vegastack/markdown-view",
+        "@vegastack/message-scroller",
+        "@vegastack/person-avatar",
+        "@vegastack/reactions",
+        "@vegastack/relative-time",
+        "@vegastack/tooltip",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-message.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-message",
+      "dataAttributes": {
+        "ThreadMessage": {
+          "attributes": [
+            {
+              "name": "data-clipped",
+              "values": [""]
+            },
+            {
+              "name": "data-queued",
+              "values": [""]
+            },
+            {
+              "name": "data-side",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "thread-message",
+                "thread-message-actions",
+                "thread-message-author",
+                "thread-message-body",
+                "thread-message-content",
+                "thread-message-fade",
+                "thread-message-images",
+                "thread-message-more",
+                "thread-message-queued"
+              ]
+            }
+          ],
+          "cssVariables": ["--vs-bubble-lines"]
+        },
+        "ThreadReplyActions": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-reply-actions"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "QuotedReplyChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["quoted-reply-chip", "quoted-reply-text"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadDayDivider": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-day-divider"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadJumpToLatest": {
+          "attributes": [
+            {
+              "name": "data-count",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "draft-block",
+      "registryType": "registry:ui",
+      "title": "Draft Block",
+      "summary": "An agent's draft to send — an email, a Slack message or a calendar event — edited in place, with Send, Save as draft and Discard.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/draft-block.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DraftBlock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "DraftBlock takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "DraftBlockProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DraftOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DraftState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmailDraft",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EventDraft",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SlackDraft",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "editing",
+            "sending",
+            "sent",
+            "saved",
+            "kept",
+            "discarded",
+            "error",
+            "read-only",
+            "offline"
+          ],
+          "evidence": "packages/ui/registry/ui/draft-block.tsx + packages/ui/registry/ui/draft-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labelled-fields", "busy", "alert-error"],
+          "evidence": "packages/ui/registry/ui/draft-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["email", "slack", "event", "settled", "read-only"],
+          "evidence": "packages/ui/registry/ui/draft-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query)."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/draft-block",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/chip-input",
+        "@vegastack/connection-icon",
+        "@vegastack/date-picker",
+        "@vegastack/input",
+        "@vegastack/label",
+        "@vegastack/select",
+        "@vegastack/text-edit",
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "draft-block",
+      "dataAttributes": {
+        "DraftBlock": {
+          "attributes": [
+            {
+              "name": "data-action",
+              "values": ["discard", "draft", "send"]
+            },
+            {
+              "name": "data-draft-state",
+              "values": []
+            },
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "draft-block-error",
+                "draft-block-fields",
+                "draft-block-offline"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "review-block",
+      "registryType": "registry:ui",
+      "title": "Review Block",
+      "summary": "Changes an agent proposes, before → after per field, with Apply, Edit and Discard, a pickable list and per-row results.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/review-block.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ReviewBlock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/review-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ReviewBlock takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ReviewBlockProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/review-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReviewField",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/review-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReviewItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/review-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReviewResult",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/review-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "applying",
+            "settled",
+            "selectable",
+            "results",
+            "failed-row"
+          ],
+          "evidence": "packages/ui/registry/ui/review-block.tsx + packages/ui/registry/ui/review-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["checkbox-named", "busy", "alert-error"],
+          "evidence": "packages/ui/registry/ui/review-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "selectable", "settled"],
+          "evidence": "packages/ui/registry/ui/review-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Fields wrap under their item's title; nothing has a fixed width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion beyond opacity reveals; the loader is TextSpinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/review-block",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/checkbox",
+        "@vegastack/record-chip",
+        "@vegastack/status-glyph",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "review-block",
+      "dataAttributes": {
+        "ReviewBlock": {
+          "attributes": [
+            {
+              "name": "data-action",
+              "values": ["apply", "discard", "edit"]
+            },
+            {
+              "name": "data-new",
+              "values": [""]
+            },
+            {
+              "name": "data-review-state",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "review-block-after",
+                "review-block-before",
+                "review-block-field",
+                "review-block-item",
+                "review-block-items"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "svg-block",
+      "registryType": "registry:ui",
+      "title": "SVG Block",
+      "summary": "An svg fence drawn as an image from a blob URL, so nothing in it runs; the svgBlockView entry.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/svg-block.tsx"],
+      "publicSymbols": [
+        {
+          "name": "svgBlockView",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/svg-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "SvgImage",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/svg-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SvgImage takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "SvgImageProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/svg-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["ready", "error"],
+          "evidence": "packages/ui/registry/ui/svg-block.tsx + packages/ui/registry/ui/svg-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["img-alt-from-title", "status-error"],
+          "evidence": "packages/ui/registry/ui/svg-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["ready", "error"],
+          "evidence": "packages/ui/registry/ui/svg-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The image scales down to the block's width and at most 30rem tall."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion beyond opacity reveals; the loader is TextSpinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/svg-block",
+      "registryDependencies": ["@vegastack/block-view"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/svg-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "svg-block",
+      "dataAttributes": {
+        "SvgImage": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["svg-image"]
+            },
+            {
+              "name": "data-state",
+              "values": ["error", "ready"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "thread-request-card",
+      "registryType": "registry:ui",
+      "title": "Thread Request Card",
+      "summary": "An agent's permission request in a thread: Allow once, Always allow and Block in two widths, Decline with a note, and its settled line.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-request-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RequestAnswerId",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "RequestLine takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "RequestLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestLineStatus",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRequestAnswer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRequestCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadRequestCard takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "ThreadRequestCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThreadRequestFact",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "answering",
+            "error",
+            "always-first",
+            "no-always",
+            "no-once",
+            "decline-note",
+            "settled",
+            "saved",
+            "result-running",
+            "result-done",
+            "result-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-request-card.tsx + packages/ui/registry/ui/thread-request-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["busy", "menu-named", "alert-error"],
+          "evidence": "packages/ui/registry/ui/thread-request-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "settled"],
+          "evidence": "packages/ui/registry/ui/thread-request-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The buttons wrap to a second line on a narrow card; no button shrinks."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-request-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/chat-menu",
+        "@vegastack/link-provider",
+        "@vegastack/respond",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-request-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-request-card",
+      "dataAttributes": {
+        "RequestLine": {
+          "attributes": [
+            {
+              "name": "data-result",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "request-line",
+                "request-line-result",
+                "request-line-saved",
+                "request-line-words"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadRequestCard": {
+          "attributes": [
+            {
+              "name": "data-answer",
+              "values": [
+                "always",
+                "decline",
+                "decline-more",
+                "once",
+                "save_draft"
+              ]
+            },
+            {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "thread-request-allowed",
+                "thread-request-card",
+                "thread-request-facts",
+                "thread-request-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "side-chat",
+      "registryType": "registry:ui",
+      "title": "Side Chat",
+      "summary": "A side chat over a thread with Add to thread, its closed line, the composer button and the agent's prompt line.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/side-chat.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AgentPromptLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "AgentPromptLine takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "AgentPromptLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SideChat",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SideChat takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "SideChatButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SideChatButton takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "SideChatLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SideChatLine takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "SideChatLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SideChatMessage",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SideChatProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/side-chat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "empty",
+            "loading",
+            "sending",
+            "error",
+            "added",
+            "line",
+            "prompt",
+            "prompt-settled"
+          ],
+          "evidence": "packages/ui/registry/ui/side-chat.tsx + packages/ui/registry/ui/side-chat.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["non-modal-dialog", "log", "named-buttons"],
+          "evidence": "packages/ui/registry/ui/side-chat.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "empty", "line", "prompt"],
+          "evidence": "packages/ui/registry/ui/side-chat.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "384px wide over the thread; under 640px it spans the width less 12px each side."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/side-chat",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-composer",
+        "@vegastack/markdown-view",
+        "@vegastack/skeleton",
+        "@vegastack/thread-message",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/side-chat.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "side-chat",
+      "dataAttributes": {
+        "SideChat": {
+          "attributes": [
+            {
+              "name": "data-added",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "side-chat",
+                "side-chat-empty",
+                "side-chat-messages",
+                "side-chat-reply"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SideChatLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["side-chat-line"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SideChatButton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["side-chat-button"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentPromptLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["agent-prompt-line"]
+            },
+            {
+              "name": "data-state",
+              "values": ["open", "settled"]
             }
           ],
           "cssVariables": []
@@ -10029,10 +11654,10 @@
       "docsSlug": "/docs/components/chat-subagents",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/chat-chip",
         "@vegastack/chat-work-log",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -10587,7 +12212,7 @@
           "source": "packages/ui/registry/ui/chat-work-log.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Function exports do not render or accept runtime refs."
           }
         }
       ],
@@ -10635,10 +12260,10 @@
       "docsSlug": "/docs/components/chat-work-log",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/text-spinner",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -23135,7 +24760,9 @@
         "@vegastack/file-kind",
         "@vegastack/file-viewer",
         "@vegastack/image",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/agent-name",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -23157,7 +24784,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["file-card-row", "file-card-source"]
+              "values": [
+                "file-card-made-by",
+                "file-card-row",
+                "file-card-source"
+              ]
             },
             {
               "name": "data-variant",
@@ -23242,11 +24873,11 @@
       "docsSlug": "/docs/components/file-preview",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
         "@vegastack/use-overflow",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -32864,7 +34495,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/memory-group",
-      "registryDependencies": ["@vegastack/button", "@vegastack/chat-card"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/thread-block"],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
         "@vegastack/design@^0.40.0",
@@ -41286,6 +42917,33 @@
             "status": "not-applicable",
             "rationale": "Function exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "FeedbackChoice",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/reactions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FeedbackChoices",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/reactions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FeedbackChoices takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "FeedbackChoicesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/reactions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -41333,7 +42991,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/emoji-picker",
-        "@vegastack/hover-card"
+        "@vegastack/hover-card",
+        "@vegastack/dropdown-menu",
+        "@vegastack/respond"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -41365,6 +43025,19 @@
             {
               "name": "data-slot",
               "values": ["reactions"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FeedbackChoices": {
+          "attributes": [
+            {
+              "name": "data-choice",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["feedback-choices", "feedback-trigger"]
             }
           ],
           "cssVariables": []
@@ -45059,10 +46732,10 @@
       "docsSlug": "/docs/components/run-timeline",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/chat-work-log",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/text-spinner",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -48908,8 +50581,8 @@
       "engines": [],
       "docsSlug": "/docs/components/source-list",
       "registryDependencies": [
-        "@vegastack/chat-card",
-        "@vegastack/markdown-view"
+        "@vegastack/markdown-view",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",

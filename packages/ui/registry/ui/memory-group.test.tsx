@@ -31,7 +31,9 @@ test("one quiet fold, no card: the summary counts and names the memory; Undo and
   await expect
     .element(screen.getByText("Remembered 2 things · Personal memory"))
     .toBeInTheDocument();
-  expect(screen.container.querySelector('[data-slot="chat-card"]')).toBeNull();
+  expect(
+    screen.container.querySelector('[data-slot="thread-block"]'),
+  ).toBeNull();
   expect(screen.container.innerHTML).not.toMatch(/text-success|bg-success/);
   await userEvent.click(
     screen.getByRole("button", { name: "Undo: Prefers Inter for slides" }),

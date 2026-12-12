@@ -1,4 +1,4 @@
-// @vegastack source-list@0.160.0 sha256-jH+TJ76jUKyurx/9O/yUY7dzMOfaaPQ8Z9XZRwKbJ1Y=
+// @vegastack source-list@0.160.0 sha256-ziWZMT9d8LxyU89YWgjKVKeW5nrMhUmPeU/0xG0o7NA=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { ChatGroup } from "@/components/ui/chat-card";
+import { ChatGroup } from "@/components/ui/thread-block";
 import type { MarkdownCitation } from "@/components/ui/markdown-view";
 
 /* ------------------------------------------------------------------------------------------------

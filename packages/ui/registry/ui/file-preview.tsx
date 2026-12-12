@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.160.0 sha256-kUZtpHc7J+yqk2jjmn5VFE+f86oP0b5bo9eSPyzs4Gg=
+// @vegastack file-preview@0.160.0 sha256-KhKv0cU9Fug+z8KFNqQKYXoACSezAX/7IGDzf4jn6TE=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { ChevronRight, Download } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ChatCard } from "@/components/ui/chat-card";
+import { ThreadBlock } from "@/components/ui/thread-block";
 import {
   loadPdfThumbnail,
   parseCsv,
@@ -339,13 +339,13 @@ function FilePreviewCard({
   }
 
   return (
-    <ChatCard
+    <ThreadBlock
       data-slot="file-preview"
       data-kind={kind}
       data-state={loaded.state}
       // The name and its facts share one centred line: a button's baseline is its icon's edge.
       className={cn(
-        "max-w-2xl [&_[data-slot=chat-card-title]]:flex",
+        "max-w-2xl [&_[data-slot=thread-block-title]]:flex",
         className,
       )}
       title={
@@ -393,7 +393,7 @@ function FilePreviewCard({
       actions={actions}
     >
       {body}
-    </ChatCard>
+    </ThreadBlock>
   );
 }
 

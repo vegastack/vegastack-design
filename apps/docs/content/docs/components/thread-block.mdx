@@ -1,0 +1,85 @@
+---
+title: Thread Block
+description: The one frame of the blocks in a thread's replies — header, body, actions and one settled line — with the lines and folds of work.
+audience: public
+registry: thread-block
+status: stable
+since: 0.168.0
+a11y: A section; the settled glyph is hidden, its words read
+preview: threadBlock
+---
+
+## Install
+
+<InstallSteps name="thread-block" />
+
+## Usage
+
+```tsx
+import { ThreadBlock } from "@/components/ui/thread-block";
+
+<ThreadBlock
+  icon={<ConnectionIcon connectionKey="gmail" />}
+  title="Lobby lighting quote"
+  kindLabel="Email draft"
+  madeBy={agent}
+  actions={<Button>Send</Button>}
+>
+  {body}
+</ThreadBlock>;
+```
+
+Every block in a reply — a draft, a review, a file, a plan, a request — sits in one `ThreadBlock`:
+the app's icon, the title, an outline badge naming its kind, "Made by" the agent, the body, and the
+actions in one row. Once it is done with, `state="settled"` folds it into one muted line with ✓ or
+✗ and the server's words. `ChatRow` is one line of work (verb, subject, meta, duration, and an
+optional icon before the verb); `ChatGroup` folds a run of them behind one summary line.
+
+<ComponentPreview
+  name="threadBlock"
+  file="components/preview/thread-block.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="thread-block" />
+
+## Examples
+
+### Settled
+
+<ComponentPreview
+  name="threadBlockSettled"
+  file="components/preview/thread-block.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-block.tsx"
+  name="ThreadBlockProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-block.tsx"
+  name="ChatRowProps"
+/>
+
+## Accessibility
+
+- An open block is a `section` (a `div` inside a list), headed by its title.
+- The settled ✓ or ✗ is decorative; the settled words carry the outcome.
+
+<StatesTested name="thread-block" />
+
+## Do / Don't
+
+<DoDont
+  do="Put every block of a reply in ThreadBlock, so they share one frame."
+  dont="Wrap a block in a Card or draw a tinted surface of its own."
+/>
+
+<DoDont
+  do="Settle a block into one line once it is answered."
+  dont="Leave an answered block open with its buttons off."
+/>

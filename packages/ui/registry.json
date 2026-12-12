@@ -801,7 +801,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/emoji-picker",
-        "@vegastack/hover-card"
+        "@vegastack/hover-card",
+        "@vegastack/dropdown-menu",
+        "@vegastack/respond"
       ],
       "files": [
         {
@@ -14426,7 +14428,9 @@
         "@vegastack/file-kind",
         "@vegastack/file-viewer",
         "@vegastack/image",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/agent-name",
+        "@vegastack/person-hover-card"
       ],
       "files": [
         {
@@ -16985,7 +16989,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/chat-work-log",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner"
@@ -17379,7 +17383,7 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/chat-subagents",
         "@vegastack/chat-task-list",
         "@vegastack/chat-work-log",
@@ -17440,7 +17444,7 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/markdown-view"
       ],
       "files": [
@@ -17469,7 +17473,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
         "@vegastack/use-overflow",
@@ -17587,7 +17591,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/chat-chip",
         "@vegastack/chat-work-log",
         "@vegastack/status-glyph"
@@ -17618,7 +17622,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner"
@@ -17672,7 +17676,7 @@
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0"
       ],
-      "registryDependencies": ["@vegastack/button", "@vegastack/chat-card"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/thread-block"],
       "files": [
         {
           "path": "packages/ui/registry/ui/memory-group.tsx",
@@ -17699,7 +17703,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/status-glyph",
         "@vegastack/textarea"
       ],
@@ -17729,7 +17733,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/chat-menu",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
@@ -17778,6 +17782,275 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.160.0"
+      }
+    },
+    {
+      "name": "thread-block",
+      "type": "registry:ui",
+      "title": "Thread Block",
+      "description": "The one frame of a reply's blocks in a thread: ThreadBlock (header with the app's icon, a kind badge and the agent that made it, body, actions, and one settled line), plus ChatRow, ChatGroup and formatChatDuration for the lines of work. Replaces chat-card.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/thread-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/thread-block.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
+        "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "thread-row",
+      "type": "registry:ui",
+      "title": "Thread Row",
+      "description": "One thread in a list: two lines with one status at the right and a mark for where it came from; an automation as one row reading Last run · Next; ⋯ actions in a fixed order; ThreadRowSkeleton and ThreadListEmpty.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/connection-icon",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/thread-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/thread-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
+        "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "thread-message",
+      "type": "registry:ui",
+      "title": "Thread Message",
+      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/chat-chip",
+        "@vegastack/copy-button",
+        "@vegastack/markdown-view",
+        "@vegastack/message-scroller",
+        "@vegastack/person-avatar",
+        "@vegastack/reactions",
+        "@vegastack/relative-time",
+        "@vegastack/tooltip",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/thread-message.tsx",
+          "type": "registry:ui",
+          "target": "@ui/thread-message.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
+        "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "draft-block",
+      "type": "registry:ui",
+      "title": "Draft Block",
+      "description": "An agent's draft to send, edited in place: an email, a Slack message or a calendar event, with Send, Save as draft and Discard, settling into the server's line.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/chip-input",
+        "@vegastack/connection-icon",
+        "@vegastack/date-picker",
+        "@vegastack/input",
+        "@vegastack/label",
+        "@vegastack/select",
+        "@vegastack/text-edit",
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/draft-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/draft-block.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A draft an agent wrote for the person to send from a thread.",
+        "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "review-block",
+      "type": "registry:ui",
+      "title": "Review Block",
+      "description": "Changes an agent proposes to tasks, pages or table rows: per item before → after, Apply, Edit, Discard; a list the person picks from; how each row went once applied.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/checkbox",
+        "@vegastack/record-chip",
+        "@vegastack/status-glyph",
+        "@vegastack/thread-block"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/review-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/review-block.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
+        "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "svg-block",
+      "type": "registry:ui",
+      "title": "SVG Block",
+      "description": "An svg fence shown as a picture through an image from a blob URL, so nothing in it runs: SvgImage and the svgBlockView entry for MarkdownView's blockViews.",
+      "categories": ["media"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": ["@vegastack/block-view"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/svg-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/svg-block.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An svg fence in a reply or a document: blockViews={{ svg: svgBlockView }}.",
+        "whenNotToUse": "An icon (Icon, BrandIcon) or a Mermaid diagram (mermaidBlockView).",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "thread-request-card",
+      "type": "registry:ui",
+      "title": "Thread Request Card",
+      "description": "An agent's permission request in a thread, drawn from the server's answers: Allow once, Always allow in two widths, Save as a draft, and Decline with a menu (Decline with a note, Block in two widths); RequestLine once settled. Replaces chat-request-card.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/chat-menu",
+        "@vegastack/link-provider",
+        "@vegastack/respond",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/thread-block"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/thread-request-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/thread-request-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
+        "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
+        "version": "0.168.0"
+      }
+    },
+    {
+      "name": "side-chat",
+      "type": "registry:ui",
+      "title": "Side Chat",
+      "description": "A short aside with the agent about a thread, over the thread while the work carries on: SideChat with Add to thread, SideChatLine (its closed line), SideChatButton and AgentPromptLine with Start side chat.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-composer",
+        "@vegastack/markdown-view",
+        "@vegastack/skeleton",
+        "@vegastack/thread-message",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/side-chat.tsx",
+          "type": "registry:ui",
+          "target": "@ui/side-chat.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An aside about the thread that shouldn't interrupt it.",
+        "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
+        "version": "0.168.0"
       }
     },
     {

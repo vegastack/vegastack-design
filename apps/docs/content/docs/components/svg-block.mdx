@@ -1,0 +1,67 @@
+---
+title: SVG Block
+description: An svg fence shown as a picture, drawn from a blob URL so nothing in it runs.
+audience: public
+registry: svg-block
+status: stable
+since: 0.168.0
+a11y: An img named by the SVG's title; a failed one says so
+preview: svgBlock
+---
+
+## Install
+
+<InstallSteps name="svg-block" />
+
+## Usage
+
+```tsx
+import { MarkdownView } from "@/components/ui/markdown-view";
+import { mermaidBlockView } from "@/components/ui/mermaid-block";
+import { svgBlockView } from "@/components/ui/svg-block";
+
+<MarkdownView blockViews={{ mermaid: mermaidBlockView, svg: svgBlockView }}>
+  {reply}
+</MarkdownView>;
+```
+
+An `svg` fence is drawn as an `<img>` whose source is a blob URL of the SVG's text, so a script or
+a link inside it never runs. The block keeps the block view's own frame — "Image" and its ⋯ menu with
+Download — the same frame a Mermaid diagram has in a thread. Pass the host's Add to page
+as one more `BlockViewAction` where a thread can add it. `SvgImage` is the picture alone.
+
+<ComponentPreview name="svgBlock" file="components/preview/svg-block.tsx" />
+
+## Anatomy
+
+<Anatomy name="svg-block" />
+
+## Examples
+
+### Couldn't show it
+
+<ComponentPreview
+  name="svgBlockError"
+  file="components/preview/svg-block.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/svg-block.tsx"
+  name="SvgImageProps"
+/>
+
+## Accessibility
+
+- The picture is an `img` named by the SVG's `<title>`, or "Image" when it has none.
+- An SVG that fails to decode shows "Couldn't show this image" in place.
+
+<StatesTested name="svg-block" />
+
+## Do / Don't
+
+<DoDont
+  do="Show an agent's SVG through svgBlockView."
+  dont="Put an SVG's markup into the page, where its scripts and links would run."
+/>

@@ -1,0 +1,110 @@
+---
+title: Thread Request Card
+description: An agent asking permission in a thread — the server's answers in its order — settling into one line.
+audience: public
+registry: thread-request-card
+status: stable
+since: 0.168.0
+a11y: Busy while answering; menus list each answer with its line
+preview: threadRequestCard
+---
+
+## Install
+
+<InstallSteps name="thread-request-card" />
+
+## Usage
+
+```tsx
+import { ThreadRequestCard } from "@/components/ui/thread-request-card";
+
+<ThreadRequestCard
+  icon={<ConnectionIcon connectionKey="slack" />}
+  label={request.label}
+  title={request.title}
+  facts={request.facts}
+  answers={request.answers}
+  alwaysFirst={request.alwaysFirst}
+  allowedThriceLine={request.allowedThriceLine}
+  onAnswer={(id, note) => answer(request.id, id, note)}
+/>;
+```
+
+The card draws only the answers the server sends, in its order and with its words. Allow once is
+the filled button. Always allow ▾ lists its widths — this place, or this kind of action — each
+label over the line saying what it does. Save as a draft shows when the server offers it. Decline
+is quiet: its word declines at once, and its arrow offers Decline with a note and Block in the
+same two widths. When the server lists Always allow first (after three allows), Always allow is
+filled and "You've allowed this 3 times" sits under the title. While an answer is on its way the
+buttons hold; if it fails they free and a line says so. Once answered the card is a `RequestLine`:
+the server's words with ✓ or ✗, what the answer saved with a link to Agent permissions, and how the
+work went — Running, Done, or Couldn't finish with Retry.
+
+<ComponentPreview
+  name="threadRequestCard"
+  file="components/preview/thread-request-card.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="thread-request-card" />
+
+## Examples
+
+### Always allow first
+
+<ComponentPreview
+  name="threadRequestCardAlwaysFirst"
+  file="components/preview/thread-request-card.tsx"
+/>
+
+### Save as a draft
+
+<ComponentPreview
+  name="threadRequestCardSaveDraft"
+  file="components/preview/thread-request-card.tsx"
+/>
+
+### Settled
+
+<ComponentPreview
+  name="threadRequestCardSettled"
+  file="components/preview/thread-request-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-request-card.tsx"
+  name="ThreadRequestCardProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-request-card.tsx"
+  name="RequestLineProps"
+/>
+
+## Accessibility
+
+- The card is busy (`aria-busy`) while an answer is on its way; a failed answer is an alert.
+- Each menu item reads its answer, then its line.
+- Decline's arrow is named "More ways to decline".
+
+| Key                                 | Action                     |
+| ----------------------------------- | -------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Answer, or open a menu     |
+| <kbd>Esc</kbd>                      | Close the menu or the note |
+
+<StatesTested name="thread-request-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Draw the server's answers in the server's order, with its words."
+  dont="Add an answer, rename one or reorder them in the client."
+/>
+
+<DoDont
+  do="Settle an answered request into its line."
+  dont="Offer Undo, Revoke or an expiry on the settled line."
+/>

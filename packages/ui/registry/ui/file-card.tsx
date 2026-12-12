@@ -1,9 +1,10 @@
-// @vegastack file-card@0.160.0 sha256-+w9HiqWHCFqVzCUqJDyt4ja8ClJrNs62iywSOFTiTKY=
+// @vegastack file-card@0.160.0 sha256-jov7W/r5MzVrW/iDim5ihLsWLSiMPSP0k7xID+dsXic=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { MoreHorizontal, RefreshCwIcon, XIcon } from "lucide-react";
 
+import { AgentName, type Agent } from "@/components/ui/agent-name";
 import {
   Attachment,
   AttachmentAction,
@@ -27,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import { Image } from "@/components/ui/image";
+import { NoNameCards } from "@/components/ui/person-hover-card";
 import {
   Tooltip,
   TooltipContent,
@@ -144,6 +146,11 @@ export interface FileCardProps {
    * @default undefined
    */
   source?: FileCardSource | null;
+  /**
+   * The agent that made the file: "Made by <name>" after the description lines.
+   * @default undefined
+   */
+  madeBy?: Agent | null;
 }
 
 /** Where a `FileCard` row's file came from: an icon, named by its tooltip ("From a comment"). */
@@ -167,8 +174,8 @@ export interface FileCardLabels {
 }
 
 /**
- * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines and a ⋯
- * menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
+ * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines ("Made by
+ * <agent>" last when an agent made it) and a ⋯ menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
  * the whole card is a link (a download, or a page elsewhere). Put cards in an `AttachmentGroup`
  * (`layout="cards"` for a responsive grid) with `role="list"`; each card is a `listitem`.
  *
@@ -215,11 +222,25 @@ export function FileCard({
   labels,
   variant = "card",
   source,
+  madeBy,
 }: FileCardProps) {
   const src = thumb?.src ?? preview;
   const link = href !== undefined && file === undefined;
   const row = variant === "row";
-  const lines = descriptions?.filter((line) => line != null) ?? [];
+  // The card opens as a whole, so the agent's name reads as text there, never its own card.
+  const made = madeBy ? (
+    <span data-slot="file-card-made-by">
+      Made by{" "}
+      {file !== undefined || link ? (
+        <NoNameCards>
+          <AgentName agent={madeBy} variant="compact" />
+        </NoNameCards>
+      ) : (
+        <AgentName agent={madeBy} variant="compact" />
+      )}
+    </span>
+  ) : null;
+  const lines = [...(descriptions ?? []), made].filter((line) => line != null);
   const card = (
     <Attachment
       role={row ? undefined : "listitem"}
@@ -304,12 +325,10 @@ export function FileCard({
             </AttachmentDescription>
           ) : null
         ) : (
-          descriptions?.map((line, i) =>
-            line == null ? null : (
-              // Every line reads in tabular figures (AttachmentDescription's own, API-36).
-              <AttachmentDescription key={i}>{line}</AttachmentDescription>
-            ),
-          )
+          lines.map((line, i) => (
+            // Every line reads in tabular figures (AttachmentDescription's own, API-36).
+            <AttachmentDescription key={i}>{line}</AttachmentDescription>
+          ))
         )}
       </AttachmentContent>
       {link ? (
