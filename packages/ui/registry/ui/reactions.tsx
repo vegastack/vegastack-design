@@ -3,15 +3,22 @@
 "use client";
 
 import * as React from "react";
-import { SmilePlus } from "lucide-react";
+import { SmilePlus, ThumbsDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { EmojiPicker, useEmojiData } from "@/components/ui/emoji-picker";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { RespondStep, type RequestAnswer } from "@/components/ui/respond";
 
 /* ------------------------------------------------------------------------------------------------
  * Reactions — Slack-style emoji reactions: a wrapping row of pills (emoji + count, tinted when the
@@ -284,5 +291,163 @@ export function Reactions({
         <ReactionAdd onSelect={add} quickReactions={quickReactions} />
       ) : null}
     </div>
+  );
+}
+
+/** One of the four things a thumbs-down can say. */
+export type FeedbackChoice =
+  "not_accurate" | "ignored_instructions" | "too_long" | "other";
+
+const FEEDBACK_CHOICES: readonly { id: FeedbackChoice; label: string }[] = [
+  { id: "not_accurate", label: "Not accurate" },
+  { id: "ignored_instructions", label: "Didn't follow instructions" },
+  { id: "too_long", label: "Too long" },
+  { id: "other", label: "Other" },
+];
+
+const OTHER_STEP: RequestAnswer = {
+  id: "other",
+  label: "What went wrong?",
+  line: "Your note goes with the reply",
+  kind: "neutral",
+  needs: "note",
+  confirm: "Send",
+};
+
+/** Props for `FeedbackChoices`. */
+export interface FeedbackChoicesProps {
+  /**
+   * Sends the feedback; Other carries its note. Resolving closes the menu; rejecting keeps it open
+   * with what was typed.
+   */
+  onChoose: (choice: FeedbackChoice, note?: string) => void | Promise<unknown>;
+  /** The note's longest length: the caller passes its column's bound. */
+  noteMaxLength: number;
+  /** The feedback is on its way (`aria-busy`). @default false */
+  pending?: boolean;
+  /** Why it didn't go through, in a line under the choices; the menu stays open. @default null */
+  error?: string | null;
+  /** The thumbs-down's accessible name. @default "Bad response" */
+  label?: string;
+  /** Classes for the thumbs-down button. @default undefined */
+  className?: string;
+}
+
+/**
+ * `FeedbackChoices` — the thumbs-down under a reply and the menu it opens, in this order: Not
+ * accurate, Didn't follow instructions, Too long, Other. Other continues in the same menu with
+ * "What went wrong?", a note and Send (`RespondStep`). While it sends the menu is `aria-busy`; a
+ * failure shows a line and keeps the menu open with what was typed.
+ *
+ * @example
+ * <FeedbackChoices noteMaxLength={2000} onChoose={(choice, note) => sendFeedback(reply.id, choice, note)} />
+ */
+export function FeedbackChoices({
+  onChoose,
+  noteMaxLength,
+  pending = false,
+  error,
+  label = "Bad response",
+  className,
+}: FeedbackChoicesProps) {
+  const [open, setOpen] = React.useState(false);
+  const [other, setOther] = React.useState(false);
+  const [sending, setSending] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const busy = pending || sending;
+  const message =
+    error ?? (failed ? "Couldn't send your feedback. Try again." : null);
+
+  const send = async (choice: FeedbackChoice, note?: string) => {
+    setSending(true);
+    setFailed(false);
+    try {
+      await onChoose(choice, note);
+      setOpen(false);
+      setOther(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next, details) => {
+        // Esc in the note step goes back to the four choices.
+        if (!next && other && details?.reason === "escape-key") {
+          setOther(false);
+          return;
+        }
+        setOpen(next);
+        if (!next) {
+          setOther(false);
+          setFailed(false);
+        }
+      }}
+    >
+      <DropdownMenuTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={label}
+            data-slot="feedback-trigger"
+            className={className}
+          />
+        }
+      >
+        <ThumbsDown aria-hidden="true" strokeWidth={1.5} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        data-slot="feedback-choices"
+        aria-busy={busy || undefined}
+        className={cn("w-64", other && "w-80 p-3")}
+      >
+        {other ? (
+          <RespondStep
+            answer={OTHER_STEP}
+            noteMaxLength={noteMaxLength}
+            submitting={busy}
+            error={message}
+            onBack={() => {
+              setOther(false);
+              setFailed(false);
+            }}
+            onSubmit={(input) => void send("other", input.note)}
+          />
+        ) : (
+          <>
+            {FEEDBACK_CHOICES.map((choice) => (
+              <DropdownMenuItem
+                key={choice.id}
+                data-choice={choice.id}
+                closeOnClick={false}
+                disabled={busy}
+                onClick={() => {
+                  setFailed(false);
+                  if (choice.id === "other") setOther(true);
+                  else void send(choice.id);
+                }}
+              >
+                {choice.label}
+              </DropdownMenuItem>
+            ))}
+            {message ? (
+              <p
+                role="alert"
+                className="px-2 pt-1 pb-1.5 text-xs text-destructive-text"
+              >
+                {message}
+              </p>
+            ) : null}
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

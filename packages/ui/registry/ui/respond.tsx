@@ -286,6 +286,8 @@ export interface RespondStepProps {
   submitting?: boolean;
   /** Why it did not go through, under the step. @default null */
   error?: string | null;
+  /** The note's longest length, the column's bound. @default undefined */
+  noteMaxLength?: number;
 }
 
 /**
@@ -306,6 +308,7 @@ export function RespondStep({
   onBack,
   submitting = false,
   error,
+  noteMaxLength,
 }: RespondStepProps) {
   const id = React.useId();
   const dayWord = useDayWord();
@@ -403,6 +406,7 @@ export function RespondStep({
         id={`${id}-note`}
         value={note}
         onChange={(event) => setNote(event.currentTarget.value)}
+        maxLength={noteMaxLength}
         rows={3}
         autoFocus={answer.needs !== "person_note"}
       />

@@ -1,9 +1,10 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expectNoA11yViolations } from "../../test/a11y";
 import {
+  FeedbackChoices,
   formatReactors,
   Reactions,
   toggleReaction,
@@ -144,4 +145,24 @@ test("draws no focus ring", async () => {
   );
   expect(screen.container.innerHTML).not.toMatch(/ring-3|focus-visible:ring/);
   void React;
+});
+
+test("FeedbackChoices: a thumbs-down opens four choices in order; Other asks what went wrong", async () => {
+  const onChoose = vi.fn(() => Promise.resolve());
+  const screen = await render(
+    <FeedbackChoices noteMaxLength={200} onChoose={onChoose} />,
+  );
+  await screen.getByRole("button", { name: "Bad response" }).click();
+  const items = page.getByRole("menuitem").all();
+  expect(items.map((i) => i.element().textContent)).toEqual([
+    "Not accurate",
+    "Didn't follow instructions",
+    "Too long",
+    "Other",
+  ]);
+  await items[3]!.click();
+  await expect.element(page.getByText("What went wrong?")).toBeInTheDocument();
+  await page.getByRole("textbox", { name: "Note" }).fill("Wrong site");
+  await page.getByRole("button", { name: "Send" }).click();
+  expect(onChoose).toHaveBeenCalledWith("other", "Wrong site");
 });

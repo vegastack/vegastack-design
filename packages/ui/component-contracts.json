@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 872,
-    "components": 269,
+    "totalRegistryItems": 880,
+    "components": 277,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -9747,6 +9747,711 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "thread-block",
+      "registryType": "registry:ui",
+      "title": "Thread Block",
+      "summary": "The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow) and a fold of work (ChatGroup).",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-block.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "header",
+            "kind-badge",
+            "made-by",
+            "actions",
+            "footnote",
+            "settled",
+            "settled-actions",
+            "row-icon",
+            "group-open"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-block.tsx + packages/ui/registry/ui/thread-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["section-landmark", "settled-glyph-hidden"],
+          "evidence": "packages/ui/registry/ui/thread-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "settled"],
+          "evidence": "packages/ui/registry/ui/thread-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; the block pads 12px under 640px."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-block",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-block"
+    },
+    {
+      "name": "thread-row",
+      "registryType": "registry:ui",
+      "title": "Thread Row",
+      "summary": "One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-row.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "selected",
+            "needs-you",
+            "working",
+            "waiting",
+            "unread",
+            "automation",
+            "paused",
+            "origin",
+            "produced",
+            "people",
+            "shared-by",
+            "skeleton",
+            "empty"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-row.tsx + packages/ui/registry/ui/thread-row.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-link", "unread-named", "menu-named"],
+          "evidence": "packages/ui/registry/ui/thread-row.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "selected", "skeleton", "empty"],
+          "evidence": "packages/ui/registry/ui/thread-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The title and summary truncate; produced counts and Shared by hide under 640px; the title wraps to two lines there."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion beyond opacity reveals; the loader is TextSpinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-row",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/connection-icon",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-row.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-row"
+    },
+    {
+      "name": "thread-message",
+      "registryType": "registry:ui",
+      "title": "Thread Message",
+      "summary": "A person's message in a thread on its side, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-message.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "own",
+            "other",
+            "queued",
+            "clipped",
+            "expanded",
+            "reply-actions",
+            "quote-chip",
+            "day-divider",
+            "jump-count"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-message.tsx + packages/ui/registry/ui/thread-message.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-actions", "separator-named", "jump-named"],
+          "evidence": "packages/ui/registry/ui/thread-message.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["own", "other", "quote-chip", "day-divider"],
+          "evidence": "packages/ui/registry/ui/thread-message.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Messages take at most 85% (90% under 640px); the quote chip cuts its text by width."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-message",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/chat-chip",
+        "@vegastack/copy-button",
+        "@vegastack/markdown-view",
+        "@vegastack/message-scroller",
+        "@vegastack/person-avatar",
+        "@vegastack/reactions",
+        "@vegastack/relative-time",
+        "@vegastack/tooltip",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-message.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-message"
+    },
+    {
+      "name": "draft-block",
+      "registryType": "registry:ui",
+      "title": "Draft Block",
+      "summary": "An agent's draft to send — an email, a Slack message or a calendar event — edited in place, with Send, Save as draft and Discard.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/draft-block.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "editing",
+            "sending",
+            "sent",
+            "saved",
+            "kept",
+            "discarded",
+            "error",
+            "read-only",
+            "offline"
+          ],
+          "evidence": "packages/ui/registry/ui/draft-block.tsx + packages/ui/registry/ui/draft-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labelled-fields", "busy", "alert-error"],
+          "evidence": "packages/ui/registry/ui/draft-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["email", "slack", "event", "settled", "read-only"],
+          "evidence": "packages/ui/registry/ui/draft-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query)."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/draft-block",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/chip-input",
+        "@vegastack/connection-icon",
+        "@vegastack/date-picker",
+        "@vegastack/input",
+        "@vegastack/label",
+        "@vegastack/select",
+        "@vegastack/text-edit",
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "draft-block"
+    },
+    {
+      "name": "review-block",
+      "registryType": "registry:ui",
+      "title": "Review Block",
+      "summary": "Changes an agent proposes, before → after per field, with Apply, Edit and Discard, a pickable list and per-row results.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/review-block.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "applying",
+            "settled",
+            "selectable",
+            "results",
+            "failed-row"
+          ],
+          "evidence": "packages/ui/registry/ui/review-block.tsx + packages/ui/registry/ui/review-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["checkbox-named", "busy", "alert-error"],
+          "evidence": "packages/ui/registry/ui/review-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "selectable", "settled"],
+          "evidence": "packages/ui/registry/ui/review-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Fields wrap under their item's title; nothing has a fixed width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion beyond opacity reveals; the loader is TextSpinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/review-block",
+      "registryDependencies": [
+        "@vegastack/agent-name",
+        "@vegastack/button",
+        "@vegastack/checkbox",
+        "@vegastack/record-chip",
+        "@vegastack/status-glyph",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "review-block"
+    },
+    {
+      "name": "svg-block",
+      "registryType": "registry:ui",
+      "title": "SVG Block",
+      "summary": "An svg fence drawn as an image from a blob URL, so nothing in it runs; the svgBlockView entry.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/svg-block.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["ready", "error"],
+          "evidence": "packages/ui/registry/ui/svg-block.tsx + packages/ui/registry/ui/svg-block.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["img-alt-from-title", "status-error"],
+          "evidence": "packages/ui/registry/ui/svg-block.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["ready", "error"],
+          "evidence": "packages/ui/registry/ui/svg-block.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The image scales down to the block's width and at most 30rem tall."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion beyond opacity reveals; the loader is TextSpinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/svg-block",
+      "registryDependencies": ["@vegastack/block-view"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/svg-block.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "svg-block"
+    },
+    {
+      "name": "thread-request-card",
+      "registryType": "registry:ui",
+      "title": "Thread Request Card",
+      "summary": "An agent's permission request in a thread: Allow once, Always allow and Block in two widths, Decline with a note, and its settled line.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-request-card.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "answering",
+            "error",
+            "always-first",
+            "no-always",
+            "no-once",
+            "decline-note",
+            "settled",
+            "saved",
+            "result-running",
+            "result-done",
+            "result-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-request-card.tsx + packages/ui/registry/ui/thread-request-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["busy", "menu-named", "alert-error"],
+          "evidence": "packages/ui/registry/ui/thread-request-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "settled"],
+          "evidence": "packages/ui/registry/ui/thread-request-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The buttons wrap to a second line on a narrow card; no button shrinks."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-request-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/chat-menu",
+        "@vegastack/link-provider",
+        "@vegastack/respond",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/thread-request-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-request-card"
+    },
+    {
+      "name": "side-chat",
+      "registryType": "registry:ui",
+      "title": "Side Chat",
+      "summary": "A side chat over a thread with Add to thread, its closed line, the composer button and the agent's prompt line.",
+      "status": "stable",
+      "since": "0.168.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/side-chat.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; the parts' shapes come from their props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; buttons use Button's tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "empty",
+            "loading",
+            "sending",
+            "error",
+            "added",
+            "line",
+            "prompt",
+            "prompt-settled"
+          ],
+          "evidence": "packages/ui/registry/ui/side-chat.tsx + packages/ui/registry/ui/side-chat.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["non-modal-dialog", "log", "named-buttons"],
+          "evidence": "packages/ui/registry/ui/side-chat.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "empty", "line", "prompt"],
+          "evidence": "packages/ui/registry/ui/side-chat.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "384px wide over the thread; under 640px it spans the width less 12px each side."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/side-chat",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-composer",
+        "@vegastack/markdown-view",
+        "@vegastack/skeleton",
+        "@vegastack/thread-message",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/side-chat.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "side-chat"
     },
     {
       "name": "chat-skeleton",

@@ -6,7 +6,7 @@ import * as React from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { ChatGroup } from "@/components/ui/chat-card";
+import { ChatGroup } from "@/components/ui/thread-block";
 import type { MarkdownCitation } from "@/components/ui/markdown-view";
 
 /* ------------------------------------------------------------------------------------------------

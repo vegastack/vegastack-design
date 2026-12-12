@@ -1,0 +1,574 @@
+"use client";
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
+
+import { AppLink } from "@/components/ui/link-provider";
+import { AvatarGroup } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ConnectionIcon } from "@/components/ui/connection-icon";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  PERSON_AVATAR_STACK_RING,
+  PersonAvatar,
+  PersonName,
+  type Person,
+} from "@/components/ui/person-avatar";
+import { NoNameCards } from "@/components/ui/person-hover-card";
+import {
+  useDateFormat,
+  useDateTimeNow,
+  useTimeZone,
+} from "@/components/ui/relative-time";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatusGlyph } from "@/components/ui/status-glyph";
+import { TextSpinner } from "@/components/ui/text-spinner";
+import {
+  dayDelta,
+  formatDateTime,
+  formatTimeOfDay,
+  type DateTimeOptions,
+} from "@/lib/date-time";
+
+/* ------------------------------------------------------------------------------------------------
+ * ThreadRow — one thread in a list: two lines, one status at the far right, a mark for where it
+ * came from. Line 1 is the title and the time; line 2 the summary, the mark, what it produced, the
+ * people and who shared or started it. An automation's thread is one row whose second line reads
+ * "Last run … · Next …". Its actions (Pin, Rename, Share, Mark unread, Delete) open from ⋯.
+ * ----------------------------------------------------------------------------------------------*/
+
+/** The one status a row shows, at the far right; the first in this order wins: needs-you, working, waiting, unread. */
+export type ThreadRowStatus =
+  | { kind: "working" }
+  | { kind: "needs-you" }
+  | { kind: "waiting"; until: string }
+  | { kind: "unread" };
+
+/** Where a thread came from. A thread the person typed has none. */
+export type ThreadRowOrigin =
+  | {
+      kind: "automation";
+      /** The automation's name: the row's first line. */
+      name: string;
+      /** Its last run (ISO), `null` before the first. */
+      lastRunAt: string | null;
+      /** Its next run (ISO), `null` when nothing is scheduled. */
+      nextRunAt: string | null;
+      /** It is paused: "Paused" in place of the next run. @default false */
+      paused?: boolean;
+    }
+  | { kind: "slack" }
+  | { kind: "check_in" }
+  | {
+      kind: "record";
+      /** The record's label ("#138 Marriott lobby spec"). */
+      label: string;
+      /** The record's module icon. */
+      icon: React.ReactNode;
+    };
+
+/** A row action the caller handles; the row draws them in its own fixed order. */
+export interface ThreadRowAction {
+  /** Which action: drawn as Pin (Unpin on a pinned row), Rename, Share, Mark unread, Delete. */
+  id: "pin" | "rename" | "share" | "mark-unread" | "delete";
+  /** Runs the action. */
+  onSelect: () => void;
+  /** Shown but not available now. @default false */
+  disabled?: boolean;
+}
+
+const ACTION_ORDER: ThreadRowAction["id"][] = [
+  "pin",
+  "rename",
+  "share",
+  "mark-unread",
+  "delete",
+];
+/** The key each action is bound to by the host (shown, not bound here). */
+const ACTION_KEY: Partial<Record<ThreadRowAction["id"], string>> = {
+  pin: "P",
+  rename: "R",
+  "mark-unread": "U",
+  delete: "⌫",
+};
+
+/** Props accepted by `ThreadRow`. */
+export interface ThreadRowProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "title" | "children"
+> {
+  /** The thread's title; an automation's row shows the automation's name instead. */
+  title: string;
+  /** The second line: what happened last. @default undefined */
+  summary?: string;
+  /** When it last changed, already formatted (a `RelativeTime`, "2m"). */
+  time: React.ReactNode;
+  /** Where the thread opens (an automation's row: its runs). */
+  href: string;
+  /** Its status, or several: the row shows only the first by priority. @default undefined */
+  status?: ThreadRowStatus | readonly ThreadRowStatus[];
+  /** Where it came from: Slack, a check-in, a record, or an automation. @default undefined */
+  origin?: ThreadRowOrigin;
+  /** The people in it; the stack shows three, then "+N". @default undefined */
+  people?: readonly Person[];
+  /** How many people are in it, when the server only counted. @default undefined */
+  peopleCount?: number;
+  /** "Shared by <name>". @default undefined */
+  sharedBy?: Person;
+  /** "Started by <name>", in a Maintainer's view of all threads. @default undefined */
+  startedBy?: Person;
+  /** What it produced: "3 files · 2 records changed". @default undefined */
+  produced?: { files?: number; records?: number };
+  /** Pinned: Pin reads Unpin. @default false */
+  pinned?: boolean;
+  /** The open thread. @default false */
+  selected?: boolean;
+  /** The ⋯ menu's actions; empty draws no menu. @default undefined */
+  actions?: readonly ThreadRowAction[];
+}
+
+const STATUS_RANK: ThreadRowStatus["kind"][] = [
+  "needs-you",
+  "working",
+  "waiting",
+  "unread",
+];
+
+/** The status a row shows: the first of the given ones by priority. */
+function topStatus(
+  status: ThreadRowProps["status"],
+): ThreadRowStatus | undefined {
+  if (!status) return undefined;
+  const list = Array.isArray(status)
+    ? (status as readonly ThreadRowStatus[])
+    : [status as ThreadRowStatus];
+  return [...list].sort(
+    (a, b) => STATUS_RANK.indexOf(a.kind) - STATUS_RANK.indexOf(b.kind),
+  )[0];
+}
+
+/** "3 files · 2 records changed", with a part left out at zero. */
+export function producedLine(produced?: {
+  files?: number;
+  records?: number;
+}): string | null {
+  const parts: string[] = [];
+  const files = produced?.files ?? 0;
+  const records = produced?.records ?? 0;
+  if (files > 0) parts.push(files === 1 ? "1 file" : `${files} files`);
+  if (records > 0)
+    parts.push(
+      records === 1 ? "1 record changed" : `${records} records changed`,
+    );
+  return parts.length ? parts.join(" · ") : null;
+}
+
+/** A moment in the caller's zone: "Today, 2:30 PM", "Dec 4, 9:00 AM". */
+function when(at: string, options: DateTimeOptions): string {
+  return formatDateTime(at, { ...options, separator: "comma" });
+}
+
+/**
+ * An automation's second line: "Last run <time> · Next <time>", "Not run yet · Next <time>",
+ * "Last run <time> · Not scheduled" or "Last run <time> · Paused".
+ */
+export function automationLine(
+  origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
+  options: DateTimeOptions = {},
+): string {
+  const last = origin.lastRunAt
+    ? `Last run ${when(origin.lastRunAt, options)}`
+    : "Not run yet";
+  const next = origin.paused
+    ? "Paused"
+    : origin.nextRunAt
+      ? `Next ${when(origin.nextRunAt, options)}`
+      : "Not scheduled";
+  return `${last} · ${next}`;
+}
+
+function StatusSlot({
+  status,
+  options,
+}: {
+  status: ThreadRowStatus;
+  options: DateTimeOptions;
+}) {
+  switch (status.kind) {
+    case "needs-you":
+      // COL-25: a status hue is a glyph and words, never a fill.
+      return (
+        <span
+          data-slot="thread-row-status"
+          data-status="needs-you"
+          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-warning-text"
+        >
+          <StatusGlyph status="needs-you" size={14} label={null} />
+          Needs you
+        </span>
+      );
+    case "working":
+      return (
+        <span
+          data-slot="thread-row-status"
+          data-status="working"
+          className="flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground"
+        >
+          <TextSpinner label="" />
+          Working
+        </span>
+      );
+    case "waiting":
+      return (
+        <span
+          data-slot="thread-row-status"
+          data-status="waiting"
+          className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+        >
+          Waiting until{" "}
+          {dayDelta(status.until, options) === 0
+            ? formatTimeOfDay(status.until, options)
+            : when(status.until, options)}
+        </span>
+      );
+    case "unread":
+      return (
+        <span
+          data-slot="thread-row-status"
+          data-status="unread"
+          role="img"
+          aria-label="Unread"
+          className="flex size-4 items-center justify-center"
+        >
+          <span className="size-2 rounded-full bg-unread" />
+        </span>
+      );
+  }
+}
+
+function OriginBadge({
+  origin,
+}: {
+  origin: Exclude<ThreadRowOrigin, { kind: "automation" }>;
+}) {
+  const content =
+    origin.kind === "slack" ? (
+      <>
+        <ConnectionIcon connectionKey="slack" className="size-3" />
+        Slack
+      </>
+    ) : origin.kind === "check_in" ? (
+      <>
+        <MessagesSquare aria-hidden="true" strokeWidth={1.5} />
+        Check-in
+      </>
+    ) : (
+      <>
+        <span aria-hidden="true" className="inline-flex [&_svg]:size-3">
+          {origin.icon}
+        </span>
+        <span className="min-w-0 truncate">{origin.label}</span>
+      </>
+    );
+  return (
+    <Badge
+      variant="outline"
+      data-slot="thread-row-origin"
+      data-origin={origin.kind}
+      className="max-w-48 min-w-0 shrink font-normal text-muted-foreground"
+    >
+      {content}
+    </Badge>
+  );
+}
+
+/**
+ * One thread in a list: the title and the time, then the summary with where it came from, what it
+ * produced, the people and who shared or started it; one status at the far right (Needs you,
+ * Working, Waiting until …, the unread dot) and nothing when it is read and idle. On hover or focus
+ * the ⋯ menu shows the row's actions in their fixed order, each with its key. An automation's
+ * thread is one row named for the automation, whose second line reads "Last run … · Next …".
+ *
+ * @example
+ * <ThreadRow title="Marriott lobby lighting quote" summary="Sent the quote to Priya" time="2m"
+ *   href="/agents/threads/t1" status={{ kind: "needs-you" }} origin={{ kind: "slack" }}
+ *   actions={[{ id: "pin", onSelect: pin }, { id: "delete", onSelect: remove }]} />
+ *
+ * @example
+ * <ThreadRow title="Daily digest" time="9:00 AM" href="/agents/automations/a1/runs"
+ *   origin={{ kind: "automation", name: "Daily digest", lastRunAt, nextRunAt }} />
+ */
+function ThreadRow({
+  title,
+  summary,
+  time,
+  href,
+  status,
+  origin,
+  people,
+  peopleCount,
+  sharedBy,
+  startedBy,
+  produced,
+  pinned = false,
+  selected = false,
+  actions,
+  className,
+  ...props
+}: ThreadRowProps) {
+  const timeZone = useTimeZone();
+  const dateFormat = useDateFormat();
+  const now = useDateTimeNow();
+  const options: DateTimeOptions = { timeZone, dateFormat, now };
+  const shown = topStatus(status);
+  const automation = origin?.kind === "automation" ? origin : null;
+  const name = automation ? automation.name : title;
+  const second = automation ? automationLine(automation, options) : summary;
+  const producedWords = automation ? null : producedLine(produced);
+  const ordered = actions
+    ? ACTION_ORDER.flatMap((id) => actions.filter((a) => a.id === id))
+    : [];
+  const faces = people?.length ? people : null;
+
+  return (
+    <div
+      data-slot="thread-row"
+      data-selected={selected ? "" : undefined}
+      data-pinned={pinned ? "" : undefined}
+      data-status={shown?.kind}
+      data-origin={origin?.kind}
+      className={cn(
+        "group/thread-row relative flex min-w-0 items-start gap-2 rounded-item px-3 py-2 state-layer",
+        "has-[[data-slot=thread-row-link]:focus-visible]:bg-state-hover data-selected:bg-state-selected",
+        className,
+      )}
+      {...props}
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 items-baseline gap-2">
+          {automation ? (
+            <Repeat
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="size-3.5 shrink-0 self-center text-muted-foreground"
+            />
+          ) : null}
+          <AppLink
+            href={href}
+            data-slot="thread-row-link"
+            aria-current={selected ? "page" : undefined}
+            className="min-w-0 flex-1 truncate text-sm font-medium text-foreground no-underline outline-none after:absolute after:inset-0 after:content-[''] max-sm:line-clamp-2 max-sm:whitespace-normal"
+          >
+            {name}
+            {shown?.kind === "unread" ? (
+              <span className="sr-only">, unread</span>
+            ) : null}
+          </AppLink>
+          <span
+            data-slot="thread-row-time"
+            className="shrink-0 text-xs text-muted-foreground tabular-nums"
+          >
+            {time}
+          </span>
+        </div>
+        <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+          {second ? (
+            <span
+              data-slot="thread-row-summary"
+              title={second}
+              className="min-w-0 flex-1 truncate"
+            >
+              {second}
+            </span>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {origin && origin.kind !== "automation" ? (
+            <OriginBadge origin={origin} />
+          ) : null}
+          {producedWords ? (
+            <span
+              data-slot="thread-row-produced"
+              className="shrink-0 text-xs whitespace-nowrap tabular-nums max-sm:hidden"
+            >
+              {producedWords}
+            </span>
+          ) : null}
+          {faces ? (
+            <AvatarGroup
+              data-slot="thread-row-people"
+              max={3}
+              total={peopleCount}
+              className="shrink-0 -space-x-1.5"
+            >
+              {faces.map((person, index) => (
+                <PersonAvatar
+                  key={person.id ?? index}
+                  person={person}
+                  size="sm"
+                  className={PERSON_AVATAR_STACK_RING}
+                />
+              ))}
+            </AvatarGroup>
+          ) : null}
+          {sharedBy || startedBy ? (
+            // Inside the row's link area: the names read as text, never their own card.
+            <NoNameCards>
+              <span
+                data-slot="thread-row-by"
+                className="shrink-0 text-xs whitespace-nowrap max-sm:hidden"
+              >
+                {sharedBy ? (
+                  <>
+                    Shared by <PersonName person={sharedBy} variant="compact" />
+                  </>
+                ) : null}
+                {sharedBy && startedBy ? " · " : null}
+                {startedBy ? (
+                  <>
+                    Started by{" "}
+                    <PersonName person={startedBy} variant="compact" />
+                  </>
+                ) : null}
+              </span>
+            </NoNameCards>
+          ) : null}
+        </div>
+      </div>
+      {shown || ordered.length ? (
+        <div className="flex h-5 shrink-0 items-center gap-1 self-center">
+          {shown ? <StatusSlot status={shown} options={options} /> : null}
+          {ordered.length ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Actions for ${name}`}
+                    data-slot="thread-row-menu"
+                    className="relative z-10 opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+                  />
+                }
+              >
+                <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-44">
+                {ordered.map((action) => (
+                  <DropdownMenuItem
+                    key={action.id}
+                    data-action={action.id}
+                    variant={action.id === "delete" ? "destructive" : "default"}
+                    disabled={action.disabled}
+                    aria-keyshortcuts={
+                      action.id === "delete"
+                        ? "Backspace"
+                        : ACTION_KEY[action.id]
+                    }
+                    onClick={action.onSelect}
+                  >
+                    {ACTION_LABEL[action.id](pinned)}
+                    {ACTION_KEY[action.id] ? (
+                      <DropdownMenuShortcut aria-hidden="true">
+                        {ACTION_KEY[action.id]}
+                      </DropdownMenuShortcut>
+                    ) : null}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const ACTION_LABEL: Record<ThreadRowAction["id"], (pinned: boolean) => string> =
+  {
+    pin: (pinned) => (pinned ? "Unpin" : "Pin"),
+    rename: () => "Rename",
+    share: () => "Share",
+    "mark-unread": () => "Mark unread",
+    delete: () => "Delete",
+  };
+
+/**
+ * A row's placeholder while the list loads: two lines at the row's height.
+ *
+ * @example
+ * <ThreadRowSkeleton />
+ */
+function ThreadRowSkeleton({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="thread-row-skeleton"
+      aria-hidden="true"
+      className={cn("flex flex-col gap-1.5 px-3 py-2.5", className)}
+      {...props}
+    >
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-3.5 flex-1" />
+        <Skeleton className="h-3 w-8" />
+      </div>
+      <Skeleton className="h-3.5 w-2/3" />
+    </div>
+  );
+}
+
+/** Props accepted by `ThreadListEmpty`. */
+export interface ThreadListEmptyProps extends Omit<
+  React.ComponentProps<"div">,
+  "children"
+> {
+  /** The one line under the title. @default undefined */
+  description?: React.ReactNode;
+}
+
+/**
+ * The thread list with nothing in it: "No threads yet". The composer above it is the one action.
+ *
+ * @example
+ * <ThreadListEmpty />
+ */
+function ThreadListEmpty({
+  description,
+  className,
+  ...props
+}: ThreadListEmptyProps) {
+  return (
+    <Empty
+      data-slot="thread-list-empty"
+      size="sm"
+      icon={<MessagesSquare aria-hidden="true" strokeWidth={1.5} />}
+      className={className}
+      {...props}
+    >
+      <EmptyHeader>
+        <EmptyTitle>No threads yet</EmptyTitle>
+        {description != null ? (
+          <EmptyDescription>{description}</EmptyDescription>
+        ) : null}
+      </EmptyHeader>
+    </Empty>
+  );
+}
+
+export { ThreadRow, ThreadRowSkeleton, ThreadListEmpty };

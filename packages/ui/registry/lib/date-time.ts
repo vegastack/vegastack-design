@@ -761,7 +761,13 @@ export function formatDueLabel(
 // ---------------------------------------------------------------------------
 
 export type DayGroupKey =
-  "today" | "yesterday" | "this-week" | "last-week" | "earlier";
+  | "today"
+  | "yesterday"
+  | "this-week"
+  | "last-week"
+  | "this-month"
+  | "earlier"
+  | `month:${string}`;
 
 export interface DayGroup<T> {
   key: DayGroupKey;
@@ -769,24 +775,38 @@ export interface DayGroup<T> {
   items: T[];
 }
 
-const GROUP_LABELS: Record<DayGroupKey, string> = {
+const GROUP_LABELS: Record<string, string> = {
   today: "Today",
   yesterday: "Yesterday",
   "this-week": "This week",
   "last-week": "Last week",
   earlier: "Earlier",
 };
+const MONTH_GROUP_LABELS: Record<string, string> = {
+  today: "Today",
+  yesterday: "Yesterday",
+  "this-week": "Earlier this week",
+  "this-month": "Earlier this month",
+};
 const GROUP_ORDER: DayGroupKey[] = [
   "today",
   "yesterday",
   "this-week",
   "last-week",
+  "this-month",
   "earlier",
 ];
 
 export interface GroupByDayOptions extends DateTimeOptions {
   /** First day of the week, 0 = Sunday, 1 = Monday. @default 1 */
   weekStartsOn?: 0 | 1;
+  /**
+   * Today, Yesterday, Earlier this week, Earlier this month, then one group per month ("October",
+   * "October 2025" when it isn't this year), newest first. Last week folds into this month or its
+   * own month.
+   * @default false
+   */
+  months?: boolean;
 }
 
 /** The bucket one instant falls in. Future instants count as Today. */
@@ -804,11 +824,34 @@ function dayGroupKey(
   const weekday = new Date(Date.UTC(ny, nm, nd)).getUTCDay();
   const sinceWeekStart = (weekday - (options.weekStartsOn ?? 1) + 7) % 7;
   if (-delta <= sinceWeekStart) return "this-week";
+  if (options.months) {
+    const [y, m] = calendarDay(toDate(date), options.timeZone);
+    if (y === ny && m === nm) return "this-month";
+    return `month:${y}-${String(m + 1).padStart(2, "0")}`;
+  }
   if (-delta <= sinceWeekStart + 7) return "last-week";
   return "earlier";
 }
 
-/** Bucket items into Today / Yesterday / This week / Last week / Earlier (empty groups dropped, order kept). */
+/** A month group's label: "October", or "October 2025" outside the current year. */
+function monthGroupLabel(key: string, options: GroupByDayOptions): string {
+  const [year, month] = key.slice("month:".length).split("-").map(Number);
+  const [ny] = calendarDay(new Date(nowMs(options.now)), options.timeZone);
+  // Noon UTC on the 15th names the same month in every zone.
+  return clean(
+    dtf(options.locale, {
+      month: "long",
+      ...(year === ny ? {} : { year: "numeric" }),
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(year!, month! - 1, 15, 12))),
+  );
+}
+
+/**
+ * Bucket items into Today / Yesterday / This week / Last week / Earlier (empty groups dropped,
+ * order kept). With `months`: Today / Yesterday / Earlier this week / Earlier this month, then a
+ * group per month, newest first.
+ */
 export function groupByDay<T>(
   items: readonly T[],
   getDate: (item: T) => DateInput,
@@ -821,11 +864,19 @@ export function groupByDay<T>(
     list.push(item);
     buckets.set(key, list);
   }
-  return GROUP_ORDER.filter((k) => buckets.has(k)).map((key) => ({
-    key,
-    label: GROUP_LABELS[key],
-    items: buckets.get(key)!,
-  }));
+  const months = [...buckets.keys()]
+    .filter((key) => key.startsWith("month:"))
+    .sort()
+    .reverse();
+  return [...GROUP_ORDER.filter((k) => buckets.has(k)), ...months].map(
+    (key) => ({
+      key,
+      label: key.startsWith("month:")
+        ? monthGroupLabel(key, options)
+        : ((options.months ? MONTH_GROUP_LABELS : GROUP_LABELS)[key] ?? key),
+      items: buckets.get(key)!,
+    }),
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,77 @@
+---
+title: Review Block
+description: Changes an agent proposes to tasks, pages or rows — before → after per field — with Apply, Edit and Discard.
+audience: public
+registry: review-block
+status: stable
+since: 0.168.0
+a11y: Before is del, after is ins; picks are named checkboxes
+preview: reviewBlock
+---
+
+## Install
+
+<InstallSteps name="review-block" />
+
+## Usage
+
+```tsx
+import { ReviewBlock } from "@/components/ui/review-block";
+
+<ReviewBlock
+  items={changes}
+  madeBy={agent}
+  onApply={apply}
+  onEdit={edit}
+  onDiscard={discard}
+/>;
+```
+
+Each item is a record with its icon and title (a link to an existing record), and under it each
+field it changes: the old value struck through and muted, an arrow, then the new value. A new
+record shows only the new values. Apply is the filled button, then Edit and Discard. As a list the
+person picks from (`selectable`), each item has a checkbox and Apply counts the picks. After
+applying, each row says Applied, Left out, or Couldn't apply with why and Retry.
+
+<ComponentPreview
+  name="reviewBlock"
+  file="components/preview/review-block.tsx"
+/>
+
+## Examples
+
+### Picking what to apply
+
+<ComponentPreview
+  name="reviewBlockSelectable"
+  file="components/preview/review-block.tsx"
+/>
+
+### Results
+
+<ComponentPreview
+  name="reviewBlockResults"
+  file="components/preview/review-block.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/review-block.tsx"
+  name="ReviewBlockProps"
+/>
+
+## Accessibility
+
+- The old value is a `del` and the new one an `ins`; the arrow between them reads "to".
+- Each pick is a checkbox named "Include" and the item's title.
+- A row that couldn't apply is an alert with its own Retry.
+
+<StatesTested name="review-block" />
+
+## Do / Don't
+
+<DoDont
+  do="Show each change as before → after."
+  dont="Show only the new values of a record that already exists."
+/>

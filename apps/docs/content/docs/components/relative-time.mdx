@@ -155,7 +155,9 @@ toCalendarDay(new Date(), { timeZone }); // today, for this viewer
 ### groupByDay
 
 Buckets items into Today / Yesterday / This week / Last week / Earlier (weeks start Monday; empty
-groups are dropped). Each group has a stable `key` and a `label`.
+groups are dropped). Each group has a stable `key` and a `label`. With `{ months: true }` — a thread
+list — it reads Today / Yesterday / Earlier this week / Earlier this month, then one group per
+month, newest first ("November", "December 2025").
 
 <ComponentPreview
   name="dateTimeGroups"

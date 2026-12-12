@@ -1,0 +1,92 @@
+---
+title: Thread Row
+description: One thread in a list — two lines, one status at the right, where it came from, and its actions in a fixed order.
+audience: public
+registry: thread-row
+status: stable
+since: 0.168.0
+a11y: The title is the row's link; status and unread are read
+preview: threadRow
+---
+
+## Install
+
+<InstallSteps name="thread-row" />
+
+## Usage
+
+```tsx
+import { ThreadRow } from "@/components/ui/thread-row";
+
+<ThreadRow
+  title={thread.title}
+  summary={thread.lastLine}
+  time="2m"
+  href={`/threads/${thread.id}`}
+  status={thread.statuses}
+  origin={thread.origin}
+  people={thread.people}
+  actions={actions}
+/>;
+```
+
+A row is two lines: the title with the time, then the last line of the thread. At the right sits
+one status, the first of Needs you, Working, Waiting until and unread. A mark says where the thread
+came from — Slack, a check-in, a record — and people who share it stack beside it. An automation's
+thread is one row: its name, then "Last run · Next", "Not run yet", "Not scheduled" or "Paused".
+The ⋯ menu shows on hover or focus and always lists Pin, Rename, Share, Mark unread and Delete in
+that order, whichever the caller passes. The row shows each action's key; the list binds them.
+
+<ComponentPreview name="threadRow" file="components/preview/thread-row.tsx" />
+
+## Anatomy
+
+<Anatomy name="thread-row" />
+
+## Examples
+
+### Automations
+
+<ComponentPreview
+  name="threadRowAutomation"
+  file="components/preview/thread-row.tsx"
+/>
+
+### Loading and empty
+
+<ComponentPreview
+  name="threadRowStates"
+  file="components/preview/thread-row.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-row.tsx"
+  name="ThreadRowProps"
+/>
+
+## Accessibility
+
+- The title is the row's one link; the whole row is its hit area.
+- Needs you and Working are words, not colour alone; the unread dot is an `img` named "Unread".
+- The ⋯ button is named for its thread and stays in the tab order while hidden.
+
+| Key                                        | Action                                       |
+| ------------------------------------------ | -------------------------------------------- |
+| <kbd>Enter</kbd>                           | Open the thread                              |
+| <kbd>P</kbd> · <kbd>R</kbd> · <kbd>U</kbd> | Pin, Rename, Mark unread (bound by the list) |
+
+<StatesTested name="thread-row" />
+
+## Do / Don't
+
+<DoDont
+  do="Show one status per row: the first that applies."
+  dont="Stack Working, unread and Needs you badges on one row."
+/>
+
+<DoDont
+  do="Say Needs you in words beside its glyph."
+  dont="Paint the row or a badge in a warning fill."
+/>

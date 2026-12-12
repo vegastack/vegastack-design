@@ -1,0 +1,77 @@
+---
+title: Draft Block
+description: An agent's draft to send — an email, a Slack message or a calendar event — edited in place, with Send, Save as draft and Discard.
+audience: public
+registry: draft-block
+status: stable
+since: 0.168.0
+a11y: Labelled fields; buttons show progress; errors are alerts
+preview: draftBlock
+---
+
+## Install
+
+<InstallSteps name="draft-block" />
+
+## Usage
+
+```tsx
+import { DraftBlock } from "@/components/ui/draft-block";
+
+<DraftBlock
+  kind="email"
+  value={draft}
+  onChange={setDraft}
+  accounts={accounts}
+  madeBy={agent}
+  onSend={send}
+  onSaveDraft={saveDraft}
+  onDiscard={discard}
+/>;
+```
+
+The draft's fields are editable in place: an email's To, Cc, Bcc, From, Subject and body; a Slack
+message's destination and text; an event's title, start, end, guests, place and description.
+Send is the filled button, then Save as draft and Discard. While one is on its way it shows its
+progress and the others hold. Offline, the buttons are off and "Needs a connection" says why. Once
+answered it settles into its line — Sent, Saved as a draft, Discarded — and a draft kept here
+offers Edit and Send. A reader who can't send sees the fields as text.
+
+<ComponentPreview name="draftBlock" file="components/preview/draft-block.tsx" />
+
+## Examples
+
+### Slack message and calendar event
+
+<ComponentPreview
+  name="draftBlockKinds"
+  file="components/preview/draft-block.tsx"
+/>
+
+### Settled and offline
+
+<ComponentPreview
+  name="draftBlockStates"
+  file="components/preview/draft-block.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/draft-block.tsx"
+  name="DraftBlockProps"
+/>
+
+## Accessibility
+
+- Every field has its label; address fields are named for their row.
+- The block is busy while an answer is on its way; a failure is an alert under the fields.
+
+<StatesTested name="draft-block" />
+
+## Do / Don't
+
+<DoDont
+  do="Let the person edit the draft where it is, then send."
+  dont="Open a dialog to edit what the agent wrote."
+/>

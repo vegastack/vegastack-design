@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatRow } from "@/components/ui/chat-card";
+import { ChatRow } from "@/components/ui/thread-block";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { TextSpinner } from "@/components/ui/text-spinner";
@@ -550,9 +550,11 @@ function inputText(input: unknown): string | null {
 function WorkToolRow({
   part,
   showInput,
+  icon,
 }: {
   part: ChatToolPart;
   showInput: boolean;
+  icon?: React.ReactNode;
 }) {
   const words = wordsOf(part);
   const name = humanize(toolNameOf(part));
@@ -571,6 +573,7 @@ function WorkToolRow({
   return (
     <div data-slot="work-row" data-state={part.state} className="min-w-0">
       <ChatRow
+        icon={icon}
         verb={verb}
         subject={words.subject ?? part.title ?? name}
         meta={meta}
@@ -596,6 +599,12 @@ export interface WorkLogProps {
   detail?: ChatDetail;
   /** Whether the log shows; it opens and closes on the chat motion. @default true */
   open?: boolean;
+  /**
+   * The logo of the connected app a call used (`ConnectionIcon`), before its verb; `null` for a
+   * call of VegaStack's own tools, which reads as words.
+   * @default undefined
+   */
+  toolIcon?: (part: ChatToolPart) => React.ReactNode;
   /** Extra classes on the log. @default undefined */
   className?: string;
 }
@@ -603,7 +612,7 @@ export interface WorkLogProps {
 /**
  * The rows of a turn's work behind one hairline guide: each tool call as a muted verb, the subject in
  * the body ink and muted meta and duration, the agent's thinking as 13px muted notes clamped to two
- * lines. No per-row icon or spinner. Opened by `LiveLine` or `WorkSummary`.
+ * lines. No spinner per row; a call that used a connected app may lead with its logo (`toolIcon`). Opened by `LiveLine` or `WorkSummary`.
  *
  * @example
  * <WorkSummary summary={turn.summary} open={open} onToggle={toggle} />
@@ -613,6 +622,7 @@ function WorkLog({
   parts,
   detail = "summary",
   open = true,
+  toolIcon,
   className,
 }: WorkLogProps) {
   const verbose = detail === "verbose";
@@ -643,6 +653,7 @@ function WorkLog({
               key={(part as ChatToolPart).toolCallId ?? index}
               part={part as ChatToolPart}
               showInput={verbose}
+              icon={toolIcon?.(part as ChatToolPart)}
             />
           ),
         )}

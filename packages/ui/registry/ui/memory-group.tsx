@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { Bookmark } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup } from "@/components/ui/chat-card";
+import { ChatGroup } from "@/components/ui/thread-block";
 
 /** What one turn remembered, as the chat contract carries it (the `data-memory` part). */
 export type MemoryGroupData = {

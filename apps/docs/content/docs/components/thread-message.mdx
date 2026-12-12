@@ -1,0 +1,94 @@
+---
+title: Thread Message
+description: A person's message in a thread, an agent reply's actions, the quoted-reply chip, the day divider and Jump to latest.
+audience: public
+registry: thread-message
+status: stable
+since: 0.168.0
+a11y: Named action buttons; dividers are separators
+preview: threadMessage
+---
+
+## Install
+
+<InstallSteps name="thread-message" />
+
+## Usage
+
+```tsx
+import {
+  ThreadDayDivider,
+  ThreadMessage,
+  ThreadReplyActions,
+} from "@/components/ui/thread-message";
+
+<ThreadDayDivider date={day} />
+<ThreadMessage side="other" author={priya} text={message.text} time="1:58 PM" />
+<ThreadMessage text={mine.text} time="2:02 PM" onEdit={edit} />
+<ThreadReplyActions text={reply.text} onReact={react} onQuote={quote} onRetry={retry} />
+```
+
+Your own messages sit on the right in the bubble; other people's sit on the left under their name
+and time. A long message is clipped with Show more; a message waiting its turn says Queued. Your
+own carry Edit then Copy; others' carry Copy. An agent's reply is plain full-width text with
+`ThreadReplyActions` under it: React, Copy, Quote and Retry, shown on hover. Quoting a reply puts
+a `QuotedReplyChip` — "Quoting Scout" and one line of the text — above the composer's text.
+`ThreadDayDivider` is sticky at the top of the scroller and reads Today, Yesterday or the date.
+`ThreadJumpToLatest` is the scroller's end button with the count of new messages beside the arrow.
+
+<ComponentPreview
+  name="threadMessage"
+  file="components/preview/thread-message.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="thread-message" />
+
+## Examples
+
+### Quoting a reply
+
+<ComponentPreview
+  name="threadMessageQuote"
+  file="components/preview/thread-message.tsx"
+/>
+
+### Jump to latest
+
+<ComponentPreview
+  name="threadMessageJump"
+  file="components/preview/thread-message.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-message.tsx"
+  name="ThreadMessageProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-message.tsx"
+  name="QuotedReplyChipProps"
+/>
+
+## Accessibility
+
+- Edit, Copy, React, Quote, Retry and Remove quote are named buttons, in the tab order while hidden.
+- A day divider is a `separator` named by its day.
+- Jump to latest is named "Jump to latest, 3 new" while messages wait below.
+
+<StatesTested name="thread-message" />
+
+## Do / Don't
+
+<DoDont
+  do="Put other people's messages on the left under their name."
+  dont="Draw everyone's messages on the right as if they were yours."
+/>
+
+<DoDont
+  do="Keep an agent's reply as plain full-width text."
+  dont="Put an agent's reply in a bubble."
+/>

@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import { formatChatDuration } from "@/components/ui/chat-card";
+import { formatChatDuration } from "@/components/ui/thread-block";
 import { ChatClock } from "@/components/ui/chat-work-log";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { TextSpinner } from "@/components/ui/text-spinner";

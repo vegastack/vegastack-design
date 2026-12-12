@@ -4,6 +4,7 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import {
+  FeedbackChoices,
   ReactionAdd,
   Reactions,
   toggleReaction,
@@ -117,6 +118,18 @@ export function reactionsAdd(): ReactNode {
   return (
     <Wrapper>
       <AddDemo />
+    </Wrapper>
+  );
+}
+
+/** `FeedbackChoices` — the thumbs-down under an agent's reply, with what went wrong. */
+export function reactionsFeedback(): ReactNode {
+  return (
+    <Wrapper>
+      <FeedbackChoices
+        noteMaxLength={500}
+        onChoose={() => new Promise((resolve) => setTimeout(resolve, 600))}
+      />
     </Wrapper>
   );
 }

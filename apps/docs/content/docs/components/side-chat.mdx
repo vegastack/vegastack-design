@@ -1,0 +1,93 @@
+---
+title: Side Chat
+description: A short aside with the agent about a thread, over the thread while the work carries on.
+audience: public
+registry: side-chat
+status: stable
+since: 0.168.0
+a11y: A non-modal dialog with a log; Esc closes it
+preview: sideChat
+---
+
+## Install
+
+<InstallSteps name="side-chat" />
+
+## Usage
+
+```tsx
+import { SideChat, SideChatLine } from "@/components/ui/side-chat";
+
+<div className="relative">
+  {thread}
+  {!open && aside.count > 0 ? (
+    <SideChatLine count={aside.count} onClick={() => setOpen(true)} />
+  ) : null}
+  <SideChat
+    open={open}
+    onOpenChange={setOpen}
+    messages={aside.messages}
+    onSend={send}
+    onAddToThread={addToThread}
+  />
+</div>;
+```
+
+The side chat floats at the thread's bottom right: "Side chat" and close, the messages and a
+compact composer. Your messages sit on the right; the agent's are plain text, each with Add to
+thread on hover, which reads Added once it is in the thread. It does not stop the thread: the work
+carries on under it. Closed, it leaves `SideChatLine` — "Side chat · 3 messages" — which reopens
+it. There are three ways in: `SideChatButton` beside the composer, Start side chat on the agent's
+`AgentPromptLine`, and Reply on a question. Under 640px it spans the width less the margins.
+
+<ComponentPreview name="sideChat" file="components/preview/side-chat.tsx" />
+
+## Anatomy
+
+<Anatomy name="side-chat" />
+
+## Examples
+
+### Empty
+
+<ComponentPreview
+  name="sideChatEmpty"
+  file="components/preview/side-chat.tsx"
+/>
+
+### Ways in
+
+<ComponentPreview
+  name="sideChatEntry"
+  file="components/preview/side-chat.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/side-chat.tsx"
+  name="SideChatProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/side-chat.tsx"
+  name="AgentPromptLineProps"
+/>
+
+## Accessibility
+
+- The panel is a non-modal `dialog` named "Side chat"; focus moves to its composer.
+- Its messages are a `log`; Add to thread is a named button.
+
+| Key            | Action              |
+| -------------- | ------------------- |
+| <kbd>Esc</kbd> | Close the side chat |
+
+<StatesTested name="side-chat" />
+
+## Do / Don't
+
+<DoDont
+  do="Use the side chat for a quick question while the work runs."
+  dont="Start a new thread to ask about this one."
+/>

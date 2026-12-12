@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { FileText } from "lucide-react";
 
-import { ChatRow, formatChatDuration } from "@/components/ui/chat-card";
+import { ChatRow, formatChatDuration } from "@/components/ui/thread-block";
 import {
   ChatTaskList,
   type TaskListData,

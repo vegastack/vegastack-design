@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup, formatChatDuration } from "@/components/ui/chat-card";
+import { ChatGroup, formatChatDuration } from "@/components/ui/thread-block";
 import { ChatChip } from "@/components/ui/chat-chip";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
