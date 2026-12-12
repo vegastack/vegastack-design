@@ -284,13 +284,17 @@ jobs:
             // Every app is told even when one dispatch fails; the step fails after, naming it.
             const failed = [];
             for (const repo of repos) {
-              const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
-                method: "POST",
-                headers: { authorization: `Bearer ${process.env.TOKEN}`, accept: "application/vnd.github+json" },
-                body: JSON.stringify({ event_type: "ds-release", client_payload: { release_sha: process.env.SHA } }),
-              });
-              if (!res.ok) failed.push(`${repo}: dispatch answered ${res.status}`);
-              else console.log(`ds-release → ${repo}`);
+              try {
+                const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+                  method: "POST",
+                  headers: { authorization: `Bearer ${process.env.TOKEN}`, accept: "application/vnd.github+json" },
+                  body: JSON.stringify({ event_type: "ds-release", client_payload: { release_sha: process.env.SHA } }),
+                });
+                if (!res.ok) failed.push(`${repo}: dispatch answered ${res.status}`);
+                else console.log(`ds-release → ${repo}`);
+              } catch (error) {
+                failed.push(`${repo}: ${error.message}`);
+              }
             }
             if (failed.length) throw new Error(failed.join("; "));
           '
