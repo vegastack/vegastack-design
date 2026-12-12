@@ -108,7 +108,7 @@ test("an event shows its actor, value and time; icon='avatar' draws the actor", 
   ).not.toBeNull();
   expect(third!.textContent).toContain("System");
   expect(
-    first!.querySelector("[data-slot=person-hover-card-name]")?.textContent,
+    first!.querySelector("[data-slot=name-card-trigger]")?.textContent,
   ).toBe("Priya Shah");
 });
 
@@ -188,7 +188,7 @@ test("combined changes stay visible with one actor and latest time, aligned when
   const event = screen.container.querySelector('[data-slot="activity-event"]')!;
   expect(event.textContent).toContain("High; changed status");
   expect(
-    event.querySelectorAll('[data-slot="person-hover-card-name"]'),
+    event.querySelectorAll('[data-slot="name-card-trigger"]'),
   ).toHaveLength(1);
   expect(event.querySelectorAll("time")).toHaveLength(1);
   expect(event.querySelector("time")?.getAttribute("datetime")).toBe(
@@ -198,7 +198,7 @@ test("combined changes stay visible with one actor and latest time, aligned when
     screen.container.querySelector('[data-slot="activity-event-group-toggle"]'),
   ).toBeNull();
   const actor = event
-    .querySelector('[data-slot="person-hover-card-name"]')!
+    .querySelector('[data-slot="name-card-trigger"]')!
     .getBoundingClientRect();
   const icon = event
     .querySelector('[data-slot="activity-event-icon"] svg')!
@@ -941,18 +941,23 @@ test("pending dims the list and marks the section busy; an agent's event is said
   )!;
   expect(section.getAttribute("aria-busy")).toBe("true");
   expect(section.hasAttribute("data-pending")).toBe(true);
-  // Agent-first, no label: the hexagon shows it, and a screen reader hears it.
+  // Agent-first, no label: its face shows it, and a screen reader hears it.
   expect(
     screen.container.querySelector("[data-slot=person-agent-label]"),
   ).toBeNull();
   expect(
-    screen.container.querySelector("[data-slot=person-name] .sr-only")
+    screen.container.querySelector("[data-slot=agent-name] .sr-only")
       ?.textContent,
-  ).toMatch(/, agent$/);
+  ).toBe(", agent");
 });
 
 test("an agent actor reads agent-first, for its owner, with no label; the agent kinds draw in their status tones", async () => {
-  const claude = { name: "Claude Code", kind: "agent" as const, for: "Manoj" };
+  const claude = {
+    id: "a1",
+    name: "Claude Code",
+    kind: "agent" as const,
+    forPerson: { id: "m1", name: "Manoj" },
+  };
   const screen = await render(
     <ActivityFeedList>
       <ActivityFeedItem>
@@ -962,7 +967,8 @@ test("an agent actor reads agent-first, for its owner, with no label; the agent 
           date={NOW - HOUR}
           now={NOW}
         >
-          delegated this to <ActivityValue>Claude Code for Manoj</ActivityValue>
+          delegated this to{" "}
+          <ActivityValue>Claude Code, for Manoj</ActivityValue>
         </ActivityEvent>
       </ActivityFeedItem>
       <ActivityFeedItem>
@@ -983,13 +989,15 @@ test("an agent actor reads agent-first, for its owner, with no label; the agent 
   expect(events[0]!.hasAttribute("data-agent")).toBe(false);
   expect(events[1]!.hasAttribute("data-agent")).toBe(true);
   expect(
-    events[1]!.querySelector("[data-slot=person-name-for]")?.textContent,
-  ).toBe(" for Manoj");
+    events[1]!.querySelector("[data-slot=agent-name-for]")?.textContent,
+  ).toBe(", for Manoj");
   expect(events[1]!.querySelector("[data-slot=person-agent-label]")).toBeNull();
+  // Two names, each opening its own card.
   await expect
-    .element(
-      screen.getByRole("button", { name: "Claude Code for Manoj, agent" }),
-    )
+    .element(screen.getByRole("button", { name: /^Claude Code ?, agent$/ }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "Manoj" }))
     .toBeVisible();
   const icons = screen.container.querySelectorAll<SVGElement>(
     "[data-slot=activity-kind-icon]",

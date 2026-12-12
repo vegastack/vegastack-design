@@ -1,0 +1,110 @@
+---
+title: Names
+description: A person or agent is always named through PersonName or AgentName; plain text uses plainName. The states, "agent, for person" and the helpers.
+audience: public
+---
+
+**A person or agent is always named through `PersonName` or `AgentName`; plain text uses
+`plainName`.** One part names each kind, so every name in the product looks the same, opens the
+same card and reads the same states. Printing `person.name` on screen skips all three.
+
+| Where the name goes                                   | Use                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------ |
+| On screen, a person                                   | `PersonName` (in [`person-avatar`](/docs/guides/components)) |
+| On screen, an agent                                   | [`AgentName`](/docs/components/agent-name)                   |
+| On screen, inside a link, a button or a picker option | either, wrapped in `NoNameCards`                             |
+| As text: a notice, an email, a toast, a label         | `plainName` / `plainAgentName` (`lib/person-name`)           |
+
+## PersonName
+
+```tsx
+import { PersonName } from "@/components/ui/person-avatar";
+
+<PersonName person={asha} />;
+<PersonName person={asha} variant="row" showAvatar />;
+```
+
+`PersonName` writes the person's full name. It underlines on hover (offset 2px, in the muted ink,
+with no change of colour) and opens their card — [`PersonCard`](/docs/components/person-hover-card),
+or the host's through `PersonHoverCardProvider` — on hover, on keyboard focus (no ring: the card is
+the cue) or on a tap. `variant` says where the name sits:
+
+- `sentence` (the default) — in running text; it inherits the text's colour and weight.
+- `compact` — a chip or a meta line; it inherits too.
+- `row` — a list or picker row; medium weight in the foreground. `showAvatar` puts the avatar
+  before the name, inside the card's trigger.
+
+Someone who left the workspace (`status: "inactive"`) reads in the muted ink, with "(Inactive)" in
+a sentence and an outlined "Inactive" badge in `compact` and `row`. `loading` draws a placeholder
+the width of a name. `person={null}` reads "Someone" in muted text, with no card.
+
+<ComponentPreview
+  name="personHoverCardNames"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+## Agent, for person
+
+An agent is named by [`AgentName`](/docs/components/agent-name); `PersonName` given a `Person`
+with `kind: "agent"` draws it through `AgentName`, so a feed of people and agents needs no branch.
+An agent acting for someone is two names, "Scout, for Manoj Kumar": the agent's opens the agent's
+card and the person's opens theirs. A removed agent reads "Removed" the way someone who left reads
+"Inactive".
+
+<ComponentPreview
+  name="agentNameForPerson"
+  file="components/preview/agent-name.tsx"
+/>
+
+<ComponentPreview
+  name="agentNameStates"
+  file="components/preview/agent-name.tsx"
+/>
+
+## NoNameCards
+
+A card's trigger is a button, and a button inside a link or another button is never valid. Where
+the row itself is the action — a link to a task, a menu item, a picker option, a card — wrap it in
+`NoNameCards` (from `person-hover-card`): every `PersonName` and `AgentName` inside is plain text,
+in the same states, with no card of its own. The cards, their triggers and the pickers set it
+themselves.
+
+```tsx
+import { NoNameCards } from "@/components/ui/person-hover-card";
+
+<a href={`/tasks/${task.id}`}>
+  {task.title}
+  <NoNameCards>
+    <PersonName person={task.assignee} variant="compact" />
+  </NoNameCards>
+</a>;
+```
+
+<ComponentPreview
+  name="personHoverCardNoNameCards"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+## Plain text
+
+Where a name can't be drawn — a notice's title and body, an email, a toast, an accessible label —
+`lib/person-name` writes it. It has no React in it, so a server or an email template imports it
+alone.
+
+```ts
+import { plainAgentName, plainName } from "@/lib/person-name";
+
+plainName(asha, everyone); // "Asha Rao", or "Asha Rao (Sales)" when another Asha Rao is active
+plainAgentName(scout, manoj, everyone); // "Scout, for Manoj Kumar"
+```
+
+- `plainName(person, everyone)` returns the full name. When another **active** person in
+  `everyone` has the same name, it adds the first group they don't share — "Asha Rao (Sales)" —
+  and, when they share every group, the email — "Asha Rao (asha@acme.com)". This is the one rule
+  for telling two people apart in text, so a reader is never sent to the wrong person.
+- `plainAgentName(agent, forPerson?, everyone?)` returns "Scout" or "Scout, for Manoj Kumar",
+  with `plainName`'s rule for the person.
+- Someone who left reads "Asha Rao (Inactive)", a removed agent "Scout (Removed)".
+
+Picker rows tell namesakes apart the same way on screen: their second line is the person's first
+group and email ("Sales · asha@acme.com", [`PeoplePicker`](/docs/components/people-picker)).

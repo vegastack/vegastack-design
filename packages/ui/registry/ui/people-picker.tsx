@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.160.0 sha256-iiGB33r/h+ZB/r2BpyHo8JWX0OszF1C55Qgf7HGwjww=
+// @vegastack people-picker@0.160.0 sha256-Nl6WQ2UYS8VIFSk9N592MQ5iVoDt6Yc2JEPzaIUxoOI=
 
 "use client";
 
@@ -29,9 +29,11 @@ import {
   PERSON_AVATAR_STACK_RING,
   PersonAvatar,
   PersonName,
-  personDisplayName,
   type Person,
 } from "@/components/ui/person-avatar";
+import { AgentName, agentOf } from "@/components/ui/agent-name";
+import { NoNameCards } from "@/components/ui/person-hover-card";
+import { plainAgentName, plainName } from "@/lib/person-name";
 import {
   Popover,
   PopoverContent,
@@ -48,9 +50,11 @@ import {
  * PeoplePicker — the ONE picker for people and teams. Every surface that chooses a person (an
  * assignee, an owner, a manager, a filter) or several people and teams (members of a team or a
  * space, a share invite) composes it, so a row reads the same everywhere: the avatar on the left,
- * the name (with "(you)" for the viewer), then the email, a description or "Team · N people" in a
- * smaller truncated line. An agent (`kind: "agent"`) reads "Claude Code · Manoj" with its face and
- * the "Agent" label, so the same picker delegates to a member's agents; an option it may not
+ * the name (with "(you)" for the viewer), then their first group and email ("Sales ·
+ * asha@acme.com"), a description, or "Group · N people" in a smaller truncated line, so two people
+ * with the same name read apart. An agent (`kind: "agent"`) is its face, its name (`AgentName`)
+ * and what it does; a picker that offers both lists them under "Agents" then "People"
+ * (`PEOPLE_AND_AGENTS_GROUPS`), so the same picker delegates to agents; an option it may not
  * take shows why (`disabledReason`) and can't be picked. Three hosts share the rows, the search and the loading skeleton:
  *
  * - `PeoplePicker` — a field: its own trigger (one height per size, the same as `Button` and
@@ -58,22 +62,29 @@ import {
  * - `PeoplePickerContent` — the popover body alone, for a trigger the host owns (a record pill).
  * - `PeoplePickerMenu` — the same list inside a `DropdownMenu` submenu ("Assign ›").
  *
- * Only active people are listed: an option with `active: false` (deactivated, or invited and not
- * yet joined) is left out unless the host passes `includeInactive`, which then badges it. The host's
+ * Only active people are listed: an option with `active: false` (invited and not yet joined) or
+ * `status: "inactive"` (left the workspace) is left out unless the host passes `includeInactive`,
+ * which then badges it. The host's
  * `search` should leave them out too — this is the second line, not the first.
  * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * The two headings of a picker that offers agents and people, in their order: pass it as
+ * `groupOrder` and give each option its `group` from it.
+ */
+export const PEOPLE_AND_AGENTS_GROUPS = ["Agents", "People"] as const;
 
 /** A person or team offered by `PeoplePicker`. */
 export interface PeoplePickerOption extends Person {
   /** A stable id, unique across people and teams. */
   id: string;
   /**
-   * The muted second line instead of the email — a role, a department. A team without one reads
-   * "Team · N people" from `memberCount`.
+   * The muted second line instead of the group and email — a role; an agent's "what it does". A
+   * team without one reads "Group · N people" from `memberCount`.
    * @default undefined
    */
   description?: string | null;
-  /** A team's size, for its "Team · N people" line. @default undefined */
+  /** A team's size, for its "Group · N people" line. @default undefined */
   memberCount?: number | null;
   /**
    * `false` for someone who cannot be chosen — deactivated, or invited and not yet joined. Left
@@ -177,22 +188,20 @@ export interface PeoplePickerListProps {
    * @default []
    */
   groupOrder?: readonly string[];
-  /**
-   * Add the purple "Agent" label to an agent's row ("Claude Code · Manoj"), so agents stand out
-   * where they are picked beside people. Turn it off where every row is an agent (a delegate
-   * list). @default true
-   */
-  agentLabel?: boolean;
   /** The viewer's marker after their name. @default "(you)" */
   youLabel?: string;
-  /** A team's second line. @default (n) => `Team · ${n} ${n === 1 ? "person" : "people"}` */
-  teamLabel?: (memberCount: number) => string;
+  /** A team's second line. @default (n) => `Group · ${n} ${n === 1 ? "person" : "people"}` */
+  groupLabel?: (memberCount: number) => string;
   /** The badge on an inactive person (with `includeInactive`). @default "Inactive" */
   inactiveLabel?: string;
 }
 
-const defaultTeamLabel = (n: number) =>
-  `Team · ${n} ${n === 1 ? "person" : "people"}`;
+const defaultGroupLabel = (n: number) =>
+  `Group · ${n} ${n === 1 ? "person" : "people"}`;
+
+/** Someone who can't be chosen: invited and not yet joined, or left the workspace. */
+const inactive = (o: PeoplePickerOption) =>
+  o.active === false || o.status === "inactive";
 
 const SKELETON_ROWS = 4;
 
@@ -260,9 +269,13 @@ function usePeopleList(
       : (options ?? []).filter(
           (o) =>
             !q ||
-            [o.name, o.email, o.description, o.for].some((text) =>
-              (text ?? "").toLowerCase().includes(q),
-            ),
+            [
+              o.name,
+              o.email,
+              o.description,
+              o.forPerson?.name,
+              ...(o.groups ?? []).map((g) => g.name),
+            ].some((text) => (text ?? "").toLowerCase().includes(q)),
         );
     const skip = new Set(exclude);
     const seen = new Set<string>();
@@ -272,7 +285,7 @@ function usePeopleList(
     const list = [...leadingOptions, ...(q ? [] : pinned), ...found]
       .filter((o) => {
         if (seen.has(o.id) || skip.has(o.id)) return false;
-        if (o.active === false && !includeInactive) return false;
+        if (inactive(o) && !includeInactive) return false;
         seen.add(o.id);
         return true;
       })
@@ -313,22 +326,24 @@ function usePeopleList(
   };
 }
 
-/** One person or team row: avatar, name (+ "(you)"), then the email / description / team size. */
+/**
+ * One row: a person's avatar, name (+ "(you)"), then their first group and email; an agent's face,
+ * name and what it does; a team's tile, name and size.
+ */
 function PeoplePickerRow({
   option,
   checked = false,
   viewerId,
   youLabel = "(you)",
-  teamLabel = defaultTeamLabel,
+  groupLabel = defaultGroupLabel,
   inactiveLabel = "Inactive",
-  agentLabel = true,
 }: {
   option: PeoplePickerOption;
   /** The row is part of the choice: screen readers hear it (cmdk's aria-selected is the cursor). */
   checked?: boolean;
 } & Pick<
   PeoplePickerListProps,
-  "viewerId" | "youLabel" | "teamLabel" | "inactiveLabel" | "agentLabel"
+  "viewerId" | "youLabel" | "groupLabel" | "inactiveLabel"
 >) {
   const team = option.kind === "team";
   const agent = option.kind === "agent";
@@ -344,11 +359,18 @@ function PeoplePickerRow({
     (option.description ??
       (team
         ? option.memberCount != null
-          ? teamLabel(option.memberCount)
+          ? groupLabel(option.memberCount)
           : null
-        : option.email && option.email !== option.name
-          ? option.email
-          : null));
+        : agent
+          ? null
+          : [
+              option.groups?.[0]?.name,
+              option.email && option.email !== option.name
+                ? option.email
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ") || null));
   const note =
     !option.disabledReason && option.note ? (
       <span
@@ -379,12 +401,16 @@ function PeoplePickerRow({
         )
       }
       name={
-        <>
-          <PersonName
-            person={option}
-            variant="compact"
-            agentLabel={agent && agentLabel}
-          />
+        // The row is the action: its names are text, with no card of their own.
+        <NoNameCards>
+          {agent ? (
+            <AgentName agent={agentOf(option)} variant="row" />
+          ) : (
+            <PersonName
+              person={{ ...option, status: "active" }}
+              variant="row"
+            />
+          )}
           {option.id === viewerId && !team ? (
             <>
               {" "}
@@ -397,7 +423,7 @@ function PeoplePickerRow({
             </>
           ) : null}
           {checked ? <span className="sr-only">, selected</span> : null}
-        </>
+        </NoNameCards>
       }
       email={
         note ? (
@@ -411,7 +437,7 @@ function PeoplePickerRow({
           (secondary ?? undefined)
         )
       }
-      badge={option.active === false ? inactiveLabel : option.badge}
+      badge={inactive(option) ? inactiveLabel : option.badge}
     />
   );
 }
@@ -743,9 +769,16 @@ export interface PeoplePickerProps<
   ref?: React.Ref<HTMLButtonElement>;
 }
 
-/** "Asha Rao", "Asha Rao, Dev Menon", "Asha Rao, Dev Menon +2"; an agent "Claude Code for Manoj". */
+/** "Asha Rao", "Asha Rao, Dev Menon", "Asha Rao, Dev Menon +2"; an agent "Scout, for Manoj". */
 function namesOf(list: readonly PeoplePickerOption[]): string {
-  const shown = list.slice(0, 2).map(personDisplayName).join(", ");
+  const shown = list
+    .slice(0, 2)
+    .map((o) =>
+      o.kind === "agent"
+        ? plainAgentName(agentOf(o), o.forPerson)
+        : plainName(o, list),
+    )
+    .join(", ");
   return list.length > 2 ? `${shown} +${list.length - 2}` : shown;
 }
 

@@ -1337,12 +1337,14 @@ for (const [name, fixture] of FIXTURES) {
           getComputedStyle(control).display === "inline"
         )
           continue;
-        // A PersonHoverCard name trigger in a sentence ("Priya changed status…") is the same: a
+        // A PersonHoverCard or NameCard (PersonName, AgentName) name trigger in a sentence ("Priya changed status…") is the same: a
         // name in a run of text, sized by its line. A <button> computes `inline` to
         // `inline-block`, so that is the in-sentence value; blockified (a comment header's flex
         // row) it computes `block` and is measured like any other control.
         if (
-          control.getAttribute("data-slot") === "person-hover-card-name" &&
+          ["person-hover-card-name", "name-card-trigger"].includes(
+            control.getAttribute("data-slot") ?? "",
+          ) &&
           getComputedStyle(control).display === "inline-block"
         )
           continue;

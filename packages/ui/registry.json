@@ -410,7 +410,6 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
@@ -447,7 +446,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
         "@vegastack/select",
@@ -505,6 +503,7 @@
         "@vegastack/badge",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
@@ -2445,6 +2444,27 @@
       }
     },
     {
+      "name": "person-name",
+      "type": "registry:lib",
+      "title": "Person Name",
+      "description": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email; plainAgentName reads \"Scout, for Manoj\". Plain functions for server and client.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/person-name.ts",
+          "type": "registry:lib",
+          "target": "@lib/person-name.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
+        "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
+        "version": "0.155.0"
+      }
+    },
+    {
       "name": "grid-clipboard",
       "type": "registry:lib",
       "title": "Grid Clipboard",
@@ -3178,6 +3198,8 @@
         "@vegastack/number-field",
         "@vegastack/people-picker",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/property-list",
         "@vegastack/relative-time",
@@ -14912,7 +14934,7 @@
       "name": "person-hover-card",
       "type": "registry:ui",
       "title": "Person Hover Card",
-      "description": "A person behind an avatar or a name: hover, focus or tap opens a compact card with a 32px avatar, the name and a muted email.",
+      "description": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.40.0",
@@ -14920,10 +14942,12 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/hover-card",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select"
+        "@vegastack/searchable-select",
+        "@vegastack/toast"
       ],
       "files": [
         {
@@ -14933,16 +14957,50 @@
         }
       ],
       "meta": {
-        "whenToUse": "Preview a person behind their avatar or name (a comment's author, an activity's actor, a participant). Stacks of people are MembersStack.",
+        "whenToUse": "Preview a person behind their avatar (a comment's author, an activity's actor, a participant). A name alone is PersonName or AgentName, which open their own card; stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect) or a full member list (DataList).",
         "version": "0.160.0"
+      }
+    },
+    {
+      "name": "agent-name",
+      "type": "registry:ui",
+      "title": "Agent Name",
+      "description": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
+      "categories": ["data"],
+      "dependencies": [
+        "@base-ui/react@^1.8.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/agent-name.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-name.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any place that names an agent: a feed's actor, a thread header, a picker row, \"agent, for person\". Its name opens its card.",
+        "whenNotToUse": "A person (PersonName), plain text such as a notice or an email (plainAgentName), or an agent's working panel on a record (AgentPanel).",
+        "version": "0.155.0"
       }
     },
     {
       "name": "people-picker",
       "type": "registry:ui",
       "title": "People Picker",
-      "description": "The one picker for people and teams — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows, \"(you)\", team sizes, skeleton loading, footer actions and active people only.",
+      "description": "The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line reads \"Group · email\", \"(you)\", group sizes, agents and people under their own headings, skeleton loading, footer actions and active people only.",
       "categories": ["form"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -14950,11 +15008,14 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
         "@vegastack/panel-search",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
@@ -14968,7 +15029,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choose a person (assignee, owner, manager) or several people and teams (members of a team or space, a share invite), or filter by person — every people picker.",
+        "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.160.0"
       }
@@ -15232,7 +15293,14 @@
         "@vegastack/design-tokens@^0.40.0",
         "lucide-react@^1.47.0"
       ],
-      "registryDependencies": ["@vegastack/agent-face", "@vegastack/avatar"],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/agent-name",
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/person-avatar.tsx",
@@ -15457,6 +15525,7 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/skeleton",
         "@vegastack/spinner"
       ],
@@ -18477,10 +18546,12 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
+        "@vegastack/person-name",
         "@vegastack/scroll-area",
         "@vegastack/skeleton"
       ],
@@ -20918,6 +20989,7 @@
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/relative-time"
       ],
@@ -20938,7 +21010,7 @@
       "name": "agent-panel",
       "type": "registry:ui",
       "title": "Agent Panel",
-      "description": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge, ring and hover card.",
+      "description": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -20947,15 +21019,12 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
-        "@vegastack/hover-card",
         "@vegastack/input-group",
-        "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
         "@vegastack/record-chip",
@@ -20975,7 +21044,7 @@
       ],
       "meta": {
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), or choosing the agent (DelegatePopover).",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.160.0"
       }
     },

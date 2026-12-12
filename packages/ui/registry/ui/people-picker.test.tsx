@@ -32,6 +32,7 @@ const DIRECTORY: PeoplePickerOption[] = [
   { id: "u1", name: "Asha Rao", email: "asha@acme.com", hue: "blue" },
   { id: "u2", name: "Dev Menon", email: "dev@acme.com" },
   { id: "u3", name: "Ravi Kumar", email: "ravi@acme.com", active: false },
+  { id: "u4", name: "Lena Ito", email: "lena@acme.com", status: "inactive" },
   { id: "t1", name: "Sales", kind: "team", memberCount: 8, hue: "green" },
 ];
 
@@ -101,16 +102,17 @@ test("single: lists active people and teams with avatars, (you) first, and picks
   await screen.getByRole("button", { name: "Owner" }).click();
   const team = screen.getByRole("option", { name: /Sales/ });
   await expect.element(team).toBeVisible();
-  await hasText(team, "Team · 8 people");
+  await hasText(team, "Group · 8 people");
   expect(
     team.element().querySelector('[data-slot="avatar"][data-kind="team"]'),
   ).not.toBeNull();
-  // The viewer leads, marked "(you)"; the deactivated person is not offered.
+  // The viewer leads, marked "(you)"; someone not yet joined or who left is not offered.
   const rows = Array.from(
     document.querySelectorAll('[data-slot="people-picker-item"]'),
   ).map((row) => row.textContent);
   expect(rows[0]).toContain("Dev Menon (you)");
   expect(rows.join()).not.toContain("Ravi Kumar");
+  expect(rows.join()).not.toContain("Lena Ito");
   await settle();
   await expectNoA11yViolations(document.body);
   await screen.getByRole("option", { name: /Asha Rao/ }).click();
@@ -171,7 +173,7 @@ test("a chosen agent reads with its owner in the trigger's text and name, single
     id: "a1",
     name: "Claude Code",
     kind: "agent",
-    for: "Manoj",
+    forPerson: { id: "m1", name: "Manoj" },
   };
   const screen = await render(
     <div className="flex flex-col gap-2">
@@ -191,17 +193,17 @@ test("a chosen agent reads with its owner in the trigger's text and name, single
   // The trigger's text (beside the avatars) and its accessible name both carry the owner.
   await hasText(
     screen.getByRole("button", {
-      name: "Claude Code for Manoj",
+      name: "Claude Code, for Manoj",
       exact: true,
     }),
-    "Claude Code for Manoj",
+    "Claude Code, for Manoj",
   );
   await hasText(
     screen.getByRole("button", {
-      name: "Claude Code for Manoj, Asha Rao",
+      name: "Claude Code, for Manoj, Asha Rao",
       exact: true,
     }),
-    "Claude Code for Manoj, Asha Rao",
+    "Claude Code, for Manoj, Asha Rao",
   );
 });
 
@@ -304,14 +306,12 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
       id: "a1",
       name: "Claude Code",
       kind: "agent",
-      for: "Manoj",
       description: "claude.ai · Read & write",
     },
     {
       id: "a2",
       name: "Nightly digest",
       kind: "agent",
-      for: "Manoj",
       disabledReason: "Read only — can't be delegated",
     },
   ];
@@ -337,7 +337,7 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
   await screen.getByRole("menuitem", { name: "Delegate" }).click();
   await expect.element(screen.getByText("Your agents")).toBeVisible();
   const claude = screen.getByRole("menuitem", {
-    name: /Claude Code for Manoj, agent/,
+    name: /Claude Code ?, agent/,
   });
   await expect.element(claude).toBeVisible();
   expect(
@@ -409,16 +409,25 @@ test("defaultSearch opens the picker searching for it once; a reopen, controlled
   await vi.waitFor(() => expect(field()?.value).toBe(""));
 });
 
-test("groups: options under their headings in groupOrder; agents read compact with the Agent label", async () => {
+test("groups: options under their headings in groupOrder; a person's row reads their first group and email, an agent's what it does", async () => {
   const options: PeoplePickerOption[] = [
     {
       id: "a1",
       name: "BOQ Intake",
       kind: "agent",
-      for: "Asha",
+      description: "Reads BOQs into quotes.",
       group: "Agents",
     },
-    { id: "p1", name: "Asha Rao", email: "asha@acme.com", group: "People" },
+    {
+      id: "p1",
+      name: "Asha Rao",
+      email: "asha@acme.com",
+      groups: [
+        { id: "g1", name: "Sales" },
+        { id: "g2", name: "Design" },
+      ],
+      group: "People",
+    },
     { id: "u", name: "Unassigned" },
   ];
   const screen = await render(
@@ -436,27 +445,43 @@ test("groups: options under their headings in groupOrder; agents read compact wi
     ...screen.container.querySelectorAll<HTMLElement>(
       '[data-slot="people-picker-item"]',
     ),
-  ].map((r) => r.querySelector('[data-slot="person-name"]')!.textContent);
+  ];
+  const names = rows.map(
+    (r) =>
+      r.querySelector('[data-slot="person-name"], [data-slot="agent-name"]')!
+        .textContent,
+  );
   // The ungrouped row leads; then People; then Agents.
-  expect(rows[0]).toBe("Unassigned");
-  expect(rows[1]).toBe("Asha Rao");
+  expect(names[0]).toBe("Unassigned");
+  expect(names[1]).toBe("Asha Rao");
+  expect(rows[1]!.textContent).toContain("Sales · asha@acme.com");
   const agent = screen.container.querySelector<HTMLElement>(
     '[data-slot="people-picker-item"][data-kind="agent"]',
   )!;
   expect(
-    agent.querySelector('[data-slot="person-name-for"]')!.textContent,
-  ).toBe(" · Asha");
+    agent
+      .querySelector('[data-slot="agent-name"]')!
+      .getAttribute("data-variant"),
+  ).toBe("row");
+  expect(agent.textContent).toContain("Reads BOQs into quotes.");
+  // The row is the action: its names open no card of their own.
   expect(
-    agent.querySelector('[data-slot="person-agent-label"]'),
-  ).not.toBeNull();
+    screen.container.querySelector('[data-slot="name-card-trigger"]'),
+  ).toBeNull();
   await expectNoA11yViolations(screen.container);
 });
 
 test("groups: a chosen row keeps its result's heading; an owner is searchable; a heading and a group of one name are one list", async () => {
   const options: PeoplePickerOption[] = [
     { id: "p", name: "Asha Rao", group: "People" },
-    { id: "a", name: "Orbit", kind: "agent", for: "Manoj", group: "Agents" },
-    { id: "b", name: "Knot", kind: "agent", for: "Dev" },
+    {
+      id: "a",
+      name: "Orbit",
+      kind: "agent",
+      forPerson: { name: "Manoj" },
+      group: "Agents",
+    },
+    { id: "b", name: "Knot", kind: "agent", forPerson: { name: "Dev" } },
   ];
   const screen = await render(
     <PeoplePickerContent

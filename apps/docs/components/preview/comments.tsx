@@ -639,11 +639,15 @@ export function commentsMentions(): ReactNode {
 }
 
 /**
- * An agent's comment beside a person's: a violet bar at the row's start, the purple bot, "Claude
- * Code via Arjun" and an "Agent" label. Its question to Arjun has an amber bar, "Needs your reply"
- * and suggested answers. Every author's name opens their hover card.
+ * An agent's comment beside a person's: a violet bar at the row's start, the agent's face and
+ * "Claude Code, for Arjun" — two names, each with its own card. Its question to Arjun has an amber
+ * bar, "Needs your reply" and suggested answers. Every author's name opens their card.
  */
-const CLAUDE = { name: "Claude Code", kind: "agent" as const, for: "Arjun" };
+const CLAUDE = {
+  name: "Claude Code",
+  kind: "agent" as const,
+  forPerson: { name: "Arjun" },
+};
 
 export function commentsAgent(): ReactNode {
   return (

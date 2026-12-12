@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.160.0 sha256-i8FbPLbroiFnp1dJRQDjbHgPdHUEpf9XlDy5b1k+Wjk=
+// @vegastack field-cell@0.160.0 sha256-QShXJmG2yPBl2HPZrrg2bzgDr6YPmgNtgpNRxOzwGhg=
 
 "use client";
 
@@ -46,7 +46,9 @@ import {
   type PeoplePickerOption,
   type PeoplePickerSearch,
 } from "@/components/ui/people-picker";
-import { PersonAvatar, personDisplayName } from "@/components/ui/person-avatar";
+import { PersonAvatar, PersonName } from "@/components/ui/person-avatar";
+import { NoNameCards } from "@/components/ui/person-hover-card";
+import { plainName } from "@/lib/person-name";
 import {
   PropertyLabel,
   PropertyRow,
@@ -1879,7 +1881,7 @@ function PersonCellEditor({
             <Chip
               key={person.id}
               role="listitem"
-              removeLabel={`Remove ${personDisplayName(person)}`}
+              removeLabel={`Remove ${plainName(person, chosen)}`}
               onRemove={() => {
                 // Focus stays in the editor as the chip goes.
                 search()?.focus();
@@ -1887,9 +1889,14 @@ function PersonCellEditor({
               }}
             >
               <PersonAvatar person={person} size="sm" />
-              <span className="min-w-0 truncate">
-                {personDisplayName(person)}
-              </span>
+              {/* The editor is for choosing: names here are text, with no card. */}
+              <NoNameCards>
+                <PersonName
+                  person={person}
+                  variant="compact"
+                  className="min-w-0 truncate"
+                />
+              </NoNameCards>
             </Chip>
           ))}
         </span>

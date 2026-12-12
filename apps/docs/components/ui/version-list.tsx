@@ -1,4 +1,4 @@
-// @vegastack version-list@0.160.0 sha256-AYoYl8qaRaGYKI5ToSqXXtNvmbcLXH7BTPgoV/XnpLk=
+// @vegastack version-list@0.160.0 sha256-8+b1IkaQF0gDMhNjf4GgP8B+WARR6hyUc5oFDeBp0+M=
 
 "use client";
 
@@ -17,6 +17,7 @@ import {
   RelativeTime,
   useTimeZone,
 } from "@/components/ui/relative-time";
+import { NoNameCards } from "@/components/ui/person-hover-card";
 import { PersonBadge } from "@/components/ui/searchable-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -273,7 +274,10 @@ export function VersionList({
               <>
                 <PersonAvatar person={version.author} className="size-4" />
                 <span className="min-w-0 truncate">
-                  <PersonName person={version.author} agentLabel={false} />
+                  {/* The row is an option: its name is text, with no card of its own. */}
+                  <NoNameCards>
+                    <PersonName person={version.author} variant="compact" />
+                  </NoNameCards>
                 </span>
                 {version.author.kind === "agent" ? (
                   // Outside the truncation, so the label stays whole; the name already

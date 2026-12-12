@@ -1,4 +1,4 @@
-// @vegastack delegate-popover@0.160.0 sha256-RvXkdUtKtCzWjWGMOiU+nnJaiuGaPpLlSrLcR0Ur/Is=
+// @vegastack delegate-popover@0.160.0 sha256-19BpfPo1/KTB6DX8jmMHnm9oJEeJHKBwqWTGKRxHzSk=
 
 "use client";
 
@@ -228,7 +228,6 @@ function toOption(agent: DelegatePopoverAgent): PeoplePickerOption {
     id: agent.id,
     name: agent.name,
     face: agent.face,
-    for: agent.for,
     kind: "agent",
     description: agent.access ?? null,
     disabledReason: agent.disabledReason ?? null,
@@ -503,7 +502,6 @@ export function DelegatePopover({
                 searchPlaceholder={labels.search}
                 emptyText={labels.noMatch}
                 heading={labels.agents}
-                agentLabel={false}
                 onSelect={(option) => setAgentId(option.id)}
                 // The list takes the window's height it can: at least 6rem, at most 20rem, leaving
                 // room for the search, the step, instructions and footer (a short window still shows

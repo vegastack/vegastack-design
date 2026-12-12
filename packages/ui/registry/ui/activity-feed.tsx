@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.160.0 sha256-jutDJv09TR1tkS2ZseVDkv8HZGOwq++6W/9kXmcmTtU=
+// @vegastack activity-feed@0.160.0 sha256-5ydEi9dxKymTW4wcCYKy5QBYQeX8WwKAf1pObnD529U=
 
 "use client";
 
@@ -34,10 +34,7 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
-import {
-  PersonHoverCard,
-  type Person,
-} from "@/components/ui/person-hover-card";
+import type { Person } from "@/components/ui/person-avatar";
 import { PersonAvatar, PersonName } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { PersonBadge } from "@/components/ui/searchable-select";
@@ -742,9 +739,7 @@ export function ActivityEvent({
       </span>
       <p className="min-w-0 flex-1 py-1 text-xs/6 text-muted-foreground">
         {who ? (
-          <PersonHoverCard person={who} trigger="name">
-            <PersonName person={who} agentLabel={false} />
-          </PersonHoverCard>
+          <PersonName person={who} className="font-medium text-foreground" />
         ) : (
           <span className="font-medium text-foreground">System</span>
         )}{" "}

@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 862,
-    "components": 261,
+    "totalRegistryItems": 864,
+    "components": 262,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 35,
+    "libs": 36,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -25,7 +25,7 @@
     "Forms/editing": 43,
     "Navigation/layout": 27,
     "Overlays": 26,
-    "Data display": 68,
+    "Data display": 69,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -230,7 +230,8 @@
       "file-chip",
       "quick-actions",
       "streak-count",
-      "list-error"
+      "list-error",
+      "agent-name"
     ],
     "Content/marketing": [
       "alert",
@@ -1405,7 +1406,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
         "@vegastack/select",
@@ -1934,7 +1934,7 @@
       "name": "agent-edit-banner",
       "registryType": "registry:ui",
       "title": "Agent Edit Banner",
-      "summary": "The strip under a document's header after an agent changed it: the agent's face, \"Edited by Claude for Manoj · 3 changes · 2m ago\", View changes, Approve, Undo and a dismiss — with the approving, undoing, refused, created and read-only states and the other agents behind +N.",
+      "summary": "The strip under a document's header after an agent changed it: the agent's face, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Approve, Undo and a dismiss — with the approving, undoing, refused, created and read-only states and the other agents behind +N.",
       "status": "stable",
       "since": "0.25.38",
       "family": "chat",
@@ -2073,7 +2073,8 @@
         "@vegastack/button",
         "@vegastack/person-avatar",
         "@vegastack/popover",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/person-name"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -2307,7 +2308,7 @@
       "name": "agent-panel",
       "registryType": "registry:ui",
       "title": "Agent Panel",
-      "summary": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge, ring and hover card.",
+      "summary": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring. An agent's name and card are AgentName.",
       "status": "stable",
       "since": "0.25.89",
       "family": "chat",
@@ -2362,24 +2363,6 @@
             "status": "observed",
             "target": "span",
             "rationale": "Props, including ref, spread onto the root span."
-          }
-        },
-        {
-          "name": "AgentHoverCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A HoverCard root with its own trigger button; it takes no ref."
-          }
-        },
-        {
-          "name": "AgentCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "The hover card's body, a plain div with fixed children; it takes no ref."
           }
         },
         {
@@ -2446,33 +2429,6 @@
           }
         },
         {
-          "name": "AgentHoverCardLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentHoverCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "AgentPanelEvent",
           "kind": "interface",
           "source": "packages/ui/registry/ui/agent-panel.tsx",
@@ -2510,15 +2466,6 @@
         },
         {
           "name": "AgentPanelProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentLanyardProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/agent-panel.tsx",
           "ref": {
@@ -2578,7 +2525,6 @@
             "slot-disabled",
             "chip",
             "ring",
-            "hover-card",
             "last-action",
             "labels"
           ],
@@ -2599,14 +2545,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": [
-            "card-states",
-            "section",
-            "slot",
-            "chip",
-            "badge-ring",
-            "hover-card"
-          ],
+          "values": ["card-states", "section", "slot", "chip", "badge-ring"],
           "evidence": "packages/ui/registry/ui/agent-panel.tsx"
         }
       },
@@ -2632,7 +2571,6 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
-        "@vegastack/hover-card",
         "@vegastack/input-group",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
@@ -2644,9 +2582,7 @@
         "@vegastack/use-announcer",
         "@vegastack/disclosure-trigger",
         "@vegastack/field",
-        "@vegastack/badge",
         "@vegastack/truncated-text",
-        "@vegastack/link-provider",
         "@vegastack/agent-face"
       ],
       "npmDependencies": [
@@ -2729,34 +2665,6 @@
             {
               "name": "data-state",
               "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentCard": {
-          "attributes": [
-            {
-              "name": "data-icon",
-              "values": ["inline-end"]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "agent-hover-card",
-                "agent-hover-card-description",
-                "agent-hover-card-footer",
-                "agent-hover-card-last-action",
-                "agent-hover-card-open"
-              ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentHoverCard": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["agent-hover-card-avatar", "agent-hover-card-name"]
             }
           ],
           "cssVariables": []
@@ -13472,7 +13380,6 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
@@ -22762,7 +22669,9 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-async-search",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -32611,7 +32520,9 @@
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
         "@vegastack/scroll-area",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/agent-name",
+        "@vegastack/person-name"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -37778,7 +37689,7 @@
       "name": "people-picker",
       "registryType": "registry:ui",
       "title": "People Picker",
-      "summary": "The one picker for people and teams — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows, \"(you)\", team sizes, skeleton loading, footer actions and active people only.",
+      "summary": "The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line tells namesakes apart (\"Group · email\"), \"(you)\", group sizes, agents and people under their own headings (PEOPLE_AND_AGENTS_GROUPS), skeleton loading, footer actions and active people only.",
       "status": "stable",
       "since": "0.23.112",
       "family": "form",
@@ -37883,6 +37794,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "PEOPLE_AND_AGENTS_GROUPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/people-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
         }
       ],
       "variants": {
@@ -37921,7 +37841,9 @@
             "include-inactive",
             "actions",
             "menu",
-            "leading-options"
+            "leading-options",
+            "agents-and-people",
+            "second-line"
           ],
           "evidence": "packages/ui/registry/ui/people-picker.tsx + packages/ui/registry/ui/people-picker.test.tsx"
         },
@@ -37960,7 +37882,10 @@
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/agent-name",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -38414,7 +38339,7 @@
       "name": "person-avatar",
       "registryType": "registry:ui",
       "title": "Person Avatar",
-      "summary": "A person's avatar — the photo, else initials on their hue, else initials on the muted fallback — the one way every people surface draws a person; teams and workspaces are rounded squares, agents their faces (AgentFace).",
+      "summary": "A person's avatar — the photo, else initials on their hue, else initials on the muted fallback — the one way every people surface draws a person; teams and workspaces are rounded squares, agents their faces (AgentFace). PersonName is the one way a person is named: it opens their card, reads Inactive for someone who left and draws an agent through AgentName.",
       "status": "stable",
       "since": "0.23.44",
       "family": "data",
@@ -38496,15 +38421,6 @@
           }
         },
         {
-          "name": "personDisplayName",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/person-avatar.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A plain function; it renders nothing."
-          }
-        },
-        {
           "name": "personAccessibleName",
           "kind": "function",
           "source": "packages/ui/registry/ui/person-avatar.tsx",
@@ -38548,6 +38464,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "PersonAway",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PersonGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PersonNameVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -38583,7 +38526,12 @@
             "mark",
             "mark-fallback",
             "indicator",
-            "stacked"
+            "stacked",
+            "person-name",
+            "person-name-inactive",
+            "person-name-loading",
+            "person-name-someone",
+            "person-name-agent"
           ],
           "evidence": "packages/ui/registry/ui/person-avatar.tsx + packages/ui/registry/ui/person-avatar.test.tsx"
         },
@@ -38613,7 +38561,14 @@
       },
       "engines": [],
       "docsSlug": "/docs/guides/components",
-      "registryDependencies": ["@vegastack/avatar", "@vegastack/agent-face"],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/agent-face",
+        "@vegastack/agent-name",
+        "@vegastack/badge",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton"
+      ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
         "@vegastack/design@^0.40.0",
@@ -38659,12 +38614,12 @@
         "PersonName": {
           "attributes": [
             {
-              "name": "data-kind",
-              "values": ["agent"]
+              "name": "data-slot",
+              "values": ["person-name", "person-name-inactive"]
             },
             {
-              "name": "data-slot",
-              "values": ["person-name", "person-name-for"]
+              "name": "data-status",
+              "values": ["inactive"]
             },
             {
               "name": "data-variant",
@@ -38679,7 +38634,7 @@
       "name": "person-hover-card",
       "registryType": "registry:ui",
       "title": "Person Hover Card",
-      "summary": "A person behind an avatar or a name: hover, focus or tap opens a compact card with a 32px avatar, the name and a muted email.",
+      "summary": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead. NameCard is the trigger PersonName and AgentName sit in; NoNameCards keeps names plain.",
       "status": "stable",
       "since": "0.23.19",
       "family": "data",
@@ -38742,21 +38697,75 @@
           }
         },
         {
-          "name": "PersonAvatar",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/person-hover-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A re-export of person-avatar's PersonAvatar, kept for existing imports."
-          }
-        },
-        {
           "name": "Person",
           "kind": "interface",
           "source": "packages/ui/registry/ui/person-hover-card.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "NameCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a HoverCard and its inline trigger button; it takes no ref."
+          }
+        },
+        {
+          "name": "NameCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "NoNameCards",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A context provider; renders no element and takes no ref."
+          }
+        },
+        {
+          "name": "PersonAway",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PersonCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "useNameCards",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A hook that reads context; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "usePersonHoverCardResolver",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/person-hover-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A hook that reads context; it renders nothing and takes no ref."
           }
         }
       ],
@@ -38773,7 +38782,18 @@
       "states": {
         "behavior": {
           "status": "covered",
-          "values": ["hover-card", "team", "host-card", "name-trigger"],
+          "values": [
+            "hover-card",
+            "team",
+            "host-card",
+            "name-trigger",
+            "card-prop",
+            "email-copy",
+            "groups",
+            "away",
+            "inactive",
+            "no-name-cards"
+          ],
           "evidence": "packages/ui/registry/ui/person-hover-card.tsx + packages/ui/registry/ui/person-hover-card.test.tsx"
         },
         "accessibility": {
@@ -38783,14 +38803,14 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "open"],
+          "values": ["default", "open", "away", "inactive"],
           "evidence": "packages/ui/registry/ui/person-hover-card.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["responsive-or-container-layout"],
-        "rationale": "The card caps its width and wraps long names."
+        "rationale": "The card is w-72; long names, emails and groups wrap."
       },
       "motion": {
         "status": "not-applicable",
@@ -38806,7 +38826,9 @@
         "@vegastack/button",
         "@vegastack/hover-card",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select"
+        "@vegastack/searchable-select",
+        "@vegastack/agent-name",
+        "@vegastack/toast"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -38824,6 +38846,15 @@
       },
       "previewModule": "person-hover-card",
       "dataAttributes": {
+        "NameCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["name-card-trigger"]
+            }
+          ],
+          "cssVariables": []
+        },
         "PersonCard": {
           "attributes": [
             {
@@ -38832,7 +38863,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["person-card"]
+              "values": [
+                "person-card",
+                "person-card-email",
+                "person-card-groups",
+                "person-card-inactive"
+              ]
             }
           ],
           "cssVariables": []
@@ -45737,7 +45773,8 @@
         "@vegastack/load-more",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -55640,7 +55677,8 @@
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-list-nav",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",
@@ -58057,6 +58095,222 @@
             {
               "name": "data-slot",
               "values": ["snooze-choice", "snooze-menu", "snooze-sheet"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "agent-name",
+      "registryType": "registry:ui",
+      "title": "Agent Name",
+      "summary": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
+      "status": "stable",
+      "since": "0.163.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/agent-name.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Agent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "The card's body, a plain div with fixed children; it takes no ref."
+          }
+        },
+        {
+          "name": "AgentCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentLanyardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/agent-name.tsx."
+          }
+        },
+        {
+          "name": "AgentNameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "agentOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/agent-name.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "`variant` (sentence, compact, row) is PersonName's PersonNameVariant, shared rather than owned; the card composes Badge and Button."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the surrounding text size; the card's face is PersonAvatar's lg step."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "name-card",
+            "for-person",
+            "removed",
+            "no-id",
+            "loading",
+            "empty",
+            "no-name-cards",
+            "card-open-agent",
+            "card-no-open",
+            "card-loading",
+            "card-removed"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-name.tsx + packages/ui/registry/ui/agent-name.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labeled",
+            "agent-word-not-colour",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-name.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "default",
+            "hover",
+            "removed",
+            "loading",
+            "for-person",
+            "card"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-name.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "The name truncates inside a min-w-0 parent; the card caps its width (w-72) and wraps long names and Maintainers."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism; the card's motion is HoverCard's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/agent-name",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.8.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/agent-name.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "agent-name",
+      "dataAttributes": {
+        "AgentCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "agent-card",
+                "agent-card-description",
+                "agent-card-footer",
+                "agent-card-identity",
+                "agent-card-maintainers",
+                "agent-card-open",
+                "agent-card-removed"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentName": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["agent-name", "agent-name-for", "agent-name-removed"]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -70930,6 +71184,115 @@
         "packages/ui/registry/lib/undo.test.ts",
         "packages/ui/registry/ui/toast.test.tsx"
       ],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "person-name",
+      "registryType": "registry:lib",
+      "title": "Person Name",
+      "summary": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email, and marks someone who left (Inactive); plainAgentName reads \"Scout, for Manoj\" and marks a removed agent (Removed). Plain functions for server and client.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/person-name.ts"],
+      "publicSymbols": [
+        {
+          "name": "plainAgentName",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/person-name.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "plainName",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/person-name.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "PlainNameAgent",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/person-name.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlainNameGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/person-name.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlainNamePerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/person-name.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A naming module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A naming module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/names",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Plain naming functions; no state machine."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM — PersonName and AgentName own the names on screen."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns strings; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/person-name.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",

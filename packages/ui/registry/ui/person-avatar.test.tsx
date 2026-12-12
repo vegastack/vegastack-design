@@ -1,5 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import { expect, test } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/contrast.css";
@@ -8,7 +9,6 @@ import {
   PersonAvatar,
   PersonName,
   personAccessibleName,
-  personDisplayName,
   personInitials,
 } from "./person-avatar";
 
@@ -90,7 +90,13 @@ test("a workspace is a rounded-square tile: its whole logo, else its initials on
   await expectNoA11yViolations(screen.container);
 });
 
-const claude = { name: "Claude Code", kind: "agent" as const, for: "Manoj" };
+const manoj = { id: "m1", name: "Manoj" };
+const claude = {
+  id: "a1",
+  name: "Claude Code",
+  kind: "agent" as const,
+  forPerson: manoj,
+};
 
 test("an agent is its face: the Mini below 40px, the Pebble from 40px, and a stable face without a stored one", async () => {
   const scout = { v: 1, preset: "squish", palette: "violet" } as const;
@@ -146,48 +152,80 @@ test("faceState: the avatar's own, else the enclosing provider's, else idle", as
   expect(states).toEqual(["thinking", "needs-you", "replied", "idle"]);
 });
 
-test("PersonName: an agent reads its name, for its owner, and the Agent label when asked; a person just the name", async () => {
+test("PersonName: a person's name opens their card; null reads Someone; loading draws a placeholder", async () => {
   const screen = await render(
     <p>
-      <PersonName person={claude} agentLabel /> and{" "}
-      <PersonName person={{ name: "Asha Rao" }} />
+      <PersonName
+        person={{ id: "u1", name: "Asha Rao", email: "asha@acme.com" }}
+      />{" "}
+      and <PersonName person={null} /> and{" "}
+      <PersonName person={{ name: "Dev Menon" }} loading />
     </p>,
   );
-  const [agent, person] = screen.container.querySelectorAll<HTMLElement>(
+  const [asha, someone, loading] =
+    screen.container.querySelectorAll<HTMLElement>('[data-slot="person-name"]');
+  const trigger = screen.getByRole("button", { name: "Asha Rao" });
+  await expect
+    .element(trigger)
+    .toHaveAttribute("data-slot", "name-card-trigger");
+  expect(asha!.textContent).toBe("Asha Rao");
+  expect(someone!.textContent).toBe("Someone");
+  expect(someone!.querySelector("button")).toBeNull();
+  expect(loading!.textContent).toBe("");
+  await expectNoA11yViolations(screen.container);
+  await trigger.click();
+  await expect.element(page.getByText("asha@acme.com")).toBeVisible();
+});
+
+test("PersonName: someone who left reads (Inactive) in a sentence and an Inactive badge in a row", async () => {
+  const left = { id: "u2", name: "Ravi Kumar", status: "inactive" as const };
+  const screen = await render(
+    <div>
+      <p>
+        <PersonName person={left} /> edited this
+      </p>
+      <PersonName person={left} variant="row" />
+    </div>,
+  );
+  const [sentence, row] = screen.container.querySelectorAll<HTMLElement>(
     '[data-slot="person-name"]',
   );
-  expect(agent!.dataset.kind).toBe("agent");
+  expect(sentence!.dataset.status).toBe("inactive");
+  expect(sentence!.textContent).toBe("Ravi Kumar (Inactive)");
+  expect(row!.dataset.variant).toBe("row");
   expect(
-    agent!.querySelector('[data-slot="person-name-for"]')!.textContent,
-  ).toBe(" for Manoj");
-  const label = agent!.querySelector<HTMLElement>(
-    '[data-slot="person-agent-label"]',
-  )!;
-  expect(label.textContent).toBe("Agent");
-  expect(label.className).toContain("text-tag-purple-text");
-  expect(agent!.querySelector(".sr-only")!.textContent).toBe(
-    "Claude Code for Manoj, agent",
-  );
-  expect(person!.textContent).toBe("Asha Rao");
-  expect(person!.dataset.kind).toBeUndefined();
+    row!.querySelector('[data-slot="person-name-inactive"]')!.textContent,
+  ).toBe("Inactive");
   await expectNoA11yViolations(screen.container);
 });
 
-test("PersonName: no label by default (the face says agent) but keeps the spoken agent", async () => {
-  const screen = await render(<PersonName person={claude} />);
+test("PersonName: an agent reads through AgentName, with the person it acted for as a second name and card", async () => {
+  const screen = await render(
+    <p>
+      <PersonName person={claude} /> replied
+    </p>,
+  );
   expect(
     screen.container.querySelector('[data-slot="person-agent-label"]'),
   ).toBeNull();
-  expect(screen.container.querySelector(".sr-only")!.textContent).toBe(
-    "Claude Code for Manoj, agent",
+  const agent = screen.container.querySelector<HTMLElement>(
+    '[data-slot="agent-name"]',
+  )!;
+  expect(agent.querySelector(".sr-only")!.textContent).toBe(", agent");
+  expect(agent.querySelector('[data-slot="agent-name-for"]')!.textContent).toBe(
+    ", for Manoj",
   );
+  await expect
+    .element(screen.getByRole("button", { name: /^Claude Code ?, agent$/ }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "Manoj" }))
+    .toBeVisible();
+  await expectNoA11yViolations(screen.container);
 });
 
-test("personDisplayName and personAccessibleName", () => {
-  expect(personDisplayName(claude)).toBe("Claude Code for Manoj");
-  expect(personDisplayName({ name: "Codex", kind: "agent" })).toBe("Codex");
-  expect(personDisplayName({ name: "Asha Rao", for: "x" })).toBe("Asha Rao");
-  expect(personAccessibleName(claude)).toBe("Claude Code for Manoj, agent");
+test("personAccessibleName", () => {
+  expect(personAccessibleName(claude)).toBe("Claude Code, for Manoj, agent");
   expect(personAccessibleName({ name: "Codex", kind: "agent" })).toBe(
     "Codex, agent",
   );
@@ -334,21 +372,4 @@ test("actingFor: the member as a small offset circle on an agent from sm up; nev
   )!;
   expect(box(dot).bottom).toBeLessThan(box(withIndicator!).top + 20);
   await expectNoA11yViolations(screen.container);
-});
-
-test('PersonName compact: a picker\'s "Claude Code · Manoj", spoken the same as the sentence form', async () => {
-  const screen = await render(
-    <PersonName person={claude} variant="compact" agentLabel />,
-  );
-  const name = screen.container.querySelector<HTMLElement>(
-    '[data-slot="person-name"]',
-  )!;
-  expect(name.dataset.variant).toBe("compact");
-  expect(name.querySelector('[data-slot="person-name-for"]')!.textContent).toBe(
-    " · Manoj",
-  );
-  expect(name.querySelector('[data-slot="person-agent-label"]')).not.toBeNull();
-  expect(name.querySelector(".sr-only")!.textContent).toBe(
-    "Claude Code for Manoj, agent",
-  );
 });

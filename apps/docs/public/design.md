@@ -1850,8 +1850,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 271 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 166 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 272 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 167 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2602,6 +2602,18 @@ Rules that survive the reset, because they are ours and not upstream's:
   as dependencies of the components that need them and documented where those components are
   documented (`coverage.navigation: "exempt"` + `docs: "shared-guide-only"`), the way `drag-item` is. The contract gate asserts the whole shape, so the exemption cannot be
   half-declared.
+
+## Names
+
+**A person or agent is always named through PersonName or AgentName; plain text uses plainName.**
+One part names each kind (`PersonName` in `person-avatar`, `AgentName` in `agent-name`), so every
+name looks the same, opens its card on hover, keyboard focus or a tap, and reads the same states:
+"Inactive" for someone who left, "Removed" for a removed agent, "Someone" for no one. "Agent, for
+person" is two names, each with its own card. Inside a link, a button or a picker option the row is
+the action, so `NoNameCards` keeps its names plain text. Where a name can't be drawn — a notice, an
+email, a toast, an accessible label — `plainName` and `plainAgentName` (`lib/person-name`) write it
+and tell two people with the same name apart by group, then email. A screen that prints
+`person.name` on its own skips the card and the states.
 
 ## Voice & content
 

@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.160.0 sha256-vbVD/XEDuZp21ppV5JLD3efu+Fvb9BRNDS+JNwj0EDs=
+// @vegastack searchable-select@0.160.0 sha256-KsDUURVrb1lJtX5jrpJpGzfcRYdSbH9DexAJhD+WMQg=
 
 "use client";
 
@@ -20,6 +20,7 @@ import {
   ComboboxStatus,
 } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
+import { NoNameCards } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
@@ -1304,7 +1305,10 @@ export function PersonOption({
       {avatar}
       <span className="flex min-w-0 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate">{name}</span>
+          {/* The row is the action: a name in it is text, with no card of its own. */}
+          <NoNameCards>
+            <span className="truncate">{name}</span>
+          </NoNameCards>
           <PersonBadge badge={badge} />
         </span>
         {email != null ? (

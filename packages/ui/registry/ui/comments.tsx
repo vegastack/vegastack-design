@@ -1,4 +1,4 @@
-// @vegastack comments@0.160.0 sha256-sfT8KwWJ8mxkntTSuC6Nf1WO7ZpDLsH9kHjrzDXXRv0=
+// @vegastack comments@0.160.0 sha256-p4zykWl6dpizHsBycAa9VLfSRFOfWkkIdIkk530joMU=
 
 "use client";
 
@@ -44,7 +44,6 @@ import {
   PersonName,
   type Person,
 } from "@/components/ui/person-avatar";
-import { PersonHoverCard } from "@/components/ui/person-hover-card";
 import {
   ReactionAdd,
   Reactions,
@@ -510,13 +509,10 @@ export function CommentItem({
         >
           <PersonAvatar person={author} className={AVATAR} />
           <span className="flex min-w-0 flex-1 items-center gap-x-2">
-            <PersonHoverCard
+            <PersonName
               person={author}
-              trigger="name"
-              className="-my-0.5 truncate py-1 text-sm"
-            >
-              <PersonName person={author} agentLabel={false} />
-            </PersonHoverCard>
+              className="-my-0.5 truncate py-1 text-sm font-medium text-foreground"
+            />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
             {question ? (
               <span

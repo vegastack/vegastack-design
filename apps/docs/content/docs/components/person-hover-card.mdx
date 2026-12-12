@@ -1,6 +1,6 @@
 ---
 title: Person Hover Card
-description: A person behind an avatar or a name — hover, focus or tap opens a compact card with a 32px avatar, the name and a muted email.
+description: "A person behind an avatar — hover, focus or tap opens their card: picture, full name, email, groups and, while away, who to go to instead."
 audience: public
 registry: person-hover-card
 status: stable
@@ -24,10 +24,13 @@ import { PersonHoverCard } from "@/components/ui/person-hover-card";
 </PersonHoverCard>;
 ```
 
-Hovering or focusing the trigger previews the person: a compact 240px card with a 32px avatar and,
-beside it, the name over a smaller muted email (always shown when known). Someone without an
+Hovering or focusing the trigger (a tap on touch) opens the person's card: a 40px avatar beside
+the full name and the email, then their groups as plain text ("Sales · Design") and, while they
+are away, the Away block. A click on the email copies it ("Email copied"). Someone without an
 account (a free-text participant such as "Northwind FM leads") has no email: their avatar shows
-initials and the card just the name. A stack of people is a
+initials and the card just the name. The card has no Message action: it is a preview. A name on
+its own is [`PersonName`](/docs/guides/names), which opens the same card; an agent's card is
+`AgentCard` in [`agent-name`](/docs/components/agent-name). A stack of people is a
 [`MembersStack`](/docs/components/members-stack).
 
 <ComponentPreview
@@ -63,10 +66,25 @@ button for sentences such as a comment's author or an activity's actor ("Asha Ra
 
 ### The card
 
-`PersonCard` is the card's body (`layout="card"`) and a compact list row (`layout="row"`).
+`PersonCard` is the card's body (`layout="card"`): the picture, the full name (`text-sm`, medium),
+the email (muted; a click copies it) and the person's `groups` joined with " · ". `layout="row"`
+is a compact list row: a 24px avatar, the name and the email.
 
 <ComponentPreview
   name="personHoverCardCard"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+### Away
+
+While someone is away (`away` on the `Person`), the card ends with "Away until Fri 12 Dec" (the
+last day away, the same for every viewer), then "Go to" and each Delegate on a line of their own:
+a `PersonName` with their own card, then what they cover in muted text ("Anil Varma · Quotes",
+"Mira Das · Everything else"). A Delegate whose `label` is `null` is the name alone; with an empty
+`goTo` the block is only "Away until …". With `away: null` there is no block.
+
+<ComponentPreview
+  name="personHoverCardAway"
   file="components/preview/person-hover-card.tsx"
 />
 
@@ -124,15 +142,14 @@ the surface beneath, so a circle never notches the next face.
 
 `actingFor` draws the member an agent works for as a small circle (their photo, else their initials
 on their hue) offset 2px past the face's bottom-end corner, on a halo the colour of the surface
-beneath. The agent leads and the person rides on it, as attribution reads: "Claude Code for Manoj".
+beneath. The agent leads and the person rides on it, as attribution reads: "Scout, for Asha Rao".
 It shows from `sm` up; the row steps leave it out, where it would cover the face. With an
-`indicator` too, the indicator moves to the top-end corner. It is decorative: `PersonName` names
-the member in text.
+`indicator` too, the indicator moves to the top-end corner. It is decorative: the name says it in
+text.
 
-`PersonName` writes an agent as "Claude Code for Manoj" in rows, feeds and comments. In a picker,
-where names are scanned in a list beside people, `variant="compact"` writes "Claude Code · Manoj"
-and `agentLabel` adds the purple "Agent" label. A screen reader hears "Claude Code for Manoj,
-agent" in both forms.
+`PersonName` given an agent with `forPerson` writes "Scout, for Asha Rao" through
+[`AgentName`](/docs/components/agent-name): two names, each opening its own card. A screen reader
+hears "Scout, agent, for Asha Rao".
 
 <ComponentPreview
   name="personHoverCardActingFor"
@@ -181,30 +198,43 @@ and without a logo its initials sit on its hue. Use it for workspace switchers a
 
 ### Inactive member
 
-`badge` on the person puts a status right after the name — a string such as "Inactive" is a small
-muted outline badge. It shows in `PersonCard`, the hover card and the `MembersStack` list. For a
-table's person cell, compose `PersonAvatar` with the name and `PersonBadge`.
+Someone who left the workspace (`status: "inactive"`) reads "Inactive" under the name, and their
+card hides their groups and Away. Any other status after the name ("Guest") is `badge`: a string is
+a small muted outline badge, in `PersonCard`, the hover card and the `MembersStack` list.
 
 <ComponentPreview
   name="personHoverCardInactive"
   file="components/preview/person-hover-card.tsx"
 />
 
+### The card prop
+
+`card` replaces the body behind one trigger: an agent's `AgentCard` with what this record knows
+about its work, say. A function gets `close`; call it before navigating away. Without `card` the
+body is the host's (below), else `PersonCard` or, for an agent, `AgentCard`.
+
+<ComponentPreview
+  name="personHoverCardCardProp"
+  file="components/preview/person-hover-card.tsx"
+/>
+
 ### A host's card for some people
 
-`PersonHoverCardProvider` lets the host draw the card behind some people — an agent's state, last
-action and Open agent, say — in every `PersonHoverCard` below it, including a comment's author and
-an activity's actor. Give the person an `id` and return a card for the ones you know; return `null`
-for the standard `PersonCard`. The element you return renders only while its card is open, and
-`close` shuts the card before you navigate away.
+`PersonHoverCardProvider` lets the host draw the card behind some people — an agent's facts and
+Open agent, say — in every `PersonHoverCard`, `PersonName` and `AgentName` below it, including a
+comment's author and an activity's actor. Give the person an `id` and return a card for the ones
+you know; return `null` for the standard card. The element you return renders only while its card
+is open, and `close` shuts the card before you navigate away.
 
 ```tsx
+import { AgentCard, agentOf } from "@/components/ui/agent-name";
+
 <PersonHoverCardProvider
   value={{
     card: (person, close) =>
       person.kind === "agent" && person.id ? (
         <AgentCard
-          agent={person}
+          agent={{ ...agentOf(person), ...cardFacts(person.id) }}
           onOpenAgent={() => {
             close();
             openAgent(person.id);
@@ -214,7 +244,7 @@ for the standard `PersonCard`. The element you return renders only while its car
   }}
 >
   {app}
-</PersonHoverCardProvider>
+</PersonHoverCardProvider>;
 ```
 
 ## API Reference
@@ -247,6 +277,8 @@ for the standard `PersonCard`. The element you return renders only while its car
 - `PersonHoverCard` is a round button named by the person (or, with `trigger="name"`,
   a text button whose name is the visible name); its card opens on hover and on keyboard focus, a
   tap toggles it, and <kbd>Esc</kbd> closes it.
+- The email in the card is a button named "Copy asha@acme.com"; a click copies it and a toast says
+  "Email copied".
 - An agent is never told apart by shape alone: `PersonName` and `personAccessibleName` say
   "agent" in text. A mark image takes an `alt` only when no name is shown beside it, and an
   `indicator` is decorative, so say the state it shows in text too.
@@ -263,5 +295,5 @@ for the standard `PersonCard`. The element you return renders only while its car
 
 <DoDont
   do="Pass an email only for people with an account; a free-text participant is just a name."
-  dont="Put actions in the hover card — it is a preview; link to the person's page instead."
+  dont="Put actions in the hover card, such as Message — it is a preview."
 />

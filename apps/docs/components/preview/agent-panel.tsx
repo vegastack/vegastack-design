@@ -5,7 +5,6 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/agent-panel` (dogfoods the registry) → auto-scanned.
 import {
   AgentChip,
-  AgentHoverCard,
   AgentPanel,
   AgentSlot,
   AgentStateBadge,
@@ -406,39 +405,6 @@ export function agentPanelSlot(): ReactNode {
               </AgentStateRing>
             </span>
           ))}
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span>Hover the agent:</span>
-          <AgentHoverCard
-            agent={claude}
-            state="working"
-            lastAction="Reading the 3 linked pages…"
-            onOpenAgent={noop}
-          >
-            <PersonAvatar person={{ name: "Claude Code", kind: "agent" }} />
-          </AgentHoverCard>
-          <AgentHoverCard
-            agent={claude}
-            state="done"
-            trigger="name"
-            onOpenAgent={noop}
-          >
-            Claude Code
-          </AgentHoverCard>
-          <AgentHoverCard
-            agent={{ ...claude, provider: null, access: null }}
-            kindLabel="Connected app"
-            owner="Priya Raman's agent"
-            description="Works with Priya's access. Give it work from any task."
-            state="working"
-            footer="Claude Code · Signed in · last used 3 min ago"
-            href="#agent"
-          >
-            <PersonAvatar
-              person={{ name: "Claude Code", kind: "agent" }}
-              actingFor={priya}
-            />
-          </AgentHoverCard>
         </div>
       </div>
     </Wrapper>

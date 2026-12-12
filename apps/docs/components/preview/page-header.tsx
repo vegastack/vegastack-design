@@ -213,7 +213,7 @@ export function pageHeaderTabs(): ReactNode {
             <TabsList aria-label="Tasks to show">
               <TabsTrigger value="mine">My tasks</TabsTrigger>
               <TabsTrigger value="created">Created by me</TabsTrigger>
-              <TabsTrigger value="team">Team</TabsTrigger>
+              <TabsTrigger value="group">Group</TabsTrigger>
             </TabsList>
           </Tabs>
         }

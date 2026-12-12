@@ -10,10 +10,24 @@ import {
 } from "@/components/ui/person-avatar";
 import { AgentStateBadge, AgentStateRing } from "@/components/ui/agent-panel";
 import { MembersStack } from "@/components/ui/members-stack";
-import { PersonCard, PersonHoverCard } from "@/components/ui/person-hover-card";
+import { AgentCard } from "@/components/ui/agent-name";
+import {
+  NoNameCards,
+  PersonCard,
+  PersonHoverCard,
+} from "@/components/ui/person-hover-card";
+
+const SALES = { id: "g1", name: "Sales" };
+const DESIGN = { id: "g2", name: "Design" };
 
 const PEOPLE: Person[] = [
-  { name: "Asha Rao", email: "asha@acme.com", hue: "blue" },
+  {
+    id: "u1",
+    name: "Asha Rao",
+    email: "asha@acme.com",
+    hue: "blue",
+    groups: [SALES, DESIGN],
+  },
   {
     name: "Dev Menon",
     email: "dev@acme.com",
@@ -52,10 +66,14 @@ export function personHoverCardSingle(): ReactNode {
   );
 }
 
+/**
+ * The card: a 40px avatar beside the full name and the email (a click copies it), then the
+ * person's groups. Someone without an account is just a name; `layout="row"` is a list row.
+ */
 export function personHoverCardCard(): ReactNode {
   return (
     <Wrapper>
-      <div className="flex flex-col gap-4">
+      <div className="flex w-72 flex-col gap-4">
         <PersonCard person={PEOPLE[0]!} />
         <PersonCard person={PEOPLE[3]!} />
         <PersonCard person={PEOPLE[1]!} layout="row" />
@@ -64,21 +82,101 @@ export function personHoverCardCard(): ReactNode {
   );
 }
 
+const AWAY: Person = {
+  id: "u7",
+  name: "Priya Shah",
+  email: "priya@acme.com",
+  image: "/preview/avatar-3.svg",
+  groups: [SALES],
+  away: {
+    until: "2026-12-12",
+    goTo: [
+      { id: "u8", name: "Anil Varma", email: "anil@acme.com", label: "Quotes" },
+      {
+        id: "u9",
+        name: "Mira Das",
+        email: "mira@acme.com",
+        label: "Everything else",
+      },
+    ],
+  },
+};
+
+/**
+ * While someone is away their card says until when, then who to go to instead, one Delegate per
+ * line with what they cover. Each Delegate is a name with its own card.
+ */
+export function personHoverCardAway(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex flex-wrap items-start gap-4">
+        <PersonHoverCard person={AWAY}>
+          <PersonAvatar person={AWAY} />
+        </PersonHoverCard>
+        <PersonCard person={AWAY} className="w-72" />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Someone who left: "Inactive" under the name, and no groups. */
 export function personHoverCardInactive(): ReactNode {
   const person: Person = {
+    id: "u4",
     name: "Ravi Kumar",
     email: "ravi@acme.com",
     hue: "red",
-    badge: "Inactive",
+    groups: [SALES],
+    status: "inactive",
   };
   return (
     <Wrapper>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <PersonHoverCard person={person}>
           <PersonAvatar person={person} />
         </PersonHoverCard>
-        <PersonCard person={person} />
+        <PersonCard person={person} className="w-72" />
       </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * `card` draws a body of the caller's own behind this trigger: here an agent's `AgentCard` with
+ * what this record knows about its work.
+ */
+export function personHoverCardCardProp(): ReactNode {
+  const scout: Person = {
+    id: "a2",
+    name: "Scout",
+    kind: "agent",
+    face: { v: 1, preset: "squish", palette: "violet" },
+  };
+  return (
+    <Wrapper>
+      <PersonHoverCard
+        person={scout}
+        card={(close) => (
+          <AgentCard
+            agent={{
+              id: "a2",
+              name: "Scout",
+              face: scout.face!,
+              status: "active",
+              description: "Finds follow-ups in your meetings",
+              maintainers: [PEOPLE[0]!],
+              canOpen: true,
+            }}
+            onOpenAgent={close}
+          >
+            <p className="text-xs text-muted-foreground">
+              Working on this task since 10:40
+            </p>
+          </AgentCard>
+        )}
+      >
+        <PersonAvatar person={scout} />
+      </PersonHoverCard>
     </Wrapper>
   );
 }
@@ -166,23 +264,28 @@ const SIZES: readonly PersonAvatarSize[] = [
 ];
 
 const AGENTS: Person[] = [
-  { name: "Review agent", kind: "agent", for: "Manoj" },
   {
+    name: "Review agent",
+    kind: "agent",
+    forPerson: { name: "Manoj Kumar" },
+  },
+  {
+    id: "a2",
     name: "Scout",
     kind: "agent",
-    for: "Asha",
+    forPerson: PEOPLE[0]!,
     face: { v: 1, preset: "squish", palette: "violet" },
   },
   {
     name: "Relay",
     kind: "agent",
-    for: "Dev",
+    forPerson: PEOPLE[1]!,
     face: { v: 1, preset: "orbit", palette: "ink" },
   },
   {
     name: "Atlas",
     kind: "agent",
-    for: "Lena",
+    forPerson: PEOPLE[2]!,
     face: { v: 1, preset: "moonbox", palette: "blue" },
   },
   {
@@ -339,20 +442,12 @@ export function personHoverCardIndicators(): ReactNode {
       <div className="flex w-full max-w-sm flex-col gap-1 text-xs">
         <div className="flex h-5 min-w-0 items-center gap-1.5">
           <PersonAvatar size="2xs" person={AGENTS[1]!} />
-          <PersonName
-            person={AGENTS[1]!}
-            agentLabel={false}
-            className="min-w-0 truncate"
-          />
+          <PersonName person={AGENTS[1]!} className="min-w-0 truncate" />
           <AgentStateBadge state="working" iconOnly />
         </div>
         <div className="flex h-5 min-w-0 items-center gap-1.5">
           <PersonAvatar size="2xs" person={AGENTS[0]!} />
-          <PersonName
-            person={AGENTS[0]!}
-            agentLabel={false}
-            className="min-w-0 truncate"
-          />
+          <PersonName person={AGENTS[0]!} className="min-w-0 truncate" />
           <AgentStateBadge state="question" iconOnly />
         </div>
         {[240, 170, 120].map((width) => (
@@ -376,8 +471,8 @@ export function personHoverCardIndicators(): ReactNode {
 
 /**
  * `actingFor`: the member an agent works for rides on its face as a small circle at the
- * bottom-end corner — the agent leads. From `sm` up; the row steps leave it out. In a picker the
- * name reads compact, "Orbit · Asha", with the "Agent" label.
+ * bottom-end corner — the agent leads. From `sm` up; the row steps leave it out. The name reads
+ * "Scout, for Asha Rao": two names, each with its own card.
  */
 export function personHoverCardActingFor(): ReactNode {
   const asha = { name: "Asha Rao", hue: "blue" as const };
@@ -402,9 +497,68 @@ export function personHoverCardActingFor(): ReactNode {
         </span>
         <span className="flex items-center gap-2">
           <PersonAvatar size="sm" person={AGENTS[1]!} />
-          <PersonName person={AGENTS[1]!} variant="compact" agentLabel />
+          <PersonName person={AGENTS[1]!} variant="compact" />
         </span>
       </div>
+    </Wrapper>
+  );
+}
+
+const ASHA = PEOPLE[0]!;
+const RAVI: Person = {
+  id: "u4",
+  name: "Ravi Kumar",
+  email: "ravi@acme.com",
+  hue: "red",
+  status: "inactive",
+};
+
+/**
+ * `PersonName` in each place a name sits: `sentence` in running text, `compact` in a chip or meta
+ * line, `row` in a list row (with `showAvatar`). Someone who left reads muted with "(Inactive)" in a
+ * sentence and an "Inactive" badge elsewhere; a name still loading is a placeholder, and no one at
+ * all reads "Someone". Hover or focus a name for its card.
+ */
+export function personHoverCardNames(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start">
+      <p className="text-sm text-muted-foreground">
+        <PersonName person={ASHA} /> assigned the task to{" "}
+        <PersonName person={RAVI} />.
+      </p>
+      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+        <PersonName person={ASHA} variant="compact" />
+        <PersonName person={RAVI} variant="compact" />
+      </div>
+      <div className="flex flex-col gap-1.5 text-sm">
+        <PersonName person={ASHA} variant="row" showAvatar />
+        <PersonName person={RAVI} variant="row" showAvatar />
+      </div>
+      <div className="flex items-center gap-3 text-sm">
+        <PersonName person={ASHA} loading />
+        <PersonName person={null} />
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * Inside a link, a button or a picker option the row itself is the action, so `NoNameCards` makes
+ * every name in it plain text with no card of its own.
+ */
+export function personHoverCardNoNameCards(): ReactNode {
+  return (
+    <Wrapper>
+      <a
+        href="#tasks"
+        className="flex min-w-0 items-center gap-2 state-layer rounded-item px-2 py-1.5 text-sm"
+      >
+        <span className="min-w-0 truncate">Send the revised quote</span>
+        <span className="text-muted-foreground">·</span>
+        <NoNameCards>
+          <PersonName person={ASHA} variant="compact" showAvatar />
+        </NoNameCards>
+      </a>
     </Wrapper>
   );
 }
