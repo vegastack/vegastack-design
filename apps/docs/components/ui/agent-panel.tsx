@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.163.0 sha256-9eAwH0gVr6H0i8egFveX3wGKVU5Lyynj77ANunsi1OU=
+// @vegastack agent-panel@0.163.0 sha256-coQEFRHOEFFeqUD7517DloUz5+A/zlTPahGAWtP3UjQ=
 
 "use client";
 
@@ -786,7 +786,11 @@ export interface AgentPanelProps extends Omit<
 > {
   /** The agent. */
   agent: AgentPanelAgent;
-  /** Where the delegation stands; `none` renders nothing (the Delegate slot is empty). */
+  /**
+   * Where the delegation stands: Queued, Working, Needs you or Done. Needs you says its reason
+   * (a question, an approval, a failure, a block, a pause or a stop) from the props below. With
+   * no agent on the record, render nothing: the Delegate slot is empty.
+   */
   state: AgentState;
   /**
    * `card` — the record page's rail card. `section` — the peek's collapsible section, its header

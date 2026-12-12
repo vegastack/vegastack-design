@@ -2519,16 +2519,10 @@
         "behavior": {
           "status": "covered",
           "values": [
-            "none",
             "queued",
             "queued-hint",
             "working",
-            "question",
-            "approval",
-            "failed",
-            "blocked",
             "done",
-            "stopped",
             "disconnected",
             "instructions-edit",
             "latest",
@@ -13649,7 +13643,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/field",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.40.0",

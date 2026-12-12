@@ -1,4 +1,4 @@
-// @vegastack contributor-row@0.166.0 sha256-gosS3DrUgbSwTTNAj5dkX9/mJiRN1jtu3uUYXeoMD8Y=
+// @vegastack contributor-row@0.166.0 sha256-8IMLBvU5Lm6JcO/lsD9tY1WlZLnvElZa7VB4aMJ78jE=
 
 "use client";
 
@@ -218,7 +218,7 @@ export function ContributorRow({
               data-slot="contributor-row-start"
               disabled={busy}
               onClick={onStartNow}
-              className="h-auto shrink-0 px-0 text-xs"
+              className="shrink-0 px-0"
             >
               {pending === "start" ? (
                 <TextSpinner label="" aria-hidden data-icon="inline-start" />

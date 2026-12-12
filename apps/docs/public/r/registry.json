@@ -454,6 +454,7 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
@@ -474,7 +475,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.163.0",
-        "integrity": "sha256-mY6UD5q4SpIO7LugaaZCckv6FMHf+hhHxpSqrpj5ZQU="
+        "integrity": "sha256-lcyHQHjHd8Z1n8v3sRlKWIjMM2NHB3muchKn05+Q8jU="
       }
     },
     {
@@ -24953,7 +24954,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.135.0",
-        "integrity": "sha256-vl8Kx7AfZIQQnLPhz4kFijC02S2KDJIO5fHWvJaSs/E="
+        "integrity": "sha256-lHW7VEXzNanrwPceAKAyre6bqQlIAetsPbka58na7Yg="
       }
     },
     {
@@ -25515,7 +25516,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.163.0",
-        "integrity": "sha256-9eAwH0gVr6H0i8egFveX3wGKVU5Lyynj77ANunsi1OU="
+        "integrity": "sha256-coQEFRHOEFFeqUD7517DloUz5+A/zlTPahGAWtP3UjQ="
       }
     },
     {
@@ -25550,7 +25551,7 @@
         "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
         "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
         "version": "0.166.0",
-        "integrity": "sha256-gosS3DrUgbSwTTNAj5dkX9/mJiRN1jtu3uUYXeoMD8Y="
+        "integrity": "sha256-8IMLBvU5Lm6JcO/lsD9tY1WlZLnvElZa7VB4aMJ78jE="
       }
     },
     {

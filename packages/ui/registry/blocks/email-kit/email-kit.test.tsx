@@ -307,6 +307,8 @@ test("classic Outlook gets a 600px ghost table, and quotes keep their line break
     /First line<br\/>Second line, <strong[^>]*>bold<\/strong>/,
   );
   expect(text).toMatch(/First line\nSecond line/);
+  // The quote pads its text evenly: its last block keeps no bottom margin.
+  expect(html).toMatch(/margin:0 0 0 0[^>]*>First line/);
   expect(html.match(/<style>/g)).toHaveLength(2);
 });
 

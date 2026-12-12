@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.135.0 sha256-vl8Kx7AfZIQQnLPhz4kFijC02S2KDJIO5fHWvJaSs/E=
+// @vegastack email-kit@0.135.0 sha256-lHW7VEXzNanrwPceAKAyre6bqQlIAetsPbka58na7Yg=
 
 import type { ReactNode } from "react";
 import { Button, Heading, Hr, Link, Section, Text } from "react-email";
@@ -310,9 +310,7 @@ export function EmailQuote({
         borderLeft: `3px solid ${c.quoteBar}`,
         borderRadius: emailRadius.block,
         margin: "0 0 16px",
-        // No bottom padding: the quote's last block keeps the body's 12px margin, which
-        // matches the top padding.
-        padding: "12px 16px 0",
+        padding: "12px 16px",
       }}
     >
       {author || time ? (
@@ -335,7 +333,7 @@ export function EmailQuote({
           {time}
         </Text>
       ) : null}
-      <EmailMarkdown markdown={markdown} appUrl={appUrl} breaks />
+      <EmailMarkdown markdown={markdown} appUrl={appUrl} breaks flush />
     </Section>
   );
 }

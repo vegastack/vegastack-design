@@ -178,7 +178,7 @@ test("status and notice lines stay silent unless marked live", async () => {
   expect(screen.container.querySelector("[role=alert]")).not.toBeNull();
 });
 
-test("a change row ends with its action; a hand-off is a divider", async () => {
+test("a change row ends with its action; an ask is a divider", async () => {
   const undo = vi.fn();
   const screen = await render(
     <>

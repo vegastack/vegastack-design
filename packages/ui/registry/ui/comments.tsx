@@ -1,4 +1,4 @@
-// @vegastack comments@0.163.0 sha256-mY6UD5q4SpIO7LugaaZCckv6FMHf+hhHxpSqrpj5ZQU=
+// @vegastack comments@0.163.0 sha256-lcyHQHjHd8Z1n8v3sRlKWIjMM2NHB3muchKn05+Q8jU=
 
 "use client";
 
@@ -25,6 +25,7 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { AgentFace, type AgentFaceSpec } from "@/components/ui/agent-face";
+import { NoNameCards } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
 import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
@@ -2122,6 +2123,13 @@ export function CommentThread({
   // A resolved thread that folds starts folded; a reopened one shows in full.
   const foldable = foldResolved && !!resolved;
   const [unfolded, setUnfolded] = React.useState(false);
+  // A thread resolved again, or another thread, starts folded again.
+  const foldKey = `${thread.id}:${resolved ? "resolved" : "open"}`;
+  const [seenFoldKey, setSeenFoldKey] = React.useState(foldKey);
+  if (seenFoldKey !== foldKey) {
+    setSeenFoldKey(foldKey);
+    setUnfolded(false);
+  }
   const folded = foldable && !unfolded;
   // A deleted first comment keeps its thread open for replies (the host's `onReply` decides).
   const canReply = !collapsed && !folded && !!onReply;
@@ -2279,7 +2287,8 @@ export function CommentThread({
         {ownerFace}
         {owner ? (
           <span className="min-w-0 truncate font-medium text-foreground">
-            {owner.name}
+            {/* The row is the button: a name's own card would nest a button in it. */}
+            <NoNameCards>{owner.name}</NoNameCards>
           </span>
         ) : null}
         <span className="shrink-0">

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
 import { agentFaceFor } from "@/components/ui/agent-face";
+import { AgentName } from "@/components/ui/agent-name";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { toggleReaction } from "@/components/ui/reactions";
 
@@ -690,7 +691,21 @@ export function commentsAgent(): ReactNode {
 }
 
 const SCOUT = { name: "Scout", kind: "agent" as const };
-const SCOUT_OWNER = { name: "Scout", face: agentFaceFor({ name: "Scout" }) };
+const SCOUT_FACE = agentFaceFor({ name: "Scout" });
+const SCOUT_OWNER = {
+  name: (
+    <AgentName
+      agent={{
+        id: "agent-scout",
+        name: "Scout",
+        face: SCOUT_FACE,
+        status: "active",
+      }}
+      variant="compact"
+    />
+  ),
+  face: SCOUT_FACE,
+};
 const SCOUT_THREAD: CommentThreadData = {
   id: "scout",
   root: {
