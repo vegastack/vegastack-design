@@ -430,12 +430,6 @@
       "source": "Operator brief 2026-09-25 (meeting participants) \u2014 approved by MK 2026-09-25",
       "rationale": "Upstream ships no person preview. A fixed composition of upstream hover-card and button; no patch. Stacks of people moved to members-stack."
     },
-    "agent-name": {
-      "disposition": "keep",
-      "family": "data",
-      "source": "Catch-up program package DS-2 (one person name, one agent name) \u2014 operator approved 12-12-2026: \"Approve, go dark to end\"",
-      "rationale": "Upstream ships no agent name or agent card. The one way an agent is named: its name opens AgentCard (face, name, what it does, Maintainers, Open agent) through person-hover-card's NameCard; \"agent, for person\" is two names. Composes badge, button, link-provider, skeleton, truncated-text, person-avatar and person-hover-card; no patch."
-    },
     "members-stack": {
       "disposition": "keep",
       "family": "data",
@@ -800,6 +794,11 @@
       "family": "form",
       "source": "Regent Tables plan 1.4 (DS R5), approved by the operator 2026-10-23",
       "rationale": "Upstream ships controls but no per-field-type display and editor set. Composes the system's controls and displays unchanged; carries no patch."
+    },
+    "field-cell-contact": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of field-cell (its contact values \u2014 phones, emails, URLs and addresses \u2014 loaded on demand so libphonenumber-js and the contact inputs stay off a page with none); web #2891 bundle budget, catch-up program, operator approved 12-12-2026: \"Approve, go dark to end\""
     },
     "qr-code": {
       "disposition": "keep",

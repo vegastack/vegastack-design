@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.163.0 sha256-c+ES/Yk0D2eFiZ7reMsZu5B1onMQ+7JsF1fDLbvS9j8=
+// @vegastack agent-panel@0.163.0 sha256-57mnnX2FvAN6htV/aR0gMX8hjU3s6TeYMz8vFCIIjdE=
 
 "use client";
 
@@ -81,7 +81,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * - `AgentChip` — the same, as a pill in a peek's pill row or a phone's facts row.
  * - `AgentStateBadge` — the state as an icon and a word; `AgentStateRing` — the avatar ring for
  *   lists and boards (amber: needs you, red: failed).
- * An agent's name and its card are `AgentName` and `AgentCard` (`agent-name`).
+ * An agent's name and its card are `AgentName` and `AgentCard` (`person-hover-card`).
  *
  * Presentational: the host owns the delegation and passes its state, data and callbacks. Which
  * actions show is decided by the callbacks passed, so a viewer who can't steer gets the words only.

@@ -1,11 +1,11 @@
-// @vegastack person-name@0.163.0 sha256-O+fohl37iyXWJRMj0obL0N5lUMHR3kA+aSF0p0uMCEQ=
+// @vegastack person-name@0.163.0 sha256-daNvR8/devhhTZAex3A8JJGuvUxpO0uL3b7Shr3w+6U=
 
 /**
  * Names as plain text — for the places that can't draw `PersonName` or `AgentName`: a notice's
  * title and body, an email, a toast, an accessible label. The one rule for telling two people
  * with the same name apart lives here, so a reader is never sent to the wrong person.
  *
- * The types are structural (a `Person` from `person-avatar` and an `Agent` from `agent-name` both
+ * The types are structural (a `Person` from `person-avatar` and an `Agent` from `person-hover-card` both
  * fit), so a server or an email template imports this file alone.
  */
 

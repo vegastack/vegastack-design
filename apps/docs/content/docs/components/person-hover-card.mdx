@@ -17,7 +17,11 @@ preview: personHoverCard
 
 ```tsx
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { PersonHoverCard } from "@/components/ui/person-hover-card";
+import {
+  AgentCard,
+  agentOf,
+  PersonHoverCard,
+} from "@/components/ui/person-hover-card";
 
 <PersonHoverCard person={person}>
   <PersonAvatar person={person} />
@@ -29,8 +33,8 @@ the full name and the email, then their groups as plain text ("Sales · Design")
 are away, the Away block. A click on the email copies it ("Email copied"). Someone without an
 account (a free-text participant such as "Northwind FM leads") has no email: their avatar shows
 initials and the card just the name. The card has no Message action: it is a preview. A name on
-its own is [`PersonName`](/docs/guides/names), which opens the same card; an agent's card is
-`AgentCard` in [`agent-name`](/docs/components/agent-name). A stack of people is a
+its own is [`PersonName`](/docs/guides/names), which opens the same card; an agent's name is
+`AgentName` and its card `AgentCard`, both below. A stack of people is a
 [`MembersStack`](/docs/components/members-stack).
 
 <ComponentPreview
@@ -148,7 +152,7 @@ It shows from `sm` up; the row steps leave it out, where it would cover the face
 text.
 
 `PersonName` given an agent with `forPerson` writes "Scout, for Asha Rao" through
-[`AgentName`](/docs/components/agent-name): two names, each opening its own card. A screen reader
+[`AgentName`](#agent-names): two names, each opening its own card. A screen reader
 hears "Scout, agent, for Asha Rao".
 
 <ComponentPreview
@@ -227,8 +231,6 @@ you know; return `null` for the standard card. The element you return renders on
 is open, and `close` shuts the card before you navigate away.
 
 ```tsx
-import { AgentCard, agentOf } from "@/components/ui/agent-name";
-
 <PersonHoverCardProvider
   value={{
     card: (person, close) =>
@@ -244,8 +246,81 @@ import { AgentCard, agentOf } from "@/components/ui/agent-name";
   }}
 >
   {app}
-</PersonHoverCardProvider>;
+</PersonHoverCardProvider>
 ```
+
+## Agent names
+
+```tsx
+import { AgentName, type Agent } from "@/components/ui/person-hover-card";
+
+const scout: Agent = { id: "a1", name: "Scout", face, status: "active" };
+
+<AgentName agent={scout} forPerson={manoj} />;
+```
+
+Every screen names an agent through `AgentName`, as it names a person through `PersonName` (see
+[Names](/docs/guides/names)). The name underlines on hover, with no change of colour, and opens the
+agent's card on hover, on keyboard focus or on a tap. A row carries the agent's `id`, `name`,
+`face` and `status`; the card's own facts (`description`, `maintainers`, `canOpen`) are filled when
+it opens. An agent with no `id` is its name with no card. `PersonName` given a `Person` with
+`kind: "agent"` draws it through `AgentName` (`agentOf` turns the one into the other), so a feed of
+people and agents needs no branch of its own. For plain text — a notice, an email — use
+`plainAgentName` from `lib/person-name`.
+
+<ComponentPreview
+  name="agentName"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+### What AgentName owns
+
+- Owns: the agent's name, its Removed state, "agent, for person", and `AgentCard`.
+- Does not own: the agent's facts (the host loads them when the card opens and passes them in
+  `agent`), or its work on a record (`AgentPanel`, and the card's children).
+- A host's `PersonHoverCardProvider` may draw the card instead, with the facts it loads; the
+  name's trigger is `NameCard`. Inside a link, a button or a picker
+  option, `NoNameCards` keeps the name plain text.
+
+### Agent name states
+
+`variant` says where the name sits: `sentence` in running text inherits the text's colour and
+weight, `compact` in a chip or meta line inherits too, and `row` in a list row is medium weight
+in the foreground (`showAvatar` puts the agent's face before it). A removed agent
+(`status: "removed"`) reads muted, with "(Removed)" in a sentence and an outlined "Removed" badge
+in `compact` and `row`. `loading` is a placeholder the width of a name; `agent={null}` reads
+"Someone" in muted text, with no card.
+
+<ComponentPreview
+  name="agentNameStates"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+### Agent, for person
+
+`forPerson` writes "Scout, for Manoj Kumar": two names, the agent's opening the agent's card and
+the person's (a `PersonName`) opening theirs. In a `row` the person's name reads `compact`.
+
+<ComponentPreview
+  name="agentNameForPerson"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+### The agent card
+
+`AgentCard`, in this order: the face at 40px with the name beside it (and `kindLabel` or `badges`
+after it); what it does, on one line (the rest in a tooltip); "Maintainers" and their names, each a
+`PersonName` (a built-in agent has none, and the line is absent); then **Open agent**, only when
+the viewer may open it (`canOpen: true`). With `canOpen: false` the card shows the face and the
+name only, plus what the host adds (`children`, `footer`). While `canOpen` is undefined the facts are loading: the face and name over a
+two-line placeholder. A removed agent's card says "This agent was removed." with no Open agent.
+Open agent is a link with `href` (through `linkRender` for a router link) or a button with
+`onOpenAgent`; what a place knows about the agent's work on it goes in the card's children.
+
+<ComponentPreview
+  name="agentNameCard"
+  file="components/preview/person-hover-card.tsx"
+/>
 
 ## API Reference
 
@@ -263,6 +338,27 @@ import { AgentCard, agentOf } from "@/components/ui/agent-name";
   name="PersonCardProps"
 />
 
+### AgentName
+
+<ApiTable
+  path="../../packages/ui/registry/ui/person-hover-card.tsx"
+  name="AgentNameProps"
+/>
+
+### Agent
+
+<ApiTable
+  path="../../packages/ui/registry/ui/person-hover-card.tsx"
+  name="Agent"
+/>
+
+### AgentCard
+
+<ApiTable
+  path="../../packages/ui/registry/ui/person-hover-card.tsx"
+  name="AgentCardProps"
+/>
+
 ### PersonAvatar
 
 `PersonAvatar` and the `Person` shape live in the `person-avatar` item, which this one installs.
@@ -277,6 +373,9 @@ import { AgentCard, agentOf } from "@/components/ui/agent-name";
 - `PersonHoverCard` is a round button named by the person (or, with `trigger="name"`,
   a text button whose name is the visible name); its card opens on hover and on keyboard focus, a
   tap toggles it, and <kbd>Esc</kbd> closes it.
+- `AgentName` is an inline text button whose name is the visible name followed by ", agent", so
+  "agent" is never told by the face or colour alone and speech input matches the visible text.
+  Enter on a focused name steps into its open card, so Open agent is reachable by keyboard.
 - The email in the card is a button named "Copy asha@acme.com"; a click copies it and a toast says
   "Email copied".
 - An agent is never told apart by shape alone: `PersonName` and `personAccessibleName` say
@@ -296,4 +395,14 @@ import { AgentCard, agentOf } from "@/components/ui/agent-name";
 <DoDont
   do="Pass an email only for people with an account; a free-text participant is just a name."
   dont="Put actions in the hover card, such as Message — it is a preview."
+/>
+
+<DoDont
+  do="Name every agent with AgentName, and an agent acting for someone with forPerson."
+  dont='Print the name as plain text, or write "Scout for Manoj" as one string.'
+/>
+
+<DoDont
+  do="Pass canOpen only once the card's read has answered; leave it undefined while it loads."
+  dont="Show Open agent to a viewer who may not open the agent."
 />

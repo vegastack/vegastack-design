@@ -410,9 +410,9 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/text-edit",
@@ -446,8 +446,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/skeleton"
       ],
@@ -505,7 +505,6 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/switch",
         "@vegastack/use-list-nav"
@@ -3226,6 +3225,11 @@
           "path": "packages/ui/registry/ui/field-cell.tsx",
           "type": "registry:ui",
           "target": "@ui/field-cell.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "type": "registry:ui",
+          "target": "@ui/field-cell-contact.tsx"
         }
       ],
       "meta": {
@@ -14942,17 +14946,21 @@
       "description": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead.",
       "categories": ["data"],
       "dependencies": [
+        "@base-ui/react@^1.8.0",
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
+        "@vegastack/agent-face",
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/hover-card",
+        "@vegastack/link-provider",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
-        "@vegastack/toast"
+        "@vegastack/skeleton",
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -14962,42 +14970,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Preview a person behind their avatar (a comment's author, an activity's actor, a participant). A name alone is PersonName or AgentName, which open their own card; stacks of people are MembersStack.",
-        "whenNotToUse": "A picker of people (SearchableSelect) or a full member list (DataList).",
-        "version": "0.163.0"
-      }
-    },
-    {
-      "name": "agent-name",
-      "type": "registry:ui",
-      "title": "Agent Name",
-      "description": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
-      "categories": ["data"],
-      "dependencies": [
-        "@base-ui/react@^1.8.0",
-        "@vegastack/design@^0.40.0",
-        "@vegastack/design-tokens@^0.40.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/link-provider",
-        "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
-        "@vegastack/skeleton",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/agent-name.tsx",
-          "type": "registry:ui",
-          "target": "@ui/agent-name.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Any place that names an agent: a feed's actor, a thread header, a picker row, \"agent, for person\". Its name opens its card.",
-        "whenNotToUse": "A person (PersonName), plain text such as a notice or an email (plainAgentName), or an agent's working panel on a record (AgentPanel).",
+        "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
+        "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.163.0"
       }
     },
@@ -15013,7 +14987,6 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
@@ -15300,10 +15273,8 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/agent-name",
         "@vegastack/avatar",
         "@vegastack/badge",
-        "@vegastack/person-hover-card",
         "@vegastack/skeleton"
       ],
       "files": [
@@ -15334,12 +15305,11 @@
         "@vegastack/button",
         "@vegastack/card",
         "@vegastack/collapsible",
+        "@vegastack/disclosure-trigger",
         "@vegastack/item",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -18551,11 +18521,11 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
         "@vegastack/skeleton"

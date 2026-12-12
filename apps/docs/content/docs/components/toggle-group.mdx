@@ -217,6 +217,34 @@ and a joined group's ends, become capsules (the group carries `capsule-scope`, a
 </ToggleGroup>
 ```
 
+### Solid
+
+`variant="solid"` fills a chosen item with solid ink — a week's day chips, where each pressed day
+must read at a glance. The focus tint cannot show on that fill, so while an item has keyboard focus
+a bar in the label's own ink runs across its foot: the cue for every item of a solid group, pressed
+or not, and never a ring (FOC-13) or a border change (FOC-14). Against the unfocused item it
+measures 12:1 or more in both themes.
+
+<ComponentPreview
+  name="toggleGroupSolid"
+  file="components/preview/toggle-group.tsx"
+/>
+
+```tsx
+<ToggleGroup
+  variant="solid"
+  spacing={1}
+  multiple
+  value={days}
+  onValueChange={setDays}
+>
+  <ToggleGroupItem value="1" aria-label="Monday" className="w-8 px-0">
+    M
+  </ToggleGroupItem>
+  …
+</ToggleGroup>
+```
+
 ## API Reference
 
 ### ToggleGroup

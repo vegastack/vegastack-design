@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.164.0 sha256-oUT2GE8r0V5DjVGFmSvAzrCkOGLuIDaM/B/K89OqBnU=
+// @vegastack field-cell@0.164.0 sha256-yY/QwDlRvW19mersKB4FxVbNIADVUTeF2JCyupkUIU4=
 
 "use client";
 
@@ -30,17 +30,14 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { AddressInput } from "@/components/ui/address-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ContactValue } from "@/components/ui/contact-value";
 import { DatePicker, DateTimePicker } from "@/components/ui/date-picker";
 import {
   EditableCell,
   type EditableCellMove,
 } from "@/components/ui/editable-cell";
-import { EmailInput } from "@/components/ui/email-input";
 import { InlineChip, useInlineChipResolver } from "@/components/ui/inline-chip";
 import { Input } from "@/components/ui/input";
 import { NumberField } from "@/components/ui/number-field";
@@ -50,10 +47,10 @@ import {
   type PeoplePickerOption,
   type PeoplePickerSearch,
 } from "@/components/ui/people-picker";
-import { PersonAvatar, PersonName } from "@/components/ui/person-avatar";
-import { NoNameCards } from "@/components/ui/person-hover-card";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { plainName } from "@/lib/person-name";
-import { PhoneInput, type PhoneInputValue } from "@/components/ui/phone-input";
 import {
   PropertyLabel,
   PropertyRow,
@@ -65,7 +62,6 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { useDateFormat, useTimeZone } from "@/components/ui/relative-time";
-import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -102,16 +98,7 @@ import {
   zonedToday,
   type DateFormat,
 } from "@/lib/date-time";
-import {
-  countries,
-  formatAddress,
-  formatPhone,
-  normaliseEmail,
-  parsePhone,
-  phoneCountry,
-  type AddressValue,
-  type CountryCode,
-} from "@/lib/contact-values";
+import type { AddressValue, CountryCode } from "@/lib/contact-values";
 import { FileKindTile } from "@/lib/file-kind";
 import { typedFirstLine } from "@/lib/text-edit-grammar";
 
@@ -593,39 +580,6 @@ function safeHttp(value: string): string | null {
   }
 }
 
-/**
- * A stored phone's parts: `+919822041234` or `+919822041234;ext=14` (the RFC 3966 extension), or a
- * typed number that reads in `defaultCountry`. `null` when it doesn't parse (it needs repair).
- */
-function storedPhone(
-  value: string,
-  defaultCountry?: CountryCode,
-): { e164: string; ext?: string } | null {
-  const [number = "", ext, ...rest] = value.split(";ext=");
-  if (rest.length > 0 || (ext !== undefined && !/^\d+$/.test(ext))) return null;
-  const parsed = parsePhone(number, defaultCountry);
-  if (!parsed.ok) return null;
-  const extension = ext ?? parsed.ext;
-  return extension
-    ? { e164: parsed.e164, ext: extension }
-    : { e164: parsed.e164 };
-}
-
-/**
- * A number that didn't parse, with the chosen country's dial code in front, so the field's own
- * check reads it in that country and not the field's default.
- */
-function withDialCode(text: string, country?: CountryCode): string {
-  if (!country || text.trim().startsWith("+")) return text;
-  const dial = countries().find((c) => c.code === country)?.dial;
-  return dial ? `+${dial} ${text.trim()}` : text;
-}
-
-/** A phone as the field stores it: E.164, with `;ext=` when it has an extension. */
-function phoneValue(p: { e164: string; ext?: string }): string {
-  return p.ext ? `${p.e164};ext=${p.ext}` : p.e164;
-}
-
 /** An address with nothing in it but its country. */
 function emptyAddress(a: AddressValue): boolean {
   return (
@@ -647,20 +601,61 @@ function isAddress(value: FieldValue): value is AddressValue {
   );
 }
 
-/**
- * Whether a text value is valid for its type: a URL is http(s), an email and a phone pass the
- * shared checks (`contact-values`, the server's own); anything else is.
- */
-export function isValidFieldText(
-  type: FieldType,
-  value: string,
-  opts: { defaultCountry?: CountryCode } = {},
-): boolean {
-  if (value === "") return true;
-  if (type === "url") return safeHttp(value) != null;
-  if (type === "email") return normaliseEmail(value).ok;
-  if (type === "phone") return storedPhone(value, opts.defaultCountry) != null;
-  return true;
+/** Whether a URL field's text is valid: empty, or an http(s) address. */
+function isValidUrlText(value: string): boolean {
+  return value === "" || safeHttp(value) != null;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Contact values load on demand
+ *
+ * Phones, emails, URLs and addresses show and edit through `field-cell-contact`, which reads
+ * `libphonenumber-js` and the contact inputs. It loads the first time such a value is drawn, so a
+ * table or record without one never downloads them (the web app's per-route bundle budget).
+ * ----------------------------------------------------------------------------------------------*/
+
+const loadContact = () => import("@/components/ui/field-cell-contact");
+type ContactKit = Awaited<ReturnType<typeof loadContact>>;
+let contactKit: ContactKit | null = null;
+let contactLoading: Promise<ContactKit> | null = null;
+
+function loadContactKit(): Promise<ContactKit> {
+  contactLoading ??= loadContact().then((kit) => (contactKit = kit));
+  return contactLoading;
+}
+
+/** The contact part once it has loaded (it starts loading on first use), else `null`. */
+function useContactKit(needed: boolean): ContactKit | null {
+  const [kit, setKit] = React.useState<ContactKit | null>(contactKit);
+  React.useEffect(() => {
+    if (!needed || kit) return;
+    let live = true;
+    void loadContactKit().then((next) => {
+      if (live) setKit(next);
+    });
+    return () => {
+      live = false;
+    };
+  }, [needed, kit]);
+  return kit;
+}
+
+/** The field types `field-cell-contact` shows and edits. */
+const CONTACT_TYPES: ReadonlySet<FieldType> = new Set([
+  "url",
+  "email",
+  "phone",
+  "address",
+]);
+
+/** An editor's place while its contact part loads: the height of an input. */
+function ContactInputLoading({ className }: { className?: string }) {
+  return (
+    <Skeleton
+      data-slot="field-input-loading"
+      className={cn("h-8 w-full rounded-control", className)}
+    />
+  );
 }
 
 /** What a link target may show: its name when the reader can reach it, else only its state. */
@@ -925,6 +920,7 @@ export function FieldCellDisplay({
 }: FieldCellDisplayProps) {
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
+  const contact = useContactKit(CONTACT_TYPES.has(type));
   const cell = variant === "cell";
   // Inside a grid the cell is the tab stop (`TruncationFocusProvider focusable={false}`); a
   // standalone display's checkbox and links are reachable themselves.
@@ -1239,36 +1235,30 @@ export function FieldCellDisplay({
     case "email":
     case "phone": {
       if (typeof value !== "string" || value === "") return empty;
-      const phone =
-        type === "phone" ? storedPhone(value, config.defaultCountry) : null;
-      const link =
-        type === "url" ? (
-          safeHttp(value) ? (
-            <ContactValue kind="url" value={value} tabIndex={tabIndex} />
-          ) : null
-        ) : type === "email" ? (
-          normaliseEmail(value).ok ? (
-            <ContactValue
-              kind="email"
-              value={value.trim()}
-              tabIndex={tabIndex}
-            />
-          ) : null
-        ) : (
-          <ContactValue
-            kind="phone"
-            value={phone ?? { e164: value }}
-            homeCountry={config.defaultCountry}
-            needsRepair={phone ? undefined : { text: value }}
-            tabIndex={tabIndex}
-          />
-        );
-      return root(link ?? <TruncatedText>{value}</TruncatedText>);
+      // Until the contact part loads (and for a URL that isn't http(s)), the text as stored.
+      const plain = <TruncatedText>{value}</TruncatedText>;
+      if (!contact || (type === "url" && !safeHttp(value))) return root(plain);
+      return root(
+        <contact.FieldContactDisplay
+          type={type}
+          value={value}
+          defaultCountry={config.defaultCountry}
+          tabIndex={tabIndex}
+        />,
+      );
     }
     case "address": {
       if (!isAddress(value)) return empty;
       return root(
-        <ContactValue kind="address" value={value} tabIndex={tabIndex} />,
+        contact ? (
+          <contact.FieldContactDisplay
+            type="address"
+            value={value}
+            tabIndex={tabIndex}
+          />
+        ) : (
+          <Skeleton className="h-3.5 w-[16ch] max-w-full" />
+        ),
       );
     }
     default:
@@ -1315,82 +1305,6 @@ function LongTextLimit({
       ) : null}
       <FieldCounter value={text} maxLength={config.maxLength} />
     </div>
-  );
-}
-
-/**
- * A phone field's input: `PhoneInput` over the stored value. It reports the stored form
- * (`+919822041234`, `;ext=14` with an extension) as soon as the typed text reads as a number in
- * the chosen country, else the text as typed, which the field's check marks invalid.
- */
-function PhoneFieldInput({
-  value,
-  onChange,
-  defaultCountry,
-  invalid,
-  cell,
-  className,
-  ...props
-}: {
-  value: FieldValue;
-  onChange: (value: FieldValue) => void;
-  defaultCountry?: CountryCode;
-  invalid: boolean;
-  cell: boolean;
-  className?: string;
-  id?: string;
-  "aria-label"?: string;
-  "aria-describedby"?: string;
-  disabled: boolean;
-  autoFocus: boolean;
-  placeholder?: string;
-}) {
-  const stored = typeof value === "string" ? value : "";
-  const shown = (text: string): PhoneInputValue => {
-    const phone = storedPhone(text, defaultCountry);
-    return phone
-      ? {
-          text: formatPhone(phone.e164, {
-            homeCountry: defaultCountry,
-            ext: phone.ext,
-          }),
-          country: phoneCountry(phone.e164),
-        }
-      : { text };
-  };
-  const [draft, setDraft] = React.useState<PhoneInputValue>(() =>
-    shown(stored),
-  );
-  const [reported, setReported] = React.useState(stored);
-  // A value from outside — not the one this field reported — replaces the text.
-  if (stored !== reported) {
-    setReported(stored);
-    setDraft(shown(stored));
-  }
-  return (
-    <PhoneInput
-      {...props}
-      value={draft}
-      defaultCountry={defaultCountry}
-      aria-invalid={
-        invalid || !isValidFieldText("phone", stored, { defaultCountry })
-      }
-      // A grid cell has no room for a message line: its text turns red.
-      error={cell ? null : undefined}
-      className={className}
-      onChange={(next) => {
-        setDraft(next);
-        const parsed = parsePhone(next.text, next.country ?? defaultCountry);
-        const out =
-          next.text.trim() === ""
-            ? ""
-            : parsed.ok
-              ? phoneValue(parsed)
-              : withDialCode(next.text, next.country);
-        setReported(out);
-        onChange(out || null);
-      }}
-    />
   );
 }
 
@@ -1562,6 +1476,7 @@ export function FieldInput({
   variant = "default",
 }: FieldInputProps) {
   const limitId = React.useId();
+  const contact = useContactKit(CONTACT_TYPES.has(type));
   const a11y = {
     id,
     "aria-label": ariaLabel,
@@ -1590,7 +1505,7 @@ export function FieldInput({
     case "text":
     case "url": {
       const text = typeof value === "string" ? value : "";
-      const bad = !isValidFieldText(type, text);
+      const bad = type === "url" && !isValidUrlText(text);
       return (
         <Input
           {...a11y}
@@ -1607,10 +1522,11 @@ export function FieldInput({
     }
     case "email": {
       const text = typeof value === "string" ? value : "";
+      if (!contact) return <ContactInputLoading className={className} />;
       return (
-        <EmailInput
+        <contact.EmailFieldInput
           {...a11y}
-          aria-invalid={invalid || !isValidFieldText(type, text) || undefined}
+          invalid={invalid}
           // A grid cell has no room for a message line: its text turns red.
           error={variant === "cell" ? null : undefined}
           placeholder={config.placeholder}
@@ -1622,9 +1538,10 @@ export function FieldInput({
       );
     }
     case "phone":
+      if (!contact) return <ContactInputLoading className={className} />;
       return (
-        <PhoneFieldInput
-          value={value}
+        <contact.PhoneFieldInput
+          value={typeof value === "string" ? value : ""}
           onChange={onChange}
           defaultCountry={config.defaultCountry}
           id={id}
@@ -1647,12 +1564,16 @@ export function FieldInput({
           aria-describedby={describedBy}
           className={className}
         >
-          <AddressInput
-            value={isAddress(value) ? value : undefined}
-            defaultCountry={config.defaultCountry}
-            disabled={disabled}
-            onChange={onChange}
-          />
+          {contact ? (
+            <contact.AddressFieldInput
+              value={isAddress(value) ? value : undefined}
+              defaultCountry={config.defaultCountry}
+              disabled={disabled}
+              onChange={onChange}
+            />
+          ) : (
+            <ContactInputLoading />
+          )}
         </div>
       );
     case "long_text": {
@@ -2518,7 +2439,25 @@ function inOwnPopup(root: Element, node: Element | null) {
  *   config={{ options }} onCommit={(v) => { save(row.id, "status", v); cancel(); }}
  *   onCancel={cancel} />
  */
-export function FieldCellEditor({
+export function FieldCellEditor(props: FieldCellEditorProps) {
+  const contactType = CONTACT_TYPES.has(props.type);
+  const contact = useContactKit(contactType);
+  // A contact editor mounts once its part has loaded, so it takes focus and the typed key as it
+  // opens. A grid has drawn the value first, which started the load: this wait is rare and short.
+  if (contactType && !contact)
+    return (
+      <span
+        data-slot="field-cell-editor"
+        data-type={props.type}
+        className="relative flex min-w-0 flex-1 items-center"
+      >
+        <Skeleton className="h-4 w-3/4" />
+      </span>
+    );
+  return <FieldCellEditorBody {...props} contact={contact} />;
+}
+
+function FieldCellEditorBody({
   type,
   value,
   config = {},
@@ -2527,7 +2466,8 @@ export function FieldCellEditor({
   label,
   seed,
   variant = "default",
-}: FieldCellEditorProps) {
+  contact,
+}: FieldCellEditorProps & { contact: ContactKit | null }) {
   const cell = variant === "cell";
   // A cell's text and number are edited as text: a number's draft is what was typed.
   const cellText = cell && type === "text";
@@ -2692,9 +2632,13 @@ export function FieldCellEditor({
     : cellNumber
       ? typedNumber !== undefined
       : typeof draft !== "string" ||
-        isValidFieldText(type, draft, {
-          defaultCountry: config.defaultCountry,
-        });
+        (type === "url"
+          ? isValidUrlText(draft)
+          : type === "email" || type === "phone"
+            ? contact?.isValidContactText(type, draft, {
+                defaultCountry: config.defaultCountry,
+              }) === true
+            : true);
   // What a drafted editor commits: a typed date commits the day it names (empty clears it), a
   // cell's number the number typed, a cell's text nothing when it is empty.
   const out: FieldValue = typedDate
@@ -2758,15 +2702,17 @@ export function FieldCellEditor({
         >
           <PopoverAnchor />
           <span className="min-w-0 truncate">
-            {address ? formatAddress(address).join(", ") : ""}
+            {address && contact ? <contact.AddressText value={address} /> : ""}
           </span>
         </span>
         <PopoverContent align="start" className="w-96">
-          <AddressInput
-            value={address}
-            defaultCountry={config.defaultCountry}
-            onChange={setDraft}
-          />
+          {contact ? (
+            <contact.AddressFieldInput
+              value={address}
+              defaultCountry={config.defaultCountry}
+              onChange={setDraft}
+            />
+          ) : null}
         </PopoverContent>
       </Popover>
     );
