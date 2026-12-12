@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.158.7 sha256-hYuYq/jsGo+FmM21fPDruLhhuItSl6QoHDKYbwNiOeg=
+// @vegastack status-glyph@0.160.0 sha256-mo/c6+SVfWqfMG7bokYe8Js+xNuI0sn2ivwvFqjnwV0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

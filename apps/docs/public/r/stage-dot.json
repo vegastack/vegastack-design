@@ -4,8 +4,8 @@
   "title": "Stage Dot",
   "description": "An 8px dot in a stage's hue, beside the stage's name in a list, on a board card or in an outline badge.",
   "dependencies": [
-    "@vegastack/design@^0.38.0",
-    "@vegastack/design-tokens@^0.38.0"
+    "@vegastack/design@^0.40.0",
+    "@vegastack/design-tokens@^0.40.0"
   ],
   "registryDependencies": [
     "@vegastack/chip"
@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/stage-dot.tsx",
-      "content": "// @vegastack stage-dot@0.158.7 sha256-7wP5bNAMUXHfOK/Vlw1Rv/asILTZYYGf9bw4F0eyweY=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport type { ChipHue } from \"@/components/ui/chip\";\n\n/** The fill of each hue. Static literals, so the Tailwind scanner sees every string. */\nconst HUE_FILL: Record<ChipHue, string> = {\n  neutral: \"bg-muted-foreground\",\n  blue: \"bg-tag-blue\",\n  cyan: \"bg-tag-cyan\",\n  green: \"bg-tag-green\",\n  lime: \"bg-tag-lime\",\n  yellow: \"bg-tag-yellow\",\n  orange: \"bg-tag-orange\",\n  red: \"bg-tag-red\",\n  pink: \"bg-tag-pink\",\n  magenta: \"bg-tag-magenta\",\n  purple: \"bg-tag-purple\",\n  gray: \"bg-tag-gray\",\n};\n\n/** Props accepted by `StageDot`. */\nexport interface StageDotProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /** The stage's colour: one of the tag hues, or `neutral`. */\n  hue: ChipHue;\n  /**\n   * The stage's name, when the dot stands alone. Given, the dot is `role=\"img\"` with this name;\n   * omitted, it is decorative (`aria-hidden`) and the name beside it says the stage.\n   * @default undefined\n   */\n  label?: string;\n}\n\n/**\n * `StageDot` — an 8px dot in a stage's hue (a deal stage, an option's colour). A stage in a list or\n * on a board card is a `StageDot` beside its name; an outlined stage badge is `Badge\n * variant=\"outline\"` with a `StageDot` inside. Server-safe.\n *\n * @example\n * <span className=\"flex items-center gap-2\"><StageDot hue=\"green\" />Proposal</span>\n */\nexport function StageDot({ hue, label, className, ...props }: StageDotProps) {\n  return (\n    <span\n      data-slot=\"stage-dot\"\n      data-hue={hue}\n      className={cn(\n        \"inline-block size-2 shrink-0 rounded-full\",\n        HUE_FILL[hue],\n        className,\n      )}\n      {...(label\n        ? { role: \"img\", \"aria-label\": label }\n        : { \"aria-hidden\": true })}\n      {...props}\n    />\n  );\n}\n",
+      "content": "// @vegastack stage-dot@0.160.0 sha256-I9U19opR+hsCN6HGwuOf9/cq9kJhuEArw36YXumbs8k=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport type { ChipHue } from \"@/components/ui/chip\";\n\n/** The fill of each hue. Static literals, so the Tailwind scanner sees every string. */\nconst HUE_FILL: Record<ChipHue, string> = {\n  neutral: \"bg-muted-foreground\",\n  blue: \"bg-tag-blue\",\n  cyan: \"bg-tag-cyan\",\n  green: \"bg-tag-green\",\n  lime: \"bg-tag-lime\",\n  yellow: \"bg-tag-yellow\",\n  orange: \"bg-tag-orange\",\n  red: \"bg-tag-red\",\n  pink: \"bg-tag-pink\",\n  magenta: \"bg-tag-magenta\",\n  purple: \"bg-tag-purple\",\n  gray: \"bg-tag-gray\",\n};\n\n/** Props accepted by `StageDot`. */\nexport interface StageDotProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /** The stage's colour: one of the tag hues, or `neutral`. */\n  hue: ChipHue;\n  /**\n   * The stage's name, when the dot stands alone. Given, the dot is `role=\"img\"` with this name;\n   * omitted, it is decorative (`aria-hidden`) and the name beside it says the stage.\n   * @default undefined\n   */\n  label?: string;\n}\n\n/**\n * `StageDot` — an 8px dot in a stage's hue (a deal stage, an option's colour). A stage in a list or\n * on a board card is a `StageDot` beside its name; an outlined stage badge is `Badge\n * variant=\"outline\"` with a `StageDot` inside. Server-safe.\n *\n * @example\n * <span className=\"flex items-center gap-2\"><StageDot hue=\"green\" />Proposal</span>\n */\nexport function StageDot({ hue, label, className, ...props }: StageDotProps) {\n  return (\n    <span\n      data-slot=\"stage-dot\"\n      data-hue={hue}\n      className={cn(\n        \"inline-block size-2 shrink-0 rounded-full\",\n        HUE_FILL[hue],\n        className,\n      )}\n      {...(label\n        ? { role: \"img\", \"aria-label\": label }\n        : { \"aria-hidden\": true })}\n      {...props}\n    />\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/stage-dot.tsx"
     }
@@ -21,8 +21,8 @@
   "meta": {
     "whenToUse": "Marking a deal stage or an option's colour beside its name.",
     "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
-    "version": "0.158.7",
-    "integrity": "sha256-7wP5bNAMUXHfOK/Vlw1Rv/asILTZYYGf9bw4F0eyweY="
+    "version": "0.160.0",
+    "integrity": "sha256-I9U19opR+hsCN6HGwuOf9/cq9kJhuEArw36YXumbs8k="
   },
   "categories": [
     "data-display"

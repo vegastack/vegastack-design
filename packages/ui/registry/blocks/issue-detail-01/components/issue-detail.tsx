@@ -1,4 +1,4 @@
-// @vegastack issue-detail-01@0.158.7 sha256-qtX7eGAJsnYxZCD3+Fbx+sUYhIE8wOr3AvHQWafQ8RQ=
+// @vegastack issue-detail-01@0.160.0 sha256-/7yuRTQ39bZBhe05jsetIHMEcspV80sRvADocaYK2xg=
 
 "use client";
 

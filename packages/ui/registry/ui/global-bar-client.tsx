@@ -1,4 +1,4 @@
-// @vegastack global-bar@0.158.7 sha256-FEwuvrfqhTJ88P9UL8Wf1Z047jNZcXvXx5cU7Z6s+vE=
+// @vegastack global-bar@0.160.0 sha256-YmbDti6RIvnuN200MDLKqRS6l6YSJUOd74Y3bTYyn3M=
 
 "use client";
 

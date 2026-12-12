@@ -1,4 +1,4 @@
-// @vegastack library-01@0.158.7 sha256-i8X/iPDyx4xFl6q8Mjgt9PzOelexkjzkxjasdOfBo7I=
+// @vegastack library-01@0.160.0 sha256-Fi8qYjVpmZR1VDL5jHKz+F9kBIvd46PSOx9rR27GcrU=
 
 /** One item in the library: a folder, a page or a file, with its place in the tree. */
 export interface LibraryItem {

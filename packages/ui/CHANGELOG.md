@@ -1,5 +1,17 @@
 # @vegastack/ui
 
+## 0.160.0
+
+### Minor Changes
+
+- [#1142](https://github.com/vegastack/vegastack-design/pull/1142) [`8c9c45e`](https://github.com/vegastack/vegastack-design/commit/8c9c45e84457419ef48222e1ed22a6f523d161a6) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **StatusIcon** draws a status by its group, in its colour (COL-30): `group` (triage, backlog, unstarted, planned, started, completed, canceled, open, won, lost, new, working, qualified, disqualified, active, inactive), `semanticKey` (`in_review`, `duplicate`, `paused` draw their own glyph) and `hue` (the glyph takes `text-tag-{hue}-text`). The `status` prop and its keys are gone, `blocked` and `cancelled` with them: `todo` is `group="unstarted"`, `progress` `group="started"`, `review` `group="started" semanticKey="in_review"`, `done` `group="completed"`, `duplicate` `group="canceled" semanticKey="duplicate"`, `paused` `group="planned" semanticKey="paused"`. 🧩 **OptionListEditor** is the one editor for every option list: `variant="page"`, `reorderable`, option states (selectable, inactive, retired), usage, semantic-key badges, the row menu (Rename, Colour, Deactivate, Merge into…, See what uses it, Delete) through `onOptionAction`, `locked`, `minOne`, `error`, loading, empty and disabled; today's props render as before. New **OptionMergeDialog**, **StatusGroupEditor** with **StatusDeleteDialog**, and **StageDot** (an 8px stage dot). 🔧 Gray is a hue (COL-29): new `tag-gray`, `tag-gray-subtle` and `tag-gray-text` tokens, `ChipHue` and `HUE_COLORS` gain `gray`.
+
+### Patch Changes
+
+- Updated dependencies [[`8c9c45e`](https://github.com/vegastack/vegastack-design/commit/8c9c45e84457419ef48222e1ed22a6f523d161a6)]:
+  - @vegastack/design-tokens@0.40.0
+  - @vegastack/design@0.40.0
+
 ## 0.159.1
 
 ### Patch Changes

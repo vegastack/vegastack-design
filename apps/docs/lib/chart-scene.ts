@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.158.7 sha256-N33X82Egs06jiUpbFv/Cf6SMZ+7PBkTjN9K12UPjPD4=
+// @vegastack chart-scene@0.160.0 sha256-Uj65AZC+uKNKvQg2SMRO05b3vVCh49SCBt9KdKaCwkU=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";

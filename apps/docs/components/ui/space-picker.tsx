@@ -1,4 +1,4 @@
-// @vegastack space-picker@0.158.7 sha256-63zERB4OcDW4wDHNmjRnGPdeuxQPlZjDOyIm8/AA3ho=
+// @vegastack space-picker@0.160.0 sha256-ZNd8u+7vM9gc7T2Jl+9YWDv6Zk3C/laEoYwESq47goE=
 
 "use client";
 

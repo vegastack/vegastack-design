@@ -1,4 +1,4 @@
-// @vegastack context-panel@0.158.7 sha256-hEZ0QAcqrMUFcoigiuWrKFlEYmFoXadUDkrDO7FkfGI=
+// @vegastack context-panel@0.160.0 sha256-0OyNEEczLOyVXjFYvTXpYXXN7DIYZdjSAQvHSktvf8Y=
 
 "use client";
 
