@@ -1227,7 +1227,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.165.0",
-        "integrity": "sha256-Awmrm+ddMP6TONznpEjfDj3laJRrnGPEIr2GmrCziek="
+        "integrity": "sha256-fTeZrES3c4/qiFm86SUXCQKaC1aexEo6jkA1A8QVe9g="
       }
     },
     {
@@ -18333,7 +18333,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.165.0",
-        "integrity": "sha256-5USrx2jgTpqDKqLR1yHfxhMgb5iBg9HF0m6SIBCIaDY="
+        "integrity": "sha256-dF59i0FhyxWI2mbcHcPMMMDKhVzrVO4/R5UWjfRpwho="
       }
     },
     {
@@ -18377,7 +18377,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.165.0",
-        "integrity": "sha256-2iF42rYmpO4dk6h036vfKlMYG6EsFo+eLo7+7aBtUJc="
+        "integrity": "sha256-WfogM+AJ55956gEqPUhncFX8BZiQtJW1t/EVqq1TGEg="
       }
     },
     {
@@ -21838,7 +21838,7 @@
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
         "version": "0.162.0",
-        "integrity": "sha256-Xuui8YtIXrwCiK28l/vMPTJEyPcXKn4Cjn5Wq8M5doM="
+        "integrity": "sha256-CTzWqKcfs6r93GHLrlnCXk9x0m1PJ26KX2nPNfyK8AQ="
       }
     },
     {

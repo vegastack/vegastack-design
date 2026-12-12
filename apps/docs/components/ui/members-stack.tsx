@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.165.0 sha256-5USrx2jgTpqDKqLR1yHfxhMgb5iBg9HF0m6SIBCIaDY=
+// @vegastack members-stack@0.165.0 sha256-dF59i0FhyxWI2mbcHcPMMMDKhVzrVO4/R5UWjfRpwho=
 
 "use client";
 
@@ -13,8 +13,7 @@ import {
   PersonAvatar,
   type Person,
 } from "@/components/ui/person-avatar";
-import { PersonName } from "@/components/ui/person-hover-card";
-import { PersonCard } from "@/components/ui/person-card";
+import { LazyPersonCard, PersonName } from "@/components/ui/person-hover-card";
 import {
   Popover,
   PopoverContent,
@@ -351,7 +350,7 @@ export function MembersStack({
           >
             {ordered.map((person, i) => (
               <li key={`${person.id ?? person.name}-${i}`}>
-                <PersonCard person={person} layout="row" />
+                <LazyPersonCard person={person} layout="row" />
               </li>
             ))}
           </ul>

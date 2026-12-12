@@ -1,4 +1,4 @@
-// @vegastack board-card@0.165.0 sha256-Awmrm+ddMP6TONznpEjfDj3laJRrnGPEIr2GmrCziek=
+// @vegastack board-card@0.165.0 sha256-fTeZrES3c4/qiFm86SUXCQKaC1aexEo6jkA1A8QVe9g=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { AppLink } from "@/components/ui/link-provider";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@vegastack/design";
+import { LazyPersonCard } from "@/components/ui/person-hover-card";
 import {
   dayDelta,
   formatDueLabel,
@@ -23,7 +24,6 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
-import { PersonCard } from "@/components/ui/person-card";
 
 /* ---
 `BoardCard` is the content of one card on a `Board` lane (a task, a deal, a ticket): a round
@@ -502,7 +502,7 @@ export function BoardCard({
                         <span className="sr-only">{assignee.name}</span>
                       </HoverCardTrigger>
                       <HoverCardContent align="start" className="w-60 p-2">
-                        <PersonCard person={assignee} />
+                        <LazyPersonCard person={assignee} />
                       </HoverCardContent>
                     </HoverCard>
                   ) : null}

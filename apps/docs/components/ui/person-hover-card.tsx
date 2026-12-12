@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.165.0 sha256-2iF42rYmpO4dk6h036vfKlMYG6EsFo+eLo7+7aBtUJc=
+// @vegastack person-hover-card@0.165.0 sha256-WfogM+AJ55956gEqPUhncFX8BZiQtJW1t/EVqq1TGEg=
 
 "use client";
 
@@ -64,7 +64,13 @@ const AgentCardBody = React.lazy(() =>
   loadCards().then((m) => ({ default: m.AgentCard })),
 );
 
-function LazyPersonCard(
+/**
+ * `LazyPersonCard` — `PersonCard`, loaded the first time it renders (a skeleton until then): for a
+ * card body inside a hover card or popover, so the page that holds it never downloads it up front.
+ *
+ * @example <LazyPersonCard person={p} />
+ */
+export function LazyPersonCard(
   props: React.ComponentProps<typeof PersonCardBody>,
 ): React.ReactNode {
   return (
@@ -74,7 +80,12 @@ function LazyPersonCard(
   );
 }
 
-function LazyAgentCard(
+/**
+ * `LazyAgentCard` — `AgentCard`, loaded the first time it renders (a skeleton until then).
+ *
+ * @example <LazyAgentCard agent={a} />
+ */
+export function LazyAgentCard(
   props: React.ComponentProps<typeof AgentCardBody>,
 ): React.ReactNode {
   return (
