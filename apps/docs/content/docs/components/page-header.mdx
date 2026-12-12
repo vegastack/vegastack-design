@@ -167,7 +167,7 @@ the page sideways, and inside a clamp it breaks too, so the ellipsis still lands
 
 ### View tabs
 
-On a **list page**, the scope tabs — whose records it shows ("My tasks | Created by me | Team") — do
+On a **list page**, the scope tabs — whose records it shows ("My tasks | Created by me | Group") — do
 not go in `tabs`: they go in the [`ListToolbar`](/docs/components/list-toolbar)'s `tabs`, on the
 toolbar row (tabs left, tools right), where they fold to a dropdown when tight. A list page passes
 no `actions` either: its main button is the toolbar's `action`. The header keeps the title,
@@ -189,7 +189,7 @@ description, meta and ⓘ (see [Lists and tables](/docs/foundations/list-toolbar
     <Tabs value={scope} onValueChange={setScope}>
       <TabsList aria-label="Tasks to show">
         <TabsTrigger value="mine">My tasks</TabsTrigger>
-        <TabsTrigger value="team">Team</TabsTrigger>
+        <TabsTrigger value="group">Group</TabsTrigger>
       </TabsList>
     </Tabs>
   }

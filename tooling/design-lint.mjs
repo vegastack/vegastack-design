@@ -627,9 +627,9 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
   [
     "registry/ui/person-hover-card.tsx",
     {
-      counts: { button: 1 },
+      counts: { button: 3 },
       rationale:
-        "`trigger=\"name\"`, the person's name as an inline text trigger inside a sentence (a comment's author, an activity's actor) — it must flow and wrap with the surrounding text, and a Button at any size paints its own inline-flex box, height and padding",
+        "`NameCard`'s trigger and `PersonHoverCard`'s `trigger=\"name\"` — a name as an inline text trigger inside a sentence (a comment's author, an activity's actor) that must flow and wrap with the surrounding text, where a Button at any size paints its own inline-flex box, height and padding — and `PersonCard`'s email, a line of muted text that copies itself on a click",
     },
   ],
   [

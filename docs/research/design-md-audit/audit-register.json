@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2ab92cae329159c7ce5810764b846399a6ce72debd443c67fcc428691907a6e4",
+  "contractSha256": "2ae58e89438430ed06b3152b0f41e0ec2bd50211a449ee9b2e3851e7058c4785",
   "expectedCounts": {
-    "totalRegistryItems": 862,
-    "components": 261,
+    "totalRegistryItems": 864,
+    "components": 262,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 35,
+    "libs": 36,
     "chartBlocks": 68
   },
   "records": [
@@ -2904,6 +2904,17 @@
         "packages/ui/registry/ui/snooze-menu.tsx"
       ],
       "docsSlug": "/docs/components/snooze-menu",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-name",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/agent-name.tsx"
+      ],
+      "docsSlug": "/docs/components/agent-name",
       "contractStatus": "reconciled"
     },
     {
@@ -9542,6 +9553,17 @@
         "packages/ui/registry/lib/undo.ts"
       ],
       "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "person-name",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/person-name.ts"
+      ],
+      "docsSlug": "/docs/guides/names",
       "contractStatus": "reconciled"
     }
   ]

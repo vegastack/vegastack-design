@@ -6,8 +6,6 @@ import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/stacking.css";
 import {
   AgentChip,
-  AgentCard,
-  AgentHoverCard,
   AgentPanel,
   AgentSlot,
   AgentStateBadge,
@@ -862,62 +860,6 @@ test("badge in a row: the word gives way first, then drops out; the name truncat
   );
 });
 
-test("hover card: name, Agent, for, provider, access, state and Open agent", async () => {
-  const onOpenAgent = vi.fn();
-  const screen = await render(
-    <AgentHoverCard agent={agent} state="working" onOpenAgent={onOpenAgent}>
-      <PersonAvatar person={{ name: "Claude Code", kind: "agent" }} />
-    </AgentHoverCard>,
-  );
-  const trigger = screen.getByRole("button", {
-    name: "Claude Code for Priya, agent",
-  });
-  await trigger.click();
-  const card = page.getByText("For Priya · claude.ai · Read & write");
-  await expect.element(card).toBeVisible();
-  await expect.element(page.getByText("Working")).toBeVisible();
-  await page.getByRole("button", { name: "Open agent" }).click();
-  expect(onOpenAgent).toHaveBeenCalledTimes(1);
-});
-
-test("hover card: the last action under the state, and AgentCard alone", async () => {
-  const screen = await render(
-    <>
-      <AgentHoverCard
-        agent={agent}
-        state="question"
-        lastAction="Which price list — v2 or the client's?"
-      >
-        <PersonAvatar person={{ name: "Claude Code", kind: "agent" }} />
-      </AgentHoverCard>
-      <AgentCard agent={{ name: "Codex" }} />
-    </>,
-  );
-  const bare = screen.container.querySelector("[data-slot=agent-hover-card]");
-  expect(bare!.textContent).not.toContain("Last action");
-  await screen
-    .getByRole("button", { name: "Claude Code for Priya, agent" })
-    .click();
-  const last = page.getByText("Which price list — v2 or the client's?");
-  await expect.element(last).toBeVisible();
-  await expect.element(page.getByText("Last action")).toBeVisible();
-  // Let the hover card finish fading in: mid-animation its text reads at partial opacity, which
-  // axe's contrast check reported under the full suite's load. The agent's face in the card moves
-  // for as long as it is open (MOT-15), so its loops don't count.
-  const inFace = (a: Animation) =>
-    ((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest?.(
-      "[data-slot=agent-face]",
-    ) != null;
-  await vi.waitFor(() =>
-    expect(
-      document
-        .getAnimations()
-        .filter((a) => a.playState === "running" && !inFace(a)),
-    ).toHaveLength(0),
-  );
-  await expectNoA11yViolations(document.body);
-});
-
 test("section: closes when the work finishes and opens when it comes back", async () => {
   const screen = await render(<AgentPanel {...base} variant="section" />);
   const trigger = screen.getByRole("button", { name: /^Agent/ });
@@ -1175,49 +1117,6 @@ test("the badge words for the added states; the ring stays for the states that n
   expect(ring("ring-approval")).toContain("ring-warning");
 });
 
-test("hover card lanyard: kind, owner, description, badges, a link to the page and the technical footer", async () => {
-  const onOpenAgent = vi.fn();
-  const screen = await render(
-    <AgentCard
-      agent={{ ...agent, provider: null, access: null }}
-      kindLabel="Connected app"
-      owner="Priya Raman's agent"
-      description="Works with Priya's access."
-      badges={<span data-testid="beta">Beta</span>}
-      footer="claude.ai · MCP · Signed in"
-      href="/agents/a1"
-      state="working"
-      onOpenAgent={onOpenAgent}
-    />,
-  );
-  const card = slot(screen.container, "agent-hover-card")!;
-  expect(slot(card, "agent-identity-kind")!.textContent).toBe("Connected app");
-  // The kind takes the purple label's place.
-  expect(slot(card, "person-agent-label")).toBeNull();
-  expect(slot(card, "agent-identity-facts")!.textContent).toBe(
-    "Priya Raman's agent",
-  );
-  expect(slot(card, "agent-hover-card-description")!.className).toContain(
-    "line-clamp-2",
-  );
-  expect(card.querySelector('[data-testid="beta"]')).not.toBeNull();
-  expect(slot(card, "agent-hover-card-footer")!.textContent).toBe(
-    "claude.ai · MCP · Signed in",
-  );
-  // The lanyard leads with a 40px face.
-  expect(
-    card
-      .querySelector<HTMLElement>('[data-slot="avatar"]')!
-      .getBoundingClientRect().width,
-  ).toBe(40);
-  const open = screen.getByRole("link", { name: "Open agent" });
-  await expect.element(open).toHaveAttribute("href", "/agents/a1");
-  open.element().addEventListener("click", (e) => e.preventDefault());
-  await open.click();
-  expect(onOpenAgent).toHaveBeenCalledTimes(1);
-  await expectNoA11yViolations(screen.container);
-});
-
 test("a section has one Stop, on its header, in every state Stop applies to", async () => {
   const screen = await render(
     <div className="flex flex-col gap-2">
@@ -1241,36 +1140,4 @@ test("a section has one Stop, on its header, in every state Stop applies to", as
     ].filter((b) => b.textContent === "Stop");
     expect(buttons).toHaveLength(1);
   }
-});
-
-test("hover card: the trigger never clips actingFor, and Enter steps into the card", async () => {
-  const screen = await render(
-    <AgentHoverCard agent={agent} href="/agents/a1">
-      <PersonAvatar
-        size="lg"
-        person={{ name: "Claude Code", kind: "agent" }}
-        actingFor={{ name: "Priya", hue: "blue" }}
-      />
-    </AgentHoverCard>,
-  );
-  const trigger = screen.getByRole("button", {
-    name: "Claude Code for Priya, agent",
-  });
-  const el = trigger.element() as HTMLElement;
-  expect(getComputedStyle(el).maskImage).toBe("none");
-  // It hugs the avatar instead of squeezing it into a fixed box.
-  expect(el.getBoundingClientRect().width).toBe(44);
-  await trigger.hover();
-  await userEvent.unhover(trigger);
-  await userEvent.tab();
-  await expect
-    .element(page.getByRole("link", { name: "Open agent" }))
-    .toBeVisible();
-  await userEvent.keyboard("{Enter}");
-  await expect
-    .element(page.getByRole("link", { name: "Open agent" }))
-    .toHaveFocus();
-  await expect
-    .element(page.getByRole("link", { name: "Open agent" }))
-    .toBeVisible();
 });

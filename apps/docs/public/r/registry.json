@@ -453,7 +453,6 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
@@ -474,7 +473,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.160.0",
-        "integrity": "sha256-sfT8KwWJ8mxkntTSuC6Nf1WO7ZpDLsH9kHjrzDXXRv0="
+        "integrity": "sha256-p4zykWl6dpizHsBycAa9VLfSRFOfWkkIdIkk530joMU="
       }
     },
     {
@@ -493,7 +492,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
         "@vegastack/select",
@@ -510,7 +508,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.160.0",
-        "integrity": "sha256-jutDJv09TR1tkS2ZseVDkv8HZGOwq++6W/9kXmcmTtU="
+        "integrity": "sha256-5ydEi9dxKymTW4wcCYKy5QBYQeX8WwKAf1pObnD529U="
       }
     },
     {
@@ -557,6 +555,7 @@
         "@vegastack/badge",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
@@ -574,7 +573,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-AYoYl8qaRaGYKI5ToSqXXtNvmbcLXH7BTPgoV/XnpLk="
+        "integrity": "sha256-8+b1IkaQF0gDMhNjf4GgP8B+WARR6hyUc5oFDeBp0+M="
       }
     },
     {
@@ -2748,6 +2747,30 @@
       }
     },
     {
+      "name": "person-name",
+      "type": "registry:lib",
+      "title": "Person Name",
+      "description": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email; plainAgentName reads \"Scout, for Manoj\". Plain functions for server and client.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/person-name.ts",
+          "type": "registry:lib",
+          "target": "@lib/person-name.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
+        "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
+        "version": "0.155.0",
+        "integrity": "sha256-nI4V6TiHU8A8nUT81oZDhz+3setOmnZvfrq/l0oqOFY="
+      }
+    },
+    {
       "name": "grid-clipboard",
       "type": "registry:lib",
       "title": "Grid Clipboard",
@@ -3602,6 +3625,8 @@
         "@vegastack/number-field",
         "@vegastack/people-picker",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/property-list",
         "@vegastack/relative-time",
@@ -3629,7 +3654,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.160.0",
-        "integrity": "sha256-i8FbPLbroiFnp1dJRQDjbHgPdHUEpf9XlDy5b1k+Wjk="
+        "integrity": "sha256-QShXJmG2yPBl2HPZrrg2bzgDr6YPmgNtgpNRxOzwGhg="
       }
     },
     {
@@ -18118,7 +18143,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.160.0",
-        "integrity": "sha256-H4toQXGCBKjZ2UuajcU7MxewNLUXB53CGNqMu/LWIHQ="
+        "integrity": "sha256-QPZKlx7WKQ2IwJracVYvLAsF4vSQuaKwT7VI5xlhK9o="
       }
     },
     {
@@ -18262,7 +18287,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.160.0",
-        "integrity": "sha256-HPGImkpKAEQxIJRFY7yKyJ7wHtxsjrB40XTbN5jsD7M="
+        "integrity": "sha256-8PumwvVvLXYAJCaSqquY29ArgEPWlTjyGwyddhGpxrw="
       },
       "registryDependencies": []
     },
@@ -18305,7 +18330,7 @@
       "name": "person-hover-card",
       "type": "registry:ui",
       "title": "Person Hover Card",
-      "description": "A person behind an avatar or a name: hover, focus or tap opens a compact card with a 32px avatar, the name and a muted email.",
+      "description": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead.",
       "categories": [
         "data"
       ],
@@ -18315,10 +18340,12 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/hover-card",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select"
+        "@vegastack/searchable-select",
+        "@vegastack/toast"
       ],
       "files": [
         {
@@ -18328,17 +18355,54 @@
         }
       ],
       "meta": {
-        "whenToUse": "Preview a person behind their avatar or name (a comment's author, an activity's actor, a participant). Stacks of people are MembersStack.",
+        "whenToUse": "Preview a person behind their avatar (a comment's author, an activity's actor, a participant). A name alone is PersonName or AgentName, which open their own card; stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect) or a full member list (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-bebPuaHGpOfPlIkbqPib1oeMCMG92QBt7LTfrGyTiqo="
+        "integrity": "sha256-sxDPN+fAMoIsSefWBjtNJ27S/2zNddr0sCtiXg+b/C0="
+      }
+    },
+    {
+      "name": "agent-name",
+      "type": "registry:ui",
+      "title": "Agent Name",
+      "description": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.8.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/agent-name.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-name.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any place that names an agent: a feed's actor, a thread header, a picker row, \"agent, for person\". Its name opens its card.",
+        "whenNotToUse": "A person (PersonName), plain text such as a notice or an email (plainAgentName), or an agent's working panel on a record (AgentPanel).",
+        "version": "0.155.0",
+        "integrity": "sha256-tOcKFbTIJK82Yx34yTgXXdwplOwX8tusJuxcySYbVgs="
       }
     },
     {
       "name": "people-picker",
       "type": "registry:ui",
       "title": "People Picker",
-      "description": "The one picker for people and teams — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows, \"(you)\", team sizes, skeleton loading, footer actions and active people only.",
+      "description": "The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line reads \"Group · email\", \"(you)\", group sizes, agents and people under their own headings, skeleton loading, footer actions and active people only.",
       "categories": [
         "form"
       ],
@@ -18348,11 +18412,14 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
         "@vegastack/panel-search",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
@@ -18366,10 +18433,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choose a person (assignee, owner, manager) or several people and teams (members of a team or space, a share invite), or filter by person — every people picker.",
+        "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.160.0",
-        "integrity": "sha256-iiGB33r/h+ZB/r2BpyHo8JWX0OszF1C55Qgf7HGwjww="
+        "integrity": "sha256-Nl6WQ2UYS8VIFSk9N592MQ5iVoDt6Yc2JEPzaIUxoOI="
       }
     },
     {
@@ -18670,7 +18737,11 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/avatar"
+        "@vegastack/agent-name",
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -18683,7 +18754,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.160.0",
-        "integrity": "sha256-J49ANfeyUgXH+Ehxn5ApR7RDYPK3nDQd9MtsCZz0Z14="
+        "integrity": "sha256-n05HkJVyBkXTcBltlgosSr1Fg/v3YWsGSl+5dyjeV+E="
       }
     },
     {
@@ -18925,6 +18996,7 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/skeleton",
         "@vegastack/spinner"
       ],
@@ -18939,7 +19011,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.160.0",
-        "integrity": "sha256-vbVD/XEDuZp21ppV5JLD3efu+Fvb9BRNDS+JNwj0EDs="
+        "integrity": "sha256-KsDUURVrb1lJtX5jrpJpGzfcRYdSbH9DexAJhD+WMQg="
       }
     },
     {
@@ -22336,10 +22408,12 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
+        "@vegastack/person-name",
         "@vegastack/scroll-area",
         "@vegastack/skeleton"
       ],
@@ -22354,7 +22428,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.160.0",
-        "integrity": "sha256-7ylxHnvbh+y4d7yWmMaf2zvz+KGhf5Jxddh4U6aPQMM="
+        "integrity": "sha256-9K9kKNxgZhd6RpyOGBNeYU2aeBQu2Te7cNCkop1MGmM="
       }
     },
     {
@@ -25374,6 +25448,7 @@
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/relative-time"
       ],
@@ -25388,14 +25463,14 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.160.0",
-        "integrity": "sha256-gg8U0m0DIcZkvSiR2YB79ZWQlC25xvn/YeJmfRyOZxQ="
+        "integrity": "sha256-IxqleYIjmi5ub0g8KizK9Du4kv4fC3I9je0HudeKB6s="
       }
     },
     {
       "name": "agent-panel",
       "type": "registry:ui",
       "title": "Agent Panel",
-      "description": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge, ring and hover card.",
+      "description": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring.",
       "categories": [
         "chat"
       ],
@@ -25406,15 +25481,12 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
-        "@vegastack/hover-card",
         "@vegastack/input-group",
-        "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
         "@vegastack/record-chip",
@@ -25434,9 +25506,9 @@
       ],
       "meta": {
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), or choosing the agent (DelegatePopover).",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.160.0",
-        "integrity": "sha256-ilyzqKMAlOn67LNgWlCmDyCqVayjl9CahCeKv+304Uw="
+        "integrity": "sha256-/GyndcGvWrBQnXspIN1b7MWKdo74/tv3TKRut1IlR0Q="
       }
     },
     {
@@ -25510,7 +25582,7 @@
         "whenToUse": "Delegating a task or table rows to an agent from the Delegate property, a peek pill, the D key or a bulk bar.",
         "whenNotToUse": "Assigning a person (PeoplePicker), or showing an agent already on the work (AgentPanel).",
         "version": "0.160.0",
-        "integrity": "sha256-RvXkdUtKtCzWjWGMOiU+nnJaiuGaPpLlSrLcR0Ur/Is="
+        "integrity": "sha256-19BpfPo1/KTB6DX8jmMHnm9oJEeJHKBwqWTGKRxHzSk="
       }
     },
     {

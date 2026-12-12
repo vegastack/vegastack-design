@@ -1175,17 +1175,17 @@ test("a deleted first comment keeps the reply row; a collapsed thread with one r
     .toBeVisible();
 });
 
-test("an agent's comment carries data-agent, its hexagon and its owner, with no label; the name opens a hover card", async () => {
+test("an agent's comment carries data-agent, its face and the person it acted for, with no label; each name opens its own card", async () => {
   const screen = await render(
     <ul>
       <CommentItem
         comment={{
           id: "a",
           author: {
+            id: "a1",
             name: "Claude Code",
-            email: "claude.ai",
             kind: "agent",
-            for: "Manoj",
+            forPerson: { id: "m1", name: "Manoj" },
           },
           body: "Summarised the thread.",
           createdAt: Date.now(),
@@ -1198,7 +1198,7 @@ test("an agent's comment carries data-agent, its hexagon and its owner, with no 
   expect(item?.querySelector("[data-slot=comment-card]")?.className).toContain(
     "before:bg-tag-purple",
   );
-  // Agent-first: no label beside the name (the hexagon and "for" say it).
+  // Agent-first: no label beside the name (the face and "for" say it).
   expect(
     screen.container.querySelector("[data-slot=person-agent-label]"),
   ).toBeNull();
@@ -1206,12 +1206,15 @@ test("an agent's comment carries data-agent, its hexagon and its owner, with no 
     screen.container.querySelector("[data-slot=avatar][data-kind=agent]"),
   ).not.toBeNull();
   expect(
-    screen.container.querySelector("[data-slot=person-name-for]")?.textContent,
-  ).toBe(" for Manoj");
-  await screen
-    .getByRole("button", { name: "Claude Code for Manoj, agent" })
-    .click();
-  await expect.element(screen.getByText("claude.ai")).toBeVisible();
+    screen.container.querySelector("[data-slot=agent-name-for]")?.textContent,
+  ).toBe(", for Manoj");
+  await expect
+    .element(screen.getByRole("button", { name: "Manoj" }))
+    .toBeVisible();
+  await screen.getByRole("button", { name: /^Claude Code ?, agent$/ }).click();
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-slot=agent-card]")).not.toBeNull(),
+  );
   await expectNoA11yViolations(screen.container);
 });
 
@@ -1220,7 +1223,11 @@ test("a question has an amber bar, Needs your reply, and choices that answer it"
   const onChoose = vi.fn(() => new Promise<void>((done) => (resolve = done)));
   const question = {
     id: "q",
-    author: { name: "Claude Code", kind: "agent" as const, for: "Manoj" },
+    author: {
+      name: "Claude Code",
+      kind: "agent" as const,
+      forPerson: { name: "Manoj" },
+    },
     body: "Which rate should I use?",
     createdAt: Date.now(),
     tone: "question" as const,

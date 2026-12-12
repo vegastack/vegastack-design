@@ -1,10 +1,8 @@
-// @vegastack agent-panel@0.160.0 sha256-ilyzqKMAlOn67LNgWlCmDyCqVayjl9CahCeKv+304Uw=
+// @vegastack agent-panel@0.160.0 sha256-/GyndcGvWrBQnXspIN1b7MWKdo74/tv3TKRut1IlR0Q=
 
 "use client";
 
 import * as React from "react";
-import { AppLink } from "@/components/ui/link-provider";
-import { mergeProps } from "@base-ui/react/merge-props";
 import {
   ArrowUp,
   Bot,
@@ -23,8 +21,7 @@ import {
   Square,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import {
   Collapsible,
@@ -40,11 +37,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -52,9 +44,7 @@ import {
 } from "@/components/ui/input-group";
 import {
   AgentFaceStateProvider,
-  PersonAgentLabel,
   PersonAvatar,
-  personAccessibleName,
   type Person,
 } from "@/components/ui/person-avatar";
 import type { FaceState } from "@/components/ui/agent-face";
@@ -91,8 +81,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * - `AgentChip` — the same, as a pill in a peek's pill row or a phone's facts row.
  * - `AgentStateBadge` — the state as an icon and a word; `AgentStateRing` — the avatar ring for
  *   lists and boards (amber: needs you, red: failed).
- * - `AgentHoverCard` — the agent behind an avatar or a name: acting for, access, state, last action,
- *   Open agent. `AgentCard` is its body, for a `PersonHoverCardProvider`.
+ * An agent's name and its card are `AgentName` and `AgentCard` (`agent-name`).
  *
  * Presentational: the host owns the delegation and passes its state, data and callbacks. Which
  * actions show is decided by the callbacks passed, so a viewer who can't steer gets the words only.
@@ -712,386 +701,6 @@ export function AgentChip({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * AgentHoverCard
- * ----------------------------------------------------------------------------------------------*/
-
-/** Every string `AgentHoverCard` renders. */
-export interface AgentHoverCardLabels {
-  /** The purple label after the name, when no `kindLabel` is given. */
-  agent: string;
-  /** "For Priya". */
-  actingFor: (owner: string) => string;
-  /** The link to the agent's page: "Open agent". */
-  open: string;
-  /** The avatar trigger's accessible name: "Claude Code for Priya, agent". */
-  name: (agent: string, owner?: string | null) => string;
-  /** The heading over `lastAction`. */
-  lastAction: string;
-}
-
-const DEFAULT_HOVER_LABELS: AgentHoverCardLabels = {
-  agent: "Agent",
-  actingFor: (owner) => `For ${owner}`,
-  open: "Open agent",
-  name: (agent, owner) =>
-    personAccessibleName({ name: agent, kind: "agent", for: owner }),
-  lastAction: "Last action",
-};
-
-/** What the hover card says about the agent itself — its lanyard — beyond its name and state. */
-export interface AgentLanyardProps {
-  /**
-   * What kind of agent it is, as a small outline badge after the name ("Custom", "Connected app",
-   * "Built in"), in place of the purple "Agent" label. @default undefined
-   */
-  kindLabel?: string;
-  /**
-   * Whose it is, as the line under the name ("Asha Rao's agent", "Built in") — in place of "For
-   * Priya · claude.ai · Read & write"; give those facts to `footer`. @default undefined
-   */
-  owner?: React.ReactNode;
-  /** What it does, clamped to two lines. @default undefined */
-  description?: React.ReactNode;
-  /** More badges after the kind ("Beta"). @default undefined */
-  badges?: React.ReactNode;
-  /**
-   * The technical facts — where it runs, how it signs in ("claude.ai · MCP · Access token") — in
-   * a muted footer under a rule, so the card leads with the agent, not its plumbing.
-   * @default undefined
-   */
-  footer?: React.ReactNode;
-  /** The agent's page: "Open agent" is a link to it. @default undefined */
-  href?: string;
-  /**
-   * The element the link renders — a router link such as `<Link href="" />`; `href` wins over the
-   * template's.
-   * @default <a />
-   */
-  linkRender?: React.ReactElement;
-}
-
-/** Props for `AgentCard`. */
-export interface AgentCardProps extends AgentLanyardProps {
-  /** The agent. */
-  agent: AgentPanelAgent;
-  /** Where its work on this record stands, shown under its access. @default undefined */
-  state?: AgentState;
-  /**
-   * What it did or said last, under the state — its latest progress line ("Reading the 3 linked
-   * pages…"), or why it stopped. Clamped to two lines. @default undefined
-   */
-  lastAction?: React.ReactNode;
-  /**
-   * Open the agent's page: "Open agent" shows when this or `href` is set (with `href`, it runs on
-   * the link's click). @default undefined
-   */
-  onOpenAgent?: () => void;
-  /** Replace any of the strings (`AgentHoverCardLabels`). @default undefined */
-  labels?: Partial<AgentHoverCardLabels>;
-  /** Replace any state word (`AgentStateLabels`). @default undefined */
-  stateLabels?: Partial<AgentStateLabels>;
-  /** Classes for the card. @default undefined */
-  className?: string;
-}
-
-/**
- * `AgentCard` — the body of `AgentHoverCard`, the agent's lanyard: its face and name with its
- * kind ("Custom") or the "Agent" label, whose it is ("Asha Rao's agent", else "For Priya ·
- * Read & write"), what it does, where its work on this record stands, what it did last, Open
- * agent, and the technical facts in a muted footer. Hand it to a `PersonHoverCardProvider` so an
- * agent's name in comments and activity opens the same card.
- *
- * @example
- * <AgentCard agent={{ name: "Claude Code", for: "Priya" }} state="working" lastAction="Reading the 3 linked pages…" />
- * @example
- * <AgentCard agent={agent} kindLabel="Connected app" owner="Asha Rao's agent" description="Works with Asha's access." footer="claude.ai · MCP" href="/agents/a1" />
- */
-export function AgentCard({
-  agent,
-  state,
-  lastAction,
-  onOpenAgent,
-  kindLabel,
-  owner,
-  description,
-  badges,
-  footer,
-  href,
-  linkRender,
-  labels: labelsProp,
-  stateLabels,
-  className,
-}: AgentCardProps) {
-  const labels = { ...DEFAULT_HOVER_LABELS, ...labelsProp };
-  const shown = (node: React.ReactNode) =>
-    node != null && node !== false && node !== "";
-  return (
-    <div
-      data-slot="agent-hover-card"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
-    >
-      <AgentIdentity
-        agent={agent}
-        labels={labels}
-        kindLabel={kindLabel}
-        owner={owner}
-        badges={badges}
-        state={state}
-      />
-      {shown(description) ? (
-        <p
-          data-slot="agent-hover-card-description"
-          className="line-clamp-2 text-sm wrap-anywhere text-muted-foreground"
-        >
-          {description}
-        </p>
-      ) : null}
-      {state && state !== "none" ? (
-        <AgentStateBadge
-          state={state}
-          stateLabels={stateLabels}
-          className="text-sm"
-        />
-      ) : null}
-      {shown(lastAction) ? (
-        <div
-          data-slot="agent-hover-card-last-action"
-          className="flex min-w-0 flex-col text-xs"
-        >
-          <span className="text-muted-foreground">{labels.lastAction}</span>
-          <span className="line-clamp-2 wrap-anywhere text-foreground">
-            {lastAction}
-          </span>
-        </div>
-      ) : null}
-      {href ? (
-        React.cloneElement(
-          linkRender ?? <AppLink />,
-          mergeProps((linkRender?.props ?? {}) as object, {
-            href,
-            "data-slot": "agent-hover-card-open",
-            className: buttonVariants({
-              variant: "link",
-              size: "xs",
-              className: "self-start px-0",
-            }),
-            onClick: onOpenAgent,
-            children: (
-              <>
-                {labels.open}
-                <ChevronRight aria-hidden data-icon="inline-end" />
-              </>
-            ),
-          }) as object,
-        )
-      ) : onOpenAgent ? (
-        <Button
-          variant="link"
-          size="xs"
-          data-slot="agent-hover-card-open"
-          className="self-start px-0"
-          onClick={onOpenAgent}
-        >
-          {labels.open}
-          <ChevronRight aria-hidden data-icon="inline-end" />
-        </Button>
-      ) : null}
-      {shown(footer) ? (
-        <div
-          data-slot="agent-hover-card-footer"
-          className="-mx-2.5 -mb-2.5 border-t px-2.5 py-1.5 text-xs wrap-anywhere text-muted-foreground"
-        >
-          {footer}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/** Props for `AgentHoverCard`. */
-export interface AgentHoverCardProps extends AgentLanyardProps {
-  /** The agent. */
-  agent: AgentPanelAgent;
-  /** Where its work on this record stands, shown under its access. @default undefined */
-  state?: AgentState;
-  /** What it did or said last, under the state (`AgentCard`'s `lastAction`). @default undefined */
-  lastAction?: React.ReactNode;
-  /** The trigger — the agent's `PersonAvatar` (`trigger="avatar"`) or its name (`trigger="name"`). */
-  children: React.ReactNode;
-  /**
-   * `avatar` — the children sit in a ghost button in the agent's face, named for the agent.
-   * `name` — inline text (an activity's actor) in a quiet text button.
-   * @default "avatar"
-   */
-  trigger?: "avatar" | "name";
-  /**
-   * Open the agent's page: "Open agent" shows when this or `href` is set (with `href`, it runs on
-   * the link's click). @default undefined
-   */
-  onOpenAgent?: () => void;
-  /** Replace any of the strings (`AgentHoverCardLabels`). @default undefined */
-  labels?: Partial<AgentHoverCardLabels>;
-  /** Replace any state word (`AgentStateLabels`). @default undefined */
-  stateLabels?: Partial<AgentStateLabels>;
-  /** Classes for the trigger button. @default undefined */
-  className?: string;
-}
-
-/**
- * `AgentHoverCard` — hover or focus an agent's avatar or name (tap it on touch) for its lanyard:
- * its face and name with its kind, whose it is, what it does, where its work on this record
- * stands, what it did last, Open agent, and the technical facts in a muted footer (`AgentCard`).
- * `PersonHoverCard` for an agent, with the agent's facts.
- *
- * @example
- * <AgentHoverCard agent={{ name: "Claude Code", for: "Priya", access: "Read & write" }} state="working" onOpenAgent={openAgent}>
- *   <PersonAvatar person={{ name: "Claude Code", kind: "agent" }} />
- * </AgentHoverCard>
- * @example
- * <AgentHoverCard agent={agent} kindLabel="Custom" owner="Asha Rao's agent" description={agent.description} href={`/agents/${agent.id}`}>
- *   <PersonAvatar person={agent} />
- * </AgentHoverCard>
- */
-export function AgentHoverCard({
-  agent,
-  state,
-  lastAction,
-  children,
-  trigger = "avatar",
-  onOpenAgent,
-  labels: labelsProp,
-  stateLabels,
-  className,
-  ...lanyard
-}: AgentHoverCardProps) {
-  const labels = { ...DEFAULT_HOVER_LABELS, ...labelsProp };
-  const [open, setOpen] = React.useState(false);
-  const name = labels.name(agent.name, agent.for);
-  const contentRef = React.useRef<HTMLDivElement | null>(null);
-  // Focus opens the card; Enter then steps into it, so its link is reachable by keyboard.
-  const press = (event: React.MouseEvent) => {
-    const action =
-      event.detail === 0 && open
-        ? contentRef.current?.querySelector<HTMLElement>("a[href],button")
-        : null;
-    if (action) action.focus();
-    else setOpen((o) => !o);
-  };
-  return (
-    <HoverCard open={open} onOpenChange={setOpen}>
-      <HoverCardTrigger
-        render={
-          trigger === "name" ? (
-            <Button
-              variant="link"
-              data-slot="agent-hover-card-name"
-              className={cn(
-                "h-6 min-w-0 px-0 font-medium text-foreground no-underline hover:underline",
-                className,
-              )}
-              onClick={press}
-            />
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              data-slot="agent-hover-card-avatar"
-              aria-label={name}
-              // A face hugs its own box: the trigger grows with the avatar, never squeezes it.
-              className={cn("size-auto rounded-icon p-px", className)}
-              onClick={press}
-            />
-          )
-        }
-      >
-        {children}
-      </HoverCardTrigger>
-      <HoverCardContent ref={contentRef} align="start" className="w-72 p-2.5">
-        <AgentCard
-          agent={agent}
-          state={state}
-          lastAction={lastAction}
-          labels={labels}
-          stateLabels={stateLabels}
-          {...lanyard}
-          onOpenAgent={
-            onOpenAgent || lanyard.href
-              ? () => {
-                  setOpen(false);
-                  onOpenAgent?.();
-                }
-              : undefined
-          }
-        />
-      </HoverCardContent>
-    </HoverCard>
-  );
-}
-
-/**
- * The face, the name with its kind (or "Agent"), and whose it is under it: the host's `owner`
- * line, else "For Priya · claude.ai · Read & write".
- */
-function AgentIdentity({
-  agent,
-  labels,
-  kindLabel,
-  owner,
-  badges,
-  state,
-}: {
-  agent: AgentPanelAgent;
-  labels: Pick<AgentHoverCardLabels, "agent" | "actingFor">;
-  /** Where its work stands, for its face. @default the face's resting state */
-  state?: AgentState;
-} & Pick<AgentLanyardProps, "kindLabel" | "owner" | "badges">) {
-  const hasOwner = owner != null && owner !== false && owner !== "";
-  const facts = [
-    agent.for ? labels.actingFor(agent.for) : null,
-    agent.provider,
-    agent.access,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return (
-    <div
-      data-slot="agent-identity"
-      className="flex min-w-0 items-center gap-2.5"
-    >
-      <PersonAvatar
-        person={asPerson(agent)}
-        aria-hidden
-        size="lg"
-        faceState={state ? faceStateOfAgentState(state) : undefined}
-        // The card is where the person is looking at the agent.
-        motion
-      />
-      <div className="flex min-w-0 flex-col">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium">
-          <span className="wrap-anywhere">{agent.name}</span>
-          {kindLabel ? (
-            <Badge variant="outline" data-slot="agent-identity-kind">
-              {kindLabel}
-            </Badge>
-          ) : (
-            <PersonAgentLabel>{labels.agent}</PersonAgentLabel>
-          )}
-          {badges}
-        </span>
-        {hasOwner || facts ? (
-          <span
-            data-slot="agent-identity-facts"
-            className="text-xs wrap-anywhere text-muted-foreground"
-          >
-            {hasOwner ? owner : facts}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------------
  * AgentPanel
  * ----------------------------------------------------------------------------------------------*/
 
@@ -1143,7 +752,9 @@ export interface AgentPanelChoice {
 }
 
 /** Every string `AgentPanel` renders or names a control with. */
-export interface AgentPanelLabels extends AgentHoverCardLabels {
+export interface AgentPanelLabels {
+  /** The link to the agent's page: "Open agent". */
+  open: string;
   /** The section's title (the peek); the rail card has none — its header is the agent. */
   title: string;
   /** The header's muted line: "For Priya". */
@@ -1230,7 +841,7 @@ export interface AgentPanelLabels extends AgentHoverCardLabels {
 }
 
 const DEFAULT_LABELS: AgentPanelLabels = {
-  ...DEFAULT_HOVER_LABELS,
+  open: "Open agent",
   title: "Agent",
   forOwner: (owner) => `For ${owner}`,
   more: (agent) => `More actions for ${agent}`,

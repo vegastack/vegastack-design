@@ -107,7 +107,7 @@ test("an author's badge follows their name", async () => {
   expect(badge?.previousElementSibling?.textContent).toBe("Asha Rao");
 });
 
-test("an agent's row: the purple bot, its name with for and the Agent label, a free title and a summary", async () => {
+test("an agent's row: the purple bot, its name with the person it acted for and the Agent label, a free title and a summary", async () => {
   const screen = await render(
     <VersionList
       now={Date.parse("2026-09-29T12:00:00Z")}
@@ -118,7 +118,7 @@ test("an agent's row: the purple bot, its name with for and the Agent label, a f
           author: {
             name: "Claude",
             kind: "agent",
-            for: "Manoj",
+            forPerson: { name: "Manoj" },
             badge: "Agent",
           },
           at: "2026-09-29T10:00:00Z",
@@ -144,8 +144,8 @@ test("an agent's row: the purple bot, its name with for and the Agent label, a f
   ).not.toBeNull();
   expect(agentRow!.textContent).toContain("Before Claude for Manoj's edits");
   expect(
-    agentRow!.querySelector("[data-slot=person-name-for]")?.textContent,
-  ).toBe(" for Manoj");
+    agentRow!.querySelector("[data-slot=agent-name-for]")?.textContent,
+  ).toBe(", for Manoj");
   expect(
     agentRow!.querySelector("[data-slot=person-agent-label]")?.textContent,
   ).toBe("Agent");
@@ -256,7 +256,7 @@ test('groupBy="day" puts the rows under a heading per day; an unnamed row shows 
   const claude = {
     name: "Claude",
     kind: "agent" as const,
-    for: "Asha Rao",
+    forPerson: asha,
   };
   const rows: VersionItem[] = [
     { id: "d1", author: asha, at: "2026-09-29T10:00:00Z", kind: "auto" },

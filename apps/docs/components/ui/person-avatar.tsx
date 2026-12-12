@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.160.0 sha256-J49ANfeyUgXH+Ehxn5ApR7RDYPK3nDQd9MtsCZz0Z14=
+// @vegastack person-avatar@0.160.0 sha256-n05HkJVyBkXTcBltlgosSr1Fg/v3YWsGSl+5dyjeV+E=
 
 "use client";
 
@@ -6,7 +6,16 @@ import * as React from "react";
 import { UsersRound } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Avatar, AvatarFallback, type AvatarHue } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
+import { AgentName, agentOf } from "@/components/ui/agent-name";
+import {
+  NameCard,
+  PersonCard,
+  usePersonHoverCardResolver,
+  useNameCards,
+} from "@/components/ui/person-hover-card";
 
 /* ------------------------------------------------------------------------------------------------
  * PersonAvatar — the ONE way a person is drawn as an avatar: their photo, else their initials on
@@ -21,8 +30,10 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
- * agent-first as "Claude Code for Manoj" (the face already says it is an agent, so no label by
+ * agent-first as "Claude Code, for Manoj" (the face already says it is an agent, so no label by
  * default), so an agent reads the same in every avatar, stack, picker, feed and comment.
+ * `PersonName` is the one way a person is named: it opens their card on hover, focus or tap, and
+ * names an agent through `AgentName` ("Scout, for Manoj": two names, each with its own card).
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -107,51 +118,64 @@ export interface Person {
   face?: AgentFaceSpec | null;
   /** The person's colour behind their initials — one of the ten tag hues; none is the muted fallback. @default undefined */
   hue?: AvatarHue | null;
-  /** A status after the name, such as "Inactive" — a string is a small muted outline badge. @default undefined */
+  /** A status after the name in a card or picker row, such as "Guest" — a string is a small muted outline badge. @default undefined */
   badge?: React.ReactNode;
   /**
    * A person, a team of people (a rounded-square tile with the team icon on its hue), a workspace
    * (a rounded-square tile with its whole logo, else its initials), or an agent working for a member
-   * (its face; named "Claude Code for Manoj").
+   * (its face; named "Claude Code, for Manoj").
    * @default "person"
    */
   kind?: PersonKind;
-  /** An agent's owner — the member it works for: "Claude Code" for "Manoj". @default undefined */
-  for?: string | null;
+  /** Their groups, as plain text on their card ("Sales · Design") and in a picker row. @default undefined */
+  groups?: readonly PersonGroup[] | null;
+  /**
+   * `inactive` — they left the workspace: their name reads muted with "Inactive", their card
+   * says so, and pickers don't offer them. On an agent, `inactive` is a removed agent.
+   * @default "active"
+   */
+  status?: "active" | "inactive";
+  /** While they are away: until when, and who to go to instead. `null` when they are not. @default undefined */
+  away?: PersonAway | null;
+  /**
+   * On an agent: the person it acted for — "Claude Code, for Manoj", each name with its own
+   * card. @default undefined
+   */
+  forPerson?: Person | null;
+}
+
+/** A group a person belongs to. */
+export interface PersonGroup {
+  id: string;
+  name: string;
+}
+
+/**
+ * A person's Away: `until` is the last day away (an ISO date, "2026-12-12"); `goTo` is who to go
+ * to instead, each with what they cover (`label`, `null` when the note names nothing for them).
+ */
+export interface PersonAway {
+  until: string;
+  goTo: readonly (Person & { label: string | null })[];
 }
 
 /** What a `Person` is: a person, a team of people, a workspace, or an agent working for a member. */
 export type PersonKind = "person" | "team" | "workspace" | "agent";
 
 /**
- * `personDisplayName` — a person's name as plain text: an agent reads "Claude Code for Manoj",
- * anyone else their name. For a toast, a title or a menu label; in a row, use `PersonName`.
- *
- * @example
- * personDisplayName({ name: "Claude Code", kind: "agent", for: "Manoj" }); // "Claude Code for Manoj"
- */
-export function personDisplayName(
-  person: Pick<Person, "name" | "kind" | "for">,
-): string {
-  return person.kind === "agent" && person.for
-    ? `${person.name} for ${person.for}`
-    : person.name;
-}
-
-/**
- * `personAccessibleName` — what a screen reader hears for a person: an agent is "Claude Code for
+ * `personAccessibleName` — what a screen reader hears for a person: an agent is "Claude Code, for
  * Manoj, agent" (or "Claude Code, agent") — the visible name first, so speech input matches it
  * (WCAG 2.5.3), and "agent" is never carried by colour alone.
  *
  * @example
- * personAccessibleName({ name: "Claude Code", kind: "agent", for: "Manoj" }); // "Claude Code for Manoj, agent"
+ * personAccessibleName({ name: "Claude Code", kind: "agent", forPerson: { name: "Manoj" } }); // "Claude Code, for Manoj, agent"
  */
 export function personAccessibleName(
-  person: Pick<Person, "name" | "kind" | "for">,
+  person: Pick<Person, "name" | "kind" | "forPerson">,
 ): string {
   if (person.kind !== "agent") return person.name;
-  return person.for
-    ? `${person.name} for ${person.for}, agent`
+  return person.forPerson
+    ? `${person.name}, for ${person.forPerson.name}, agent`
     : `${person.name}, agent`;
 }
 
@@ -567,10 +591,10 @@ export function PersonAvatar({
 }
 
 /**
- * `PersonAgentLabel` — the small purple "Agent" label after an agent's name. `PersonName` draws it;
- * use it alone where the name sits in a truncating trigger and the label must stay whole.
+ * `PersonAgentLabel` — the small purple "Agent" label, for a surface that names an agent without
+ * its face and must say what it is.
  *
- * @example <PersonHoverCard person={agent} trigger="name"><PersonName person={agent} agentLabel={false} /></PersonHoverCard> <PersonAgentLabel />
+ * @example <AgentName agent={agent} /> <PersonAgentLabel />
  */
 export function PersonAgentLabel({
   className,
@@ -591,79 +615,131 @@ export function PersonAgentLabel({
   );
 }
 
+/**
+ * How a name sits where it is: `sentence` in running text (inherits colour and weight; "(Inactive)"
+ * in words), `compact` in a chip or meta line (inherits; a small "Inactive" badge), `row` in a list
+ * or picker row (medium weight, foreground; the badge).
+ */
+export type PersonNameVariant = "sentence" | "compact" | "row";
+
 /** Props for `PersonName`. */
 export interface PersonNameProps extends Omit<
   React.ComponentPropsWithRef<"span">,
   "children"
 > {
-  /** The person; an agent (`kind: "agent"`) reads with the member it works `for`. */
-  person: Pick<Person, "name" | "kind" | "for">;
-  /**
-   * Add the purple "Agent" label after an agent's name — for a surface that names agents without
-   * their face (a hover card's heading, a profile), and in pickers, where people and agents are
-   * chosen side by side. @default false
-   */
-  agentLabel?: boolean;
-  /**
-   * How an agent's member reads: `sentence` — "Claude Code for Manoj", for attribution in a row,
-   * a feed or a comment; `compact` — "Claude Code · Manoj", for a picker row, where the name is
-   * scanned in a list.
-   * @default "sentence"
-   */
-  variant?: "sentence" | "compact";
+  /** The person; `null` reads "Someone" in muted text, with no card. An agent reads through `AgentName`. */
+  person: Person | null;
+  /** Where the name sits (`PersonNameVariant`). @default "sentence" */
+  variant?: PersonNameVariant;
+  /** Their avatar before the name, inside the card's trigger. @default false */
+  showAvatar?: boolean;
+  /** Draw a placeholder the width of a name while the person loads. @default false */
+  loading?: boolean;
 }
 
 /**
- * `PersonName` — a person's name as every surface writes it. A person or a team is their name; an
- * agent is its name and a muted "for Manoj" (its face says it is an agent; `agentLabel` adds
- * the purple label where no avatar shows, or where people and agents are picked together), or
- * "· Manoj" in a picker (`variant="compact"`); a screen reader hears "Claude Code for Manoj,
- * agent". Inline, so it sits in a sentence, a hover-card trigger or a truncating row.
+ * `PersonName` — the one way a person is named. Their full name opens their card (`PersonCard`,
+ * or the host's through `PersonHoverCardProvider`) on hover, keyboard focus or a tap; it
+ * underlines on hover. Someone who left reads muted with "Inactive". An agent (`kind: "agent"`)
+ * reads through `AgentName`, with the person it acted for (`forPerson`) as a second name with its
+ * own card. Inside a link, a button or a picker option, wrap it in `NoNameCards`: it is then plain
+ * text. For plain text (a notice, an email) use `plainName`.
  *
- * @example <PersonName person={{ name: "Claude Code", kind: "agent", for: "Manoj" }} />
- * @example <PersonName person={agent} variant="compact" agentLabel />
+ * @example <PersonName person={asha} />
+ * @example <PersonName person={asha} variant="row" showAvatar />
+ * @example <PersonName person={{ id: "a1", name: "Scout", kind: "agent", forPerson: manoj }} />
  */
 export function PersonName({
   person,
-  agentLabel = false,
   variant = "sentence",
+  showAvatar = false,
+  loading = false,
   className,
   ...props
 }: PersonNameProps) {
-  if (person.kind !== "agent") {
+  const cards = useNameCards();
+  const resolver = usePersonHoverCardResolver();
+  if (loading)
     return (
-      <span data-slot="person-name" className={className} {...props}>
-        {person.name}
+      <Skeleton
+        data-slot="person-name"
+        className={cn("inline-block h-3.5 w-[8ch] align-middle", className)}
+      />
+    );
+  if (!person)
+    return (
+      <span
+        data-slot="person-name"
+        className={cn("text-muted-foreground", className)}
+        {...props}
+      >
+        Someone
       </span>
     );
-  }
+  if (person.kind === "agent")
+    return (
+      <AgentName
+        agent={agentOf(person)}
+        forPerson={person.forPerson}
+        variant={variant}
+        showAvatar={showAvatar}
+        className={className}
+        {...props}
+      />
+    );
+  const inactive = person.status === "inactive";
+  const label = (
+    <>
+      {showAvatar ? (
+        <PersonAvatar
+          person={person}
+          size="xs"
+          className="me-1.5 inline-flex align-middle"
+        />
+      ) : null}
+      {person.name}
+    </>
+  );
   return (
     <span
       data-slot="person-name"
-      data-kind="agent"
       data-variant={variant}
-      className={className}
+      data-status={inactive ? "inactive" : undefined}
+      className={cn(
+        "min-w-0",
+        variant === "row" && "font-medium text-foreground",
+        inactive && "text-muted-foreground",
+        className,
+      )}
       {...props}
     >
-      <span aria-hidden>
-        {person.name}
-        {person.for ? (
-          <span
-            data-slot="person-name-for"
-            className="font-normal text-muted-foreground"
-          >
-            {variant === "compact" ? " · " : " for "}
-            {person.for}
-          </span>
-        ) : null}
-        {agentLabel ? (
+      {cards && (person.kind ?? "person") === "person" ? (
+        <NameCard
+          card={(close) =>
+            resolver?.card(person, close) ?? <PersonCard person={person} />
+          }
+        >
+          {label}
+        </NameCard>
+      ) : (
+        label
+      )}
+      {inactive ? (
+        variant === "sentence" ? (
+          " (Inactive)"
+        ) : (
           <>
             {" "}
-            <PersonAgentLabel />
+            <Badge
+              variant="outline"
+              data-slot="person-name-inactive"
+              className="text-xs font-normal text-muted-foreground"
+            >
+              Inactive
+            </Badge>
           </>
-        ) : null}
-      </span>
-      <span className="sr-only">{personAccessibleName(person)}</span>
+        )
+      ) : null}
     </span>
   );
 }

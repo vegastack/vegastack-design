@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2ab92cae329159c7ce5810764b846399a6ce72debd443c67fcc428691907a6e4",
+  "contractSha256": "2ae58e89438430ed06b3152b0f41e0ec2bd50211a449ee9b2e3851e7058c4785",
   "inventory": {
-    "expected": 862,
-    "actual": 862,
-    "unique": 862
+    "expected": 864,
+    "actual": 864,
+    "unique": 864
   },
   "classes": {
-    "components": 261,
+    "components": 262,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 35
+    "libs": 36
   },
   "waves": {
     "Core controls": {
@@ -161,11 +161,12 @@
       ]
     },
     "Data display": {
-      "expected": 68,
-      "actual": 68,
+      "expected": 69,
+      "actual": 69,
       "members": [
         "activity-feed",
         "add-filter-menu",
+        "agent-name",
         "basis-badge",
         "block-header",
         "board-card",
@@ -910,7 +911,7 @@
       ]
     }
   },
-  "componentRoutes": 255,
+  "componentRoutes": 256,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -1,6 +1,6 @@
 ---
 title: People Picker
-description: The one picker for people and teams — single or multiple, with avatar rows, "(you)", team sizes, skeleton loading and footer actions.
+description: The one picker for people, groups and agents — single or multiple, with rows that tell namesakes apart, "(you)", skeleton loading and footer actions.
 audience: public
 registry: people-picker
 status: stable
@@ -32,14 +32,17 @@ const [assignee, setAssignee] = React.useState<PeoplePickerOption | null>(null);
 ```
 
 Every surface that chooses people composes this one component, so a row reads the same everywhere:
-the avatar on the left, the name (the viewer's reads "(you)" and is listed first), then the email,
-a `description`, or "Team · N people" in a smaller truncated line. `search` is a
+the avatar on the left, the name (the viewer's reads "(you)" and is listed first), then a smaller
+truncated second line: the person's first group and their email ("Sales · asha@acme.com"; one of
+them alone when the other is missing), a `description`, or "Group · N people" (`groupLabel`). Two
+people with the same name read apart by that line. `search` is a
 `useAsyncSearch` loader — debounced, race-safe and paged on scroll (return `nextCursor`); pass
 `options` instead for a fixed list. While the first page loads the list shows skeleton rows, never
 a spinner.
 
-Only active people are listed. An option with `active: false` (deactivated, or invited and not yet
-joined) is left out unless the host passes `includeInactive`, which badges it "Inactive". The
+Only active people are listed. An option with `status: "inactive"` (left the workspace) or
+`active: false` (invited and not yet joined) is left out unless the host passes `includeInactive`,
+which badges it "Inactive". The
 host's search should leave them out as well — the picker is the second line of that rule.
 
 <ComponentPreview
@@ -49,8 +52,9 @@ host's search should leave them out as well — the picker is the second line of
 
 ## Scope
 
-- Owns: the trigger, the popover, the search state, the person and team rows, "(you)", the
-  skeleton, paging and the footer actions.
+- Owns: the trigger, the popover, the search state, the person, group and agent rows, "(you)",
+  the skeleton, paging and the footer actions. A row's name is `PersonName` or `AgentName` inside
+  `NoNameCards`: the row is the action, so the name opens no card of its own.
 - Does not own: the directory or who may be chosen — `search` returns only people who can be.
 - Three hosts share the rows: `PeoplePicker` (a field), `PeoplePickerContent` (the popover body for
   a trigger the host owns, such as a `RecordChip`) and `PeoplePickerMenu` (a `DropdownMenu` submenu,
@@ -62,7 +66,7 @@ host's search should leave them out as well — the picker is the second line of
 
 ## Examples
 
-### Several people and teams
+### Several people and groups
 
 `multiple`: rows toggle and the popover stays open; the trigger reads the chosen names. The trigger
 is exactly as tall as the `PermissionMenu` and `Button` beside it.
@@ -93,19 +97,22 @@ is exactly as tall as the `PermissionMenu` and `Button` beside it.
 
 ### Agents
 
-An option with `kind: "agent"` and `for` reads "Claude Code · Manoj" with its hexagon and the "Agent" label (`agentLabel={false}` where every row is an agent), so the same picker delegates work to a member's agents. `heading` labels the rows
-("Your agents"); an option with `disabledReason` stays listed, disabled, with the reason as its
-second line.
+An option with `kind: "agent"` is a row of its own kind: its face, its name (`AgentName`) and what
+it does (`description`) as the second line, so the same picker delegates work to agents. `heading`
+labels the rows ("Your agents"); an option with `disabledReason` stays listed, disabled, with the
+reason as its second line.
 
 <ComponentPreview
   name="peoplePickerAgents"
   file="components/preview/people-picker.tsx"
 />
 
-### Groups
+### Agents and people
 
-Give options a `group` ("People", "Agents") to list them under headings; `groupOrder` orders the
-headings, and options without a group lead under `heading`. An option's `hint` ("Can't see this
+A picker that offers both kinds (Contributors, Add Contributor, New task) lists them under two
+headings, **Agents** then **People**: pass `PEOPLE_AND_AGENTS_GROUPS` as `groupOrder` and give each
+option its `group` from it. Any other headings work the same way — options without a `group` lead
+under `heading`. An option's `hint` ("Can't see this
 space yet") is a caution in the warning ink that, unlike `disabledReason`, still lets it be picked —
 the host decides what picking it means. A `note` is one more sentence under the second line, muted
 or, with `noteTone="warning"`, in the warning ink; it never stops the pick, and a disabled option
@@ -134,7 +141,8 @@ The list props every host shares.
 
 ### PeoplePickerOption
 
-A `Person` (from `person-avatar`) with a stable `id`; `kind: "team"` draws it as a team.
+A `Person` (from `person-avatar`) with a stable `id`; `kind: "team"` draws it as a group,
+`kind: "agent"` as an agent. A person's `groups` give the row its second line.
 
 <ApiTable
   path="../../packages/ui/registry/ui/people-picker.tsx"
@@ -161,7 +169,7 @@ A `Person` (from `person-avatar`) with a stable `id`; `kind: "team"` draws it as
 ## Do / Don't
 
 <DoDont
-  do="Use PeoplePicker for every person, people-and-teams and person-filter choice."
+  do="Use PeoplePicker for every person, people-and-groups, agent and person-filter choice."
   dont="Build a person list from Command, Combobox or SearchableSelect rows of your own."
 />
 

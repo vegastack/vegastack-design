@@ -1,4 +1,4 @@
-// @vegastack member-list@0.160.0 sha256-7ylxHnvbh+y4d7yWmMaf2zvz+KGhf5Jxddh4U6aPQMM=
+// @vegastack member-list@0.160.0 sha256-9K9kKNxgZhd6RpyOGBNeYU2aeBQu2Te7cNCkop1MGmM=
 
 "use client";
 
@@ -19,9 +19,11 @@ import {
 } from "@/components/ui/permission-menu";
 import {
   PersonAvatar,
-  personDisplayName,
+  PersonName,
   type Person,
 } from "@/components/ui/person-avatar";
+import { agentOf } from "@/components/ui/agent-name";
+import { plainAgentName, plainName } from "@/lib/person-name";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -203,7 +205,10 @@ export function MemberList({
         className={cn("flex flex-col", scrolls && "pe-3")}
       >
         {members.map((member) => {
-          const name = personDisplayName(member.person);
+          const name =
+            member.person.kind === "agent"
+              ? plainAgentName(agentOf(member.person), member.person.forPerson)
+              : plainName(member.person);
           const locked = canManage && member.locked === true;
           const removable =
             onRemove !== undefined && member.removable !== false && !locked;
@@ -223,7 +228,7 @@ export function MemberList({
                 className="flex min-w-0 flex-1 flex-col"
               >
                 <span className="truncate text-sm">
-                  {name}
+                  <PersonName person={member.person} />
                   {member.you ? (
                     <span className="text-muted-foreground"> {labels.you}</span>
                   ) : null}

@@ -197,11 +197,11 @@ While a page loads, skeleton event rows hold its place. Set `loadMore.error` aft
 
 ### Agents and the system
 
-An actor (or comment author) with `kind: "agent"` and `for` — "Claude Code" working for Priya — is
-drawn as its hexagon and named agent-first, "Claude Code for Priya", with no label; a comment gets a
-violet bar. An event with `actor={null}` is the system's. An actor's `badge`
-(a string such as "Inactive", for someone deactivated or whose invite is pending) follows their name
-as a small muted outline badge, as everywhere a person is named.
+An actor (or comment author) with `kind: "agent"` and `forPerson` — "Claude Code" working for
+Priya — is drawn as its face and named through [`AgentName`](/docs/components/agent-name):
+"Claude Code, for Priya", two names, each with its own card; a comment gets a violet bar. An event
+with `actor={null}` is the system's. Someone who left (`status: "inactive"`) reads "Inactive" after
+their name, as everywhere a person is named.
 
 <ComponentPreview
   name="activityFeedActors"

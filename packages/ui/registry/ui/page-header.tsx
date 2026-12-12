@@ -1,4 +1,4 @@
-// @vegastack page-header@0.160.0 sha256-H4toQXGCBKjZ2UuajcU7MxewNLUXB53CGNqMu/LWIHQ=
+// @vegastack page-header@0.160.0 sha256-QPZKlx7WKQ2IwJracVYvLAsF4vSQuaKwT7VI5xlhK9o=
 
 "use client";
 
@@ -145,7 +145,7 @@ export interface PageHeaderProps extends Omit<
  * <PageHeader
  *   title="Tasks"
  *   actions={<Button>New task</Button>}
- *   tabs={<Tabs value={scope} onValueChange={setScope}><TabsList><TabsTrigger value="mine">My tasks</TabsTrigger><TabsTrigger value="team">Team</TabsTrigger></TabsList></Tabs>}
+ *   tabs={<Tabs value={scope} onValueChange={setScope}><TabsList><TabsTrigger value="mine">My tasks</TabsTrigger><TabsTrigger value="group">Group</TabsTrigger></TabsList></Tabs>}
  * />
  *
  * @example
