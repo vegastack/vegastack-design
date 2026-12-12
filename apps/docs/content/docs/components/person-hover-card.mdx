@@ -249,7 +249,7 @@ is open, and `close` shuts the card before you navigate away.
 </PersonHoverCardProvider>
 ```
 
-## Agent names
+### Agent names
 
 ```tsx
 import { AgentName, type Agent } from "@/components/ui/person-hover-card";
@@ -273,7 +273,7 @@ people and agents needs no branch of its own. For plain text — a notice, an em
   file="components/preview/person-hover-card.tsx"
 />
 
-### What AgentName owns
+#### What AgentName owns
 
 - Owns: the agent's name, its Removed state, "agent, for person", and `AgentCard`.
 - Does not own: the agent's facts (the host loads them when the card opens and passes them in
@@ -282,7 +282,7 @@ people and agents needs no branch of its own. For plain text — a notice, an em
   name's trigger is `NameCard`. Inside a link, a button or a picker
   option, `NoNameCards` keeps the name plain text.
 
-### Agent name states
+#### Agent name states
 
 `variant` says where the name sits: `sentence` in running text inherits the text's colour and
 weight, `compact` in a chip or meta line inherits too, and `row` in a list row is medium weight
@@ -296,7 +296,7 @@ in `compact` and `row`. `loading` is a placeholder the width of a name; `agent={
   file="components/preview/person-hover-card.tsx"
 />
 
-### Agent, for person
+#### Agent, for person
 
 `forPerson` writes "Scout, for Manoj Kumar": two names, the agent's opening the agent's card and
 the person's (a `PersonName`) opening theirs. In a `row` the person's name reads `compact`.
@@ -306,7 +306,7 @@ the person's (a `PersonName`) opening theirs. In a `row` the person's name reads
   file="components/preview/person-hover-card.tsx"
 />
 
-### The agent card
+#### The agent card
 
 `AgentCard`, in this order: the face at 40px with the name beside it (and `kindLabel` or `badges`
 after it); what it does, on one line (the rest in a tooltip); "Maintainers" and their names, each a
