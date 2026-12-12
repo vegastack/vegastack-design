@@ -16,7 +16,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "prettier --check . --cache --cache-strategy content --cache-location \"${PRETTIER_CACHE:-node_modules/.cache/prettier/.prettier-cache}\" && node tooling/verify-shadcn-base.mjs && node tooling/skill-lint.mjs && node tooling/changeset-lint.mjs && node tooling/security-boundaries.test.mjs && node tooling/secret-scan.mjs && pnpm upstream:check && pnpm test:tooling && turbo run lint",
+    "lint": "prettier --check . --cache --cache-strategy content --cache-location \"${PRETTIER_CACHE:-node_modules/.cache/prettier/.prettier-cache}\" && node tooling/verify-shadcn-base.mjs && node tooling/skill-lint.mjs && node tooling/changeset-lint.mjs && node tooling/security-boundaries.test.mjs && node tooling/verify-affected-tests.mjs && node tooling/verify-all-browser-runner.mjs && node tooling/secret-scan.mjs && pnpm upstream:check && pnpm test:tooling && turbo run lint",
     "test:tooling": "vitest run --config vitest.tooling.config.ts ${VITEST_CHANGED:+--changed \"$VITEST_CHANGED\"}",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
@@ -42,7 +42,7 @@
     "design:sync:self-test": "node tooling/sync-design-md.mjs --self-test",
     "design:derived": "node tooling/sync-component-derived.mjs",
     "design:derived:check": "node tooling/sync-component-derived.mjs --check",
-    "design:verify": "turbo run build --filter=@vegastack/design-tokens --filter=@vegastack/design --filter=@vegastack/ui && node tooling/verify-package-exports.mjs && node tooling/gen.mjs --check && node tooling/verify-component-contracts.mjs && node tooling/verify-public-api-docs.mjs && node tooling/verify-animated-icons.mjs && node tooling/verify-portal-theme-scope.mjs && node tooling/verify-rsc-safety.mjs && node tooling/verify-design-lint-structural.mjs && node tooling/verify-bin-parity.mjs",
+    "design:verify": "turbo run build --filter=@vegastack/design-tokens --filter=@vegastack/design --filter=@vegastack/ui && node tooling/verify-package-exports.mjs && node tooling/gen.mjs --check && node tooling/verify-component-contracts.mjs && node tooling/verify-public-api-docs.mjs && node tooling/verify-animated-icons.mjs && node tooling/verify-portal-theme-scope.mjs && node tooling/verify-rsc-safety.mjs && node tooling/verify-design-lint-structural.mjs && node tooling/verify-test-css-layers.mjs && node tooling/verify-token-references.mjs && node tooling/verify-bin-parity.mjs",
     "selftest": "node tooling/verify-affected-tests.mjs --self-test && node tooling/verify-registry-deps.mjs --self-test && node tooling/verify-all-browser-runner.mjs --self-test && pnpm upstream:selftest && pnpm design:sync:self-test && node tooling/verify-component-contracts.mjs --self-test && node tooling/verify-animated-icons.mjs --self-test && node tooling/verify-test-css-layers.mjs --self-test && node tooling/verify-token-references.mjs --self-test && node tooling/verify-registry-integrity-negative.mjs && pnpm -F @vegastack/docs selftest",
     "format": "prettier --write .",
     "prepare": "husky",

@@ -20,7 +20,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 const REGISTRY = "packages/ui/registry.json";
 
@@ -87,8 +87,9 @@ function stableJson(value) {
   return JSON.stringify(value);
 }
 
-function git(args) {
+function git(args, cwd) {
   const result = spawnSync("git", args, {
+    cwd,
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
@@ -97,14 +98,14 @@ function git(args) {
   return result.stdout;
 }
 
-function registryAt(rev) {
+function registryAt(rev, cwd) {
   // `rev` absent is the working tree. A registry missing at a revision is an empty one; one that
   // does not parse throws, so the caller fails rather than guessing a scope.
   let source;
   try {
     source = rev
-      ? git(["show", `${rev}:${REGISTRY}`])
-      : readFileSync(REGISTRY, "utf8");
+      ? git(["show", `${rev}:${REGISTRY}`], cwd)
+      : readFileSync(join(cwd ?? ".", REGISTRY), "utf8");
   } catch {
     return { items: [] };
   }
@@ -115,10 +116,21 @@ function registryAt(rev) {
  * Scope for a commit range (`base...head`, i.e. from their merge base), or for the working tree
  * against `base` when `head` is absent.
  */
-export function scopeFor({ base = "origin/main", head } = {}) {
-  const from = git(["merge-base", base, head ?? "HEAD"]).trim();
-  const files = git(["diff", "--name-only", head ? `${from}...${head}` : from])
-    .split("\n")
+export function scopeFor({ base = "origin/main", head, cwd } = {}) {
+  const from = git(["merge-base", base, head ?? "HEAD"], cwd).trim();
+  // NUL-delimited, renames split into a deletion and an addition: a moved file counts by both its
+  // old and new path, and a non-ASCII path arrives unquoted, so neither can slip past every rule.
+  const files = git(
+    [
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "-z",
+      head ? `${from}...${head}` : from,
+    ],
+    cwd,
+  )
+    .split("\0")
     .filter(Boolean);
   const reasons = { docs: [], consume: [], tooling: [] };
   for (const file of files) {
@@ -127,8 +139,8 @@ export function scopeFor({ base = "origin/main", head } = {}) {
     if (AFFECTS_TOOLING.test(file)) reasons.tooling.push(file);
   }
   if (files.includes(REGISTRY)) {
-    const after = registryAt(head);
-    if (registryShapeChanged(registryAt(from), after))
+    const after = registryAt(head, cwd);
+    if (registryShapeChanged(registryAt(from, cwd), after))
       reasons.consume.push(`${REGISTRY} (shape)`);
   }
   return {
