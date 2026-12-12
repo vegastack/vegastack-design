@@ -695,6 +695,8 @@ test("FOC-13: a pressed solid toggle's focus cue is its own fill step, never a r
     const fill = getComputedStyle(toggle).backgroundColor;
     await userEvent.tab();
     expect(toggle).toHaveFocus();
+    // `transition-all` eases the fill in; settle it before reading the end value.
+    for (const animation of toggle.getAnimations()) animation.finish();
     const focused = getComputedStyle(toggle);
     expect(focused.outlineStyle).toBe("none");
     expect(focused.boxShadow).toBe("none");

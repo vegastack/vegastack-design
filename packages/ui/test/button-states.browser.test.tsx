@@ -297,6 +297,8 @@ test("FOC-13: a keyboard-focused button paints the background tint, no ring and 
     );
     const element = screen.getByTestId(`f-${variant}`).element() as HTMLElement;
     await userEvent.tab();
+    // `transition-all` eases the focus fill in; settle it before reading the end value.
+    for (const animation of element.getAnimations()) animation.finish();
     const style = getComputedStyle(element);
     expect(document.activeElement).toBe(element);
     // No ring (FOC-13): the cue is base.css's background tint, never an outline. A solid primary
