@@ -8,7 +8,7 @@
   "files": [
     {
       "path": "packages/ui/registry/lib/undo.ts",
-      "content": "// @vegastack undo@0.158.6 sha256-XN4oceF5GKqBKU8Vfx2qzDLu30eqlpAHDRQqtkTmO84=\n\n/**\n * undo — how long an action that can be undone stays undoable: ten seconds, everywhere (OVL-28).\n *\n * One constant, read by `UndoToast` and by any server code that holds an action open for its\n * Undo, so the toast and the window behind it never disagree. No React and no client mark: a\n * route handler imports it as readily as a component.\n *\n * ```ts\n * import { UNDO_MS } from \"@/lib/undo\";\n * ```\n */\n\n/** The Undo window, in milliseconds: an Undo toast's timeout and the server's grace period. */\nexport const UNDO_MS = 10_000;\n",
+      "content": "// @vegastack undo@0.162.0 sha256-VPQibruaFltlHZsaGRx9R1ps1fsEX19Mc4ZEerQpvpw=\n\n/**\n * undo — how long an action that can be undone stays undoable: ten seconds, everywhere (OVL-28).\n *\n * One constant, read by `UndoToast` and by any server code that holds an action open for its\n * Undo, so the toast and the window behind it never disagree. No React and no client mark: a\n * route handler imports it as readily as a component.\n *\n * ```ts\n * import { UNDO_MS } from \"@/lib/undo\";\n * ```\n */\n\n/** The Undo window, in milliseconds: an Undo toast's timeout and the server's grace period. */\nexport const UNDO_MS = 10_000;\n",
       "type": "registry:lib",
       "target": "@lib/undo.ts"
     }
@@ -16,8 +16,8 @@
   "meta": {
     "whenToUse": "Any timing of an Undo — a toast's timeout, a server's grace period before an action becomes final.",
     "whenNotToUse": "Other timeouts: a toast that is not an Undo keeps the toast's own default.",
-    "version": "0.158.6",
-    "integrity": "sha256-XN4oceF5GKqBKU8Vfx2qzDLu30eqlpAHDRQqtkTmO84="
+    "version": "0.162.0",
+    "integrity": "sha256-VPQibruaFltlHZsaGRx9R1ps1fsEX19Mc4ZEerQpvpw="
   },
   "categories": [
     "feedback"

@@ -1,4 +1,4 @@
-// @vegastack inbox@0.160.0 sha256-jFZwZleAic2ZYWBYJaIjceBRH5BplZ/lWsz87LCEsE8=
+// @vegastack inbox@0.162.0 sha256-KGJs42ZZ/sAbMLd1mlifnQsIGRmm+AuKFkYYVLou6LE=
 
 "use client";
 

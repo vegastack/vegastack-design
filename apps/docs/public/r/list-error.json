@@ -5,8 +5,8 @@
   "description": "The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.38.0",
-    "@vegastack/design-tokens@^0.38.0"
+    "@vegastack/design@^0.40.0",
+    "@vegastack/design-tokens@^0.40.0"
   ],
   "registryDependencies": [
     "@vegastack/button"
@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/list-error.tsx",
-      "content": "// @vegastack list-error@0.158.6 sha256-dFAePXzlOVMo+0D0W9ECxqkSEfq/l8bsf9kiR6Q6/TE=\n\nimport * as React from \"react\";\nimport { TriangleAlert } from \"lucide-react\";\nimport { cn } from \"@vegastack/design\";\n\nimport { Button } from \"@/components/ui/button\";\n\n/** Props for {@link ListError}. */\nexport interface ListErrorProps extends Omit<\n  React.ComponentProps<\"div\">,\n  \"title\" | \"children\"\n> {\n  /** One sentence saying what did not load (\"Couldn't load the Inbox.\"). */\n  title: React.ReactNode;\n  /** One more line, when there is something to add. @default undefined */\n  description?: React.ReactNode;\n  /** Called by Retry. */\n  onRetry: () => void;\n  /** Retry shows its progress in place while the list loads again. @default false */\n  retrying?: boolean;\n}\n\n/**\n * ListError — the one failed-load state for a list: what did not load, and Retry. It stands where\n * the list's rows would be; a later page that fails is `LoadMore`'s, which reads Retry too.\n *\n * @example\n * <ListError title=\"Couldn't load the Inbox.\" onRetry={refetch} retrying={isFetching} />\n */\nexport function ListError({\n  title,\n  description,\n  onRetry,\n  retrying = false,\n  className,\n  ...props\n}: ListErrorProps) {\n  return (\n    <div\n      role=\"alert\"\n      data-slot=\"list-error\"\n      className={cn(\n        \"flex flex-col items-center gap-2 px-6 py-12 text-center\",\n        className,\n      )}\n      {...props}\n    >\n      <span\n        aria-hidden\n        className=\"flex size-10 items-center justify-center rounded-tile bg-muted text-destructive-text [&_svg]:size-5\"\n      >\n        <TriangleAlert />\n      </span>\n      <h3 className=\"text-sm font-medium\">{title}</h3>\n      {description ? (\n        <p className=\"max-w-64 text-xs text-muted-foreground\">{description}</p>\n      ) : null}\n      <Button\n        variant=\"outline\"\n        size=\"sm\"\n        className=\"mt-2\"\n        loading={retrying}\n        onClick={onRetry}\n      >\n        Retry\n      </Button>\n    </div>\n  );\n}\n",
+      "content": "// @vegastack list-error@0.162.0 sha256-IaMaa759jfwuwkSSLmGInOOhNFaPCMQpUVlpXQjsue4=\n\nimport * as React from \"react\";\nimport { TriangleAlert } from \"lucide-react\";\nimport { cn } from \"@vegastack/design\";\n\nimport { Button } from \"@/components/ui/button\";\n\n/** Props for {@link ListError}. */\nexport interface ListErrorProps extends Omit<\n  React.ComponentProps<\"div\">,\n  \"title\" | \"children\"\n> {\n  /** One sentence saying what did not load (\"Couldn't load the Inbox.\"). */\n  title: React.ReactNode;\n  /** One more line, when there is something to add. @default undefined */\n  description?: React.ReactNode;\n  /** Called by Retry. */\n  onRetry: () => void;\n  /** Retry shows its progress in place while the list loads again. @default false */\n  retrying?: boolean;\n}\n\n/**\n * ListError — the one failed-load state for a list: what did not load, and Retry. It stands where\n * the list's rows would be; a later page that fails is `LoadMore`'s, which reads Retry too.\n *\n * @example\n * <ListError title=\"Couldn't load the Inbox.\" onRetry={refetch} retrying={isFetching} />\n */\nexport function ListError({\n  title,\n  description,\n  onRetry,\n  retrying = false,\n  className,\n  ...props\n}: ListErrorProps) {\n  return (\n    <div\n      role=\"alert\"\n      data-slot=\"list-error\"\n      className={cn(\n        \"flex flex-col items-center gap-2 px-6 py-12 text-center\",\n        className,\n      )}\n      {...props}\n    >\n      <span\n        aria-hidden\n        className=\"flex size-10 items-center justify-center rounded-tile bg-muted text-destructive-text [&_svg]:size-5\"\n      >\n        <TriangleAlert />\n      </span>\n      <h3 className=\"text-sm font-medium\">{title}</h3>\n      {description ? (\n        <p className=\"max-w-64 text-xs text-muted-foreground\">{description}</p>\n      ) : null}\n      <Button\n        variant=\"outline\"\n        size=\"sm\"\n        className=\"mt-2\"\n        loading={retrying}\n        onClick={onRetry}\n      >\n        Retry\n      </Button>\n    </div>\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/list-error.tsx"
     }
@@ -22,8 +22,8 @@
   "meta": {
     "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
     "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
-    "version": "0.158.6",
-    "integrity": "sha256-dFAePXzlOVMo+0D0W9ECxqkSEfq/l8bsf9kiR6Q6/TE="
+    "version": "0.162.0",
+    "integrity": "sha256-IaMaa759jfwuwkSSLmGInOOhNFaPCMQpUVlpXQjsue4="
   },
   "categories": [
     "feedback"

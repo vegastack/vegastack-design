@@ -14668,7 +14668,7 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.160.0"
+        "version": "0.162.0"
       }
     },
     {
@@ -16605,7 +16605,7 @@
       "meta": {
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
-        "version": "0.160.0"
+        "version": "0.162.0"
       }
     },
     {
@@ -16871,7 +16871,7 @@
       "meta": {
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
-        "version": "0.160.0"
+        "version": "0.162.0"
       }
     },
     {
@@ -17978,7 +17978,7 @@
       "meta": {
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
-        "version": "0.160.0"
+        "version": "0.162.0"
       }
     },
     {
@@ -20651,7 +20651,7 @@
       "meta": {
         "whenToUse": "Your app's notification inbox, opened from the shell — copy it once and wire the rows, Mark all read and paging to your API.",
         "whenNotToUse": "A single transient message — use a toast; an activity history on a record — use ActivityFeed.",
-        "version": "0.160.0"
+        "version": "0.162.0"
       }
     },
     {
@@ -21376,7 +21376,7 @@
       "meta": {
         "whenToUse": "Any timing of an Undo — a toast's timeout, a server's grace period before an action becomes final.",
         "whenNotToUse": "Other timeouts: a toast that is not an Undo keeps the toast's own default.",
-        "version": "0.158.6"
+        "version": "0.162.0"
       }
     },
     {
@@ -21387,8 +21387,8 @@
       "categories": ["feedback"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": ["@vegastack/button"],
       "files": [
@@ -21401,7 +21401,7 @@
       "meta": {
         "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
         "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
-        "version": "0.158.6"
+        "version": "0.162.0"
       }
     },
     {
@@ -21412,8 +21412,8 @@
       "categories": ["overlay"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -21443,7 +21443,7 @@
       "meta": {
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
-        "version": "0.158.6"
+        "version": "0.162.0"
       }
     },
     {
@@ -21454,8 +21454,8 @@
       "categories": ["overlay"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -21478,7 +21478,7 @@
       "meta": {
         "whenToUse": "Putting an Inbox item or a Home card away until a later time, from the choices the server serves.",
         "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
-        "version": "0.158.6"
+        "version": "0.162.0"
       }
     }
   ]
