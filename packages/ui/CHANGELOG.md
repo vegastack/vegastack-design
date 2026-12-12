@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.159.1
+
+### Patch Changes
+
+- [#1145](https://github.com/vegastack/vegastack-design/pull/1145) [`f9d8107`](https://github.com/vegastack/vegastack-design/commit/f9d8107f0784f938697fde778be6c9c60ee80033) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📚 **SuggestionChip** docs: the page builds — its `Suggested: {label}` example is code, not an MDX expression.
+
 ## 0.159.0
 
 ### Minor Changes

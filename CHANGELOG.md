@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.159.1] — December 12, 2026
+
+<!-- assembled from 1 changeset: 45c3fc870897 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.159.0 → 0.159.1.
+
+### 📚 Docs
+
+- **SuggestionChip** docs: the page builds — its `Suggested: {label}` example is code, not an MDX expression.
+  [`f9d8107`](https://github.com/VegaStack/vegastack-design/commit/f9d8107)
+
 ## [0.159.0] — December 12, 2026
 
 <!-- assembled from 1 changeset: 18a4f20fc7bc -->
