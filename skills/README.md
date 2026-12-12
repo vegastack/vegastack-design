@@ -56,20 +56,21 @@ the published path copies files rather than linking them.
 
 ## How public skills reach consumers
 
-`skills/public/**` is mirrored byte-for-byte into `packages/design/skills/**`, which is listed in
-that package's `files`, so it ships inside the public `@vegastack/design` npm package. Consumers run:
+The public skills live in `packages/design/skills/**`, the one copy: they are authored there, and that
+directory is listed in the package's `files`, so it ships inside the public `@vegastack/design` npm
+package (`packages/design/test/skills-install.test.mjs` proves it with `npm pack --dry-run`). Consumers run:
 
 ```bash
 npx --package=@vegastack/design vegastack-design skills install
 ```
 
-The mirror is committed, not a build artifact, so it is present at `npm pack` time regardless of
-build order.
+They are committed source, not a build artifact, so they are present at `npm pack` time regardless
+of build order.
 
 ## Rules
 
-- **Edit the canonical skill under `skills/`, never the mirror** under `packages/design/skills/`.
-  Re-mirror with `node tooling/sync-package-skills.mjs`; `--check` gates drift in `pnpm lint`.
+- **Edit internal skills under `skills/internal/` and public skills under `packages/design/skills/`.**
+  There is no mirror; `.claude/skills/` and `.agents/skills/` are symlinks to both.
 - **Public skills must not reference repo-internal paths** (`packages/`, `tooling/`, `apps/`,
   `docs/`, `.changeset/`). A consumer has none of those directories. `tooling/skill-lint.mjs`
   enforces this.
@@ -83,7 +84,7 @@ build order.
 - **The description carries every trigger.** Only the description is in context until the skill
   fires, so a "when to use this skill" section in the body is dead weight — put it in the
   description.
-- **A change under `skills/public/` needs a changeset** for `@vegastack/design`; it is
+- **A change under `packages/design/skills/` needs a changeset** for `@vegastack/design`; it is
   consumer-visible.
 - **The audit rule reference is gated against the linter** — the ids documented in
   `internal/review/references/lint-rules.md` and the ids `tooling/design-lint.mjs` actually

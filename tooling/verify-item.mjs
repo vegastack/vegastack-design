@@ -10,7 +10,7 @@
 // copied files to check). The post-write / TOCTOU closer — comparing the files shadcn
 // actually copied on disk against the EXACT verified item bytes — lives in the shipped
 // bin's `--post-write` mode (packages/design/bin/verify-registry-item.mjs). Consumers who
-// run `shadcn add` are the ones who must run that post-write pass; see skills/public/vegastack-consume/SKILL.md.
+// run `shadcn add` are the ones who must run that post-write pass; see packages/design/skills/vegastack-consume/SKILL.md.
 //
 // Two modes:
 //   • full (default)  — 1) verify the Sigstore-signed manifest against the pinned GitHub

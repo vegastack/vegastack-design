@@ -3,8 +3,9 @@
 // (shared by Claude Code and Codex).
 //
 // Skills are grouped by AUDIENCE:
-//   skills/internal/<name>/SKILL.md   maintainers of this repo. Never published.
-//   skills/public/<name>/SKILL.md     shipped inside @vegastack/design to consumers.
+//   skills/internal/<name>/SKILL.md          maintainers of this repo. Never published.
+//   packages/design/skills/<name>/SKILL.md   shipped inside @vegastack/design to consumers; authored
+//                                            there, the one copy (no mirror since 12-12-2026).
 //
 // Discovery is verified against both vendors' primary docs:
 //   Claude Code reads .claude/skills/<name>/SKILL.md and follows symlinked skill directories.
@@ -44,7 +45,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS = join(ROOT, "skills");
-const GROUPS = ["internal", "public"];
+/** Each audience's one directory. */
+const GROUP_DIRS = {
+  internal: "skills/internal",
+  public: "packages/design/skills",
+};
+const GROUPS = Object.keys(GROUP_DIRS);
 const SURFACES = [".agents/skills", ".claude/skills"];
 // The full Agent Skills frontmatter vocabulary. Anything outside it is a typo or an invented
 // field: a client that does not recognise it silently ignores it, so it would never fail loudly
@@ -83,10 +89,10 @@ const problems = [];
 function discoverSkills() {
   const found = new Map();
   for (const group of GROUPS) {
-    const groupDir = join(SKILLS, group);
+    const groupDir = join(ROOT, GROUP_DIRS[group]);
     if (!existsSync(groupDir)) {
       problems.push(
-        `skills/${group}/ is missing — the audience split is part of the layout`,
+        `${GROUP_DIRS[group]}/ is missing — the audience split is part of the layout`,
       );
       continue;
     }
@@ -95,7 +101,7 @@ function discoverSkills() {
       const dir = join(groupDir, entry.name);
       if (!existsSync(join(dir, "SKILL.md"))) {
         problems.push(
-          `skills/${group}/${entry.name}/: directory has no SKILL.md`,
+          `${GROUP_DIRS[group]}/${entry.name}/: directory has no SKILL.md`,
         );
         continue;
       }
@@ -132,7 +138,7 @@ if (skills.size === 0) {
 }
 
 for (const [name, { dir, group }] of skills) {
-  const id = `skills/${group}/${name}`;
+  const id = `${GROUP_DIRS[group]}/${name}`;
   const src = readFileSync(join(dir, "SKILL.md"), "utf8");
 
   // ── frontmatter ────────────────────────────────────────────────────────────

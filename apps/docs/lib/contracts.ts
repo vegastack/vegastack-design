@@ -163,7 +163,7 @@ export function getRegistryRoster(): RosterEntry[] {
 }
 
 /**
- * The public agent skills, read from `skills/public/*\/SKILL.md`'s YAML frontmatter. These are the
+ * The public agent skills, read from `packages/design/skills/*\/SKILL.md`'s YAML frontmatter. These are the
  * consumer-facing skills mirrored into `@vegastack/design`; listing them in `llms.txt` is how an
  * agent discovers that installable guidance exists at all.
  */
@@ -173,7 +173,7 @@ export interface SkillEntry {
 }
 
 export function getPublicSkills(): SkillEntry[] {
-  const root = path.join(REPO_ROOT, "skills/public");
+  const root = path.join(REPO_ROOT, "packages/design/skills");
   return readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => {
@@ -191,7 +191,7 @@ export function getPublicSkills(): SkillEntry[] {
           .trim();
       if (!description) {
         throw new Error(
-          `skills/public/${entry.name}/SKILL.md has no \`description\` frontmatter`,
+          `packages/design/skills/${entry.name}/SKILL.md has no \`description\` frontmatter`,
         );
       }
       return { name: entry.name, description };
