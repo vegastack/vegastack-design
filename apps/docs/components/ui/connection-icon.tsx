@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.158.6 sha256-25ZkZiAWIITJs0Sda8lwlzOGDXCcNphTj82xcnYPu/8=
+// @vegastack connection-icon@0.159.0 sha256-VIjBuiAZ4VZBEgyW3Yi34ci24D7Vvm53QfPrXPIqLLg=
 
 "use client";
 

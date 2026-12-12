@@ -775,7 +775,7 @@
       ],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0"
+        "@vegastack/design@^0.39.0"
       ],
       "registryDependencies": [
         "@vegastack/brand-logo",
@@ -791,8 +791,8 @@
       "meta": {
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool brand drawn as a monochrome mark (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
-        "version": "0.158.6",
-        "integrity": "sha256-25ZkZiAWIITJs0Sda8lwlzOGDXCcNphTj82xcnYPu/8="
+        "version": "0.159.0",
+        "integrity": "sha256-VIjBuiAZ4VZBEgyW3Yi34ci24D7Vvm53QfPrXPIqLLg="
       }
     },
     {
@@ -820,8 +820,8 @@
       "meta": {
         "whenToUse": "A page outside the app in a reply, a comment or a card's source, where the bare address would say little.",
         "whenNotToUse": "The person's own things — a Doc, a Slack message (ResourcePill); a record in the app (RecordChip, InlineChip).",
-        "version": "0.158.6",
-        "integrity": "sha256-nIJsgQ71tOScgwYqeudGgwf0bFo/YR5SjFGJqIiTfx8="
+        "version": "0.159.0",
+        "integrity": "sha256-Y9jVyGuPK095fe1M8wBkFeFXnqBt8kteSVstvpOWBr0="
       }
     },
     {
@@ -834,7 +834,7 @@
       ],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0"
+        "@vegastack/design@^0.39.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -853,8 +853,8 @@
       "meta": {
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
-        "version": "0.158.6",
-        "integrity": "sha256-eR3NvPMIV6LwxkSf4Y5d2l8Hl7/5vapXMmQe1WNWWMI="
+        "version": "0.159.0",
+        "integrity": "sha256-D8SxFLOyoZQjwG6vXXeYeGg2nnIyE11gRr9todQ/TGE="
       }
     },
     {
@@ -867,7 +867,7 @@
       ],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.38.0"
+        "@vegastack/design@^0.39.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -884,8 +884,8 @@
       "meta": {
         "whenToUse": "Every \"Suggested: …\" value — a new task's space, a recording's project — shown beside the field until the person accepts it.",
         "whenNotToUse": "A value already set (RecordChip); a list of options to pick from (Select, Combobox).",
-        "version": "0.158.6",
-        "integrity": "sha256-QodoZyLS27Fcuzf0xwGJsFwHxLBBHNgq6DCc0cT/HII="
+        "version": "0.159.0",
+        "integrity": "sha256-4StmIdhoqsW55DhkubCHoXMKpcMvqbA062QCh+g/GT4="
       }
     },
     {
@@ -1145,8 +1145,8 @@
       "meta": {
         "whenToUse": "Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New.",
         "whenNotToUse": "An action — use a Button. A Badge is a label; it can be a link through render, but never a control.",
-        "version": "0.158.7",
-        "integrity": "sha256-pz5820wQ3nOeb58z8Hx5q1cHgpuGmxGP/ZUAwu570sk="
+        "version": "0.159.0",
+        "integrity": "sha256-A9IXnbkzxudoNrMiLQg+uMarnj/1fXEn8q3lkKSXE9I="
       }
     },
     {
@@ -1189,8 +1189,8 @@
       "meta": {
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
-        "version": "0.158.7",
-        "integrity": "sha256-m+ZZ1QAyFiP/Pa7brdnLvZxWxGCJGHm4vcYIjtxOPO0="
+        "version": "0.159.0",
+        "integrity": "sha256-O48FKND0EeuWAJLQv0ouZ0Zx5AsN301L9wR+DEgwpi0="
       }
     },
     {
@@ -2165,8 +2165,8 @@
       "meta": {
         "whenToUse": "The footer of a keyset (cursor) list — DataList's or DataGrid's loadMore, a board lane, a feed: load the next batch, retry a failed one, optionally say the list has ended.",
         "whenNotToUse": "Numbered pages with a known total (DataListPager); loading on scroll with no button.",
-        "version": "0.158.7",
-        "integrity": "sha256-TDNuEWtZM8SCaTwZZ/Y2a+g6ue6kRUZV2EyVaYR8jZ4="
+        "version": "0.159.0",
+        "integrity": "sha256-fZG7URzzWXEv8ThvESSYHceehzcgSvJryqNp77W+NoI="
       }
     },
     {
@@ -3187,8 +3187,8 @@
       "meta": {
         "whenToUse": "Turning a typed site or a web address into the host a favicon route accepts, on the client and on the server.",
         "whenNotToUse": "The words a person reads for a cited page (source-list's siteOf, which falls back to the address).",
-        "version": "0.158.6",
-        "integrity": "sha256-OYZ8Xu2TJh3uUlBi62RM5cwVprss4E64zyU86Q8v61I="
+        "version": "0.159.0",
+        "integrity": "sha256-4+I31YcW7y4/5yDqa8G50LrqbCJBZLjDvOKc3/i+jKE="
       }
     },
     {
@@ -3213,8 +3213,8 @@
       "meta": {
         "whenToUse": "Naming or drawing a Google Drive file by its kind.",
         "whenNotToUse": "Any other file's kind (file-kind's fileKindOf).",
-        "version": "0.158.6",
-        "integrity": "sha256-8crQDmL5Ivo76V5c1n8V/ct+ShnTO900mEOYt4U2TkA="
+        "version": "0.159.0",
+        "integrity": "sha256-PHKjjTEvnEnL/WXPSlt1m/qS1xQPMdvSc55o3xI9ZhQ="
       }
     },
     {
@@ -3237,8 +3237,8 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.158.6",
-        "integrity": "sha256-f/Seph0WlUSoXIUTcs69Rv9XN9IFitHlbIEl3eQVQTw="
+        "version": "0.159.0",
+        "integrity": "sha256-RfUq4lZLpnxxEqpt5AdlHsrESjdvvALDFPPgkadcfEg="
       }
     },
     {
@@ -17359,8 +17359,8 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.158.7",
-        "integrity": "sha256-PCCnOVdUUYiI/92lag5tkzlWxiGEnFKyZLKiZLbJ0R8="
+        "version": "0.159.0",
+        "integrity": "sha256-r+SFMU8lNzFjU6Bo6s7QfrInq25auiIb/QXoo4rBtt0="
       }
     },
     {
@@ -17729,8 +17729,8 @@
       "meta": {
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
-        "version": "0.158.7",
-        "integrity": "sha256-QLvJ12ub60c8sGep4CzVQLAWLl1065+IuPOcxFUBBaE="
+        "version": "0.159.0",
+        "integrity": "sha256-zQmEm/PZzhDrQAdv7lXClbPggVP+Xsa+1Zhkev4oPPk="
       }
     },
     {
@@ -20974,8 +20974,8 @@
       "meta": {
         "whenToUse": "A Doc, Meet, Drive file, Slack message, pull request or other thing of the person's that a connector tool returned or made, named in an answer.",
         "whenNotToUse": "A web page the answer cites (SourceList), a workspace record or person mentioned by id (InlineChip), or a file the agent made (FilePreview).",
-        "version": "0.158.7",
-        "integrity": "sha256-ZzRo3gFnEWQjfdBMSYqzwmEzJ7wOH3gmMdfOs7x/dqU="
+        "version": "0.159.0",
+        "integrity": "sha256-CY9orHMiyBMpSFoLHEuYM784wkwoPt+XxNNUPP50qIA="
       }
     },
     {

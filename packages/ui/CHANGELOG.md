@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.159.0
+
+### Minor Changes
+
+- [#1143](https://github.com/vegastack/vegastack-design/pull/1143) [`70243f0`](https://github.com/vegastack/vegastack-design/commit/70243f046eb3e3bea2f33db87a33a3e1f9251d74) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **ConnectionIcon, LinkChip, FileChip, SuggestionChip** and the `site`, `resource-kind` and `number-format` libs: a connected app's logo on a tile that stays light in dark mode (moved from the Regent app, with an `iconUrl` for hosts without `/api/favicon`); an outside page as a chip with its site's icon and title; a file in a row with its icon or thumbnail, size and Google's Docs, Sheets or Slides mark; the one "Suggested: …" chip; and `formatAmount`, the one formatter for an amount in the workspace's currency. `RecordChip` gains `onOpen` (↗ opens the peek, ⌘-click still navigates), `restricted` and `loading`; `MarkdownView` gains `linkChips` and `linkTitle`. ⚠️ `Badge` has two kinds (API-46): `outline` says what a thing is, the tinted variants say its state; its `ghost` and `link` variants are removed (use `outline`). `LoadMore`'s retry button reads "Retry".
+
 ## 0.158.7
 
 ### Patch Changes

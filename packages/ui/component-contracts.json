@@ -55921,7 +55921,7 @@
       "engines": [],
       "docsSlug": "/docs/components/connection-icon",
       "registryDependencies": ["@vegastack/brand-logo", "@vegastack/site"],
-      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.39.0"],
       "testFiles": ["packages/ui/registry/ui/connection-icon.test.tsx"],
       "coverage": {
         "source": "required",
@@ -56148,7 +56148,7 @@
         "@vegastack/file-kind",
         "@vegastack/resource-kind"
       ],
-      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.39.0"],
       "testFiles": ["packages/ui/registry/ui/file-chip.test.tsx"],
       "coverage": {
         "source": "required",
@@ -56252,7 +56252,7 @@
         "@vegastack/record-chip",
         "@vegastack/tooltip"
       ],
-      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.39.0"],
       "testFiles": ["packages/ui/registry/ui/suggestion-chip.test.tsx"],
       "coverage": {
         "source": "required",

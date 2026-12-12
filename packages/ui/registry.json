@@ -695,7 +695,7 @@
       "title": "Connection Icon",
       "description": "A connected app's logo (Gmail, Slack, GitHub, a custom MCP server) on a small tile that is light in dark mode: the app's site icon through the host's favicon route, MCP's mark or a plug when there is none.",
       "categories": ["display"],
-      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.39.0"],
       "registryDependencies": ["@vegastack/brand-logo", "@vegastack/site"],
       "files": [
         {
@@ -707,7 +707,7 @@
       "meta": {
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool brand drawn as a monochrome mark (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -733,7 +733,7 @@
       "meta": {
         "whenToUse": "A page outside the app in a reply, a comment or a card's source, where the bare address would say little.",
         "whenNotToUse": "The person's own things — a Doc, a Slack message (ResourcePill); a record in the app (RecordChip, InlineChip).",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -742,7 +742,7 @@
       "title": "File Chip",
       "description": "One file in a row: its type's icon (FileTypeIcon) or a 20px thumbnail, its name and size, Google's mark for a Doc, Sheet or Slides deck; opens it, with uploading and failed states.",
       "categories": ["display"],
-      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.39.0"],
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
@@ -760,7 +760,7 @@
       "meta": {
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -769,7 +769,7 @@
       "title": "Suggestion Chip",
       "description": "A value the app proposes for a field: a dashed chip reading \"Suggested: {label}\" with a sparkle, an optional reason beside it, a click to accept and × to dismiss; pending and disabled states.",
       "categories": ["display"],
-      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.39.0"],
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/record-chip",
@@ -785,7 +785,7 @@
       "meta": {
         "whenToUse": "Every \"Suggested: …\" value — a new task's space, a recording's project — shown beside the field until the person accepts it.",
         "whenNotToUse": "A value already set (RecordChip); a list of options to pick from (Select, Combobox).",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -1019,7 +1019,7 @@
       "meta": {
         "whenToUse": "Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New.",
         "whenNotToUse": "An action — use a Button. A Badge is a label; it can be a link through render, but never a control.",
-        "version": "0.158.7"
+        "version": "0.159.0"
       }
     },
     {
@@ -1060,7 +1060,7 @@
       "meta": {
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
-        "version": "0.158.7"
+        "version": "0.159.0"
       }
     },
     {
@@ -1920,7 +1920,7 @@
       "meta": {
         "whenToUse": "The footer of a keyset (cursor) list — DataList's or DataGrid's loadMore, a board lane, a feed: load the next batch, retry a failed one, optionally say the list has ended.",
         "whenNotToUse": "Numbered pages with a known total (DataListPager); loading on scroll with no button.",
-        "version": "0.158.7"
+        "version": "0.159.0"
       }
     },
     {
@@ -2815,7 +2815,7 @@
       "meta": {
         "whenToUse": "Turning a typed site or a web address into the host a favicon route accepts, on the client and on the server.",
         "whenNotToUse": "The words a person reads for a cited page (source-list's siteOf, which falls back to the address).",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -2836,7 +2836,7 @@
       "meta": {
         "whenToUse": "Naming or drawing a Google Drive file by its kind.",
         "whenNotToUse": "Any other file's kind (file-kind's fileKindOf).",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -2857,7 +2857,7 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.158.6"
+        "version": "0.159.0"
       }
     },
     {
@@ -14070,7 +14070,7 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.158.7"
+        "version": "0.159.0"
       }
     },
     {
@@ -14401,7 +14401,7 @@
       "meta": {
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
-        "version": "0.158.7"
+        "version": "0.159.0"
       }
     },
     {
@@ -17278,7 +17278,7 @@
       "meta": {
         "whenToUse": "A Doc, Meet, Drive file, Slack message, pull request or other thing of the person's that a connector tool returned or made, named in an answer.",
         "whenNotToUse": "A web page the answer cites (SourceList), a workspace record or person mentioned by id (InlineChip), or a file the agent made (FilePreview).",
-        "version": "0.158.7"
+        "version": "0.159.0"
       }
     },
     {
