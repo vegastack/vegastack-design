@@ -690,6 +690,27 @@
       }
     },
     {
+      "name": "connection-icon",
+      "type": "registry:ui",
+      "title": "Connection Icon",
+      "description": "A connected app's logo (Gmail, Slack, GitHub, a custom MCP server) on a small tile that is light in dark mode: the app's site icon through the host's favicon route, MCP's mark or a plug when there is none.",
+      "categories": ["display"],
+      "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "registryDependencies": ["@vegastack/brand-logo", "@vegastack/site"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/connection-icon.tsx",
+          "type": "registry:ui",
+          "target": "@ui/connection-icon.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
+        "whenNotToUse": "A model provider or tool brand drawn as a monochrome mark (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
+        "version": "0.158.6"
+      }
+    },
+    {
       "name": "reactions",
       "type": "registry:ui",
       "title": "Reactions",
@@ -2696,6 +2717,27 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.155.0"
+      }
+    },
+    {
+      "name": "site",
+      "type": "registry:lib",
+      "title": "Site",
+      "description": "A site as a bare host name, never an address: normalizeSite (typed site → host, or null), siteOfUrl (an http(s) address's host) and siteIconPath (the app's /api/favicon path), shared by site icons, connection logos and the app's favicon route.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/site.ts",
+          "type": "registry:lib",
+          "target": "@lib/site.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Turning a typed site or a web address into the host a favicon route accepts, on the client and on the server.",
+        "whenNotToUse": "The words a person reads for a cited page (source-list's siteOf, which falls back to the address).",
+        "version": "0.158.6"
       }
     },
     {
