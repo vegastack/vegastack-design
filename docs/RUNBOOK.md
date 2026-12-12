@@ -45,7 +45,7 @@ flowchart TD
 ## 2. Setup
 
 ```bash
-pnpm install          # Node 24.20.0 is pinned by devEngines; pnpm 11 via corepack
+pnpm install          # Node 24.24.0 is pinned by devEngines; pnpm 11 via corepack
 pnpm dev              # docs site with every component preview
 ```
 

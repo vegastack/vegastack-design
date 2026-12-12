@@ -38,7 +38,7 @@ if (staged.status !== 0) {
 // `pnpm gen` and stage exactly the files it changed that were clean before, so a commit never
 // carries a stale generated file (the most common red CI run before this hook did it).
 const GEN_INPUTS =
-  /^(packages\/ui\/(registry\/|registry\.json|component-contracts\.json|upstream\/)|skills\/public\/|design\.md$|docs\/RUNBOOK\.md$|packages\/design-tokens\/src\/|CHANGELOG\.md$)/;
+  /^(packages\/ui\/(registry\/|registry\.json|component-contracts\.json|upstream\/)|design\.md$|docs\/RUNBOOK\.md$|packages\/design-tokens\/src\/|CHANGELOG\.md$)/;
 const stagedNames = staged.stdout
   .split("\n")
   .map((line) => line.trim())
@@ -67,7 +67,7 @@ if (stagedNames.some((file) => GEN_INPUTS.test(file))) {
 }
 
 // SYMLINKS ARE EXCLUDED. `.claude/skills/*` and `.agents/skills/*` are symlinks into
-// `skills/{internal,public}/`; prettier follows them and formats — or reports on — the TARGET,
+// `skills/internal/` and `packages/design/skills/`; prettier follows them and formats — or reports on — the TARGET,
 // which is both a surprise and, for a `--check`, a failure attributed to the wrong file. A path that
 // is staged but gone from disk (a rename's source) is dropped for the same reason: there is nothing
 // to format.
