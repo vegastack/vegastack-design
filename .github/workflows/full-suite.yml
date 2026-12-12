@@ -1,8 +1,9 @@
 name: Full suite
 
 # The safety net that lets PR CI run only affected checks (30-10-2026): nightly on main, and on demand
-# for any commit. Everything, uncached: static proof, every component test, every tooling test, the
-# real registry consume. A red nightly is fixed like any other bug.
+# for any commit. Everything, uncached: static proof, every checker self-test and tooling test, every
+# component test, the real registry consume (PRs run it only on registry-shape changes, 12-12-2026).
+# A red nightly is fixed like any other bug.
 
 on:
   schedule:
@@ -70,10 +71,12 @@ jobs:
       - name: Enable corepack
         run: corepack enable
       - run: tooling/runner/pnpm-install.sh --frozen-lockfile --store-dir /pnpm-store
-      - name: Static proof, uncached (every self-test and tooling test)
+      - name: Static proof, uncached (every tooling test)
         env:
           TURBO_FORCE: "true"
         run: pnpm verify:static
+      - name: Every checker self-test (PRs run them only when tooling changes)
+        run: pnpm selftest
       - name: Every component test
         env:
           AUDIT_ENGINES: ${{ inputs.engines || 'chromium' }}
