@@ -63,6 +63,8 @@ describe("affected component closure", () => {
       "file-viewer",
       "issue-detail-01",
       "library-01",
+      // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
+      "link-chip",
       "markdown-view",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
@@ -87,6 +89,7 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/file-card.test.tsx",
       "packages/ui/registry/ui/file-preview.test.tsx",
       "packages/ui/registry/ui/file-viewer.test.tsx",
+      "packages/ui/registry/ui/link-chip.test.tsx",
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
@@ -124,6 +127,7 @@ describe("affected component closure", () => {
       "inline-chip",
       "issue-detail-01",
       "library-01",
+      "link-chip",
       // link-provider's preview shows an agent's answer through a MarkdownView.
       "link-provider",
       "markdown-view",
@@ -175,6 +179,8 @@ describe("affected component closure", () => {
       "file-viewer",
       "issue-detail-01",
       "library-01",
+      // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
+      "link-chip",
       "markdown-view",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
@@ -228,6 +234,8 @@ describe("affected component closure", () => {
       "file-viewer",
       "issue-detail-01",
       "library-01",
+      // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
+      "link-chip",
       "markdown-view",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",

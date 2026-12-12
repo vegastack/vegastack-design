@@ -14639,7 +14639,7 @@
       "name": "inbox",
       "type": "registry:ui",
       "title": "Inbox",
-      "description": "The notification Inbox: frame with header actions, For you · Updates · Archived tabs, sticky day groups, full-bleed rows grouped per record (stacked actors, a count that expands to the events), inline Allow / Decline or an answered line, J / K triage driving a peek, a fixed right column with the time over the hover actions (read toggle and menu), and empty, loading and error states.",
+      "description": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, the older grouped InboxItem, J / K triage driving a peek, and empty and loading states.",
       "categories": ["notifications"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -14647,13 +14647,16 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/button",
+        "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -16579,7 +16582,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Brief, non-blocking notifications — a stacking Base UI Toast surface with typed icons, actions and promise toasts.",
+      "description": "Brief, non-blocking notifications — a stacking Base UI Toast surface with typed icons, actions, promise toasts and the ten-second UndoToast.",
       "categories": ["feedback"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -16587,7 +16590,11 @@
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0"
       ],
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/tooltip",
+        "@vegastack/undo"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/toast.tsx",
@@ -17960,7 +17967,7 @@
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/kbd"],
       "files": [
         {
           "path": "packages/ui/registry/ui/tooltip.tsx",
@@ -21349,6 +21356,129 @@
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
         "version": "0.160.0"
+      }
+    },
+    {
+      "name": "undo",
+      "type": "registry:lib",
+      "title": "Undo",
+      "description": "UNDO_MS, the one Undo window: ten seconds, read by UndoToast and by server code that holds an action open for its Undo. No React, so a route handler imports it as readily as a component.",
+      "categories": ["feedback"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/undo.ts",
+          "type": "registry:lib",
+          "target": "@lib/undo.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any timing of an Undo — a toast's timeout, a server's grace period before an action becomes final.",
+        "whenNotToUse": "Other timeouts: a toast that is not an Undo keeps the toast's own default.",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "list-error",
+      "type": "registry:ui",
+      "title": "List Error",
+      "description": "The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.",
+      "categories": ["feedback"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": ["@vegastack/button"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/list-error.tsx",
+          "type": "registry:ui",
+          "target": "@ui/list-error.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
+        "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "respond",
+      "type": "registry:ui",
+      "title": "Respond",
+      "description": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
+      "categories": ["overlay"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/date-picker",
+        "@vegastack/dropdown-menu",
+        "@vegastack/input",
+        "@vegastack/item",
+        "@vegastack/label",
+        "@vegastack/people-picker",
+        "@vegastack/popover",
+        "@vegastack/radio-group",
+        "@vegastack/relative-time",
+        "@vegastack/responsive-dialog",
+        "@vegastack/spinner",
+        "@vegastack/textarea",
+        "@vegastack/tooltip",
+        "@vegastack/use-mobile",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/respond.tsx",
+          "type": "registry:ui",
+          "target": "@ui/respond.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
+        "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "snooze-menu",
+      "type": "registry:ui",
+      "title": "Snooze Menu",
+      "description": "The one Snooze menu: the server's choices with the time each returns at the row's end, then Pick a time, a calendar and a time field up to a limit with a button naming the time. A bottom sheet at phone width.",
+      "categories": ["overlay"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/date-picker",
+        "@vegastack/dropdown-menu",
+        "@vegastack/label",
+        "@vegastack/relative-time",
+        "@vegastack/responsive-dialog",
+        "@vegastack/time-field",
+        "@vegastack/use-mobile",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/snooze-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/snooze-menu.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Putting an Inbox item or a Home card away until a later time, from the choices the server serves.",
+        "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
+        "version": "0.158.6"
       }
     }
   ]

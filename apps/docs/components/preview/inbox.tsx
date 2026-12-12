@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import {
+  CalendarDays,
   FileText,
   KeyRound,
   Package,
@@ -17,11 +18,17 @@ import {
   InboxGroup,
   InboxItem,
   InboxMarkAllRead,
+  InboxList,
   InboxMenuAction,
+  InboxRow,
   InboxSkeleton,
+  InboxUpdateGroup,
+  InboxUpdateLine,
   type InboxItemAction,
+  type InboxLabel,
 } from "@/components/ui/inbox";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { ListError } from "@/components/ui/list-error";
 
 const NOW = Date.now();
 const MIN = 60_000;
@@ -41,7 +48,7 @@ const ASHA = { name: "Asha Kumar", hue: "orange" as const };
 /** The row ⋯ menu the host supplies. */
 const rowMenu = (
   <>
-    <DropdownMenuItem>Archive</DropdownMenuItem>
+    <DropdownMenuItem>Done</DropdownMenuItem>
     <DropdownMenuItem>Mark unread</DropdownMenuItem>
     <DropdownMenuItem>Unwatch</DropdownMenuItem>
     <DropdownMenuItem>Mute this type</DropdownMenuItem>
@@ -49,7 +56,7 @@ const rowMenu = (
 );
 
 /**
- * The full panel: For you · Updates · Archived, a record's updates grouped
+ * The full panel: For you · Updates · Done, a record's updates grouped
  * into one row, a pending access request with Allow / Decline, an answered one, and J / K walking
  * the rows (the active row is the one a peek would show).
  */
@@ -86,7 +93,7 @@ export function inbox(): ReactNode {
             tabs={[
               { value: "for-you", label: "For you", count: 2 },
               { value: "updates", label: "Updates" },
-              { value: "archived", label: "Archived" },
+              { value: "done", label: "Done" },
             ]}
           />
         }
@@ -384,5 +391,373 @@ export function inboxFilters(): ReactNode {
         ]}
       />
     </div>
+  );
+}
+
+/* -------------------------------------------------------------- InboxRow */
+
+/**
+ * Dates for the calm rows, anchored to the start of today so every visit reads the same: "Due
+ * tomorrow", "Overdue 2d", "2h".
+ */
+const TODAY = (() => {
+  const day = new Date(NOW);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+})();
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+const at = (ms: number) => new Date(ms).toISOString();
+
+function TallFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="not-prose h-[44rem] w-full max-w-md overflow-hidden rounded-card border bg-background">
+      {children}
+    </div>
+  );
+}
+
+/** The row menu the Inbox passes: Done for Assigned, Mention and FYI only, then Snooze. */
+function calmMenu(label: InboxLabel) {
+  const done = label === "assigned" || label === "mention" || label === "fyi";
+  return (
+    <>
+      {done ? <DropdownMenuItem>Done</DropdownMenuItem> : null}
+      <DropdownMenuItem>Snooze</DropdownMenuItem>
+    </>
+  );
+}
+
+const CALM_ROWS: {
+  value: string;
+  label: InboxLabel;
+  kindLine: string;
+  title: string;
+  why?: string;
+  dueAt?: string;
+  overdue?: boolean;
+  unread: boolean;
+  via?: string;
+  agent?: { name: string };
+  avatar?: { name: string };
+}[] = [
+  {
+    value: "approve",
+    label: "approve",
+    kindLine: "Approve · Scout",
+    title: "Discount of 14% for Northwind's spring order",
+    why: "Above the 10% limit for this customer",
+    dueAt: at(TODAY + DAY + 17 * HOUR),
+    unread: true,
+    agent: { name: "Scout" },
+  },
+  {
+    value: "answer",
+    label: "answer",
+    kindLine: "Answer · Ravi",
+    title: "Which warehouse ships the Northwind order?",
+    why: "Ravi needs it before he books the truck",
+    unread: true,
+    via: "slack",
+  },
+  {
+    value: "confirm",
+    label: "confirm",
+    kindLine: "Confirm · Quote check, for Ravi",
+    title: "Quote 2207 matches the price list",
+    why: "Scout checked 42 lines; two prices changed this week",
+    dueAt: at(TODAY - 2 * DAY + 17 * HOUR),
+    overdue: true,
+    unread: true,
+  },
+  {
+    value: "reminder",
+    label: "reminder",
+    kindLine: "Reminder · You",
+    title: "Send the delivery schedule to Northwind",
+    dueAt: at(TODAY + 17 * HOUR),
+    unread: false,
+  },
+  {
+    value: "fix",
+    label: "fix",
+    kindLine: "Fix · Mail sync",
+    title: "Reconnect the sales mailbox",
+    why: "Mail stopped syncing yesterday at 18:40",
+    unread: true,
+  },
+  {
+    value: "assigned",
+    label: "assigned",
+    kindLine: "Assigned · Priya",
+    title: "Prepare the samples for the showroom visit",
+    why: "Priya assigned it to you",
+    dueAt: at(TODAY + 3 * DAY + 12 * HOUR),
+    unread: false,
+    avatar: { name: "Priya Nair" },
+  },
+  {
+    value: "mention",
+    label: "mention",
+    kindLine: "Mention · Ravi",
+    title: "“Can you check the lead time with the factory?”",
+    why: "In Northwind spring order",
+    unread: false,
+    via: "gmail",
+  },
+  {
+    value: "fyi",
+    label: "fyi",
+    kindLine: "FYI · Scout",
+    title:
+      "The Northwind contract renews on 1 March and the price list attached to it is older than the one in use",
+    why: "Scout found it while checking the quote",
+    unread: false,
+  },
+];
+
+/**
+ * The calm row, once per label: the eight kinds' icons (or the agent's face, or the actor's
+ * avatar), the served kind line with the due text, the app's logo and the unread dot, the title
+ * and one why line. The active row is the selected one.
+ */
+export function inboxRows(): ReactNode {
+  const [active, setActive] = useState<string | null>("confirm");
+  return (
+    <TallFrame>
+      <Inbox
+        filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
+        activeId={active}
+        onActiveChange={setActive}
+        onOpen={setActive}
+      >
+        <InboxList aria-label="For you">
+          {CALM_ROWS.map((row) => (
+            <InboxRow key={row.value} {...row} menu={calmMenu(row.label)} />
+          ))}
+        </InboxList>
+      </Inbox>
+    </TallFrame>
+  );
+}
+
+/** The eight labels' icons, with no agent and no actor: the tile a row draws from its label. */
+export function inboxRowLabels(): ReactNode {
+  return (
+    <TallFrame>
+      <Inbox>
+        <InboxList aria-label="Labels">
+          {CALM_ROWS.map((row) => (
+            <InboxRow
+              key={row.value}
+              {...row}
+              agent={null}
+              avatar={null}
+              unread={false}
+              why={null}
+            />
+          ))}
+        </InboxList>
+      </Inbox>
+    </TallFrame>
+  );
+}
+
+/** A Snoozed row: "Returns {text}" ends the line and Unsnooze is the one button. */
+export function inboxRowSnoozed(): ReactNode {
+  const [snoozed, setSnoozed] = useState(true);
+  return (
+    <Frame>
+      <Inbox
+        filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
+      >
+        <InboxList aria-label="Snoozed">
+          {snoozed ? (
+            <InboxRow
+              value="snoozed"
+              label="answer"
+              kindLine="Answer · Ravi"
+              title="Which warehouse ships the Northwind order?"
+              why="Ravi needs it before he books the truck"
+              unread={false}
+              returns={{
+                text: "tomorrow, 9:30",
+                onUnsnooze: () => setSnoozed(false),
+              }}
+              menu={calmMenu("answer")}
+            />
+          ) : (
+            <InboxEmpty description="Nothing is snoozed." />
+          )}
+        </InboxList>
+      </Inbox>
+    </Frame>
+  );
+}
+
+/** Done rows: the result takes the why line's place, then who settled it; muted title, no dot. */
+export function inboxRowDone(): ReactNode {
+  return (
+    <Frame>
+      <Inbox filters={<InboxFilters value="done" onValueChange={() => {}} />}>
+        <InboxList aria-label="Done">
+          <InboxRow
+            value="done-approve"
+            label="approve"
+            kindLine="Approve · Scout"
+            title="Discount of 14% for Northwind's spring order"
+            unread={false}
+            agent={{ name: "Scout" }}
+            result="Approved"
+            settledBy="Priya"
+          />
+          <InboxRow
+            value="done-fyi"
+            label="fyi"
+            kindLine="FYI · Scout"
+            title="The Northwind contract renews on 1 March"
+            unread={false}
+            result="Marked done"
+          />
+        </InboxList>
+      </Inbox>
+    </Frame>
+  );
+}
+
+/** The list failed to load: `ListError` with Retry in the rows' place. */
+export function inboxError(): ReactNode {
+  const [retrying, setRetrying] = useState(false);
+  return (
+    <Frame>
+      <Inbox
+        filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
+      >
+        <ListError
+          title="Couldn’t load the Inbox."
+          retrying={retrying}
+          onRetry={() => {
+            setRetrying(true);
+            setTimeout(() => setRetrying(false), 1500);
+          }}
+        />
+      </Inbox>
+    </Frame>
+  );
+}
+
+/* ---------------------------------------------------------------- Updates */
+
+/**
+ * The Updates tab: one row per record with its newest line, "3 more" and Undo on a change that
+ * can be undone. Undo is the undo: it spins while the change is undone, then the line goes.
+ */
+export function inboxUpdates(): ReactNode {
+  const [active, setActive] = useState<string | null>(null);
+  const [undoing, setUndoing] = useState(false);
+  const [undone, setUndone] = useState(false);
+  return (
+    <Frame>
+      <Inbox
+        filters={<InboxFilters value="updates" onValueChange={() => {}} />}
+        activeId={active}
+        onActiveChange={setActive}
+        onOpen={setActive}
+      >
+        <InboxList aria-label="Updates">
+          <InboxUpdateGroup
+            value="task:39"
+            recordName="Northwind spring order"
+            icon={<SquareCheck />}
+            unread
+            latest={{
+              line: undone
+                ? "Ravi moved it to In review"
+                : "Scout set the due date to Fri 18 Dec",
+              at: NOW - 12 * MIN,
+              ...(undone
+                ? {}
+                : {
+                    undoLabel: "Undo",
+                    undoing,
+                    onUndo: () => {
+                      setUndoing(true);
+                      setTimeout(() => {
+                        setUndoing(false);
+                        setUndone(true);
+                      }, 1200);
+                    },
+                  }),
+            }}
+            more={undone ? 2 : 3}
+          />
+          <InboxUpdateGroup
+            value="meeting:12"
+            recordName="Weekly sales review"
+            icon={<CalendarDays />}
+            unread={false}
+            latest={{
+              line: "Priya added notes",
+              at: NOW - 3 * HOUR,
+            }}
+            more={0}
+          />
+          <InboxUpdateGroup
+            value="page:7"
+            recordName="Showroom price list"
+            icon={<FileText />}
+            unread={false}
+            latest={{
+              line: "Ravi edited the price of the Linea pendant",
+              at: NOW - 26 * HOUR,
+            }}
+            more={1}
+          />
+        </InboxList>
+      </Inbox>
+    </Frame>
+  );
+}
+
+/** An opened group: the record's lines, Undo on the one an agent did that can be undone. */
+export function inboxUpdateLines(): ReactNode {
+  const [undoing, setUndoing] = useState(false);
+  return (
+    <Frame>
+      <Inbox
+        filters={<InboxFilters value="updates" onValueChange={() => {}} />}
+      >
+        <InboxList aria-label="Northwind spring order">
+          <InboxUpdateLine
+            line="Scout set the due date to Fri 18 Dec"
+            why="The customer asked for it in their last email"
+            at={NOW - 12 * MIN}
+            agent={{ name: "Scout" }}
+            unread
+            undoLabel="Undo"
+            undoing={undoing}
+            onUndo={() => {
+              setUndoing(true);
+              setTimeout(() => setUndoing(false), 1200);
+            }}
+          />
+          <InboxUpdateLine
+            line="Ravi moved it to In review"
+            at={NOW - 40 * MIN}
+            avatar={{ name: "Ravi Menon" }}
+            unread
+          />
+          <InboxUpdateLine
+            line="Priya added 3 products"
+            at={NOW - 2 * HOUR}
+            avatar={{ name: "Priya Nair" }}
+          />
+          <InboxUpdateLine
+            line="Created from Ravi's email"
+            at={NOW - 5 * HOUR}
+          />
+        </InboxList>
+      </Inbox>
+    </Frame>
   );
 }

@@ -1850,8 +1850,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 270 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 165 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 271 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 166 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2330,6 +2330,18 @@ nothing of the source. A digest is `DigestGroup`s of the caller's own rows, each
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
 log does (`RunTimeline`), with one live bolt for the run, never one per row; a delegate is a
 `DelegateRow` in a member row's anatomy, and cover is said once, as a `CoverageBanner`.
+
+**The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
+a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a
+label of its own — then the due text, the connected app's logo and the unread dot, the 14px title
+and one muted `why` line, with no button at rest (a snoozed row's Unsnooze is the one). The Updates
+tab is one `InboxUpdateGroup` per record, opened into `InboxUpdateLine`s, Undo on any line that can
+be undone. An opened item's answers are `RespondMenu`, the filled Respond — the one exception to
+"no filled primary in agent UI" — whose list gives every answer a line saying what it does, and an
+answer that needs more continues in place (`RespondStep`) until the button that names the result;
+one or two answers are an `AnswerPair`. Snooze is one `SnoozeMenu` for the Inbox and Home, Undo is
+`UndoToast` for `UNDO_MS` (ten seconds, OVL-28), a list that fails to load is `ListError` with
+Retry, and a shortcut shows where its action is, in the tooltip (`TooltipContent shortcut`).
 
 **Work over time keeps the same quiet language (AI teammates P4.2).** How work is going is a
 `HealthIndicator`: a glyph and its words (On track in the `check` ink, At risk and Off track in the warning

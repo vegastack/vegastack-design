@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { InternalThemeScopeProvider } from "@vegastack/design/theme-scope";
 import { expectNoA11yViolations } from "../../test/a11y";
+import { UNDO_MS } from "../lib/undo";
 import {
   Toast,
   ToastAction,
@@ -17,6 +18,7 @@ import {
   ToastTitle,
   ToastViewport,
   Toaster,
+  UndoToast,
   createToastManager,
   toast,
   useToastManager,
@@ -710,4 +712,44 @@ test("data.actions renders two actions after the text with the type icon kept; e
   expect(move).toHaveBeenCalledTimes(1);
   expect(view).not.toHaveBeenCalled();
   await expect.poll(() => toastEl("Created in General")).toBeUndefined();
+});
+
+// --- Undo (OVL-28) ------------------------------------------------------------------------------
+
+test("OVL-28: UndoToast lasts UNDO_MS and its Undo calls onUndo and closes it", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  const onUndo = vi.fn();
+  const options = UndoToast({ title: "Marked done", onUndo });
+  expect(options.timeout).toBe(UNDO_MS);
+  manager.add(options);
+  await waitForToast("Marked done");
+  const undo = toastEl("Marked done")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  expect(undo.textContent).toBe("Undo");
+  expect(undo.hasAttribute("aria-keyshortcuts")).toBe(false);
+  // A second press while the toast leaves undoes nothing more.
+  undo.click();
+  undo.click();
+  expect(onUndo).toHaveBeenCalledOnce();
+  await expect.poll(() => toastEl("Marked done")).toBeUndefined();
+});
+
+test("OVL-28: a shortcut shows in Undo's tooltip", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  manager.add(UndoToast({ title: "Snoozed", onUndo: () => {}, shortcut: "Z" }));
+  await waitForToast("Snoozed");
+  const undo = toastEl("Snoozed")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  expect(undo.getAttribute("aria-keyshortcuts")).toBe("Z");
+  await userEvent.hover(undo);
+  await expect
+    .poll(
+      () =>
+        document.querySelector('[data-slot="tooltip-shortcut"]')?.textContent,
+    )
+    .toBe("Z");
 });

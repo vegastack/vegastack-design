@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "70570b0cd5914b2bb5506d5b8dc2b4e7b91a5ff3a3bbdff39abe7b128eaf3de1",
+  "contractSha256": "743ea2d678a1efccbfa44964f5a841f42ea74c0ae738b4d4ed501e6bf04642f5",
   "expectedCounts": {
-    "totalRegistryItems": 858,
-    "components": 258,
+    "totalRegistryItems": 862,
+    "components": 261,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 34,
+    "libs": 35,
     "chartBlocks": 68
   },
   "records": [
@@ -2871,6 +2871,39 @@
         "packages/ui/registry/ui/activity-type-chips.tsx"
       ],
       "docsSlug": "/docs/components/activity-type-chips",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "list-error",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "feedback",
+      "sourceFiles": [
+        "packages/ui/registry/ui/list-error.tsx"
+      ],
+      "docsSlug": "/docs/components/list-error",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "respond",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/respond.tsx"
+      ],
+      "docsSlug": "/docs/components/respond",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "snooze-menu",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/snooze-menu.tsx"
+      ],
+      "docsSlug": "/docs/components/snooze-menu",
       "contractStatus": "reconciled"
     },
     {
@@ -9496,6 +9529,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/number-format.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "undo",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/undo.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

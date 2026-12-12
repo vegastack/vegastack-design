@@ -1,18 +1,26 @@
-// @vegastack inbox@0.160.0 sha256-zlvntQU3sNszLRNhFlK4Iregprin2NiLnPeOnWY62zs=
+// @vegastack inbox@0.160.0 sha256-jFZwZleAic2ZYWBYJaIjceBRH5BplZ/lWsz87LCEsE8=
 
 "use client";
 
 import * as React from "react";
 import {
+  AlarmClock,
+  AtSign,
   BellOff,
   Check,
   CheckCheck,
   ChevronDown,
+  CircleCheck,
+  CircleHelp,
+  Info,
   Mail,
   MailOpen,
   MoreHorizontal,
   TriangleAlert,
+  UserCheck,
+  Wrench,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import {
@@ -26,7 +34,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { RelativeTime } from "@/components/ui/relative-time";
+import type { AgentFaceSpec } from "@/components/ui/agent-face";
+import { ConnectionIcon } from "@/components/ui/connection-icon";
+import { DueLabel, RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -34,6 +44,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------ frame */
 
@@ -483,11 +494,11 @@ export interface InboxTab {
   count?: number;
 }
 
-/** The tabs {@link InboxFilters} shows unless given its own: For you · Updates · Archived. */
+/** The tabs {@link InboxFilters} shows unless given its own: For you · Updates · Done. */
 export const INBOX_TABS: readonly InboxTab[] = [
   { value: "for-you", label: "For you" },
   { value: "updates", label: "Updates" },
-  { value: "archived", label: "Archived" },
+  { value: "done", label: "Done" },
 ];
 
 function FilterCount({ count }: { count?: number }) {
@@ -507,7 +518,7 @@ export interface InboxFiltersProps {
   onValueChange: (value: string) => void;
   /**
    * The tabs, each with an optional count.
-   * @default INBOX_TABS — For you · Updates · Archived
+   * @default INBOX_TABS — For you · Updates · Done
    */
   tabs?: readonly InboxTab[];
   /**
@@ -520,7 +531,7 @@ export interface InboxFiltersProps {
 }
 
 /**
- * The row under the Inbox title: the tabs (For you · Updates · Archived by default, each with an
+ * The row under the Inbox title: the tabs (For you · Updates · Done by default, each with an
  * optional count). Unread rows read as unread in every tab (dot and tint); there is no Unread
  * toggle.
  *
@@ -1132,7 +1143,7 @@ export interface InboxRowOptions {
 }
 
 /** What {@link useInboxRow} gives a row. */
-export interface InboxRow {
+export interface InboxRowState {
   /** Inside an {@link Inbox}: the row is an `li` of its list. */
   inInbox: boolean;
   /** Inside an {@link Inbox} with a `value`: J / K reach it and it can be active. */
@@ -1176,7 +1187,7 @@ export function useInboxRow({
   href,
   onClick,
   onKeyDown,
-}: InboxRowOptions): InboxRow {
+}: InboxRowOptions): InboxRowState {
   const inbox = React.useContext(InboxContext);
   const tracked = !!inbox && value !== undefined;
   const active = tracked && inbox.activeId === value;
@@ -1234,7 +1245,7 @@ export function useInboxRow({
 /** Props for {@link InboxRowTitle}. */
 export interface InboxRowTitleProps {
   /** The row, from {@link useInboxRow}. */
-  row: InboxRow;
+  row: InboxRowState;
   /** Classes for the title's button. @default undefined */
   className?: string;
   /** The title. */
@@ -1276,7 +1287,7 @@ export function InboxRowTitle({
 /** Props for {@link InboxRowMenu}. */
 export interface InboxRowMenuProps {
   /** The row, from {@link useInboxRow}: a long press opens this menu. */
-  row: InboxRow;
+  row: InboxRowState;
   /** The ⋯ button's accessible name. @default "More actions" */
   label?: string;
   /** The ⋯ button's size. @default "icon-sm" */
@@ -1786,6 +1797,584 @@ export function InboxItem({
             </Button>
           ))}
         </div>
+      ) : null}
+    </li>
+  );
+}
+
+/* -------------------------------------------------------------- inbox row */
+
+/** The eight kinds of an Inbox item. The row draws the kind's icon; the word is in `kindLine`. */
+export type InboxLabel =
+  | "approve"
+  | "answer"
+  | "confirm"
+  | "reminder"
+  | "fix"
+  | "assigned"
+  | "mention"
+  | "fyi";
+
+/** Each kind's icon, the tile of a row with no agent and no actor (the phone draws the same eight). */
+export const INBOX_LABEL_ICONS: Record<InboxLabel, LucideIcon> = {
+  approve: Check,
+  answer: CircleHelp,
+  confirm: CircleCheck,
+  reminder: AlarmClock,
+  fix: Wrench,
+  assigned: UserCheck,
+  mention: AtSign,
+  fyi: Info,
+};
+
+/** The agent that wrote or suggested an item, drawn with its face. */
+export interface InboxRowAgent {
+  /** The agent's name; picks a face when it has none. */
+  name: string;
+  /** Its face. @default undefined */
+  face?: AgentFaceSpec | null;
+}
+
+/** The person who acted, drawn with their avatar. */
+export interface InboxRowActor {
+  /** Their name, and the avatar's initials. */
+  name: string;
+  /** Their photo. @default undefined */
+  image?: string | null;
+}
+
+/** Props for {@link InboxRow}. */
+export interface InboxRowProps extends Omit<
+  React.ComponentProps<"li">,
+  "title" | "children"
+> {
+  /** The item's id: the {@link Inbox}'s active row, J / K and `onOpen`. */
+  value: string;
+  /**
+   * Opens the item; without it the row opens through the {@link Inbox}'s `onOpen`.
+   * @default undefined
+   */
+  onOpen?: () => void;
+  /** The kind: picks the tile's icon and is never printed (its word is in `kindLine`). */
+  label: InboxLabel;
+  /** The 12px line, printed as served: "Approve · Priya", "Confirm · Quote check, for Ravi". */
+  kindLine: string;
+  /** The item's title: up to three lines, the whole of it on hover. */
+  title: string;
+  /** One muted line saying why it is here. @default undefined */
+  why?: string | null;
+  /** When it is due (ISO); the line ends with "Due tomorrow", "Overdue 2d". @default undefined */
+  dueAt?: string | null;
+  /** The due text takes the overdue ink. @default false */
+  overdue?: boolean;
+  /** Not read yet: the dot at the line's end. */
+  unread: boolean;
+  /** The connected app it came from (`slack`, `gmail`): its logo at the line's end. @default undefined */
+  via?: string | null;
+  /** The agent that wrote or suggested it: its face is the tile. @default undefined */
+  agent?: InboxRowAgent | null;
+  /** The person who acted: their avatar is the tile when there is no agent. @default undefined */
+  avatar?: InboxRowActor | null;
+  /**
+   * A snoozed row: the line ends with "Returns {text}" and Unsnooze sits under the title.
+   * @default undefined
+   */
+  returns?: { text: string; onUnsnooze: () => void } | null;
+  /** A row in Done: its result in place of `why`. @default undefined */
+  result?: string | null;
+  /** A row in Done: who settled it, after the result. @default undefined */
+  settledBy?: string | null;
+  /** The row menu's `DropdownMenuItem`s, shown on hover, focus or a long press. @default undefined */
+  menu?: React.ReactNode;
+  /** The row menu button's accessible name. @default "More actions" */
+  menuLabel?: string;
+}
+
+/** The row menu, pinned to the row's top end: on hover or focus with a pointer, on a long press by touch. */
+const ROW_MENU_CLASS =
+  "absolute end-2 top-2 z-10 pointer-fine:opacity-0 pointer-fine:group-focus-within/inbox-item:opacity-100 pointer-fine:group-hover/inbox-item:opacity-100 pointer-fine:group-has-data-popup-open/inbox-item:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:opacity-0 pointer-coarse:group-has-focus-visible/inbox-item:pointer-events-auto pointer-coarse:group-has-focus-visible/inbox-item:opacity-100 pointer-coarse:group-has-data-popup-open/inbox-item:opacity-100";
+
+/** The end of the 12px line steps aside while the row menu shows over it. */
+const UNDER_MENU_CLASS =
+  "pointer-fine:group-focus-within/inbox-item:invisible pointer-fine:group-hover/inbox-item:invisible pointer-fine:group-has-data-popup-open/inbox-item:invisible pointer-coarse:group-has-focus-visible/inbox-item:invisible pointer-coarse:group-has-data-popup-open/inbox-item:invisible";
+
+/**
+ * A row's text. With a pointer it sits over the open control, so the title's full text shows on
+ * hover and a click on it still opens the row; on touch the open control stays on top, so a tap
+ * opens the row rather than expanding the title.
+ */
+const ROW_TEXT_CLASS = "flex min-w-0 flex-col gap-0.5 pointer-fine:relative";
+
+/**
+ * How a row opens: through its own `onOpen`, else through the {@link Inbox}'s. Undefined when
+ * neither opens it.
+ */
+function rowOpener(row: InboxRowState, onOpen: (() => void) | undefined) {
+  if (onOpen) {
+    return () => {
+      row.activate();
+      onOpen();
+    };
+  }
+  return row.opens ? row.open : undefined;
+}
+
+/** A row's 28px tile: the agent's face, else the actor's avatar, else the kind's icon. */
+function InboxRowTile({
+  label,
+  agent,
+  avatar,
+}: Pick<InboxRowProps, "label" | "agent" | "avatar">) {
+  if (agent) {
+    return (
+      <PersonAvatar
+        person={{ name: agent.name, kind: "agent", face: agent.face }}
+        size="default"
+        className="size-7"
+      />
+    );
+  }
+  if (avatar) {
+    return (
+      <PersonAvatar
+        person={{ name: avatar.name, image: avatar.image }}
+        size="default"
+        className="size-7"
+      />
+    );
+  }
+  const Icon = INBOX_LABEL_ICONS[label];
+  return (
+    <span className="flex size-7 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-4">
+      <Icon />
+    </span>
+  );
+}
+
+/**
+ * The row's open control over the whole row: a span button, so J / K focus it
+ * (`data-slot="inbox-item-link"`) and Enter opens the item.
+ */
+function InboxRowOpen({
+  row,
+  name,
+  onOpen,
+}: {
+  row: InboxRowState;
+  name: string;
+  onOpen: () => void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      nativeButton={false}
+      render={<span />}
+      data-slot="inbox-item-link"
+      aria-label={name}
+      aria-current={row.active ? "true" : undefined}
+      onClick={onOpen}
+      className="absolute inset-0 h-auto rounded-item border-0 p-0 hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0"
+    />
+  );
+}
+
+/**
+ * InboxRow — the calm Inbox row: a 28px tile; a 12px line with `kindLine`, then the due text, the
+ * connected app's logo and the unread dot; the 14px medium title (up to three lines); one muted
+ * `why` line. No button at rest: the row menu shows on hover, focus or a long press, and Unsnooze
+ * shows on a snoozed row. In Done the result takes `why`'s place.
+ *
+ * @example
+ * <InboxRow value={item.id} label="approve" kindLine="Approve · Priya" title="Discount for Acme"
+ *   why="Above the 10% limit" dueAt={item.dueAt} unread onOpen={() => open(item.id)}
+ *   menu={<DropdownMenuItem onClick={snooze}>Snooze</DropdownMenuItem>} />
+ */
+export function InboxRow({
+  value,
+  onOpen,
+  label,
+  kindLine,
+  title,
+  why,
+  dueAt,
+  overdue = false,
+  unread,
+  via,
+  agent,
+  avatar,
+  returns,
+  result,
+  settledBy,
+  menu,
+  menuLabel = "More actions",
+  className,
+  onClick,
+  onKeyDown,
+  ...props
+}: InboxRowProps) {
+  const row = useInboxRow({ value, menu: Boolean(menu), onKeyDown });
+  const done = result != null;
+  const open = rowOpener(row, onOpen);
+  const name = `${unread ? "Unread: " : ""}${kindLine}, ${title}`;
+  const second = done
+    ? [result, settledBy ? `Settled by ${settledBy}` : null]
+        .filter(Boolean)
+        .join(" · ")
+    : why;
+  return (
+    <li
+      {...row.rowProps}
+      // The row opens through its open control; a click on the row's empty space does the same.
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented || onControl(event)) return;
+        open?.();
+      }}
+      data-unread={unread || undefined}
+      data-done={done || undefined}
+      data-snoozed={returns ? true : undefined}
+      className={cn(
+        // LAY-20: an inset `rounded-item` shape, as `InboxItem`; unread is the dot, never a fill (COL-24).
+        "group/inbox-item relative grid scroll-mt-10 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-item px-3 py-3 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
+        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        open && "cursor-pointer",
+        menu &&
+          "pointer-coarse:[-webkit-touch-callout:none] pointer-coarse:select-none",
+        className,
+      )}
+      {...props}
+    >
+      {open ? <InboxRowOpen row={row} name={name} onOpen={open} /> : null}
+      <div aria-hidden className="pt-0.5">
+        <InboxRowTile label={label} agent={agent} avatar={avatar} />
+      </div>
+      <div className={ROW_TEXT_CLASS}>
+        <div
+          data-slot="inbox-row-kind"
+          className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground"
+        >
+          <span className="min-w-0 truncate">{kindLine}</span>
+          <span
+            className={cn(
+              "ms-auto flex shrink-0 items-center gap-1.5",
+              menu && UNDER_MENU_CLASS,
+            )}
+          >
+            {returns ? (
+              <span className="whitespace-nowrap">Returns {returns.text}</span>
+            ) : dueAt ? (
+              <DueLabel
+                date={dueAt}
+                title={false}
+                toned={false}
+                focusable={false}
+                className={cn(
+                  "whitespace-nowrap",
+                  overdue && "text-destructive-text",
+                )}
+              />
+            ) : null}
+            {via ? <ConnectionIcon connectionKey={via} size="sm" /> : null}
+            {unread && !done ? (
+              <span
+                data-slot="inbox-item-unread"
+                className="size-1.5 shrink-0 rounded-full bg-unread"
+              />
+            ) : null}
+          </span>
+        </div>
+        <TruncatedText
+          as="p"
+          lines={3}
+          focusable={false}
+          className={cn(
+            "min-h-0 text-sm leading-5 font-medium break-words",
+            done ? "text-muted-foreground" : "text-foreground",
+          )}
+        >
+          {title}
+        </TruncatedText>
+        {second ? (
+          <TruncatedText
+            as="p"
+            focusable={false}
+            className="min-h-0 py-0 text-xs leading-5 text-muted-foreground"
+          >
+            {second}
+          </TruncatedText>
+        ) : null}
+        {returns ? (
+          <div className="relative z-10 mt-1.5">
+            <Button variant="outline" size="sm" onClick={returns.onUnsnooze}>
+              Unsnooze
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      {menu ? (
+        <div className={ROW_MENU_CLASS}>
+          <InboxRowMenu row={row} label={menuLabel} size="icon-xs">
+            {menu}
+          </InboxRowMenu>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+/* ---------------------------------------------------------------- updates */
+
+/** The latest line of an {@link InboxUpdateGroup}. */
+export interface InboxUpdateLatest {
+  /** The line, as served ("Scout moved it to Review"). */
+  line: string;
+  /** When it happened (ISO or epoch ms). */
+  at: string | number | Date;
+  /** Undo's words, as served. @default undefined */
+  undoLabel?: string;
+  /** Undoes it; Undo shows only with it. @default undefined */
+  onUndo?: () => void;
+  /** Undo shows its progress while the change is being undone. @default false */
+  undoing?: boolean;
+}
+
+/** Props for {@link InboxUpdateGroup}. */
+export interface InboxUpdateGroupProps extends Omit<
+  React.ComponentProps<"li">,
+  "children"
+> {
+  /** The record's key: the {@link Inbox}'s active row, J / K and opening it. */
+  value: string;
+  /** The record's name. */
+  recordName: string;
+  /** The record's module icon. */
+  icon: React.ReactNode;
+  /** It has lines not read yet: the dot. */
+  unread: boolean;
+  /** The newest line. */
+  latest: InboxUpdateLatest;
+  /** How many more lines it holds (`count − 1`): "3 more". */
+  more: number;
+  /**
+   * Opens the group: the caller lists its lines with {@link InboxUpdateLine}.
+   * @default undefined
+   */
+  onOpen?: () => void;
+}
+
+/**
+ * InboxUpdateGroup — one record's row on the Updates tab: the record's icon and name, the unread
+ * dot and the newest line's time, the newest line, then "3 more" and, when it can be undone, Undo.
+ * Undo is the undo: no confirm, no toast; it spins while `undoing`.
+ *
+ * @example
+ * <InboxUpdateGroup value="task:39" recordName="Quote for Acme" icon={<SquareCheck />} unread
+ *   latest={{ line: "Scout set the due date", at, undoLabel: "Undo", onUndo }} more={3} onOpen={open} />
+ */
+export function InboxUpdateGroup({
+  value,
+  recordName,
+  icon,
+  unread,
+  latest,
+  more,
+  onOpen,
+  className,
+  onClick,
+  onKeyDown,
+  ...props
+}: InboxUpdateGroupProps) {
+  const row = useInboxRow({ value, menu: false, onKeyDown });
+  const open = rowOpener(row, onOpen);
+  const name = `${unread ? "Unread: " : ""}${recordName}, ${latest.line}`;
+  return (
+    <li
+      {...row.rowProps}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented || onControl(event)) return;
+        open?.();
+      }}
+      data-unread={unread || undefined}
+      className={cn(
+        "group/inbox-item relative grid scroll-mt-10 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-item px-3 py-3 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
+        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        open && "cursor-pointer",
+        className,
+      )}
+      {...props}
+    >
+      {open ? <InboxRowOpen row={row} name={name} onOpen={open} /> : null}
+      <span
+        aria-hidden
+        className="mt-0.5 flex size-7 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-4"
+      >
+        {icon}
+      </span>
+      <div className={ROW_TEXT_CLASS}>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <TruncatedText
+            focusable={false}
+            className="min-h-0 min-w-0 py-0 text-sm leading-5 font-medium text-foreground"
+          >
+            {recordName}
+          </TruncatedText>
+          <span className="ms-auto flex shrink-0 items-center gap-1.5">
+            {unread ? (
+              <span
+                data-slot="inbox-item-unread"
+                className="size-1.5 shrink-0 rounded-full bg-unread"
+              />
+            ) : null}
+            <RelativeTime
+              date={latest.at}
+              focusable={false}
+              className="text-xs leading-5 whitespace-nowrap text-muted-foreground"
+            />
+          </span>
+        </div>
+        <TruncatedText
+          as="p"
+          focusable={false}
+          className="min-h-0 py-0 text-sm leading-5 text-muted-foreground"
+        >
+          {latest.line}
+        </TruncatedText>
+        {more > 0 || latest.onUndo ? (
+          <div className="flex items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+            {more > 0 ? (
+              <span className="tabular-nums">{more} more</span>
+            ) : null}
+            {latest.onUndo ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                loading={latest.undoing}
+                onClick={latest.onUndo}
+                className="relative z-10 -my-0.5 px-1 font-normal text-muted-foreground hover:text-foreground"
+              >
+                {latest.undoLabel ?? "Undo"}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** Props for {@link InboxUpdateLine}. */
+export interface InboxUpdateLineProps extends Omit<
+  React.ComponentProps<"li">,
+  "children"
+> {
+  /** The line, as served. */
+  line: string;
+  /** One muted line saying why. @default undefined */
+  why?: string | null;
+  /** When it happened (ISO or epoch ms). */
+  at: string | number | Date;
+  /** The agent that did it: its face. @default undefined */
+  agent?: InboxRowAgent | null;
+  /** The person who did it: their avatar, when there is no agent. @default undefined */
+  avatar?: InboxRowActor | null;
+  /** Not read yet: the dot. @default false */
+  unread?: boolean;
+  /** Undo's words, as served. @default undefined */
+  undoLabel?: string;
+  /** Undoes it; Undo shows only with it. @default undefined */
+  onUndo?: () => void;
+  /** Undo shows its progress while the change is being undone. @default false */
+  undoing?: boolean;
+}
+
+/**
+ * InboxUpdateLine — one line of an opened Updates group: the 24px face or avatar, the line, the
+ * muted `why` and the time under it, and Undo at the end when it can be undone.
+ *
+ * @example
+ * <InboxList aria-label="Quote for Acme">
+ *   <InboxUpdateLine line="Scout set the due date to Fri" at={at} agent={{ name: "Scout" }}
+ *     undoLabel="Undo" onUndo={undo} />
+ * </InboxList>
+ */
+export function InboxUpdateLine({
+  line,
+  why,
+  at,
+  agent,
+  avatar,
+  unread = false,
+  undoLabel,
+  onUndo,
+  undoing = false,
+  className,
+  ...props
+}: InboxUpdateLineProps) {
+  const who = agent
+    ? { name: agent.name, kind: "agent" as const, face: agent.face }
+    : avatar
+      ? { name: avatar.name, image: avatar.image }
+      : null;
+  return (
+    <li
+      data-slot="inbox-update-line"
+      data-unread={unread || undefined}
+      data-undoing={undoing || undefined}
+      className={cn(
+        "flex min-w-0 items-start gap-3 rounded-item px-3 py-2.5 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden
+        className="flex size-6 shrink-0 items-center justify-center"
+      >
+        {who ? (
+          <PersonAvatar person={who} size="sm" className="size-6" />
+        ) : (
+          <span className="size-1.5 rounded-full bg-muted-foreground/50" />
+        )}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="text-sm leading-5 text-foreground">
+          {unread ? <span className="sr-only">Unread: </span> : null}
+          {line}
+        </p>
+        <p className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+          {why ? (
+            <>
+              <TruncatedText focusable={false} className="min-h-0 min-w-0 py-0">
+                {why}
+              </TruncatedText>
+              <span aria-hidden>·</span>
+            </>
+          ) : null}
+          <RelativeTime
+            date={at}
+            focusable={false}
+            className="shrink-0 whitespace-nowrap"
+          />
+        </p>
+      </div>
+      {unread ? (
+        <span
+          data-slot="inbox-item-unread"
+          aria-hidden
+          className="mt-2 size-1.5 shrink-0 rounded-full bg-unread"
+        />
+      ) : null}
+      {onUndo ? (
+        <Button
+          variant="outline"
+          size="sm"
+          loading={undoing}
+          onClick={onUndo}
+          className="shrink-0"
+        >
+          {undoLabel ?? "Undo"}
+        </Button>
       ) : null}
     </li>
   );

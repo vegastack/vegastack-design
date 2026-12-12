@@ -350,7 +350,8 @@
       "toggle-group",
       "tooltip"
     ],
-    "BRD-11": ["checkbox"]
+    "BRD-11": ["checkbox"],
+    "OVL-28": ["toast"]
   },
   "advisory": {
     "A11Y-2": [

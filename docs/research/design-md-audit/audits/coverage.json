@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "70570b0cd5914b2bb5506d5b8dc2b4e7b91a5ff3a3bbdff39abe7b128eaf3de1",
+  "contractSha256": "743ea2d678a1efccbfa44964f5a841f42ea74c0ae738b4d4ed501e6bf04642f5",
   "inventory": {
-    "expected": 858,
-    "actual": 858,
-    "unique": 858
+    "expected": 862,
+    "actual": 862,
+    "unique": 862
   },
   "classes": {
-    "components": 258,
+    "components": 261,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 34
+    "libs": 35
   },
   "waves": {
     "Core controls": {
@@ -129,8 +129,8 @@
       ]
     },
     "Overlays": {
-      "expected": 24,
-      "actual": 24,
+      "expected": 26,
+      "actual": 26,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -150,17 +150,19 @@
         "permission-menu",
         "popover",
         "provider",
+        "respond",
         "responsive-dialog",
         "share-dialog",
         "sheet",
         "shortcut-overlay",
+        "snooze-menu",
         "toast",
         "tooltip"
       ]
     },
     "Data display": {
-      "expected": 67,
-      "actual": 67,
+      "expected": 68,
+      "actual": 68,
       "members": [
         "activity-feed",
         "add-filter-menu",
@@ -198,6 +200,7 @@
         "inbox",
         "kpi-card",
         "link-chip",
+        "list-error",
         "list-toolbar",
         "load-more",
         "media-card",
@@ -907,7 +910,7 @@
       ]
     }
   },
-  "componentRoutes": 252,
+  "componentRoutes": 255,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

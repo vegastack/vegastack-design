@@ -16,13 +16,16 @@
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
+#   OVL-24 (amended for Regent catch-up DS-5, 2026-12-12): `TooltipContent` takes `shortcut` (a key or a
+#     chord) and draws it after the text as the standard `Kbd`, in a `KbdGroup` pushed to the end, so a
+#     shortcut shows where its action is (brief:L1376).
 #   OVL-24: the tooltip sits on the Popover surface (`bg-popover`, hairline border, `shadow-md`,
 #     `rounded-lg`, one-liner padding) and draws no arrow.
 diff --git a/tooltip.tsx b/tooltip.tsx
-index d980105..7b3a4f2 100644
+index d980105..0518758 100644
 --- a/tooltip.tsx
 +++ b/tooltip.tsx
-@@ -1,7 +1,8 @@
+@@ -1,7 +1,10 @@
 -"use client"
 +"use client";
  
@@ -31,10 +34,12 @@ index d980105..7b3a4f2 100644
 +import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 +import { cn } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
++
++import { Kbd, KbdGroup } from "@/components/ui/kbd";
  
  function TooltipProvider({
    delay = 0,
-@@ -13,19 +14,20 @@ function TooltipProvider({
+@@ -13,53 +16,72 @@ function TooltipProvider({
        delay={delay}
        {...props}
      />
@@ -58,13 +63,25 @@ index d980105..7b3a4f2 100644
    side = "top",
    sideOffset = 4,
    align = "center",
-@@ -36,30 +38,32 @@ function TooltipContent({
+   alignOffset = 0,
++  shortcut,
+   children,
+   ...props
+ }: TooltipPrimitive.Popup.Props &
    Pick<
      TooltipPrimitive.Positioner.Props,
      "align" | "alignOffset" | "side" | "sideOffset"
 -  >) {
 +  > &
-+  Pick<TooltipPrimitive.Portal.Props, "container">) {
++  Pick<TooltipPrimitive.Portal.Props, "container"> & {
++    /**
++     * OVL-24: the action's keyboard shortcut, drawn after the text as `Kbd` — one key ("R") or a
++     * chord in order (`["⌘", "K"]`).
++     * @default undefined
++     */
++    shortcut?: string | readonly string[];
++  }) {
++  const keys = shortcut === undefined ? [] : [shortcut].flat();
 +  const themeScope = useInternalThemeScope();
 +
    return (
@@ -90,6 +107,13 @@ index d980105..7b3a4f2 100644
          >
            {children}
 -          <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-start-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-end-1 data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
++          {keys.length ? (
++            <KbdGroup data-slot="tooltip-shortcut" className="ms-auto">
++              {keys.map((key, index) => (
++                <Kbd key={index}>{key}</Kbd>
++              ))}
++            </KbdGroup>
++          ) : null}
          </TooltipPrimitive.Popup>
        </TooltipPrimitive.Positioner>
      </TooltipPrimitive.Portal>

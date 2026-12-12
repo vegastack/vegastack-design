@@ -320,3 +320,22 @@ test("no a11y violations — icon-only trigger, open", async () => {
   );
   await expectNoA11yViolations(screen.container.ownerDocument.body);
 });
+
+test("OVL-24: `shortcut` draws its keys as Kbd after the text", async () => {
+  const screen = await render(
+    <TooltipProvider>
+      <div style={{ padding: 150 }}>
+        <Tooltip defaultOpen>
+          <TooltipTrigger>Respond</TooltipTrigger>
+          <TooltipContent shortcut={["⌘", "K"]}>Respond</TooltipContent>
+        </Tooltip>
+      </div>
+    </TooltipProvider>,
+  );
+  const popup = popupOf(screen.container)!;
+  const keys = popup.querySelectorAll(
+    '[data-slot="tooltip-shortcut"] [data-slot="kbd"]',
+  );
+  expect([...keys].map((key) => key.textContent)).toEqual(["⌘", "K"]);
+  expect(popup.textContent).toBe("Respond⌘K");
+});

@@ -1,6 +1,10 @@
 # component: toast
-# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27
+# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28
 # hunks:
+#   OVL-28: Undo lasts ten seconds everywhere. `UndoToast({ title, onUndo, shortcut? })` returns the add
+#     options for an action that can be undone: one "Undo" action, called once, and `UNDO_MS` (`@/lib/undo`) as its timeout.
+#     A `data.actions` item may carry `shortcut`, shown through `Kbd` in the action's tooltip and set as its
+#     `aria-keyshortcuts`; the caller binds the key.
 #   COL-27: the success check is `check`, an ink no accent changes.
 #   BRD-1 (amended for Regent F32, 2026-11-20): The toast root draws its edge in `border-popover-border` and wears
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
@@ -108,10 +112,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..4d20398 100644
+index 325d01b..02538c2 100644
 --- a/toast.tsx
 +++ b/toast.tsx
-@@ -1,60 +1,273 @@
+@@ -1,60 +1,285 @@
 -"use client"
 +"use client";
  
@@ -127,6 +131,12 @@ index 325d01b..4d20398 100644
 -import { Button } from "@/components/ui/button"
 -import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 +import { Button } from "@/components/ui/button";
++import {
++  Tooltip,
++  TooltipContent,
++  TooltipTrigger,
++} from "@/components/ui/tooltip";
++import { UNDO_MS } from "@/lib/undo";
 +import {
 +  XIcon,
 +  CircleCheckIcon,
@@ -282,6 +292,12 @@ index 325d01b..4d20398 100644
 +  label: React.ReactNode;
 +  /** Runs when the button is pressed; the toast then closes unless `data.keepOpen`. */
 +  onClick: () => void;
++  /**
++   * OVL-28: the key that takes the action ("Z"), shown in the button's tooltip; the caller binds
++   * the key itself.
++   * @default undefined
++   */
++  shortcut?: string;
 +};
 +
 +// OVL-17: the manager of the `ToastProvider` mounted above, if any. A `Toaster` given the same
@@ -328,8 +344,9 @@ index 325d01b..4d20398 100644
 -      )}
 +      data-position={position ?? "bottom-end"}
 +      className={cn(toastViewportVariants({ position }), className)}
-+      {...props}
-+    />
+       {...props}
+     />
+-  )
 +  );
 +}
 +
@@ -351,21 +368,20 @@ index 325d01b..4d20398 100644
 +      />
 +    </ToastAnchoredContext.Provider>
 +  );
-+}
-+
+ }
+ 
+-function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
 +/** OVL-15: the anchored toast's pointer, inheriting the surface it grows from. */
 +function ToastArrow({ className, ...props }: ToastPrimitive.Arrow.Props) {
 +  return (
 +    <ToastPrimitive.Arrow
 +      data-slot="toast-arrow"
 +      className={cn("text-current", className)}
-       {...props}
-     />
--  )
++      {...props}
++    />
 +  );
- }
- 
--function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
++}
++
 +function Toast({
 +  className,
 +  render,
@@ -422,7 +438,7 @@ index 325d01b..4d20398 100644
  }
  
  function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
-@@ -62,12 +275,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
+@@ -62,12 +287,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
      <ToastPrimitive.Content
        data-slot="toast-content"
        className={cn(
@@ -438,7 +454,7 @@ index 325d01b..4d20398 100644
  }
  
  function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
-@@ -77,7 +290,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
+@@ -77,7 +302,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
        className={cn("text-sm font-medium", className)}
        {...props}
      />
@@ -447,7 +463,7 @@ index 325d01b..4d20398 100644
  }
  
  function ToastDescription({
-@@ -87,10 +300,16 @@ function ToastDescription({
+@@ -87,10 +312,16 @@ function ToastDescription({
    return (
      <ToastPrimitive.Description
        data-slot="toast-description"
@@ -466,7 +482,7 @@ index 325d01b..4d20398 100644
  }
  
  function ToastAction({
-@@ -98,14 +317,18 @@ function ToastAction({
+@@ -98,14 +329,18 @@ function ToastAction({
    render = <Button variant="outline" size="sm" />,
    ...props
  }: ToastPrimitive.Action.Props) {
@@ -486,7 +502,7 @@ index 325d01b..4d20398 100644
  }
  
  function ToastClose({
-@@ -114,59 +337,55 @@ function ToastClose({
+@@ -114,59 +349,55 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {
@@ -562,7 +578,7 @@ index 325d01b..4d20398 100644
    }
  
    return (
-@@ -176,59 +395,156 @@ function ToastIcon({ type }: { type: string | undefined }) {
+@@ -176,59 +407,216 @@ function ToastIcon({ type }: { type: string | undefined }) {
      >
        {icon}
      </span>
@@ -579,41 +595,85 @@ index 325d01b..4d20398 100644
 +  onTaken: () => void;
 +}) {
 +  const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
-+  return actions.map((action, index) => (
-+    <Button
-+      key={index}
-+      variant="outline"
-+      size="sm"
-+      data-slot="toast-action"
-+      // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
-+      tabIndex={hiddenFromAt ? -1 : 0}
-+      className="shrink-0"
-+      onClick={() => {
-+        action.onClick();
-+        onTaken();
-+      }}
-+    >
-+      {action.label}
-+    </Button>
-+  ));
++  return actions.map((action, index) => {
++    const button = (
++      <Button
++        variant="outline"
++        size="sm"
++        data-slot="toast-action"
++        // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
++        tabIndex={hiddenFromAt ? -1 : 0}
++        aria-keyshortcuts={action.shortcut}
++        className="shrink-0"
++        onClick={() => {
++          action.onClick();
++          onTaken();
++        }}
++      >
++        {action.label}
++      </Button>
++    );
++    // OVL-28: a key that takes the action shows where the action is, in its tooltip.
++    return action.shortcut ? (
++      <Tooltip key={index}>
++        <TooltipTrigger render={button} />
++        <TooltipContent shortcut={action.shortcut}>
++          {action.label}
++        </TooltipContent>
++      </Tooltip>
++    ) : (
++      <React.Fragment key={index}>{button}</React.Fragment>
++    );
++  });
++}
++
++/** Options for {@link UndoToast}. */
++interface UndoToastOptions {
++  /** What was done, in a few words ("Marked done"). */
++  title: React.ReactNode;
++  /** One more line under the title. @default undefined */
++  description?: React.ReactNode;
++  /** Puts it back. The toast closes once it is called. */
++  onUndo: () => void;
++  /**
++   * The key that undoes it ("Z"), shown in Undo's tooltip; without one, no key shows. The caller
++   * binds the key.
++   * @default undefined
++   */
++  shortcut?: string;
  }
  
 -function ToastList() {
 -  const { toasts } = ToastPrimitive.useToastManager()
--
--  return toasts.map((toastItem) => (
--    <Toast key={toastItem.id} toast={toastItem}>
--      <ToastContent>
--        <ToastIcon type={toastItem.type} />
--        <div className="flex min-w-0 flex-1 flex-col gap-1">
--          <ToastTitle />
--          <ToastDescription />
--        </div>
--        <ToastAction />
--        <ToastClose />
--      </ToastContent>
--    </Toast>
--  ))
++/**
++ * OVL-28: the toast for an action that applied at once and can be undone — the title, one Undo
++ * button, and `UNDO_MS` (ten seconds) before it closes by itself. Undo calls `onUndo` once and
++ * closes the toast.
++ *
++ * @example
++ * toast.add(UndoToast({ title: "Marked done", onUndo: restore, shortcut: "Z" }));
++ */
++function UndoToast({
++  title,
++  description,
++  onUndo,
++  shortcut,
++}: UndoToastOptions): Parameters<typeof toast.add>[0] {
++  // Once only: the closing toast stays pressable while it leaves.
++  let undone = false;
++  const undo = () => {
++    if (undone) return;
++    undone = true;
++    onUndo();
++  };
++  return {
++    title,
++    description,
++    timeout: UNDO_MS,
++    data: { actions: [{ label: "Undo", onClick: undo, shortcut }] },
++  };
++}
++
 +function ToastList({
 +  anchor,
 +  swipeDirection,
@@ -630,7 +690,20 @@ index 325d01b..4d20398 100644
 +    const taken = () => {
 +      if (!data?.keepOpen) close(toastItem.id);
 +    };
-+
+ 
+-  return toasts.map((toastItem) => (
+-    <Toast key={toastItem.id} toast={toastItem}>
+-      <ToastContent>
+-        <ToastIcon type={toastItem.type} />
+-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+-          <ToastTitle />
+-          <ToastDescription />
+-        </div>
+-        <ToastAction />
+-        <ToastClose />
+-      </ToastContent>
+-    </Toast>
+-  ))
 +    return (
 +      <Toast
 +        key={toastItem.id}
@@ -738,6 +811,7 @@ index 325d01b..4d20398 100644
    ToastProvider,
    ToastTitle,
    ToastViewport,
++  UndoToast,
    createToastManager,
    toast,
    useToastManager,
@@ -745,4 +819,5 @@ index 325d01b..4d20398 100644
 +  type ToastActionItem,
 +  type ToastData,
 +  type ToastPosition,
++  type UndoToastOptions,
 +};

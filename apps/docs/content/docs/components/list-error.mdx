@@ -1,0 +1,81 @@
+---
+title: List Error
+description: The one failed-load state for a list — what did not load, an optional line, and Retry.
+audience: public
+registry: list-error
+status: stable
+since: 0.159.0
+a11y: role alert; Retry is a button that shows its progress
+preview: listError
+---
+
+## Install
+
+<InstallSteps name="list-error" />
+
+## Usage
+
+```tsx
+import { ListError } from "@/components/ui/list-error";
+
+<ListError
+  title="Couldn’t load the Inbox."
+  onRetry={refetch}
+  retrying={isFetching}
+/>;
+```
+
+`ListError` stands where a list's rows would be when its first page failed: the alert icon in a
+40px tile, one sentence saying what did not load, an optional `description`, and one outline Retry.
+While `retrying`, Retry shows a spinner in place. A later page that fails is `LoadMore`'s, which
+reads Retry too, so both errors of a list read the same.
+
+<ComponentPreview name="listError" file="components/preview/list-error.tsx" />
+
+## Examples
+
+### Description
+
+One more line under the title, when there is something to add.
+
+<ComponentPreview
+  name="listErrorDescription"
+  file="components/preview/list-error.tsx"
+/>
+
+### Retrying
+
+<ComponentPreview
+  name="listErrorRetrying"
+  file="components/preview/list-error.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/list-error.tsx"
+  name="ListErrorProps"
+/>
+
+## Accessibility
+
+- The state is a `role="alert"`, so its title is announced when it replaces the list.
+- Retry is a button in the tab order; while `retrying` it is busy and keeps its place.
+
+| Key                                 | Action |
+| ----------------------------------- | ------ |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Retry  |
+
+<StatesTested name="list-error" />
+
+## Do / Don't
+
+<DoDont
+  do="Say in one sentence what did not load: Couldn’t load the Inbox."
+  dont="Show a raw error, a status code or an apology in place of the sentence."
+/>
+
+<DoDont
+  do="Use ListError for every list's failed first page."
+  dont="Build a list's own error state with a Try again button or an empty state's words."
+/>
