@@ -57,15 +57,21 @@ test("pending is busy and takes no second accept; disabled takes no action", asy
       .querySelector('[data-slot="suggestion-chip"]')!
       .getAttribute("aria-busy"),
   ).toBe("true");
-  await pending.getByRole("button", { name: "Suggested: A" }).click();
+  const accept = pending
+    .getByRole("button", { name: "Suggested: A" })
+    .element() as HTMLElement;
+  expect(accept.getAttribute("aria-disabled")).toBe("true");
+  accept.click();
   expect(onClick).not.toHaveBeenCalled();
   const disabled = await render(
     <SuggestionChip label="B" disabled onClick={onClick} onDismiss={onClick} />,
   );
-  await expect
-    .element(disabled.getByRole("button", { name: "Suggested: B" }))
-    .toBeDisabled();
-  await expect
-    .element(disabled.getByRole("button", { name: "Dismiss suggestion" }))
-    .toBeDisabled();
+  for (const name of ["Suggested: B", "Dismiss suggestion"]) {
+    const button = disabled
+      .getByRole("button", { name })
+      .element() as HTMLElement;
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    button.click();
+  }
+  expect(onClick).not.toHaveBeenCalled();
 });

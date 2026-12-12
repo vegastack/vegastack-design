@@ -56004,7 +56004,8 @@
       "registryDependencies": [
         "@vegastack/inline-chip",
         "@vegastack/source-list",
-        "@vegastack/site"
+        "@vegastack/site",
+        "@vegastack/link-provider"
       ],
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/ui/link-chip.test.tsx"],

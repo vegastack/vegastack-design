@@ -720,7 +720,8 @@
       "registryDependencies": [
         "@vegastack/inline-chip",
         "@vegastack/source-list",
-        "@vegastack/site"
+        "@vegastack/site",
+        "@vegastack/link-provider"
       ],
       "files": [
         {

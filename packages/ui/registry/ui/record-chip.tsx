@@ -242,6 +242,8 @@ export function RecordChip({
   type = "button",
   ...props
 }: RecordChipProps) {
+  // A record the person can't see gives away nothing: no name, no photo, no badge, no actions.
+  if (restricted) person = null;
   const value = restricted ? "Private item" : person ? person.name : valueProp;
   if (person && valueProp !== undefined) warnPersonValueOnce();
   const hasValue = value != null && value !== false && value !== "";
@@ -326,6 +328,13 @@ export function RecordChip({
             : undefined
         }
         {...props}
+        {...(restricted || loading
+          ? {
+              disabled: true,
+              onClick: undefined,
+              "aria-label": loading ? "Loading" : "Private item",
+            }
+          : {})}
       >
         {lead}
         {hasValue || placeholder !== null ? (

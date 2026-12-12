@@ -75,8 +75,7 @@ export function SuggestionChip({
         <SplitChipButton
           data-slot="suggestion-chip-accept"
           title={reason}
-          disabled={disabled}
-          aria-disabled={pending || undefined}
+          disabled={inert}
           onClick={() => {
             if (!inert) onClick();
           }}

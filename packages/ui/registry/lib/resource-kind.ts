@@ -33,7 +33,9 @@ const BY_MIME: Readonly<Record<string, DriveKind>> = {
 export function driveKindOf(
   mimeType: string | null | undefined,
 ): DriveKind | null {
-  return mimeType ? (BY_MIME[mimeType.toLowerCase()] ?? null) : null;
+  if (!mimeType) return null;
+  const type = mimeType.toLowerCase();
+  return Object.hasOwn(BY_MIME, type) ? BY_MIME[type]! : null;
 }
 
 /**

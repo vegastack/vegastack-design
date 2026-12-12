@@ -10,7 +10,8 @@ import {
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
 import { SiteIcon, siteOf } from "@/components/ui/source-list";
-import { siteIconPath } from "@/lib/site";
+import { linkAction, useLinkProvider } from "@/components/ui/link-provider";
+import { siteIconPath, siteOfUrl } from "@/lib/site";
 
 /* ------------------------------------------------------------------------------------------------
  * LinkChip — an outside web page in running text: its site's icon and the page's title (the site
@@ -69,7 +70,17 @@ export function LinkChip({
     }),
     [parent, src],
   );
+  const links = useLinkProvider();
   const label = title?.trim() || siteOf({ href, site });
+  // Only a web address is a chip; anything else (`javascript:`, `data:`) is its words alone.
+  if (!siteOfUrl(href)) {
+    return (
+      <span data-slot="link-chip" className={className}>
+        {label}
+      </span>
+    );
+  }
+  const external = linkAction(href, links).kind === "external";
   return (
     <InlineChipProvider value={resolver}>
       <InlineChip
@@ -78,7 +89,7 @@ export function LinkChip({
         label={label}
         href={href}
         preview={<InlineChipPreview title={label} meta={href} />}
-        aria-label={`${label} (opens in new tab)`}
+        aria-label={external ? `${label} (opens in new tab)` : label}
         data-link-chip=""
         className={className}
       />

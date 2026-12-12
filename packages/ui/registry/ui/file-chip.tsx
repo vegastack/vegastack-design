@@ -41,6 +41,16 @@ export interface FileChipProps {
   className?: string;
 }
 
+/** A link the chip may follow: a path in the app, or an `http(s)` address; never `javascript:` or `data:`. */
+function safeHref(href: string | undefined): string | null {
+  if (!href) return null;
+  if (href.startsWith("/") && !href.startsWith("//")) return href;
+  const url = URL.parse(href);
+  return url && (url.protocol === "https:" || url.protocol === "http:")
+    ? href
+    : null;
+}
+
 const FRAME =
   "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-chip border border-border px-2 text-sm font-normal text-foreground";
 
@@ -149,14 +159,15 @@ export function FileChip({
       </Button>
     );
   }
-  if (href && !status) {
+  const link = safeHref(href);
+  if (link && !status) {
     return (
       <Button
         {...shared}
         variant="outline"
         size="sm"
         nativeButton={false}
-        render={<AppLink href={href} />}
+        render={<AppLink href={link} />}
         className={cn(FRAME, "justify-start", className)}
       >
         {body}
