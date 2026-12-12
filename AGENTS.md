@@ -23,13 +23,13 @@ Independent reviews use Codex (cross-agent) in this project. Dispatch `codex exe
 ## Truth hierarchy
 
 1. The source and the scripts that enforce it (`vendor/shadcn/4.21.0/`, `packages/ui/registry/**`, `packages/ui/upstream/**`, `tooling/*`). Prose that disagrees with a gate is a bug in the prose.
-2. Machine authorities: `packages/ui/registry.json`, `packages/ui/component-contracts.json`, `packages/ui/upstream/decisions.json` (+ `exception-map.json`, `ours.json`, `excluded.json`). Never quote a count from prose; run the command.
+2. Machine authorities: `packages/ui/registry.json`, `packages/ui/component-contracts.json`, `packages/ui/upstream/decisions.json` (+ `packages/ui/upstream/exception-map.json`, `packages/ui/upstream/ours.json`, `packages/ui/upstream/excluded.json`). Never quote a count from prose; run the command.
 3. Official docs for the installed versions; then `design.md` (the doctrine, `pnpm design:sync:check`); then this file and skills. `docs/plans/`, `docs/audits/`, `docs/ledger/`, `docs/research/`, `docs/archive/` are point-in-time records, never current behaviour.
 
 ## The five non-negotiables
 
 1. **Edit the canonical source only.** A component shadcn ships is `vendor/shadcn/4.21.0/ui/<name>.tsx` verbatim plus an approved patch naming an **ours** decision ID; a difference with no decision row is a stop-and-ask.
-2. **Semantic tokens only** in component source; status ink per A11Y-13 (`contrast-check.mjs`).
+2. **Semantic tokens only** in component source; status ink per A11Y-13 (`tooling/contrast-check.mjs`).
 3. **Server-safe by default:** `'use client'` only at the lowest interactive leaf.
 4. **Never hand-edit a generated file:** change its authority and run `pnpm gen` (the pre-commit hook does; CI fails if it would still change the tree). Authorities and outputs: `docs/RUNBOOK.md` § 3a.
 5. **One edit point per change:** source, test, MDX page and changeset travel together; `design.md`, skills and docs move in the same PR as the behaviour they describe.

@@ -7,7 +7,6 @@
 //   • every repo path AGENTS.md cites in backticks exists;
 //   • the burned decision IDs A11Y-14 and A11Y-15 (two subagents invented them) never come back as
 //     a decision or an exception assignment.
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,23 +34,15 @@ if (
   problems.push(
     "AGENTS.md must keep the operator's Codex-review policy (marker and sentence)",
   );
-// Every local path: a known top-level directory, a dot-directory, or a file name. A bare name
-// (shorthand inside a sentence that names its folder) must name a tracked file somewhere; link text
-// pointing at another repository is not checked.
-const tracked = execFileSync("git", ["ls-files"], {
-  cwd: ROOT,
-  encoding: "utf8",
-}).split("\n");
+// Every local path, resolved from the repo root: a known top-level directory, a dot-directory or a
+// root-level file. Link text pointing at another repository is not checked.
 const local = agents.replace(/\[[^\]]*\]\(https?:[^)]*\)/g, "");
 for (const [, raw] of local.matchAll(
   /`((?:(?:docs|tooling|packages|skills|vendor|apps|\.[\w-]+)\/[^`\s]*|[\w-]+\.(?:md|mjs|json|ya?ml)))`/g,
 )) {
   const path = raw.replace(/[),.;]+$/, "");
   if (/[<>*{}]/.test(path)) continue;
-  const found = path.includes("/")
-    ? existsSync(join(ROOT, path))
-    : tracked.some((f) => f === path || f.endsWith(`/${path}`));
-  if (!found)
+  if (!existsSync(join(ROOT, path)))
     problems.push(`AGENTS.md cites \`${path}\`, which does not exist`);
 }
 
