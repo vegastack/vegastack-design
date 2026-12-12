@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.165.2
+
+### Patch Changes
+
+- [#1170](https://github.com/vegastack/vegastack-design/pull/1170) [`61720dd`](https://github.com/vegastack/vegastack-design/commit/61720dd5fe2e36f46c79404ad88eed4dc2f53a48) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `rail`: the animated icon's error boundary marks `state` and `render` with `override`, so apps that compile with `noImplicitOverride` take the copied file unchanged.
+
 ## 0.165.1
 
 ### Patch Changes

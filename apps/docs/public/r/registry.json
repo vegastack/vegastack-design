@@ -293,8 +293,8 @@
       "meta": {
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
-        "version": "0.160.0",
-        "integrity": "sha256-n6Tvn+pwEW5GZuEWoALZhmEnSocjCIXQ14oNiPJtpfY="
+        "version": "0.165.2",
+        "integrity": "sha256-q1LpptUk8/ZIm/YuidUs0OqVEiATOzW1swROxljh/38="
       }
     },
     {

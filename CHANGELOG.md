@@ -9,6 +9,28 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.165.2] — December 12, 2026
+
+<!-- assembled from 4 changesets: 8a86a8c43a00 -->
+
+### 🔧 Changed components
+
+- `rail`: the animated icon's error boundary marks `state` and `render` with `override`, so apps that compile with `noImplicitOverride` take the copied file unchanged.
+  [`61720dd`](https://github.com/VegaStack/vegastack-design/commit/61720dd)
+
+### 🛠 CLI & tooling
+
+- AGENTS.md points to the shared CI architecture document in the web repo.
+  [`5b1e857`](https://github.com/VegaStack/vegastack-design/commit/5b1e857)
+- The docs deploy probe stops expecting `__next._full.txt` for internal pages; Next.js 16.5 no longer exports it.
+  [`1e4316b`](https://github.com/VegaStack/vegastack-design/commit/1e4316b)
+- Release: the apps are told about a release once its registry is live, even when the docs deploy after it fails.
+  [`1761820`](https://github.com/VegaStack/vegastack-design/commit/1761820)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.165.1 → 0.165.2.
+
 ## [0.165.1] — December 12, 2026
 
 <!-- assembled from 3 changesets: 56c8e7170023 -->
