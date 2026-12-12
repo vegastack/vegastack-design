@@ -474,7 +474,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.163.0",
-        "integrity": "sha256-JXEL2XUe5oJDxUuVpnHyHV8EZ0tTQvO5693+T9tGmYM="
+        "integrity": "sha256-nJa7nZ8fmo3QOfDX8lcaRlroPOO9pQxsqwJqGUS/JyI="
       }
     },
     {
@@ -25549,7 +25549,7 @@
         "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
         "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
         "version": "0.165.0",
-        "integrity": "sha256-OSs/pDHnyht7S7Lrx2QXNgAPYviwLXXgnoLXj9U6kWE="
+        "integrity": "sha256-4jd7Ppf0pKuQ5yulkSw8ivTdIYZBp7I8CwVqWK/n3Zg="
       }
     },
     {

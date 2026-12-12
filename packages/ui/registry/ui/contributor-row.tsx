@@ -6,7 +6,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { AgentFace, type AgentFaceSpec } from "@/components/ui/agent-face";
+import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import {
   AgentStateBadge,
   faceStateOfAgentState,
@@ -21,6 +21,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TruncatedText } from "@/components/ui/truncated-text";
+
+/**
+ * The face, loaded on demand (as `PersonAvatar` loads it): its drawing and presets stay out of the
+ * first bundle of every page that shows this part. Streaming server rendering still renders it.
+ */
+const AgentFace = React.lazy(() =>
+  import("@/components/ui/agent-face").then((m) => ({ default: m.AgentFace })),
+);
 
 /* ------------------------------------------------------------------------------------------------
  * ContributorRow — one Contributor on a task, a person or an agent, so no screen draws its own
@@ -154,12 +162,14 @@ export function ContributorRow({
           className="inline-flex size-6 shrink-0 items-center justify-center"
         >
           {who.kind === "agent" ? (
-            <AgentFace
-              face={who.face}
-              size={24}
-              state={faceStateOfAgentState(agentState!)}
-              label=""
-            />
+            <React.Suspense fallback={null}>
+              <AgentFace
+                face={who.face}
+                size={24}
+                state={faceStateOfAgentState(agentState!)}
+                label=""
+              />
+            </React.Suspense>
           ) : (
             who.avatar
           )}

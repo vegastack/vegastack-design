@@ -1,4 +1,4 @@
-// @vegastack comments@0.163.0 sha256-JXEL2XUe5oJDxUuVpnHyHV8EZ0tTQvO5693+T9tGmYM=
+// @vegastack comments@0.163.0 sha256-nJa7nZ8fmo3QOfDX8lcaRlroPOO9pQxsqwJqGUS/JyI=
 
 "use client";
 
@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
-import { AgentFace, type AgentFaceSpec } from "@/components/ui/agent-face";
+import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { NoNameCards } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
 import { Attachment } from "@/components/ui/attachment";
@@ -73,6 +73,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+
+/**
+ * The face, loaded on demand (as `PersonAvatar` loads it): its drawing and presets stay out of the
+ * first bundle of every page that shows this part. Streaming server rendering still renders it.
+ */
+const AgentFace = React.lazy(() =>
+  import("@/components/ui/agent-face").then((m) => ({ default: m.AgentFace })),
+);
 
 /* ------------------------------------------------------------------------------------------------
  * Comments — a record's discussion, Linear-style. `CommentThread` is one card: the first comment,
@@ -2265,7 +2273,9 @@ export function CommentThread({
   const resolvedLine = !!resolved && !foldable;
   const hasHeader = !folded && (orphaned || !!quote || resolvedLine);
   const ownerFace = owner ? (
-    <AgentFace face={owner.face} size={16} label="" className="shrink-0" />
+    <React.Suspense fallback={<span aria-hidden className="size-4 shrink-0" />}>
+      <AgentFace face={owner.face} size={16} label="" className="shrink-0" />
+    </React.Suspense>
   ) : null;
   const ownerRow = foldable ? (
     <div

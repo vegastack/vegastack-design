@@ -43,6 +43,8 @@ test("an agent's row: its face in its state, the badge, and its status line", as
   );
   const row = slot(screen.container, "contributor-row")!;
   expect(row.dataset.state).toBe("working");
+  // The face loads on demand (it stays out of the first bundle).
+  await vi.waitFor(() => expect(slot(row, "agent-face")).not.toBeNull());
   expect(slot(row, "agent-face")!.dataset.state).toBe("working");
   expect(slot(row, "agent-state-badge")!.textContent).toBe("Working");
   expect(slot(row, "contributor-row-status")!.textContent).toBe(
