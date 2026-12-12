@@ -1,4 +1,4 @@
-// @vegastack list-page-01@0.155.0 sha256-6xdbLtm+AxCGmUuLy4hNCbdgaK9JljPnkih0Vsi/Hzs=
+// @vegastack list-page-01@0.158.7 sha256-wEsu4Fdl1reVxDlXjSTUTKC+RvoIbsUdzeeCfPJNxzs=
 
 /**
  * Sample data for `list-page-01`: twenty customers, served a page at a time by `fetchCustomers`.

@@ -1,5 +1,15 @@
 # @vegastack/ui
 
+## 0.158.7
+
+### Patch Changes
+
+- [#1141](https://github.com/vegastack/vegastack-design/pull/1141) [`167e8d7`](https://github.com/vegastack/vegastack-design/commit/167e8d7339021f05ec9e9e1482b1952b475e03bc) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📦 **Geist Serif and the Check-in gradient**: the serif is Geist Serif, with two named steps, `text-opening` (34/40, Home's opening) and `text-quote` (22/30, the thought for the day), each carrying the serif itself (TYP-21 amended). The Check-in card's gradient is `bg-check-in` over six `check-in-*` tokens in light and dark, contrast-gated (COL-28). The Flutter app gets `dist/type.dart` and `dist/checkin_gradient.dart`, and every Dart file's header names `scripts/pull-design-tokens.sh`. `cn` merges the two new steps as font sizes.
+
+- Updated dependencies [[`167e8d7`](https://github.com/vegastack/vegastack-design/commit/167e8d7339021f05ec9e9e1482b1952b475e03bc)]:
+  - @vegastack/design-tokens@0.39.0
+  - @vegastack/design@0.39.0
+
 ## 0.158.6
 
 ### Patch Changes

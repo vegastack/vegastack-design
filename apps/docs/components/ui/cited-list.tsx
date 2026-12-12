@@ -1,4 +1,4 @@
-// @vegastack cited-list@0.155.0 sha256-oGapOEH7fJTSmYQFjOmSArICkYBOjm6IxOmosY1LzU8=
+// @vegastack cited-list@0.158.7 sha256-f1PFkp4zajMh5vhGNDzamW3jiZEnaW15JCAfvdYVwpk=
 
 "use client";
 

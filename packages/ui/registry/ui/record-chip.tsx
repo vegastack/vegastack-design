@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.155.0 sha256-FxIfp7vSZnHQ7oF4hfKIkAmVlfs1kkgF/OkKEnMLR6g=
+// @vegastack record-chip@0.158.7 sha256-a9aDBKFDeheypTWOuWQ40ecKdLfc9CLrEkKgdCjmK54=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";

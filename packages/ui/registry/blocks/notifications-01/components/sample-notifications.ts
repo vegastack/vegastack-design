@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.155.0 sha256-QDHrVGz9jKI06j+sj+L/6Jw2hnIe5/V8JU6EoYNon0o=
+// @vegastack notifications-01@0.158.7 sha256-Gh1cYVXQ7NlwY5nTTau61pArRxDopisgh3QnyKTkdHU=
 
 /**
  * Sample data for `notifications-01`. Replace it with your notifications API; the shape is what
