@@ -235,10 +235,13 @@ jobs:
   # here to those two repos:
   # variable VEGASTACK_APP_ID and secret VEGASTACK_APP_PRIVATE_KEY in the `release` environment, placed by
   # the operator. Unconfigured or failing, it never fails the release.
+  #
+  # Only the registry has to be live for the apps to pull: a docs deploy that fails afterwards (it
+  # did on 12-12-2026, 0.165.1) must not keep the apps from hearing about a release they can take.
   notify-apps:
     name: Tell the apps a release is live
     needs: [version, deploy]
-    if: needs.deploy.result == 'success'
+    if: ${{ !cancelled() && needs.deploy.outputs.registry_live == 'true' }}
     runs-on: [self-hosted, linux, vsk-runner]
     timeout-minutes: 5
     environment: release
