@@ -1,6 +1,7 @@
 import "./contrast.css"; // compiled Tailwind + @vegastack token theme (Vite via @tailwindcss/vite)
 import * as React from "react";
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import { afterEach, beforeAll, describe, expect, test } from "vitest";
 
 import { Field, FieldError, FieldLabel } from "../registry/ui/field";
@@ -17,7 +18,7 @@ import { Textarea } from "../registry/ui/textarea";
 import { Toaster, toast } from "../registry/ui/toast";
 import { Toggle } from "../registry/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "../registry/ui/toggle-group";
-import { isTransparent } from "./color";
+import { isTransparent, paintedColor } from "./color";
 
 /**
  * CONTROL-PAINT CONTRACTS — what the browser paints, not what the source authored.
@@ -659,4 +660,48 @@ describe("Toggle — API-39: pressed is a fill of its own, never the hover fill"
       getComputedStyle(q.testId(id)).borderTopColor;
     expect(border("outline-on")).not.toBe(border("outline-off"));
   });
+});
+
+test("FOC-13: a solid toggle's focus cue is a bar in the label's ink, never a ring, 3:1 or more against its unfocused state", async () => {
+  // A solid pressed fill hides the focus tint (about 1.2:1), so the solid variant draws a bar in
+  // the label's own ink across the chip's foot while it has keyboard focus.
+  const lum = (color: string) => {
+    const [r, g, b] = paintedColor(color)
+      .split(",")
+      .slice(0, 3)
+      .map(Number)
+      .map((c) => {
+        const v = c! / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const ratio = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi! + 0.05) / (lo! + 0.05);
+  };
+  for (const theme of ["light", "dark"] as const) {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    const screen = await render(
+      <div className="bg-background p-4">
+        <Toggle variant="solid" aria-label="Monday" defaultPressed>
+          M
+        </Toggle>
+      </div>,
+    );
+    const toggle = screen
+      .getByRole("button", { name: "Monday" })
+      .element() as HTMLElement;
+    const fill = getComputedStyle(toggle).backgroundColor;
+    expect(getComputedStyle(toggle, "::after").height).not.toBe("2px");
+    await userEvent.tab();
+    expect(toggle).toHaveFocus();
+    const bar = getComputedStyle(toggle, "::after");
+    expect(bar.height).toBe("2px");
+    expect(getComputedStyle(toggle).outlineStyle).toBe("none");
+    expect(getComputedStyle(toggle).boxShadow).toBe("none");
+    expect(ratio(bar.backgroundColor, fill)).toBeGreaterThanOrEqual(3);
+    screen.unmount();
+  }
+  document.documentElement.classList.remove("dark");
 });

@@ -1,25 +1,27 @@
-// @vegastack person-hover-card@0.163.0 sha256-hkVYG7YK8wKmhYEdQios4jOFpaURg1mXOm3axRDZguY=
+// @vegastack person-hover-card@0.163.0 sha256-uXok+gQgd0tuzUg+cPr7XSytBdnfbxMSe9BQBxHWpQo=
 
 "use client";
 
 import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@vegastack/design";
-import { Button } from "@/components/ui/button";
-import {
-  PersonAvatar,
-  PersonName,
-  personAccessibleName,
-  type Person,
-  type PersonAway,
-} from "@/components/ui/person-avatar";
-import { PersonBadge } from "@/components/ui/searchable-select";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { toast } from "@/components/ui/toast";
-import { AgentCard, agentOf } from "@/components/ui/agent-name";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
+import type { AgentCardLabels } from "@/components/ui/person-card";
+import {
+  personAccessibleName,
+  PersonAvatar,
+  PersonBadge,
+  type Person,
+  type PersonAway,
+} from "@/components/ui/person-avatar";
 
 /* ------------------------------------------------------------------------------------------------
  * PersonHoverCard — a person behind an avatar, and the card behind every name: hover or focus
@@ -27,11 +29,60 @@ import { AgentCard, agentOf } from "@/components/ui/agent-name";
  * their groups ("Sales · Design") and, while they are away, until when and who to go to instead.
  * A person without an account (a free-text participant) shows initials and just the name. A group
  * (`kind: "team"`) is drawn as its rounded-square tile; an agent (`kind: "agent"`) as its face.
- * `PersonName` and `AgentName` open their cards through `NameCard`, below.
  * `PersonHoverCardProvider` lets the host draw a richer card for some of them.
+ *
+ * The names live here too, with the cards they open: `PersonName` (the one way a person is named)
+ * and `AgentName` (the one way an agent is named) sit in `NameCard`, and a card names people in
+ * turn (an agent's Maintainers), so names and cards are one part. It builds on `person-avatar`
+ * (the faces, the `Person` shape, `PersonBadge`) and nothing above it.
  * ----------------------------------------------------------------------------------------------*/
 
 export type { Person, PersonAway } from "@/components/ui/person-avatar";
+
+/* ------------------------------------------------------------------------------------------------
+ * Card bodies, loaded on demand
+ *
+ * `PersonCard` and `AgentCard` live in `person-card` and load the first time a card opens, so a
+ * page of names never downloads them; the card shows a skeleton for that moment.
+ * ----------------------------------------------------------------------------------------------*/
+
+const loadCards = () => import("@/components/ui/person-card");
+
+function CardLoading() {
+  return (
+    <div data-slot="person-card-loading" className="flex items-center gap-3">
+      <Skeleton className="size-10 shrink-0 rounded-full" />
+      <SkeletonText lines={2} className="flex-1" />
+    </div>
+  );
+}
+
+const PersonCardBody = React.lazy(() =>
+  loadCards().then((m) => ({ default: m.PersonCard })),
+);
+const AgentCardBody = React.lazy(() =>
+  loadCards().then((m) => ({ default: m.AgentCard })),
+);
+
+function LazyPersonCard(
+  props: React.ComponentProps<typeof PersonCardBody>,
+): React.ReactNode {
+  return (
+    <React.Suspense fallback={<CardLoading />}>
+      <PersonCardBody {...props} />
+    </React.Suspense>
+  );
+}
+
+function LazyAgentCard(
+  props: React.ComponentProps<typeof AgentCardBody>,
+): React.ReactNode {
+  return (
+    <React.Suspense fallback={<CardLoading />}>
+      <AgentCardBody {...props} />
+    </React.Suspense>
+  );
+}
 
 /* ------------------------------------------------------------------------------------------------
  * Names without cards
@@ -148,196 +199,59 @@ export function NameCard({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * PersonCard
+ * Agents — the `Agent` shape, `agentOf` and `AgentCard`: its face and name, what it does, its
+ * Maintainers and Open agent. `AgentName`, below, opens it.
  * ----------------------------------------------------------------------------------------------*/
 
-/** "Fri 12 Dec" for an ISO day: the day it names, the same for every viewer. */
-function awayDay(isoDay: string): string {
-  const [y, m, d] = isoDay.slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return isoDay;
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).formatToParts(new Date(Date.UTC(y, m - 1, d)));
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("weekday")} ${part("day")} ${part("month")}`;
-}
-
-/** Every string `PersonCard` renders. */
-export interface PersonCardLabels {
-  /** Under the name of someone who left. */
-  inactive: string;
-  /** "Away until Fri 12 Dec". */
-  awayUntil: (day: string) => string;
-  /** Before the people to go to instead. */
-  goTo: string;
-  /** The toast after a click on the email. */
-  emailCopied: string;
-  /** The email's accessible name. */
-  copyEmail: (email: string) => string;
-}
-
-const DEFAULT_CARD_LABELS: PersonCardLabels = {
-  inactive: "Inactive",
-  awayUntil: (day) => `Away until ${day}`,
-  goTo: "Go to",
-  emailCopied: "Email copied",
-  copyEmail: (email) => `Copy ${email}`,
-};
-
-/** Props for `PersonCard`. */
-export interface PersonCardProps extends React.ComponentPropsWithRef<"div"> {
-  /** The person. */
-  person: Person;
+/** An agent, as a row carries it and as its card shows it. */
+export interface Agent {
+  /** Its stable id; an agent with none is drawn as its name with no card. */
+  id: string | null;
+  /** Its name. */
+  name: string;
+  /** Its face; without one it gets a face picked from its name. */
+  face: AgentFaceSpec | null;
+  /** `removed` — the agent was removed: "Removed" after its name, and its card says so. */
+  status: "active" | "removed";
+  /** What it does, on one line of its card. Filled when the card opens. @default undefined */
+  description?: string | null;
+  /** Who looks after it, as names on its card (a built-in agent has none). @default undefined */
+  maintainers?: readonly Person[];
   /**
-   * `card` — the hover card's body: a 40px avatar beside the name and email, then their groups
-   * and, while away, the Away block. `row` — one line of a list: a 24px avatar, the name and email.
-   * @default "card"
+   * Whether the viewer may open it: Open agent shows only when `true`. `undefined` while the
+   * card's facts are loading (the card shows a two-line placeholder); `false` for an agent the
+   * viewer may not open. @default undefined
    */
-  layout?: "card" | "row";
-  /** Replace any of the strings (`PersonCardLabels`). @default undefined */
-  labels?: Partial<PersonCardLabels>;
+  canOpen?: boolean;
+  /** Its page, for Open agent. @default undefined */
+  href?: string;
 }
 
 /**
- * `PersonCard` — a person's card: their avatar, full name and email (a click copies it, "Email
- * copied"), their groups as plain text ("Sales · Design") and, while they are away, "Away until
- * Fri 12 Dec" and "Go to" with each Delegate and what they cover ("Anil · Quotes"), one per line.
- * Someone who left reads "Inactive" under the name, with no groups. There is no Message action.
+ * `agentOf` — the `Agent` a `Person` with `kind: "agent"` names: its id, name, face, and Removed
+ * when the person is `inactive`.
  *
- * @example <PersonCard person={{ name: "Asha Rao", email: "asha@acme.com", groups: [{ id: "g1", name: "Sales" }] }} />
+ * @example agentOf({ id: "a1", name: "Scout", kind: "agent" }); // { id: "a1", name: "Scout", face: null, status: "active" }
  */
-export function PersonCard({
-  person,
-  layout = "card",
-  labels: labelsProp,
-  className,
-  ...props
-}: PersonCardProps) {
-  const labels = { ...DEFAULT_CARD_LABELS, ...labelsProp };
-  const card = layout === "card";
-  const inactive = person.status === "inactive";
-  const groups =
-    card && !inactive && person.groups?.length
-      ? person.groups.map((g) => g.name).join(" · ")
-      : null;
-  const copy = async (email: string) => {
-    try {
-      await navigator.clipboard.writeText(email);
-      toast.add({ title: labels.emailCopied });
-    } catch {
-      // No clipboard (an insecure page): the address stays selectable.
-    }
+export function agentOf(person: Person): Agent {
+  return {
+    id: person.id ?? null,
+    name: person.name,
+    face: person.face ?? null,
+    status: person.status === "inactive" ? "removed" : "active",
   };
-  return (
-    <div
-      data-slot="person-card"
-      data-layout={layout}
-      className={cn(
-        "flex min-w-0 flex-col",
-        card ? "gap-2.5" : "gap-0",
-        className,
-      )}
-      {...props}
-    >
-      <div
-        className={cn("flex min-w-0 items-center", card ? "gap-2.5" : "gap-2")}
-      >
-        <PersonAvatar person={person} size={card ? "lg" : "sm"} />
-        <div className="flex min-w-0 flex-col">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-            <NoNameCards>
-              <span className="text-sm font-medium wrap-anywhere text-foreground">
-                {person.name}
-              </span>
-            </NoNameCards>
-            {inactive ? null : <PersonBadge badge={person.badge} />}
-          </span>
-          {inactive && card ? (
-            <span
-              data-slot="person-card-inactive"
-              className="text-xs text-muted-foreground"
-            >
-              {labels.inactive}
-            </span>
-          ) : null}
-          {person.email ? (
-            card ? (
-              <button
-                type="button"
-                data-slot="person-card-email"
-                aria-label={labels.copyEmail(person.email)}
-                className={cn(
-                  "relative min-w-0 cursor-copy self-start rounded-inline text-start text-xs wrap-anywhere text-muted-foreground hover:text-foreground",
-                  // A 16px line: the hit area reaches 24px tall (WCAG 2.5.8).
-                  "after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
-                )}
-                onClick={() => copy(person.email!)}
-              >
-                {person.email}
-              </button>
-            ) : (
-              <span className="text-xs wrap-anywhere text-muted-foreground">
-                {person.email}
-              </span>
-            )
-          ) : null}
-        </div>
-      </div>
-      {groups ? (
-        <p
-          data-slot="person-card-groups"
-          className="text-xs wrap-anywhere text-muted-foreground"
-        >
-          {groups}
-        </p>
-      ) : null}
-      {card && !inactive && person.away ? (
-        <PersonCardAway away={person.away} labels={labels} />
-      ) : null}
-    </div>
-  );
 }
 
-/** "Away until Fri 12 Dec", then "Go to" and each Delegate with what they cover, one per line. */
-function PersonCardAway({
-  away,
-  labels,
-}: {
-  away: PersonAway;
-  labels: PersonCardLabels;
-}) {
-  return (
-    <div
-      data-slot="person-card-away"
-      className="flex min-w-0 flex-col gap-1 border-t pt-2 text-xs"
-    >
-      <span className="font-medium text-foreground">
-        {labels.awayUntil(awayDay(away.until))}
-      </span>
-      {away.goTo.length > 0 ? (
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-muted-foreground">{labels.goTo}</span>
-          <ul className="flex min-w-0 flex-col gap-0.5">
-            {away.goTo.map((delegate, i) => (
-              <li key={delegate.id ?? i} className="min-w-0 wrap-anywhere">
-                <PersonName person={delegate} className="text-foreground" />
-                {delegate.label ? (
-                  <span className="text-muted-foreground">
-                    {" · "}
-                    {delegate.label}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </div>
-  );
+/** The agent as a `Person`, for avatars and the host's card resolver. */
+export function agentPerson(agent: Agent, forPerson?: Person | null): Person {
+  return {
+    id: agent.id,
+    name: agent.name,
+    face: agent.face,
+    kind: "agent",
+    status: agent.status === "removed" ? "inactive" : "active",
+    forPerson: forPerson ?? null,
+  };
 }
 
 /**
@@ -379,6 +293,287 @@ export function PersonHoverCardProvider({
     </PersonHoverCardContext.Provider>
   );
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * PersonName
+ * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * How a name sits where it is: `sentence` in running text (inherits colour and weight; "(Inactive)"
+ * in words), `compact` in a chip or meta line (inherits; a small "Inactive" badge), `row` in a list
+ * or picker row (medium weight, foreground; the badge).
+ */
+export type PersonNameVariant = "sentence" | "compact" | "row";
+
+/** Props for `PersonName`. */
+export interface PersonNameProps extends Omit<
+  React.ComponentPropsWithRef<"span">,
+  "children"
+> {
+  /** The person; `null` reads "Someone" in muted text, with no card. An agent reads through `AgentName`. */
+  person: Person | null;
+  /** Where the name sits (`PersonNameVariant`). @default "sentence" */
+  variant?: PersonNameVariant;
+  /** Their avatar before the name, inside the card's trigger. @default false */
+  showAvatar?: boolean;
+  /** Draw a placeholder the width of a name while the person loads. @default false */
+  loading?: boolean;
+}
+
+/**
+ * `PersonName` — the one way a person is named. Their full name opens their card (`PersonCard`,
+ * or the host's through `PersonHoverCardProvider`) on hover, keyboard focus or a tap; it
+ * underlines on hover. Someone who left reads muted with "Inactive". An agent (`kind: "agent"`)
+ * reads through `AgentName`, with the person it acted for (`forPerson`) as a second name with its
+ * own card. Inside a link, a button or a picker option, wrap it in `NoNameCards`: it is then plain
+ * text. For plain text (a notice, an email) use `plainName`.
+ *
+ * @example <PersonName person={asha} />
+ * @example <PersonName person={asha} variant="row" showAvatar />
+ * @example <PersonName person={{ id: "a1", name: "Scout", kind: "agent", forPerson: manoj }} />
+ */
+export function PersonName({
+  person,
+  variant = "sentence",
+  showAvatar = false,
+  loading = false,
+  className,
+  ...props
+}: PersonNameProps) {
+  const cards = useNameCards();
+  const resolver = usePersonHoverCardResolver();
+  if (loading)
+    return (
+      <Skeleton
+        data-slot="person-name"
+        className={cn("inline-block h-3.5 w-[8ch] align-middle", className)}
+      />
+    );
+  if (!person)
+    return (
+      <span
+        data-slot="person-name"
+        className={cn("text-muted-foreground", className)}
+        {...props}
+      >
+        Someone
+      </span>
+    );
+  if (person.kind === "agent")
+    return (
+      <AgentName
+        agent={agentOf(person)}
+        forPerson={person.forPerson}
+        variant={variant}
+        showAvatar={showAvatar}
+        className={className}
+        {...props}
+      />
+    );
+  const inactive = person.status === "inactive";
+  const label = (
+    <>
+      {showAvatar ? (
+        <PersonAvatar
+          person={person}
+          size="xs"
+          className="me-1.5 inline-flex align-middle"
+        />
+      ) : null}
+      {person.name}
+    </>
+  );
+  return (
+    <span
+      data-slot="person-name"
+      data-variant={variant}
+      data-status={inactive ? "inactive" : undefined}
+      className={cn(
+        "min-w-0",
+        variant === "row" && "font-medium text-foreground",
+        inactive && "text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {cards && (person.kind ?? "person") === "person" ? (
+        <NameCard
+          card={(close) =>
+            resolver?.card(person, close) ?? <LazyPersonCard person={person} />
+          }
+        >
+          {label}
+        </NameCard>
+      ) : (
+        label
+      )}
+      {inactive ? (
+        variant === "sentence" ? (
+          " (Inactive)"
+        ) : (
+          <>
+            {" "}
+            <Badge
+              variant="outline"
+              data-slot="person-name-inactive"
+              className="text-xs font-normal text-muted-foreground"
+            >
+              Inactive
+            </Badge>
+          </>
+        )
+      ) : null}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * AgentName
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props for `AgentName`. */
+export interface AgentNameProps extends Omit<
+  React.ComponentPropsWithRef<"span">,
+  "children"
+> {
+  /** The agent; `null` reads "Someone" in muted text, with no card. */
+  agent: Agent | null;
+  /** The person it acted for: "Scout, for Manoj" — two names, each with its own card. @default undefined */
+  forPerson?: Person | null;
+  /**
+   * `sentence` — in running text: it inherits the text's colour and weight, and a removed agent
+   * reads "(Removed)". `compact` — a chip or a meta line: inherits, with a small "Removed" badge.
+   * `row` — a list or picker row: medium weight, with the badge.
+   * @default "sentence"
+   */
+  variant?: PersonNameVariant;
+  /** The agent's face before its name. @default false */
+  showAvatar?: boolean;
+  /** Draw a placeholder the width of a name while the agent loads. @default false */
+  loading?: boolean;
+  /** Replace any of its card's strings (`AgentCardLabels`). @default undefined */
+  labels?: Partial<AgentCardLabels>;
+}
+
+/**
+ * `AgentName` — an agent's name, opening its card (`AgentCard`) on hover, focus or tap. With
+ * `forPerson` it reads "Scout, for Manoj", where each name opens its own card. An agent with no
+ * `id` is its name with no card; a removed agent reads Removed, and its card says it was removed.
+ * The host's `PersonHoverCardProvider` may draw the card instead (with the facts it loads).
+ *
+ * @example <AgentName agent={scout} forPerson={manoj} />
+ * @example <AgentName agent={scout} variant="row" showAvatar />
+ */
+export function AgentName({
+  agent,
+  forPerson,
+  variant = "sentence",
+  showAvatar = false,
+  loading = false,
+  labels,
+  className,
+  ...props
+}: AgentNameProps) {
+  const cards = useNameCards();
+  const resolver = usePersonHoverCardResolver();
+  if (loading)
+    return (
+      <Skeleton
+        data-slot="agent-name"
+        className={cn("inline-block h-3.5 w-[8ch] align-middle", className)}
+      />
+    );
+  if (!agent)
+    return (
+      <span
+        data-slot="agent-name"
+        className={cn("text-muted-foreground", className)}
+        {...props}
+      >
+        Someone
+      </span>
+    );
+  const removed = agent.status === "removed";
+  const person = agentPerson(agent, forPerson);
+  const label = (
+    <>
+      {showAvatar ? (
+        <PersonAvatar
+          person={person}
+          size="xs"
+          className="me-1.5 inline-flex align-middle"
+        />
+      ) : null}
+      <span className={cn(removed && "text-muted-foreground")}>
+        {agent.name}
+      </span>
+      <span className="sr-only">{", agent"}</span>
+    </>
+  );
+  return (
+    <span
+      data-slot="agent-name"
+      data-variant={variant}
+      data-status={agent.status}
+      className={cn(
+        "min-w-0",
+        variant === "row" && "font-medium text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {cards && agent.id ? (
+        <NameCard
+          card={(close) =>
+            resolver?.card(person, close) ?? (
+              <LazyAgentCard
+                agent={{ ...agent, canOpen: agent.canOpen ?? false }}
+                labels={labels}
+                onOpenAgent={agent.href ? close : undefined}
+              />
+            )
+          }
+        >
+          {label}
+        </NameCard>
+      ) : (
+        label
+      )}
+      {removed ? (
+        variant === "sentence" ? (
+          <span className="text-muted-foreground"> (Removed)</span>
+        ) : (
+          <>
+            {" "}
+            <Badge
+              variant="outline"
+              data-slot="agent-name-removed"
+              className="text-xs font-normal text-muted-foreground"
+            >
+              {labels?.removedBadge ?? "Removed"}
+            </Badge>
+          </>
+        )
+      ) : null}
+      {forPerson ? (
+        <span
+          data-slot="agent-name-for"
+          className="font-normal text-muted-foreground"
+        >
+          , for{" "}
+          <PersonName
+            person={forPerson}
+            variant={variant === "row" ? "compact" : variant}
+          />
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * PersonHoverCard
+ * ----------------------------------------------------------------------------------------------*/
 
 /** Props for `PersonHoverCard`. */
 export interface PersonHoverCardProps {
@@ -483,8 +678,8 @@ function useCardBody(
   if (custom) return custom;
   return person.kind === "agent" ? (
     // A `Person` carries no card facts: the face and the name.
-    <AgentCard agent={{ ...agentOf(person), canOpen: false }} />
+    <LazyAgentCard agent={{ ...agentOf(person), canOpen: false }} />
   ) : (
-    <PersonCard person={person} />
+    <LazyPersonCard person={person} />
   );
 }

@@ -444,6 +444,7 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-face",
         "@vegastack/attachment",
         "@vegastack/button",
         "@vegastack/date-time",
@@ -453,9 +454,9 @@
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/reactions",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/text-edit",
@@ -473,7 +474,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.163.0",
-        "integrity": "sha256-w2y5wTDQKFvVGUVlp6aqmMn48EpCQELAvqbDKnlbMUs="
+        "integrity": "sha256-nJa7nZ8fmo3QOfDX8lcaRlroPOO9pQxsqwJqGUS/JyI="
       }
     },
     {
@@ -492,8 +493,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/skeleton"
       ],
@@ -508,7 +509,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.163.0",
-        "integrity": "sha256-gw2nnSYRKxWSTJiLeSoNH3OCWyW9fgYD9A9PjE6rrpU="
+        "integrity": "sha256-NacbQTgKTTLDWSwjZ5c+Bbz6OlCJxDjljqUUniQz0yQ="
       }
     },
     {
@@ -557,7 +558,6 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/switch",
         "@vegastack/use-list-nav"
@@ -573,7 +573,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.163.0",
-        "integrity": "sha256-fisDz8uH+lMlaro0fQ9Qp1DDEC9VOL+H86wfimFqfNg="
+        "integrity": "sha256-4fIy+mCmhz/PrHpxVD/l8jrZGCP65RpVJyP/xfj03v4="
       }
     },
     {
@@ -1227,7 +1227,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-8tlCQJsPx0JgJhpqja0Es0PYbbZ8R5yitaWB+qBavho="
+        "integrity": "sha256-ve4FMu7D4B1jrdq24aQtP83uke/FgbCb+Aufg3N5GPg="
       }
     },
     {
@@ -2767,7 +2767,7 @@
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
         "version": "0.163.0",
-        "integrity": "sha256-O+fohl37iyXWJRMj0obL0N5lUMHR3kA+aSF0p0uMCEQ="
+        "integrity": "sha256-daNvR8/devhhTZAex3A8JJGuvUxpO0uL3b7Shr3w+6U="
       }
     },
     {
@@ -3653,13 +3653,18 @@
           "path": "packages/ui/registry/ui/field-cell.tsx",
           "type": "registry:ui",
           "target": "@ui/field-cell.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/field-cell-contact.tsx",
+          "type": "registry:ui",
+          "target": "@ui/field-cell-contact.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.164.0",
-        "integrity": "sha256-oUT2GE8r0V5DjVGFmSvAzrCkOGLuIDaM/B/K89OqBnU="
+        "integrity": "sha256-KA8PEGg9T9p0SXMV7CCxaXqDs8djqYjuyaTnoPLjQZc="
       }
     },
     {
@@ -18328,7 +18333,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-5xaiA+xo0IIrycGyzgErSctUfGiDXE6OYTnfLadYnQU="
+        "integrity": "sha256-4TpCB5fCs9t1o2k32weUMbBq/u/89I8VgyGoy3s/mI4="
       }
     },
     {
@@ -18340,67 +18345,39 @@
         "data"
       ],
       "dependencies": [
+        "@base-ui/react@^1.8.0",
         "@vegastack/design@^0.40.0",
         "@vegastack/design-tokens@^0.40.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
+        "@vegastack/agent-face",
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/hover-card",
+        "@vegastack/link-provider",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
-        "@vegastack/toast"
+        "@vegastack/skeleton",
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
           "path": "packages/ui/registry/ui/person-hover-card.tsx",
           "type": "registry:ui",
           "target": "@ui/person-hover-card.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Preview a person behind their avatar (a comment's author, an activity's actor, a participant). A name alone is PersonName or AgentName, which open their own card; stacks of people are MembersStack.",
-        "whenNotToUse": "A picker of people (SearchableSelect) or a full member list (DataList).",
-        "version": "0.163.0",
-        "integrity": "sha256-hkVYG7YK8wKmhYEdQios4jOFpaURg1mXOm3axRDZguY="
-      }
-    },
-    {
-      "name": "agent-name",
-      "type": "registry:ui",
-      "title": "Agent Name",
-      "description": "The one way an agent is named: its name opens its card (face, name, what it does, Maintainers, Open agent); \"agent, for person\" is two names, each with its own card; a removed agent reads Removed.",
-      "categories": [
-        "data"
-      ],
-      "dependencies": [
-        "@base-ui/react@^1.8.0",
-        "@vegastack/design@^0.40.0",
-        "@vegastack/design-tokens@^0.40.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/link-provider",
-        "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
-        "@vegastack/skeleton",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
+        },
         {
-          "path": "packages/ui/registry/ui/agent-name.tsx",
+          "path": "packages/ui/registry/ui/person-card.tsx",
           "type": "registry:ui",
-          "target": "@ui/agent-name.tsx"
+          "target": "@ui/person-card.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Any place that names an agent: a feed's actor, a thread header, a picker row, \"agent, for person\". Its name opens its card.",
-        "whenNotToUse": "A person (PersonName), plain text such as a notice or an email (plainAgentName), or an agent's working panel on a record (AgentPanel).",
+        "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
+        "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.163.0",
-        "integrity": "sha256-iSpQBtB21lvKAqqEgB0RL4PpK7E6dxJj+lnsKaNjxBc="
+        "integrity": "sha256-uXok+gQgd0tuzUg+cPr7XSytBdnfbxMSe9BQBxHWpQo="
       }
     },
     {
@@ -18417,7 +18394,6 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
@@ -18441,7 +18417,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.163.0",
-        "integrity": "sha256-1S36LjyvtMkesUB4mN/E4bAFnlR2kqytotnRZUZb+uo="
+        "integrity": "sha256-9pubbs78pmFb6Ast4ZCsFqnPgklE8IQB2EoRcS6ZfxE="
       }
     },
     {
@@ -18742,10 +18718,8 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/agent-name",
         "@vegastack/avatar",
         "@vegastack/badge",
-        "@vegastack/person-hover-card",
         "@vegastack/skeleton"
       ],
       "files": [
@@ -18759,7 +18733,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.163.0",
-        "integrity": "sha256-HvkECStPHaydhorA5fNXMEuLgGvaS1lL1tf9rC2hfrs="
+        "integrity": "sha256-z4vOeF9KZobgtoOpLUIsVG5H300ob058AkX4dKCZF38="
       }
     },
     {
@@ -18779,12 +18753,11 @@
         "@vegastack/button",
         "@vegastack/card",
         "@vegastack/collapsible",
+        "@vegastack/disclosure-trigger",
         "@vegastack/item",
         "@vegastack/person-avatar",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -18797,7 +18770,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.160.0",
-        "integrity": "sha256-RSUs1ryuRy50JNhkpVk7aB/qMAU2eo/OW46PtzVBv+g="
+        "integrity": "sha256-HHqPWavKCW1HBugNRze+J/8iSnwcTayDfWt58E51eTw="
       }
     },
     {
@@ -19016,7 +18989,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.163.0",
-        "integrity": "sha256-O3GKBtNsY2VmS+qiaM3mNcfLhF48ku/Fvz16Hb/W14I="
+        "integrity": "sha256-RD/8U+odDaUBkeeEmMyzvNTiad3uEOC44RLe930aTYY="
       }
     },
     {
@@ -20235,7 +20208,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.160.0",
-        "integrity": "sha256-QWnlxkUxuuI/Eqog4Sy9p7s3Fu1YUPTFAUlfpcTPHz4="
+        "integrity": "sha256-HW+EbRN37+EKSKl3AnTbf/+BIfQBZiniisDg3stIa2Q="
       }
     },
     {
@@ -20327,7 +20300,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.160.0",
-        "integrity": "sha256-Pcg/agB0q+HTPA7cdoeyCL3xK5jeK/YgbwLYf1VoG90="
+        "integrity": "sha256-fWqECPdfKxGmEz2K0NRbkmSA7KoPGqFlox5XBU9VXdo="
       }
     },
     {
@@ -20659,7 +20632,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.160.0",
-        "integrity": "sha256-CV08h3y00il3up4Rdyj4W6bwB29O4DrQCnfNfNVn6/k="
+        "integrity": "sha256-vS51NcOIaTBzzS9vLP5DrkZ9arwGUJDOWjKSZorwl68="
       }
     },
     {
@@ -21101,7 +21074,7 @@
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
         "version": "0.160.0",
-        "integrity": "sha256-UlNneFx2Se9m0yChaSDVFFiB6WBzzqU9dGh9lAuLmP8="
+        "integrity": "sha256-v7zqtzpGhYBKwNxUB0bSkRF3DMIzEF96bW7DXB4qaUw="
       }
     },
     {
@@ -21700,7 +21673,39 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.160.0",
-        "integrity": "sha256-mwlsIGPpWjbZ9QSFBNe3dX3frSmmf1UOtX+HG81yGVo="
+        "integrity": "sha256-UwC+6G+TMD3D8mwXmTv9H1aAyqMkXJcwk8dr9ScD6vU="
+      }
+    },
+    {
+      "name": "check-in-mic",
+      "type": "registry:ui",
+      "title": "Check-in Mic",
+      "description": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/check-in-mic.tsx",
+          "type": "registry:ui",
+          "target": "@ui/check-in-mic.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
+        "whenNotToUse": "A composer's small mic (ComposerMic in chat-composer), or recording a meeting (the recorder).",
+        "version": "0.165.0",
+        "integrity": "sha256-P8V7i0ul87UjW+7jftckaTEv2+GJuPR4r/kk7pt0bwg="
       }
     },
     {
@@ -21803,7 +21808,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.160.0",
-        "integrity": "sha256-yKgzcijA+ERw3aIMv7b/rbGcKlg63CNlNZBQAyupomg="
+        "integrity": "sha256-S3ZzUs4ZoYiJGbQ9XiLStpqPwt7KT1aOiMc/B/dxylk="
       }
     },
     {
@@ -22413,11 +22418,11 @@
         "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-name",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
         "@vegastack/skeleton"
@@ -22433,7 +22438,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.163.0",
-        "integrity": "sha256-b+yZjD/D8m6Lg8m14EJuX47y3sG2+62S26uC1lHHXuE="
+        "integrity": "sha256-5sAzXIHplWyMNvDKNycmI9S7mV1MiDuOgRRa87/26p0="
       }
     },
     {
@@ -24952,7 +24957,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.135.0",
-        "integrity": "sha256-m9hFij51MHwh1NHmZwGdvh024e5w5W1WdzOtoQbRuJQ="
+        "integrity": "sha256-lHW7VEXzNanrwPceAKAyre6bqQlIAetsPbka58na7Yg="
       }
     },
     {
@@ -25497,6 +25502,7 @@
         "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
+        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
@@ -25513,7 +25519,42 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.163.0",
-        "integrity": "sha256-c+ES/Yk0D2eFiZ7reMsZu5B1onMQ+7JsF1fDLbvS9j8="
+        "integrity": "sha256-TBi1mqY78xfUYz+6zpJsPF+HBx9Zk+wTSTD5XjUeGSo="
+      }
+    },
+    {
+      "name": "contributor-row",
+      "type": "registry:ui",
+      "title": "Contributor Row",
+      "description": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/agent-panel",
+        "@vegastack/button",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip",
+        "@vegastack/truncated-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/contributor-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/contributor-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
+        "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
+        "version": "0.165.0",
+        "integrity": "sha256-4jd7Ppf0pKuQ5yulkSw8ivTdIYZBp7I8CwVqWK/n3Zg="
       }
     },
     {
@@ -25992,6 +26033,45 @@
       }
     },
     {
+      "name": "home",
+      "type": "registry:ui",
+      "title": "Home",
+      "description": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the serif HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-chip",
+        "@vegastack/link-provider",
+        "@vegastack/list-error",
+        "@vegastack/record-chip",
+        "@vegastack/respond",
+        "@vegastack/skeleton",
+        "@vegastack/snooze-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/home.tsx",
+          "type": "registry:ui",
+          "target": "@ui/home.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
+        "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
+        "version": "0.165.0",
+        "integrity": "sha256-xMVO9M/pNUinOTOjsA5lNarNdeIIqyk++cH7ZP2U/3A="
+      }
+    },
+    {
       "name": "respond",
       "type": "registry:ui",
       "title": "Respond",
@@ -26327,6 +26407,207 @@
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.164.0",
         "integrity": "sha256-lhQwZpY6p16DKRXcUme91YzIW+D8ShlpWYGG5b8vEzM="
+      }
+    },
+    {
+      "name": "source-mark",
+      "type": "registry:ui",
+      "title": "Source Mark",
+      "description": "The small mark after a value an agent or a source filled; hover, focus or tap shows who filled it, how sure, and each source with its date and quote.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/hover-card",
+        "@vegastack/popover",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/source-list",
+        "@vegastack/use-media-query"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/source-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/source-mark.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources.",
+        "whenNotToUse": "A value a person typed (no mark), or an answer's web citations (SourceList).",
+        "version": "0.165.0",
+        "integrity": "sha256-DxU2uFzrFVo4cwOSb32wJC8sIJ9C+b7jxme5iFl8D0w="
+      }
+    },
+    {
+      "name": "touchpoint-item",
+      "type": "registry:ui",
+      "title": "Touchpoint Item",
+      "description": "One entry on a record's Activity tab: the kind's icon tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/activity-feed",
+        "@vegastack/badge",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/touchpoint-item.tsx",
+          "type": "registry:ui",
+          "target": "@ui/touchpoint-item.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
+        "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
+        "version": "0.165.0",
+        "integrity": "sha256-FKjuxtUBmszF6EeX3tRiesvR7iK8bDgXWXcEoYMU2BQ="
+      }
+    },
+    {
+      "name": "activity-filters",
+      "type": "registry:ui",
+      "title": "Activity Filters",
+      "description": "The filters of a record's Activity tab on a FilterRow: type chips (All, the workspace's types in its order, Tasks, Changes), Teammate, the date and the roll-up switch.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/filter-row",
+        "@vegastack/people-picker",
+        "@vegastack/switch",
+        "@vegastack/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/activity-filters.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-filters.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Activity tab of a company, contact, lead, deal or project.",
+        "whenNotToUse": "A list's filters (FilterRow with ListFacet), or choosing a type in Log activity (ActivityTypeChips).",
+        "version": "0.165.0",
+        "integrity": "sha256-fxfgANoO45r1MlQ/Rd6Os5iCu8BsA7jACBqfZRDytDw="
+      }
+    },
+    {
+      "name": "interaction-summary",
+      "type": "registry:ui",
+      "title": "Interaction Summary",
+      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/empty",
+        "@vegastack/person-avatar",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/stat",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/interaction-summary.tsx",
+          "type": "registry:ui",
+          "target": "@ui/interaction-summary.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
+        "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
+        "version": "0.165.0",
+        "integrity": "sha256-1zdr1AsNoEA8pTtevK2SaLBSWHPfATMX39utTy0yhMQ="
+      }
+    },
+    {
+      "name": "confirm-row",
+      "type": "registry:ui",
+      "title": "Confirm Row",
+      "description": "A proposed change with Dismiss and Confirm, its before → after and source quote, in every state; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/skeleton",
+        "@vegastack/value-change"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/confirm-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
+        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
+        "version": "0.165.0",
+        "integrity": "sha256-1lmNo606z3SM/z4qzzLv6v77NqejOyRBcfCZM94CaDo="
+      }
+    },
+    {
+      "name": "contact-menu",
+      "type": "registry:ui",
+      "title": "Contact Menu",
+      "description": "A record header's Contact ▾: Call and WhatsApp per number, Email per address, then Copy for each; Do not contact leaves only Copy; nothing to show, no button.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/contact-values"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/contact-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/contact-menu.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The one menu button of a company, contact, lead or deal header, beside Log activity.",
+        "whenNotToUse": "One value's own actions (ContactValue).",
+        "version": "0.165.0",
+        "integrity": "sha256-WkOJg28wmtAH++d/revrtKml8vZzWpkrQfAOpE5VNOQ="
       }
     }
   ]

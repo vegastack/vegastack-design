@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.160.0 sha256-yKgzcijA+ERw3aIMv7b/rbGcKlg63CNlNZBQAyupomg=
+// @vegastack message-parts@0.160.0 sha256-S3ZzUs4ZoYiJGbQ9XiLStpqPwt7KT1aOiMc/B/dxylk=
 
 "use client";
 
@@ -398,23 +398,23 @@ export function MessageChange({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * MessageHandoff
+ * MessageAsk
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * `MessageHandoff` — the divider where one agent passes the conversation to another.
+ * `MessageAsk` — the divider where one agent asks another to take part of the work ("Asked").
  *
  * @example
- * <MessageHandoff>Assistant asked BOQ processor</MessageHandoff>
+ * <MessageAsk>Assistant asked BOQ processor</MessageAsk>
  */
-export function MessageHandoff({
+export function MessageAsk({
   className,
   children,
   ...props
 }: React.ComponentProps<"div">) {
   return (
     <div
-      data-slot="message-handoff"
+      data-slot="message-ask"
       className={cn(
         "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
         className,

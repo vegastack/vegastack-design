@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.163.0 sha256-O3GKBtNsY2VmS+qiaM3mNcfLhF48ku/Fvz16Hb/W14I=
+// @vegastack searchable-select@0.163.0 sha256-RD/8U+odDaUBkeeEmMyzvNTiad3uEOC44RLe930aTYY=
 
 "use client";
 
@@ -20,11 +20,15 @@ import {
   ComboboxStatus,
 } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
+import {
+  PersonAvatar,
+  PersonBadge,
+  type Person,
+} from "@/components/ui/person-avatar";
 import { NoNameCards } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
-import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -1264,21 +1268,6 @@ export interface PersonOptionProps {
    * @default undefined
    */
   badge?: React.ReactNode;
-}
-
-/** `PersonBadge` — the small muted outline badge after a person's name ("Inactive"); a non-string passes through. @example <PersonBadge badge="Inactive" /> */
-export function PersonBadge({ badge }: { badge?: React.ReactNode }) {
-  if (badge == null || badge === false) return null;
-  if (typeof badge !== "string") return <>{badge}</>;
-  return (
-    <Badge
-      variant="outline"
-      data-slot="person-badge"
-      className="shrink-0 text-xs font-normal text-muted-foreground"
-    >
-      {badge}
-    </Badge>
-  );
 }
 
 /**

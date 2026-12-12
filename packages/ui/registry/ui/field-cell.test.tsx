@@ -16,12 +16,12 @@ import {
   FieldInput,
   FieldTypeIcon,
   FieldProperty,
-  isValidFieldText,
   type FieldConfig,
   type FieldPerson,
   type FieldType,
   type FieldValue,
 } from "./field-cell";
+import { isValidContactText } from "./field-cell-contact";
 
 const OPTIONS: FieldConfig["options"] = [
   { id: "req", label: "Requested", hue: "blue" },
@@ -83,6 +83,10 @@ test("every type displays its value and is axe-clean", async () => {
       ))}
     </ul>,
   );
+  // Contact values draw once their part has loaded (field-cell-contact, on demand).
+  await vi.waitFor(() =>
+    expect(document.querySelector('li[data-type="email"] a')).not.toBeNull(),
+  );
   const text = (type: string) =>
     document.querySelector(`li[data-type="${type}"]`)!.textContent ?? "";
   expect(text("long_text")).toBe("First line");
@@ -127,20 +131,47 @@ test("a checkbox toggles where it is shown, with no edit mode", async () => {
   expect(onToggle).toHaveBeenCalledWith(true);
 });
 
-test("URL, email and phone are checked with the shared checks", () => {
-  expect(isValidFieldText("url", "example.com")).toBe(true);
-  expect(isValidFieldText("url", "javascript:alert(1)")).toBe(false);
-  expect(isValidFieldText("email", "a@b.co")).toBe(true);
-  expect(isValidFieldText("email", "nope")).toBe(false);
-  expect(isValidFieldText("email", "a@b.com/x")).toBe(false);
-  expect(isValidFieldText("phone", "+44 20 7946 0958")).toBe(true);
-  expect(isValidFieldText("phone", "+919876543210;ext=12")).toBe(true);
-  expect(isValidFieldText("phone", "+919876543210;ext=abc")).toBe(false);
+test("email and phone are checked with the shared checks", () => {
+  expect(isValidContactText("email", "a@b.co")).toBe(true);
+  expect(isValidContactText("email", "nope")).toBe(false);
+  expect(isValidContactText("email", "a@b.com/x")).toBe(false);
+  expect(isValidContactText("phone", "+44 20 7946 0958")).toBe(true);
+  expect(isValidContactText("phone", "+919876543210;ext=12")).toBe(true);
+  expect(isValidContactText("phone", "+919876543210;ext=abc")).toBe(false);
   expect(
-    isValidFieldText("phone", "98765 43210", { defaultCountry: "IN" }),
+    isValidContactText("phone", "98765 43210", { defaultCountry: "IN" }),
   ).toBe(true);
-  expect(isValidFieldText("phone", "98765 43210")).toBe(false);
-  expect(isValidFieldText("phone", "call me")).toBe(false);
+  expect(isValidContactText("phone", "98765 43210")).toBe(false);
+  expect(isValidContactText("phone", "call me")).toBe(false);
+});
+
+test("a URL field refuses what isn't http(s), and shows it as plain text", async () => {
+  const screen = await render(
+    <>
+      <FieldInput
+        type="url"
+        aria-label="Site"
+        value="javascript:alert(1)"
+        onChange={() => {}}
+      />
+      <FieldInput
+        type="url"
+        aria-label="Home"
+        value="example.com"
+        onChange={() => {}}
+      />
+      <FieldCellDisplay type="url" value="javascript:alert(1)" />
+    </>,
+  );
+  const invalid = (name: string) =>
+    screen.container
+      .querySelector(`[aria-label="${name}"]`)
+      ?.getAttribute("aria-invalid");
+  expect(invalid("Site")).toBe("true");
+  expect(invalid("Home")).toBeNull();
+  expect(
+    screen.container.querySelector('[data-slot="field-cell-display"] a'),
+  ).toBeNull();
 });
 
 test("FieldInput: each editable type renders a named control, axe-clean, invalid when asked", async () => {
@@ -209,6 +240,11 @@ test("FieldInput: a number reads the reader's locale; an invalid email is marked
       />
     </>,
   );
+  await vi.waitFor(() =>
+    expect(
+      screen.container.querySelector('[aria-label="Email"]'),
+    ).not.toBeNull(),
+  );
   const qty = screen.getByRole("textbox", { name: "Qty" });
   await qty.click();
   await userEvent.keyboard("1.5{Tab}");
@@ -252,6 +288,9 @@ test("variant=cell: every value lays out on the 20px line, so no type grows a fi
         />
       </li>
     </ul>,
+  );
+  await vi.waitFor(() =>
+    expect(document.querySelector('li[data-case="email"] a')).not.toBeNull(),
   );
   const root = (name: string) =>
     document.querySelector<HTMLElement>(

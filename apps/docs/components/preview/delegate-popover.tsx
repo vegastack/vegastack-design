@@ -52,7 +52,7 @@ export function delegatePopover(): ReactNode {
                 setAgent(AGENTS.find((a) => a.id === agentId) ?? null)
               }
             >
-              <AgentSlot agent={agent} state={agent ? "queued" : "none"} />
+              <AgentSlot agent={agent} state="queued" />
             </DelegatePopover>
           </PropertyValue>
         </PropertyRow>

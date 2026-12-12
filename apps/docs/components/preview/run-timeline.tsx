@@ -70,6 +70,14 @@ const STEPS: RunTimelineStep[] = [
     ],
   },
   {
+    id: "k1",
+    kind: "ask",
+    title: "BOQ processor",
+    status: "done",
+    startedAt: at,
+    durationMs: 12_000,
+  },
+  {
     id: "a1",
     kind: "approval",
     title: "Anu approved sending the summary",

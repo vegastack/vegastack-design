@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7f9f4b8a031ca842ed5011d111f397cf7d7d1130c3877d74add2465a3dce10e8",
+  "contractSha256": "0f414ccda393c11d0487d8100751e26dd193a51882602410c326849ff9689e05",
   "inventory": {
-    "expected": 872,
-    "actual": 872,
-    "unique": 872
+    "expected": 880,
+    "actual": 880,
+    "unique": 880
   },
   "classes": {
-    "components": 269,
+    "components": 277,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -166,12 +166,12 @@
       ]
     },
     "Data display": {
-      "expected": 71,
-      "actual": 71,
+      "expected": 77,
+      "actual": 77,
       "members": [
         "activity-feed",
+        "activity-filters",
         "add-filter-menu",
-        "agent-name",
         "basis-badge",
         "block-header",
         "board-card",
@@ -186,7 +186,9 @@
         "cohort-grid",
         "comment-margin",
         "comments",
+        "confirm-row",
         "connection-icon",
+        "contact-menu",
         "contact-value",
         "country-flag",
         "cursor-pager",
@@ -204,8 +206,10 @@
         "funnel-chart",
         "health-indicator",
         "heatmap",
+        "home",
         "icon-glyph",
         "inbox",
+        "interaction-summary",
         "kpi-card",
         "link-chip",
         "list-error",
@@ -230,12 +234,14 @@
         "record-header",
         "record-list",
         "sort-menu",
+        "source-mark",
         "stack-bar",
         "stat",
         "streak-count",
         "table",
         "thumbnail",
         "timeline",
+        "touchpoint-item",
         "value-change",
         "version-compare",
         "version-list",
@@ -275,8 +281,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 53,
-      "actual": 53,
+      "expected": 55,
+      "actual": 55,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -299,10 +305,12 @@
         "chat-task-list",
         "chat-user-bubble",
         "chat-work-log",
+        "check-in-mic",
         "cited-list",
         "composer-chip",
         "context-panel",
         "context-ring",
+        "contributor-row",
         "coverage-banner",
         "delegate-popover",
         "delegate-row",
@@ -918,7 +926,7 @@
       ]
     }
   },
-  "componentRoutes": 263,
+  "componentRoutes": 271,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

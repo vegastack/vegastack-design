@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.160.0 sha256-QWnlxkUxuuI/Eqog4Sy9p7s3Fu1YUPTFAUlfpcTPHz4=
+// @vegastack text-edit@0.160.0 sha256-HW+EbRN37+EKSKl3AnTbf/+BIfQBZiniisDg3stIa2Q=
 
 "use client";
 
@@ -651,6 +651,21 @@ export interface TextEditHandle {
    * editor is in).
    */
   setTaskItemChecked: (taskId: string, checked: boolean) => number;
+  /**
+   * Dictation: show words not yet settled at the caret, in muted italic (`text` null removes them).
+   * They are drawn over the text, never part of it: never sent, saved or undone. Each call replaces
+   * the words; the first one pins them where the caret is, and edits elsewhere keep them there.
+   * Mounts the editor first when it is not in yet.
+   */
+  setInterim: (text: string | null) => void;
+  /**
+   * Dictation: the words are settled. Inserts `text` where the unsettled words stood (at the caret
+   * when none show), as one undo step, removes the unsettled words and puts the caret after the
+   * text; a space goes first when the text before doesn't end in one.
+   */
+  commitInterim: (text: string) => void;
+  /** Dictation stopped or failed: remove the unsettled words and insert nothing. */
+  clearInterim: () => void;
 }
 
 /** Who this viewer is to collaborators: their caret, selection and name label wear it. */
@@ -726,6 +741,8 @@ export interface TextEditCollaboration {
 const editorBaseClassName = cn(
   proseClassName,
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
+  // Dictation's unsettled words stand in an empty line instead of its hint.
+  "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground/60 [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   "[&_.tableWrapper]:my-2 [&_.tableWrapper]:w-full [&_.tableWrapper]:max-w-full [&_.tableWrapper]:overflow-x-auto [&_.selectedCell]:bg-accent",
   // A wide table fades at an edge with more beyond it (24px), like `MarkdownView`'s. CSS only —
@@ -2373,6 +2390,14 @@ export function TextEdit(props: TextEditProps) {
   const pendingMentionRef = React.useRef(false);
   // `openFind` before the editor was in: opened once it is.
   const pendingFindRef = React.useRef(false);
+  // Dictation calls before the editor was in: replayed in order once it is.
+  const pendingDictationRef = React.useRef<
+    (
+      | { kind: "set"; text: string | null }
+      | { kind: "commit"; text: string }
+      | { kind: "clear" }
+    )[]
+  >([]);
   // `flush()` calls waiting for the files queued before the editor was in to be handed to it.
   const handedRef = React.useRef<(() => void)[]>([]);
   const handOver = React.useCallback(() => {
@@ -2382,6 +2407,7 @@ export function TextEdit(props: TextEditProps) {
   React.useEffect(() => {
     if (!editable) {
       pendingFilesRef.current = [];
+      pendingDictationRef.current = [];
       handOver();
     }
   }, [editable, handOver]);
@@ -2472,6 +2498,30 @@ export function TextEdit(props: TextEditProps) {
       linkTaskItems: (links) => editorHandle.current?.linkTaskItems(links) ?? 0,
       setTaskItemChecked: (taskId, checked) =>
         editorHandle.current?.setTaskItemChecked(taskId, checked) ?? 0,
+      // Dictation before the editor is in: the calls wait, in order, and run once it is.
+      setInterim: (text) => {
+        if (!editableRef.current) return;
+        if (editorHandle.current && readyRef.current)
+          editorHandle.current.setInterim(text);
+        else {
+          pendingDictationRef.current.push({ kind: "set", text });
+          activate("end");
+        }
+      },
+      commitInterim: (text) => {
+        if (!editableRef.current) return;
+        if (editorHandle.current && readyRef.current)
+          editorHandle.current.commitInterim(text);
+        else {
+          pendingDictationRef.current.push({ kind: "commit", text });
+          activate("end");
+        }
+      },
+      clearInterim: () => {
+        if (editorHandle.current && readyRef.current)
+          editorHandle.current.clearInterim();
+        else pendingDictationRef.current.push({ kind: "clear" });
+      },
     }),
     // `activate` reads only refs and stable setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2505,6 +2555,12 @@ export function TextEdit(props: TextEditProps) {
       if (pendingFindRef.current) {
         pendingFindRef.current = false;
         editorHandle.current?.openFind();
+      }
+      for (const call of pendingDictationRef.current.splice(0)) {
+        if (call.kind === "set") editorHandle.current?.setInterim(call.text);
+        else if (call.kind === "commit")
+          editorHandle.current?.commitInterim(call.text);
+        else editorHandle.current?.clearInterim();
       }
     };
     if (!intent) return handOff();

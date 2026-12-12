@@ -17,6 +17,7 @@ import {
   ChatComposerMentionButton,
   ChatComposerNotice,
   ChatComposerSubmit,
+  ComposerMic,
   type ChatComposerHandle,
   type ChatComposerInputProps,
   type ChatComposerProps,
@@ -1025,4 +1026,37 @@ test("the card's border is the text's focus cue, and only the text's", async () 
   await vi.waitFor(() => expect(border()).not.toBe(rest));
   (page.getByRole("button", { name: "Add" }).element() as HTMLElement).focus();
   await vi.waitFor(() => expect(border()).toBe(rest));
+});
+
+test("the mic: Speak at rest; listening, a pressed Stop with the level on it, kept at rest", async () => {
+  const onToggle = vi.fn();
+  const mic = (state: "idle" | "listening" | "stopping", level?: number) => (
+    <ChatComposer onSubmit={() => {}} rest={state !== "idle"}>
+      <ChatComposerInput placeholder="Ask anything" />
+      <ChatComposerActions>
+        <ChatComposerActionsEnd>
+          <ComposerMic state={state} level={level} onToggle={onToggle} />
+          <ChatComposerSubmit />
+        </ChatComposerActionsEnd>
+      </ChatComposerActions>
+    </ChatComposer>
+  );
+  const screen = await render(mic("idle"));
+  const speak = screen.getByRole("button", { name: "Speak" });
+  await expect.element(speak).toHaveAttribute("aria-pressed", "false");
+  await screen.rerender(mic("listening", 2));
+  const stop = screen.getByRole("button", { name: "Stop" });
+  await expect.element(stop).toHaveAttribute("aria-pressed", "true");
+  await expect.element(stop).toHaveAttribute("data-rest-keep", "");
+  // The level is clamped to 0..1 for the rings.
+  expect(
+    (stop.element() as HTMLElement).style.getPropertyValue("--mic-level"),
+  ).toBe("1");
+  await stop.click();
+  expect(onToggle).toHaveBeenCalledOnce();
+  await screen.rerender(mic("stopping"));
+  await expect
+    .element(screen.getByRole("button", { name: "Stop" }))
+    .toHaveAttribute("aria-busy", "true");
+  await expectNoA11yViolations(screen.container);
 });

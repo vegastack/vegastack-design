@@ -1,4 +1,4 @@
-// @vegastack board-card@0.160.0 sha256-8tlCQJsPx0JgJhpqja0Es0PYbbZ8R5yitaWB+qBavho=
+// @vegastack board-card@0.160.0 sha256-ve4FMu7D4B1jrdq24aQtP83uke/FgbCb+Aufg3N5GPg=
 
 "use client";
 
@@ -23,7 +23,7 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
-import { PersonCard } from "@/components/ui/person-hover-card";
+import { PersonCard } from "@/components/ui/person-card";
 
 /* ---
 `BoardCard` is the content of one card on a `Board` lane (a task, a deal, a ticket): a round

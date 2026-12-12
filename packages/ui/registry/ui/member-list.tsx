@@ -1,4 +1,4 @@
-// @vegastack member-list@0.163.0 sha256-b+yZjD/D8m6Lg8m14EJuX47y3sG2+62S26uC1lHHXuE=
+// @vegastack member-list@0.163.0 sha256-5sAzXIHplWyMNvDKNycmI9S7mV1MiDuOgRRa87/26p0=
 
 "use client";
 
@@ -17,12 +17,8 @@ import {
   PermissionMenu,
   type PermissionMenuOption,
 } from "@/components/ui/permission-menu";
-import {
-  PersonAvatar,
-  PersonName,
-  type Person,
-} from "@/components/ui/person-avatar";
-import { agentOf } from "@/components/ui/agent-name";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { agentOf, PersonName } from "@/components/ui/person-hover-card";
 import { plainAgentName, plainName } from "@/lib/person-name";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";

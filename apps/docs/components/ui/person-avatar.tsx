@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.163.0 sha256-HvkECStPHaydhorA5fNXMEuLgGvaS1lL1tf9rC2hfrs=
+// @vegastack person-avatar@0.163.0 sha256-z4vOeF9KZobgtoOpLUIsVG5H300ob058AkX4dKCZF38=
 
 "use client";
 
@@ -9,13 +9,6 @@ import { Avatar, AvatarFallback, type AvatarHue } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
-import { AgentName, agentOf } from "@/components/ui/agent-name";
-import {
-  NameCard,
-  PersonCard,
-  usePersonHoverCardResolver,
-  useNameCards,
-} from "@/components/ui/person-hover-card";
 
 /* ------------------------------------------------------------------------------------------------
  * PersonAvatar — the ONE way a person is drawn as an avatar: their photo, else their initials on
@@ -615,131 +608,17 @@ export function PersonAgentLabel({
   );
 }
 
-/**
- * How a name sits where it is: `sentence` in running text (inherits colour and weight; "(Inactive)"
- * in words), `compact` in a chip or meta line (inherits; a small "Inactive" badge), `row` in a list
- * or picker row (medium weight, foreground; the badge).
- */
-export type PersonNameVariant = "sentence" | "compact" | "row";
-
-/** Props for `PersonName`. */
-export interface PersonNameProps extends Omit<
-  React.ComponentPropsWithRef<"span">,
-  "children"
-> {
-  /** The person; `null` reads "Someone" in muted text, with no card. An agent reads through `AgentName`. */
-  person: Person | null;
-  /** Where the name sits (`PersonNameVariant`). @default "sentence" */
-  variant?: PersonNameVariant;
-  /** Their avatar before the name, inside the card's trigger. @default false */
-  showAvatar?: boolean;
-  /** Draw a placeholder the width of a name while the person loads. @default false */
-  loading?: boolean;
-}
-
-/**
- * `PersonName` — the one way a person is named. Their full name opens their card (`PersonCard`,
- * or the host's through `PersonHoverCardProvider`) on hover, keyboard focus or a tap; it
- * underlines on hover. Someone who left reads muted with "Inactive". An agent (`kind: "agent"`)
- * reads through `AgentName`, with the person it acted for (`forPerson`) as a second name with its
- * own card. Inside a link, a button or a picker option, wrap it in `NoNameCards`: it is then plain
- * text. For plain text (a notice, an email) use `plainName`.
- *
- * @example <PersonName person={asha} />
- * @example <PersonName person={asha} variant="row" showAvatar />
- * @example <PersonName person={{ id: "a1", name: "Scout", kind: "agent", forPerson: manoj }} />
- */
-export function PersonName({
-  person,
-  variant = "sentence",
-  showAvatar = false,
-  loading = false,
-  className,
-  ...props
-}: PersonNameProps) {
-  const cards = useNameCards();
-  const resolver = usePersonHoverCardResolver();
-  if (loading)
-    return (
-      <Skeleton
-        data-slot="person-name"
-        className={cn("inline-block h-3.5 w-[8ch] align-middle", className)}
-      />
-    );
-  if (!person)
-    return (
-      <span
-        data-slot="person-name"
-        className={cn("text-muted-foreground", className)}
-        {...props}
-      >
-        Someone
-      </span>
-    );
-  if (person.kind === "agent")
-    return (
-      <AgentName
-        agent={agentOf(person)}
-        forPerson={person.forPerson}
-        variant={variant}
-        showAvatar={showAvatar}
-        className={className}
-        {...props}
-      />
-    );
-  const inactive = person.status === "inactive";
-  const label = (
-    <>
-      {showAvatar ? (
-        <PersonAvatar
-          person={person}
-          size="xs"
-          className="me-1.5 inline-flex align-middle"
-        />
-      ) : null}
-      {person.name}
-    </>
-  );
+/** `PersonBadge` — the small muted outline badge after a person's name ("Inactive"); a non-string passes through. @example <PersonBadge badge="Inactive" /> */
+export function PersonBadge({ badge }: { badge?: React.ReactNode }) {
+  if (badge == null || badge === false) return null;
+  if (typeof badge !== "string") return <>{badge}</>;
   return (
-    <span
-      data-slot="person-name"
-      data-variant={variant}
-      data-status={inactive ? "inactive" : undefined}
-      className={cn(
-        "min-w-0",
-        variant === "row" && "font-medium text-foreground",
-        inactive && "text-muted-foreground",
-        className,
-      )}
-      {...props}
+    <Badge
+      variant="outline"
+      data-slot="person-badge"
+      className="shrink-0 text-xs font-normal text-muted-foreground"
     >
-      {cards && (person.kind ?? "person") === "person" ? (
-        <NameCard
-          card={(close) =>
-            resolver?.card(person, close) ?? <PersonCard person={person} />
-          }
-        >
-          {label}
-        </NameCard>
-      ) : (
-        label
-      )}
-      {inactive ? (
-        variant === "sentence" ? (
-          " (Inactive)"
-        ) : (
-          <>
-            {" "}
-            <Badge
-              variant="outline"
-              data-slot="person-name-inactive"
-              className="text-xs font-normal text-muted-foreground"
-            >
-              Inactive
-            </Badge>
-          </>
-        )
-      ) : null}
-    </span>
+      {badge}
+    </Badge>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack agent-name@0.163.0 sha256-iSpQBtB21lvKAqqEgB0RL4PpK7E6dxJj+lnsKaNjxBc=
+// @vegastack person-hover-card@0.163.0 sha256-uXok+gQgd0tuzUg+cPr7XSytBdnfbxMSe9BQBxHWpQo=
 
 "use client";
 
@@ -8,76 +8,222 @@ import { cn } from "@vegastack/design";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AppLink } from "@/components/ui/link-provider";
-import { SkeletonText, Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { TruncatedText } from "@/components/ui/truncated-text";
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
 import {
+  personAccessibleName,
   PersonAvatar,
-  PersonName,
+  PersonBadge,
   type Person,
-  type PersonNameVariant,
+  type PersonAway,
 } from "@/components/ui/person-avatar";
 import {
-  NameCard,
-  usePersonHoverCardResolver,
-  useNameCards,
+  agentPerson,
+  NoNameCards,
+  PersonName,
+  type Agent,
 } from "@/components/ui/person-hover-card";
 
 /* ------------------------------------------------------------------------------------------------
- * AgentName — the one way an agent is named. Its name opens its card (`AgentCard`): its face and
- * name, what it does, its Maintainers and Open agent. "Agent, for person" is two names, each with
- * its own card. A removed agent reads Removed. `PersonName` draws an agent `Person` through it.
+ * person-card — the bodies of the name cards: `PersonCard` and `AgentCard`. Part of the
+ * `person-hover-card` item, in a file of its own so the names load without them: a card body loads
+ * the first time a card opens (`PersonName`, `AgentName` and `PersonHoverCard` draw it lazily), and
+ * a host that renders one itself imports it from here.
  * ----------------------------------------------------------------------------------------------*/
 
-/** An agent, as a row carries it and as its card shows it. */
-export interface Agent {
-  /** Its stable id; an agent with none is drawn as its name with no card. */
-  id: string | null;
-  /** Its name. */
-  name: string;
-  /** Its face; without one it gets a face picked from its name. */
-  face: AgentFaceSpec | null;
-  /** `removed` — the agent was removed: "Removed" after its name, and its card says so. */
-  status: "active" | "removed";
-  /** What it does, on one line of its card. Filled when the card opens. @default undefined */
-  description?: string | null;
-  /** Who looks after it, as names on its card (a built-in agent has none). @default undefined */
-  maintainers?: readonly Person[];
+/* ------------------------------------------------------------------------------------------------
+ * PersonCard
+ * ----------------------------------------------------------------------------------------------*/
+
+/** "Fri 12 Dec" for an ISO day: the day it names, the same for every viewer. */
+function awayDay(isoDay: string): string {
+  const [y, m, d] = isoDay.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return isoDay;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).formatToParts(new Date(Date.UTC(y, m - 1, d)));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")} ${part("month")}`;
+}
+
+/** Every string `PersonCard` renders. */
+export interface PersonCardLabels {
+  /** Under the name of someone who left. */
+  inactive: string;
+  /** "Away until Fri 12 Dec". */
+  awayUntil: (day: string) => string;
+  /** Before the people to go to instead. */
+  goTo: string;
+  /** The toast after a click on the email. */
+  emailCopied: string;
+  /** The email's accessible name. */
+  copyEmail: (email: string) => string;
+}
+
+const DEFAULT_CARD_LABELS: PersonCardLabels = {
+  inactive: "Inactive",
+  awayUntil: (day) => `Away until ${day}`,
+  goTo: "Go to",
+  emailCopied: "Email copied",
+  copyEmail: (email) => `Copy ${email}`,
+};
+
+/** Props for `PersonCard`. */
+export interface PersonCardProps extends React.ComponentPropsWithRef<"div"> {
+  /** The person. */
+  person: Person;
   /**
-   * Whether the viewer may open it: Open agent shows only when `true`. `undefined` while the
-   * card's facts are loading (the card shows a two-line placeholder); `false` for an agent the
-   * viewer may not open. @default undefined
+   * `card` — the hover card's body: a 40px avatar beside the name and email, then their groups
+   * and, while away, the Away block. `row` — one line of a list: a 24px avatar, the name and email.
+   * @default "card"
    */
-  canOpen?: boolean;
-  /** Its page, for Open agent. @default undefined */
-  href?: string;
+  layout?: "card" | "row";
+  /** Replace any of the strings (`PersonCardLabels`). @default undefined */
+  labels?: Partial<PersonCardLabels>;
 }
 
 /**
- * `agentOf` — the `Agent` a `Person` with `kind: "agent"` names: its id, name, face, and Removed
- * when the person is `inactive`.
+ * `PersonCard` — a person's card: their avatar, full name and email (a click copies it, "Email
+ * copied"), their groups as plain text ("Sales · Design") and, while they are away, "Away until
+ * Fri 12 Dec" and "Go to" with each Delegate and what they cover ("Anil · Quotes"), one per line.
+ * Someone who left reads "Inactive" under the name, with no groups. There is no Message action.
  *
- * @example agentOf({ id: "a1", name: "Scout", kind: "agent" }); // { id: "a1", name: "Scout", face: null, status: "active" }
+ * @example <PersonCard person={{ name: "Asha Rao", email: "asha@acme.com", groups: [{ id: "g1", name: "Sales" }] }} />
  */
-export function agentOf(person: Person): Agent {
-  return {
-    id: person.id ?? null,
-    name: person.name,
-    face: person.face ?? null,
-    status: person.status === "inactive" ? "removed" : "active",
+export function PersonCard({
+  person,
+  layout = "card",
+  labels: labelsProp,
+  className,
+  ...props
+}: PersonCardProps) {
+  const labels = { ...DEFAULT_CARD_LABELS, ...labelsProp };
+  const card = layout === "card";
+  const inactive = person.status === "inactive";
+  const groups =
+    card && !inactive && person.groups?.length
+      ? person.groups.map((g) => g.name).join(" · ")
+      : null;
+  const copy = async (email: string) => {
+    try {
+      await navigator.clipboard.writeText(email);
+      toast.add({ title: labels.emailCopied });
+    } catch {
+      // No clipboard (an insecure page): the address stays selectable.
+    }
   };
+  return (
+    <div
+      data-slot="person-card"
+      data-layout={layout}
+      className={cn(
+        "flex min-w-0 flex-col",
+        card ? "gap-2.5" : "gap-0",
+        className,
+      )}
+      {...props}
+    >
+      <div
+        className={cn("flex min-w-0 items-center", card ? "gap-2.5" : "gap-2")}
+      >
+        <PersonAvatar person={person} size={card ? "lg" : "sm"} />
+        <div className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+            <NoNameCards>
+              <span className="text-sm font-medium wrap-anywhere text-foreground">
+                {person.name}
+              </span>
+            </NoNameCards>
+            {inactive ? null : <PersonBadge badge={person.badge} />}
+          </span>
+          {inactive && card ? (
+            <span
+              data-slot="person-card-inactive"
+              className="text-xs text-muted-foreground"
+            >
+              {labels.inactive}
+            </span>
+          ) : null}
+          {person.email ? (
+            card ? (
+              <button
+                type="button"
+                data-slot="person-card-email"
+                aria-label={labels.copyEmail(person.email)}
+                className={cn(
+                  "relative min-w-0 cursor-copy self-start rounded-inline text-start text-xs wrap-anywhere text-muted-foreground hover:text-foreground",
+                  // A 16px line: the hit area reaches 24px tall (WCAG 2.5.8).
+                  "after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
+                )}
+                onClick={() => copy(person.email!)}
+              >
+                {person.email}
+              </button>
+            ) : (
+              <span className="text-xs wrap-anywhere text-muted-foreground">
+                {person.email}
+              </span>
+            )
+          ) : null}
+        </div>
+      </div>
+      {groups ? (
+        <p
+          data-slot="person-card-groups"
+          className="text-xs wrap-anywhere text-muted-foreground"
+        >
+          {groups}
+        </p>
+      ) : null}
+      {card && !inactive && person.away ? (
+        <PersonCardAway away={person.away} labels={labels} />
+      ) : null}
+    </div>
+  );
 }
 
-/** The agent as a `Person`, for avatars and the host's card resolver. */
-function agentPerson(agent: Agent, forPerson?: Person | null): Person {
-  return {
-    id: agent.id,
-    name: agent.name,
-    face: agent.face,
-    kind: "agent",
-    status: agent.status === "removed" ? "inactive" : "active",
-    forPerson: forPerson ?? null,
-  };
+/** "Away until Fri 12 Dec", then "Go to" and each Delegate with what they cover, one per line. */
+function PersonCardAway({
+  away,
+  labels,
+}: {
+  away: PersonAway;
+  labels: PersonCardLabels;
+}) {
+  return (
+    <div
+      data-slot="person-card-away"
+      className="flex min-w-0 flex-col gap-1 border-t pt-2 text-xs"
+    >
+      <span className="font-medium text-foreground">
+        {labels.awayUntil(awayDay(away.until))}
+      </span>
+      {away.goTo.length > 0 ? (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-muted-foreground">{labels.goTo}</span>
+          <ul className="flex min-w-0 flex-col gap-0.5">
+            {away.goTo.map((delegate, i) => (
+              <li key={delegate.id ?? i} className="min-w-0 wrap-anywhere">
+                <PersonName person={delegate} className="text-foreground" />
+                {delegate.label ? (
+                  <span className="text-muted-foreground">
+                    {" · "}
+                    {delegate.label}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -96,7 +242,7 @@ export interface AgentCardLabels {
   removedBadge: string;
 }
 
-const DEFAULT_CARD_LABELS: AgentCardLabels = {
+const DEFAULT_AGENT_CARD_LABELS: AgentCardLabels = {
   open: "Open agent",
   maintainers: "Maintainers",
   removed: "This agent was removed.",
@@ -162,7 +308,7 @@ export function AgentCard({
   labels: labelsProp,
   className,
 }: AgentCardProps) {
-  const labels = { ...DEFAULT_CARD_LABELS, ...labelsProp };
+  const labels = { ...DEFAULT_AGENT_CARD_LABELS, ...labelsProp };
   const removed = agent.status === "removed";
   const loading = !removed && agent.canOpen === undefined;
   const maintainers = agent.maintainers ?? [];
@@ -280,149 +426,5 @@ export function AgentCard({
         </div>
       ) : null}
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------------
- * AgentName
- * ----------------------------------------------------------------------------------------------*/
-
-/** Props for `AgentName`. */
-export interface AgentNameProps extends Omit<
-  React.ComponentPropsWithRef<"span">,
-  "children"
-> {
-  /** The agent; `null` reads "Someone" in muted text, with no card. */
-  agent: Agent | null;
-  /** The person it acted for: "Scout, for Manoj" — two names, each with its own card. @default undefined */
-  forPerson?: Person | null;
-  /**
-   * `sentence` — in running text: it inherits the text's colour and weight, and a removed agent
-   * reads "(Removed)". `compact` — a chip or a meta line: inherits, with a small "Removed" badge.
-   * `row` — a list or picker row: medium weight, with the badge.
-   * @default "sentence"
-   */
-  variant?: PersonNameVariant;
-  /** The agent's face before its name. @default false */
-  showAvatar?: boolean;
-  /** Draw a placeholder the width of a name while the agent loads. @default false */
-  loading?: boolean;
-  /** Replace any of its card's strings (`AgentCardLabels`). @default undefined */
-  labels?: Partial<AgentCardLabels>;
-}
-
-/**
- * `AgentName` — an agent's name, opening its card (`AgentCard`) on hover, focus or tap. With
- * `forPerson` it reads "Scout, for Manoj", where each name opens its own card. An agent with no
- * `id` is its name with no card; a removed agent reads Removed, and its card says it was removed.
- * The host's `PersonHoverCardProvider` may draw the card instead (with the facts it loads).
- *
- * @example <AgentName agent={scout} forPerson={manoj} />
- * @example <AgentName agent={scout} variant="row" showAvatar />
- */
-export function AgentName({
-  agent,
-  forPerson,
-  variant = "sentence",
-  showAvatar = false,
-  loading = false,
-  labels,
-  className,
-  ...props
-}: AgentNameProps) {
-  const cards = useNameCards();
-  const resolver = usePersonHoverCardResolver();
-  if (loading)
-    return (
-      <Skeleton
-        data-slot="agent-name"
-        className={cn("inline-block h-3.5 w-[8ch] align-middle", className)}
-      />
-    );
-  if (!agent)
-    return (
-      <span
-        data-slot="agent-name"
-        className={cn("text-muted-foreground", className)}
-        {...props}
-      >
-        Someone
-      </span>
-    );
-  const removed = agent.status === "removed";
-  const person = agentPerson(agent, forPerson);
-  const label = (
-    <>
-      {showAvatar ? (
-        <PersonAvatar
-          person={person}
-          size="xs"
-          className="me-1.5 inline-flex align-middle"
-        />
-      ) : null}
-      <span className={cn(removed && "text-muted-foreground")}>
-        {agent.name}
-      </span>
-      <span className="sr-only">{", agent"}</span>
-    </>
-  );
-  return (
-    <span
-      data-slot="agent-name"
-      data-variant={variant}
-      data-status={agent.status}
-      className={cn(
-        "min-w-0",
-        variant === "row" && "font-medium text-foreground",
-        className,
-      )}
-      {...props}
-    >
-      {cards && agent.id ? (
-        <NameCard
-          card={(close) =>
-            resolver?.card(person, close) ?? (
-              <AgentCard
-                agent={{ ...agent, canOpen: agent.canOpen ?? false }}
-                labels={labels}
-                onOpenAgent={agent.href ? close : undefined}
-              />
-            )
-          }
-        >
-          {label}
-        </NameCard>
-      ) : (
-        label
-      )}
-      {removed ? (
-        variant === "sentence" ? (
-          <span className="text-muted-foreground"> (Removed)</span>
-        ) : (
-          <>
-            {" "}
-            <Badge
-              variant="outline"
-              data-slot="agent-name-removed"
-              className="text-xs font-normal text-muted-foreground"
-            >
-              {labels?.removedBadge ?? DEFAULT_CARD_LABELS.removedBadge}
-            </Badge>
-          </>
-        )
-      ) : null}
-      {forPerson ? (
-        <span
-          data-slot="agent-name-for"
-          className="font-normal text-muted-foreground"
-        >
-          , for{" "}
-          <PersonName
-            person={forPerson}
-            variant={variant === "row" ? "compact" : variant}
-          />
-        </span>
-      ) : null}
-    </span>
   );
 }

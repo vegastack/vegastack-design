@@ -12,6 +12,7 @@ import {
   CommentWorkingRow,
   type CommentData,
 } from "./comments";
+import { agentFaceFor } from "./agent-face";
 import { Button } from "./button";
 import { preloadTextEdit } from "./text-edit";
 
@@ -246,6 +247,35 @@ test("a resolved thread shows who resolved it and Reopen calls onReopen", async 
   await userEvent.click(screen.getByRole("button", { name: "Reopen" }));
   expect(onReopen).toHaveBeenCalled();
   expect(screen.container.querySelector("[data-resolved]")).not.toBeNull();
+});
+
+test("an agent's resolved thread folds again when it is resolved again", async () => {
+  const owner = { name: "Scout", face: agentFaceFor({ name: "Scout" }) };
+  const thread = (resolved: boolean) => ({
+    id: "t1",
+    root: rootComment,
+    replies: [],
+    resolved: resolved ? { by: asha, at: "2026-09-29T10:00:00Z" } : null,
+  });
+  const view = (resolved: boolean) => (
+    <CommentThread
+      thread={thread(resolved)}
+      owner={owner}
+      foldResolved
+      onReply={vi.fn()}
+      onResolve={vi.fn()}
+    />
+  );
+  const screen = await render(view(true));
+  const fold = () =>
+    screen.container.querySelector("[data-slot=comment-thread-fold]");
+  expect(fold()?.getAttribute("aria-expanded")).toBe("false");
+  await userEvent.click(fold()!);
+  expect(fold()?.getAttribute("aria-expanded")).toBe("true");
+  await screen.rerender(view(false));
+  expect(fold()).toBeNull();
+  await screen.rerender(view(true));
+  expect(fold()?.getAttribute("aria-expanded")).toBe("false");
 });
 
 test("the resolver's badge follows their name in the resolved header", async () => {

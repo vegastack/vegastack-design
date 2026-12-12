@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.160.0 sha256-RSUs1ryuRy50JNhkpVk7aB/qMAU2eo/OW46PtzVBv+g=
+// @vegastack record-aside@0.160.0 sha256-HHqPWavKCW1HBugNRze+J/8iSnwcTayDfWt58E51eTw=
 
 "use client";
 
@@ -14,8 +14,11 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Item, ItemContent, ItemGroup } from "@/components/ui/item";
-import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
-import { PersonBadge } from "@/components/ui/searchable-select";
+import {
+  PersonAvatar,
+  PersonBadge,
+  type Person,
+} from "@/components/ui/person-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,

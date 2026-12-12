@@ -2,7 +2,11 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
-import { MessageParts, type ChatMessageLike } from "./chat-message-parts";
+import {
+  ASK_AGENT_TOOL,
+  MessageParts,
+  type ChatMessageLike,
+} from "./chat-message-parts";
 import type { ChatToolPart } from "./chat-work-log";
 
 const tool = (
@@ -353,23 +357,23 @@ test("a text-only turn shows no work line once it answers", async () => {
   ).toBeNull();
 });
 
-const handOff = (callId: string, agent: string): ChatToolPart => ({
+const askAgent = (callId: string, agent: string): ChatToolPart => ({
   type: "dynamic-tool",
-  toolName: "vegastack__hand_off",
+  toolName: ASK_AGENT_TOOL,
   toolCallId: callId,
   state: "input-available",
   input: { agent },
   callProviderMetadata: { vegastack: { verb: "Asking", subject: agent } },
 });
 
-test("a turn waiting on agents it handed work to names them: one by name, several by count", async () => {
+test("a turn waiting on agents it asked names them: one by name, several by count", async () => {
   const quiet = {
     waitingOn: "agents",
     lastEventAt: new Date(Date.now() - 120_000).toISOString(),
   };
   const one = await render(
     <MessageParts
-      message={message([handOff("h1", "BOQ Intake")], quiet)}
+      message={message([askAgent("h1", "BOQ Intake")], quiet)}
       detail="normal"
       live
     />,
@@ -379,7 +383,7 @@ test("a turn waiting on agents it handed work to names them: one by name, severa
   const two = await render(
     <MessageParts
       message={message(
-        [handOff("h1", "BOQ Intake"), handOff("h2", "Datasheets")],
+        [askAgent("h1", "BOQ Intake"), askAgent("h2", "Datasheets")],
         quiet,
       )}
       detail="normal"

@@ -627,9 +627,17 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
   [
     "registry/ui/person-hover-card.tsx",
     {
-      counts: { button: 3 },
+      counts: { button: 2 },
       rationale:
-        "`NameCard`'s trigger and `PersonHoverCard`'s `trigger=\"name\"` — a name as an inline text trigger inside a sentence (a comment's author, an activity's actor) that must flow and wrap with the surrounding text, where a Button at any size paints its own inline-flex box, height and padding — and `PersonCard`'s email, a line of muted text that copies itself on a click",
+        "`NameCard`'s trigger and `PersonHoverCard`'s `trigger=\"name\"` — a name as an inline text trigger inside a sentence (a comment's author, an activity's actor) that must flow and wrap with the surrounding text, where a Button at any size paints its own inline-flex box, height and padding",
+    },
+  ],
+  [
+    "registry/ui/person-card.tsx",
+    {
+      counts: { button: 1 },
+      rationale:
+        "`PersonCard`'s email, a line of muted text that copies itself on a click (moved from person-hover-card with the card bodies)",
     },
   ],
   [
@@ -686,7 +694,7 @@ const RAW_INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
 // agent panels. `no-status-fill` and `chat-motion-tokens` read only these files; `no-success-check`
 // reads all registry source.
 const AGENT_UI_FILE =
-  /^(?:message-[\w-]+|ask-card|tool-permission-list|for-you-card|digest-group|run-timeline|routine-row|delegate-row|coverage-banner|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|status-glyph|text-spinner|upload-panel|context-ring|run-usage|tool-call-chip|cited-list|file-card)\.tsx$/;
+  /^(?:message-[\w-]+|ask-card|tool-permission-list|for-you-card|digest-group|run-timeline|routine-row|delegate-row|coverage-banner|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|status-glyph|text-spinner|upload-panel|context-ring|run-usage|tool-call-chip|cited-list|file-card|home)\.tsx$/;
 const CHECK_ICON =
   /^(?:Check|CheckCheck|CircleCheck|CircleCheckBig|CheckCircle2?|BookmarkCheck|SquareCheck|SquareCheckBig|ListChecks|CopyCheck|BadgeCheck)(?:Icon)?$/;
 // Tested against a token's utility with its variants removed (`utilityOf`), so

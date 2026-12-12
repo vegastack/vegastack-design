@@ -1,0 +1,132 @@
+---
+title: Check-in Mic
+description: The large mic of a check-in — tap to speak, the words above it as they come, tap to stop and send.
+audience: public
+registry: check-in-mic
+status: stable
+since: 0.165.0
+a11y: named mic; settled words announced; named keyboard switch
+preview: checkInMic
+---
+
+## Install
+
+<InstallSteps name="check-in-mic" />
+
+## Usage
+
+```tsx
+import { CheckInMic } from "@/components/ui/check-in-mic";
+
+<CheckInMic
+  state={mic.state}
+  level={mic.level}
+  elapsedMs={mic.elapsedMs}
+  settled={mic.settled}
+  interim={mic.interim}
+  onToggle={mic.toggle}
+  onKeyboard={() => setTyping(true)}
+/>;
+```
+
+`CheckInMic` is the one large mic of a check-in, 64px on the web. At rest it is the primary mic with
+"Tap to speak" and a keyboard switch under it. While it listens it is a stop square on the
+destructive colour with two soft rings that grow and shrink with the voice and vanish at silence;
+the words show above it, settled ones in the text colour and the ones not yet settled in muted
+italic, with "0:07 · Tap to stop and send" under it. It never draws bars.
+
+It draws and never captures audio: the host records, sends the audio to its speech service, and
+moves `state`, `level`, `elapsedMs` and the words. The phone draws the same mic at 72px.
+
+<ComponentPreview
+  name="checkInMic"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+## Examples
+
+### At rest
+
+<ComponentPreview
+  name="checkInMicIdle"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+### Connecting
+
+<ComponentPreview
+  name="checkInMicConnecting"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+### Listening
+
+Before the first word, "Listening" stands above the mic.
+
+<ComponentPreview
+  name="checkInMicListening"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+### Listening with words
+
+<ComponentPreview
+  name="checkInMicWords"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+### Stopping
+
+The last words settle; the loader stands on the same red.
+
+<ComponentPreview
+  name="checkInMicStopping"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+### Turned off
+
+<ComponentPreview
+  name="checkInMicDisabled"
+  file="components/preview/check-in-mic.tsx"
+/>
+
+### The rings
+
+The two rings sit at 11% and 23% of the mic (7px and 15px at 64px), in the destructive colour at
+16% and 7%, spread by `level`. They follow the level through a short transition, never a loop, so
+with the system set to reduce motion they change without the transition and still show the level.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/check-in-mic.tsx"
+  name="CheckInMicProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/check-in-mic.tsx"
+  name="CheckInMicLabels"
+/>
+
+## Accessibility
+
+- The mic is a button named "Speak" at rest and "Stop and send" while it listens; connecting and
+  stopping are `aria-busy`.
+- The words are announced through one polite region mounted from the start: "Listening" when it
+  starts, then each settled stretch of words, never the unsettled ones.
+- The keyboard switch is a button named "Type instead"; it shows only at rest.
+
+| Key                                 | Action                          |
+| ----------------------------------- | ------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Start, or stop and send         |
+| <kbd>Tab</kbd>                      | Move between the mic and switch |
+
+<StatesTested name="check-in-mic" />
+
+## Do / Don't
+
+<DoDont
+  do="Show the words as they come and send them when the person taps to stop."
+  dont="Draw bars or a waveform beside the mic, or keep the recording."
+/>

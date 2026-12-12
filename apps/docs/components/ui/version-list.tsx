@@ -1,4 +1,4 @@
-// @vegastack version-list@0.163.0 sha256-fisDz8uH+lMlaro0fQ9Qp1DDEC9VOL+H86wfimFqfNg=
+// @vegastack version-list@0.163.0 sha256-4fIy+mCmhz/PrHpxVD/l8jrZGCP65RpVJyP/xfj03v4=
 
 "use client";
 
@@ -9,16 +9,15 @@ import { LoadMore } from "@/components/ui/load-more";
 import {
   PersonAgentLabel,
   PersonAvatar,
-  PersonName,
+  PersonBadge,
   type Person,
 } from "@/components/ui/person-avatar";
+import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
 import {
   DateTime,
   RelativeTime,
   useTimeZone,
 } from "@/components/ui/relative-time";
-import { NoNameCards } from "@/components/ui/person-hover-card";
-import { PersonBadge } from "@/components/ui/searchable-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useListNav } from "@/components/ui/use-list-nav";
