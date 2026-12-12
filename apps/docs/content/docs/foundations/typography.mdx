@@ -50,8 +50,8 @@ metrics declared as per-size `--text-*--line-height` and `--text-*--letter-spaci
 | `text-7xl`        | 72px | 72px        | −0.06em        |
 
 Sizes never move, so a pasted shadcn snippet still renders at the size shadcn drew it.
-`text-page-title` is the one named step (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
-only by `PageHeader`'s title. Two of the
+`text-page-title` is one of three named steps (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
+only by `PageHeader`'s title; the other two are the serif steps below. Two of the
 line-heights get **looser**, not tighter: Tailwind's stock ratios collapse toward 1.0 at display
 sizes, which clips Geist's descenders once negative tracking pulls the glyphs together.
 
@@ -131,6 +131,15 @@ carries the serif family itself, so it is never worn in sans. Geist Serif ships 
 | -------------- | ----------- | -------- | ---------------------------------------------------------------------------- |
 | `text-opening` | 34/40       | −0.02em  | Home's opening (`HomeOpening`); 30/36 under 640px with `max-sm:` stock sizes |
 | `text-quote`   | 22/30       | 0        | The thought for the day on its card (`ForYouTodayCard`)                      |
+
+<div className="not-prose flex flex-col gap-4 rounded-card border p-6">
+  <p className="text-opening text-foreground">
+    Good morning. Three things need you today.
+  </p>
+  <p className="text-quote text-muted-foreground">
+    Make it work, make it right, make it fast.
+  </p>
+</div>
 
 The thought for the day on its own page is `font-serif text-3xl leading-10` (30/40): stock sizes,
 no third step.

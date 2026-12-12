@@ -2252,11 +2252,11 @@
  * ------------------------------------------------------------------------------------------- */
 
 @utility text-opening {
-  font-family: var(--font-serif);
+  font-family: var(--font-family-serif);
 }
 
 @utility text-quote {
-  font-family: var(--font-serif);
+  font-family: var(--font-family-serif);
 }
 
 /* COL-28: the Check-in card's soft gradient, light and dark from the `check-in-*` stops. Only the
