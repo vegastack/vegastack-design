@@ -21,7 +21,7 @@ import {
   WorkCard,
   WorkCardSkeleton,
   WorkList,
-  type WorkCardProps,
+  type WorkCardBaseProps,
 } from "@/components/ui/home";
 
 const TIME_ZONE =
@@ -77,7 +77,9 @@ const THREE = [
 
 const wait = () => new Promise<void>((done) => setTimeout(done, 600));
 
-type CardData = Omit<WorkCardProps, "open" | "onOpenChange">;
+type CardData = Omit<WorkCardBaseProps, "open" | "onOpenChange"> & {
+  answers?: readonly RequestAnswer[];
+};
 
 const CARDS: CardData[] = [
   {
@@ -132,6 +134,15 @@ const CARDS: CardData[] = [
     source: { label: "Sharma Towers", href: "/projects/4" },
     answers: THREE,
   },
+  {
+    id: "work-waiting",
+    kind: "waiting",
+    label: "Waiting",
+    title: "Samples from Rao Lighting",
+    meta: "Since Tue",
+    line: "Asked twice; no reply yet.",
+    source: { label: "Rao Lighting", href: "/customers/7" },
+  },
 ];
 
 /** Your work as the app keeps it: one card open at a time. */
@@ -139,12 +150,21 @@ function Work({
   cards = CARDS,
   initial = "work-decide",
   more,
+  open: shared,
+  onOpen,
+  leaving,
 }: {
   cards?: CardData[];
   initial?: string | null;
   more?: number;
+  /** The open card, when the page holds it (Today's rows open their card). */
+  open?: string | null;
+  onOpen?: (id: string | null) => void;
+  leaving?: string;
 }) {
-  const [open, setOpen] = useState<string | null>(initial);
+  const [own, setOwn] = useState<string | null>(initial);
+  const open = shared === undefined ? own : shared;
+  const setOpen = onOpen ?? setOwn;
   return (
     <TimeZoneProvider timeZone={TIME_ZONE}>
       <WorkList more={more}>
@@ -152,9 +172,12 @@ function Work({
           <WorkCard
             key={card.id}
             {...card}
+            {...(card.answers?.length
+              ? { answers: card.answers, onAnswer: wait }
+              : { answers: undefined })}
             open={open === card.id}
             onOpenChange={(next) => setOpen(next ? card.id : null)}
-            onAnswer={wait}
+            leaving={leaving === card.id}
             onDiscuss={() => {}}
             snooze={SNOOZE}
             onNotUseful={() => {}}
@@ -166,10 +189,14 @@ function Work({
   );
 }
 
-const jump = (id: string) => () =>
-  document.getElementById(id)?.scrollIntoView({ block: "center" });
-
-function Today() {
+/** Today's rows open their card and bring it into view. */
+function Today({ onOpen }: { onOpen?: (id: string) => void }) {
+  const jump = (id: string) => () => {
+    onOpen?.(id);
+    requestAnimationFrame(() =>
+      document.getElementById(id)?.scrollIntoView({ block: "center" }),
+    );
+  };
   return (
     <TodayList
       summary="2 meetings · 1 due"
@@ -256,11 +283,11 @@ function ForYou() {
       </ForYouTodayCard>
       <ForYouTodayCard
         kind="tip"
-        title="Snooze from the keyboard"
+        title="Speak your check-in"
         action={{ label: "Show me", href: "#" }}
         onLessLikeThis={() => {}}
       >
-        Press H on an open card to snooze it.
+        Tap the mic on the Check-in card and talk; your Assistant writes it up.
       </ForYouTodayCard>
       <ForYouTodayCard
         kind="thought"
@@ -306,6 +333,7 @@ function CheckIn() {
 
 /** The whole frame, at the width given. */
 function Frame({ width }: { width: "wide" | "narrow" }) {
+  const [open, setOpen] = useState<string | null>("work-decide");
   return (
     <div className="relative h-[40rem] w-full overflow-auto rounded-card border border-border bg-background">
       <div
@@ -324,7 +352,7 @@ function Frame({ width }: { width: "wide" | "narrow" }) {
             </Button>
           }
           forYouCount={<HomeForYouCount count={4} href="#" />}
-          work={<Work more={3} />}
+          work={<Work more={3} open={open} onOpen={setOpen} />}
           checkIn={<CheckIn />}
           quickActions={
             <div className="flex flex-wrap gap-2">
@@ -336,7 +364,7 @@ function Frame({ width }: { width: "wide" | "narrow" }) {
               </Button>
             </div>
           }
-          today={<Today />}
+          today={<Today onOpen={setOpen} />}
           reports={<Reports />}
           forYouToday={<ForYou />}
         />
@@ -397,9 +425,11 @@ export function homeWorkCardStates(): ReactNode {
         <WorkList>
           <WorkCard
             {...card}
+            answers={TWO}
             open
             onOpenChange={() => {}}
             onAnswer={wait}
+            onNotUseful={() => {}}
             pending
             error
           />
@@ -409,7 +439,42 @@ export function homeWorkCardStates(): ReactNode {
         <WorkCardSkeleton />
         <WorkCardSkeleton />
       </WorkList>
+      <Leaving />
     </Wrapper>
+  );
+}
+
+/** A card leaving Your work (after Not useful, an answer or a snooze), and one leaving For you today. */
+function Leaving() {
+  const [gone, setGone] = useState(false);
+  return (
+    <div className="flex flex-col gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        onClick={() => setGone((value) => !value)}
+      >
+        {gone ? "Bring them back" : "Make them leave"}
+      </Button>
+      <Work
+        cards={[CARDS[4]!, CARDS[1]!]}
+        initial={null}
+        leaving={gone ? "work-waiting" : undefined}
+      />
+      <div className="flex max-w-76 flex-col gap-2.5">
+        <ForYouTodayCard
+          kind="goal"
+          title="Close 5 quotes this week"
+          leaving={gone}
+        >
+          3 of 5 so far.
+        </ForYouTodayCard>
+        <ForYouTodayCard kind="whats_new" title="Snooze from Home">
+          Every card on Home now snoozes like the Inbox.
+        </ForYouTodayCard>
+      </div>
+    </div>
   );
 }
 
@@ -482,7 +547,21 @@ export function homeForYouToday(): ReactNode {
         <ForYou />
       </div>
       <div className="flex w-full max-w-76 flex-col gap-2.5">
-        <ForYouTodayCardSkeleton />
+        <ForYouTodayCard
+          kind="goal"
+          title="Close 5 quotes this week"
+          action={{ label: "See the quotes", href: "#" }}
+          onLessLikeThis={() => {}}
+        >
+          3 of 5 so far; two wait on Priya.
+        </ForYouTodayCard>
+        <ForYouTodayCard
+          kind="whats_new"
+          title="Snooze from Home"
+          onLessLikeThis={() => {}}
+        >
+          Every card on Home now snoozes like the Inbox.
+        </ForYouTodayCard>
         <ForYouTodayCardSkeleton />
       </div>
     </Wrapper>

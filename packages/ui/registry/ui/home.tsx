@@ -1,4 +1,4 @@
-// @vegastack home@0.167.0 sha256-kLAGx8w2XediXqA2Z1A0mFTpmlyzCeiGxOUFKpRkjjY=
+// @vegastack home@0.167.0 sha256-HWH1G8+3OelmQjYbau+AzcHfvO3t8SZMJcig6AP6dLg=
 
 "use client";
 
@@ -109,10 +109,12 @@ function HomeSourceChip({ source }: { source: HomeSource }) {
 /** The ⋯ button and its menu. */
 function HomeMenu({
   label = "More actions",
+  loading = false,
   className,
   children,
 }: {
   label?: string;
+  loading?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -124,6 +126,7 @@ function HomeMenu({
             variant="ghost"
             size="icon-sm"
             aria-label={label}
+            loading={loading}
             className={className}
           >
             <MoreHorizontal />
@@ -137,9 +140,13 @@ function HomeMenu({
   );
 }
 
-/** A leaving card fades on `duration-fast` and its row collapses to nothing. */
+/**
+ * A leaving card fades on `duration-fast` and its row collapses to nothing: the outer element (no
+ * padding of its own) shrinks its one grid row to `0fr`, and its child clips. It is `inert`, so it
+ * leaves the tab order at once.
+ */
 const LEAVING_CLASS =
-  "grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-fast ease-exit data-leaving:pointer-events-none data-leaving:grid-rows-[0fr] data-leaving:opacity-0";
+  "grid min-w-0 grid-rows-[1fr] transition-[grid-template-rows,flex-basis,margin,opacity] duration-fast ease-exit data-leaving:pointer-events-none data-leaving:grid-rows-[0fr] data-leaving:opacity-0";
 
 /* ------------------------------------------------------------------ frame */
 
@@ -168,6 +175,9 @@ export interface HomeFrameProps extends Omit<
   forYouToday?: React.ReactNode;
 }
 
+/** True when a slot was given something to draw. */
+const given = (node: React.ReactNode) => node != null && node !== false;
+
 /** One slot: nothing given, nothing drawn. */
 function Slot({
   name,
@@ -178,7 +188,7 @@ function Slot({
   className?: string;
   children: React.ReactNode;
 }) {
-  if (children == null || children === false) return null;
+  if (!given(children)) return null;
   return (
     <div data-slot={`home-frame-${name}`} className={cn("min-w-0", className)}>
       {children}
@@ -187,12 +197,14 @@ function Slot({
 }
 
 /**
- * HomeFrame — Home's layout. Wide (the frame wider than 860px): the opening, the composer and Your
- * work on the left, scrolling with the page; the Check-in card, quick actions, Today, My reports
- * and For you today in a 304px column on the right that stays in place. Narrow: one column in the
- * order the opening, the composer, the Check-in card, quick actions, Today, My reports, Your work,
- * For you today; nothing sticks. Set `--home-frame-top` to the height of a bar that overlaps the
- * scroll area's top.
+ * HomeFrame — Home's layout. The DOM is the narrow reading order — the opening, the composer, the
+ * Check-in card, quick actions, Today, My reports, Your work, For you today — so focus follows what
+ * a narrow frame shows. Wide (the frame wider than 860px) places Your work under the opening on the
+ * left, scrolling with the page, and the rest in a 304px column on the right that stays in place
+ * (For you today drawn at the column's end there; the narrow copy after Your work is hidden). The
+ * column sticks `--home-frame-top` below the scroll area's top (a bar that overlaps it) and is never
+ * taller than `--home-frame-height` (the scroll area's height) less that offset; set both on the
+ * frame (`style`), defaulting to 0 and the window's height.
  *
  * @example
  * <HomeFrame opening={<HomeOpening date="Saturday 12 December">…</HomeOpening>}
@@ -212,73 +224,89 @@ export function HomeFrame({
   className,
   ...props
 }: HomeFrameProps) {
-  const hasWork = work != null && work !== false;
+  const hasTop = given(opening) || given(composer);
+  const hasRail =
+    given(checkIn) ||
+    given(quickActions) ||
+    given(today) ||
+    given(reports) ||
+    given(forYouToday);
   const workHeadingId = React.useId();
   return (
     <div
       data-slot="home-frame"
-      className={cn("@container/home-frame w-full", className)}
+      className={cn(
+        "@container/home-frame w-full [--home-frame-height:100dvh] [--home-frame-top:0rem]",
+        className,
+      )}
       {...props}
     >
       <div
         data-slot="home-frame-grid"
-        className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:grid @min-[53.8125rem]/home-frame:grid-cols-[minmax(0,1fr)_19rem] @min-[53.8125rem]/home-frame:items-start @min-[53.8125rem]/home-frame:gap-x-14"
+        className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:grid @min-[53.8125rem]/home-frame:grid-cols-[minmax(0,1fr)_19rem] @min-[53.8125rem]/home-frame:grid-rows-[auto_1fr] @min-[53.8125rem]/home-frame:gap-x-14"
       >
-        {/* Narrow, both columns are `contents`, so the slots' `order` interleaves them. */}
-        <div
-          data-slot="home-frame-main"
-          className="contents @min-[53.8125rem]/home-frame:flex @min-[53.8125rem]/home-frame:min-w-0 @min-[53.8125rem]/home-frame:flex-col @min-[53.8125rem]/home-frame:gap-8"
-        >
-          <Slot name="opening" className="order-1">
-            {opening}
-          </Slot>
-          <Slot name="composer" className="order-2">
-            {composer}
-          </Slot>
-          {hasWork ? (
-            <section
-              aria-labelledby={workHeadingId}
-              data-slot="home-frame-work"
-              className="order-8 flex min-w-0 flex-col gap-3"
-            >
-              <div className="flex min-h-7 items-center justify-between gap-3">
-                <h2 id={workHeadingId} className="text-lg font-semibold">
-                  Your work
-                </h2>
-                {forYouCount}
-              </div>
-              {work}
-            </section>
-          ) : null}
-        </div>
-        <div
-          data-slot="home-frame-aside"
-          className="contents @min-[53.8125rem]/home-frame:sticky @min-[53.8125rem]/home-frame:top-(--home-frame-top,0) @min-[53.8125rem]/home-frame:block"
-        >
+        {hasTop ? (
           <div
-            data-slot="home-frame-aside-scroll"
-            className="contents @min-[53.8125rem]/home-frame:relative @min-[53.8125rem]/home-frame:flex @min-[53.8125rem]/home-frame:max-h-[calc(100dvh-var(--home-frame-top,0rem))] @min-[53.8125rem]/home-frame:flex-col @min-[53.8125rem]/home-frame:gap-9 @min-[53.8125rem]/home-frame:overflow-y-auto"
+            data-slot="home-frame-top"
+            className="flex min-w-0 flex-col gap-8 @min-[53.8125rem]/home-frame:col-start-1 @min-[53.8125rem]/home-frame:row-start-1"
           >
-            <Slot name="check-in" className="order-3">
-              {checkIn}
-            </Slot>
-            <Slot
-              name="quick-actions"
-              className="order-4 @min-[53.8125rem]/home-frame:-mt-6"
-            >
-              {quickActions}
-            </Slot>
-            <Slot name="today" className="order-5">
-              {today}
-            </Slot>
-            <Slot name="reports" className="order-6">
-              {reports}
-            </Slot>
-            <Slot name="for-you-today" className="order-9">
-              {forYouToday}
-            </Slot>
+            <Slot name="opening">{opening}</Slot>
+            <Slot name="composer">{composer}</Slot>
           </div>
-        </div>
+        ) : null}
+        {hasRail ? (
+          <div
+            data-slot="home-frame-aside"
+            className="min-w-0 @min-[53.8125rem]/home-frame:sticky @min-[53.8125rem]/home-frame:top-(--home-frame-top) @min-[53.8125rem]/home-frame:col-start-2 @min-[53.8125rem]/home-frame:row-span-2 @min-[53.8125rem]/home-frame:row-start-1 @min-[53.8125rem]/home-frame:self-start"
+          >
+            <div
+              data-slot="home-frame-aside-scroll"
+              className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:relative @min-[53.8125rem]/home-frame:max-h-[calc(var(--home-frame-height)-var(--home-frame-top))] @min-[53.8125rem]/home-frame:gap-9 @min-[53.8125rem]/home-frame:overflow-y-auto"
+            >
+              <Slot name="check-in">{checkIn}</Slot>
+              <Slot
+                name="quick-actions"
+                className="@min-[53.8125rem]/home-frame:-mt-6"
+              >
+                {quickActions}
+              </Slot>
+              <Slot name="today">{today}</Slot>
+              <Slot name="reports">{reports}</Slot>
+              <Slot
+                name="for-you-today"
+                className="hidden @min-[53.8125rem]/home-frame:block"
+              >
+                {forYouToday}
+              </Slot>
+            </div>
+          </div>
+        ) : null}
+        {given(work) ? (
+          <section
+            aria-labelledby={workHeadingId}
+            data-slot="home-frame-work"
+            className={cn(
+              "flex min-w-0 flex-col gap-3 @min-[53.8125rem]/home-frame:col-start-1",
+              hasTop
+                ? "@min-[53.8125rem]/home-frame:row-start-2"
+                : "@min-[53.8125rem]/home-frame:row-start-1",
+            )}
+          >
+            <div className="flex min-h-7 items-center justify-between gap-3">
+              <h2 id={workHeadingId} className="text-lg font-semibold">
+                Your work
+              </h2>
+              {forYouCount}
+            </div>
+            {work}
+          </section>
+        ) : null}
+        <Slot
+          name="for-you-today-narrow"
+          className="@min-[53.8125rem]/home-frame:hidden"
+        >
+          {forYouToday}
+        </Slot>
       </div>
     </div>
   );
@@ -391,7 +419,8 @@ export interface HomeForYouCountProps extends Omit<
 
 /**
  * HomeForYouCount — the For you line at the end of the Your work heading: "{count} in For you" and
- * an arrow, a link to the list. It always shows, `0 in For you` included.
+ * an arrow, a link to the list. It always shows, `0 in For you` included; while the count loads
+ * (`null`) only the number is a skeleton and the link is named For you.
  *
  * @example
  * <HomeForYouCount count={4} href="/for-you" />
@@ -402,30 +431,37 @@ export function HomeForYouCount({
   className,
   ...props
 }: HomeForYouCountProps) {
-  if (count === null)
-    return (
-      <Skeleton
-        data-slot="home-for-you-count"
-        aria-hidden
-        className="h-4 w-24"
-      />
-    );
+  const loading = count === null;
   return (
     <AppLink
       data-slot="home-for-you-count"
       href={href}
+      aria-busy={loading || undefined}
+      // While the count loads the link keeps its place and a stable name; only the number waits.
+      aria-label={loading ? "For you" : undefined}
       className={cn(
         "inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-sm text-muted-foreground transition-colors state-layer hover:text-foreground",
         className,
       )}
       {...props}
     >
-      <span>
-        <span className="font-semibold text-foreground tabular-nums">
-          {count}
-        </span>{" "}
-        in For you
-      </span>
+      {loading ? (
+        <span className="inline-flex items-center gap-1">
+          <Skeleton
+            aria-hidden
+            data-slot="home-for-you-count-skeleton"
+            className="h-3.5 w-3"
+          />
+          <span>in For you</span>
+        </span>
+      ) : (
+        <span>
+          <span className="font-semibold text-foreground tabular-nums">
+            {count}
+          </span>{" "}
+          in For you
+        </span>
+      )}
       <ArrowRight aria-hidden className="size-3.5" />
     </AppLink>
   );
@@ -533,8 +569,8 @@ export interface WorkCardSnooze {
   onSnooze: (until: string) => void;
 }
 
-/** Props for {@link WorkCard}. */
-export interface WorkCardProps extends Omit<
+/** Props for {@link WorkCard}, less its answers ({@link WorkCardAnswers}). */
+export interface WorkCardBaseProps extends Omit<
   React.ComponentProps<"li">,
   "title" | "id"
 > {
@@ -556,10 +592,6 @@ export interface WorkCardProps extends Omit<
   facts?: readonly WorkCardFact[];
   /** What it is about, at the foot's end. */
   source: HomeSource;
-  /** The card's answers, in the server's order: one or two side by side, three or more under Respond. @default [] */
-  answers?: readonly RequestAnswer[];
-  /** Sends an answer. Resolving settles it; rejecting keeps the card with the surface's error line. @default undefined */
-  onAnswer?: (id: string, input: AnswerInput) => Promise<void>;
   /** The request's own form, for a `fields` answer. @default null */
   fields?: readonly AnswerField[] | null;
   /** Reads an answer's person picker. @default undefined */
@@ -576,13 +608,39 @@ export interface WorkCardProps extends Omit<
   onNotUseful?: () => void;
   /** Don't show this kind. @default undefined */
   onHideKind?: () => void;
-  /** An action is in flight: the card is busy. @default false */
+  /**
+   * An action from its menu is in flight: the card is busy, the ⋯ button shows its spinner and
+   * Snooze, ⋯ and the answers wait. An answer's own progress is its button's.
+   * @default false
+   */
   pending?: boolean;
   /** An action failed: "Couldn't do that. Try again." under the buttons. @default false */
   error?: boolean;
-  /** Leaving: it fades and its row collapses. @default false */
+  /** Leaving: it fades, its row collapses and it leaves the tab order (`inert`). @default false */
   leaving?: boolean;
 }
+
+/** A card's answers with the call that sends them: a card with answers must send them. */
+export interface WorkCardAnswerProps {
+  /** The card's answers, in the server's order: one or two side by side, three or more under Respond. */
+  answers: readonly RequestAnswer[];
+  /** Sends an answer. Resolving settles it; rejecting keeps the card with the surface's error line. */
+  onAnswer: (id: string, input: AnswerInput) => Promise<void>;
+}
+
+/** No answers: a card with nothing to answer. */
+export interface WorkCardNoAnswerProps {
+  /** None. @default undefined */
+  answers?: readonly [];
+  /** None. @default undefined */
+  onAnswer?: undefined;
+}
+
+/** A card has answers and the call that sends them, or neither. */
+export type WorkCardAnswers = WorkCardAnswerProps | WorkCardNoAnswerProps;
+
+/** Props for {@link WorkCard}. */
+export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
 
 /**
  * WorkCard — one card in Your work: a 60px row that opens in place. Closed, a kind tile, the title
@@ -625,7 +683,6 @@ export function WorkCard({
   const Icon = WORK_KIND_ICONS[kind];
   const sub = [label, meta, line].filter(Boolean).join(" · ");
   const groups = groupFacts(facts);
-  const answer = onAnswer ?? (async () => {});
   const menu = onDiscuss || onNotUseful || onHideKind;
   return (
     <li
@@ -635,6 +692,7 @@ export function WorkCard({
       data-open={open ? "" : undefined}
       data-leaving={leaving ? "" : undefined}
       aria-busy={pending || undefined}
+      inert={leaving || undefined}
       className={cn(
         "@container/work-card scroll-mt-4",
         LEAVING_CLASS,
@@ -659,9 +717,10 @@ export function WorkCard({
             data-slot="work-card-tile"
             className={cn(
               "flex size-6 shrink-0 items-center justify-center rounded-tile [&_svg]:size-3.5",
+              "bg-state-tile",
               kind === "at_risk"
-                ? "bg-warning/10 text-warning-text"
-                : "bg-state-tile text-muted-foreground",
+                ? "text-warning-text"
+                : "text-muted-foreground",
               open && "mt-0.5",
             )}
           >
@@ -722,13 +781,18 @@ export function WorkCard({
                   maxUntil={snooze.maxUntil}
                   onSnooze={snooze.onSnooze}
                 >
-                  <Button variant="ghost" size="icon-sm" aria-label="Snooze">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Snooze"
+                    disabled={pending}
+                  >
                     <Clock />
                   </Button>
                 </SnoozeMenu>
               ) : null}
               {menu ? (
-                <HomeMenu>
+                <HomeMenu loading={pending}>
                   {onDiscuss ? (
                     <DropdownMenuItem onClick={onDiscuss}>
                       <MessageSquare />
@@ -798,22 +862,30 @@ export function WorkCard({
             data-slot="work-card-foot"
             className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1"
           >
-            {answers.length === 0 ? (
+            {!onAnswer || answers.length === 0 ? (
               <span />
-            ) : answers.length < 3 ? (
-              <AnswerPair
-                answers={answers}
-                fields={fields}
-                onAnswer={answer}
-                loadPeople={loadPeople}
-              />
             ) : (
-              <RespondMenu
-                answers={answers}
-                fields={fields}
-                onAnswer={answer}
-                loadPeople={loadPeople}
-              />
+              <div
+                data-slot="work-card-answers"
+                inert={pending || undefined}
+                className={cn(pending && "opacity-50")}
+              >
+                {answers.length < 3 ? (
+                  <AnswerPair
+                    answers={answers}
+                    fields={fields}
+                    onAnswer={onAnswer}
+                    loadPeople={loadPeople}
+                  />
+                ) : (
+                  <RespondMenu
+                    answers={answers}
+                    fields={fields}
+                    onAnswer={onAnswer}
+                    loadPeople={loadPeople}
+                  />
+                )}
+              </div>
             )}
             <HomeSourceChip source={source} />
           </div>
@@ -1064,10 +1136,16 @@ function LiveList({
       aria-busy={loading || undefined}
       className={cn("flex min-w-0 flex-col gap-2", className)}
     >
-      <div className="flex min-h-6 items-center gap-2 @max-[53.8125rem]/home-frame:hidden">
+      {/* Narrow, the heading and the note give way to the line below; "Couldn't refresh" stays. */}
+      <div
+        className={cn(
+          "flex min-h-6 items-center justify-end gap-2",
+          !stale && "@max-[53.8125rem]/home-frame:hidden",
+        )}
+      >
         <h2
           id={headingId}
-          className="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground"
+          className="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground @max-[53.8125rem]/home-frame:hidden"
         >
           {name}
         </h2>
@@ -1082,16 +1160,20 @@ function LiveList({
             </Button>
           </span>
         ) : note ? (
-          <span className="shrink-0 text-xs text-muted-foreground">{note}</span>
+          <span className="shrink-0 text-xs text-muted-foreground @max-[53.8125rem]/home-frame:hidden">
+            {note}
+          </span>
         ) : null}
       </div>
       <Button
         variant="outline"
         data-slot="home-list-line"
+        // An inline disclosure (COL-24): expanded keeps the rest fill, never the open-popup fill.
+        data-disclosure=""
         aria-expanded={open}
         aria-controls={rowsId}
         onClick={() => setOpen((value) => !value)}
-        className="hidden h-11 w-full justify-start gap-2 rounded-item px-3 font-normal @max-[53.8125rem]/home-frame:flex"
+        className="hidden h-11 w-full justify-start gap-2 rounded-item px-3 font-normal aria-expanded:not-hover:bg-none @max-[53.8125rem]/home-frame:flex"
       >
         <span aria-hidden className="text-muted-foreground">
           {icon}
@@ -1111,7 +1193,7 @@ function LiveList({
       <div
         id={rowsId}
         data-slot="home-list-rows"
-        data-open={open ? "" : undefined}
+        data-open={open || failed ? "" : undefined}
         className="flex min-w-0 flex-col @max-[53.8125rem]/home-frame:not-data-open:hidden"
       >
         {loading ? (
@@ -1376,7 +1458,7 @@ export function ForYouTodayList({
       </div>
       <div
         data-slot="for-you-today-cards"
-        className="relative flex flex-col gap-2.5 @max-[53.8125rem]/home-frame:grid @max-[53.8125rem]/home-frame:grid-cols-2 @max-[32.5625rem]/home-frame:flex @max-[32.5625rem]/home-frame:snap-x @max-[32.5625rem]/home-frame:snap-mandatory @max-[32.5625rem]/home-frame:flex-row @max-[32.5625rem]/home-frame:overflow-x-auto @max-[32.5625rem]/home-frame:scroll-fade-x @max-[32.5625rem]/home-frame:[&>*]:shrink-0 @max-[32.5625rem]/home-frame:[&>*]:basis-4/5 @max-[32.5625rem]/home-frame:[&>*]:snap-start"
+        className="relative flex flex-col gap-2.5 @max-[53.8125rem]/home-frame:grid @max-[53.8125rem]/home-frame:grid-cols-2 @max-[32.5625rem]/home-frame:flex @max-[32.5625rem]/home-frame:snap-x @max-[32.5625rem]/home-frame:snap-mandatory @max-[32.5625rem]/home-frame:flex-row @max-[32.5625rem]/home-frame:overflow-x-auto @max-[32.5625rem]/home-frame:scroll-fade-x @max-[32.5625rem]/home-frame:[&>*]:shrink-0 @max-[32.5625rem]/home-frame:[&>*]:basis-4/5 @max-[32.5625rem]/home-frame:[&>*]:snap-start @max-[32.5625rem]/home-frame:[&>[data-leaving]]:-me-2.5 @max-[32.5625rem]/home-frame:[&>[data-leaving]]:basis-0 [&>[data-leaving]]:-mb-2.5 @max-[53.8125rem]/home-frame:[&>[data-leaving]]:mb-0 @max-[32.5625rem]/home-frame:[&>[data-leaving]]:mb-0"
       >
         {children}
       </div>
@@ -1425,7 +1507,7 @@ export interface ForYouTodayCardProps extends Omit<
   work?: string;
   /** A thought's topic: "Thought for the day · {topic}". @default undefined */
   topic?: string;
-  /** Leaving: it fades and collapses. @default false */
+  /** Leaving: it fades, collapses (in the sideways row, to no width) and leaves the tab order. @default false */
   leaving?: boolean;
 }
 
@@ -1436,8 +1518,8 @@ export interface ForYouTodayCardProps extends Omit<
  * touch screen) holds Less like this; it has no close button.
  *
  * @example
- * <ForYouTodayCard kind="tip" title="Snooze from the keyboard" onLessLikeThis={less}>
- *   Press H on a card to snooze it.
+ * <ForYouTodayCard kind="tip" title="Speak your check-in" onLessLikeThis={less}>
+ *   Tap the mic on the Check-in card and talk.
  * </ForYouTodayCard>
  */
 export function ForYouTodayCard({
@@ -1466,6 +1548,7 @@ export function ForYouTodayCard({
       data-kind={kind}
       data-size={size}
       data-leaving={leaving ? "" : undefined}
+      inert={leaving || undefined}
       aria-label={title ?? heading}
       className={cn(
         LEAVING_CLASS,
@@ -1474,72 +1557,75 @@ export function ForYouTodayCard({
       )}
       {...props}
     >
-      <div className="group/fyt flex min-h-0 flex-col gap-2 overflow-hidden rounded-card bg-state-tile p-4">
-        <div className="flex min-h-6 items-center gap-2">
-          <span
-            aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-card text-muted-foreground [&_svg]:size-3.5"
-          >
-            <Icon />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
-            {heading}
-          </span>
-          {onLessLikeThis ? (
-            <HomeMenu className="-me-1.5 pointer-fine:opacity-0 pointer-fine:group-focus-within/fyt:opacity-100 pointer-fine:group-hover/fyt:opacity-100 pointer-fine:data-popup-open:opacity-100">
-              <DropdownMenuItem onClick={onLessLikeThis}>
-                <ThumbsDown />
-                Less like this
-              </DropdownMenuItem>
-            </HomeMenu>
-          ) : null}
-        </div>
-        {title ? (
-          <p
-            className={cn(
-              "font-medium text-foreground",
-              size === "large" ? "text-base" : "text-sm",
-            )}
-          >
-            {title}
-          </p>
-        ) : null}
-        {thought && quote ? (
-          <blockquote
-            data-slot="for-you-today-quote"
-            className="text-quote text-foreground"
-          >
-            {quote}
-          </blockquote>
-        ) : null}
-        {thought && by ? (
-          <p className="text-sm text-muted-foreground">{by}</p>
-        ) : null}
-        {children ? (
-          <div className="text-sm text-muted-foreground">{children}</div>
-        ) : null}
-        {action || source ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            {action ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                nativeButton={false}
-                render={<AppLink href={action.href} />}
-                className="-ms-2.5"
-              >
-                {action.label}
-              </Button>
-            ) : (
-              <span />
-            )}
-            {source ? (
-              <HomeSourceChip
-                source={thought ? { ...source, external: true } : source}
-              />
+      {/* The outer element collapses; this one clips, so the padding goes with it. */}
+      <div className="min-h-0 min-w-0 overflow-hidden">
+        <div className="group/fyt flex h-full flex-col gap-2 rounded-card bg-state-tile p-4">
+          <div className="flex min-h-6 items-center gap-2">
+            <span
+              aria-hidden
+              className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-card text-muted-foreground [&_svg]:size-3.5"
+            >
+              <Icon />
+            </span>
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
+              {heading}
+            </span>
+            {onLessLikeThis ? (
+              <HomeMenu className="-me-1.5 pointer-fine:opacity-0 pointer-fine:group-focus-within/fyt:opacity-100 pointer-fine:group-hover/fyt:opacity-100 pointer-fine:data-popup-open:opacity-100">
+                <DropdownMenuItem onClick={onLessLikeThis}>
+                  <ThumbsDown />
+                  Less like this
+                </DropdownMenuItem>
+              </HomeMenu>
             ) : null}
           </div>
-        ) : null}
+          {title ? (
+            <p
+              className={cn(
+                "font-medium text-foreground",
+                size === "large" ? "text-base" : "text-sm",
+              )}
+            >
+              {title}
+            </p>
+          ) : null}
+          {thought && quote ? (
+            <blockquote
+              data-slot="for-you-today-quote"
+              className="text-quote text-foreground"
+            >
+              {quote}
+            </blockquote>
+          ) : null}
+          {thought && by ? (
+            <p className="text-sm text-muted-foreground">{by}</p>
+          ) : null}
+          {children ? (
+            <div className="text-sm text-muted-foreground">{children}</div>
+          ) : null}
+          {action || source ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              {action ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  nativeButton={false}
+                  render={<AppLink href={action.href} />}
+                  className="-ms-2.5"
+                >
+                  {action.label}
+                </Button>
+              ) : (
+                <span />
+              )}
+              {source ? (
+                <HomeSourceChip
+                  source={thought ? { ...source, external: true } : source}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </article>
   );

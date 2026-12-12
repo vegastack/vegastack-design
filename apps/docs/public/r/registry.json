@@ -26027,7 +26027,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.167.0",
-        "integrity": "sha256-kLAGx8w2XediXqA2Z1A0mFTpmlyzCeiGxOUFKpRkjjY="
+        "integrity": "sha256-HWH1G8+3OelmQjYbau+AzcHfvO3t8SZMJcig6AP6dLg="
       }
     },
     {
