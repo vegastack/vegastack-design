@@ -162,7 +162,7 @@ updates one bot PR, `chore(ds): pull design system <version>`, when the npm pack
 registry item the app copied in is no longer current. A daily schedule there catches a missed
 dispatch. Merge that PR rather than running `pnpm ds:pull` by hand (it never merges itself), then
 follow the app's
-[deploy runbook](https://github.com/vegastack/engg-clients-regent-ai-platform-web-app-v2/blob/develop/docs/deploy-runbook.md).
+[deploy runbook](https://github.com/vegastack/vegastack-ai-platform-web-app/blob/develop/docs/deploy-runbook.md).
 `pnpm ds:pull --dry-run` previews what the next pull brings.
 Other apps use `pnpm exec vegastack-design check-updates` and `pnpm exec shadcn add @vegastack/<name> --overwrite`.
 
@@ -230,5 +230,5 @@ there with `ECONNRESET` / `EAI_AGAIN`. The findings are in the VegaStack web app
   `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`
 - Live: [docs](https://design.vegastack.com) · registry `https://design.vegastack.com/r/<name>.json` (service
   token) · [changelog](https://design.vegastack.com/docs/changelog)
-- Consumer side: [Web app dev handbook](https://github.com/vegastack/engg-clients-regent-ai-platform-web-app-v2/blob/develop/.vegastack/dev.md)
-  (Design section) · [Web app deploy runbook](https://github.com/vegastack/engg-clients-regent-ai-platform-web-app-v2/blob/develop/docs/deploy-runbook.md)
+- Consumer side: [Web app dev handbook](https://github.com/vegastack/vegastack-ai-platform-web-app/blob/develop/.vegastack/dev.md)
+  (Design section) · [Web app deploy runbook](https://github.com/vegastack/vegastack-ai-platform-web-app/blob/develop/docs/deploy-runbook.md)

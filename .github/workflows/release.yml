@@ -266,7 +266,7 @@ jobs:
           app-id: ${{ vars.VEGASTACK_APP_ID }}
           private-key: ${{ secrets.VEGASTACK_APP_PRIVATE_KEY }}
           owner: vegastack
-          repositories: engg-clients-regent-ai-platform-web-app-v2
+          repositories: vegastack-ai-platform-web-app
           permission-contents: write
       - name: Dispatch ds-release
         if: steps.configured.outputs.ok == 'true'
@@ -276,7 +276,7 @@ jobs:
         # Node, not curl: the house container is the Playwright image.
         run: |
           node --input-type=module -e '
-            const repos = ["vegastack/engg-clients-regent-ai-platform-web-app-v2"];
+            const repos = ["vegastack/vegastack-ai-platform-web-app"];
             for (const repo of repos) {
               const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
                 method: "POST",

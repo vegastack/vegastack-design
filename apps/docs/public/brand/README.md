@@ -4,7 +4,7 @@
 
 `vegastack-mark.svg` is the canonical VegaStack V for every VegaStack surface: web, mobile, desktop
 and this site. Its geometry is the high-precision master from the private
-`vegastack/engg-clients-regent-ai-platform-mobile-app` repository, `tool/branding/source/vegastack-v.svg`
+`vegastack/vegastack-ai-platform-mobile-app` repository, `tool/branding/source/vegastack-v.svg`
 at commit `830cd00ce2e9dc30820dee848e72b007d103c1b3` (the same path the web app's `icon.svg` uses).
 It replaced the earlier 60-unit mark from the marketing site, whose coordinates were rounded to two
 decimals at 1/40 of this scale (operator decision, 14-11-2026).
