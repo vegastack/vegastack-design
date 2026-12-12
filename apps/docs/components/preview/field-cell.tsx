@@ -78,7 +78,24 @@ const ROWS: {
   },
   { type: "url", label: "Site", value: "example.com/arc-120" },
   { type: "email", label: "Contact", value: "asha@example.com" },
-  { type: "phone", label: "Phone", value: "+44 20 7946 0958" },
+  {
+    type: "phone",
+    label: "Phone",
+    value: "+919822041234",
+    config: { defaultCountry: "IN" },
+  },
+  {
+    type: "address",
+    label: "Address",
+    value: {
+      lines: ["12 MG Road"],
+      city: "Pune",
+      state: "Maharashtra",
+      postalCode: "411001",
+      country: "IN",
+    },
+    config: { defaultCountry: "IN" },
+  },
   {
     type: "calculated",
     label: "Total",

@@ -1,0 +1,99 @@
+---
+title: Multi Value Field
+description: Several values of one kind, primary first — a label per value, Make primary and Remove in each row's menu, and Add.
+audience: public
+registry: multi-value-field
+status: stable
+since: 0.164.0
+a11y: Named row menus and label selects
+preview: multiValueField
+---
+
+## Install
+
+<InstallSteps name="multi-value-field" />
+
+## Usage
+
+```tsx
+import { MultiValueField } from "@/components/ui/multi-value-field";
+
+<MultiValueField
+  items={phones}
+  labelOptions={[
+    { value: "mobile", label: "Mobile" },
+    { value: "work", label: "Work" },
+  ]}
+  renderValue={(item) => (
+    <PhoneInput
+      value={item.value}
+      onChange={(v) => edit(item.id, v)}
+      defaultCountry="IN"
+    />
+  )}
+  onLabelChange={setLabel}
+  onAdd={add}
+  onRemove={remove}
+  onMakePrimary={makePrimary}
+  addLabel="Add phone"
+/>;
+```
+
+The primary value is drawn first with "Primary". Make primary and Remove sit in each row's ⋯ menu;
+"Add phone" adds a row. With no values one empty row is there, ready for typing (`onAdd` is called),
+so there is no separate empty state. The values, their checks and their order are the host's.
+
+<ComponentPreview
+  name="multiValueField"
+  file="components/preview/multi-value-field.tsx"
+/>
+
+## Examples
+
+### Emails
+
+<ComponentPreview
+  name="multiValueFieldEmails"
+  file="components/preview/multi-value-field.tsx"
+/>
+
+### Domains
+
+<ComponentPreview
+  name="multiValueFieldDomains"
+  file="components/preview/multi-value-field.tsx"
+/>
+
+### Disabled
+
+Read only: no menu, no label change and no Add.
+
+<ComponentPreview
+  name="multiValueFieldStates"
+  file="components/preview/multi-value-field.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/multi-value-field.tsx"
+  name="MultiValueFieldProps"
+/>
+
+## Accessibility
+
+| Key              | Action                        |
+| ---------------- | ----------------------------- |
+| <kbd>Enter</kbd> | Opens a row's menu            |
+| Arrow keys       | Move through the menu's items |
+
+- Each row's menu is named "More actions", and each label select "Label".
+
+<StatesTested name="multi-value-field" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep exactly one primary; when it is removed, make the next value primary."
+  dont="Show a separate empty state; one empty row is there."
+/>

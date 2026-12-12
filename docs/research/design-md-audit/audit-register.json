@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "fde5b493d37d1781b29e87ddbd92db6bc990e44b7a7cb99517f91244b658bdae",
+  "contractSha256": "fb482a12a7a2e8648ea6312c02101280b72833fc481b3d72157428b8db4ab8bf",
   "expectedCounts": {
-    "totalRegistryItems": 864,
-    "components": 262,
+    "totalRegistryItems": 872,
+    "components": 269,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 36,
+    "libs": 37,
     "chartBlocks": 68
   },
   "records": [
@@ -2915,6 +2915,83 @@
         "packages/ui/registry/ui/agent-name.tsx"
       ],
       "docsSlug": "/docs/components/agent-name",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "country-flag",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/country-flag.tsx"
+      ],
+      "docsSlug": "/docs/components/country-flag",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "phone-input",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/phone-input.tsx"
+      ],
+      "docsSlug": "/docs/components/phone-input",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "email-input",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/email-input.tsx"
+      ],
+      "docsSlug": "/docs/components/email-input",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "domain-input",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/domain-input.tsx"
+      ],
+      "docsSlug": "/docs/components/domain-input",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "multi-value-field",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/multi-value-field.tsx"
+      ],
+      "docsSlug": "/docs/components/multi-value-field",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "address-input",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/address-input.tsx"
+      ],
+      "docsSlug": "/docs/components/address-input",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "contact-value",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/contact-value.tsx"
+      ],
+      "docsSlug": "/docs/components/contact-value",
       "contractStatus": "reconciled"
     },
     {
@@ -9564,6 +9641,18 @@
         "packages/ui/registry/lib/person-name.ts"
       ],
       "docsSlug": "/docs/guides/names",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "contact-values",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/contact-values.ts",
+        "packages/ui/registry/lib/address-formats.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
     }
   ]

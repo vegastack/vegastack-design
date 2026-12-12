@@ -1,0 +1,72 @@
+---
+title: Domain Input
+description: One domain; a pasted URL becomes its bare host, and a company's domain refuses free mail domains.
+audience: public
+registry: domain-input
+status: stable
+since: 0.164.0
+a11y: Named field; refusal described
+preview: domainInput
+---
+
+## Install
+
+<InstallSteps name="domain-input" />
+
+## Usage
+
+```tsx
+import { DomainInput } from "@/components/ui/domain-input";
+
+<DomainInput
+  aria-label="Domain"
+  value={domain}
+  onChange={setDomain}
+  onCommit={(result) => result.ok && save(result.domain)}
+/>;
+```
+
+On blur and <kbd>Enter</kbd> the text goes through `normaliseDomain` from the `contact-values` lib:
+`https://www.ABC.in/about/` becomes `abc.in` in place, without a message, and an international name
+is stored in punycode. A company's domain (`company`, the default) refuses free mail domains such as
+gmail.com.
+
+<ComponentPreview
+  name="domainInput"
+  file="components/preview/domain-input.tsx"
+/>
+
+## Examples
+
+### States
+
+Disabled, and a free mail domain refused.
+
+<ComponentPreview
+  name="domainInputStates"
+  file="components/preview/domain-input.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/domain-input.tsx"
+  name="DomainInputProps"
+/>
+
+## Accessibility
+
+| Key              | Action                        |
+| ---------------- | ----------------------------- |
+| <kbd>Enter</kbd> | Reduces and checks the domain |
+
+- A refusal is linked with `aria-describedby`, and the field is marked invalid.
+
+<StatesTested name="domain-input" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it for a company's domains, where one domain names one company."
+  dont="Use it for a website field that keeps the full address."
+/>

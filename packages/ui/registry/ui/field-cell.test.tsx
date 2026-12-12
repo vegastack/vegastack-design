@@ -57,7 +57,16 @@ const CASES: [FieldType, FieldValue, FieldConfig?][] = [
   ["file", [{ id: "f1", name: "spec.pdf", contentType: "application/pdf" }]],
   ["url", "example.com/catalogue"],
   ["email", "asha@example.com"],
-  ["phone", "+44 20 7946 0958"],
+  ["phone", "+442079460958"],
+  [
+    "address",
+    {
+      lines: ["12 MG Road"],
+      city: "Pune",
+      postalCode: "411001",
+      country: "IN",
+    },
+  ],
   ["calculated", null, { missingInputs: ["Qty", "Price"] }],
   ["autonumber", 12, { prefix: "SR-" }],
   ["created_at", "2026-10-24T09:30:00.000Z"],
@@ -118,12 +127,19 @@ test("a checkbox toggles where it is shown, with no edit mode", async () => {
   expect(onToggle).toHaveBeenCalledWith(true);
 });
 
-test("URL, email and phone are checked as typed", () => {
+test("URL, email and phone are checked with the shared checks", () => {
   expect(isValidFieldText("url", "example.com")).toBe(true);
   expect(isValidFieldText("url", "javascript:alert(1)")).toBe(false);
   expect(isValidFieldText("email", "a@b.co")).toBe(true);
   expect(isValidFieldText("email", "nope")).toBe(false);
-  expect(isValidFieldText("phone", "+1 (555) 010-0000")).toBe(true);
+  expect(isValidFieldText("email", "a@b.com/x")).toBe(false);
+  expect(isValidFieldText("phone", "+44 20 7946 0958")).toBe(true);
+  expect(isValidFieldText("phone", "+919876543210;ext=12")).toBe(true);
+  expect(isValidFieldText("phone", "+919876543210;ext=abc")).toBe(false);
+  expect(
+    isValidFieldText("phone", "98765 43210", { defaultCountry: "IN" }),
+  ).toBe(true);
+  expect(isValidFieldText("phone", "98765 43210")).toBe(false);
   expect(isValidFieldText("phone", "call me")).toBe(false);
 });
 
@@ -1988,7 +2004,7 @@ test("FieldProperty: a linked value (a URL) stays a link; the Edit pencil beside
       />
     </PropertyList>,
   );
-  const link = screen.getByRole("link", { name: "https://example.com" });
+  const link = screen.getByRole("link", { name: "example.com" });
   await expect.element(link).toBeInTheDocument();
   expect(link.element().closest('[role="button"]')).toBeNull();
   (
@@ -2072,7 +2088,7 @@ test("FieldProperty: managed focus — no tab stops of its own; a host opens the
     );
   }
   const screen = await render(<Host />);
-  const link = screen.getByRole("link", { name: "https://example.com" });
+  const link = screen.getByRole("link", { name: "example.com" });
   expect(link.element().getAttribute("tabindex")).toBe("-1");
   expect(
     screen
@@ -2748,7 +2764,7 @@ test("FieldCellEditor: a date's calendar is open at once; closing it without a d
 
 test("every field type has a label and an icon, and FieldTypeIcon draws it decoratively", async () => {
   const types = Object.keys(FIELD_TYPE_LABELS) as FieldType[];
-  expect(types.length).toBe(22);
+  expect(types.length).toBe(23);
   for (const type of types) {
     expect(FIELD_TYPE_LABELS[type]).not.toBe("");
     expect(FIELD_TYPE_ICONS[type]).toBeTruthy();

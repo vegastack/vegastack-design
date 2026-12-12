@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.160.0 sha256-nW/+SHflyCah0mfKD3pwXPYicFybqIrvGbwHDwYBbuI=
+// @vegastack floating-cell-editor@0.160.0 sha256-c8U79CVffCwJQg8BZRyXfdwfmWv2I10X0N4s+TJlkUg=
 
 "use client";
 
@@ -67,6 +67,7 @@ export function floatingCellEditorSize(type: string): FloatingCellEditorSize {
     case "single_choice":
     case "multi_choice":
     case "link":
+    case "address":
       return "picker";
     default:
       return "cell";

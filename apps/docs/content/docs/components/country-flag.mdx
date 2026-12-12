@@ -1,0 +1,60 @@
+---
+title: Country Flag
+description: A country's flag, 3:2 at 12px, beside its name or dial code.
+audience: public
+registry: country-flag
+status: stable
+since: 0.164.0
+a11y: Decorative; the name or code beside it is read
+preview: countryFlag
+---
+
+## Install
+
+<InstallSteps name="country-flag" />
+
+## Usage
+
+```tsx
+import { CountryFlag } from "@/components/ui/country-flag";
+
+<span className="flex items-center gap-1.5">
+  <CountryFlag country="IN" />
+  India
+</span>;
+```
+
+The flags come from `country-flag-icons` and load in their own chunk the first time one is drawn;
+until then the flag's box holds its place, so nothing moves.
+
+## Examples
+
+### Beside a country name
+
+A flag never stands alone: the country's name or dial code sits beside it.
+
+<ComponentPreview
+  name="countryFlag"
+  file="components/preview/country-flag.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/country-flag.tsx"
+  name="CountryFlagProps"
+/>
+
+## Accessibility
+
+- The flag is hidden from assistive technology; always put the country's name or dial code beside
+  it, or in the control's name.
+
+<StatesTested name="country-flag" />
+
+## Do / Don't
+
+<DoDont
+  do="Put the country's name or dial code beside the flag."
+  dont="Use a flag alone to name a country or a language."
+/>

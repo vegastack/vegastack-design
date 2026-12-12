@@ -1926,7 +1926,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.160.0",
-        "integrity": "sha256-nW/+SHflyCah0mfKD3pwXPYicFybqIrvGbwHDwYBbuI="
+        "integrity": "sha256-c8U79CVffCwJQg8BZRyXfdwfmWv2I10X0N4s+TJlkUg="
       }
     },
     {
@@ -3602,7 +3602,7 @@
       "name": "field-cell",
       "type": "registry:ui",
       "title": "Field Cell",
-      "description": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
+      "description": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone, address and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
       "categories": [
         "data"
       ],
@@ -3641,7 +3641,12 @@
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/address-input",
+        "@vegastack/contact-value",
+        "@vegastack/email-input",
+        "@vegastack/phone-input",
+        "@vegastack/contact-values"
       ],
       "files": [
         {
@@ -3654,7 +3659,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.163.0",
-        "integrity": "sha256-t9+BLVhOnCKMr77sfWY7cPKZMYczWl+hPo4aKwSrAxw="
+        "integrity": "sha256-fLMpaKj+L+O2EkT59mIUyPRXxeQcrUZKUFqVYMS3/Mc="
       }
     },
     {
@@ -26067,6 +26072,261 @@
         "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
         "version": "0.162.0",
         "integrity": "sha256-4o8GI7ErYYUdDUF/lzaKZ8rqDc9YaGRwzXmiCW8LXVo="
+      }
+    },
+    {
+      "name": "contact-values",
+      "type": "registry:lib",
+      "title": "Contact Values",
+      "description": "The one set of checks behind every phone, email, domain and address: parsePhone (E.164 plus extension, read in a default country, strict), formatPhone, phoneDigits, typedCountry, normaliseEmail, normaliseDomain (bare and lower-case, punycode, free mail refused for a company), countries, formatAddress (each country's order) and CONTACT_VALUE_MESSAGES — the same file in the browser and on the server.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "libphonenumber-js@1.13.18"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/contact-values.ts",
+          "type": "registry:lib",
+          "target": "@lib/contact-values.ts"
+        },
+        {
+          "path": "packages/ui/registry/lib/address-formats.ts",
+          "type": "registry:lib",
+          "target": "@lib/address-formats.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
+        "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
+        "version": "0.159.1",
+        "integrity": "sha256-1DlcvYG+n7gAES0XMsTiaHoVA/Bw9rWcB+Gnp+q8MFg="
+      }
+    },
+    {
+      "name": "country-flag",
+      "type": "registry:ui",
+      "title": "Country Flag",
+      "description": "A country's flag, 3:2 at 12px, from country-flag-icons — the flag set loaded in its own chunk the first time one is drawn; decoration beside the country's name or dial code.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "country-flag-icons@1.6.20",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/country-flag.tsx",
+          "type": "registry:ui",
+          "target": "@ui/country-flag.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A flag beside a country's name, a phone's number or dial code, an address's country.",
+        "whenNotToUse": "Anything but a country (BrandLogo, Icon).",
+        "version": "0.159.1",
+        "integrity": "sha256-qASPl/UPC15nCrowJ0rdj4ETsbMAnkpwybHaHru3cJg="
+      }
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "Phone Input",
+      "description": "One phone number: a country picker with flag and dial code (search by name, code or dial code; the default and recent countries first), then the number — a typed + code picks the country; checked with parsePhone and formatted on blur and Enter, its refusal's words under it.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/command",
+        "@vegastack/country-flag",
+        "@vegastack/input-group",
+        "@vegastack/popover",
+        "@vegastack/contact-values"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/phone-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/phone-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
+        "whenNotToUse": "Showing a stored number (ContactValue).",
+        "version": "0.159.1",
+        "integrity": "sha256-eerlY8gKW8qGDJV+gm7mExp/ZS4041RZilwvPywXDFY="
+      }
+    },
+    {
+      "name": "email-input",
+      "type": "registry:ui",
+      "title": "Email Input",
+      "description": "One email address, checked with normaliseEmail on blur and Enter (the HTML rule with a dot in the domain), its refusal's words under it.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/input",
+        "@vegastack/contact-values"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/email-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/email-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Entering an email address — a contact's emails, a form, a table's email field.",
+        "whenNotToUse": "Showing a stored address (ContactValue).",
+        "version": "0.159.1",
+        "integrity": "sha256-vkdweEZsdugBiWBqXrQ3zsv9j1zSWDSZEXP7kIY6EYM="
+      }
+    },
+    {
+      "name": "domain-input",
+      "type": "registry:ui",
+      "title": "Domain Input",
+      "description": "One domain: a pasted URL becomes its bare host, a company's domain refuses free mail (normaliseDomain), its refusal's words under it.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/input",
+        "@vegastack/contact-values"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/domain-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/domain-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A company's domains, or any field that stores a bare domain.",
+        "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
+        "version": "0.159.1",
+        "integrity": "sha256-j3U8iAT9S0dCbsHRIiZoAmzSk7nJGIlZZgkqcU3cCqA="
+      }
+    },
+    {
+      "name": "multi-value-field",
+      "type": "registry:ui",
+      "title": "Multi Value Field",
+      "description": "Several values of one kind, primary first: the host's input per row, a label per value, Primary on the primary row, Make primary and Remove in each row's ⋯, and Add — one empty row when there are none.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/select"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/multi-value-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/multi-value-field.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A contact's phones or emails, a company's domains.",
+        "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
+        "version": "0.159.1",
+        "integrity": "sha256-4Zp9hZH2/vJqaZmFy+8zB9pNnJyVBYNeMiipyiZIbBI="
+      }
+    },
+    {
+      "name": "address-input",
+      "type": "registry:ui",
+      "title": "Address Input",
+      "description": "One address in parts — two lines, city, state, the postal code (PIN code, ZIP code) and the country with its flag — a new address in the default country.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/combobox",
+        "@vegastack/country-flag",
+        "@vegastack/field",
+        "@vegastack/input",
+        "@vegastack/input-group",
+        "@vegastack/contact-values"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/address-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/address-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A company's address, a table's address field.",
+        "whenNotToUse": "Showing a stored address (ContactValue).",
+        "version": "0.159.1",
+        "integrity": "sha256-jPgTlsyjm4y+eWSOiMRQVGpj7XBt/Yj0CfTk3c5cdk4="
+      }
+    },
+    {
+      "name": "contact-value",
+      "type": "registry:ui",
+      "title": "Contact Value",
+      "description": "A stored phone, email, domain, URL or address as a link — the phone with its flag in national or international format — with Call, WhatsApp, Email, Open website and Copy on hover, focus or long press; Do not contact hides Call, WhatsApp and Email; Needs repair for a number that didn't parse.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/copy-button",
+        "@vegastack/country-flag",
+        "@vegastack/dropdown-menu",
+        "@vegastack/contact-values"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/contact-value.tsx",
+          "type": "registry:ui",
+          "target": "@ui/contact-value.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
+        "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
+        "version": "0.159.1",
+        "integrity": "sha256-8GwM+3wJow3BfxHYS5G8Agjs0IcL7wfgfBPG1918cIM="
       }
     }
   ]

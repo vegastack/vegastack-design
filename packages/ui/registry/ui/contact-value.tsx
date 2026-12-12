@@ -1,0 +1,377 @@
+// @vegastack contact-value@0.159.1 sha256-8GwM+3wJow3BfxHYS5G8Agjs0IcL7wfgfBPG1918cIM=
+
+"use client";
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+import { Copy, ExternalLink, Mail, MessageCircle, Phone } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
+import { CountryFlag } from "@/components/ui/country-flag";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  formatAddress,
+  formatPhone,
+  phoneCountry,
+  phoneDigits,
+  type AddressValue,
+  type CountryCode,
+} from "@/lib/contact-values";
+
+/* ---
+`ContactValue` shows one stored phone, email, domain, URL or address as a link, with its actions —
+Call, WhatsApp, Email, Open website, Copy — on hover and keyboard focus, and on a long press on
+touch (the same items in a menu); never as standing buttons. Do not contact takes Call, WhatsApp
+and Email away; Copy stays. A stored phone that didn't parse shows its text with "Needs repair".
+--- */
+
+/** What a value's actions do instead of their links (an app logging the call, say). */
+export interface ContactValueActions {
+  call?: () => void;
+  whatsapp?: () => void;
+  email?: () => void;
+  open?: () => void;
+  copy?: () => void;
+}
+
+type ContactValueKind =
+  | { kind: "phone"; value: { e164: string; ext?: string } }
+  | { kind: "email"; value: string }
+  | { kind: "domain"; value: string }
+  | { kind: "url"; value: string }
+  | { kind: "address"; value: AddressValue };
+
+/** Props accepted by `ContactValue`. */
+export type ContactValueProps = ContactValueKind & {
+  /** The value's label (Mobile, Work…), shown beside it. @default undefined */
+  label?: string;
+  /** Marks the primary value of several. @default false */
+  primary?: boolean;
+  /** The workspace's country: its numbers show nationally. @default undefined */
+  homeCountry?: CountryCode;
+  /**
+   * A stored phone that didn't parse: its text, with "Needs repair" and, given `onRepair`, Repair.
+   * @default undefined
+   */
+  needsRepair?: { text: string; onRepair?: () => void };
+  /** The person asked not to be contacted: no Call, WhatsApp or Email. @default false */
+  doNotContact?: boolean;
+  /** Handlers in place of the native links. @default undefined — the links */
+  actions?: ContactValueActions;
+  /** The language country names are in. @default "en" */
+  locale?: string;
+  /** The tab index of the link and the actions (a grid's cell takes -1). @default undefined */
+  tabIndex?: number;
+  /** Extra classes for the root. @default undefined */
+  className?: string;
+};
+
+/** A URL as it reads: no scheme, no trailing slash. */
+function readableUrl(url: string): string {
+  return url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+}
+
+/** An address for a `mailto:` link: its local part percent-encoded. */
+function mailtoAddress(email: string): string {
+  const at = email.lastIndexOf("@");
+  return `${encodeURIComponent(email.slice(0, at))}@${email.slice(at + 1)}`;
+}
+
+/** An http(s) URL, or `null`. */
+function webHref(url: string): string | null {
+  try {
+    const parsed = new URL(url.includes("://") ? url : `https://${url}`);
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? parsed.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+interface Action {
+  key: string;
+  label: string;
+  icon: React.ReactNode;
+  href: string;
+  external?: boolean;
+  handler?: () => void;
+}
+
+const LONG_PRESS_MS = 500;
+
+/**
+ * `ContactValue` — a stored contact value as a link, with its actions on hover, focus or long press.
+ *
+ * @example
+ * <ContactValue kind="phone" value={{ e164: "+919822041234" }} label="Mobile" homeCountry="IN" />
+ */
+export function ContactValue(props: ContactValueProps) {
+  const {
+    label,
+    primary = false,
+    homeCountry,
+    needsRepair,
+    doNotContact = false,
+    actions: handlers,
+    locale = "en",
+    tabIndex,
+    className,
+  } = props;
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const press = React.useRef<number | null>(null);
+  const endPress = () => {
+    if (press.current != null) window.clearTimeout(press.current);
+    press.current = null;
+  };
+  React.useEffect(() => endPress, []);
+
+  const meta = [label, primary ? "Primary" : null].filter(Boolean).join(" · ");
+
+  if (needsRepair)
+    return (
+      <span
+        data-slot="contact-value"
+        data-kind={props.kind}
+        data-needs-repair=""
+        className={cn("flex min-w-0 items-center gap-2", className)}
+      >
+        <span className="min-w-0 truncate text-muted-foreground">
+          {needsRepair.text}
+        </span>
+        <Badge variant="outline" className="shrink-0">
+          Needs repair
+        </Badge>
+        {needsRepair.onRepair ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            tabIndex={tabIndex}
+            className="shrink-0"
+            onClick={needsRepair.onRepair}
+          >
+            Repair
+          </Button>
+        ) : null}
+      </span>
+    );
+
+  let text: React.ReactNode;
+  let href: string | null = null;
+  let copy = "";
+  let flag: string | undefined;
+  const list: Action[] = [];
+  switch (props.kind) {
+    case "phone": {
+      const { e164, ext } = props.value;
+      href = ext ? `tel:${e164};ext=${ext}` : `tel:${e164}`;
+      text = formatPhone(e164, { homeCountry, ext });
+      copy = formatPhone(e164, { ext });
+      flag = phoneCountry(e164);
+      if (!doNotContact)
+        list.push(
+          {
+            key: "call",
+            label: "Call",
+            icon: <Phone aria-hidden />,
+            href,
+            handler: handlers?.call,
+          },
+          {
+            key: "whatsapp",
+            label: "WhatsApp",
+            icon: <MessageCircle aria-hidden />,
+            href: `https://wa.me/${phoneDigits(e164)}`,
+            external: true,
+            handler: handlers?.whatsapp,
+          },
+        );
+      break;
+    }
+    case "email":
+      // The local part may hold `?`, `&` or `%`: encoded, so it can't add headers to the link.
+      href = `mailto:${mailtoAddress(props.value)}`;
+      text = props.value;
+      copy = props.value;
+      if (!doNotContact)
+        list.push({
+          key: "email",
+          label: "Email",
+          icon: <Mail aria-hidden />,
+          href,
+          handler: handlers?.email,
+        });
+      break;
+    case "domain":
+    case "url": {
+      href =
+        props.kind === "domain"
+          ? `https://${props.value}`
+          : webHref(props.value);
+      text = props.kind === "domain" ? props.value : readableUrl(props.value);
+      copy = props.kind === "domain" ? props.value : (href ?? props.value);
+      if (href)
+        list.push({
+          key: "open",
+          label: "Open website",
+          icon: <ExternalLink aria-hidden />,
+          href,
+          external: true,
+          handler: handlers?.open,
+        });
+      break;
+    }
+    case "address": {
+      const lines = formatAddress(props.value, locale);
+      copy = lines.join("\n");
+      text = (
+        <span className="flex min-w-0 flex-col">
+          {lines.map((line, index) => (
+            <span key={index} className="flex min-w-0 items-center gap-1.5">
+              {index === lines.length - 1 ? (
+                <CountryFlag country={props.value.country} />
+              ) : null}
+              <span className="min-w-0 truncate">{line}</span>
+            </span>
+          ))}
+        </span>
+      );
+      break;
+    }
+  }
+
+  // Do not contact: the value itself is no call or email link either.
+  if (doNotContact && (props.kind === "phone" || props.kind === "email"))
+    href = null;
+  const external = props.kind === "domain" || props.kind === "url";
+  return (
+    <span
+      data-slot="contact-value"
+      data-kind={props.kind}
+      className={cn(
+        "group/contact-value relative flex min-w-0 items-center gap-1",
+        className,
+      )}
+      onContextMenu={(event) => {
+        // A long press opens the actions; the browser's own menu would cover them.
+        if (menuOpen) event.preventDefault();
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType !== "touch") return;
+        endPress();
+        press.current = window.setTimeout(() => {
+          press.current = null;
+          setMenuOpen(true);
+        }, LONG_PRESS_MS);
+      }}
+      onPointerUp={endPress}
+      onPointerCancel={endPress}
+      onPointerMove={(event) => {
+        if (event.pointerType === "touch" && press.current != null) endPress();
+      }}
+      onClickCapture={(event) => {
+        if (menuOpen) event.preventDefault();
+      }}
+    >
+      {flag ? <CountryFlag country={flag} /> : null}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        {href ? (
+          <a
+            href={href}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noopener noreferrer" : undefined}
+            tabIndex={tabIndex}
+            data-slot="contact-value-link"
+            className="min-h-6 min-w-0 truncate leading-6 text-ink tabular-nums underline-offset-2 hover:underline"
+          >
+            {text}
+          </a>
+        ) : (
+          <span className="min-w-0 truncate">{text}</span>
+        )}
+        {meta ? (
+          <span className="truncate text-xs text-muted-foreground">{meta}</span>
+        ) : null}
+      </span>
+      <span
+        data-slot="contact-value-actions"
+        className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within/contact-value:opacity-100 group-hover/contact-value:opacity-100"
+      >
+        {list.map((action) =>
+          action.handler ? (
+            <Button
+              key={action.key}
+              variant="ghost"
+              size="icon-xs"
+              aria-label={action.label}
+              title={action.label}
+              tabIndex={tabIndex}
+              onClick={action.handler}
+            >
+              {action.icon}
+            </Button>
+          ) : (
+            <a
+              key={action.key}
+              href={action.href}
+              target={action.external ? "_blank" : undefined}
+              rel={action.external ? "noopener noreferrer" : undefined}
+              aria-label={action.label}
+              title={action.label}
+              tabIndex={tabIndex}
+              data-slot="contact-value-action"
+              className={buttonVariants({ variant: "ghost", size: "icon-xs" })}
+            >
+              {action.icon}
+            </a>
+          ),
+        )}
+        <CopyButton
+          value={copy}
+          size="icon-xs"
+          tabIndex={tabIndex}
+          onCopied={handlers?.copy}
+        />
+      </span>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger
+          nativeButton={false}
+          tabIndex={-1}
+          aria-hidden
+          render={<span className="pointer-events-none absolute inset-0" />}
+        />
+        <DropdownMenuContent align="start">
+          {list.map((action) => (
+            <DropdownMenuItem
+              key={action.key}
+              onClick={() => {
+                if (action.handler) action.handler();
+                else if (action.external)
+                  window.open(action.href, "_blank", "noopener,noreferrer");
+                else window.location.assign(action.href);
+              }}
+            >
+              {action.icon}
+              {action.label}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem
+            onClick={() => {
+              void navigator.clipboard?.writeText(copy);
+              handlers?.copy?.();
+            }}
+          >
+            <Copy aria-hidden />
+            Copy
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </span>
+  );
+}

@@ -12,20 +12,20 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 864,
-    "components": 262,
+    "totalRegistryItems": 872,
+    "components": 269,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 36,
+    "libs": 37,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 24,
-    "Forms/editing": 43,
+    "Forms/editing": 48,
     "Navigation/layout": 27,
     "Overlays": 26,
-    "Data display": 69,
+    "Data display": 71,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -103,7 +103,12 @@
       "accent",
       "suggestion-chip",
       "status-group-editor",
-      "activity-type-chips"
+      "activity-type-chips",
+      "phone-input",
+      "email-input",
+      "domain-input",
+      "multi-value-field",
+      "address-input"
     ],
     "Navigation/layout": [
       "accordion",
@@ -231,7 +236,9 @@
       "quick-actions",
       "streak-count",
       "list-error",
-      "agent-name"
+      "agent-name",
+      "contact-value",
+      "country-flag"
     ],
     "Content/marketing": [
       "alert",
@@ -22359,7 +22366,7 @@
       "name": "field-cell",
       "registryType": "registry:ui",
       "title": "Field Cell",
-      "summary": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
+      "summary": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone, address and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
       "status": "stable",
       "since": "0.25.72",
       "family": "form",
@@ -22671,7 +22678,12 @@
         "@vegastack/use-async-search",
         "@vegastack/thumbnail",
         "@vegastack/person-hover-card",
-        "@vegastack/person-name"
+        "@vegastack/person-name",
+        "@vegastack/address-input",
+        "@vegastack/contact-value",
+        "@vegastack/email-input",
+        "@vegastack/phone-input",
+        "@vegastack/contact-values"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.40.0",
@@ -58316,6 +58328,862 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "country-flag",
+      "registryType": "registry:ui",
+      "title": "Country Flag",
+      "summary": "A country's flag, 3:2 at 12px, from country-flag-icons — the flag set loaded in its own chunk the first time one is drawn; decoration beside the country's name or dial code.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/country-flag.tsx"],
+      "publicSymbols": [
+        {
+          "name": "CountryFlag",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/country-flag.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CountryFlagProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/country-flag.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["loading", "drawn"],
+          "evidence": "packages/ui/registry/ui/country-flag.tsx + packages/ui/registry/ui/country-flag.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["aria-hidden", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/country-flag.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/country-flag.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "A fixed 3:2 box at 12px."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Its popups' motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/country-flag",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "country-flag-icons@1.6.20",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/country-flag.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "country-flag",
+      "dataAttributes": {
+        "CountryFlag": {
+          "attributes": [
+            {
+              "name": "data-country",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["country-flag"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "phone-input",
+      "registryType": "registry:ui",
+      "title": "Phone Input",
+      "summary": "One phone number: a country picker with flag and dial code (search by name, code or dial code; the default and recent countries first), then the number — a typed + code picks the country; checked with parsePhone and formatted on blur and Enter, its refusal's words under it.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/phone-input.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PhoneInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/phone-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneInputLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/phone-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/phone-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneInputValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/phone-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "country-picked",
+            "typed-dial-code",
+            "formatted",
+            "refused"
+          ],
+          "evidence": "packages/ui/registry/ui/phone-input.tsx + packages/ui/registry/ui/phone-input.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labelled-input",
+            "labelled-country-button",
+            "described-error",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/phone-input.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "error", "disabled"],
+          "evidence": "packages/ui/registry/ui/phone-input.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["truncation-or-overflow"],
+        "rationale": "The number shrinks; the country button keeps its width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Its popups' motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/phone-input",
+      "registryDependencies": [
+        "@vegastack/command",
+        "@vegastack/country-flag",
+        "@vegastack/input-group",
+        "@vegastack/popover",
+        "@vegastack/contact-values"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/phone-input.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "phone-input",
+      "dataAttributes": {
+        "PhoneInput": {
+          "attributes": [
+            {
+              "name": "data-checked",
+              "values": ["true"]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "phone-input",
+                "phone-input-countries",
+                "phone-input-country"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "email-input",
+      "registryType": "registry:ui",
+      "title": "Email Input",
+      "summary": "One email address, checked with normaliseEmail on blur and Enter (the HTML rule with a dot in the domain), its refusal's words under it.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/email-input.tsx"],
+      "publicSymbols": [
+        {
+          "name": "EmailInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/email-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/email-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["checked", "refused"],
+          "evidence": "packages/ui/registry/ui/email-input.tsx + packages/ui/registry/ui/email-input.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["described-error", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/email-input.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "error", "disabled"],
+          "evidence": "packages/ui/registry/ui/email-input.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Follows its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Its popups' motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/email-input",
+      "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
+      "npmDependencies": [
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/email-input.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "email-input",
+      "dataAttributes": {
+        "EmailInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["email-input"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "domain-input",
+      "registryType": "registry:ui",
+      "title": "Domain Input",
+      "summary": "One domain: a pasted URL becomes its bare host, a company's domain refuses free mail (normaliseDomain), its refusal's words under it.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/domain-input.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DomainInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/domain-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DomainInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/domain-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["reduced", "refused", "free-mail"],
+          "evidence": "packages/ui/registry/ui/domain-input.tsx + packages/ui/registry/ui/domain-input.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["described-error", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/domain-input.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "error", "disabled"],
+          "evidence": "packages/ui/registry/ui/domain-input.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Follows its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Its popups' motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/domain-input",
+      "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
+      "npmDependencies": [
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/domain-input.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "domain-input",
+      "dataAttributes": {
+        "DomainInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["domain-input"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "multi-value-field",
+      "registryType": "registry:ui",
+      "title": "Multi Value Field",
+      "summary": "Several values of one kind, primary first: the host's input per row, a label per value, Primary on the primary row, Make primary and Remove in each row's ⋯, and Add — one empty row when there are none.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/multi-value-field.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MultiValueField",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/multi-value-field.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MultiValueFieldLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/multi-value-field.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MultiValueFieldProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/multi-value-field.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MultiValueItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/multi-value-field.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "primary-first",
+            "make-primary",
+            "remove",
+            "add",
+            "one-empty-row"
+          ],
+          "evidence": "packages/ui/registry/ui/multi-value-field.tsx + packages/ui/registry/ui/multi-value-field.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labelled-menu",
+            "labelled-select",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/multi-value-field.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "disabled"],
+          "evidence": "packages/ui/registry/ui/multi-value-field.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["truncation-or-overflow"],
+        "rationale": "Each row's input shrinks; its label, badge and menu keep their width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Its popups' motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/multi-value-field",
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/select"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/multi-value-field.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "multi-value-field",
+      "dataAttributes": {
+        "MultiValueField": {
+          "attributes": [
+            {
+              "name": "data-disabled",
+              "values": []
+            },
+            {
+              "name": "data-primary",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "multi-value-field",
+                "multi-value-field-actions",
+                "multi-value-field-add",
+                "multi-value-field-label",
+                "multi-value-field-row"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "address-input",
+      "registryType": "registry:ui",
+      "title": "Address Input",
+      "summary": "One address in parts — two lines, city, state, the postal code (PIN code, ZIP code) and the country with its flag — a new address in the default country.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "forms",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/address-input.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AddressInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/address-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AddressInputLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/address-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AddressInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/address-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "new-in-default-country",
+            "postal-code-name",
+            "country-picked"
+          ],
+          "evidence": "packages/ui/registry/ui/address-input.tsx + packages/ui/registry/ui/address-input.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labelled-fields",
+            "described-error",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/address-input.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "error", "disabled"],
+          "evidence": "packages/ui/registry/ui/address-input.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Two columns of fields that shrink with their container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Its popups' motion is upstream's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/address-input",
+      "registryDependencies": [
+        "@vegastack/combobox",
+        "@vegastack/country-flag",
+        "@vegastack/field",
+        "@vegastack/input",
+        "@vegastack/input-group",
+        "@vegastack/contact-values"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/address-input.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "address-input",
+      "dataAttributes": {
+        "AddressInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["address-input"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "contact-value",
+      "registryType": "registry:ui",
+      "title": "Contact Value",
+      "summary": "A stored phone, email, domain, URL or address as a link — the phone with its flag in national or international format — with Call, WhatsApp, Email, Open website and Copy on hover, focus or long press; Do not contact hides Call, WhatsApp and Email; Needs repair for a number that didn't parse.",
+      "status": "stable",
+      "since": "0.164.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/contact-value.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ContactValue",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/contact-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ContactValueActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/contact-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ContactValueProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/contact-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; content comes from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "phone",
+            "email",
+            "domain",
+            "url",
+            "address",
+            "do-not-contact",
+            "needs-repair",
+            "long-press"
+          ],
+          "evidence": "packages/ui/registry/ui/contact-value.tsx + packages/ui/registry/ui/contact-value.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labelled-actions",
+            "keyboard-revealed-actions",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/contact-value.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "needs-repair"],
+          "evidence": "packages/ui/registry/ui/contact-value.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["truncation-or-overflow"],
+        "rationale": "The value truncates; its actions keep their width."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["CSS transition opacity"],
+        "reducedMotion": {
+          "status": "inherited-global",
+          "rationale": "CSS animation/transition reduction is enforced by packages/design-tokens/src/base.css."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/contact-value",
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/copy-button",
+        "@vegastack/country-flag",
+        "@vegastack/dropdown-menu",
+        "@vegastack/contact-values"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.39.0",
+        "@vegastack/design-tokens@^0.39.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/contact-value.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "contact-value",
+      "dataAttributes": {
+        "ContactValue": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-needs-repair",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "contact-value",
+                "contact-value-action",
+                "contact-value-actions",
+                "contact-value-link"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     }
   ],
   "animatedIcons": {
@@ -71293,6 +72161,307 @@
       },
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/lib/person-name.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "contact-values",
+      "registryType": "registry:lib",
+      "title": "Contact Values",
+      "summary": "The one set of checks behind every phone, email, domain and address: parsePhone (E.164 plus extension, read in a default country, strict), formatPhone, phoneDigits, typedCountry, normaliseEmail, normaliseDomain (bare and lower-case, punycode, free mail refused for a company), countries, formatAddress (each country's order) and CONTACT_VALUE_MESSAGES — the same file in the browser and on the server.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": [
+        "packages/ui/registry/lib/contact-values.ts",
+        "packages/ui/registry/lib/address-formats.ts"
+      ],
+      "publicSymbols": [
+        {
+          "name": "ADDRESS_FORMAT_DEFAULT",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ADDRESS_FORMATS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AddressValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CONTACT_VALUE_MESSAGES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "contactValueMessage",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "countries",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Country",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CountryCode",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "countryName",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DomainResult",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailResult",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatAddress",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatPhone",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FREE_MAIL_DOMAINS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "normaliseDomain",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "normaliseEmail",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ParsedPhone",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "parsePhone",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PHONE_LABEL_WORDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PHONE_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "phoneCountry",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "phoneDigits",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneLabel",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneRefusal",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneResult",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "typedCountry",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM; returns values and words."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": ["libphonenumber-js@1.13.18"],
+      "testFiles": ["packages/ui/registry/lib/contact-values.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",

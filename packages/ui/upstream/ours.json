@@ -1367,6 +1367,48 @@
       "family": "forms",
       "source": "Web app work-structure plan, package SDS-4 (requirements \u00a730.10, \u00a731.12; answers Q17, Q38) \u2014 operator program approval 12-12-2026",
       "rationale": "Upstream ships no activity types. Ours: chips on upstream's toggle-group; no patch."
+    },
+    "country-flag": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no flags. Ours: country-flag-icons drawn 3:2 at 12px, loaded once in its own chunk; no patch."
+    },
+    "phone-input": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no phone input. Ours: upstream's input-group with a popover and command country picker, checked by the contact-values lib; no patch."
+    },
+    "email-input": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no email input. Ours: upstream's input checked by the contact-values lib on blur; no patch."
+    },
+    "domain-input": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no domain input. Ours: upstream's input reduced and checked by the contact-values lib on blur; no patch."
+    },
+    "multi-value-field": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no multi-value field. Ours: rows of the host's inputs with upstream's select, badge and dropdown menu; no patch."
+    },
+    "address-input": {
+      "disposition": "keep",
+      "family": "forms",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no address input. Ours: upstream's field, input and combobox in the parts the contact-values lib formats; no patch."
+    },
+    "contact-value": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app work-structure plan, package SDS-2 (contact inputs) \u2014 operator 12-12-2026, \"Approve, go dark to end\"; \"Take all recommendations\" (W67, W68)",
+      "rationale": "Upstream ships no contact value display. Ours: a link with upstream's buttons and dropdown menu for its actions; no patch."
     }
   }
 }

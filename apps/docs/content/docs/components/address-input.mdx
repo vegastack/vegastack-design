@@ -1,0 +1,75 @@
+---
+title: Address Input
+description: One address in parts — two lines, city, state, postal code and country — shown later in the country's own order.
+audience: public
+registry: address-input
+status: stable
+since: 0.164.0
+a11y: Labelled fields; searchable country
+preview: addressInput
+---
+
+## Install
+
+<InstallSteps name="address-input" />
+
+## Usage
+
+```tsx
+import { AddressInput } from "@/components/ui/address-input";
+import type { AddressValue } from "@/lib/contact-values";
+
+const [address, setAddress] = React.useState<AddressValue | undefined>();
+<AddressInput
+  value={address}
+  onChange={setAddress}
+  defaultCountry={workspaceCountry}
+  onCommit={save}
+/>;
+```
+
+A new address starts in `defaultCountry`. The postal code is named as its country names it: PIN
+code in India, ZIP code in the United States, Postal code elsewhere. `formatAddress` from the
+`contact-values` lib shows the stored parts in the country's own order, and `ContactValue` uses it.
+
+<ComponentPreview
+  name="addressInput"
+  file="components/preview/address-input.tsx"
+/>
+
+## Examples
+
+### States
+
+Disabled, and with the host's error.
+
+<ComponentPreview
+  name="addressInputStates"
+  file="components/preview/address-input.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/address-input.tsx"
+  name="AddressInputProps"
+/>
+
+## Accessibility
+
+| Key              | Action                        |
+| ---------------- | ----------------------------- |
+| <kbd>Tab</kbd>   | Moves between the parts       |
+| Arrow keys       | Move through the country list |
+| <kbd>Enter</kbd> | Picks the highlighted country |
+
+- Every part has its label; each carries its `autoComplete` token, so the browser can fill it.
+
+<StatesTested name="address-input" />
+
+## Do / Don't
+
+<DoDont
+  do="Store the parts and show them with formatAddress."
+  dont="Store the address as one block of text."
+/>

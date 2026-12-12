@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "fde5b493d37d1781b29e87ddbd92db6bc990e44b7a7cb99517f91244b658bdae",
+  "contractSha256": "fb482a12a7a2e8648ea6312c02101280b72833fc481b3d72157428b8db4ab8bf",
   "inventory": {
-    "expected": 864,
-    "actual": 864,
-    "unique": 864
+    "expected": 872,
+    "actual": 872,
+    "unique": 872
   },
   "classes": {
-    "components": 262,
+    "components": 269,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 36
+    "libs": 37
   },
   "waves": {
     "Core controls": {
@@ -47,11 +47,12 @@
       ]
     },
     "Forms/editing": {
-      "expected": 43,
-      "actual": 43,
+      "expected": 48,
+      "actual": 48,
       "members": [
         "accent",
         "activity-type-chips",
+        "address-input",
         "auto-save-input",
         "avatar-picker",
         "block-toolbar",
@@ -62,19 +63,23 @@
         "combobox",
         "date-picker",
         "destination-picker",
+        "domain-input",
         "dropzone",
         "editable-cell",
+        "email-input",
         "field",
         "field-cell",
         "field-grid",
         "filter-bar-managed",
         "input-group",
         "input-otp",
+        "multi-value-field",
         "native-select",
         "number-field",
         "option-list-editor",
         "password-input",
         "people-picker",
+        "phone-input",
         "range-picker",
         "record-chip",
         "record-picker",
@@ -161,8 +166,8 @@
       ]
     },
     "Data display": {
-      "expected": 69,
-      "actual": 69,
+      "expected": 71,
+      "actual": 71,
       "members": [
         "activity-feed",
         "add-filter-menu",
@@ -182,6 +187,8 @@
         "comment-margin",
         "comments",
         "connection-icon",
+        "contact-value",
+        "country-flag",
         "cursor-pager",
         "data-cells",
         "data-grid",
@@ -911,7 +918,7 @@
       ]
     }
   },
-  "componentRoutes": 256,
+  "componentRoutes": 263,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

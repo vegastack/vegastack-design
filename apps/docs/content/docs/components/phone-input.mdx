@@ -1,0 +1,82 @@
+---
+title: Phone Input
+description: "One phone number: the country with its flag and dial code, then the number, checked and formatted the way the server stores it."
+audience: public
+registry: phone-input
+status: stable
+since: 0.164.0
+a11y: Named number field; named country button; refusal described
+preview: phoneInput
+---
+
+## Install
+
+<InstallSteps name="phone-input" />
+
+## Usage
+
+```tsx
+import { PhoneInput } from "@/components/ui/phone-input";
+
+const [phone, setPhone] = React.useState({ text: "" });
+<PhoneInput
+  value={phone}
+  onChange={setPhone}
+  defaultCountry={workspaceCountry}
+  onCommit={(result) => {
+    if (result.ok) save({ e164: result.e164, ext: result.ext });
+  }}
+/>;
+```
+
+The number is checked with `parsePhone` from the `contact-values` lib — the server's own check — on
+blur and <kbd>Enter</kbd>. A number that reads is shown formatted: nationally in `defaultCountry`
+(the workspace's country), internationally elsewhere. One that doesn't shows its reason under the
+field ("This number is too short for India."). The host stores what `onCommit` hands it: E.164 and
+the extension.
+
+<ComponentPreview name="phoneInput" file="components/preview/phone-input.tsx" />
+
+## Examples
+
+### Country
+
+The country button shows the flag and the dial code. Its list searches by name, ISO code and dial
+code; Recent holds `defaultCountry` and then `recentCountries`. Typing a `+` and a dial code into the
+number picks the country.
+
+### States
+
+Disabled, with the host's error, and the loading skeleton a host shows in its place.
+
+<ComponentPreview
+  name="phoneInputStates"
+  file="components/preview/phone-input.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/phone-input.tsx"
+  name="PhoneInputProps"
+/>
+
+## Accessibility
+
+| Key               | Action                                                      |
+| ----------------- | ----------------------------------------------------------- |
+| <kbd>Enter</kbd>  | Checks and formats the number; in the list, picks a country |
+| <kbd>Escape</kbd> | Closes the country list                                     |
+| Arrow keys        | Move through the country list                               |
+
+- The country button is named "Country: India +91"; the flag is decoration.
+- A refusal is linked to the number with `aria-describedby`, and the field is marked invalid.
+
+<StatesTested name="phone-input" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the workspace's country as defaultCountry, so a number typed without + reads right."
+  dont="Explain the format under the field; the formatted number and the refusal say it."
+/>
