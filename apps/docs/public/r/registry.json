@@ -26028,7 +26028,7 @@
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.162.0",
-        "integrity": "sha256-2IVhqvdwuskiwAskVqC2LLAxXLHVmquXCbDcRlw1IJI="
+        "integrity": "sha256-AmaOR5JENSA+A/+3mweYNY8C8aEPMDXXPz3s7PF2OFA="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack respond@0.162.0 sha256-2IVhqvdwuskiwAskVqC2LLAxXLHVmquXCbDcRlw1IJI=
+// @vegastack respond@0.162.0 sha256-AmaOR5JENSA+A/+3mweYNY8C8aEPMDXXPz3s7PF2OFA=
 
 "use client";
 
@@ -228,7 +228,6 @@ function AnswerPersonPicker({
         search={search}
         leadingOptions={leading}
         selected={value ? [value.id] : []}
-        agentLabel={false}
         className="max-h-56"
         onSelect={(option) =>
           onChange({
