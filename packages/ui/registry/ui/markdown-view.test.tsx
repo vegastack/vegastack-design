@@ -149,6 +149,8 @@ test("MarkdownView and TextEdit wear the identical prose recipe", async () => {
       "[&_p.is-editor-empty:first-child]:before:text-muted-foreground/60",
       "[&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
       "[&.ProseMirror-focused_p.is-editor-empty:first-child]:before:content-['Type_/_for_commands']",
+      // Dictation's unsettled words hide the empty line's placeholder (DS-4).
+      "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
       // The room under a last table or audio block, to click past it (`te-open-end`).
       "[&.te-open-end]:pb-6",
       "[&_.tableWrapper]:max-w-full",
