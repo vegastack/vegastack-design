@@ -525,6 +525,18 @@ function effectiveTargetProbe(element: Element) {
   const ownsHit = (hit: Element | null) => {
     if (!hit) return false;
     if (hit === pointerOwner || pointerOwner.contains(hit)) return true;
+    // An Inbox row's open control (`InboxRow`, `InboxUpdateGroup`) covers its row, and with a
+    // pointer the row's text sits over it so a truncated title shows whole on hover. The row's
+    // own click opens the same item, so its non-interactive text is the same target, not an
+    // obstruction. Anything interactive inside the row (the row menu) still obstructs.
+    if (
+      pointerOwner.getAttribute("data-slot") === "inbox-item-link" &&
+      pointerOwner.parentElement?.contains(hit) &&
+      [null, pointerOwner.parentElement].includes(
+        hit.closest(INTERACTIVE_SELECTOR),
+      )
+    )
+      return true;
     const label = hit.closest("label") as HTMLLabelElement | null;
     if (!label) return false;
     // `HTMLLabelElement.control` resolves only for NATIVE form controls. Base UI renders a

@@ -161,7 +161,7 @@ function Step({
   const [sent, setSent] = useState<string | null>(null);
   return (
     <Wrapper className="flex-col">
-      <div className="w-80 rounded-overlay border border-popover-border bg-popover p-3 text-popover-foreground shadow-md">
+      <div className="w-full max-w-80 rounded-overlay border border-popover-border bg-popover p-3 text-popover-foreground shadow-md">
         <Dates>
           <RespondStep
             key={sent ?? "step"}
