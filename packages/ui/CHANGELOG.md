@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.165.1
+
+### Patch Changes
+
+- [#1167](https://github.com/vegastack/vegastack-design/pull/1167) [`c01f73d`](https://github.com/vegastack/vegastack-design/commit/c01f73dafe0efa8a4151cd2f11b3cbc4fcc03a92) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Smaller pages. **Tooltip** names its Base UI parts once, at module scope, so React Compiler no longer copies the whole tooltip namespace into the component and every bundle stops carrying Base UI's tooltip Arrow and Viewport (about 3.5 KB gz). [`person-hover-card`](/docs/components/person-hover-card) exports **LazyPersonCard** and **LazyAgentCard**, the card bodies loaded the first time they render; **MembersStack** and **BoardCard** draw their cards with them, so a page with a members stack or a board no longer downloads `person-card` up front.
+
 ## 0.165.0
 
 ### Minor Changes

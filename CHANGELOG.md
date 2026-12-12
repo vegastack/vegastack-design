@@ -9,6 +9,26 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.165.1] — December 12, 2026
+
+<!-- assembled from 3 changesets: 56c8e7170023 -->
+
+### 🔧 Changed components
+
+- Smaller pages. **Tooltip** names its Base UI parts once, at module scope, so React Compiler no longer copies the whole tooltip namespace into the component and every bundle stops carrying Base UI's tooltip Arrow and Viewport (about 3.5 KB gz). [`person-hover-card`](/docs/components/person-hover-card) exports **LazyPersonCard** and **LazyAgentCard**, the card bodies loaded the first time they render; **MembersStack** and **BoardCard** draw their cards with them, so a page with a members stack or a board no longer downloads `person-card` up front.
+  [`c01f73d`](https://github.com/VegaStack/vegastack-design/commit/c01f73d)
+
+### 🛠 CLI & tooling
+
+- Removed the unused `renovate.json`: Renovate runs self-hosted from the web repo's `.github/renovate.json5`, which ignores per-repo config files.
+  [`aea3a57`](https://github.com/VegaStack/vegastack-design/commit/aea3a57)
+- The release workflow dispatches to the web repository under its new name, `vegastack/vegastack-ai-platform-web-app`; docs links follow the rename.
+  [`22f0164`](https://github.com/VegaStack/vegastack-design/commit/22f0164)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.165.0 → 0.165.1.
+
 ## [0.165.0] — December 12, 2026
 
 <!-- assembled from 12 changesets: 523dde6583f4 -->
