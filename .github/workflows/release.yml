@@ -227,11 +227,12 @@ jobs:
       CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
       CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
 
-  # The apps pull a release as soon as it is live (lean plan D11/D12, 12-12-2026): the web app's
-  # "Design-system pull" workflow (`ds-pull.yml`) opens or updates its one `pnpm ds:pull` PR on this
-  # `ds-release` dispatch; its schedule there drops to a daily fallback once dispatches arrive. The
-  # token is an installation token of the existing VegaStack (Dev) App (installed on every vegastack
-  # repo, contents write, which `repository_dispatch` needs), scoped here to the web repo alone:
+  # The apps pull a release as soon as it is live (lean plan D11/D12, 12-12-2026): the web and
+  # desktop apps' "Design-system pull" workflows (`ds-pull.yml`) open or update their one
+  # `pnpm ds:pull` PR on this `ds-release` dispatch; their schedules drop to a daily fallback once
+  # dispatches arrive. The token is an installation token of the existing VegaStack (Dev) App
+  # (installed on every vegastack repo, contents write, which `repository_dispatch` needs), scoped
+  # here to those two repos:
   # variable VEGASTACK_APP_ID and secret VEGASTACK_APP_PRIVATE_KEY in the `release` environment, placed by
   # the operator. Unconfigured or failing, it never fails the release.
   notify-apps:
@@ -256,7 +257,7 @@ jobs:
           HAS_KEY: ${{ secrets.VEGASTACK_APP_PRIVATE_KEY != '' }}
         run: |
           if [ -n "$APP_ID" ] && [ "$HAS_KEY" = true ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
-            echo "::notice::VEGASTACK_APP_ID / VEGASTACK_APP_PRIVATE_KEY are not set in the release environment; the web app's scheduled pull picks this release up"
+            echo "::notice::VEGASTACK_APP_ID / VEGASTACK_APP_PRIVATE_KEY are not set in the release environment; the apps' scheduled pulls pick this release up"
           fi
       - name: Mint the dispatch token
         id: app-token
@@ -266,7 +267,7 @@ jobs:
           app-id: ${{ vars.VEGASTACK_APP_ID }}
           private-key: ${{ secrets.VEGASTACK_APP_PRIVATE_KEY }}
           owner: vegastack
-          repositories: vegastack-ai-platform-web-app
+          repositories: vegastack-ai-platform-web-app,vegastack-ai-platform-desktop-app
           permission-contents: write
       - name: Dispatch ds-release
         if: steps.configured.outputs.ok == 'true'
@@ -276,14 +277,24 @@ jobs:
         # Node, not curl: the house container is the Playwright image.
         run: |
           node --input-type=module -e '
-            const repos = ["vegastack/vegastack-ai-platform-web-app"];
+            const repos = [
+              "vegastack/vegastack-ai-platform-web-app",
+              "vegastack/vegastack-ai-platform-desktop-app",
+            ];
+            // Every app is told even when one dispatch fails; the step fails after, naming it.
+            const failed = [];
             for (const repo of repos) {
-              const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
-                method: "POST",
-                headers: { authorization: `Bearer ${process.env.TOKEN}`, accept: "application/vnd.github+json" },
-                body: JSON.stringify({ event_type: "ds-release", client_payload: { release_sha: process.env.SHA } }),
-              });
-              if (!res.ok) throw new Error(`${repo}: dispatch answered ${res.status}`);
-              console.log(`ds-release → ${repo}`);
+              try {
+                const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+                  method: "POST",
+                  headers: { authorization: `Bearer ${process.env.TOKEN}`, accept: "application/vnd.github+json" },
+                  body: JSON.stringify({ event_type: "ds-release", client_payload: { release_sha: process.env.SHA } }),
+                });
+                if (!res.ok) failed.push(`${repo}: dispatch answered ${res.status}`);
+                else console.log(`ds-release → ${repo}`);
+              } catch (error) {
+                failed.push(`${repo}: ${error.message}`);
+              }
             }
+            if (failed.length) throw new Error(failed.join("; "));
           '
