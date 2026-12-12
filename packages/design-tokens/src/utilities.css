@@ -2244,3 +2244,28 @@
     }
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * TYP-21 (amended 2026-12-12): the two serif steps carry the serif family themselves, so neither
+ * can be worn in sans. Size, leading, tracking and weight come from `--text-opening` and
+ * `--text-quote` in the theme; this adds only the family.
+ * ------------------------------------------------------------------------------------------- */
+
+@utility text-opening {
+  font-family: var(--font-family-serif);
+}
+
+@utility text-quote {
+  font-family: var(--font-family-serif);
+}
+
+/* COL-28: the Check-in card's soft gradient, light and dark from the `check-in-*` stops. Only the
+ * Check-in card on Home wears it. */
+@utility bg-check-in {
+  background-image: linear-gradient(
+    135deg,
+    var(--check-in-from) 0%,
+    var(--check-in-via) 58%,
+    var(--check-in-to) 100%
+  );
+}

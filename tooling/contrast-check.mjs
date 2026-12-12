@@ -76,6 +76,11 @@ const PAIRS = [
   ["sidebar", "sidebar-foreground"],
   ["sidebar-primary", "sidebar-primary-foreground"],
   ["sidebar-accent", "sidebar-accent-foreground"],
+  // COL-28: the Check-in card's ink and secondary ink on each stop of its gradient.
+  ...["check-in-from", "check-in-via", "check-in-to"].flatMap((stop) => [
+    [stop, "check-in-foreground"],
+    [stop, "check-in-muted-foreground"],
+  ]),
 ];
 
 // The secondary-text workhorse carries real copy on every neutral surface, not just its own.

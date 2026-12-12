@@ -50,8 +50,8 @@ metrics declared as per-size `--text-*--line-height` and `--text-*--letter-spaci
 | `text-7xl`        | 72px | 72px        | −0.06em        |
 
 Sizes never move, so a pasted shadcn snippet still renders at the size shadcn drew it.
-`text-page-title` is the one named step (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
-only by `PageHeader`'s title. Two of the
+`text-page-title` is one of three named steps (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
+only by `PageHeader`'s title; the other two are the serif steps below. Two of the
 line-heights get **looser**, not tighter: Tailwind's stock ratios collapse toward 1.0 at display
 sizes, which clips Geist's descenders once negative tracking pulls the glyphs together.
 
@@ -94,7 +94,7 @@ Only an identifier that happens to contain digits stays mono.
 
 ## Weight and roles
 
-There are no named role tokens but one: `text-page-title`, the size of a page's title (TYP-21). `text-h1`…`text-h4`, `text-label`, `text-code`, `text-mono-label`
+There are no named role tokens but three (TYP-21): `text-page-title`, the size of a page's title, and the two serif steps below. `text-h1`…`text-h4`, `text-label`, `text-code`, `text-mono-label`
 and the `text-display-*` tier were utilities that baked size, line-height, weight and tracking
 together; they are replaced by the two or three stock utilities each one stood for — a section
 title is `font-heading text-base font-medium`, a control label is `text-sm font-medium`, inline code is
@@ -122,11 +122,33 @@ does the rest of the hierarchy work.
 never hand-size an `h1`. Below it, a section is `font-heading text-base font-medium` and a group
 label inside a list or a menu is `text-xs font-medium text-muted-foreground`.
 
+### The serif
+
+Geist Serif is an accent with two uses, never running text. Each has its own step, and each step
+carries the serif family itself, so it is never worn in sans. Geist Serif ships one weight, 400.
+
+| Step           | Size / line | Tracking | Its one use                                                                  |
+| -------------- | ----------- | -------- | ---------------------------------------------------------------------------- |
+| `text-opening` | 34/40       | −0.02em  | Home's opening (`HomeOpening`); 30/36 under 640px with `max-sm:` stock sizes |
+| `text-quote`   | 22/30       | 0        | The thought for the day on its card (`ForYouTodayCard`)                      |
+
+<div className="not-prose flex flex-col gap-4 rounded-card border p-6">
+  <p className="text-opening text-foreground">
+    Good morning. Three things need you today.
+  </p>
+  <p className="text-quote text-muted-foreground">
+    Make it work, make it right, make it fast.
+  </p>
+</div>
+
+The thought for the day on its own page is `font-serif text-3xl leading-10` (30/40): stock sizes,
+no third step.
+
 ## Font tokens
 
 - `--font-family-sans` → Geist (UI + prose)
 - `--font-family-mono` → Geist Mono (code and identifiers; numbers use `tabular-nums` in Geist)
-- `--font-family-serif` → **Newsreader** serif accent (display emphasis and pull-quotes only, never running text)
+- `--font-family-serif` → **Geist Serif** accent (Home's opening and the thought for the day, never running text)
 - `--font-family-display` → Geist display tier (a split token so a display face can be retuned independently)
 
 Use the `font-sans`, `font-mono`, `font-serif`, `font-heading` (bridged from `--font-family-sans`)
@@ -135,8 +157,7 @@ Geist Pixel flourish were deleted with the marketing layer.
 
 ## Font loading
 
-**One path: `next/font/google`.** Load Geist, Geist Mono (and Newsreader, if you use the serif
-accent) through `next/font/google`, which self-hosts the subset woff2 at build time — so the app
+**One path: `next/font`.** Load Geist and Geist Mono through `next/font/google`, which self-hosts the subset woff2 at build time — so the app
 serves every face itself: no render-blocking external request, no layout shift, and the fonts work
 offline. The [Quickstart](/docs/guides/quickstart) and [Theming](/docs/guides/theming) snippets are
 this same setup:
@@ -161,6 +182,9 @@ the runtime font tokens in your global stylesheet (with system fallbacks):
   --font-family-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 ```
+
+An app that shows the serif loads Geist Serif from the `geist` package (`geist/font/serif/regular`,
+the one regular face) and binds it to `--font-family-serif` the same way.
 
 <Callout type="info">
   This is the **one-file override** point: a consuming app supplies its own
