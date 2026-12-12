@@ -9,17 +9,17 @@ commands derive affected scope from the working tree and are optional feedback.
 ## 1. Node
 
 **You do not have to do anything.** pnpm owns the Node version: `devEngines.runtime` in
-`package.json` pins **node 24.20.0** with `onFail: download`, pnpm resolves it into `pnpm-lock.yaml`
+`package.json` pins **node 24.24.0** with `onFail: download`, pnpm resolves it into `pnpm-lock.yaml`
 with a per-platform checksum, downloads it once, and runs every script — every gate — with it,
 whatever Node is on your PATH.
 
 ```bash
 node -v            # whatever your shell has; it does not matter
-pnpm exec node -v  # v24.20.0 — what `pnpm verify` and CI actually run
+pnpm exec node -v  # v24.24.0 — what `pnpm verify` and CI actually run
 ```
 
 If those two differ, that is correct and expected. On the development Mac they read v25.9.0 and
-v24.20.0 respectively.
+v24.24.0 respectively.
 
 This replaces a claim that was never true. Until 2026-09-09 this runbook said `.node-version` was
 enforced by `engine-strict`; it was not — `engine-strict` checks `package.json` `engines`, which read

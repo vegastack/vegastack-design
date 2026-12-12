@@ -30,7 +30,9 @@ export const STALE_CLAIMS = [
 
 // Only the CONSUMER-FACING surfaces — the agent skills and the published docs content (commands a
 // consumer actually runs). Internal planning/ledger/research notes under docs/ are out of scope.
-const SCAN_DIRS = [join(ROOT, "skills"), join(ROOT, "apps/docs/content")];
+// The public skills live in packages/design/skills (their one copy since 12-12-2026).
+const SKILL_DIRS = [join(ROOT, "skills"), join(ROOT, "packages/design/skills")];
+const SCAN_DIRS = [...SKILL_DIRS, join(ROOT, "apps/docs/content")];
 const PUBLIC_DOCS_DIR = join(ROOT, "apps/docs/content/docs");
 const INTERNAL_DOCS_DIR = join(ROOT, "apps/docs/content/internal");
 const DOCS_GLOBAL_CSS = join(ROOT, "apps/docs/app/global.css");
@@ -42,7 +44,7 @@ const CONTRACTS = join(ROOT, "packages/ui/component-contracts.json");
 // fixtures from the preview barrel, so a skipped visual `describe` — in a test, or in an authoring
 // skill that teaches the workflow — leaves a component with NO active behaviour coverage while
 // reading as covered. Reject it, scoped to the browser tests plus the skill markdown.
-const VISUAL_SCAN_DIRS = [join(ROOT, "packages/ui/test"), join(ROOT, "skills")];
+const VISUAL_SCAN_DIRS = [join(ROOT, "packages/ui/test"), ...SKILL_DIRS];
 const VISUAL_EXT = /\.(md|mdx|ts|tsx|mts|cts|js|mjs|cjs|jsx)$/;
 // A SKIPPED visual describe — `describe.skip(`, `test.describe.skip(`, `it.skip(` style calls.
 const SKIPPED_DESCRIBE_RE = /\b(?:test\.|it\.)?describe\.skip\s*\(/g;

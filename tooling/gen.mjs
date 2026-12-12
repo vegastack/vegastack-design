@@ -21,7 +21,6 @@ const steps = [
   ["registry", ["pnpm", "-s", "registry:build"]],
   ["contract-derived surfaces", ["node", "tooling/sync-component-derived.mjs"]],
   ["design.md surfaces", ["node", "tooling/sync-design-md.mjs"]],
-  ["package skills", ["node", "tooling/sync-package-skills.mjs"]],
   ["email tokens", ["node", "tooling/generate-email-tokens.mjs"]],
   ["toaster mirror", ["node", "tooling/sync-toaster-mirror.mjs"]],
   ["docs changelog", ["node", "tooling/sync-changelog.mjs"]],

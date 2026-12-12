@@ -1817,7 +1817,7 @@ Three things this document deliberately does **not** contain:
 | CLI flags    | `--pointer` (INT-1), `--rtl` (logical properties throughout)       | the pull manifest                                                     |
 | Colour base  | `neutral`, shadcn's own values                                     | the token sources, `verify-theme-parity`                              |
 | Fonts        | Geist Sans + Geist Mono (TYP-10)                                   | the preset                                                            |
-| Runtime      | Next 16 · React 19 · Tailwind v4 · Node 24.20.0 · TypeScript 6.0.3 | `package.json`, the pnpm catalog                                      |
+| Runtime      | Next 16 · React 19 · Tailwind v4 · Node 24.24.0 · TypeScript 6.0.3 | `package.json`, the pnpm catalog                                      |
 
 `vendor/shadcn/4.21.0/` is the pristine upstream tree — components, blocks, CSS, `components.json`
 and a per-component docs cache — committed, hashed file by file in its own `manifest.json`, and
