@@ -1,6 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { SourceMark, SourcePopover } from "./source-mark";
 
@@ -71,4 +71,54 @@ test("the mark is a button named Source that opens the card on focus", async () 
     .element(screen.getByRole("button", { name: "Source" }))
     .toHaveFocus();
   await expect.element(screen.getByText("Low confidence")).toBeVisible();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/** A touch screen: `(pointer: coarse)` matches. */
+function coarsePointer() {
+  const real = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    query === "(pointer: coarse)"
+      ? ({
+          matches: true,
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        } as MediaQueryList)
+      : real(query),
+  );
+}
+
+test("on touch a tap opens the card as a popover; a second tap and Escape close it", async () => {
+  coarsePointer();
+  const screen = await render(
+    <p>
+      Pune <SourceMark by="Sales agent" confidence="low" sources={SOURCES} />
+    </p>,
+  );
+  const mark = screen.getByRole("button", { name: "Source" });
+  await expect.element(mark).toHaveAttribute("aria-expanded", "false");
+  await mark.click();
+  await expect.element(mark).toHaveAttribute("aria-expanded", "true");
+  const controls = mark.element().getAttribute("aria-controls");
+  expect(controls).toBeTruthy();
+  expect(document.getElementById(controls!)?.textContent).toContain(
+    "Low confidence",
+  );
+  await expectNoA11yViolations(document.body);
+  await mark.click();
+  await expect.element(mark).toHaveAttribute("aria-expanded", "false");
+  // By keyboard: Enter opens, Escape closes.
+  (mark.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(mark).toHaveAttribute("aria-expanded", "true");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(mark).toHaveAttribute("aria-expanded", "false");
 });

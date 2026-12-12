@@ -66,3 +66,29 @@ test("no roll-up switch unless offered; disabled turns the chips off", async () 
     .element(screen.getByRole("button", { name: "Tasks" }))
     .toBeDisabled();
 });
+
+test("the date reads Any date while unset and Date: once a range is chosen", async () => {
+  const screen = await render(
+    <ActivityFilters types={TYPES} value={VALUE} onChange={() => {}} />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Any date" }))
+    .toBeVisible();
+  await screen.rerender(
+    <ActivityFilters
+      types={TYPES}
+      value={{
+        ...VALUE,
+        range: {
+          from: new Date(2026, 11, 7),
+          to: new Date(2026, 11, 13),
+          preset: "thisWeek",
+        },
+      }}
+      onChange={() => {}}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Date: This week" }))
+    .toBeVisible();
+});

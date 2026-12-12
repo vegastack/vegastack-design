@@ -21792,9 +21792,11 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/hover-card",
+        "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/source-list"
+        "@vegastack/source-list",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {

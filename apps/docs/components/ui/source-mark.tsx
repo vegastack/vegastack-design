@@ -1,4 +1,4 @@
-// @vegastack source-mark@0.169.0 sha256-uDSj6Rj26uKeJiYppJJudlChEp20BAGmufBGlIJ6z84=
+// @vegastack source-mark@0.169.0 sha256-gS95LT8bC5eIz5KONn8ZRhcbOEnpa0NMEgJ+HCo0Qpc=
 
 "use client";
 
@@ -19,13 +19,19 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { DateTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteIcon } from "@/components/ui/source-list";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 
 /* ---
-`SourceMark` is the small ✦ after a value an agent or a source filled. Hover or focus it (tap it on
-touch) for `SourcePopover`: who filled it and how sure it is, then each source — its icon, its name
+`SourceMark` is the small ✦ after a value an agent or a source filled. Hover or focus it (with a
+mouse; on touch a tap opens it in a popover) for `SourcePopover`: who filled it and how sure it is, then each source — its icon, its name
 and date, and the quote it was read from. A value a person typed carries no mark: the host doesn't
 render one. The host leaves `quote` out for a reader who can't open the source.
 --- */
@@ -195,8 +201,9 @@ export interface SourceMarkProps extends SourcePopoverProps {
 }
 
 /**
- * `SourceMark` — the 14px ✦ after a filled value, a button named "Source". Hover or focus opens
- * the value's `SourcePopover` in a hover card; a tap toggles it on touch.
+ * `SourceMark` — the 14px ✦ after a filled value, a button named "Source". With a mouse, hover or
+ * focus opens the value's `SourcePopover` in a hover card; on touch (a coarse pointer) a tap opens
+ * it in a popover, the button reporting it expanded, and a tap outside or Escape closes it.
  *
  * @example
  * <span>Pune <SourceMark by="Sales agent" confidence="medium" sources={sources} /></span>
@@ -207,33 +214,41 @@ export function SourceMark({
   ...popover
 }: SourceMarkProps) {
   const labels = { ...DEFAULT_LABELS, ...popover.labels };
+  const coarse = useMediaQuery("(pointer: coarse)");
   const [open, setOpen] = React.useState(false);
   const onOpenChange = (next: boolean) => {
     setOpen(next);
     onOpenChangeProp?.(next);
   };
+  const trigger = (
+    <Button
+      variant="ghost"
+      size="icon-xs"
+      aria-label={labels.mark}
+      data-slot="source-mark"
+      className={cn("-my-1 align-middle text-muted-foreground", className)}
+    />
+  );
+  const mark = <Sparkles aria-hidden className="size-3.5" />;
+  const body = <SourcePopover {...popover} />;
+  if (coarse)
+    return (
+      <Popover open={open} onOpenChange={onOpenChange}>
+        <PopoverTrigger render={trigger}>{mark}</PopoverTrigger>
+        <PopoverContent
+          align="start"
+          data-slot="source-mark-popover"
+          aria-label={labels.mark}
+        >
+          {body}
+        </PopoverContent>
+      </Popover>
+    );
   return (
     <HoverCard open={open} onOpenChange={onOpenChange}>
-      <HoverCardTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={labels.mark}
-            data-slot="source-mark"
-            className={cn(
-              "-my-1 align-middle text-muted-foreground",
-              className,
-            )}
-            // A tap on touch opens and closes it; hover and focus open it on their own.
-            onClick={() => onOpenChange(!open)}
-          />
-        }
-      >
-        <Sparkles aria-hidden className="size-3.5" />
-      </HoverCardTrigger>
+      <HoverCardTrigger render={trigger}>{mark}</HoverCardTrigger>
       <HoverCardContent align="start" className="w-72">
-        <SourcePopover {...popover} />
+        {body}
       </HoverCardContent>
     </HoverCard>
   );

@@ -1,4 +1,6 @@
+import "../../test/geometry.css";
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import {
@@ -105,4 +107,28 @@ test("the meter fills level bars; the summary shows its skeleton while loading",
       '[data-slot="interaction-summary-skeleton"]',
     ),
   ).not.toBeNull();
+});
+
+test("each band's word, and focus or a tap shows it in the tooltip", async () => {
+  const screen = await render(
+    <p>
+      {([1, 2, 3, 4, 5] as const).map((level) => (
+        <StrengthMeter key={level} level={level} />
+      ))}
+    </p>,
+  );
+  const meters = screen.getByRole("meter").all();
+  expect(meters.map((m) => m.element().getAttribute("aria-valuetext"))).toEqual(
+    ["Very weak", "Weak", "Medium", "Strong", "Very strong"],
+  );
+  await userEvent.tab();
+  await expect.element(meters[0]!).toHaveFocus();
+  // Base UI's tooltip popup is visual-only (no role); the meter's valuetext is what's announced.
+  const tip = () =>
+    document.querySelector('[data-slot="tooltip-content"]')?.textContent;
+  await expect.poll(() => tip()).toBe("Very weak");
+  await userEvent.tab({ shift: true });
+  await meters[3]!.click();
+  await expect.poll(() => tip()).toBe("Strong");
+  await expectNoA11yViolations(screen.container);
 });

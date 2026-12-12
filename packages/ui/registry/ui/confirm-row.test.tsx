@@ -1,4 +1,5 @@
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { ConfirmRow, ConfirmStrip } from "./confirm-row";
@@ -66,13 +67,16 @@ test("each state's words; changed and gone carry their note; the settled ones di
   );
   const screen = await render(row("changed"));
   expect(buttonNames(screen.container)).toEqual(["Dismiss", "Confirm again"]);
+  await expectNoA11yViolations(screen.container);
   await expect
     .element(screen.getByText("The deal moved to Negotiation since."))
     .toBeVisible();
   await screen.rerender(row("gone"));
   expect(buttonNames(screen.container)).toEqual(["Dismiss"]);
+  await expectNoA11yViolations(screen.container);
   await screen.rerender(row("confirmed"));
   expect(buttonNames(screen.container)).toEqual(["Undo"]);
+  await expectNoA11yViolations(screen.container);
   await expect.element(screen.getByText("Confirmed")).toBeVisible();
   expect(
     screen.container.querySelector('[data-slot="confirm-row-note"]'),
@@ -87,6 +91,8 @@ test("each state's words; changed and gone carry their note; the settled ones di
     expect(
       screen.container.querySelector('[data-slot="confirm-row"]')!.className,
     ).toContain("opacity-60");
+    expect(buttonNames(screen.container)).toEqual([]);
+    await expectNoA11yViolations(screen.container);
   }
 });
 
@@ -105,6 +111,7 @@ test("a pending action shows its spinner and turns both buttons off", async () =
   await expect
     .element(screen.getByRole("button", { name: "Dismiss" }))
     .toHaveAttribute("data-disabled");
+  await expectNoA11yViolations(screen.container);
 });
 
 test("the strip: n to confirm, n waiting when read-only, nothing at 0", async () => {
@@ -131,4 +138,48 @@ test("the strip: n to confirm, n waiting when read-only, nothing at 0", async ()
   await screen.rerender(<ConfirmStrip error onRetry={onRetry} />);
   await screen.getByRole("button", { name: "Retry" }).click();
   expect(onRetry).toHaveBeenCalledOnce();
+});
+
+test("by keyboard the row's text opens it; Undo calls back", async () => {
+  const onOpen = vi.fn();
+  const onUndo = vi.fn();
+  const screen = await render(
+    <ConfirmRow
+      title="Stage"
+      onConfirm={() => {}}
+      onDismiss={() => {}}
+      onOpen={onOpen}
+    />,
+  );
+  await userEvent.tab();
+  await expect
+    .element(
+      screen.container.querySelector<HTMLElement>(
+        '[data-slot="confirm-row-body"]',
+      )!,
+    )
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
+  expect(onOpen).toHaveBeenCalledTimes(2);
+  await screen.rerender(
+    <ConfirmRow title="Stage" state="confirmed" onUndo={onUndo} />,
+  );
+  await screen.getByRole("button", { name: "Undo" }).click();
+  expect(onUndo).toHaveBeenCalledOnce();
+});
+
+test("the strip is named while it loads and when it fails, and axe-clean in both", async () => {
+  const screen = await render(<ConfirmStrip loading />);
+  await expect
+    .element(screen.getByRole("region", { name: "Loading changes to confirm" }))
+    .toHaveAttribute("aria-busy", "true");
+  await expectNoA11yViolations(screen.container);
+  await screen.rerender(<ConfirmStrip error onRetry={() => {}} />);
+  await expect
+    .element(
+      screen.getByRole("region", { name: "Couldn't load these changes." }),
+    )
+    .toBeVisible();
+  await expectNoA11yViolations(screen.container);
 });

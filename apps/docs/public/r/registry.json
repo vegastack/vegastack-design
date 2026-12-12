@@ -26345,9 +26345,11 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/hover-card",
+        "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/source-list"
+        "@vegastack/source-list",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -26360,7 +26362,7 @@
         "whenToUse": "A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources.",
         "whenNotToUse": "A value a person typed (no mark), or an answer's web citations (SourceList).",
         "version": "0.169.0",
-        "integrity": "sha256-uDSj6Rj26uKeJiYppJJudlChEp20BAGmufBGlIJ6z84="
+        "integrity": "sha256-gS95LT8bC5eIz5KONn8ZRhcbOEnpa0NMEgJ+HCo0Qpc="
       }
     },
     {
@@ -26426,7 +26428,7 @@
         "whenToUse": "The Activity tab of a company, contact, lead, deal or project.",
         "whenNotToUse": "A list's filters (FilterRow with ListFacet), or choosing a type in Log activity (ActivityTypeChips).",
         "version": "0.169.0",
-        "integrity": "sha256-oa2WRzrcJs3q+3UixhsOq4Sf6mqKaPc80m+isVY5Fgw="
+        "integrity": "sha256-U548muxe1U2xH45lqOSssvRN1ofSNZCXcI/37kv1wUY="
       }
     },
     {
@@ -26461,7 +26463,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.169.0",
-        "integrity": "sha256-Mst2rBvZkyiljbq+7oJJpK/7zd3V0BkH/M7LPRApYDw="
+        "integrity": "sha256-3TseH5sDvEFXMNXoTTEWqltNgh9x1Y+eR9OpexS8Zao="
       }
     },
     {
@@ -26493,7 +26495,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.169.0",
-        "integrity": "sha256-bhHu8astHHN3nMYAHvdqsLGBE1+1aTydtGY0Rc5vtsw="
+        "integrity": "sha256-CihZ49TbPFXlw4nmvZyId7OeQ4Z7OIcz5u8/vwabqvQ="
       }
     },
     {
@@ -26525,7 +26527,7 @@
         "whenToUse": "The one menu button of a company, contact, lead or deal header, beside Log activity.",
         "whenNotToUse": "One value's own actions (ContactValue).",
         "version": "0.169.0",
-        "integrity": "sha256-IebhtLjcNdO3kPIFM+mPv850OZCJwhIzpF18DCHLglI="
+        "integrity": "sha256-fpbBFcIWW0nWfH8NsqcsER0nHcynQjU2yal8MPN/aJE="
       }
     }
   ]

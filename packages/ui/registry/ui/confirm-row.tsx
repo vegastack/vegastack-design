@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.169.0 sha256-bhHu8astHHN3nMYAHvdqsLGBE1+1aTydtGY0Rc5vtsw=
+// @vegastack confirm-row@0.169.0 sha256-CihZ49TbPFXlw4nmvZyId7OeQ4Z7OIcz5u8/vwabqvQ=
 
 "use client";
 
@@ -48,6 +48,8 @@ export interface ConfirmRowLabels {
   toConfirm: (count: number) => string;
   /** The read-only strip's header. @default (n) => `${n} waiting` */
   waiting: (count: number) => string;
+  /** The strip's name while it loads. @default "Loading changes to confirm" */
+  loading: string;
   /** The strip's error line. @default "Couldn't load these changes." */
   error: string;
   /** @default "Retry" */
@@ -65,6 +67,7 @@ const DEFAULT_LABELS: ConfirmRowLabels = {
   already: "Already confirmed",
   toConfirm: (n) => `${n} to confirm`,
   waiting: (n) => `${n} waiting`,
+  loading: "Loading changes to confirm",
   error: "Couldn't load these changes.",
   retry: "Retry",
 };
@@ -341,6 +344,8 @@ export function ConfirmStrip({
     <section
       data-slot="confirm-strip"
       data-state={loading ? "loading" : error ? "error" : undefined}
+      // Named by what it shows: its header, its error line, or the loading words.
+      aria-label={loading ? labels.loading : undefined}
       aria-labelledby={loading ? undefined : headingId}
       aria-busy={loading ? true : undefined}
       className={cn(
@@ -361,7 +366,9 @@ export function ConfirmStrip({
         </>
       ) : error ? (
         <div className="flex min-h-10 items-center gap-2 px-2 text-sm text-destructive-text">
-          <span className="min-w-0 flex-1">{labels.error}</span>
+          <span id={headingId} className="min-w-0 flex-1">
+            {labels.error}
+          </span>
           {onRetry ? (
             <Button variant="ghost" size="xs" onClick={onRetry}>
               {labels.retry}

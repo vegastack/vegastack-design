@@ -59305,7 +59305,9 @@
             "no-quote",
             "loading",
             "error",
-            "no-sources"
+            "no-sources",
+            "touch-popover",
+            "touch-dismiss"
           ],
           "evidence": "packages/ui/registry/ui/source-mark.tsx + packages/ui/registry/ui/source-mark.test.tsx"
         },
@@ -59314,7 +59316,8 @@
           "values": [
             "named-mark",
             "keyboard-open",
-            "browser-accessibility-test"
+            "browser-accessibility-test",
+            "touch-expanded-controls"
           ],
           "evidence": "packages/ui/registry/ui/source-mark.test.tsx"
         },
@@ -59344,7 +59347,9 @@
         "@vegastack/hover-card",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/source-list"
+        "@vegastack/source-list",
+        "@vegastack/popover",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -59379,7 +59384,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["source-mark"]
+              "values": ["source-mark", "source-mark-popover"]
             }
           ],
           "cssVariables": []
@@ -59637,7 +59642,8 @@
             "choose-type",
             "rollup",
             "no-rollup",
-            "disabled"
+            "disabled",
+            "date-label"
           ],
           "evidence": "packages/ui/registry/ui/activity-filters.tsx + packages/ui/registry/ui/activity-filters.test.tsx"
         },
@@ -59885,7 +59891,8 @@
             "connections",
             "strongest-first",
             "empty",
-            "loading"
+            "loading",
+            "strength-words"
           ],
           "evidence": "packages/ui/registry/ui/interaction-summary.tsx + packages/ui/registry/ui/interaction-summary.test.tsx"
         },
@@ -59894,7 +59901,9 @@
           "values": [
             "meter-valuetext",
             "connections-heading",
-            "browser-accessibility-test"
+            "browser-accessibility-test",
+            "meter-focus",
+            "meter-tap"
           ],
           "evidence": "packages/ui/registry/ui/interaction-summary.test.tsx"
         },
@@ -60117,7 +60126,8 @@
             "strip",
             "strip-read-only",
             "strip-empty",
-            "strip-error"
+            "strip-error",
+            "strip-loading"
           ],
           "evidence": "packages/ui/registry/ui/confirm-row.tsx + packages/ui/registry/ui/confirm-row.test.tsx"
         },
@@ -60126,7 +60136,9 @@
           "values": [
             "only-two-buttons",
             "keyboard-open",
-            "browser-accessibility-test"
+            "browser-accessibility-test",
+            "named-strip",
+            "each-state-axe"
           ],
           "evidence": "packages/ui/registry/ui/confirm-row.test.tsx"
         },
@@ -60290,13 +60302,19 @@
             "copy",
             "do-not-contact",
             "nothing",
-            "disabled"
+            "disabled",
+            "load-failure-fallback"
           ],
           "evidence": "packages/ui/registry/ui/contact-menu.tsx + packages/ui/registry/ui/contact-menu.test.tsx"
         },
         "accessibility": {
           "status": "covered",
-          "values": ["menu-links", "browser-accessibility-test"],
+          "values": [
+            "menu-links",
+            "browser-accessibility-test",
+            "open-menu-axe",
+            "disabled-trigger"
+          ],
           "evidence": "packages/ui/registry/ui/contact-menu.test.tsx"
         },
         "visual": {

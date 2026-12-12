@@ -1,4 +1,4 @@
-// @vegastack contact-menu@0.169.0 sha256-IebhtLjcNdO3kPIFM+mPv850OZCJwhIzpF18DCHLglI=
+// @vegastack contact-menu@0.169.0 sha256-fpbBFcIWW0nWfH8NsqcsER0nHcynQjU2yal8MPN/aJE=
 
 "use client";
 
@@ -23,15 +23,20 @@ and Email away; Copy stays. With nothing to show there is no button. Each choice
 first (`onAction`), so it can preselect Log activity's type; Call, WhatsApp and Email are links.
 
 The phone formatting (libphonenumber's metadata) loads after the button mounts, never on the
-page's first paint; until it lands a number reads as stored.
+page's first paint; until it lands, or if it fails to load, a number reads as stored.
 --- */
 
 type ContactValues = typeof import("@/lib/contact-values");
 let contactValues: ContactValues | null = null;
-let contactValuesLoad: Promise<ContactValues> | null = null;
+let contactValuesLoad: Promise<ContactValues | null> | null = null;
+/** Loads the formatting once; a failed load resolves `null` and is forgotten, so a later mount retries. */
 function loadContactValues() {
   contactValuesLoad ??= import("@/lib/contact-values").then(
     (module) => (contactValues = module),
+    () => {
+      contactValuesLoad = null;
+      return null;
+    },
   );
   return contactValuesLoad;
 }
@@ -139,8 +144,8 @@ export function ContactMenu({
   React.useEffect(() => {
     if (!hasPhones || contactValues) return;
     let live = true;
-    void loadContactValues().then(() => {
-      if (live) setLoaded(true);
+    void loadContactValues().then((module) => {
+      if (live && module) setLoaded(true);
     });
     return () => {
       live = false;

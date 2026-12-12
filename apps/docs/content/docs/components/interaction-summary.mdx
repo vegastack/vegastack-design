@@ -59,7 +59,7 @@ opening a record's page is not an interaction: the host counts, the parts draw.
 
 ### Strength
 
-Five rising bars, the band's count filled; hover one for its word.
+Five rising bars, the band's count filled; hover, focus or tap one for its word.
 
 <ComponentPreview
   name="interactionSummaryStrength"
@@ -111,7 +111,8 @@ Five rising bars, the band's count filled; hover one for its word.
 ## Accessibility
 
 - A `StrengthMeter` is `role="meter"` named "Strength", its value 1–5 and its `aria-valuetext` the
-  band ("Strong"), so the word is read without the tooltip.
+  band ("Strong"), so the word is read without the tooltip. It is a tab stop: focus shows the
+  word in its tooltip, and so does a tap on touch.
 - Connections is a section under its own heading; the counts strip is a description list.
 
 <StatesTested name="interaction-summary" />

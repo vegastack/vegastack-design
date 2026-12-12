@@ -30,8 +30,8 @@ import { SourceMark } from "@/components/ui/source-mark";
 ```
 
 A value on a Company, Contact, lead, deal or Project that an agent, a business card, an email, a
-recording, a web page or a provider filled carries a ✦ after it. Hover or focus it, or tap it on
-touch, for its Source: "Sales agent · Medium confidence", then one box per source with its icon, its
+recording, a web page or a provider filled carries a ✦ after it. Hover or focus it with a mouse, or
+tap it on touch (where it opens as a popover), for its Source: "Sales agent · Medium confidence", then one box per source with its icon, its
 name and date, and the words it was read from in italics. A value a person typed has no mark: the
 host renders none. For a reader who can't open the source (a private email, a recording they aren't
 in), the host leaves `quote` out and the box shows only the name and date.
@@ -94,7 +94,9 @@ A business card, a recording, a provider; a web page shows its site's icon, the 
 
 ## Accessibility
 
-- The mark is a button named "Source"; hover, keyboard focus and a tap open the card.
+- The mark is a button named "Source". With a mouse, hover and keyboard focus open the card; on
+  touch it is a popover trigger (`aria-expanded`, `aria-controls`): a tap opens it, a tap outside or
+  Escape closes it.
 - The card is supplementary: what it says is also reachable where the value's history is shown.
 
 | Key               | Action                   |

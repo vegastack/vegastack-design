@@ -27,6 +27,11 @@ test("one number: Call and WhatsApp as links, with the extension in tel: only", 
   await expect
     .element(page.getByRole("menuitem", { name: "Copy 098765 43210 ext. 12" }))
     .toBeVisible();
+  // axe with the menu open: its items, groups and the trigger's expanded state.
+  await expect
+    .element(screen.getByRole("button", { name: "Contact" }))
+    .toHaveAttribute("aria-expanded", "true");
+  await expectNoA11yViolations(document.body);
   await page.getByRole("menuitem", { name: "Copy vikram@abc.in" }).click();
   expect(onAction).toHaveBeenCalledWith({
     kind: "copy",
@@ -67,4 +72,18 @@ test("Do not contact leaves only Copy; nothing to show renders nothing", async (
     expect(item.element().textContent).toMatch(/^Copy /);
   await screen.rerender(<ContactMenu />);
   expect(screen.container.querySelector("button")).toBeNull();
+});
+
+test("disabled: the trigger is disabled and opens nothing", async () => {
+  const screen = await render(
+    <ContactMenu
+      disabled
+      phones={[{ e164: "+919876543210", homeCountry: "IN" }]}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Contact" });
+  await expect.element(trigger).toBeDisabled();
+  await trigger.click({ force: true });
+  expect(page.getByRole("menu").elements()).toHaveLength(0);
+  await expectNoA11yViolations(screen.container);
 });

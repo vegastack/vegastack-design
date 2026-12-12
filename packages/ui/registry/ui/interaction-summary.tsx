@@ -1,4 +1,4 @@
-// @vegastack interaction-summary@0.169.0 sha256-Mst2rBvZkyiljbq+7oJJpK/7zd3V0BkH/M7LPRApYDw=
+// @vegastack interaction-summary@0.169.0 sha256-3TseH5sDvEFXMNXoTTEWqltNgh9x1Y+eR9OpexS8Zao=
 
 "use client";
 
@@ -94,7 +94,7 @@ export interface StrengthMeterProps {
 
 /**
  * `StrengthMeter` — five rising 3px bars, `level` of them filled; a `meter` whose value reads
- * Very weak → Very strong, the word in a tooltip on hover.
+ * Very weak → Very strong, the word in a tooltip on hover, keyboard focus or a tap.
  *
  * @example
  * <StrengthMeter level={4} />
@@ -106,11 +106,15 @@ export function StrengthMeter({
 }: StrengthMeterProps) {
   const labels = labelsOf(labelsProp);
   const word = labels.levels[level - 1] ?? labels.levels[0];
+  const [open, setOpen] = React.useState(false);
   return (
-    <Tooltip>
+    <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
         render={
           <span
+            // A tab stop so the word is reachable by keyboard; a tap shows it on touch.
+            tabIndex={0}
+            onClick={() => setOpen((was) => !was)}
             role="meter"
             aria-label={labels.strength}
             aria-valuemin={1}
@@ -120,7 +124,7 @@ export function StrengthMeter({
             data-slot="strength-meter"
             data-level={level}
             className={cn(
-              "inline-flex h-3 shrink-0 items-end gap-0.5",
+              "relative inline-flex h-3 shrink-0 items-end gap-0.5 rounded-mark before:absolute before:-inset-x-2 before:-inset-y-1.5 before:content-['']",
               className,
             )}
           />

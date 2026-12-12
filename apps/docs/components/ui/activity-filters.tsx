@@ -1,4 +1,4 @@
-// @vegastack activity-filters@0.169.0 sha256-oa2WRzrcJs3q+3UixhsOq4Sf6mqKaPc80m+isVY5Fgw=
+// @vegastack activity-filters@0.169.0 sha256-U548muxe1U2xH45lqOSssvRN1ofSNZCXcI/37kv1wUY=
 
 "use client";
 
@@ -51,7 +51,9 @@ export interface ActivityFiltersLabels {
   changes: string;
   /** The people facet. @default "Teammate" */
   teammate: string;
-  /** The date facet. @default "Date" */
+  /** The date facet while unset. @default "Any date" */
+  anyDate: string;
+  /** The date facet's name once a range is chosen ("Date: This week"). @default "Date" */
   date: string;
 }
 
@@ -62,6 +64,7 @@ const DEFAULT_LABELS: ActivityFiltersLabels = {
   tasks: "Tasks",
   changes: "Changes",
   teammate: "Teammate",
+  anyDate: "Any date",
   date: "Date",
 };
 
@@ -175,7 +178,7 @@ export function ActivityFilters({
             disabled={disabled}
           />
           <DateRangeFilter
-            label={labels.date}
+            label={value.range ? labels.date : labels.anyDate}
             value={value.range}
             onValueChange={(range) => set({ range })}
             disabled={disabled}
