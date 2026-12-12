@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 New **Home**: Home's parts, built once. `HomeFrame` lays Home out in two columns when its frame is wider than 860px — the opening, the composer and Your work scrolling on the left; the Check-in card, quick actions, Today, My reports and For you today in a 304px column that stays — and one column in that order below, on container queries. `HomeOpening` sets the opening in Geist Serif (`text-opening`), or the greeting in sans. `HomeForYouCount` is the "`{n}` in For you" line. `WorkList` and `WorkCard` are Your work: one list whose cards open in place, with their answers (`AnswerPair` or `RespondMenu`), Snooze, Discuss with your Assistant, Not useful and Don't show this kind, and "You're all caught up" when empty. `CheckInCard` is the one card on `bg-check-in`, with its streak, a moment's question and the Speak or type row. `TodayList`, `ReportsList`, `ForYouTodayList` and `ForYouTodayCard` (A win, Goal, Tip for you, What's new, Thought for the day in `text-quote`) complete it.

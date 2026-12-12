@@ -26028,6 +26028,45 @@
       }
     },
     {
+      "name": "home",
+      "type": "registry:ui",
+      "title": "Home",
+      "description": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the serif HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-chip",
+        "@vegastack/link-provider",
+        "@vegastack/list-error",
+        "@vegastack/record-chip",
+        "@vegastack/respond",
+        "@vegastack/skeleton",
+        "@vegastack/snooze-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/home.tsx",
+          "type": "registry:ui",
+          "target": "@ui/home.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
+        "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
+        "version": "0.167.0",
+        "integrity": "sha256-kLAGx8w2XediXqA2Z1A0mFTpmlyzCeiGxOUFKpRkjjY="
+      }
+    },
+    {
       "name": "respond",
       "type": "registry:ui",
       "title": "Respond",

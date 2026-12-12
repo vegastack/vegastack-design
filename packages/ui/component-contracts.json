@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 873,
-    "components": 270,
+    "totalRegistryItems": 874,
+    "components": 271,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 48,
     "Navigation/layout": 27,
     "Overlays": 26,
-    "Data display": 70,
+    "Data display": 71,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 55,
@@ -236,6 +236,7 @@
       "quick-actions",
       "streak-count",
       "list-error",
+      "home",
       "contact-value",
       "country-flag"
     ],
@@ -58320,6 +58321,578 @@
             {
               "name": "data-slot",
               "values": ["list-error"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "home",
+      "registryType": "registry:ui",
+      "title": "Home",
+      "summary": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the serif HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
+      "status": "stable",
+      "since": "0.167.0",
+      "family": "data-display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/home.tsx"],
+      "publicSymbols": [
+        {
+          "name": "HomeFrame",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HomeFrame does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "HomeOpening",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HomeOpening does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "HomeForYouCount",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HomeForYouCount does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "WorkList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "WorkList does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "WorkCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "WorkCard does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "WorkCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "WorkCardSkeleton does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "CheckInCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "CheckInCard does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "TodayList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "TodayList does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "ReportsList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ReportsList does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "ForYouTodayList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ForYouTodayList does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "ForYouTodayCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ForYouTodayCard does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "ForYouTodayCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ForYouTodayCardSkeleton does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "HomeSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HomeFrameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HomeOpeningProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HomeForYouCountProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardFact",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardSnooze",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "CheckInMoment",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "CheckInCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TodayItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TodayListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReportItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReportPerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReportsListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ForYouTodayListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ForYouTodayKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ForYouTodayCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No variant scale; cards vary by kind (their tile and label) and For you today's by size."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structure: a 304px rail, 60px card rows, a 40px mic."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "closed",
+            "open",
+            "answers-pair",
+            "answers-respond",
+            "pending",
+            "error",
+            "leaving",
+            "loading",
+            "empty",
+            "more",
+            "moment",
+            "disabled",
+            "stale",
+            "failed",
+            "narrow-line"
+          ],
+          "evidence": "packages/ui/registry/ui/home.tsx + packages/ui/registry/ui/home.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "disclosure",
+            "named-menu",
+            "labeled",
+            "headed-sections",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/home.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "default",
+            "open",
+            "warn",
+            "at-risk",
+            "check-in-gradient",
+            "serif-opening",
+            "plain-opening"
+          ],
+          "evidence": "packages/ui/registry/ui/home.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["frame-width"],
+        "rationale": "Container queries on the named home-frame container: two columns over 860px, one column with order below, For you today a sideways row at 520px and below; the opening steps to 30/36 under 640px."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["tokenized CSS transition"],
+        "reducedMotion": {
+          "status": "inherited-global",
+          "rationale": "CSS animation/transition reduction is enforced by packages/design-tokens/src/base.css; component-specific JS engines require an intrinsic branch instead.",
+          "evidence": "packages/design-tokens/src/base.css#prefers-reduced-motion"
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/home",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-chip",
+        "@vegastack/link-provider",
+        "@vegastack/list-error",
+        "@vegastack/record-chip",
+        "@vegastack/respond",
+        "@vegastack/skeleton",
+        "@vegastack/snooze-menu"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/home.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "home",
+      "dataAttributes": {
+        "HomeFrame": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "home-frame",
+                "home-frame-aside",
+                "home-frame-aside-scroll",
+                "home-frame-grid",
+                "home-frame-main",
+                "home-frame-work"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HomeOpening": {
+          "attributes": [
+            {
+              "name": "data-plain",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "home-opening",
+                "home-opening-by",
+                "home-opening-skeleton",
+                "home-opening-status",
+                "home-opening-text"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HomeForYouCount": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["home-for-you-count"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "WorkList": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "work-list",
+                "work-list-empty",
+                "work-list-items",
+                "work-list-more"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "WorkCard": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-leaving",
+              "values": [""]
+            },
+            {
+              "name": "data-open",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "work-card",
+                "work-card-body",
+                "work-card-chevron",
+                "work-card-facts",
+                "work-card-foot",
+                "work-card-head",
+                "work-card-meta",
+                "work-card-tile",
+                "work-card-trigger"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "WorkCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["work-card-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CheckInCard": {
+          "attributes": [
+            {
+              "name": "data-moment",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "check-in-card",
+                "check-in-card-input",
+                "check-in-card-speak",
+                "check-in-card-streak",
+                "check-in-card-type"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TodayList": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["today-item"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ReportsList": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["reports-item", "reports-person"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ForYouTodayList": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["for-you-today", "for-you-today-cards"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ForYouTodayCard": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-leaving",
+              "values": [""]
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["for-you-today-card", "for-you-today-quote"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ForYouTodayCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["for-you-today-card-skeleton"]
             }
           ],
           "cssVariables": []

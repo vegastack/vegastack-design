@@ -2056,6 +2056,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
+- **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — serif only on the opening and the
+  thought; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
+  list with one card open, so Home has one filled button. The frame reads its own width (a container
+  query): two columns with a right column that stays over 860px, one column below.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant
   variants, with no `@tailwindcss/typography`. `MarkdownView` and `TextEdit` both wear it, so rendered
   rich text is identical in both. Because it is descendant-expressed, an element-level class on a
