@@ -1,4 +1,4 @@
-// @vegastack person-name@0.163.0 sha256-daNvR8/devhhTZAex3A8JJGuvUxpO0uL3b7Shr3w+6U=
+// @vegastack person-name@0.165.0 sha256-fEB6up0uUoaxnU4ypgLWKvKFZpFVZPgvQDQvU06kpVo=
 
 /**
  * Names as plain text — for the places that can't draw `PersonName` or `AgentName`: a notice's

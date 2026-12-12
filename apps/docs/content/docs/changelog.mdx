@@ -10,6 +10,45 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.165.0] — December 12, 2026
+
+### 🧩 New components
+
+- New **Home**: Home's parts, built once. `HomeFrame` lays Home out in two columns when its frame is wider than 860px — the opening, the composer and Your work scrolling on the left; the Check-in card, quick actions, Today, My reports and For you today in a 304px column that stays — and one column in that order below, on container queries. `HomeOpening` sets the opening in Geist Serif (`text-opening`), or the greeting in sans. `HomeForYouCount` is the "`{n}` in For you" line. `WorkList` and `WorkCard` are Your work: one list whose cards open in place, with their answers (`AnswerPair` or `RespondMenu`), Snooze, Discuss with your Assistant, Not useful and Don't show this kind, and "You're all caught up" when empty. `CheckInCard` is the one card on `bg-check-in`, with its streak, a moment's question and the Speak or type row. `TodayList`, `ReportsList`, `ForYouTodayList` and `ForYouTodayCard` (A win, Goal, Tip for you, What's new, Thought for the day in `text-quote`) complete it.
+  [`cd9198c`](https://github.com/VegaStack/vegastack-design/commit/cd9198c)
+- Agents on tasks. **`AgentState` is four states**: `queued`, `working`, `needs-you`, `done` — `none`, `not-started`, `quiet`, `question`, `approval`, `paused`, `failed`, `blocked`, `no-action` and `stopped` are gone (no agent is no badge: render nothing). Working draws the bolt loader; only Needs you rings an avatar; `AgentPanel` shows a Needs you card's reason (a question, an approval, a failure, a missing access, a pause or a stop) from the props given, and drops `lastUpdateAt` with the `noUpdate` labels. New `mostUrgentAgentState`. New **Contributor Row**: `ContributorRow`, one Contributor on a task — a person, or an agent with its state, "After Scout" and Start now while queued, its status line and remove — and `ContributorSummary`, the task's line about its agents. `MessageHandoff` is now `MessageAsk`; `chat-message-parts` exports `ASK_AGENT_TOOL` (`vegastack__ask_agent`), which replaces `vegastack__hand_off`; `RunStepKind` `handoff` is now `ask` ("Asked"), and an `approval` step reads "Asked permission". `CommentThread` gains `owner`, `foldResolved` and `replyNote`, and `resolved.by` may be `null` ("Resolved"). Email kit: `EmailQuote` takes `markdown` and `appUrl` in place of `body`, so a quote keeps bold, lists, links and code; `EmailMarkdown` gains `breaks`.
+  [`cd9198c`](https://github.com/VegaStack/vegastack-design/commit/cd9198c)
+- Dictation parts. `ComposerMic`, the small mic in a composer's actions row before Send: while it listens it is a stop square on the destructive colour with two soft rings that follow the voice, never bars. `ChatComposerHandle` and `TextEditHandle` gain `setInterim`, `commitInterim` and `clearInterim`: words not yet settled show at the caret in muted italic, are never part of the text, a send or the undo history, and become normal text when settled. New **Check-in Mic**: `CheckInMic`, the 64px mic of a check-in with the words above it as they come, "0:07 · Tap to stop and send" under it, and a keyboard switch at rest.
+  [`cd9198c`](https://github.com/VegaStack/vegastack-design/commit/cd9198c)
+- Record parts for Sales and project pages. New **Source Mark** (`SourceMark`, `SourcePopover`): the ✦ after a value an agent or a source filled, opening who filled it, how sure, and each source with its date and quote. New **Touchpoint Item** (`TouchpointItem`, `TouchpointName`, `TouchpointItemSkeleton`): one Activity entry, with no buttons. New **Activity Filters**: the type chips in the workspace's order, Teammate, the date and the roll-up switch. New **Interaction Summary** (`InteractionTiles`, `InteractionCounts`, `ConnectionsList`, `StrengthMeter`): first, last and next, Interactions (90 days), and Connections from strongest, Very weak → Very strong. New **Confirm Row** (`ConfirmRow`, `ConfirmStrip`): a proposed change with Dismiss and Confirm in every state, read-only for people who may not confirm. New **Contact Menu**: the header's Contact ▾, Do not contact leaving only Copy. `ActivityKind` gains the touchpoint kinds (`TouchpointKind`).
+  [`cd9198c`](https://github.com/VegaStack/vegastack-design/commit/cd9198c)
+
+### 🛠 CLI & tooling
+
+- The release workflow tells the web app a release is live (a `ds-release` dispatch after a green deploy), so its design-system pull runs at once.
+  [`1e6ba5e`](https://github.com/VegaStack/vegastack-design/commit/1e6ba5e)
+- The release workflow's `ds-release` dispatch also reaches the desktop app, so its design-system pull runs at once too.
+  [`f29b3cc`](https://github.com/VegaStack/vegastack-design/commit/f29b3cc)
+- The docs site runs on Next.js 16.5.1 (from 16.3.4), with its agent upgrade reminders off.
+  [`063d55b`](https://github.com/VegaStack/vegastack-design/commit/063d55b)
+- PR CI runs as four parallel jobs (static, browser tests, docs build, registry consume) behind the one required `PR quality` check. The docs `next build` now runs on pull requests that change the docs or what they render, the consume proof only when the registry's shape, the CLI or the public packages change, and the checkers' self-tests only when tooling changes (the nightly full suite runs all of them).
+  [`e9b644f`](https://github.com/VegaStack/vegastack-design/commit/e9b644f)
+- The public skills have one source, `packages/design/skills/`, with no committed mirror and no sync step; a package test proves `npm pack` ships every skill file.
+  [`97e9296`](https://github.com/VegaStack/vegastack-design/commit/97e9296)
+- pnpm 11.24.0 and Node 24.24.0, the same versions web uses; Node stays pinned exactly (devEngines and .node-version). Node 24.24.0 carries the security releases since 24.20.0.
+  [`d64ab12`](https://github.com/VegaStack/vegastack-design/commit/d64ab12)
+- Turbo no longer drops its whole cache when any tooling file changes: each task hashes only the tooling scripts it runs.
+  [`8f928c8`](https://github.com/VegaStack/vegastack-design/commit/8f928c8)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.164.0 → 0.165.0.
+
+### ⚠️ Breaking
+
+- Names and their cards are one part, and phones load on demand. **PersonName**, **AgentName**, **AgentCard**, `Agent` and `agentOf` now live in [`person-hover-card`](/docs/components/person-hover-card), with the cards they open, and the `agent-name` item is removed; **PersonBadge** moves from `searchable-select` to `person-avatar`. The card bodies **PersonCard** and **AgentCard** (with `AgentCardLabels`, `AgentCardProps`, `AgentLanyardProps`) move to a new file in the same item, `person-card`, which loads the first time a card opens, so a page of names never downloads them. `person-avatar` no longer imports any of them, so the four files no longer import each other in a loop. **FieldCell** shows and edits phones, emails, URLs and addresses through a new internal file, `field-cell-contact`, loaded the first time such a value is drawn, so a page with none never loads `libphonenumber-js` or the contact inputs; `isValidFieldText` is replaced by `isValidContactText` there (emails and phones). **Toggle** and **ToggleGroup** gain `variant="solid"`: a chosen item is solid ink (a week's day chips), and keyboard focus is a bar in the label's ink across the item's foot, 12:1 or more against the unfocused item. It is not a ring.
+  [`cd9198c`](https://github.com/VegaStack/vegastack-design/commit/cd9198c)
+
 ## [0.164.0] — December 12, 2026
 
 ### 🧩 New components
