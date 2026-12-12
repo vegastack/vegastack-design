@@ -662,9 +662,9 @@ describe("Toggle — API-39: pressed is a fill of its own, never the hover fill"
   });
 });
 
-test("FOC-13: a solid toggle's focus cue is a bar in the label's ink, never a ring, 3:1 or more against its unfocused state", async () => {
-  // A solid pressed fill hides the focus tint (about 1.2:1), so the solid variant draws a bar in
-  // the label's own ink across the chip's foot while it has keyboard focus.
+test("FOC-13: a pressed solid toggle's focus cue is its own fill step, never a ring, 3:1 or more against its unfocused fill", async () => {
+  // A solid pressed fill hides the focus tint (about 1.2:1), so a pressed solid chip steps to
+  // `primary-focus` while it has keyboard focus, with its label still at AA.
   const lum = (color: string) => {
     const [r, g, b] = paintedColor(color)
       .split(",")
@@ -693,14 +693,17 @@ test("FOC-13: a solid toggle's focus cue is a bar in the label's ink, never a ri
       .getByRole("button", { name: "Monday" })
       .element() as HTMLElement;
     const fill = getComputedStyle(toggle).backgroundColor;
-    expect(getComputedStyle(toggle, "::after").height).not.toBe("2px");
     await userEvent.tab();
     expect(toggle).toHaveFocus();
-    const bar = getComputedStyle(toggle, "::after");
-    expect(bar.height).toBe("2px");
-    expect(getComputedStyle(toggle).outlineStyle).toBe("none");
-    expect(getComputedStyle(toggle).boxShadow).toBe("none");
-    expect(ratio(bar.backgroundColor, fill)).toBeGreaterThanOrEqual(3);
+    const focused = getComputedStyle(toggle);
+    expect(focused.outlineStyle).toBe("none");
+    expect(focused.boxShadow).toBe("none");
+    // The fill step is the whole cue: no tint layered over it.
+    expect(focused.backgroundImage).toBe("none");
+    expect(ratio(focused.backgroundColor, fill)).toBeGreaterThanOrEqual(3);
+    expect(
+      ratio(focused.color, focused.backgroundColor),
+    ).toBeGreaterThanOrEqual(4.5);
     screen.unmount();
   }
   document.documentElement.classList.remove("dark");
