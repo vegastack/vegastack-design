@@ -158,6 +158,7 @@ export * from "./media-card";
 export * from "./thumbnail";
 export * from "./qr-code";
 export * from "./brand-logo";
+export * from "./connection-icon";
 export * from "./person-hover-card";
 export * from "./members-stack";
 export * from "./permission-menu";

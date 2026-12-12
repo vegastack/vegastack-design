@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 160,
+    "total": 161,
     "fromExtras": 40
   },
   "items": {
@@ -1283,6 +1283,12 @@
       "family": "data",
       "source": "Regent operator, agent faces, 2026-11-27 (\"Yes, plan both\"; \"Approve, go dark\"; Rounds 1\u20133) \u2014 BRD-13, MOT-15",
       "rationale": "Upstream has no character avatar. The one way an agent is drawn (BRD-13): a family (Pebbles or Dots), a preset character and a palette, Pebble from 40px and the Mini below (the same character, bolder eyes and mouth), nine states, a cue per busy state on the Pebble (thought cloud, gear, speech bubble), CSS-only `motion-face-*` (MOT-15) on an SVG; no patch."
+    },
+    "connection-icon": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent catch-up plan DS-3 (brief:L1357, questions.md \u00a74) \u2014 operator batch approval 12-12-2026 \"Approve, go dark to end\"",
+      "rationale": "Upstream ships no app logo. Ours: the host app's favicon route behind a site check (lib/site), on a tile light in dark mode, with BrandLogo's MCP mark or a lucide plug as the fallback; no patch."
     }
   }
 }

@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 845,
-    "components": 248,
+    "totalRegistryItems": 847,
+    "components": 249,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 31,
+    "libs": 32,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -25,7 +25,7 @@
     "Forms/editing": 40,
     "Navigation/layout": 27,
     "Overlays": 23,
-    "Data display": 62,
+    "Data display": 63,
     "Content/marketing": 14,
     "Shared internals": 6,
     "AI/chat": 53,
@@ -217,7 +217,8 @@
       "health-indicator",
       "meeting-icon",
       "milestone-list",
-      "timeline"
+      "timeline",
+      "connection-icon"
     ],
     "Content/marketing": [
       "alert",
@@ -55824,6 +55825,103 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "connection-icon",
+      "registryType": "registry:ui",
+      "title": "Connection Icon",
+      "summary": "A connected app's logo (Gmail, Slack, GitHub, a custom MCP server) on a 16px or 20px tile that is light in dark mode: the app's site icon through the host's favicon route (iconUrl), MCP's mark (BrandLogo) for a custom MCP server or a plug when there is none or it fails; decorative.",
+      "status": "stable",
+      "since": "0.159.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/connection-icon.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ConnectionIcon",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/connection-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Refs are not part of its contract."
+          }
+        },
+        {
+          "name": "ConnectionIconProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/connection-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "covered",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "default"]
+          }
+        ],
+        "rationale": "sm is a size-4 tile, default a size-5 tile."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "image",
+            "mcp-fallback",
+            "plug-fallback",
+            "failed",
+            "disabled"
+          ],
+          "evidence": "packages/ui/registry/ui/connection-icon.tsx + packages/ui/registry/ui/connection-icon.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["decorative", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/connection-icon.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "sm", "dark-light-tile"],
+          "evidence": "packages/ui/registry/ui/connection-icon.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "A fixed 16px or 20px tile; nothing reflows."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/connection-icon",
+      "registryDependencies": ["@vegastack/brand-logo", "@vegastack/site"],
+      "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.38.0"],
+      "testFiles": ["packages/ui/registry/ui/connection-icon.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "connection-icon",
+      "dataAttributes": {}
     }
   ],
   "animatedIcons": {
@@ -68307,6 +68405,97 @@
       },
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/lib/upload-progress.test.ts"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "site",
+      "registryType": "registry:lib",
+      "title": "Site",
+      "summary": "A site as a bare host name, never an address: normalizeSite, siteOfUrl and siteIconPath, shared by site icons, connection logos and the app's favicon route.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/site.ts"],
+      "publicSymbols": [
+        {
+          "name": "normalizeSite",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/site.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "siteOfUrl",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/site.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "siteIconPath",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/site.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions; the invariant (only a bare public host passes) is proven in site.test.ts."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/lib/site.test.ts"],
       "coverage": {
         "source": "required",
         "test": "required",
