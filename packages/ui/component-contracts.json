@@ -58516,8 +58516,44 @@
           }
         },
         {
-          "name": "WorkCardProps",
+          "name": "WorkCardBaseProps",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardAnswerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardNoAnswerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardAnswers",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkCardProps",
+          "kind": "type",
           "source": "packages/ui/registry/ui/home.tsx",
           "ref": {
             "status": "not-applicable",
@@ -58633,17 +58669,15 @@
             "open",
             "answers-pair",
             "answers-respond",
+            "menu",
             "pending",
-            "error",
             "leaving",
-            "loading",
             "empty",
-            "more",
             "moment",
-            "disabled",
-            "stale",
-            "failed",
-            "narrow-line"
+            "stale-retry",
+            "narrow-disclosure",
+            "frame-order",
+            "count-loading"
           ],
           "evidence": "packages/ui/registry/ui/home.tsx + packages/ui/registry/ui/home.test.tsx"
         },
@@ -58652,8 +58686,8 @@
           "values": [
             "disclosure",
             "named-menu",
+            "inert-leaving",
             "labeled",
-            "headed-sections",
             "browser-accessibility-test"
           ],
           "evidence": "packages/ui/registry/ui/home.test.tsx"
@@ -58725,7 +58759,7 @@
                 "home-frame-aside",
                 "home-frame-aside-scroll",
                 "home-frame-grid",
-                "home-frame-main",
+                "home-frame-top",
                 "home-frame-work"
               ]
             }
@@ -58755,7 +58789,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["home-for-you-count"]
+              "values": ["home-for-you-count", "home-for-you-count-skeleton"]
             }
           ],
           "cssVariables": []
@@ -58792,6 +58826,7 @@
               "name": "data-slot",
               "values": [
                 "work-card",
+                "work-card-answers",
                 "work-card-body",
                 "work-card-chevron",
                 "work-card-facts",

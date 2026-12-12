@@ -61,10 +61,17 @@ reports, Your work, For you today, and nothing sticks; Today and My reports beco
 that shows their rows. Every width rule reads the frame's own width (a container query), so the
 frame follows the width the shell gives it, not the window's.
 
+The frame's DOM is the narrow order, so keyboard focus follows it at every width; wide, the column
+on the right is placed by the grid. For you today is drawn once at each width: at the column's end
+when wide, after Your work when narrow. The column sticks `--home-frame-top` below the scroll
+area's top and is never taller than `--home-frame-height` less that offset; set both on the frame
+(`style={{ "--home-frame-top": "3rem", "--home-frame-height": "calc(100dvh - 3rem)" }}`). They
+default to 0 and the window's height.
+
 The serif is worn in two places only: the opening (`text-opening`, 34/40; 30/36 under 640px) and
 a thought for the day (`text-quote`). The Check-in card is the one highlighted card: nothing else
 on a page wears `bg-check-in`. Your work is one list, and the app keeps one card open at a time,
-so Home has one filled button.
+so Your work shows one filled answer button at a time.
 
 <ComponentPreview name="home" file="components/preview/home.tsx" />
 
@@ -127,9 +134,12 @@ then Not useful and Don't show this kind — the thumbs-down pair. A work card h
 
 ### Pending, failed and loading
 
-A card in flight is `aria-busy` and the pressed button shows its spinner; a failed action says
-"Couldn't do that. Try again." under the buttons; `WorkCardSkeleton` stands in while Your work
-loads. A card that leaves fades and collapses (`leaving`).
+An answer in flight shows its spinner in the pressed button. A menu action in flight (`pending`)
+makes the card `aria-busy`, puts the spinner in the ⋯ button and holds Snooze and the answers until
+it settles. A failed action says "Couldn't do that. Try again." under the buttons; `WorkCardSkeleton`
+stands in while Your work loads. A card that leaves (`leaving`) fades, collapses to nothing and
+leaves the tab order at once (`inert`); a For you today card in the sideways row collapses its
+width.
 
 <ComponentPreview
   name="homeWorkCardStates"
@@ -142,7 +152,8 @@ loads. A card that leaves fades and collapses (`leaving`).
 
 ### The For you line
 
-It always shows, `0 in For you` included; while the count loads a skeleton takes its place.
+It always shows, `0 in For you` included; while the count loads only the number is a skeleton
+and the link keeps its place, named For you.
 
 <ComponentPreview name="homeForYouCount" file="components/preview/home.tsx" />
 
@@ -188,7 +199,17 @@ narrow frame (a `large` card spans both); a row that scrolls sideways at 520px a
 
 <ApiTable path="../../packages/ui/registry/ui/home.tsx" name="WorkListProps" />
 
-<ApiTable path="../../packages/ui/registry/ui/home.tsx" name="WorkCardProps" />
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="WorkCardBaseProps"
+/>
+
+A card with answers takes both `answers` and `onAnswer`; the type refuses one without the other.
+
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="WorkCardAnswerProps"
+/>
 
 <ApiTable
   path="../../packages/ui/registry/ui/home.tsx"
@@ -211,6 +232,7 @@ narrow frame (a `large` card spans both); a row that scrolls sideways at 520px a
 
 - A work card's head is a disclosure button named by its title and line, with `aria-expanded`;
   the whole head opens it, and its Snooze and ⋯ buttons are named.
+- A leaving card is `inert`; a pending card holds its Snooze, ⋯ and answers.
 - Your work, Today and My reports are lists; the frame's Your work and each live list are headed
   sections. In a narrow frame a live list's line is a disclosure that shows its rows.
 - The Check-in card's mic is named Speak; the field-like capsule reads Speak or type.
@@ -228,7 +250,7 @@ narrow frame (a `large` card spans both); a row that scrolls sideways at 520px a
 ## Do / Don't
 
 <DoDont
-  do="Keep one card open in Your work, so Home has one filled button."
+  do="Keep one card open in Your work, so it shows one filled answer button at a time."
   dont="Open several cards at once, or show buttons on a closed card."
 />
 

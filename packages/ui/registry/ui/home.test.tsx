@@ -1,3 +1,4 @@
+import "../../test/geometry.css"; // compiled Tailwind + token theme: the frame lays out as shipped
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
@@ -7,9 +8,12 @@ import {
   CheckInCard,
   ForYouTodayCard,
   HomeForYouCount,
+  HomeFrame,
+  TodayList,
   WorkCard,
   WorkList,
-  type WorkCardProps,
+  type WorkCardAnswers,
+  type WorkCardBaseProps,
 } from "./home";
 import type { RequestAnswer } from "./respond";
 
@@ -26,7 +30,7 @@ const answer = (id: string, label: string): RequestAnswer => ({
 });
 
 /** A card that holds its own open state, as the app does. */
-function Card(props: Partial<WorkCardProps>) {
+function Card(props: Partial<WorkCardBaseProps> & WorkCardAnswers) {
   const [open, setOpen] = React.useState(props.open ?? false);
   return (
     <WorkList>
@@ -38,6 +42,7 @@ function Card(props: Partial<WorkCardProps>) {
         meta="Due today"
         line="Above the 10% limit"
         source={{ label: "Acme quote", href: "/quotes/12" }}
+        {...(props as WorkCardAnswers)}
         {...props}
         open={open}
         onOpenChange={(next) => {
@@ -196,4 +201,134 @@ test("a thought names its topic and offers Less like this", async () => {
   await page.getByRole("menuitem", { name: "Less like this" }).click();
   expect(onLess).toHaveBeenCalledOnce();
   await expectNoA11yViolations(screen.container);
+});
+
+test("the frame's DOM is the narrow reading order; For you today shows once at each width", async () => {
+  const slots = {
+    opening: <p>Opening</p>,
+    composer: <p>Composer</p>,
+    checkIn: <button type="button">Check in</button>,
+    today: <button type="button">Today row</button>,
+    reports: <button type="button">Reports row</button>,
+    work: <button type="button">Work card</button>,
+    forYouToday: <button type="button">For you today card</button>,
+  };
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <HomeFrame {...slots} />
+    </div>,
+  );
+  const names = [...screen.container.querySelectorAll("button")]
+    .filter((el) => el.checkVisibility())
+    .map((el) => el.textContent);
+  expect(names).toEqual([
+    "Check in",
+    "Today row",
+    "Reports row",
+    "Work card",
+    "For you today card",
+  ]);
+
+  await page.viewport(1440, 800);
+  screen.rerender(
+    <div style={{ width: 1200 }}>
+      <HomeFrame {...slots} />
+    </div>,
+  );
+  await expect
+    .poll(() =>
+      [...screen.container.querySelectorAll("button")]
+        .filter((el) => el.checkVisibility())
+        .map((el) => el.textContent),
+    )
+    .toEqual([
+      "Check in",
+      "Today row",
+      "Reports row",
+      "For you today card",
+      "Work card",
+    ]);
+});
+
+test("a narrow live list is one line that shows its rows; a stale one keeps Retry in view", async () => {
+  const onRetry = vi.fn();
+  const onSelect = vi.fn();
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <HomeFrame
+        today={
+          <TodayList
+            summary="1 meeting"
+            stale
+            onRetry={onRetry}
+            items={[
+              {
+                id: "m",
+                kind: "meeting",
+                time: "11:00",
+                title: "Mehta call",
+                onSelect,
+              },
+            ]}
+          />
+        }
+      />
+    </div>,
+  );
+  const line = screen.getByRole("button", { name: /Today/ });
+  await expect.element(line).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByRole("button", { name: /Mehta call/ }).query()).toBeNull();
+  await line.click();
+  await expect.element(line).toHaveAttribute("aria-expanded", "true");
+  await screen.getByRole("button", { name: /Mehta call/ }).click();
+  expect(onSelect).toHaveBeenCalledOnce();
+
+  await expect.element(screen.getByText(/t refresh/)).toBeVisible();
+  await screen.getByRole("button", { name: "Retry" }).click();
+  expect(onRetry).toHaveBeenCalledOnce();
+  await expectNoA11yViolations(screen.container);
+});
+
+test("a pending card holds its actions; a leaving card leaves the tab order", async () => {
+  const screen = await render(
+    <Card
+      open
+      pending
+      answers={[answer("approve", "Approve")]}
+      onAnswer={() => Promise.resolve()}
+      onNotUseful={() => {}}
+      snooze={{ choices: [], maxUntil: "2099-02-01", onSnooze: () => {} }}
+    />,
+  );
+  const card = screen.container.querySelector("[data-slot=work-card]")!;
+  expect(card.getAttribute("aria-busy")).toBe("true");
+  await expect
+    .element(screen.getByRole("button", { name: "More actions" }))
+    .toBeDisabled();
+  await expect
+    .element(screen.getByRole("button", { name: "Snooze" }))
+    .toBeDisabled();
+  expect(
+    screen.container
+      .querySelector("[data-slot=work-card-answers]")!
+      .hasAttribute("inert"),
+  ).toBe(true);
+
+  const leaving = await render(
+    <>
+      <Card leaving />
+      <ForYouTodayCard kind="tip" title="A tip" leaving />
+    </>,
+  );
+  for (const el of leaving.container.querySelectorAll(
+    "[data-slot=work-card], [data-slot=for-you-today-card]",
+  ))
+    expect(el.hasAttribute("inert")).toBe(true);
+});
+
+test("while the count loads the For you link keeps its place and a stable name", async () => {
+  const screen = await render(<HomeForYouCount count={null} href="/for-you" />);
+  await expect
+    .element(screen.getByRole("link", { name: "For you" }))
+    .toHaveAttribute("href", "/for-you");
 });
