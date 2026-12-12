@@ -58263,8 +58263,8 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.8.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/agent-name.test.tsx"],
       "coverage": {

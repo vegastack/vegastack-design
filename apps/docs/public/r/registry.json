@@ -472,8 +472,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.160.0",
-        "integrity": "sha256-p4zykWl6dpizHsBycAa9VLfSRFOfWkkIdIkk530joMU="
+        "version": "0.163.0",
+        "integrity": "sha256-w2y5wTDQKFvVGUVlp6aqmMn48EpCQELAvqbDKnlbMUs="
       }
     },
     {
@@ -507,8 +507,8 @@
       "meta": {
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
-        "version": "0.160.0",
-        "integrity": "sha256-5ydEi9dxKymTW4wcCYKy5QBYQeX8WwKAf1pObnD529U="
+        "version": "0.163.0",
+        "integrity": "sha256-gw2nnSYRKxWSTJiLeSoNH3OCWyW9fgYD9A9PjE6rrpU="
       }
     },
     {
@@ -572,8 +572,8 @@
       "meta": {
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
-        "version": "0.160.0",
-        "integrity": "sha256-8+b1IkaQF0gDMhNjf4GgP8B+WARR6hyUc5oFDeBp0+M="
+        "version": "0.163.0",
+        "integrity": "sha256-fisDz8uH+lMlaro0fQ9Qp1DDEC9VOL+H86wfimFqfNg="
       }
     },
     {
@@ -2766,8 +2766,8 @@
       "meta": {
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
-        "version": "0.155.0",
-        "integrity": "sha256-nI4V6TiHU8A8nUT81oZDhz+3setOmnZvfrq/l0oqOFY="
+        "version": "0.163.0",
+        "integrity": "sha256-O+fohl37iyXWJRMj0obL0N5lUMHR3kA+aSF0p0uMCEQ="
       }
     },
     {
@@ -3653,8 +3653,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.160.0",
-        "integrity": "sha256-QShXJmG2yPBl2HPZrrg2bzgDr6YPmgNtgpNRxOzwGhg="
+        "version": "0.163.0",
+        "integrity": "sha256-t9+BLVhOnCKMr77sfWY7cPKZMYczWl+hPo4aKwSrAxw="
       }
     },
     {
@@ -18142,8 +18142,8 @@
       "meta": {
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
-        "version": "0.160.0",
-        "integrity": "sha256-QPZKlx7WKQ2IwJracVYvLAsF4vSQuaKwT7VI5xlhK9o="
+        "version": "0.163.0",
+        "integrity": "sha256-28YsiM9pt+l8ZRVvIxVXjjGRrWKzulFz6UvFkAKh/RU="
       }
     },
     {
@@ -18286,8 +18286,8 @@
       "meta": {
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
-        "version": "0.160.0",
-        "integrity": "sha256-8PumwvVvLXYAJCaSqquY29ArgEPWlTjyGwyddhGpxrw="
+        "version": "0.163.0",
+        "integrity": "sha256-QCQsm+nLC1ZkKg1KMbrBYDZ+wqsJMGqhJapO1FAxOqo="
       },
       "registryDependencies": []
     },
@@ -18357,8 +18357,8 @@
       "meta": {
         "whenToUse": "Preview a person behind their avatar (a comment's author, an activity's actor, a participant). A name alone is PersonName or AgentName, which open their own card; stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect) or a full member list (DataList).",
-        "version": "0.160.0",
-        "integrity": "sha256-sxDPN+fAMoIsSefWBjtNJ27S/2zNddr0sCtiXg+b/C0="
+        "version": "0.163.0",
+        "integrity": "sha256-hkVYG7YK8wKmhYEdQios4jOFpaURg1mXOm3axRDZguY="
       }
     },
     {
@@ -18371,8 +18371,8 @@
       ],
       "dependencies": [
         "@base-ui/react@^1.8.0",
-        "@vegastack/design@^0.38.0",
-        "@vegastack/design-tokens@^0.38.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
@@ -18394,8 +18394,8 @@
       "meta": {
         "whenToUse": "Any place that names an agent: a feed's actor, a thread header, a picker row, \"agent, for person\". Its name opens its card.",
         "whenNotToUse": "A person (PersonName), plain text such as a notice or an email (plainAgentName), or an agent's working panel on a record (AgentPanel).",
-        "version": "0.155.0",
-        "integrity": "sha256-tOcKFbTIJK82Yx34yTgXXdwplOwX8tusJuxcySYbVgs="
+        "version": "0.163.0",
+        "integrity": "sha256-iSpQBtB21lvKAqqEgB0RL4PpK7E6dxJj+lnsKaNjxBc="
       }
     },
     {
@@ -18435,8 +18435,8 @@
       "meta": {
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
-        "version": "0.160.0",
-        "integrity": "sha256-Nl6WQ2UYS8VIFSk9N592MQ5iVoDt6Yc2JEPzaIUxoOI="
+        "version": "0.163.0",
+        "integrity": "sha256-1S36LjyvtMkesUB4mN/E4bAFnlR2kqytotnRZUZb+uo="
       }
     },
     {
@@ -18753,8 +18753,8 @@
       "meta": {
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
-        "version": "0.160.0",
-        "integrity": "sha256-n05HkJVyBkXTcBltlgosSr1Fg/v3YWsGSl+5dyjeV+E="
+        "version": "0.163.0",
+        "integrity": "sha256-HvkECStPHaydhorA5fNXMEuLgGvaS1lL1tf9rC2hfrs="
       }
     },
     {
@@ -19010,8 +19010,8 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.160.0",
-        "integrity": "sha256-KsDUURVrb1lJtX5jrpJpGzfcRYdSbH9DexAJhD+WMQg="
+        "version": "0.163.0",
+        "integrity": "sha256-O3GKBtNsY2VmS+qiaM3mNcfLhF48ku/Fvz16Hb/W14I="
       }
     },
     {
@@ -22427,8 +22427,8 @@
       "meta": {
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
-        "version": "0.160.0",
-        "integrity": "sha256-9K9kKNxgZhd6RpyOGBNeYU2aeBQu2Te7cNCkop1MGmM="
+        "version": "0.163.0",
+        "integrity": "sha256-b+yZjD/D8m6Lg8m14EJuX47y3sG2+62S26uC1lHHXuE="
       }
     },
     {
@@ -25462,8 +25462,8 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.160.0",
-        "integrity": "sha256-IxqleYIjmi5ub0g8KizK9Du4kv4fC3I9je0HudeKB6s="
+        "version": "0.163.0",
+        "integrity": "sha256-/xaRSPX2nF5QffdyXk9BNXGZ+x+vFzQ46o2TY8ciX/8="
       }
     },
     {
@@ -25507,8 +25507,8 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
-        "version": "0.160.0",
-        "integrity": "sha256-/GyndcGvWrBQnXspIN1b7MWKdo74/tv3TKRut1IlR0Q="
+        "version": "0.163.0",
+        "integrity": "sha256-c+ES/Yk0D2eFiZ7reMsZu5B1onMQ+7JsF1fDLbvS9j8="
       }
     },
     {
@@ -25581,8 +25581,8 @@
       "meta": {
         "whenToUse": "Delegating a task or table rows to an agent from the Delegate property, a peek pill, the D key or a bulk bar.",
         "whenNotToUse": "Assigning a person (PeoplePicker), or showing an agent already on the work (AgentPanel).",
-        "version": "0.160.0",
-        "integrity": "sha256-19BpfPo1/KTB6DX8jmMHnm9oJEeJHKBwqWTGKRxHzSk="
+        "version": "0.163.0",
+        "integrity": "sha256-eXFpfr+4PauIh1G1Khlhrp8UD26aXWf3NtdL1oW8ydg="
       }
     },
     {
@@ -26027,8 +26027,8 @@
       "meta": {
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
-        "version": "0.162.0",
-        "integrity": "sha256-AmaOR5JENSA+A/+3mweYNY8C8aEPMDXXPz3s7PF2OFA="
+        "version": "0.163.0",
+        "integrity": "sha256-ZQWmZT+Nzih0Bolx63968LWBoTWXS+s7funGuoVkoWE="
       }
     },
     {
