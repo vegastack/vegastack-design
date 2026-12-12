@@ -1,0 +1,85 @@
+---
+title: Streak Count
+description: "The check-in streak as a quiet count, and the four weeks behind it."
+audience: public
+registry: streak-count
+status: stable
+since: 0.159.0
+a11y: Named button; each day labelled with its state
+preview: streakCount
+---
+
+## Install
+
+<InstallSteps name="streak-count" />
+
+## Usage
+
+```tsx
+import { StreakCount } from "@/components/ui/streak-count";
+
+<StreakCount count={streak.count} onClick={loadDays} days={days} daysLoading={!days} />
+<StreakCount variant="cell" count={member.streak} />
+<StreakCount variant="row" count={person.streak} />;
+```
+
+The server counts the streak; the count is only a number. `null` means the person turned their
+streak off.
+
+<ComponentPreview
+  name="streakCount"
+  file="components/preview/streak-count.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="streak-count" />
+
+## Examples
+
+### Variants
+
+`inline` beside the check-in box ("12 days", nothing when off or 0); `row` on a profile card
+("25 working days", nothing when off); `cell` in a Group's members list (the number, "—" when off).
+
+<ComponentPreview
+  name="streakCountVariants"
+  file="components/preview/streak-count.tsx"
+/>
+
+### The days behind it
+
+`StreakDays` lays the days in calendar weeks, Monday to Sunday: kept days filled, forgiven ones
+outlined, missed ones muted, off days faint, then one line per forgiven day. An inline count with
+`onClick` opens it in a popover; on the phone it is a sheet with the same days and words.
+
+<ComponentPreview
+  name="streakDays"
+  file="components/preview/streak-count.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/streak-count.tsx"
+  name="StreakCountProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/streak-count.tsx"
+  name="StreakDaysProps"
+/>
+
+## Accessibility
+
+- The inline count with `onClick` is a button named "Check-in streak: 12 days".
+- Each day carries its date and how it reads: kept, forgiven, missed or off.
+
+<StatesTested name="streak-count" />
+
+## Do / Don't
+
+<DoDont
+  do="Show only the number, in the places it belongs."
+  dont="Add a line explaining the streak or the row; the count and the cards say it."
+/>

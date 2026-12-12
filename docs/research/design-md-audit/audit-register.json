@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "4d8014b65bb92bf702cc73b767a2246756d01326db3ea967b1ccd8aaff2776c9",
+  "contractSha256": "f61ac50631adea193b9d455f2adb6e729469188d17f2f424bf6300179cd229ba",
   "expectedCounts": {
-    "totalRegistryItems": 855,
-    "components": 255,
+    "totalRegistryItems": 858,
+    "components": 258,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -2838,6 +2838,39 @@
         "packages/ui/registry/ui/status-group-editor.tsx"
       ],
       "docsSlug": "/docs/components/status-group-editor",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "quick-actions",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "actions",
+      "sourceFiles": [
+        "packages/ui/registry/ui/quick-actions.tsx"
+      ],
+      "docsSlug": "/docs/components/quick-actions",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "streak-count",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/streak-count.tsx"
+      ],
+      "docsSlug": "/docs/components/streak-count",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "activity-type-chips",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "forms",
+      "sourceFiles": [
+        "packages/ui/registry/ui/activity-type-chips.tsx"
+      ],
+      "docsSlug": "/docs/components/activity-type-chips",
       "contractStatus": "reconciled"
     },
     {

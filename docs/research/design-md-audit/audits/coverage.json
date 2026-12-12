@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "4d8014b65bb92bf702cc73b767a2246756d01326db3ea967b1ccd8aaff2776c9",
+  "contractSha256": "f61ac50631adea193b9d455f2adb6e729469188d17f2f424bf6300179cd229ba",
   "inventory": {
-    "expected": 855,
-    "actual": 855,
-    "unique": 855
+    "expected": 858,
+    "actual": 858,
+    "unique": 858
   },
   "classes": {
-    "components": 255,
+    "components": 258,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -47,10 +47,11 @@
       ]
     },
     "Forms/editing": {
-      "expected": 42,
-      "actual": 42,
+      "expected": 43,
+      "actual": 43,
       "members": [
         "accent",
+        "activity-type-chips",
         "auto-save-input",
         "avatar-picker",
         "block-toolbar",
@@ -158,8 +159,8 @@
       ]
     },
     "Data display": {
-      "expected": 65,
-      "actual": 65,
+      "expected": 67,
+      "actual": 67,
       "members": [
         "activity-feed",
         "add-filter-menu",
@@ -211,6 +212,7 @@
         "person-hover-card",
         "property-list",
         "qr-code",
+        "quick-actions",
         "reactions",
         "recent-strip",
         "record-aside",
@@ -219,6 +221,7 @@
         "sort-menu",
         "stack-bar",
         "stat",
+        "streak-count",
         "table",
         "thumbnail",
         "timeline",
@@ -904,7 +907,7 @@
       ]
     }
   },
-  "componentRoutes": 249,
+  "componentRoutes": 252,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

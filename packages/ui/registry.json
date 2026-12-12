@@ -21163,6 +21163,101 @@
       }
     },
     {
+      "name": "quick-actions",
+      "type": "registry:ui",
+      "title": "Quick Actions",
+      "description": "A person's quick actions on Home: a row of cards that scrolls sideways with snap and Edit always last, and the sheet where they switch actions on and order them (On Home in their order, More alphabetically, one Done).",
+      "categories": ["actions", "navigation"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/link-provider",
+        "@vegastack/sheet",
+        "@vegastack/skeleton",
+        "@vegastack/sortable-list",
+        "@vegastack/switch",
+        "@vegastack/use-list-nav",
+        "@vegastack/use-mobile",
+        "@vegastack/use-drag-reorder"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/quick-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/quick-actions.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
+        "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "streak-count",
+      "type": "registry:ui",
+      "title": "Streak Count",
+      "description": "The check-in streak as a quiet count beside the check-in box, in a Group's members list and on a profile, and StreakDays: the four weeks behind it, kept, forgiven, missed and off days told apart.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/popover",
+        "@vegastack/skeleton",
+        "@vegastack/date-time",
+        "@vegastack/relative-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/streak-count.tsx",
+          "type": "registry:ui",
+          "target": "@ui/streak-count.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The check-in streak's number, wherever it shows, and the days behind it.",
+        "whenNotToUse": "Ranking people, a leaderboard, or any other count (Badge, KpiCard).",
+        "version": "0.158.6"
+      }
+    },
+    {
+      "name": "activity-type-chips",
+      "type": "registry:ui",
+      "title": "Activity Type Chips",
+      "description": "The type chips at the top of Log activity: the workspace's activity types in its order, an icon and a name each, one chosen and filled. Wraps; scrolls sideways on a phone width. ACTIVITY_TYPE_ICONS maps the seed keys to their icons.",
+      "categories": ["forms"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.38.0",
+        "@vegastack/design-tokens@^0.38.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/skeleton",
+        "@vegastack/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/activity-type-chips.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-type-chips.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Choosing an activity's type in Log activity.",
+        "whenNotToUse": "Filtering a list by type (FilterRow), a view switch (ToggleGroup), or a form value with many options (Select).",
+        "version": "0.158.6"
+      }
+    },
+    {
       "name": "link-provider",
       "type": "registry:ui",
       "title": "Link Provider",

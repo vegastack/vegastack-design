@@ -1,0 +1,125 @@
+---
+title: Quick Actions
+description: "Each person's quick actions on Home: a row of cards that scrolls sideways with Edit last, and the sheet where they choose and order them."
+audience: public
+registry: quick-actions
+status: stable
+since: 0.159.0
+a11y: One Tab stop; labelled switches; keyboard reorder
+preview: quickActions
+---
+
+## Install
+
+<InstallSteps name="quick-actions" />
+
+## Usage
+
+```tsx
+import {
+  QuickActionRow,
+  QuickActionsEditor,
+} from "@/components/ui/quick-actions";
+
+<QuickActionRow actions={onHome} onEdit={() => setEditing(true)} />
+<QuickActionsEditor
+  open={editing}
+  onOpenChange={setEditing}
+  actions={available}
+  value={onHome.map((action) => action.key)}
+  onDone={saveQuickActions}
+  error={saveError}
+/>;
+```
+
+The parts hold no data. The host passes the actions the person can use, the keys on Home in their
+order, and saves the order on Done.
+
+<ComponentPreview
+  name="quickActions"
+  file="components/preview/quick-actions.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="quick-actions" />
+
+## Examples
+
+### A record on the card
+
+`sublabel` is one quiet line under the label: the record the action is for.
+
+<ComponentPreview
+  name="quickActionsSublabel"
+  file="components/preview/quick-actions.tsx"
+/>
+
+### Empty, loading and disabled
+
+With no actions on Home the row is the Edit card alone. While the actions load, three card-sized
+skeletons sit before Edit. A disabled card stays in its place, dimmed.
+
+<ComponentPreview
+  name="quickActionsStates"
+  file="components/preview/quick-actions.tsx"
+/>
+
+### The editor
+
+On Home lists the person's actions in their order: drag the grip to reorder, switch one off to move
+it to More. More lists the rest alphabetically: switch one on to add it to the end of On Home.
+Switching and dragging change a draft; Done saves it once and closes. Closing without Done keeps
+what was saved. A bottom sheet on a phone, a side sheet wider.
+
+<ComponentPreview
+  name="quickActionsEditor"
+  file="components/preview/quick-actions.tsx"
+/>
+
+### When saving fails
+
+The sheet stays open with the draft, and the host's message sits above Done.
+
+<ComponentPreview
+  name="quickActionsEditorError"
+  file="components/preview/quick-actions.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/quick-actions.tsx"
+  name="QuickActionRowProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/quick-actions.tsx"
+  name="QuickActionCardProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/quick-actions.tsx"
+  name="QuickActionsEditorProps"
+/>
+
+## Accessibility
+
+| Key           | Action                                                  |
+| ------------- | ------------------------------------------------------- |
+| Tab           | Moves into the row (one stop) and out of it             |
+| ← / →         | Moves between cards                                     |
+| Home / End    | Jumps to the first card or to Edit                      |
+| Enter / Space | Chooses the card                                        |
+| Space on grip | Lifts an action in the editor; arrows move, Escape ends |
+
+Each switch is named by its action; focus follows a row when its switch moves it to the other group.
+
+<StatesTested name="quick-actions" />
+
+## Do / Don't
+
+<DoDont
+  do="Offer only the actions the person can use."
+  dont="Add a line explaining the streak or the row; the count and the cards say it."
+/>
