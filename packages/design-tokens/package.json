@@ -44,7 +44,7 @@
   },
   "scripts": {
     "build": "node build-tokens.mjs && node ../../tooling/contrast-check.mjs dist/theme.css && tsup src/tokens.ts src/accents.ts --format esm,cjs --dts --out-dir dist",
-    "lint": "node ../../tooling/verify-theme-parity.mjs dist/theme.css && node ../../tooling/contrast-check.mjs dist/theme.css && node ../../tooling/design-lint.mjs --token-css src",
+    "lint": "node ../../tooling/verify-theme-parity.mjs dist/theme.css && node ../../tooling/design-lint.mjs --token-css src",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
