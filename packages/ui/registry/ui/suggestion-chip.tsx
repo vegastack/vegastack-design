@@ -1,3 +1,5 @@
+// @vegastack suggestion-chip@0.158.6 sha256-QodoZyLS27Fcuzf0xwGJsFwHxLBBHNgq6DCc0cT/HII=
+
 "use client";
 
 import * as React from "react";

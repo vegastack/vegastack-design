@@ -1,4 +1,4 @@
-// @vegastack badge@0.155.0 sha256-rKz//qQXb5XmS03vJdpB7K/bhOH+HBpVr5P5FgVXUTY=
+// @vegastack badge@0.155.0 sha256-Vzooy4tadJ73pP2BDM5d4UJSeyuFq0mOYZ3IFV1pk2Y=
 
 "use client";
 
@@ -24,8 +24,6 @@ const badgeVariants = cva(
         info: "bg-info/10 text-info-text dark:bg-info/20 [a]:hover:bg-info/20",
         outline:
           "border-border text-foreground [a]:state-layer [a]:hover:text-muted-foreground",
-        ghost: "state-layer hover:text-muted-foreground",
-        link: "text-ink underline-offset-4 hover:underline",
       },
     },
     defaultVariants: {

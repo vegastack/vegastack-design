@@ -1,3 +1,5 @@
+// @vegastack resource-kind@0.158.6 sha256-8crQDmL5Ivo76V5c1n8V/ct+ShnTO900mEOYt4U2TkA=
+
 import {
   FileText,
   Folder,

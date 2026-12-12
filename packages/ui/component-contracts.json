@@ -41925,6 +41925,10 @@
               "values": [""]
             },
             {
+              "name": "data-restricted",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "record-chip",
@@ -41932,6 +41936,7 @@
                 "record-chip-badge",
                 "record-chip-chevron",
                 "record-chip-icon",
+                "record-chip-skeleton",
                 "record-chip-trigger"
               ]
             },
@@ -55927,7 +55932,29 @@
         "vrt": "required"
       },
       "previewModule": "connection-icon",
-      "dataAttributes": {}
+      "dataAttributes": {
+        "ConnectionIcon": {
+          "attributes": [
+            {
+              "name": "data-disabled",
+              "values": [""]
+            },
+            {
+              "name": "data-fallback",
+              "values": [""]
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["connection-icon"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "link-chip",
@@ -56018,7 +56045,21 @@
         "vrt": "required"
       },
       "previewModule": "link-chip",
-      "dataAttributes": {}
+      "dataAttributes": {
+        "LinkChip": {
+          "attributes": [
+            {
+              "name": "data-link-chip",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["link-chip"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "file-chip",
@@ -56118,7 +56159,21 @@
         "vrt": "required"
       },
       "previewModule": "file-chip",
-      "dataAttributes": {}
+      "dataAttributes": {
+        "FileChip": {
+          "attributes": [
+            {
+              "name": "data-drive-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["file-chip-icon", "file-chip-thumbnail"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "suggestion-chip",
@@ -56208,7 +56263,27 @@
         "vrt": "required"
       },
       "previewModule": "suggestion-chip",
-      "dataAttributes": {}
+      "dataAttributes": {
+        "SuggestionChip": {
+          "attributes": [
+            {
+              "name": "data-disabled",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "suggestion-chip",
+                "suggestion-chip-accept",
+                "suggestion-chip-dismiss",
+                "suggestion-chip-reason",
+                "suggestion-chip-row"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     }
   ],
   "animatedIcons": {

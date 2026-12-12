@@ -1,3 +1,5 @@
+// @vegastack site@0.158.6 sha256-OYZ8Xu2TJh3uUlBi62RM5cwVprss4E64zyU86Q8v61I=
+
 /**
  * site — a site is a bare host name, never an address, so nothing else can be asked for through
  * an app's favicon route (`GET /api/favicon?site=`). Used by site icons (an answer's sources, a

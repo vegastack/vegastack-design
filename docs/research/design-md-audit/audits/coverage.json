@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "b33a22dcdebb027c6845c052c32348d808ea31dab2c12a0ba115905f218939bb",
+  "contractSha256": "b7607e882e4a00c100280c08fb4fbd9ae363586c8e280fbe0441c2b64459e1b1",
   "inventory": {
-    "expected": 845,
-    "actual": 845,
-    "unique": 845
+    "expected": 852,
+    "actual": 852,
+    "unique": 852
   },
   "classes": {
-    "components": 248,
+    "components": 252,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 31
+    "libs": 34
   },
   "waves": {
     "Core controls": {
@@ -46,8 +46,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 40,
-      "actual": 40,
+      "expected": 41,
+      "actual": 41,
       "members": [
         "accent",
         "auto-save-input",
@@ -83,6 +83,7 @@
         "settings-row",
         "sortable-list",
         "space-picker",
+        "suggestion-chip",
         "tag-group",
         "task-inline",
         "template-editor",
@@ -154,8 +155,8 @@
       ]
     },
     "Data display": {
-      "expected": 62,
-      "actual": 62,
+      "expected": 65,
+      "actual": 65,
       "members": [
         "activity-feed",
         "add-filter-menu",
@@ -173,6 +174,7 @@
         "cohort-grid",
         "comment-margin",
         "comments",
+        "connection-icon",
         "cursor-pager",
         "data-cells",
         "data-grid",
@@ -182,6 +184,7 @@
         "display-menu",
         "entry-list",
         "file-card",
+        "file-chip",
         "filter-row",
         "floating-cell-editor",
         "funnel-chart",
@@ -190,6 +193,7 @@
         "icon-glyph",
         "inbox",
         "kpi-card",
+        "link-chip",
         "list-toolbar",
         "load-more",
         "media-card",
@@ -897,7 +901,7 @@
       ]
     }
   },
-  "componentRoutes": 242,
+  "componentRoutes": 246,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

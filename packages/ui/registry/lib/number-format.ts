@@ -1,3 +1,5 @@
+// @vegastack number-format@0.158.6 sha256-f/Seph0WlUSoXIUTcs69Rv9XN9IFitHlbIEl3eQVQTw=
+
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
  * 12,34,567.89 or European 1.234.567,89. A workspace (`organization.number_style`) and a person

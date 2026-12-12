@@ -1,3 +1,5 @@
+// @vegastack connection-icon@0.158.6 sha256-25ZkZiAWIITJs0Sda8lwlzOGDXCcNphTj82xcnYPu/8=
+
 "use client";
 
 import * as React from "react";

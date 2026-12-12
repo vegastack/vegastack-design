@@ -1,3 +1,5 @@
+// @vegastack link-chip@0.158.6 sha256-nIJsgQ71tOScgwYqeudGgwf0bFo/YR5SjFGJqIiTfx8=
+
 "use client";
 
 import * as React from "react";

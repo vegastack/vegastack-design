@@ -1,4 +1,4 @@
-// @vegastack board@0.155.0 sha256-DOY3aqpDCosgyG+oCjEw+Ogmw4yBQI5xBshIS68oDBY=
+// @vegastack board@0.155.0 sha256-Csr43I847hw/hqVenvnUfkoz1McZJ794ZfkzdnkESgU=
 
 "use client";
 
@@ -186,7 +186,7 @@ export interface BoardColumn<T> {
   defaultCollapsed?: boolean;
   /**
    * Keyset paging for this lane. The lane loads its next batch as its foot scrolls into view and
-   * shows skeleton cards while it loads; a failed batch shows its error with Try again.
+   * shows skeleton cards while it loads; a failed batch shows its error with Retry.
    * @default undefined
    */
   loadMore?: Omit<LoadMoreProps, "className" | "ref">;
