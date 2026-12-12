@@ -58404,8 +58404,8 @@
       "registryDependencies": [],
       "npmDependencies": [
         "country-flag-icons@1.6.20",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/country-flag.test.tsx"],
       "coverage": {
@@ -58542,8 +58542,8 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/phone-input.test.tsx"],
       "coverage": {
@@ -58649,8 +58649,8 @@
       "docsSlug": "/docs/components/email-input",
       "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
       "npmDependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/email-input.test.tsx"],
       "coverage": {
@@ -58748,8 +58748,8 @@
       "docsSlug": "/docs/components/domain-input",
       "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
       "npmDependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/domain-input.test.tsx"],
       "coverage": {
@@ -58881,8 +58881,8 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/multi-value-field.test.tsx"],
       "coverage": {
@@ -59018,8 +59018,8 @@
         "@vegastack/contact-values"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/address-input.test.tsx"],
       "coverage": {
@@ -59147,8 +59147,8 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "testFiles": ["packages/ui/registry/ui/contact-value.test.tsx"],
       "coverage": {

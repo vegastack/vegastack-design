@@ -1708,7 +1708,7 @@
       "meta": {
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
-        "version": "0.160.0"
+        "version": "0.164.0"
       }
     },
     {
@@ -3231,7 +3231,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.163.0"
+        "version": "0.164.0"
       }
     },
     {
@@ -21578,7 +21578,7 @@
       "meta": {
         "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
         "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21589,8 +21589,8 @@
       "categories": ["display"],
       "dependencies": [
         "country-flag-icons@1.6.20",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -21603,7 +21603,7 @@
       "meta": {
         "whenToUse": "A flag beside a country's name, a phone's number or dial code, an address's country.",
         "whenNotToUse": "Anything but a country (BrandLogo, Icon).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21614,8 +21614,8 @@
       "categories": ["form"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/command",
@@ -21634,7 +21634,7 @@
       "meta": {
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21644,8 +21644,8 @@
       "description": "One email address, checked with normaliseEmail on blur and Enter (the HTML rule with a dot in the domain), its refusal's words under it.",
       "categories": ["form"],
       "dependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
       "files": [
@@ -21658,7 +21658,7 @@
       "meta": {
         "whenToUse": "Entering an email address — a contact's emails, a form, a table's email field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21668,8 +21668,8 @@
       "description": "One domain: a pasted URL becomes its bare host, a company's domain refuses free mail (normaliseDomain), its refusal's words under it.",
       "categories": ["form"],
       "dependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
       "files": [
@@ -21682,7 +21682,7 @@
       "meta": {
         "whenToUse": "A company's domains, or any field that stores a bare domain.",
         "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21693,8 +21693,8 @@
       "categories": ["form"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/badge",
@@ -21712,7 +21712,7 @@
       "meta": {
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21722,8 +21722,8 @@
       "description": "One address in parts — two lines, city, state, the postal code (PIN code, ZIP code) and the country with its flag — a new address in the default country.",
       "categories": ["form"],
       "dependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/combobox",
@@ -21743,7 +21743,7 @@
       "meta": {
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     },
     {
@@ -21754,8 +21754,8 @@
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/badge",
@@ -21775,7 +21775,7 @@
       "meta": {
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
-        "version": "0.159.1"
+        "version": "0.164.0"
       }
     }
   ]

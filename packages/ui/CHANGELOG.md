@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.164.0
+
+### Minor Changes
+
+- [#1147](https://github.com/vegastack/vegastack-design/pull/1147) [`d857be0`](https://github.com/vegastack/vegastack-design/commit/d857be03777e21906fd1aab7483aeae24c8550e2) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 New contact inputs and the one set of checks behind them. New lib **contact-values**: `parsePhone` (E.164 plus an extension, read in a default country; text around a number is refused), `formatPhone`, `phoneDigits`, `typedCountry`, `normaliseEmail`, `normaliseDomain` (bare, lower-case, punycode; free mail refused for a company), `FREE_MAIL_DOMAINS`, `countries`, `formatAddress` (each country's own order) and `CONTACT_VALUE_MESSAGES` — the same file in the browser and on the server. New **PhoneInput** (country picker with flag and dial code, then the number), **EmailInput**, **DomainInput**, **MultiValueField** (primary first, a label per value, Make primary and Remove), **AddressInput**, **ContactValue** (a stored value as a link with Call, WhatsApp, Email, Open website and Copy on hover, focus or long press; Do not contact; Needs repair) and **CountryFlag**. **FieldCell** gains the `address` type (23 types) and `config.defaultCountry`; phone, email, URL and address values show through `ContactValue`, phones and emails edit through `PhoneInput` and `EmailInput`, and `isValidFieldText` uses the shared checks. New dependencies `libphonenumber-js` 1.13.18 and `country-flag-icons` 1.6.20.
+
 ## 0.163.0
 
 ### Minor Changes

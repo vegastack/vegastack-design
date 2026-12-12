@@ -1925,8 +1925,8 @@
       "meta": {
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
-        "version": "0.160.0",
-        "integrity": "sha256-c8U79CVffCwJQg8BZRyXfdwfmWv2I10X0N4s+TJlkUg="
+        "version": "0.164.0",
+        "integrity": "sha256-zbGt0/v8U1aFUCo52yhi7tqvpEbOHLcJNWcG8cssYp0="
       }
     },
     {
@@ -3658,8 +3658,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.163.0",
-        "integrity": "sha256-fLMpaKj+L+O2EkT59mIUyPRXxeQcrUZKUFqVYMS3/Mc="
+        "version": "0.164.0",
+        "integrity": "sha256-oUT2GE8r0V5DjVGFmSvAzrCkOGLuIDaM/B/K89OqBnU="
       }
     },
     {
@@ -26101,8 +26101,8 @@
       "meta": {
         "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
         "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
-        "version": "0.159.1",
-        "integrity": "sha256-1DlcvYG+n7gAES0XMsTiaHoVA/Bw9rWcB+Gnp+q8MFg="
+        "version": "0.164.0",
+        "integrity": "sha256-ircbD1SSpuwMTopYwS3AJeJJlK8RyMHY1Ep+9Xkf6u8="
       }
     },
     {
@@ -26115,8 +26115,8 @@
       ],
       "dependencies": [
         "country-flag-icons@1.6.20",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [],
       "files": [
@@ -26129,8 +26129,8 @@
       "meta": {
         "whenToUse": "A flag beside a country's name, a phone's number or dial code, an address's country.",
         "whenNotToUse": "Anything but a country (BrandLogo, Icon).",
-        "version": "0.159.1",
-        "integrity": "sha256-qASPl/UPC15nCrowJ0rdj4ETsbMAnkpwybHaHru3cJg="
+        "version": "0.164.0",
+        "integrity": "sha256-Kfrgj4kWZb9pi2Wm8UZWq1NnlXx6YJxstCgZO4NMBfo="
       }
     },
     {
@@ -26143,8 +26143,8 @@
       ],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/command",
@@ -26163,8 +26163,8 @@
       "meta": {
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
-        "version": "0.159.1",
-        "integrity": "sha256-eerlY8gKW8qGDJV+gm7mExp/ZS4041RZilwvPywXDFY="
+        "version": "0.164.0",
+        "integrity": "sha256-YzxL4qs6TjEwEHRJ8/DXDnCIM6Jiaq6FCAKvFktKISo="
       }
     },
     {
@@ -26176,8 +26176,8 @@
         "form"
       ],
       "dependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/input",
@@ -26193,8 +26193,8 @@
       "meta": {
         "whenToUse": "Entering an email address — a contact's emails, a form, a table's email field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
-        "version": "0.159.1",
-        "integrity": "sha256-vkdweEZsdugBiWBqXrQ3zsv9j1zSWDSZEXP7kIY6EYM="
+        "version": "0.164.0",
+        "integrity": "sha256-okzW5FiR91w1lcgYuWrHGt3SzWUS3FBI/7wGr/iEA0M="
       }
     },
     {
@@ -26206,8 +26206,8 @@
         "form"
       ],
       "dependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/input",
@@ -26223,8 +26223,8 @@
       "meta": {
         "whenToUse": "A company's domains, or any field that stores a bare domain.",
         "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
-        "version": "0.159.1",
-        "integrity": "sha256-j3U8iAT9S0dCbsHRIiZoAmzSk7nJGIlZZgkqcU3cCqA="
+        "version": "0.164.0",
+        "integrity": "sha256-MHbx69v5WIlPg+uoGqTl6FQjJKMyb1OuojpkxuIxrys="
       }
     },
     {
@@ -26237,8 +26237,8 @@
       ],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/badge",
@@ -26256,8 +26256,8 @@
       "meta": {
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
-        "version": "0.159.1",
-        "integrity": "sha256-4Zp9hZH2/vJqaZmFy+8zB9pNnJyVBYNeMiipyiZIbBI="
+        "version": "0.164.0",
+        "integrity": "sha256-zwn71JZj8Apb7FR84suyqRdW9/t3M4TrBagfk60313Y="
       }
     },
     {
@@ -26269,8 +26269,8 @@
         "form"
       ],
       "dependencies": [
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/combobox",
@@ -26290,8 +26290,8 @@
       "meta": {
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
-        "version": "0.159.1",
-        "integrity": "sha256-jPgTlsyjm4y+eWSOiMRQVGpj7XBt/Yj0CfTk3c5cdk4="
+        "version": "0.164.0",
+        "integrity": "sha256-41XYw6nB6REC69CmBzpL+AKScPD9QazxRqWn2+WIzKg="
       }
     },
     {
@@ -26304,8 +26304,8 @@
       ],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.39.0",
-        "@vegastack/design-tokens@^0.39.0"
+        "@vegastack/design@^0.40.0",
+        "@vegastack/design-tokens@^0.40.0"
       ],
       "registryDependencies": [
         "@vegastack/badge",
@@ -26325,8 +26325,8 @@
       "meta": {
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
-        "version": "0.159.1",
-        "integrity": "sha256-8GwM+3wJow3BfxHYS5G8Agjs0IcL7wfgfBPG1918cIM="
+        "version": "0.164.0",
+        "integrity": "sha256-lhQwZpY6p16DKRXcUme91YzIW+D8ShlpWYGG5b8vEzM="
       }
     }
   ]
