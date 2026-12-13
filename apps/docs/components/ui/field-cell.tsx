@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.166.1 sha256-5fgaQnpjXcXJTnT0m0GBsjyO2NI44NQphbGHPSoTaig=
+// @vegastack field-cell@0.166.1 sha256-3GDQ6Bscf1WmBh2EwmZDXKVlflwqB46xvXyzLS4/pF4=
 
 "use client";
 
@@ -2803,10 +2803,17 @@ function FieldCellEditorBody({
           align="start"
           className="w-96"
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            // Enter with the country list open picks the country; the edit goes on.
+            if (event.key !== "Enter" || event.defaultPrevented) return;
+            // IME composition never commits: the key stays with the input.
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            // Enter with the country list open picks the country; the edit goes on. The list is
+            // portalled, but its keys bubble here through React.
             const target = event.target as Element;
-            if (target.getAttribute("aria-expanded") === "true") return;
+            if (
+              target.getAttribute("aria-expanded") === "true" ||
+              target.closest('[role="listbox"], [role="option"]')
+            )
+              return;
             event.preventDefault();
             finishAddress();
           }}

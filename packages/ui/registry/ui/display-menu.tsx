@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.166.1 sha256-MwSWoIDBVkNZ3ddS+TL1ixARLlFxY4GjTQerbjQWF48=
+// @vegastack display-menu@0.166.1 sha256-+SC94DX4uDI0dzIgozkjVTCHLX3w5VU2VyRxL/PkhHU=
 
 "use client";
 
@@ -557,6 +557,7 @@ function ToggleRow({ toggle }: { toggle: DisplayMenuToggle }) {
  * handle where the page reorders them. A locked column is its label alone.
  */
 function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
+  const reorderable = columns.onReorder != null;
   const row = (column: DisplayMenuColumn) =>
     column.locked ? (
       <DisplayRow label={column.label} />
@@ -568,6 +569,8 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
         aria-label={`${column.visible ? "Hide" : "Show"} ${column.label}`}
         data-slot="display-menu-column-toggle"
         data-visible={column.visible ? "" : undefined}
+        // A long-press on the row still lifts it on a touch screen (the button covers the row).
+        data-drag-surface={reorderable ? "" : undefined}
         className="w-full justify-between gap-3 px-1.5 text-sm font-normal"
         onClick={() => columns.onToggle(column.id, !column.visible)}
       >

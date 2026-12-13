@@ -3237,7 +3237,18 @@ test("an address in a popover commits on Enter, and when a press outside closes 
   const city = screen.getByLabelText("City");
   await expect.element(city).toBeInTheDocument();
   await city.click();
-  await userEvent.keyboard("Pune{Enter}");
+  await userEvent.keyboard("Pune");
+  // An Enter that belongs to an IME composition never commits.
+  city.element().dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      keyCode: 229,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  expect(onCommit).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
   await expect.poll(() => onCommit.mock.calls.length).toBe(1);
   expect(onCommit.mock.calls[0]![0]).toEqual({
     lines: [],

@@ -2515,7 +2515,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.166.1",
-        "integrity": "sha256-MwSWoIDBVkNZ3ddS+TL1ixARLlFxY4GjTQerbjQWF48="
+        "integrity": "sha256-+SC94DX4uDI0dzIgozkjVTCHLX3w5VU2VyRxL/PkhHU="
       }
     },
     {
@@ -3677,7 +3677,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.166.1",
-        "integrity": "sha256-5fgaQnpjXcXJTnT0m0GBsjyO2NI44NQphbGHPSoTaig="
+        "integrity": "sha256-3GDQ6Bscf1WmBh2EwmZDXKVlflwqB46xvXyzLS4/pF4="
       }
     },
     {

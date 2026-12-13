@@ -162,8 +162,12 @@ test("a column's whole row toggles it, by pointer on its label and by keyboard",
   await expect.element(row).toBeVisible();
   (row.element() as HTMLElement).focus();
   await userEvent.keyboard("{Enter}");
+  const hidden = screen.getByRole("button", { name: "Show Owner" });
+  await expect.element(hidden).toBeVisible();
+  (hidden.element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
   await expect
-    .element(screen.getByRole("button", { name: "Show Owner" }))
+    .element(screen.getByRole("button", { name: "Hide Owner" }))
     .toBeVisible();
   await expectNoA11yViolations(document.body);
 });
