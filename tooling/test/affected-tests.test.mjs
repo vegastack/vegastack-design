@@ -53,6 +53,8 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      // draft-block edits a draft's body with TextEdit inside a ThreadBlock (DS-7).
+      "draft-block",
       // field-cell edits long text with TextEdit (Regent R5, 2026-10-24).
       "field-cell",
       // file-card composes Attachment and opens a FileViewer (2026-10-12).
@@ -61,6 +63,8 @@ describe("affected component closure", () => {
       // card wiring is MarkdownView's (agent chat ground up, Ph8).
       "file-preview",
       "file-viewer",
+      // home's rows open links through link-chip (DS-7).
+      "home",
       "issue-detail-01",
       "library-01",
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
@@ -70,9 +74,17 @@ describe("affected component closure", () => {
       "message-parts",
       // page-editor-01 composes comments and TextEdit (2026-09-29).
       "page-editor-01",
+      // side-chat reads through MarkdownView and ThreadMessage (DS-7).
+      "side-chat",
       // TextEdit's read view is a MarkdownView (2026-09-27).
       "source-list",
+      // source-mark's card lists sources with SourceList (DS-7).
+      "source-mark",
+      // svg-block draws its source with BlockView inside a ThreadBlock (DS-7).
+      "svg-block",
       "text-edit",
+      // thread-message reads its text through a MarkdownView (DS-7).
+      "thread-message",
     ]);
     expect(result.componentTestFiles).toEqual([
       "packages/ui/registry/blocks/issue-detail-01/issue-detail-01.test.tsx",
@@ -85,17 +97,23 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/chat-user-bubble.test.tsx",
       "packages/ui/registry/ui/code-block.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
+      "packages/ui/registry/ui/draft-block.test.tsx",
       "packages/ui/registry/ui/field-cell.test.tsx",
       "packages/ui/registry/ui/file-card.test.tsx",
       "packages/ui/registry/ui/file-preview.test.tsx",
       "packages/ui/registry/ui/file-viewer.test.tsx",
+      "packages/ui/registry/ui/home.test.tsx",
       "packages/ui/registry/ui/link-chip.test.tsx",
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
       "packages/ui/registry/ui/message-parts.test.tsx",
+      "packages/ui/registry/ui/side-chat.test.tsx",
       "packages/ui/registry/ui/source-list.test.tsx",
+      "packages/ui/registry/ui/source-mark.test.tsx",
+      "packages/ui/registry/ui/svg-block.test.tsx",
       "packages/ui/registry/ui/text-edit.test.tsx",
+      "packages/ui/registry/ui/thread-message.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
     // text-edit's preview renders a MarkdownView beside the editor (the Markdown guide's parity demo).
@@ -114,6 +132,7 @@ describe("affected component closure", () => {
       "comments",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
       "document-layout",
+      "draft-block",
       "dropzone",
       "field-cell",
       "file-card",
@@ -123,6 +142,7 @@ describe("affected component closure", () => {
       "file-viewer",
       // floating-cell-editor's preview edits a text value in a FieldCellEditor.
       "floating-cell-editor",
+      "home",
       // inline-chip's preview renders mentions through a MarkdownView.
       "inline-chip",
       "issue-detail-01",
@@ -139,9 +159,13 @@ describe("affected component closure", () => {
       "page-editor-01",
       // resource-pill's and source-list's previews read answers through a MarkdownView (Ph8).
       "resource-pill",
+      "side-chat",
       "sortable-list",
       "source-list",
+      "source-mark",
+      "svg-block",
       "text-edit",
+      "thread-message",
       // version-compare's preview reads the selected version through a MarkdownView.
       "version-compare",
     ]);
@@ -170,6 +194,7 @@ describe("affected component closure", () => {
       // contact-value copies a value with CopyButton (SDS-2).
       "contact-value",
       "copy-button",
+      "draft-block",
       // FileViewer's Markdown previews reach CodeBlock through MarkdownView (2026-09-30).
       // field-cell edits long text with TextEdit (Regent R5, 2026-10-24).
       "field-cell",
@@ -179,6 +204,7 @@ describe("affected component closure", () => {
       // card wiring is MarkdownView's (agent chat ground up, Ph8).
       "file-preview",
       "file-viewer",
+      "home",
       "issue-detail-01",
       "library-01",
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
@@ -190,12 +216,16 @@ describe("affected component closure", () => {
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",
+      "side-chat",
       "source-list",
+      "source-mark",
       // status-pages-01's error page copies its reference with CopyButton (DS-60).
       "status-pages-01",
+      "svg-block",
       "terminal",
       // text-edit's code-block node view carries the copy affordance.
       "text-edit",
+      "thread-message",
     ]);
     expect(result.affectedItems).not.toContain("provider");
   });
@@ -226,6 +256,7 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      "draft-block",
       // field-cell edits long text with TextEdit (Regent R5, 2026-10-24).
       "field-cell",
       // file-card composes Attachment and opens a FileViewer (2026-10-12).
@@ -234,6 +265,7 @@ describe("affected component closure", () => {
       // card wiring is MarkdownView's (agent chat ground up, Ph8).
       "file-preview",
       "file-viewer",
+      "home",
       "issue-detail-01",
       "library-01",
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
@@ -243,8 +275,12 @@ describe("affected component closure", () => {
       "message-parts",
       "page-editor-01",
       "provider",
+      "side-chat",
       "source-list",
+      "source-mark",
+      "svg-block",
       "text-edit",
+      "thread-message",
     ]);
   });
 

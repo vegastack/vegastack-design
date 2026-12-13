@@ -1,4 +1,4 @@
-// @vegastack chat-question-card@0.160.0 sha256-gTif6QVPGLduTL1XmBkRr7hNrUoJGzCpc2v2TsfeGUM=
+// @vegastack chat-question-card@0.160.0 sha256-1sXiW/gbVUPCR2lJh7dqgcgJS9Y4noOlB+gPFr6MLtY=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup } from "@/components/ui/chat-card";
+import { ChatGroup } from "@/components/ui/thread-block-rows";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
 

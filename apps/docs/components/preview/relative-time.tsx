@@ -23,6 +23,7 @@ import {
   groupByDay,
   type DateFormat,
 } from "@/lib/date-time";
+import { groupByDayAndMonth } from "@/lib/date-time-months";
 
 // A fixed reference instant so the showcase renders stable, predictable strings
 // (no live clock drift in docs/screenshots). `offset()` builds dates around it.
@@ -403,6 +404,30 @@ export function dateTimeGroups(): ReactNode {
     <Wrapper>
       <div className="flex w-full max-w-md flex-col gap-3 text-sm">
         {groupByDay(items, (i) => i.at, O).map((g) => (
+          <div key={g.key}>
+            <div className="text-xs font-medium text-muted-foreground">
+              {g.label}
+            </div>
+            {g.items.map((i) => (
+              <div key={i.id}>{formatDateTime(i.at, O)}</div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/** `groupByDayAndMonth`: a thread list's groups, then one per month. */
+export function dateTimeGroupsMonths(): ReactNode {
+  const items = [0, -1, -3, -12, -45, -80, -400].map((d) => ({
+    id: d,
+    at: offset(d * DAY),
+  }));
+  return (
+    <Wrapper>
+      <div className="flex w-full max-w-md flex-col gap-3 text-sm">
+        {groupByDayAndMonth(items, (i) => i.at, O).map((g) => (
           <div key={g.key}>
             <div className="text-xs font-medium text-muted-foreground">
               {g.label}

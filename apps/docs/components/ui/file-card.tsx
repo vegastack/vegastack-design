@@ -1,9 +1,10 @@
-// @vegastack file-card@0.160.0 sha256-+w9HiqWHCFqVzCUqJDyt4ja8ClJrNs62iywSOFTiTKY=
+// @vegastack file-card@0.160.0 sha256-vKP4hn4BIuBuQyPEsNjUcD/HJcXvsVRIyV6atZn7/78=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { MoreHorizontal, RefreshCwIcon, XIcon } from "lucide-react";
 
+import type { Agent } from "@/components/ui/person-hover-card";
 import {
   Attachment,
   AttachmentAction,
@@ -43,6 +44,16 @@ export type FileCardThumb = {
   /** A tiny blurred preview (data URL), shown until the thumbnail has loaded. */
   blur?: string | null;
 };
+
+/**
+ * "Made by"'s name loads its hover-card wrapper after the card renders: the plain name shows until
+ * then, so a file card carries nothing for it up front.
+ */
+const LazyAgentName = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/agent-name-lazy").then((m) => ({
+    default: m.LazyAgentName,
+  })),
+);
 
 /** Props of {@link FileCard}. */
 export interface FileCardProps {
@@ -144,6 +155,12 @@ export interface FileCardProps {
    * @default undefined
    */
   source?: FileCardSource | null;
+  /**
+   * The agent that made the file: "Made by <name>" after the description lines. The name opens the
+   * agent's card (loaded on first hover or focus) unless the whole card is a link.
+   * @default undefined
+   */
+  madeBy?: Agent | null;
 }
 
 /** Where a `FileCard` row's file came from: an icon, named by its tooltip ("From a comment"). */
@@ -167,8 +184,8 @@ export interface FileCardLabels {
 }
 
 /**
- * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines and a ⋯
- * menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
+ * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines ("Made by
+ * <agent>" last when an agent made it) and a ⋯ menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
  * the whole card is a link (a download, or a page elsewhere). Put cards in an `AttachmentGroup`
  * (`layout="cards"` for a responsive grid) with `role="list"`; each card is a `listitem`.
  *
@@ -215,11 +232,26 @@ export function FileCard({
   labels,
   variant = "card",
   source,
+  madeBy,
 }: FileCardProps) {
   const src = thumb?.src ?? preview;
   const link = href !== undefined && file === undefined;
   const row = variant === "row";
-  const lines = descriptions?.filter((line) => line != null) ?? [];
+  // A clickable card is the action, so its name opens no card of its own; otherwise the name is
+  // text up front and its card's module loads on the first hover or focus.
+  const made = madeBy ? (
+    <span data-slot="file-card-made-by">
+      Made by{" "}
+      {file !== undefined || link ? (
+        madeBy.name
+      ) : (
+        <React.Suspense fallback={madeBy.name}>
+          <LazyAgentName agent={madeBy} />
+        </React.Suspense>
+      )}
+    </span>
+  ) : null;
+  const lines = [...(descriptions ?? []), made].filter((line) => line != null);
   const card = (
     <Attachment
       role={row ? undefined : "listitem"}
@@ -304,12 +336,10 @@ export function FileCard({
             </AttachmentDescription>
           ) : null
         ) : (
-          descriptions?.map((line, i) =>
-            line == null ? null : (
-              // Every line reads in tabular figures (AttachmentDescription's own, API-36).
-              <AttachmentDescription key={i}>{line}</AttachmentDescription>
-            ),
-          )
+          lines.map((line, i) => (
+            // Every line reads in tabular figures (AttachmentDescription's own, API-36).
+            <AttachmentDescription key={i}>{line}</AttachmentDescription>
+          ))
         )}
       </AttachmentContent>
       {link ? (

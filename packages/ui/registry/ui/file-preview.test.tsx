@@ -169,11 +169,11 @@ test("menu and actions land in the header's end and under the preview", async ()
     />,
   );
   const more = screen.getByRole("button", { name: "More" }).element();
-  expect(more.closest('[data-slot="chat-card-aside"]')).not.toBeNull();
+  expect(more.closest('[data-slot="thread-block-aside"]')).not.toBeNull();
   const attach = screen
     .getByRole("button", { name: "Attach to #sales" })
     .element();
-  expect(attach.closest('[data-slot="chat-card-actions"]')).not.toBeNull();
+  expect(attach.closest('[data-slot="thread-block-actions"]')).not.toBeNull();
 });
 
 test("a new file starts fresh: a failed preview given a readable file shows it", async () => {

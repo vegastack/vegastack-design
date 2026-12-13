@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.165.0 sha256-9OgS1/Oww2p1Rh0wTu0UQhdpiOGfLyzpYp3g0D0QDAc=
+// @vegastack chat-message-parts@0.165.0 sha256-WyLuyxXWR7876imPzqkRacVfdHI76LjBu9D2YBpEfy4=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { FileText } from "lucide-react";
 
-import { ChatRow, formatChatDuration } from "@/components/ui/chat-card";
+import { ChatRow, formatChatDuration } from "@/components/ui/thread-block-rows";
 import {
   ChatTaskList,
   type TaskListData,

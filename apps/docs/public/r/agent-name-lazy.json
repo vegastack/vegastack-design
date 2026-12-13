@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-name-lazy",
+  "title": "Agent Name Lazy",
+  "description": "An agent's name as plain text that loads AgentName, and with it the agent's card, on the first hover or focus — for surfaces on many pages (file cards) where the card is occasional.",
+  "dependencies": [
+    "@vegastack/design@^0.40.0",
+    "@vegastack/design-tokens@^0.40.0"
+  ],
+  "registryDependencies": [
+    "@vegastack/person-hover-card"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/agent-name-lazy.tsx",
+      "content": "// @vegastack agent-name-lazy@0.166.0 sha256-9SBQGzGpol5OfX4Hwv+DhW1Z7Zh5kr5NU0eMSfeMFJo=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\nimport type { Agent, AgentNameProps } from \"@/components/ui/person-hover-card\";\n\n/* ------------------------------------------------------------------------------------------------\n * LazyAgentName — an agent's name that costs nothing up front: the name as plain text, and the\n * name card's module (`AgentName`) only on the first hover or focus. For surfaces on many pages\n * (file cards) that show an agent's name now and then; the same pattern `PersonAvatar` uses for a\n * face. An agent with no `id` has no card, so it stays text.\n * ----------------------------------------------------------------------------------------------*/\n\nconst AgentName = /* @__PURE__ */ React.lazy(() =>\n  import(\"@/components/ui/person-hover-card\").then((m) => ({\n    default: m.AgentName,\n  })),\n);\n\n/** Props accepted by `LazyAgentName`. */\nexport interface LazyAgentNameProps {\n  /** The agent. */\n  agent: Agent;\n  /** How the loaded name reads (`AgentName`'s `variant`). @default \"compact\" */\n  variant?: AgentNameProps[\"variant\"];\n  /** Classes for the name. @default undefined */\n  className?: string;\n}\n\n/**\n * The agent's name as text until someone points at it or tabs to it; then the name card loads and\n * takes its place, keeping focus. A removed agent loads at once, so it reads Removed.\n *\n * @example\n * <span>Made by <LazyAgentName agent={file.madeBy} /></span>\n */\nfunction LazyAgentName({\n  agent,\n  variant = \"compact\",\n  className,\n}: LazyAgentNameProps) {\n  const [wanted, setWanted] = React.useState(agent.status === \"removed\");\n  const hadFocus = React.useRef(false);\n  const boxRef = React.useRef<HTMLSpanElement>(null);\n  const loaded = React.useRef(false);\n\n  // Once the card's name is in, focus that was on the text moves to it.\n  const onLoaded = React.useCallback(() => {\n    if (loaded.current) return;\n    loaded.current = true;\n    if (!hadFocus.current) return;\n    boxRef.current\n      ?.querySelector<HTMLElement>(\n        \"a[href], button, [tabindex]:not([tabindex='-1'])\",\n      )\n      ?.focus();\n  }, []);\n\n  if (agent.id == null)\n    return (\n      <span data-slot=\"agent-name-lazy\" className={className}>\n        {agent.name}\n      </span>\n    );\n\n  const text = (focusable: boolean) => (\n    <span\n      data-slot=\"agent-name-lazy\"\n      tabIndex={focusable ? 0 : undefined}\n      className={cn(\"outline-none focus-visible:underline\", className)}\n      onPointerEnter={() => setWanted(true)}\n      onFocus={() => {\n        hadFocus.current = true;\n        setWanted(true);\n      }}\n    >\n      {agent.name}\n      <span className=\"sr-only\">{\", agent\"}</span>\n    </span>\n  );\n\n  if (!wanted) return text(true);\n  return (\n    <span ref={boxRef} data-slot=\"agent-name-lazy-box\" className=\"contents\">\n      <React.Suspense fallback={text(false)}>\n        <Loaded onLoaded={onLoaded}>\n          <AgentName agent={agent} variant={variant} className={className} />\n        </Loaded>\n      </React.Suspense>\n    </span>\n  );\n}\n\n/** Calls `onLoaded` once its children have mounted (the lazy module has arrived). */\nfunction Loaded({\n  onLoaded,\n  children,\n}: {\n  onLoaded: () => void;\n  children: React.ReactNode;\n}) {\n  React.useEffect(onLoaded, [onLoaded]);\n  return children;\n}\n\nexport { LazyAgentName };\n",
+      "type": "registry:ui",
+      "target": "@ui/agent-name-lazy.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "Installed with FileCard; use it for an agent's name on a surface many pages render but whose name card is rarely opened.",
+    "whenNotToUse": "An agent's name in a thread, a picker or a list row — that is AgentName, whose card is part of the surface. A name inside a link or button is plain text (NoNameCards).",
+    "version": "0.166.0",
+    "integrity": "sha256-9SBQGzGpol5OfX4Hwv+DhW1Z7Zh5kr5NU0eMSfeMFJo="
+  },
+  "categories": [
+    "data"
+  ],
+  "type": "registry:ui"
+}
