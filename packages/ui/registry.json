@@ -21337,7 +21337,7 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.166.1"
+        "version": "0.167.0"
       }
     },
     {
