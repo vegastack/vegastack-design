@@ -21,7 +21,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-// Per architecture: the AWS Spot runners are arm64 (vsk-linux-arm64*), the office runners x64.
+// Per architecture (x64 and arm64), so a job runs on either kind of Linux runner.
 // Every hash is the publisher's own (cosign_checksums.txt, actionlint's checksums file, zizmor's
 // release asset digest).
 const TOOLS = {

@@ -75,7 +75,7 @@ Never commit screenshots.
 
 ## 4. What CI runs
 
-`ci.yml` runs four jobs in parallel on AWS Spot runners (§ 9), in the pinned Playwright container.
+`ci.yml` runs four jobs in parallel on GitHub-hosted runners (§ 9), in the pinned Playwright container.
 `tooling/ci-scope.mjs` decides, per job, whether the change affects it; a job with nothing to prove ends in
 seconds. The ruleset requires one check, `PR quality`, which passes only when all four succeeded.
 
@@ -183,20 +183,18 @@ Other apps use `pnpm exec vegastack-design check-updates` and `pnpm exec shadcn 
 
 ## 9. Runners and caches
 
-Every job runs on an AWS Spot runner (the web app's `vsk-infra` repo, `modules/runners`): a fresh arm64 instance per
-job, terminated after it, from the CI image that already holds the Playwright container image and a pnpm store warmed from
-`main`'s lockfile. Builds, browser tests, docs and release jobs use `vsk-linux-arm64-heavy` (m8g.2xlarge, 32 GB); the
-small PR-quality and notify jobs use `vsk-linux-arm64`. Jobs run inside `mcr.microsoft.com/playwright:v<lockfile version>-noble`
-(multi-arch). `tooling/verify-workflows.mjs` holds both rules. There are two kinds of cache volume:
+Every job runs on a GitHub-hosted `ubuntu-latest` runner (a fresh VM per job; hosted minutes are free for public
+repositories). This repo is public, and the org's self-hosted runner groups, including the AWS Spot fleet, refuse public
+repositories, so fork pull requests never reach VegaStack's machines. Jobs run inside
+`mcr.microsoft.com/playwright:v<lockfile version>-noble`; `tooling/verify-workflows.mjs` holds both rules. There are two kinds of cache volume:
 
-- `/opt/vsk-runner/pnpm-store`: used by pull-request jobs (the image links it to its warm store).
+- `/opt/vsk-runner/pnpm-store`: used by pull-request jobs (empty on a fresh VM).
 - `/opt/vsk-runner/pnpm-store-trusted`, `/opt/vsk-runner/trusted-tools` and `/opt/vsk-runner/docs-cache-trusted`:
   mounted only by `release.yml` and `deploy.yml`, so pull-request code never writes into what a credentialed job installs. Tool binaries
-  are pinned per architecture (x64 and arm64) and SHA-256-checked on every use (`tooling/trusted-tool.mjs`). On a fresh Spot
-  instance these start empty, so credentialed jobs always install from scratch.
+  are pinned per architecture (x64 and arm64) and SHA-256-checked on every use (`tooling/trusted-tool.mjs`). On a fresh VM these start empty, so credentialed jobs always install from scratch.
 
-Capacity is the Spot fleet's; `docs/runbooks/ci-runner-provisioning-linux.md` describes the old office hosts, kept until
-they retire. The LAN npm cache below is on the office network, so Spot jobs skip it after its 2 s ping and use npmjs.
+`docs/runbooks/ci-runner-provisioning-linux.md` describes the old office hosts. The LAN npm cache below is on the office
+network, so hosted jobs skip it after its 2 s ping and use npmjs.
 
 **Runner network (30-10-2026).** The hosts share a ~22 Mbit/s uplink, and a cold install used to die
 there with `ECONNRESET` / `EAI_AGAIN`. The findings are in the VegaStack web app repo at

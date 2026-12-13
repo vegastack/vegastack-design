@@ -1,4 +1,2 @@
 self-hosted-runner:
-  labels:
-    - vsk-linux-arm64
-    - vsk-linux-arm64-heavy
+  labels: []

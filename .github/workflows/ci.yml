@@ -27,10 +27,10 @@ jobs:
   # The ruleset requires one check, `PR quality`, which passes only when all four succeeded.
   static:
     name: Static
-    # Never execute fork-authored code on a self-hosted runner.
+    # Never run fork-authored code with this repo's caches and tokens.
     if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 20
-    runs-on: vsk-linux-arm64-heavy
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -99,7 +99,7 @@ jobs:
     name: Browser tests
     if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 20
-    runs-on: vsk-linux-arm64-heavy
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -136,7 +136,7 @@ jobs:
     name: Docs build
     if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 20
-    runs-on: vsk-linux-arm64-heavy
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -188,7 +188,7 @@ jobs:
     name: Registry consume
     if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 20
-    runs-on: vsk-linux-arm64-heavy
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -233,7 +233,7 @@ jobs:
     needs: [static, browser, docs, consume]
     if: always() && github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 5
-    runs-on: vsk-linux-arm64
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
     defaults:

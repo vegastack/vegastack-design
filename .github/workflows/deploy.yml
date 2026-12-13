@@ -58,7 +58,7 @@ jobs:
   registry:
     name: Registry — sign, deploy, probe
     timeout-minutes: 15
-    runs-on: vsk-linux-arm64-heavy
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -153,7 +153,7 @@ jobs:
     name: Docs — build, deploy, probe
     needs: registry
     timeout-minutes: 25
-    runs-on: vsk-linux-arm64-heavy
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:

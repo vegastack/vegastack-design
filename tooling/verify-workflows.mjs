@@ -16,8 +16,12 @@ import { parse as parseYaml } from "yaml";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIR = join(ROOT, ".github/workflows");
-/** The AWS Spot runner labels (vsk-infra modules/runners): a fresh arm64 instance per job. */
-const RUNNERS = ["vsk-linux-arm64", "vsk-linux-arm64-heavy"];
+/**
+ * GitHub-hosted runners: this repo is public, and the org's self-hosted runner groups refuse
+ * public repositories (so fork PRs never reach our machines). Hosted minutes are free for public
+ * repos, and each job gets a fresh VM.
+ */
+const RUNNERS = ["ubuntu-latest"];
 /** Jobs allowed to mint an OIDC token (npm trusted publishing; Sigstore signing). */
 const OIDC_JOBS = new Set([
   "release.yml:publish",
