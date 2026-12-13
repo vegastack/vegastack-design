@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.168.0] — December 13, 2026
+
+<!-- assembled from 1 changeset: 8eebc3b93d81 -->
+
+### 🧩 New components
+
+- **PersonAvatar** draws a project (`kind: "project"`): the team's rounded-square tile with the project icon (`Flag`) on its hue, named by the project's name alone and with no person card; `MembersStack`, `PeoplePicker` and `PersonHoverCard` treat it like a team. **ShareDialog** adds `ShareEntry.levelReadOnly`: the level shows as text with no menu while Remove stays in the row's ⋯ menu (it maps to `MemberListMember.roleReadOnly`), for an item shared with a project's members at Can view.
+  [`f47dfcc`](https://github.com/VegaStack/vegastack-design/commit/f47dfcc)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.167.0 → 0.168.0.
+
 ## [0.167.0] — December 13, 2026
 
 <!-- assembled from 1 changeset: 2368e7f807c7 -->

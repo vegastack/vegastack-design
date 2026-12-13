@@ -18347,8 +18347,8 @@
       "meta": {
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
-        "version": "0.166.1",
-        "integrity": "sha256-0P6h+E5ay7LcnXiPwoncBkaVNai5L4FB0MJrr11Ibds="
+        "version": "0.168.0",
+        "integrity": "sha256-5P3KOL+oSbCRIIKzlNV+6QnywsbPxV4cGj8wSzXjwdI="
       }
     },
     {
@@ -18391,8 +18391,8 @@
       "meta": {
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
-        "version": "0.166.1",
-        "integrity": "sha256-T1rMe01R2YveH9RXJiFBftl9WscEUqyrB2tfEJJKDYY="
+        "version": "0.168.0",
+        "integrity": "sha256-w5eOaifRnSCUlBRuCuflbYYYdJg4jTIWG4QoBqlJXw4="
       }
     },
     {
@@ -18460,8 +18460,8 @@
       "meta": {
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
-        "version": "0.166.1",
-        "integrity": "sha256-GPyeGwoGWUT+czQaWGOgcoOLLyv9IYzsPhbO+EjEDRw="
+        "version": "0.168.0",
+        "integrity": "sha256-vCSiCs0teoh2cuOcFJKmldtnA2l4nFZLDMuojfX8zKo="
       }
     },
     {
@@ -18776,8 +18776,8 @@
       "meta": {
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
-        "version": "0.166.1",
-        "integrity": "sha256-NiRn4sIJYnfEz9XV7kCBRbyWthjZc1fpotsz8seLn+A="
+        "version": "0.168.0",
+        "integrity": "sha256-zI/4dTwLqv1N8PEQYUawKW1RMIeXlhOq0WxetVcNYDc="
       }
     },
     {
@@ -22789,8 +22789,8 @@
       "meta": {
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
-        "version": "0.166.1",
-        "integrity": "sha256-DFzdCb2oxKPU7SSdNcqJoRGm2NT5TIh2JFXjlo878Kg="
+        "version": "0.168.0",
+        "integrity": "sha256-GJvwI1qDq5aHaiWf0ddOlfM+N4BG1Bcpt6uRIzJczpw="
       }
     },
     {
@@ -22840,8 +22840,8 @@
       "meta": {
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
-        "version": "0.166.1",
-        "integrity": "sha256-rVEbQgFR3FlZPl15yAaKr6RyB9+z9k9I6vtkEAiMm3A="
+        "version": "0.168.0",
+        "integrity": "sha256-L7V/Xx9C0ufJO8iWXPrELsrV0xqFMw/2ILYWYZUZSCo="
       }
     },
     {

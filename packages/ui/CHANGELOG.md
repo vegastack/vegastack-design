@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.168.0
+
+### Minor Changes
+
+- [#1179](https://github.com/vegastack/vegastack-design/pull/1179) [`f47dfcc`](https://github.com/vegastack/vegastack-design/commit/f47dfcc5a17810e5892962d7de7ec62a2e3e2148) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **PersonAvatar** draws a project (`kind: "project"`): the team's rounded-square tile with the project icon (`Flag`) on its hue, named by the project's name alone and with no person card; `MembersStack`, `PeoplePicker` and `PersonHoverCard` treat it like a team. **ShareDialog** adds `ShareEntry.levelReadOnly`: the level shows as text with no menu while Remove stays in the row's ⋯ menu (it maps to `MemberListMember.roleReadOnly`), for an item shared with a project's members at Can view.
+
 ## 0.167.0
 
 ### Minor Changes
