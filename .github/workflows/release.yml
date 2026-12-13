@@ -36,7 +36,7 @@ concurrency:
 jobs:
   version:
     name: Cut the version commit
-    runs-on: [self-hosted, linux, vsk-runner]
+    runs-on: vsk-linux-arm64-heavy
     timeout-minutes: 20
     # The App key lives only in this environment, which deploys from main alone.
     environment: release
@@ -132,7 +132,7 @@ jobs:
     name: Publish missing npm versions
     needs: version
     if: needs.version.outputs.stale == 'false'
-    runs-on: [self-hosted, linux, vsk-runner]
+    runs-on: vsk-linux-arm64-heavy
     timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -242,7 +242,7 @@ jobs:
     name: Tell the apps a release is live
     needs: [version, deploy]
     if: ${{ !cancelled() && needs.deploy.outputs.registry_live == 'true' }}
-    runs-on: [self-hosted, linux, vsk-runner]
+    runs-on: vsk-linux-arm64
     timeout-minutes: 5
     environment: release
     permissions: {}

@@ -16,7 +16,8 @@ import { parse as parseYaml } from "yaml";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIR = join(ROOT, ".github/workflows");
-const RUNNER = ["self-hosted", "linux", "vsk-runner"];
+/** The AWS Spot runner labels (vsk-infra modules/runners): a fresh arm64 instance per job. */
+const RUNNERS = ["vsk-linux-arm64", "vsk-linux-arm64-heavy"];
 /** Jobs allowed to mint an OIDC token (npm trusted publishing; Sigstore signing). */
 const OIDC_JOBS = new Set([
   "release.yml:publish",
@@ -86,8 +87,8 @@ function policy() {
         continue;
       }
       check(
-        JSON.stringify(job["runs-on"]) === JSON.stringify(RUNNER),
-        `${label}: runs-on must be ${JSON.stringify(RUNNER)}`,
+        RUNNERS.includes(job["runs-on"]),
+        `${label}: runs-on must be one of ${RUNNERS.join(", ")}`,
       );
       check(
         job.container?.image === image,
