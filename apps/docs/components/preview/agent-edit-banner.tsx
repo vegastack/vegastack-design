@@ -12,7 +12,11 @@ import {
 const NOW = Date.parse("2026-10-14T12:00:00Z");
 const MINUTE = 60_000;
 
-const claude = { name: "Claude", forPerson: { name: "Manoj" } };
+const claude = {
+  id: "agent-claude",
+  name: "Claude",
+  forPerson: { id: "manoj", name: "Manoj", email: "manoj@acme.com" },
+};
 
 const run = {
   agent: claude,
@@ -60,7 +64,7 @@ export function agentEditBanner(): ReactNode {
 
 export function agentEditBannerStates(): ReactNode {
   // Approving, undoing, refused, too old (no Undo or View changes), a read-only viewer (no ✕
-  // either), created.
+  // either), created, and a removed agent.
   return (
     <Wrapper className="flex-col items-stretch">
       <AgentEditBanner
@@ -97,6 +101,11 @@ export function agentEditBannerStates(): ReactNode {
         now={NOW}
         onDismiss={() => {}}
       />
+      <AgentEditBanner
+        {...run}
+        agent={{ ...claude, status: "inactive" }}
+        onDismiss={() => {}}
+      />
     </Wrapper>
   );
 }
@@ -114,7 +123,11 @@ export function agentEditBannerStacked(): ReactNode {
         onDismiss={() => {}}
       />
       <AgentEditBanner
-        agent={{ name: "Codex", forPerson: { name: "Priya" } }}
+        agent={{
+          id: "agent-codex",
+          name: "Codex",
+          forPerson: { id: "priya", name: "Priya" },
+        }}
         changeCount={1}
         at={NOW - 12 * MINUTE}
         now={NOW}
@@ -125,7 +138,11 @@ export function agentEditBannerStacked(): ReactNode {
         moreAgents={[
           {
             id: "asha",
-            agent: { name: "Claude", forPerson: { name: "Asha" } },
+            agent: {
+              id: "agent-claude-asha",
+              name: "Claude",
+              forPerson: { id: "asha", name: "Asha" },
+            },
             changeCount: 2,
             at: NOW - 40 * MINUTE,
             onApprove: () => {},

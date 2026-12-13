@@ -2107,7 +2107,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-name",
         "@vegastack/popover",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",

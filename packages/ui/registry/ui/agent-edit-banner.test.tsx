@@ -1,5 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/stacking.css";
@@ -12,7 +13,12 @@ const NOW = Date.parse("2026-10-14T12:00:00Z");
 const MINUTE = 60_000;
 
 const base: AgentEditBannerProps = {
-  agent: { name: "Claude", forPerson: { name: "Manoj" } },
+  agent: {
+    id: "a1",
+    name: "Claude",
+    status: "active",
+    forPerson: { id: "m1", name: "Manoj", email: "manoj@acme.com" },
+  },
   changeCount: 3,
   at: NOW - 2 * MINUTE,
   now: NOW,
@@ -20,6 +26,16 @@ const base: AgentEditBannerProps = {
 
 const slot = (c: Element, name: string) =>
   c.querySelector<HTMLElement>(`[data-slot="agent-edit-banner-${name}"]`);
+
+/** The text a sighted reader sees: `AgentName`'s sr-only ", agent" left out. */
+const visible = (el: Element) => {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll(".sr-only").forEach((n) => n.remove());
+  return copy.textContent;
+};
+
+/** The banner's own buttons, not the name cards' triggers. */
+const ACTION = "button:not([data-slot=name-card-trigger])";
 
 const UNDO = "Undo Claude, for Manoj's changes";
 const VIEW = "View Claude, for Manoj's changes";
@@ -48,7 +64,7 @@ test("edited: the purple bot, the summary, View changes, Undo and Dismiss, in a 
   const avatar = banner.querySelector("[data-slot=avatar][data-kind=agent]");
   expect(avatar).not.toBeNull();
   expect(avatar!.getAttribute("aria-hidden")).toBe("true");
-  expect(slot(banner, "summary")!.textContent).toBe(
+  expect(visible(slot(banner, "summary")!)).toBe(
     "Edited by Claude, for Manoj · 3 changes · 2m ago",
   );
   // The ticking time is not re-announced by the live region.
@@ -65,9 +81,96 @@ test("edited: the purple bot, the summary, View changes, Undo and Dismiss, in a 
   expect(slot(banner, "reason")).toBeNull();
 });
 
+test("the agent's name opens its card, and the person it acted for opens theirs", async () => {
+  const screen = await render(
+    <AgentEditBanner
+      {...base}
+      onUndo={vi.fn()}
+      moreAgents={[
+        {
+          id: "priya",
+          agent: {
+            id: "a2",
+            name: "Codex",
+            forPerson: { id: "p1", name: "Priya" },
+          },
+          at: NOW - MINUTE,
+        },
+      ]}
+    />,
+  );
+  const summary = slot(screen.container, "summary")!;
+  const name = summary.querySelector<HTMLElement>("[data-slot=agent-name]")!;
+  expect(name.dataset.variant).toBe("sentence");
+  // Two triggers in the sentence: the agent's, then the person's.
+  const triggers = name.querySelectorAll("[data-slot=name-card-trigger]");
+  expect(triggers).toHaveLength(2);
+  await screen.getByRole("button", { name: /^Claude ?, agent$/ }).click();
+  await expect
+    .poll(() => document.querySelector('[data-slot="agent-card"]'))
+    .not.toBeNull();
+  await screen.getByRole("button", { name: "Manoj", exact: true }).click();
+  await expect.element(page.getByText("manoj@acme.com")).toBeVisible();
+  // The "+N more agents" rows name their agents the same way.
+  await screen.getByRole("button", { name: "+1 more agent" }).click();
+  const row = document.body.querySelector(
+    "[data-slot=agent-edit-banner-more-item]",
+  )!;
+  expect(
+    row.querySelectorAll(
+      "[data-slot=agent-name] [data-slot=name-card-trigger]",
+    ),
+  ).toHaveLength(2);
+  // Accessible names stay plain text.
+  await expect
+    .element(screen.getByRole("button", { name: UNDO }))
+    .toBeInTheDocument();
+  await expectNoA11yViolations(document.body);
+});
+
+test("a removed agent reads Removed; an agent with no id has no card", async () => {
+  const screen = await render(
+    <div>
+      <AgentEditBanner
+        {...base}
+        agent={{ ...base.agent, status: "inactive" }}
+        onUndo={vi.fn()}
+      />
+      <AgentEditBanner {...base} agent={{ ...base.agent, id: null }} />
+    </div>,
+  );
+  const [removed, noId] = screen.container.querySelectorAll(
+    "[data-slot=agent-edit-banner]",
+  );
+  expect(visible(slot(removed!, "summary")!)).toBe(
+    "Edited by Claude (Removed), for Manoj · 3 changes · 2m ago",
+  );
+  expect(
+    removed!.querySelector<HTMLElement>("[data-slot=agent-name]")!.dataset
+      .status,
+  ).toBe("removed");
+  await expect
+    .element(
+      screen.getByRole("button", {
+        name: "Undo Claude (Removed), for Manoj's changes",
+      }),
+    )
+    .toBeInTheDocument();
+  // No id: the agent's name is text; "for Manoj" still opens Manoj's card.
+  const triggers = noId!.querySelectorAll(
+    "[data-slot=agent-name] [data-slot=name-card-trigger]",
+  );
+  expect(triggers).toHaveLength(1);
+  expect(triggers[0]!.textContent).toBe("Manoj");
+  expect(visible(slot(noId!, "summary")!)).toBe(
+    "Edited by Claude, for Manoj · 3 changes · 2m ago",
+  );
+  await expectNoA11yViolations(screen.container);
+});
+
 test("one change reads in the singular", async () => {
   const screen = await render(<AgentEditBanner {...base} changeCount={1} />);
-  expect(slot(screen.container, "summary")!.textContent).toBe(
+  expect(visible(slot(screen.container, "summary")!)).toBe(
     "Edited by Claude, for Manoj · 1 change · 2m ago",
   );
 });
@@ -228,11 +331,11 @@ test("too old or read-only: no buttons but the ✕; no ✕ without onDismiss", a
     "[data-slot=agent-edit-banner]",
   );
   expect(slot(withDismiss!, "actions")).toBeNull();
-  expect(withDismiss!.querySelectorAll("button")).toHaveLength(1);
+  expect(withDismiss!.querySelectorAll(ACTION)).toHaveLength(1);
   expect(slot(withDismiss!, "dismiss")!.getAttribute("aria-label")).toBe(
     "Dismiss",
   );
-  expect(bare!.querySelectorAll("button")).toHaveLength(0);
+  expect(bare!.querySelectorAll(ACTION)).toHaveLength(0);
   await expectNoA11yViolations(screen.container);
 });
 
@@ -245,7 +348,7 @@ test("created: who created it and when, no count", async () => {
       onDismiss={vi.fn()}
     />,
   );
-  expect(slot(screen.container, "summary")!.textContent).toBe(
+  expect(visible(slot(screen.container, "summary")!)).toBe(
     "Created by Claude, for Manoj · 5m ago",
   );
   await expectNoA11yViolations(screen.container);
@@ -287,7 +390,7 @@ test("more agents: the line ends with +N more agents, a popover with each one's 
       ]}
     />,
   );
-  expect(slot(screen.container, "summary")!.textContent).toBe(
+  expect(visible(slot(screen.container, "summary")!)).toBe(
     "Edited by Claude, for Manoj · 3 changes · 2m ago · +3 more agents",
   );
   await screen.getByRole("button", { name: "+3 more agents" }).click();
@@ -295,7 +398,7 @@ test("more agents: the line ends with +N more agents, a popover with each one's 
     "[data-slot=agent-edit-banner-more-item]",
   );
   expect(items).toHaveLength(3);
-  expect(items[0]!.textContent).toContain(
+  expect(visible(items[0]!)).toContain(
     "Edited by Codex, for Priya · 2 changes · 10m ago",
   );
   await screen
@@ -320,7 +423,7 @@ test("more agents: the line ends with +N more agents, a popover with each one's 
     )
     .toHaveAttribute("aria-busy", "true");
   expect(items[2]!.dataset.status).toBe("refused");
-  expect(items[2]!.querySelector("button")).toBeNull();
+  expect(items[2]!.querySelector(ACTION)).toBeNull();
   expect(items[2]!.textContent).toContain(
     "Couldn't undo only Gemini's changes because people edited the page since.",
   );
@@ -352,14 +455,14 @@ test("every string can be replaced", async () => {
       onUndo={vi.fn()}
       onDismiss={vi.fn()}
       labels={{
-        edited: (agent) => `Bearbeitet von ${agent}`,
+        edited: (agent) => <>Bearbeitet von {agent}</>,
         changes: (n) => `${n} Änderungen`,
         undoName: (agent) => `${agent} rückgängig machen`,
         dismiss: "Schließen",
       }}
     />,
   );
-  expect(slot(screen.container, "summary")!.textContent).toBe(
+  expect(visible(slot(screen.container, "summary")!)).toBe(
     "Bearbeitet von Claude, for Manoj · 3 Änderungen · 2m ago",
   );
   await expect

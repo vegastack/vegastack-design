@@ -21311,7 +21311,7 @@
       "name": "agent-edit-banner",
       "type": "registry:ui",
       "title": "Agent Edit Banner",
-      "description": "The strip under a document's header after an agent changed it: the agent's purple bot, \"Edited by Claude (via Manoj) · 3 changes · 2m ago\", View changes, Undo and a dismiss — with the undoing, refused, created and read-only states and the other agents behind +N.",
+      "description": "The strip under a document's header after an agent changed it: the agent's purple bot, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Undo and a dismiss — with the undoing, refused, created and read-only states and the other agents behind +N.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -21322,6 +21322,7 @@
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/relative-time"
