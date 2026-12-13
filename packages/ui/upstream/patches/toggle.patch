@@ -33,10 +33,9 @@
 #     the `bare` variant — a page bar's star or bell — takes no pressed fill (its icon says it) and
 #     keeps the hover layer while pressed.
 #   FOC-13, FOC-15 (2026-12-12): the `solid` variant fills a pressed choice with solid ink (`primary`,
-#     a week's day chips). The focus tint cannot show on that fill (about 1.2:1), so while it has
-#     keyboard focus the variant draws a bar in the label's own ink across the foot of the chip
-#     (`after:` 2px, `bg-current`) — no ring (FOC-13), no border change (FOC-14); 12:1 or more against
-#     the unfocused chip in both themes.
+#     a week's day chips). The focus tint cannot show on that fill (about 1.2:1), so a pressed chip
+#     with keyboard focus steps to the `primary-focus` fill, 3:1 or more from the resting fill with
+#     the label still at AA — no ring (FOC-13), no border change (FOC-14).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.

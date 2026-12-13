@@ -1153,7 +1153,7 @@
         "whenToUse": "Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New.",
         "whenNotToUse": "An action — use a Button. A Badge is a label; it can be a link through render, but never a control.",
         "version": "0.160.0",
-        "integrity": "sha256-LU1JXQdRGN0dzCOTTJb8J8MeDYxSlezvI84ljBJGVBY="
+        "integrity": "sha256-RPLETu3SEnmnlPIOHeCv5bOtQzvGWbZJtbp/x9D/qqU="
       }
     },
     {

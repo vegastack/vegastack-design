@@ -94,6 +94,12 @@ test("FOC-1/FOC-6: no focus glow and no outline suppression anywhere in the reci
   }
 });
 
+test("FOC-13: a solid badge rendered as a link or a button steps to the primary-focus fill", async () => {
+  expect(badgeVariants({})).toContain(
+    "[a,button]:focus-visible:bg-primary-focus",
+  );
+});
+
 test("FOC-14: the invalid border holds while the badge is focused", async () => {
   expect(badgeVariants({})).toContain("aria-invalid:border-destructive");
   expect(badgeVariants({})).not.toContain("not-focus:");
