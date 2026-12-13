@@ -21,23 +21,50 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
+// Per architecture (x64 and arm64), so a job runs on either kind of Linux runner.
+// Every hash is the publisher's own (cosign_checksums.txt, actionlint's checksums file, zizmor's
+// release asset digest).
 const TOOLS = {
   cosign: {
     version: "v2.5.2",
-    url: "https://github.com/sigstore/cosign/releases/download/v2.5.2/cosign-linux-amd64",
-    sha256: "bcfeae05557a9f313ee4392d2f335d0ff69ebbfd232019e3736fb04999fe1734",
+    x64: {
+      url: "https://github.com/sigstore/cosign/releases/download/v2.5.2/cosign-linux-amd64",
+      sha256:
+        "bcfeae05557a9f313ee4392d2f335d0ff69ebbfd232019e3736fb04999fe1734",
+    },
+    arm64: {
+      url: "https://github.com/sigstore/cosign/releases/download/v2.5.2/cosign-linux-arm64",
+      sha256:
+        "2cbcea1873ad76274c3f241ef175d204654e3aac3e73e6ec4504e5227015cb0a",
+    },
   },
   actionlint: {
     version: "1.7.12",
-    url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
-    sha256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
     member: "actionlint",
+    x64: {
+      url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+      sha256:
+        "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+    },
+    arm64: {
+      url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_arm64.tar.gz",
+      sha256:
+        "325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6",
+    },
   },
   zizmor: {
     version: "1.31.1",
-    url: "https://github.com/zizmorcore/zizmor/releases/download/v1.31.1/zizmor-x86_64-unknown-linux-gnu.tar.gz",
-    sha256: "d185f726bdaf92df78273217dfdd24ebcd6b0ef48cf3ce776ff5762b6e138c99",
     member: "zizmor",
+    x64: {
+      url: "https://github.com/zizmorcore/zizmor/releases/download/v1.31.1/zizmor-x86_64-unknown-linux-gnu.tar.gz",
+      sha256:
+        "d185f726bdaf92df78273217dfdd24ebcd6b0ef48cf3ce776ff5762b6e138c99",
+    },
+    arm64: {
+      url: "https://github.com/zizmorcore/zizmor/releases/download/v1.31.1/zizmor-aarch64-unknown-linux-gnu.tar.gz",
+      sha256:
+        "37eebbd5762a44f262d94875431b14a6d2402991e90a685113ea97b8b41be833",
+    },
   },
 };
 
@@ -49,9 +76,10 @@ if (!tool) {
   );
   process.exit(2);
 }
-if (process.arch !== "x64" || process.platform !== "linux") {
+const pinned = process.platform === "linux" ? tool[process.arch] : undefined;
+if (!pinned) {
   console.error(
-    `trusted-tool: pinned binaries are linux-x64 only (this is ${process.platform}-${process.arch})`,
+    `trusted-tool: pinned binaries are linux-x64 and linux-arm64 only (this is ${process.platform}-${process.arch})`,
   );
   process.exit(2);
 }
@@ -62,22 +90,23 @@ const base =
     : existsSync("/trusted-tools")
       ? "/trusted-tools"
       : (process.env.RUNNER_TEMP ?? "/tmp");
-const dir = join(base, `${name}-${tool.version}`);
-const download = join(dir, `download-${tool.sha256.slice(0, 12)}`);
+const dir = join(base, `${name}-${tool.version}-${process.arch}`);
+const download = join(dir, `download-${pinned.sha256.slice(0, 12)}`);
 const sha256 = (path) =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
 
 mkdirSync(dir, { recursive: true });
-if (!existsSync(download) || sha256(download) !== tool.sha256) {
+if (!existsSync(download) || sha256(download) !== pinned.sha256) {
   // The runners' uplink drops connections under load: retry with backoff before failing the job.
   let bytes;
   for (let attempt = 1; ; attempt++) {
     try {
-      const response = await fetch(tool.url, {
+      const response = await fetch(pinned.url, {
         redirect: "follow",
         signal: AbortSignal.timeout(120_000),
       });
-      if (!response.ok) throw new Error(`${tool.url}: HTTP ${response.status}`);
+      if (!response.ok)
+        throw new Error(`${pinned.url}: HTTP ${response.status}`);
       bytes = Buffer.from(await response.arrayBuffer());
       break;
     } catch (error) {
@@ -89,8 +118,10 @@ if (!existsSync(download) || sha256(download) !== tool.sha256) {
     }
   }
   const actual = createHash("sha256").update(bytes).digest("hex");
-  if (actual !== tool.sha256)
-    throw new Error(`${name}: checksum mismatch (${actual} != ${tool.sha256})`);
+  if (actual !== pinned.sha256)
+    throw new Error(
+      `${name}: checksum mismatch (${actual} != ${pinned.sha256})`,
+    );
   writeFileSync(`${download}.part-${process.pid}`, bytes);
   renameSync(`${download}.part-${process.pid}`, download);
 }
