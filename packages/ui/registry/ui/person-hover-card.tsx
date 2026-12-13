@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.166.1 sha256-NXMfjXfA3PNI1pmDhU9VcjYLZQSoVdcPWp/aXCK4r8I=
+// @vegastack person-hover-card@0.166.1 sha256-T1rMe01R2YveH9RXJiFBftl9WscEUqyrB2tfEJJKDYY=
 
 "use client";
 
@@ -28,7 +28,7 @@ import {
  * (tap on touch) opens `PersonCard` — a 40px avatar, the full name, the email (a click copies it),
  * their groups ("Sales · Design") and, while they are away, until when and who to go to instead.
  * A person without an account (a free-text participant) shows initials and just the name. A group
- * (`kind: "team"`) is drawn as its rounded-square tile; an agent (`kind: "agent"`) as its face.
+ * (`kind: "team"`) or a project (`kind: "project"`) is drawn as its rounded-square tile; an agent (`kind: "agent"`) as its face.
  * `PersonHoverCardProvider` lets the host draw a richer card for some of them.
  *
  * The names live here too, with the cards they open: `PersonName` (the one way a person is named)
@@ -654,7 +654,8 @@ export function PersonHoverCard({
               size="icon-sm"
               aria-label={personAccessibleName(person)}
               className={cn(
-                person.kind === "team" && "rounded-tile",
+                (person.kind === "team" || person.kind === "project") &&
+                  "rounded-tile",
                 // A face hugs its own box: the trigger grows with the avatar, never squeezes it.
                 person.kind === "agent" && "size-auto rounded-icon p-px",
                 className,

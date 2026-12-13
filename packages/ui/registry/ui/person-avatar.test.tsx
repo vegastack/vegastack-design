@@ -62,6 +62,26 @@ test("a team is a rounded-square tile with the team icon on its hue, never initi
   await expectNoA11yViolations(screen.container);
 });
 
+test("a project is the team's tile with the project icon, named only by the project's name", async () => {
+  const screen = await render(
+    <PersonAvatar
+      person={{ name: "Tower B", kind: "project", hue: "orange" }}
+      size="lg"
+    />,
+  );
+  const tile = screen.container.querySelector<HTMLElement>(
+    '[data-slot="avatar"][data-kind="project"]',
+  )!;
+  expect(tile.className).toContain("rounded-tile");
+  expect(fallback(tile).textContent).toBe("");
+  expect(fallback(tile).dataset.hue).toBe("orange");
+  expect(tile.querySelector("svg.lucide-flag")).not.toBeNull();
+  expect(personAccessibleName({ name: "Tower B", kind: "project" })).toBe(
+    "Tower B",
+  );
+  await expectNoA11yViolations(screen.container);
+});
+
 test("a workspace is a rounded-square tile: its whole logo, else its initials on its hue", async () => {
   const screen = await render(
     <div className="flex gap-2">

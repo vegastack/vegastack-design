@@ -1,4 +1,4 @@
-// @vegastack member-list@0.166.1 sha256-iH4kj/B3ZUYGGsymfiN4tUS5suF0NtdQJOT+M3nBKws=
+// @vegastack member-list@0.166.1 sha256-DFzdCb2oxKPU7SSdNcqJoRGm2NT5TIh2JFXjlo878Kg=
 
 "use client";
 
@@ -37,7 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export interface MemberListMember {
   /** A stable id — the person's or the team's. */
   id: string;
-  /** The person, team (`kind: "team"`) or agent. */
+  /** The person, team (`kind: "team"`), project (`kind: "project"`) or agent. */
   person: Person;
   /** The muted sub line under the name — "2 people" for a team, "Creator", "via Sales team". @default undefined */
   description?: React.ReactNode;

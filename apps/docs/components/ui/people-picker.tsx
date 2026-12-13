@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.166.1 sha256-Tl2YvABmDmDDjP0Q8x3QNQIBA7WI0WCCqwnkN5vG2pU=
+// @vegastack people-picker@0.166.1 sha256-GPyeGwoGWUT+czQaWGOgcoOLLyv9IYzsPhbO+EjEDRw=
 
 "use client";
 
@@ -331,7 +331,7 @@ function usePeopleList(
 
 /**
  * One row: a person's avatar, name (+ "(you)"), then their first group and email; an agent's face,
- * name and what it does; a team's tile, name and size.
+ * name and what it does; a team's tile, name and size; a project's tile, name and `description`.
  */
 function PeoplePickerRow({
   option,
@@ -349,6 +349,7 @@ function PeoplePickerRow({
   "viewerId" | "youLabel" | "groupLabel" | "inactiveLabel"
 >) {
   const team = option.kind === "team";
+  const project = option.kind === "project";
   const agent = option.kind === "agent";
   const hint =
     !option.disabledReason && option.hint ? (
@@ -364,7 +365,7 @@ function PeoplePickerRow({
         ? option.memberCount != null
           ? groupLabel(option.memberCount)
           : null
-        : agent
+        : agent || project
           ? null
           : [
               option.groups?.[0]?.name,
@@ -414,7 +415,7 @@ function PeoplePickerRow({
               variant="row"
             />
           )}
-          {option.id === viewerId && !team ? (
+          {option.id === viewerId && !team && !project ? (
             <>
               {" "}
               <span

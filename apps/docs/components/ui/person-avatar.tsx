@@ -1,9 +1,9 @@
-// @vegastack person-avatar@0.166.1 sha256-jQk3pdcN90XVH6x1zbc5RfO3Pt1RUSEPYdZdODQwbUM=
+// @vegastack person-avatar@0.166.1 sha256-NiRn4sIJYnfEz9XV7kCBRbyWthjZc1fpotsz8seLn+A=
 
 "use client";
 
 import * as React from "react";
-import { UsersRound } from "lucide-react";
+import { Flag, UsersRound } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Avatar, AvatarFallback, type AvatarHue } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,8 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * initials — so a team reads as a group wherever people and teams are listed together.
  * A workspace (`kind: "workspace"`) is a rounded-square tile too: its logo contained whole on a
  * plain tile (a company logo is never cropped into a circle), else its initials on its hue.
+ * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the team's
+ * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
@@ -115,8 +117,9 @@ export interface Person {
   badge?: React.ReactNode;
   /**
    * A person, a team of people (a rounded-square tile with the team icon on its hue), a workspace
-   * (a rounded-square tile with its whole logo, else its initials), or an agent working for a member
-   * (its face; named "Claude Code, for Manoj").
+   * (a rounded-square tile with its whole logo, else its initials), a project whose members are
+   * shared with as a group (a rounded-square tile with the project icon on its hue), or an agent
+   * working for a member (its face; named "Claude Code, for Manoj").
    * @default "person"
    */
   kind?: PersonKind;
@@ -152,8 +155,11 @@ export interface PersonAway {
   goTo: readonly (Person & { label: string | null })[];
 }
 
-/** What a `Person` is: a person, a team of people, a workspace, or an agent working for a member. */
-export type PersonKind = "person" | "team" | "workspace" | "agent";
+/**
+ * What a `Person` is: a person, a team of people, a workspace, a project (its members, as a
+ * group), or an agent working for a member.
+ */
+export type PersonKind = "person" | "team" | "workspace" | "project" | "agent";
 
 /**
  * `personAccessibleName` — what a screen reader hears for a person: an agent is "Claude Code, for
@@ -357,7 +363,7 @@ export interface PersonAvatarProps extends Omit<
    * @default "sm"
    */
   size?: PersonAvatarSize;
-  /** Draw a person, a team, a workspace or an agent; overrides `person.kind`. @default person.kind ?? "person" */
+  /** Draw a person, a team, a workspace, a project or an agent; overrides `person.kind`. @default person.kind ?? "person" */
   kind?: PersonKind;
   /**
    * What an agent's face shows (`FaceState`). Ignored for anyone who is not an agent.
@@ -397,7 +403,8 @@ export interface PersonAvatarProps extends Omit<
  * initials.) The initials stay underneath until the photo has loaded, and come back if it fails.
  *
  * A team (`kind="team"`, or `person.kind`) is a rounded-square tile with the `UsersRound` icon on
- * its hue, and no photo or initials. A workspace (`kind="workspace"`) is the same rounded square
+ * its hue, and no photo or initials; a project (`kind="project"`) is the same tile with the `Flag`
+ * icon. A workspace (`kind="workspace"`) is the same rounded square
  * with its logo scaled to fit whole (`object-contain`) on the plain background, else its initials
  * on its hue — for workspace switchers and headers. An agent (`kind="agent"`) is its face
  * (`AgentFace`): the Mini at the row steps up to `default`, the Pebble at `lg` and `xl`, showing
@@ -406,6 +413,7 @@ export interface PersonAvatarProps extends Omit<
  * @example <PersonAvatar person={{ name: "Asha Rao", hue: "blue" }} />
  * @example <PersonAvatar person={{ name: "Asha Rao", hue: "blue" }} size="2xs" />
  * @example <PersonAvatar person={{ name: "Sales", kind: "team", hue: "green" }} />
+ * @example <PersonAvatar person={{ name: "Tower B", kind: "project", hue: "orange" }} />
  * @example <PersonAvatar person={{ name: "Acme Lighting", kind: "workspace", image: logoUrl }} />
  * @example <PersonAvatar person={{ name: "Scout", kind: "agent", face: { v: 1, preset: "squish", palette: "violet" } }} />
  * @example <PersonAvatar person={agent} size="xl" faceState="thinking" motion />
@@ -425,6 +433,7 @@ export function PersonAvatar({
 }: PersonAvatarProps) {
   const resolvedKind = kind ?? person.kind ?? "person";
   const team = resolvedKind === "team";
+  const project = resolvedKind === "project";
   const agent = resolvedKind === "agent";
   const workspace = resolvedKind === "workspace";
   const step = STEP[size];
@@ -437,7 +446,7 @@ export function PersonAvatar({
       ? AVATAR_TIER[size as keyof typeof AVATAR_TIER]
       : "default";
 
-  const src = team || agent ? undefined : person.image || undefined;
+  const src = team || project || agent ? undefined : person.image || undefined;
   const contextState = React.useContext(FaceStateContext);
 
   const image = useImageStatus(src);
@@ -487,11 +496,12 @@ export function PersonAvatar({
     ...props,
   } as React.ComponentProps<typeof Avatar>;
 
-  if (team) {
+  if (team || project) {
+    const TileIcon = project ? Flag : UsersRound;
     return (
       <Avatar
         {...rootProps}
-        data-kind="team"
+        data-kind={project ? "project" : "team"}
         style={style}
         className={cn(step.square, step.box, className)}
       >
@@ -499,7 +509,7 @@ export function PersonAvatar({
           hue={person.hue ?? undefined}
           className="rounded-[inherit]"
         >
-          <UsersRound aria-hidden className={step.icon} />
+          <TileIcon aria-hidden className={step.icon} />
         </AvatarFallback>
         {indicatorNode}
       </Avatar>
