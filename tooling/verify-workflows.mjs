@@ -16,7 +16,12 @@ import { parse as parseYaml } from "yaml";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIR = join(ROOT, ".github/workflows");
-const RUNNER = ["self-hosted", "linux", "vsk-runner"];
+/**
+ * GitHub-hosted runners: this repo is public, and the org's self-hosted runner groups refuse
+ * public repositories (so fork PRs never reach our machines). Hosted minutes are free for public
+ * repos, and each job gets a fresh VM.
+ */
+const RUNNERS = ["ubuntu-latest"];
 /** Jobs allowed to mint an OIDC token (npm trusted publishing; Sigstore signing). */
 const OIDC_JOBS = new Set([
   "release.yml:publish",
@@ -86,8 +91,8 @@ function policy() {
         continue;
       }
       check(
-        JSON.stringify(job["runs-on"]) === JSON.stringify(RUNNER),
-        `${label}: runs-on must be ${JSON.stringify(RUNNER)}`,
+        RUNNERS.includes(job["runs-on"]),
+        `${label}: runs-on must be one of ${RUNNERS.join(", ")}`,
       );
       check(
         job.container?.image === image,
@@ -134,7 +139,7 @@ function policy() {
 }
 
 function tool(name) {
-  if (process.platform === "linux" && process.arch === "x64") {
+  if (process.platform === "linux" && ["x64", "arm64"].includes(process.arch)) {
     // Execute exactly the path the installer verified, never a directory scan.
     return execFileSync(
       process.execPath,

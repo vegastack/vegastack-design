@@ -43,7 +43,7 @@ concurrency:
 
 jobs:
   full-component-suite:
-    runs-on: [self-hosted, linux, vsk-runner]
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
