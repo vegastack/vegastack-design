@@ -70,8 +70,9 @@ every string come in through props and every change goes out through a callback.
 
 A built-in row (the owner, the creator) is `locked`: its role shows with a lock and
 `lockedReason` in a tooltip, and it has no ⋯ — but the ⋯ column keeps its width on every row, so
-the role chips line up. `you` adds "(you)" after the viewer's name. Narrower than 28rem, the add
-row puts the role and Add under the picker.
+the role chips line up. `you` adds "(you)" after the viewer's name. `roleReadOnly` shows a row's role as text with no
+menu while its ⋯ keeps Remove — a project's members (`kind: "project"`, the project icon on its
+tile), who can only view. Narrower than 28rem, the add row puts the role and Add under the picker.
 
 <ComponentPreview name="memberList" file="components/preview/member-list.tsx" />
 

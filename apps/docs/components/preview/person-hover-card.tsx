@@ -227,11 +227,13 @@ export function personHoverCardTeam(): ReactNode {
     { name: "Priya Shah", email: "priya@acme.com", hue: "green" },
     { name: "Sales", email: "8 members", kind: "team", hue: "green" },
     { name: "Field engineers", email: "6 members", kind: "team", hue: "cyan" },
+    { name: "Tower B", email: "12 members", kind: "project", hue: "orange" },
   ];
   return (
     <Wrapper>
       <MembersStack people={shared} label="Shared with" />
       <PersonAvatar size="lg" person={shared[2]!} />
+      <PersonAvatar size="lg" person={shared[4]!} />
       <PersonCard person={shared[3]!} />
     </Wrapper>
   );

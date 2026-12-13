@@ -43,6 +43,13 @@ const MEMBERS: MemberListMember[] = [
   },
   { id: "u2", person: { name: "Sanjay Desai", hue: "green" }, role: "edit" },
   { id: "u3", person: { name: "Priya Shah", hue: "orange" }, role: "view" },
+  {
+    id: "p1",
+    person: { name: "Tower B", kind: "project", hue: "orange" },
+    description: "12 members",
+    role: "view",
+    roleReadOnly: true,
+  },
 ];
 
 const DIRECTORY: PeoplePickerOption[] = [

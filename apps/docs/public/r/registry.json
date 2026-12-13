@@ -18348,7 +18348,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-PMjsxNwnIcZgSDgJErUDQgTFKnaI3xWO4TttmhmMLAo="
+        "integrity": "sha256-0P6h+E5ay7LcnXiPwoncBkaVNai5L4FB0MJrr11Ibds="
       }
     },
     {
@@ -18392,7 +18392,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.166.1",
-        "integrity": "sha256-NXMfjXfA3PNI1pmDhU9VcjYLZQSoVdcPWp/aXCK4r8I="
+        "integrity": "sha256-T1rMe01R2YveH9RXJiFBftl9WscEUqyrB2tfEJJKDYY="
       }
     },
     {
@@ -18461,7 +18461,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.166.1",
-        "integrity": "sha256-Tl2YvABmDmDDjP0Q8x3QNQIBA7WI0WCCqwnkN5vG2pU="
+        "integrity": "sha256-GPyeGwoGWUT+czQaWGOgcoOLLyv9IYzsPhbO+EjEDRw="
       }
     },
     {
@@ -18777,7 +18777,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.166.1",
-        "integrity": "sha256-jQk3pdcN90XVH6x1zbc5RfO3Pt1RUSEPYdZdODQwbUM="
+        "integrity": "sha256-NiRn4sIJYnfEz9XV7kCBRbyWthjZc1fpotsz8seLn+A="
       }
     },
     {
@@ -22790,7 +22790,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.166.1",
-        "integrity": "sha256-iH4kj/B3ZUYGGsymfiN4tUS5suF0NtdQJOT+M3nBKws="
+        "integrity": "sha256-DFzdCb2oxKPU7SSdNcqJoRGm2NT5TIh2JFXjlo878Kg="
       }
     },
     {
@@ -22841,7 +22841,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.166.1",
-        "integrity": "sha256-djQnjzLAWZjMLlTMYe1s7nyiW/lk/q4JFCnhrxRHFgc="
+        "integrity": "sha256-rVEbQgFR3FlZPl15yAaKr6RyB9+z9k9I6vtkEAiMm3A="
       }
     },
     {

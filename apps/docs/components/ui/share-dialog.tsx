@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.166.1 sha256-djQnjzLAWZjMLlTMYe1s7nyiW/lk/q4JFCnhrxRHFgc=
+// @vegastack share-dialog@0.166.1 sha256-rVEbQgFR3FlZPl15yAaKr6RyB9+z9k9I6vtkEAiMm3A=
 
 "use client";
 
@@ -100,7 +100,7 @@ import {
 export interface ShareEntry {
   /** A stable id — the person's or team's. */
   id: string;
-  /** The person or team (`kind: "team"`). */
+  /** The person, team (`kind: "team"`) or project whose members it is shared with (`kind: "project"`). */
   person: Person;
   /** Why they have access — "Creator", "Assignee", "Manager of Priya", "via Sales team". @default undefined */
   reason?: React.ReactNode;
@@ -116,6 +116,11 @@ export interface ShareEntry {
    * Creator". @default "Set by role: {reason}" when `reason` is a string
    */
   lockedReason?: React.ReactNode;
+  /**
+   * The level shows as text with no menu, while Remove stays in the row's ⋯ menu — e.g. a
+   * project's members, who can only ever view. @default false
+   */
+  levelReadOnly?: boolean;
   /** This row is the viewer; "(you)" follows the name. @default false */
   you?: boolean;
 }
@@ -733,6 +738,7 @@ export function ShareDialog({
     description: entry.reason,
     role: entry.level,
     locked: entry.readOnly,
+    roleReadOnly: entry.levelReadOnly,
     lockedReason:
       entry.lockedReason ??
       (typeof entry.reason === "string"

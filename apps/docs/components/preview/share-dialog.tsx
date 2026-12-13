@@ -79,6 +79,45 @@ export function shareDialogCanPublish(): ReactNode {
   );
 }
 
+/**
+ * A project's members as one row: the project tile, "12 members", "Can view" as text
+ * (`levelReadOnly`), and Remove still in the row's ⋯ menu.
+ */
+export function shareDialogProject(): ReactNode {
+  const [people, setPeople] = React.useState<ShareEntry[]>([
+    ...PEOPLE,
+    {
+      id: "p1",
+      person: { name: "Tower B", kind: "project", hue: "orange" },
+      reason: "12 members",
+      level: "view",
+      levelReadOnly: true,
+    },
+  ]);
+  return (
+    <Wrapper>
+      <ShareDialog
+        trigger={<Button variant="outline">Share (with a project)</Button>}
+        levels={LEVELS}
+        people={people}
+        search={() => Promise.resolve({ items: [] })}
+        generalAccess={GENERAL}
+        linkUrl="https://app.acme.com/tasks/REG-142"
+        onLevelChange={(id, level) =>
+          setPeople((current) =>
+            current.map((entry) =>
+              entry.id === id ? { ...entry, level } : entry,
+            ),
+          )
+        }
+        onRemove={(id) =>
+          setPeople((current) => current.filter((entry) => entry.id !== id))
+        }
+      />
+    </Wrapper>
+  );
+}
+
 /** `hints`: an `InfoHint` beside the People, Space access and Publish labels. */
 export function shareDialogHints(): ReactNode {
   return (

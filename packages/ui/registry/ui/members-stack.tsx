@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.166.1 sha256-PMjsxNwnIcZgSDgJErUDQgTFKnaI3xWO4TttmhmMLAo=
+// @vegastack members-stack@0.166.1 sha256-0P6h+E5ay7LcnXiPwoncBkaVNai5L4FB0MJrr11Ibds=
 
 "use client";
 
@@ -255,7 +255,9 @@ export function MembersStack({
           className={cn(
             "inline-flex",
             PERSON_AVATAR_STACK_ITEM,
-            person.kind === "team" || person.kind === "workspace"
+            person.kind === "team" ||
+              person.kind === "workspace" ||
+              person.kind === "project"
               ? "rounded-tile"
               : "rounded-full",
           )}

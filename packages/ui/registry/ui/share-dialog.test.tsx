@@ -191,6 +191,51 @@ test("share-dialog generalLevelReadOnly: the level is text, the mode stays a sel
   await expectNoA11yViolations(document.body, ["color-contrast"]);
 });
 
+test("share-dialog levelReadOnly: a project's row shows its level as text and keeps Remove", async () => {
+  await page.viewport(1280, 900);
+  const onRemove = vi.fn();
+  const screen = await render(
+    <ShareDialog
+      open
+      levels={LEVELS}
+      people={[
+        { id: "u2", person: PRIYA, level: "edit" },
+        {
+          id: "p1",
+          person: { name: "Tower B", kind: "project", hue: "orange" },
+          reason: "12 members",
+          level: "view",
+          levelReadOnly: true,
+        },
+      ]}
+      onLevelChange={() => {}}
+      onRemove={onRemove}
+    />,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Share" });
+  await expect
+    .element(
+      dialog.getByRole("button", { name: "Priya Shah's access: Can edit" }),
+    )
+    .toBeVisible();
+  await expect
+    .element(dialog.getByRole("button", { name: "Tower B's access: Can view" }))
+    .not.toBeInTheDocument();
+  const row = dialog
+    .element()
+    .querySelector<HTMLElement>(
+      '[data-slot="member-list-row"]:has([data-kind="project"])',
+    )!;
+  expect(row.textContent).toContain("12 members");
+  expect(
+    row.querySelector('[data-slot="permission-menu"][data-readonly]')
+      ?.textContent,
+  ).toBe("Can view");
+  await dialog.getByRole("button", { name: "More for Tower B" }).click();
+  await page.getByRole("menuitem", { name: "Remove access" }).click();
+  expect(onRemove).toHaveBeenCalledWith("p1");
+});
+
 test("share-dialog without a space level: no level beside the mode, the footer names the space", async () => {
   await page.viewport(1280, 900);
   const screen = await render(

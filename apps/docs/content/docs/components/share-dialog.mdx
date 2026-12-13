@@ -85,6 +85,18 @@ access can open it", `copyLinkHintSpace`).
   file="components/preview/share-dialog.tsx"
 />
 
+### Shared with a project
+
+An item shared with a project's members is one row: a person with `kind: "project"` (the project
+icon on its tile, its name), the member count as `reason` ("12 members"), and `levelReadOnly`, so
+"Can view" reads as text with no menu while **Remove** stays in the row's ⋯ menu. `readOnly` is
+different: a built-in row with a lock and no ⋯ at all.
+
+<ComponentPreview
+  name="shareDialogProject"
+  file="components/preview/share-dialog.tsx"
+/>
+
 ### Hints
 
 `hints` places a help node — usually an [`InfoHint`](/docs/components/info-hint) — right after the
