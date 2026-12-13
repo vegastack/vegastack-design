@@ -14,20 +14,20 @@ generated:
       sha256: "6ecea2bf4a2bf6783d1f53da37057218b37d209be9d7aa6d69b569c813fd24d8"
     config:
       path: "tooling/design-md.config.mjs"
-      bytes: 3297
-      sha256: "881f0dd8ef6a0dabda835a7d8d29224084b63dc65941c2ce473d488952aba85d"
+      bytes: 3329
+      sha256: "1d92a4e31ba86af1c678bf5f92cff2ed150dd001af309259332b90fcb06aa01f"
     primitives:
       path: "packages/design-tokens/tokens/primitives.tokens.json"
       bytes: 3105
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 65521
-      sha256: "75d5a5d859a15d15097a4cccad1aff3dc1a95c975026c73c4d671ac81307e252"
+      bytes: 66061
+      sha256: "c509d6fcd2af9bb0a0badc034d26474e40fb01c8f68c6e2e2f13d9bbda96041b"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 33045
-      sha256: "88a24c96c2e82419060647e31e43ef5a724208432f48a1adbf2221c339e7f1f4"
+      bytes: 33196
+      sha256: "8256c4d5672d405061a3e663a6ee64e9d70c420d0c785c1658b114fc3baca090"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -628,6 +628,10 @@ themes:
     primary:
       type: "color"
       value: "oklch(0.205 0 0)"
+    primary-focus:
+      type: "color"
+      value: "oklch(0.516 0 0)"
+      description: "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: a lighter grey in light, a darker grey in dark. An accent: a deep shade of its own hue."
     primary-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -1465,6 +1469,9 @@ themes:
     primary:
       type: "color"
       value: "oklch(0.922 0 0)"
+    primary-focus:
+      type: "color"
+      value: "oklch(0.605 0 0)"
     primary-foreground:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1731,6 +1738,7 @@ recipes:
     foreground: "{primary-foreground}"
     hover: "{primary-hover}"
     pressed: "{primary-pressed}"
+    focus: "{primary-focus}"
     radius: "{radius}"
     typography: "text-sm/500"
   button-secondary:
@@ -1867,7 +1875,10 @@ the one cue that differs by hue from the neutral hover/selected/pressed layers, 
 the ground — no tint reaches 3:1, and that is recorded rather than hidden), laid as a background image
 over whatever fill the control already has, replacing the hover layer while focused — on every
 focusable element (tab triggers and panels included), so a button, a chip, a row, a menu item, a toggle, a
-checkbox or a link shows where the keyboard is without any component restating it. Text entry is
+checkbox or a link shows where the keyboard is without any component restating it. A solid primary
+fill (a primary Button, a pressed `solid` Toggle, a Badge link) cannot show a tint, so it steps to
+`primary-focus` instead — 3:1 or more against the resting fill, label still AA, still no ring (MK
+2026-12-13). Text entry is
 the exception: it takes NO fill (base.css excludes text inputs and textarea from the tint) and
 shows focus as a subtle darker border instead — below — with `outline-hidden` so forced colours can
 repaint it (FOC-3, FOC-8). The contenteditable document editor (TextEdit's default `document`

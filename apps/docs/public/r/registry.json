@@ -1153,7 +1153,7 @@
         "whenToUse": "Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New.",
         "whenNotToUse": "An action — use a Button. A Badge is a label; it can be a link through render, but never a control.",
         "version": "0.160.0",
-        "integrity": "sha256-KdyktoEQeLy3l5bidJhGfko50ab4Gqnmyw2zhH2acaM="
+        "integrity": "sha256-RPLETu3SEnmnlPIOHeCv5bOtQzvGWbZJtbp/x9D/qqU="
       }
     },
     {
@@ -1365,7 +1365,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.160.0",
-        "integrity": "sha256-LlFtG3soytKhy/WUB1eaMY1D56jSTgqwuyXZFGDY1dY="
+        "integrity": "sha256-z+1D7vTgtG1Iih4mmMseL8BLBnGUg5MlZnzv4aQR0sA="
       }
     },
     {
@@ -20344,7 +20344,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.165.0",
-        "integrity": "sha256-3ZRVus5+Brw8yntFht4/WMPtoUKCSqb7mkUGQTxd+Mw="
+        "integrity": "sha256-lxVGcP09DUhJjgOQKpi1CCdyIMkwAoXm0e9wBKcIZpI="
       }
     },
     {

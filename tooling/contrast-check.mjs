@@ -694,13 +694,27 @@ export function checkTheme(css) {
         if (!surface) continue;
         // The label on the fill at rest, hovered and pressed. Black's hover and pressed are
         // translucent, so the surface under the control is part of the measurement.
-        for (const fill of ["primary", "primary-hover", "primary-pressed"])
+        for (const fill of [
+          "primary",
+          "primary-hover",
+          "primary-pressed",
+          "primary-focus",
+        ])
           composite(
             label,
             over(vars[fill], surface),
             AA_NORMAL,
             `primary-foreground on ${fill} over ${name}`,
           );
+        // FOC-13: the keyboard focus fill is the only focus cue a solid primary control shows (no
+        // ring), so it must read as a change: 3:1 or more against the resting fill.
+        // Both fills are opaque, so the first is measured as is.
+        composite(
+          vars["primary-focus"],
+          over(vars.primary, surface),
+          AA_NONTEXT,
+          `primary-focus against primary over ${name}`,
+        );
         gate(theme, vars.primary, surface, AA_NONTEXT, `primary on ${name}`);
         gate(theme, vars.unread, surface, AA_NONTEXT, `unread on ${name}`);
         checked++;

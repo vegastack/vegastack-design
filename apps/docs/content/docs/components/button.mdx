@@ -152,8 +152,10 @@ its accessible name survives (A11Y-12).
 
 - Renders a native `<button>` through Base UI's Button; <kbd>Enter</kbd> and <kbd>Space</kbd>
   activate it.
-- On `:focus-visible` the global background tint in `base.css` applies (FOC-1). The component carries no
-  focus ring, no `ring-3` glow and no `outline-none` of its own (FOC-6).
+- On `:focus-visible` the global background tint in `base.css` applies (FOC-1), except on the
+  solid `default` variant, where the tint can't show: it steps to the `primary-focus` fill instead
+  (FOC-13). The component carries no focus ring, no `ring-3` glow and no `outline-none` of its own
+  (FOC-6).
 - `disabled` renders `aria-disabled` rather than the native attribute, so the control keeps its
   pointer events and a Tooltip can explain why it is unavailable (FRM-4). Base UI still suppresses
   activation, and a disabled or loading button does not press: no 1px press shift and no press fill.

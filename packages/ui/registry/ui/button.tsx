@@ -1,4 +1,4 @@
-// @vegastack button@0.160.0 sha256-LlFtG3soytKhy/WUB1eaMY1D56jSTgqwuyXZFGDY1dY=
+// @vegastack button@0.160.0 sha256-z+1D7vTgtG1Iih4mmMseL8BLBnGUg5MlZnzv4aQR0sA=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -12,7 +12,7 @@ const buttonRecipe = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover active:not-data-disabled:bg-primary-pressed",
+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed",
         outline:
           "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
         secondary:

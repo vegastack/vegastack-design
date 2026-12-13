@@ -1,4 +1,4 @@
-// @vegastack badge@0.160.0 sha256-KdyktoEQeLy3l5bidJhGfko50ab4Gqnmyw2zhH2acaM=
+// @vegastack badge@0.160.0 sha256-RPLETu3SEnmnlPIOHeCv5bOtQzvGWbZJtbp/x9D/qqU=
 
 "use client";
 
@@ -13,7 +13,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground [a]:hover:bg-primary-hover",
+          "bg-primary text-primary-foreground [a]:hover:bg-primary-hover [a,button]:focus-visible:bg-primary-focus [a,button]:focus-visible:bg-none",
         secondary: "bg-secondary text-secondary-foreground [a]:state-layer",
         destructive:
           "bg-destructive/10 text-destructive-text dark:bg-destructive/20 [a]:hover:bg-destructive/20",

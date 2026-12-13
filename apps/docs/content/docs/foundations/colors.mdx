@@ -52,7 +52,9 @@ fill, so it carries `data-disclosure`: `state-layer` keeps its hover and press o
 
 A rest fill never carries state, and an inner tile never swaps its fill when its row is hovered.
 Solid fills keep stepping their own colour (`hover:bg-primary-hover active:bg-primary-pressed`,
-`bg-destructive/10 hover:bg-destructive/20`).
+`bg-destructive/10 hover:bg-destructive/20`), and a solid primary fill's keyboard focus is its own
+step too (`focus-visible:bg-primary-focus`, 3:1 from the fill), because the focus tint cannot show
+on it.
 
 ## Accent
 
