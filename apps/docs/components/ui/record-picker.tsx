@@ -1,4 +1,4 @@
-// @vegastack record-picker@0.160.0 sha256-u5FOx0NdSrB225/4N/GbnD07IdG8jY1wkwsml1gCPkA=
+// @vegastack record-picker@0.166.1 sha256-37AJHXz822J75uq+0GQyzlrRcX81st4YNjjdjIPCs0o=
 
 "use client";
 

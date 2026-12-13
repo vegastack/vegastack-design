@@ -1,4 +1,4 @@
-// @vegastack email-input@0.164.0 sha256-okzW5FiR91w1lcgYuWrHGt3SzWUS3FBI/7wGr/iEA0M=
+// @vegastack email-input@0.166.1 sha256-XyrawS9xIIIWvVYd46LL/pSvfww6VdlnRyJkDp2SfJQ=
 
 "use client";
 

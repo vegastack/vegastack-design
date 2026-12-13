@@ -1,4 +1,4 @@
-// @vegastack peek@0.160.0 sha256-AedYI8u/F8UG4Op9AMEf35mYKLoiQMdPj9cIU4/FiM0=
+// @vegastack peek@0.166.1 sha256-g+Z7thHcwwD/1Vpk3uWQMTXSTsx5yDU+fvBnIH9YnYk=
 
 "use client";
 

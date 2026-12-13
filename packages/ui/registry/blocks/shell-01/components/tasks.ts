@@ -1,4 +1,4 @@
-// @vegastack shell-01@0.160.0 sha256-3cZ1Lj5IeWVw1YylAtkE8vTTlGcg9Gu8GoW7BFQW9dk=
+// @vegastack shell-01@0.166.1 sha256-wjEqARMxLfV60eHclXJVlmsakDzXIlZd5O4TvNxaoqc=
 
 /** A task row for the `shell-01` reference page. */
 export interface Task {

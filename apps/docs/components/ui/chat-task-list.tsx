@@ -1,4 +1,4 @@
-// @vegastack chat-task-list@0.160.0 sha256-fGd//tsSf2pjzsLM3Qnr98M7aAia2aEiuZfpAnTjQB0=
+// @vegastack chat-task-list@0.166.1 sha256-sQsVglggm3mF8o1pyu2sjW4TIevP9SCyQyFJj6Bpdgs=
 
 "use client";
 

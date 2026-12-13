@@ -1,4 +1,4 @@
-// @vegastack login-01@0.160.0 sha256-vAzCwbXVwKNeAH1twI+liii1DDYvdFItRzFVXr+Vgsk=
+// @vegastack login-01@0.166.1 sha256-Qk1fLyL/GjSeusoGA7UDsieR53S8Pryoj2bvfjui3qA=
 
 import { LoginForm } from "./components/login-form";
 

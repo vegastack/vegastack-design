@@ -1,4 +1,4 @@
-// @vegastack snooze-menu@0.162.0 sha256-4o8GI7ErYYUdDUF/lzaKZ8rqDc9YaGRwzXmiCW8LXVo=
+// @vegastack snooze-menu@0.166.1 sha256-6uwdFVRmFW5xD724WTWS5fcONmJ1rxuLicPxVNfTbHo=
 
 "use client";
 

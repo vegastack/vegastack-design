@@ -1,4 +1,4 @@
-// @vegastack list-error@0.162.0 sha256-IaMaa759jfwuwkSSLmGInOOhNFaPCMQpUVlpXQjsue4=
+// @vegastack list-error@0.166.1 sha256-Gth7hPAtCjz3bwTt3T8M7tTzb26wcH5DlSZS/WREXPM=
 
 import * as React from "react";
 import { TriangleAlert } from "lucide-react";

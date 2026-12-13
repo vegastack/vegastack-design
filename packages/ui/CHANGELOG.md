@@ -1,5 +1,17 @@
 # @vegastack/ui
 
+## 0.166.1
+
+### Patch Changes
+
+- [#1176](https://github.com/vegastack/vegastack-design/pull/1176) [`eb0541b`](https://github.com/vegastack/vegastack-design/commit/eb0541b93e885fcf04b6bb72fc355fe917f25a8c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **AskCard** puts every `never` choice the server offers in Decline's menu (Block in a place and Block of a kind), not only the first.
+
+- [#1175](https://github.com/vegastack/vegastack-design/pull/1175) [`987325d`](https://github.com/vegastack/vegastack-design/commit/987325d377a9b8acc66c13ff08a8289edc9b080a) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 A primary button shows where the keyboard is. On a solid primary fill the focus tint barely showed (about 1.2:1), so a primary `Button`, a pressed `solid` `Toggle` and a `Badge` link now step to a new `primary-focus` fill on keyboard focus: 3:1 or more against the resting fill, with the label still at AA, and still no ring (FOC-13). Black steps to a lighter grey in light and a darker grey in dark; each colour accent steps to a deep shade of its own hue. The solid Toggle's focus bar is gone; an unpressed solid chip takes the tint like everything else. New token `--primary-focus` (an accent role, authored per accent and mode; contrast-check gates it against `primary` and under the label).
+
+- Updated dependencies [[`987325d`](https://github.com/vegastack/vegastack-design/commit/987325d377a9b8acc66c13ff08a8289edc9b080a)]:
+  - @vegastack/design-tokens@0.41.0
+  - @vegastack/design@0.41.0
+
 ## 0.166.0
 
 ### Minor Changes

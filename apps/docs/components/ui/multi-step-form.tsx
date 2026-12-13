@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.160.0 sha256-odMitzLlzFTkqb2mGOGnakW/Ljh90C09+bJSLxcP55U=
+// @vegastack multi-step-form@0.166.1 sha256-6qSpFfu9G9uBh80OZvASjqzh185XB2xBsD/siwcx8pU=
 
 "use client";
 

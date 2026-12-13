@@ -1,4 +1,4 @@
-// @vegastack stepper@0.160.0 sha256-YyTsb0BEDbyGCyFA4r0Zq5xl7x0X3VfNkngQrRXroNw=
+// @vegastack stepper@0.166.1 sha256-T/uHDwOifR8ZoUl1ZjZPWMtyIZhlEGJmNBIyo10XwtQ=
 
 "use client";
 

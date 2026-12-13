@@ -9,6 +9,26 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.166.1] — December 13, 2026
+
+<!-- assembled from 2 changesets: fdc032125371 -->
+
+### 🔧 Changed components
+
+- A primary button shows where the keyboard is. On a solid primary fill the focus tint barely showed (about 1.2:1), so a primary `Button`, a pressed `solid` `Toggle` and a `Badge` link now step to a new `primary-focus` fill on keyboard focus: 3:1 or more against the resting fill, with the label still at AA, and still no ring (FOC-13). Black steps to a lighter grey in light and a darker grey in dark; each colour accent steps to a deep shade of its own hue. The solid Toggle's focus bar is gone; an unpressed solid chip takes the tint like everything else. New token `--primary-focus` (an accent role, authored per accent and mode; contrast-check gates it against `primary` and under the label).
+  [`987325d`](https://github.com/VegaStack/vegastack-design/commit/987325d)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.41.0`** (was `0.40.0`).
+- **`@vegastack/design`** → **`0.41.0`** (was `0.40.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.166.0 → 0.166.1.
+
+### 🐛 Fixed
+
+- **AskCard** puts every `never` choice the server offers in Decline's menu (Block in a place and Block of a kind), not only the first.
+  [`eb0541b`](https://github.com/VegaStack/vegastack-design/commit/eb0541b)
+
 ## [0.166.0] — December 13, 2026
 
 <!-- assembled from 1 changeset: de260d6ac376 -->

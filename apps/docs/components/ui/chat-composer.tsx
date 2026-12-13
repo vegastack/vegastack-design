@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.0 sha256-Qet5uaUguWrRMzamjRDbvCWn/Bkt8YTOyz7DJ5/p49c=
+// @vegastack chat-composer@0.166.1 sha256-apz4bKnhAczGb8JuhHCHYBHzwo67T6jwYSCBQ5jGTHE=
 
 "use client";
 
