@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.166.1 sha256-Inv+asz//FEM1qJcoNbOufvIHQhVGeyXjWN9cMgoXHA=
+// @vegastack option-list-editor@0.166.1 sha256-yxQEqNZMNcf2JJP6M69ODoCZTTpX6S5SexgFRyIfQSg=
 
 "use client";
 
@@ -194,7 +194,8 @@ export interface OptionListEditorProps {
    * list is not `reorderable`, the rows have no handle column. `hover`: every row keeps the
    * handle's column, so lists stacked together line up (a status group of one beside a group of
    * five); a row that can move shows its grip on hover or focus, and one that can't (a lone row, a
-   * list that is not `reorderable`) keeps an invisible spacer in its place.
+   * list that is not `reorderable` or is `disabled`, an inactive or retired row) keeps an
+   * invisible spacer in its place.
    * @default "auto"
    */
   handle?: "auto" | "hover";
@@ -677,8 +678,20 @@ export function OptionListEditor({
       key={option.id}
       data-slot="option-list-editor-row"
       data-state={option.state ?? "selectable"}
-      className={cn("flex items-center gap-2", page && "min-h-11 px-1")}
+      className={cn(
+        "flex items-center gap-2",
+        page && "min-h-11 px-1",
+        // `handle="hover"`: the sortable rows' transparent border and handle column, kept.
+        handle === "hover" && "border border-transparent",
+      )}
     >
+      {handle === "hover" ? (
+        <span
+          aria-hidden="true"
+          data-slot="sortable-list-handle-spacer"
+          className="size-7 shrink-0"
+        />
+      ) : null}
       {rowContent(option, readOnly)}
       {readOnly ? null : rowActions(option)}
     </li>

@@ -801,3 +801,22 @@ test('handle="hover": a row that cannot move keeps an invisible handle-sized spa
   ).toHaveLength(2);
   await expectNoA11yViolations(off.container);
 });
+
+test('handle="hover": a movable row beside a locked one keeps its grip and can move past it', async () => {
+  const onMove = vi.fn();
+  const screen = await render(
+    <Controlled
+      handle="hover"
+      initial={["Lead", "Won"]}
+      locked={["Lead"]}
+      onMove={onMove}
+    />,
+  );
+  const grip = screen.getByRole("button", { name: "Reorder Won" });
+  await expect.element(grip).toBeInTheDocument();
+  (grip.element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  await userEvent.keyboard("{ArrowUp}");
+  expect(onMove).toHaveBeenCalledWith("won", 0);
+  await userEvent.keyboard("{Escape}");
+});

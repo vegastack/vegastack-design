@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.166.1 sha256-dUCj+GYxF++v2pqkmFIhAUZa+TzV4AJ41cJ1ACcZmVM=
+// @vegastack sortable-list@0.166.1 sha256-Z9M6v4VyoevaRLMnHq1L8SmAi1pXQUyJ1xzqvH2Yj90=
 
 "use client";
 
@@ -246,8 +246,8 @@ export interface SortableListProps<
    * `hover` (list layout; a tile's grip already shows on hover): the handle column is always
    * kept, so the rows line up with a sibling list's (a
    * status group with one status beside one with five). A row that can move shows its grip on
-   * hover or while focus is in it, and always on a touch screen; a row that can't (locked, fewer
-   * than two movable rows, or a `disabled` list) keeps an invisible handle-sized spacer.
+   * hover or while focus is in it, and always on a touch screen; a row that can't (locked, the
+   * list's only row, or a `disabled` list) keeps an invisible handle-sized spacer.
    * @default "always"
    */
   handle?: "always" | "fine" | "auto" | "hover";
@@ -343,6 +343,10 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   );
   const grid = layout === "grid";
   const bare = grid && tile === "bare";
+  // `handle="hover"`: the handle column stays on every list row. A lone row has nowhere to go, so
+  // it keeps a spacer there and no drag engine runs (a row with no handle would drag whole).
+  const hoverHandles = handle === "hover" && !grid;
+  const still = disabled || (hoverHandles && items.length < 2);
   // A finger drives the long-press path below; the native drag stays off until a mouse or pen
   // presses again, so a long-press never starts both engines.
   const [touchInput, setTouchInput] = React.useState(false);
@@ -352,7 +356,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
     axis: grid ? "horizontal" : "vertical",
     columns: grid ? "auto" : undefined,
     pointerDisabled: touchInput,
-    disabled: disabled ? true : (id) => byId.get(id)?.disabled ?? false,
+    disabled: still ? true : (id) => byId.get(id)?.disabled ?? false,
   });
   const reasonId = React.useId();
   const describeLocked =
@@ -400,7 +404,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
     [grid],
   );
   const pointerDrag = usePointerDrag({
-    disabled,
+    disabled: still,
     onStart: (id, element, _point, pointerType) => {
       if (pointerType !== "touch" || byId.get(id)?.disabled) return false;
       scroller.current = scrollParent(element);
@@ -447,8 +451,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   // row there is no handle column either, so the rows' content starts at the list's edge.
   const movableCount = items.filter((item) => item.disabled !== true).length;
   const noHandles = handle === "auto" && movableCount < 2;
-  // `handle="hover"`: the column stays; a row that cannot move keeps a spacer in it.
-  const hoverHandles = handle === "hover" && !grid;
   const handleColumn = hoverHandles || (!disabled && !noHandles);
   // A flush list with no rows: its footer stands alone (see the footer).
   const loneFooter = flush && items.length === 0;
@@ -563,8 +565,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     ),
               )}
             >
-              {!handleColumn ? null : locked ||
-                (hoverHandles && (disabled || movableCount < 2)) ? (
+              {!handleColumn ? null : locked || (hoverHandles && still) ? (
                 // Same footprint as the handle, so locked and movable rows align.
                 grid ? null : (
                   <span
