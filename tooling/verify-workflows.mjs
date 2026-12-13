@@ -135,7 +135,7 @@ function policy() {
 }
 
 function tool(name) {
-  if (process.platform === "linux" && process.arch === "x64") {
+  if (process.platform === "linux" && ["x64", "arm64"].includes(process.arch)) {
     // Execute exactly the path the installer verified, never a directory scan.
     return execFileSync(
       process.execPath,
