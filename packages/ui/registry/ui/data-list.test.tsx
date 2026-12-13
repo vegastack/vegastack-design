@@ -3004,11 +3004,11 @@ test("keyboardNavigation: the cursor follows the pointer and ignores keys typed 
   await userEvent.hover(screen.getByText("Cole"));
   const cole = document.querySelector('[data-row-id="c"]')!;
   expect(cole.hasAttribute("data-cursor")).toBe(true);
-  // The pointer's cursor is hover only: no start edge, which belongs to the open row (POL-01).
+  // The pointer's cursor is hover only: the focus tint belongs to the keys' cursor (POL-01).
   expect(cole.getAttribute("data-cursor")).toBe("pointer");
   expect(cole.className).not.toContain("data-cursor:");
   expect(cole.className).toContain(
-    "[&[data-cursor=key]>:first-child]:before:bg-",
+    "data-[cursor=key]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))]",
   );
   await userEvent.keyboard("k");
   expect(
@@ -3022,6 +3022,39 @@ test("keyboardNavigation: the cursor follows the pointer and ignores keys typed 
   expect(
     document.querySelector('[data-row-id="b"]')!.hasAttribute("data-cursor"),
   ).toBe(true);
+});
+
+test("keyboard focus and the keys' cursor tint the row softly, with no bar or ring", async () => {
+  const screen = await render(
+    <DataList
+      aria-label="People"
+      columns={columns}
+      data={data}
+      getRowId={(r) => r.id}
+      onRowClick={() => {}}
+      keyboardNavigation
+    />,
+  );
+  const row = document.querySelector<HTMLElement>('[data-row-id="a"]')!;
+  const classes = row.className.split(/\s+/);
+  // The tint is the row-fill layer in the soft focus token; nothing paints a bar on the first cell.
+  expect(classes).toContain(
+    "has-[:focus-visible]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))]",
+  );
+  expect(
+    classes.filter(
+      (c) => c.includes(":focus-visible)>") || c.includes("[cursor=key]>"),
+    ),
+  ).toEqual([]);
+  expect(classes.some((c) => /(^|:)(ring|outline)-/.test(c))).toBe(false);
+  // The only 2px edge left on a row is the open row's (`data-peek-active`).
+  expect(
+    classes
+      .filter((c) => c.includes("bg-size-[2px_100%"))
+      .every((c) => c.startsWith("[&[data-peek-active]")),
+  ).toBe(true);
+  await userEvent.tab();
+  await expectNoA11yViolations(screen.container);
 });
 
 test("cursorId paints a controlled cursor without keyboardNavigation", async () => {

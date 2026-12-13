@@ -762,3 +762,42 @@ test('handle="auto": two movable rows show the grip', async () => {
     .element(screen.getByRole("button", { name: "Reorder Lead" }))
     .toBeVisible();
 });
+
+test('handle="hover": the grip keeps its column and shows on hover or focus', async () => {
+  const screen = await render(
+    <Controlled handle="hover" initial={["Lead", "Won"]} />,
+  );
+  const grip = screen.getByRole("button", { name: "Reorder Lead" });
+  await expect.element(grip).toBeInTheDocument();
+  expect(grip.element().getAttribute("data-handle")).toBe("hover");
+  // This lane compiles no CSS: the contract is the class — hidden at rest, kept in the layout.
+  const classes = grip.element().className.split(/\s+/);
+  expect(classes).toContain("opacity-0");
+  expect(classes).toContain("group-hover/item:opacity-100");
+  expect(classes).toContain("group-focus-within/item:opacity-100");
+  expect(classes).toContain("pointer-coarse:opacity-100");
+  await expectNoA11yViolations(screen.container);
+});
+
+test('handle="hover": a row that cannot move keeps an invisible handle-sized spacer', async () => {
+  const lone = await render(<Controlled handle="hover" initial={["Lead"]} />);
+  expect(
+    lone.container.querySelector('[data-slot="sortable-list-handle"]'),
+  ).toBeNull();
+  expect(
+    lone.container.querySelectorAll(
+      '[data-slot="sortable-list-handle-spacer"]',
+    ),
+  ).toHaveLength(1);
+  // A disabled list keeps the column too, one spacer per row.
+  const off = await render(
+    <Controlled handle="hover" disabled initial={["Lead", "Won"]} />,
+  );
+  expect(
+    off.container.querySelector('[data-slot="sortable-list-handle"]'),
+  ).toBeNull();
+  expect(
+    off.container.querySelectorAll('[data-slot="sortable-list-handle-spacer"]'),
+  ).toHaveLength(2);
+  await expectNoA11yViolations(off.container);
+});

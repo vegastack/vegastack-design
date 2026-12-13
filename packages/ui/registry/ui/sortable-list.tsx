@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.166.1 sha256-lIph0FlHfA3u9BBvoIVHBF5w/GlbpHmMFf93nkCjOFo=
+// @vegastack sortable-list@0.166.1 sha256-dUCj+GYxF++v2pqkmFIhAUZa+TzV4AJ41cJ1ACcZmVM=
 
 "use client";
 
@@ -243,9 +243,14 @@ export interface SortableListProps<
    * reorder — with fewer than two movable rows there is no handle column at all, so a one-key
    * `SortBuilder` or a one-level `GroupByPicker` starts at the menu's inset like every other row
    * (MK 2026-10-30, list-toolbar T15); the column appears with the second movable row.
+   * `hover` (list layout; a tile's grip already shows on hover): the handle column is always
+   * kept, so the rows line up with a sibling list's (a
+   * status group with one status beside one with five). A row that can move shows its grip on
+   * hover or while focus is in it, and always on a touch screen; a row that can't (locked, fewer
+   * than two movable rows, or a `disabled` list) keeps an invisible handle-sized spacer.
    * @default "always"
    */
-  handle?: "always" | "fine" | "auto";
+  handle?: "always" | "fine" | "auto" | "hover";
   /**
    * Accessible name for the list.
    * @default "Sortable list"
@@ -442,6 +447,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   // row there is no handle column either, so the rows' content starts at the list's edge.
   const movableCount = items.filter((item) => item.disabled !== true).length;
   const noHandles = handle === "auto" && movableCount < 2;
+  // `handle="hover"`: the column stays; a row that cannot move keeps a spacer in it.
+  const hoverHandles = handle === "hover" && !grid;
+  const handleColumn = hoverHandles || (!disabled && !noHandles);
   // A flush list with no rows: its footer stands alone (see the footer).
   const loneFooter = flush && items.length === 0;
 
@@ -555,7 +563,8 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     ),
               )}
             >
-              {disabled || noHandles ? null : locked ? (
+              {!handleColumn ? null : locked ||
+                (hoverHandles && (disabled || movableCount < 2)) ? (
                 // Same footprint as the handle, so locked and movable rows align.
                 grid ? null : (
                   <span
@@ -589,6 +598,10 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     // the handle has keyboard focus.
                     handle === "fine" &&
                       "pointer-coarse:not-focus-visible:sr-only",
+                    // `handle="hover"`: the grip shows with the row's hover or focus (and while
+                    // it drags); it keeps its place, so the row's content never moves.
+                    hoverHandles &&
+                      "opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 group-data-dragging/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
                   )}
                 >
                   <GripVertical />
@@ -679,7 +692,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                 ],
           )}
         >
-          {disabled || noHandles || loneFooter ? null : (
+          {!handleColumn || loneFooter ? null : (
             <span aria-hidden="true" className="size-7 shrink-0" />
           )}
           <div className="flex min-w-0 flex-1 items-center gap-2">{footer}</div>

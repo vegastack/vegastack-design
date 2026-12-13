@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.166.1 sha256-4fNnkuv2ab+YR71HQJ3Rb5CUZAca5H6m8FXIB7TbbtA=
+// @vegastack data-table-parts@0.166.1 sha256-LTL3OwN4WsIQa8tyEzOa3jHUyTzqs8PIForRDGeFQCI=
 
 "use client";
 
@@ -392,8 +392,8 @@ export const LIST_ROW_HEIGHT_CLASS = {
  * - selected (ticked) — `SELECTED_ROW_CLASS`, the `state-selected` wash, held through hover (the
  *   hover layer stands down on it, so secondary text keeps AA);
  * - open (`activeRowId`) — `PEEK_ACTIVE_ROW_CLASS`, the `state-selected` wash plus the 2px `foreground`
- *   start edge. The edge belongs to the open row (and to keyboard focus or the keyboard cursor,
- *   which point at the row the next Enter opens); the pointer never draws it.
+ *   start edge. The edge belongs to the open row alone; keyboard focus and DataList's keyboard
+ *   cursor take the soft focus tint with no bar, and the pointer never draws it.
  */
 export const ROW_HOVER_CLASS = "row-fill";
 
@@ -1534,6 +1534,13 @@ export interface RowActionsMenuProps {
    * @default (label) => `Actions for ${label}`
    */
   actionsLabel?: (label: string) => string;
+  /**
+   * Keep the ⋯ menu for a single action with an icon, instead of showing that action as an icon
+   * button. The action keeps its icon inside the menu. For a column whose rows have one action
+   * or several, so every row ends in the same ⋯.
+   * @default false
+   */
+  alwaysMenu?: boolean;
 }
 
 /** The default name of a row's ⋯ trigger — shared by DataList, SortableList and Board. */
@@ -1541,7 +1548,8 @@ export const defaultActionsLabel = (label: string) => `Actions for ${label}`;
 
 /**
  * `RowActionsMenu` — one ⋯ menu per row, named for the row ("Actions for Aria"). A row with a
- * single icon action gets that action as an icon button with a tooltip instead.
+ * single icon action gets that action as an icon button with a tooltip instead, unless
+ * `alwaysMenu` keeps the ⋯.
  *
  * @example
  * <RowActionsMenu
@@ -1556,11 +1564,12 @@ export function RowActionsMenu({
   label,
   actions,
   actionsLabel = defaultActionsLabel,
+  alwaysMenu = false,
 }: RowActionsMenuProps) {
   const reasonId = React.useId();
   const items = actions.filter(isRowActionItem);
   if (items.length === 0) return null;
-  const only = items.length === 1 ? items[0]! : null;
+  const only = items.length === 1 && !alwaysMenu ? items[0]! : null;
   if (only && only.icon != null && !only.items && !only.submenu) {
     const name = `${only.label} ${label}`;
     // A tooltip is not a description: a disabled icon action says why through a hidden element.

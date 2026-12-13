@@ -200,3 +200,27 @@ test("delete dialog with no records asks no target and says Delete", async () =>
     .toBeEnabled();
   expect(screen.getByRole("combobox").elements()).toHaveLength(0);
 });
+
+test("every group's glyphs line up: a group that cannot reorder keeps the grip's column", async () => {
+  await page.viewport(1024, 800);
+  const screen = await render(<Editor />);
+  const starts = Array.from(
+    screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="option-list-editor-marker"]',
+    ),
+    (marker) => Math.round(marker.getBoundingClientRect().left),
+  );
+  // Triage (single), Unstarted (one status) and Started (two) — four rows, one column.
+  expect(starts).toHaveLength(4);
+  expect(new Set(starts).size).toBe(1);
+  // Only the rows that can move have a grip; the rest hold its place with a spacer.
+  expect(
+    screen.container.querySelectorAll('[data-slot="sortable-list-handle"]'),
+  ).toHaveLength(2);
+  expect(
+    screen.container.querySelectorAll(
+      '[data-slot="sortable-list-handle-spacer"]',
+    ),
+  ).toHaveLength(2);
+  await expectNoA11yViolations(screen.container);
+});

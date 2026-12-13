@@ -2005,7 +2005,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.166.1",
-        "integrity": "sha256-IffdReNsyEbC1UVpo0VzyT69tcFk2ZOnRwQD2olsw4c="
+        "integrity": "sha256-Inv+asz//FEM1qJcoNbOufvIHQhVGeyXjWN9cMgoXHA="
       }
     },
     {
@@ -2044,7 +2044,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.166.1",
-        "integrity": "sha256-DISuPOXpe/1ri9FXQgRniqI4EWRSomMmJOVu9gQ4VC0="
+        "integrity": "sha256-WOLluCO4q8FGSdkTxRgWojb23/7Foq3RV/Y1t9LXMnc="
       }
     },
     {
@@ -2124,7 +2124,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.166.1",
-        "integrity": "sha256-rer2NUgvEneJqfx5v9qAxUVZTYDJYyHoIlKxI6OYD4g="
+        "integrity": "sha256-SzFROdCLSUmALFxb+Nuw5WpXGjcG3w6hg6a3yuE4sCQ="
       }
     },
     {
@@ -2555,7 +2555,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.166.1",
-        "integrity": "sha256-4fNnkuv2ab+YR71HQJ3Rb5CUZAca5H6m8FXIB7TbbtA="
+        "integrity": "sha256-LTL3OwN4WsIQa8tyEzOa3jHUyTzqs8PIForRDGeFQCI="
       }
     },
     {
@@ -19344,7 +19344,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-lIph0FlHfA3u9BBvoIVHBF5w/GlbpHmMFf93nkCjOFo="
+        "integrity": "sha256-dUCj+GYxF++v2pqkmFIhAUZa+TzV4AJ41cJ1ACcZmVM="
       }
     },
     {

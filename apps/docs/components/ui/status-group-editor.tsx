@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.166.1 sha256-DISuPOXpe/1ri9FXQgRniqI4EWRSomMmJOVu9gQ4VC0=
+// @vegastack status-group-editor@0.166.1 sha256-WOLluCO4q8FGSdkTxRgWojb23/7Foq3RV/Y1t9LXMnc=
 
 "use client";
 
@@ -40,7 +40,8 @@ import {
 /* ---
 `StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a bordered
 box: its name, "Add status", and its statuses as an `OptionListEditor` page list (grip, glyph,
-name, semantic-key badge, usage, ⋯). Statuses are renamed, recoloured, moved within their group
+name, semantic-key badge, usage, ⋯). The grip shows on hover or focus; a row that cannot move
+keeps its column empty, so every group's glyphs line up. Statuses are renamed, recoloured, moved within their group
 and deleted; they are never deactivated or merged. A group keeps at least one status (its last
 one's Delete is disabled); a `single` group (Triage) holds exactly one: no Add, no Delete. Under
 the groups, "Defaults" binds the list's moments (create, start, review, complete, cancel) to a
@@ -243,6 +244,9 @@ export function StatusGroupEditor({
             <OptionListEditor
               variant="page"
               reorderable={!group.single}
+              // Every group keeps the grip's column, so a single status's glyph lines up with
+              // the rows of the groups around it.
+              handle="hover"
               minOne
               addable={false}
               loading={loading}
