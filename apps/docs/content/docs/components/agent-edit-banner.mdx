@@ -62,7 +62,7 @@ more agent" and lists each in a popover with its own Approve and Undo. Every str
 card wherever the wording puts it:
 
 ```tsx
-labels={{ edited: (agent) => <>{count} changes created by {agent}</> }}
+labels={{ edited: (agent) => <>Changed by {agent}</> }}
 ```
 
 The accessible names (`viewChangesName`, `approveName`, `undoName`) and `refused` take plain text.
