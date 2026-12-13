@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.160.0 sha256-CYtR0Q6DPdZqifQDbhgu+CQLL+r/rk3oKDkufN3xH/E=
+// @vegastack ask-card@0.160.0 sha256-VxRsqtJ6QXjBwepivVybxC2Ji3759AmZKIpwkY7Lc/U=
 
 "use client";
 
@@ -362,9 +362,10 @@ function AskChoices({
   ];
   // Decline gets its arrow when there's more to offer than declining: a note or Never.
   const declineChoice = choices.find((choice) => choice.kind === "decline");
-  const neverChoice = choices.find((choice) => choice.kind === "never");
+  // Every Block width the server offers (in a place, of a kind) sits in Decline's menu.
+  const neverChoices = choices.filter((choice) => choice.kind === "never");
   const refusalsSplit = Boolean(
-    declineChoice && (neverChoice || declineChoice.needsNote),
+    declineChoice && (neverChoices.length > 0 || declineChoice.needsNote),
   );
   const press = (choice: AskChoice) => {
     if (disabled) return;
@@ -473,16 +474,17 @@ function AskChoices({
                       {DECLINE_WITH_NOTE}
                     </DropdownMenuItem>
                   ) : null}
-                  {neverChoice ? (
+                  {neverChoices.map((never) => (
                     <DropdownMenuItem
+                      key={never.id}
                       variant="destructive"
-                      data-choice-id={neverChoice.id}
+                      data-choice-id={never.id}
                       disabled={disabled}
-                      onClick={() => answer(neverChoice.id)}
+                      onClick={() => answer(never.id)}
                     >
-                      {neverChoice.label}
+                      {never.label}
                     </DropdownMenuItem>
-                  ) : null}
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </ButtonGroup>
