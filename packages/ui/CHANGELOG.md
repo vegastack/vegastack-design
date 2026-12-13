@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.166.0
+
+### Minor Changes
+
+- [#1153](https://github.com/vegastack/vegastack-design/pull/1153) [`aad0620`](https://github.com/vegastack/vegastack-design/commit/aad062081cbff1a189ca8c1b47bc864fb5f26150) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 The parts of the thread list and the thread view. New **ThreadBlock** (the one frame of a reply's blocks: icon, title, kind badge, "Made by" the agent, actions and one settled line; `ChatRow`, `ChatGroup` and `formatChatDuration` move here from chat-card, and `ChatRow` gains a leading `icon`), **ThreadRow** (two lines, one status — Needs you, Working, Waiting until, unread — an origin mark, an automation row reading "Last run · Next", ⋯ actions in a fixed order; `ThreadRowSkeleton`, `ThreadListEmpty`), **ThreadMessage** (own and other sides, Queued; `ThreadReplyActions`, `QuotedReplyChip`, a sticky `ThreadDayDivider`, `ThreadJumpToLatest` with its count), **ThreadRequestCard** (the server's answers: Allow once, Always allow and Block in two widths, Decline with a note, Save as a draft; `RequestLine` once settled), **DraftBlock** (email, Slack message and calendar event drafts with Send, Save as draft and Discard), **ReviewBlock** (before → after per field, a pickable list, per-row results), **SvgBlock** (`SvgImage`, `svgBlockView`: an svg fence as an image from a blob URL) and **SideChat** (`SideChatLine`, `SideChatButton`, `AgentPromptLine`). Also: new `groupByDayAndMonth` in `@/lib/date-time-months` (month groups for a thread list, apart from `groupByDay`); **FeedbackChoices** in reactions; `RespondStep` takes `noteMaxLength`; **ChatComposer** takes `longPasteOver` and `onLongPaste`; **FileCard** takes `madeBy`; **WorkLog** takes `toolIcon`. The nine chat parts that used chat-card now use thread-block; chat-card, chat-user-bubble and chat-request-card stay until the web app moves to ThreadBlock, ThreadMessage and ThreadRequestCard.
+
 ## 0.165.2
 
 ### Patch Changes

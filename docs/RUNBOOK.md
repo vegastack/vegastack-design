@@ -75,7 +75,7 @@ Never commit screenshots.
 
 ## 4. What CI runs
 
-`ci.yml` runs four jobs in parallel on the Linux `vsk-runner` pool, in the pinned Playwright container.
+`ci.yml` runs four jobs in parallel on GitHub-hosted runners (§ 9), in the pinned Playwright container.
 `tooling/ci-scope.mjs` decides, per job, whether the change affects it; a job with nothing to prove ends in
 seconds. The ruleset requires one check, `PR quality`, which passes only when all four succeeded.
 
@@ -183,15 +183,18 @@ Other apps use `pnpm exec vegastack-design check-updates` and `pnpm exec shadcn 
 
 ## 9. Runners and caches
 
-Every job runs on `[self-hosted, linux, vsk-runner]` (node-01/06/08, shared with the VegaStack web app) inside
-`mcr.microsoft.com/playwright:v<lockfile version>-noble`. There are two kinds of cache volume:
+Every job runs on a GitHub-hosted `ubuntu-latest` runner (a fresh VM per job; hosted minutes are free for public
+repositories). This repo is public, and the org's self-hosted runner groups, including the AWS Spot fleet, refuse public
+repositories, so fork pull requests never reach VegaStack's machines. Jobs run inside
+`mcr.microsoft.com/playwright:v<lockfile version>-noble`; `tooling/verify-workflows.mjs` holds both rules. There are two kinds of cache volume:
 
-- `/opt/vsk-runner/pnpm-store`: used by pull-request jobs.
+- `/opt/vsk-runner/pnpm-store`: used by pull-request jobs (empty on a fresh VM).
 - `/opt/vsk-runner/pnpm-store-trusted`, `/opt/vsk-runner/trusted-tools` and `/opt/vsk-runner/docs-cache-trusted`:
   mounted only by `release.yml` and `deploy.yml`, so pull-request code never writes into what a credentialed job installs. Tool binaries
-  are pinned and SHA-256-checked on every use (`tooling/trusted-tool.mjs`).
+  are pinned per architecture (x64 and arm64) and SHA-256-checked on every use (`tooling/trusted-tool.mjs`). On a fresh VM these start empty, so credentialed jobs always install from scratch.
 
-To add capacity, follow `docs/runbooks/ci-runner-provisioning-linux.md`.
+`docs/runbooks/ci-runner-provisioning-linux.md` describes the old office hosts. The LAN npm cache below is on the office
+network, so hosted jobs skip it after its 2 s ping and use npmjs.
 
 **Runner network (30-10-2026).** The hosts share a ~22 Mbit/s uplink, and a cold install used to die
 there with `ECONNRESET` / `EAI_AGAIN`. The findings are in the VegaStack web app repo at
