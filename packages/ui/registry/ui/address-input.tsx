@@ -1,4 +1,4 @@
-// @vegastack address-input@0.166.1 sha256-+BY+VqLLvH4AHqsib/9TLuZRd+Azqd1pdJ5uMdafOe4=
+// @vegastack address-input@0.166.1 sha256-lhCCWAI7QjWh8XZ1kaT8AGJEQsyzQspQVBM2cIr/PG0=
 
 "use client";
 
@@ -188,7 +188,9 @@ export function AddressInput({
             items={all}
             value={country}
             disabled={disabled}
-            itemToStringValue={(item: Country) => item.name}
+            // The input shows the country's name; the form value is its code.
+            itemToStringLabel={(item: Country) => item.name}
+            itemToStringValue={(item: Country) => item.code}
             onValueChange={(next: Country | null) => {
               if (!next) return;
               const updated = { ...address, country: next.code };

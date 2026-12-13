@@ -2515,7 +2515,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.166.1",
-        "integrity": "sha256-cjAUiR/ZG6Z0lK1cjlfDk6geMC+BoLEaPLT54g62xPE="
+        "integrity": "sha256-MwSWoIDBVkNZ3ddS+TL1ixARLlFxY4GjTQerbjQWF48="
       }
     },
     {
@@ -3677,7 +3677,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.166.1",
-        "integrity": "sha256-EkemoBUQ/Rz6x6j0gim4PiM3pGhb/bziOLrXEiicyZ0="
+        "integrity": "sha256-5fgaQnpjXcXJTnT0m0GBsjyO2NI44NQphbGHPSoTaig="
       }
     },
     {
@@ -26724,7 +26724,7 @@
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-+BY+VqLLvH4AHqsib/9TLuZRd+Azqd1pdJ5uMdafOe4="
+        "integrity": "sha256-lhCCWAI7QjWh8XZ1kaT8AGJEQsyzQspQVBM2cIr/PG0="
       }
     },
     {

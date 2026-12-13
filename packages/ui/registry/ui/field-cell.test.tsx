@@ -3217,3 +3217,54 @@ function injectCompiledCss() {
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
 }
+
+test("an address in a popover commits on Enter, and when a press outside closes it", async () => {
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  const screen = await render(
+    <div>
+      <button type="button">outside</button>
+      <FieldCellEditor
+        type="address"
+        label="Address"
+        value={{ lines: [], country: "IN" }}
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />
+    </div>,
+  );
+  // The contact part loads on demand.
+  const city = screen.getByLabelText("City");
+  await expect.element(city).toBeInTheDocument();
+  await city.click();
+  await userEvent.keyboard("Pune{Enter}");
+  await expect.poll(() => onCommit.mock.calls.length).toBe(1);
+  expect(onCommit.mock.calls[0]![0]).toEqual({
+    lines: [],
+    country: "IN",
+    city: "Pune",
+  });
+  expect(onCancel).not.toHaveBeenCalled();
+
+  const outside = vi.fn();
+  await screen.rerender(
+    <div>
+      <button type="button">outside</button>
+      <FieldCellEditor
+        key="second"
+        type="address"
+        label="Address"
+        value={{ lines: [], country: "IN" }}
+        onCommit={outside}
+        onCancel={() => {}}
+      />
+    </div>,
+  );
+  const city2 = screen.getByLabelText("City");
+  await expect.element(city2).toBeInTheDocument();
+  await city2.click();
+  await userEvent.keyboard("Delhi");
+  await screen.getByRole("button", { name: "outside" }).click();
+  await expect.poll(() => outside.mock.calls.length).toBe(1);
+  expect(outside.mock.calls[0]![0]).toMatchObject({ city: "Delhi" });
+});

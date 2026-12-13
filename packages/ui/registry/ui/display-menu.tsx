@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.166.1 sha256-cjAUiR/ZG6Z0lK1cjlfDk6geMC+BoLEaPLT54g62xPE=
+// @vegastack display-menu@0.166.1 sha256-MwSWoIDBVkNZ3ddS+TL1ixARLlFxY4GjTQerbjQWF48=
 
 "use client";
 
@@ -551,19 +551,34 @@ function ToggleRow({ toggle }: { toggle: DisplayMenuToggle }) {
   );
 }
 
-/** The Columns drill-in: an eye per column, a handle where the page reorders them. */
+/**
+ * The Columns drill-in: each column a row that toggles it (the label and the eye are one button,
+ * so a press anywhere on the row and Enter or Space on it both show or hide the column), with a
+ * handle where the page reorders them. A locked column is its label alone.
+ */
 function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
-  const eye = (column: DisplayMenuColumn) =>
-    column.locked ? null : (
+  const row = (column: DisplayMenuColumn) =>
+    column.locked ? (
+      <DisplayRow label={column.label} />
+    ) : (
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="sm"
+        // Named for what a press does; the visible label is part of the name (WCAG 2.5.3).
         aria-label={`${column.visible ? "Hide" : "Show"} ${column.label}`}
-        aria-pressed={column.visible}
         data-slot="display-menu-column-toggle"
-        className={cn(!column.visible && "text-muted-foreground")}
+        data-visible={column.visible ? "" : undefined}
+        className="w-full justify-between gap-3 px-1.5 text-sm font-normal"
         onClick={() => columns.onToggle(column.id, !column.visible)}
       >
+        <span
+          className={cn(
+            "min-w-0 truncate",
+            !column.visible && "text-muted-foreground",
+          )}
+        >
+          {column.label}
+        </span>
         {column.visible ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
       </Button>
     );
@@ -576,7 +591,7 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
       >
         {columns.items.map((column) => (
           <div role="listitem" key={column.id}>
-            <DisplayRow label={column.label}>{eye(column)}</DisplayRow>
+            {row(column)}
           </div>
         ))}
       </div>
@@ -592,17 +607,7 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
         disabled: column.locked,
       }))}
       onReorder={({ from, to }) => onReorder(from.index, to.index)}
-      renderItem={(column) => (
-        <span
-          className={cn(
-            "truncate text-sm",
-            !column.visible && "text-muted-foreground",
-          )}
-        >
-          {column.label}
-        </span>
-      )}
-      renderActions={eye}
+      renderItem={row}
     />
   );
 }
