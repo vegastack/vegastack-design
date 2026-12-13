@@ -20501,7 +20501,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.160.0",
-        "integrity": "sha256-CYtR0Q6DPdZqifQDbhgu+CQLL+r/rk3oKDkufN3xH/E="
+        "integrity": "sha256-VxRsqtJ6QXjBwepivVybxC2Ji3759AmZKIpwkY7Lc/U="
       }
     },
     {
