@@ -449,13 +449,20 @@ test("one more agent reads in the singular", async () => {
 });
 
 test("every string can be replaced", async () => {
+  // The old string keys are gone, so a string override fails to compile rather than
+  // render "[object Object]".
+  const old: AgentEditBannerProps["labels"] = {
+    // @ts-expect-error `edited` was renamed `editedBy`, which takes and returns a node.
+    edited: (agent: string) => `Edited by ${agent}`,
+  };
+  expect(old).toBeDefined();
   const screen = await render(
     <AgentEditBanner
       {...base}
       onUndo={vi.fn()}
       onDismiss={vi.fn()}
       labels={{
-        edited: (agent) => <>Bearbeitet von {agent}</>,
+        editedBy: (agent) => <>Bearbeitet von {agent}</>,
         changes: (n) => `${n} Änderungen`,
         undoName: (agent) => `${agent} rückgängig machen`,
         dismiss: "Schließen",

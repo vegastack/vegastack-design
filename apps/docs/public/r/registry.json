@@ -25826,7 +25826,7 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.166.1",
-        "integrity": "sha256-XH3fPgTkNmRK5pQQ4XI+gjXDZlQk9iUEsGv7HzhDG6g="
+        "integrity": "sha256-fs93FYMi01q1EYth15Ad5ppBqIOktkbR6puggjniCrY="
       }
     },
     {

@@ -57,12 +57,12 @@ decision the host keeps. Both are outline buttons, like every action on the bann
 Pin it under a document's header, above the text, and reserve its space only while it shows.
 Render at most two; pass the rest to the second one's `moreAgents`, which ends its line with "+1
 more agent" and lists each in a popover with its own Approve and Undo. Every string comes in through `labels`
-(and `refusedReason` for the refused line), with the English defaults below. `labels.edited` and
-`labels.created` receive the agent's name as a node and return the sentence, so the name keeps its
+(and `refusedReason` for the refused line), with the English defaults below. `labels.editedBy` and
+`labels.createdBy` receive the agent's name as a node and return the sentence, so the name keeps its
 card wherever the wording puts it:
 
 ```tsx
-labels={{ edited: (agent) => <>Changed by {agent}</> }}
+labels={{ editedBy: (agent) => <>Changed by {agent}</> }}
 ```
 
 The accessible names (`viewChangesName`, `approveName`, `undoName`) and `refused` take plain text.

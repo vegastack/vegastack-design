@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.166.1 sha256-XH3fPgTkNmRK5pQQ4XI+gjXDZlQk9iUEsGv7HzhDG6g=
+// @vegastack agent-edit-banner@0.166.1 sha256-fs93FYMi01q1EYth15Ad5ppBqIOktkbR6puggjniCrY=
 
 "use client";
 
@@ -54,9 +54,9 @@ export interface AgentEditBannerLabels {
    * The lead of an edit: "Edited by Claude, for Manoj". `agent` is the agent's name as a node
    * (`AgentName`, opening its card); place it in the sentence.
    */
-  edited: (agent: React.ReactNode) => React.ReactNode;
-  /** The lead of a creation: "Created by Claude, for Manoj"; `agent` as in `edited`. */
-  created: (agent: React.ReactNode) => React.ReactNode;
+  editedBy: (agent: React.ReactNode) => React.ReactNode;
+  /** The lead of a creation: "Created by Claude, for Manoj"; `agent` as in `editedBy`. */
+  createdBy: (agent: React.ReactNode) => React.ReactNode;
   /** The change count: "3 changes". */
   changes: (count: number) => string;
   /** The View changes button. */
@@ -88,8 +88,8 @@ export interface AgentEditBannerLabels {
 }
 
 const DEFAULT_LABELS: AgentEditBannerLabels = {
-  edited: (agent) => <>Edited by {agent}</>,
-  created: (agent) => <>Created by {agent}</>,
+  editedBy: (agent) => <>Edited by {agent}</>,
+  createdBy: (agent) => <>Created by {agent}</>,
   changes: (count) => (count === 1 ? "1 change" : `${count} changes`),
   viewChanges: "View changes",
   viewChangesName: (agent) => `View ${agent}'s changes`,
@@ -220,7 +220,7 @@ function Summary({
   return (
     <>
       <span className="text-foreground">
-        {kind === "created" ? labels.created(name) : labels.edited(name)}
+        {kind === "created" ? labels.createdBy(name) : labels.editedBy(name)}
       </span>
       {kind === "edited" && changeCount != null ? (
         <>
