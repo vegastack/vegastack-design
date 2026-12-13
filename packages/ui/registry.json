@@ -821,7 +821,7 @@
       "meta": {
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -2453,7 +2453,7 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.133.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -14458,7 +14458,7 @@
       "meta": {
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17015,7 +17015,7 @@
       "meta": {
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
-        "version": "0.165.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17411,7 +17411,7 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.165.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17468,7 +17468,7 @@
       "meta": {
         "whenToUse": "Web search results an agent's answer cites, under the answer, and the cards its [[n]] pills open.",
         "whenNotToUse": "The person's own things such as a Doc, a Meet or a pull request (ResourcePill), records cited by a summary (CitedList), or search results the agent looked at but didn't cite (the work log).",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17500,7 +17500,7 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17617,7 +17617,7 @@
       "meta": {
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17648,7 +17648,7 @@
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17698,7 +17698,7 @@
       "meta": {
         "whenToUse": "Notes an agent saved to memory during a chat turn.",
         "whenNotToUse": "A memory page or a single note card outside a chat.",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17728,7 +17728,7 @@
       "meta": {
         "whenToUse": "An agent asking the person to choose between options in a chat.",
         "whenNotToUse": "A form a person fills in on a page (Field, RadioGroup); a yes/no permission (ChatRequestCard).",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -17760,7 +17760,7 @@
       "meta": {
         "whenToUse": "A plan waiting for a person's approval in an agent chat, and its approved, rejected or replaced line.",
         "whenNotToUse": "The task list a running plan becomes (TaskList); a static checklist in a document.",
-        "version": "0.160.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -18232,7 +18232,7 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.165.0"
+        "version": "0.166.0"
       }
     },
     {
@@ -21914,7 +21914,7 @@
       "meta": {
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
-        "version": "0.163.0"
+        "version": "0.166.0"
       }
     },
     {
