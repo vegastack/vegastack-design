@@ -25797,7 +25797,7 @@
       "name": "agent-edit-banner",
       "type": "registry:ui",
       "title": "Agent Edit Banner",
-      "description": "The strip under a document's header after an agent changed it: the agent's purple bot, \"Edited by Claude (via Manoj) · 3 changes · 2m ago\", View changes, Undo and a dismiss — with the undoing, refused, created and read-only states and the other agents behind +N.",
+      "description": "The strip under a document's header after an agent changed it: the agent's purple bot, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Undo and a dismiss — with the undoing, refused, created and read-only states and the other agents behind +N.",
       "categories": [
         "chat"
       ],
@@ -25810,6 +25810,7 @@
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/popover",
         "@vegastack/relative-time"
@@ -25825,7 +25826,7 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.166.1",
-        "integrity": "sha256-ekJXbENMJeTY7cKop5bJqkTmhM5jA6nyEN0JJiIdmMI="
+        "integrity": "sha256-fs93FYMi01q1EYth15Ad5ppBqIOktkbR6puggjniCrY="
       }
     },
     {

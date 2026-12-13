@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.166.1 sha256-ekJXbENMJeTY7cKop5bJqkTmhM5jA6nyEN0JJiIdmMI=
+// @vegastack agent-edit-banner@0.166.1 sha256-fs93FYMi01q1EYth15Ad5ppBqIOktkbR6puggjniCrY=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { cn } from "@vegastack/design";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { AgentName, agentOf } from "@/components/ui/person-hover-card";
 import { plainAgentName } from "@/lib/person-name";
 import {
   Popover,
@@ -20,14 +21,20 @@ import { RelativeTime } from "@/components/ui/relative-time";
 
 /* ------------------------------------------------------------------------------------------------
  * AgentEditBanner — the strip pinned under a document's header after an agent changed it: the
- * agent's face, "Edited by Claude, for Manoj · 3 changes · 2m ago", View changes, Approve,
- * Undo this agent's changes and a dismiss ✕. Presentational: the host owns the runs, the undo, the
+ * agent's face, "Edited by Claude, for Manoj · 3 changes · 2m ago" (each name opens its card),
+ * View changes, Approve, Undo this agent's changes and a dismiss ✕. Presentational: the host owns the runs, the undo, the
  * approval, the refusal and the dismiss memory, and passes the state back. Which buttons show is decided by the
  * callbacks passed, so a read-only viewer (no callbacks) gets the words and the ✕ only.
  * ----------------------------------------------------------------------------------------------*/
 
-/** The agent a banner names: `name` is the short form ("Claude"), `for` its owner ("Manoj"). */
-export type AgentEditBannerAgent = Pick<Person, "name" | "forPerson" | "face">;
+/**
+ * The agent a banner names: `name` is the short form ("Claude"), `forPerson` its owner ("Manoj").
+ * With an `id` its name opens its card (`AgentName`); `status: "inactive"` reads Removed.
+ */
+export type AgentEditBannerAgent = Pick<
+  Person,
+  "id" | "name" | "forPerson" | "face" | "status"
+>;
 
 /**
  * Where the banner's actions stand. `idle` — View changes, Approve and Undo; `undoing` — Undo shows
@@ -43,10 +50,13 @@ export type AgentEditBannerKind = "edited" | "created";
 
 /** Every string the banner renders or names a control with. */
 export interface AgentEditBannerLabels {
-  /** The lead of an edit: "Edited by Claude, for Manoj". */
-  edited: (agent: string) => string;
-  /** The lead of a creation: "Created by Claude, for Manoj". */
-  created: (agent: string) => string;
+  /**
+   * The lead of an edit: "Edited by Claude, for Manoj". `agent` is the agent's name as a node
+   * (`AgentName`, opening its card); place it in the sentence.
+   */
+  editedBy: (agent: React.ReactNode) => React.ReactNode;
+  /** The lead of a creation: "Created by Claude, for Manoj"; `agent` as in `editedBy`. */
+  createdBy: (agent: React.ReactNode) => React.ReactNode;
   /** The change count: "3 changes". */
   changes: (count: number) => string;
   /** The View changes button. */
@@ -78,8 +88,8 @@ export interface AgentEditBannerLabels {
 }
 
 const DEFAULT_LABELS: AgentEditBannerLabels = {
-  edited: (agent) => `Edited by ${agent}`,
-  created: (agent) => `Created by ${agent}`,
+  editedBy: (agent) => <>Edited by {agent}</>,
+  createdBy: (agent) => <>Created by {agent}</>,
   changes: (count) => (count === 1 ? "1 change" : `${count} changes`),
   viewChanges: "View changes",
   viewChangesName: (agent) => `View ${agent}'s changes`,
@@ -131,7 +141,10 @@ export interface AgentEditBannerProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** The agent: `{ name: "Claude", forPerson: manoj }` reads "Claude, for Manoj". */
+  /**
+   * The agent: `{ id: "a1", name: "Claude", forPerson: manoj }` reads "Claude, for Manoj", each
+   * name opening its card; without `id` the agent's name has no card.
+   */
   agent: AgentEditBannerAgent;
   /** Edited the document ("· 3 changes"), or created it. @default "edited" */
   kind?: AgentEditBannerKind;
@@ -173,6 +186,11 @@ function asPerson(agent: AgentEditBannerAgent) {
   return { ...agent, kind: "agent" as const };
 }
 
+/** The agent in plain text, for accessible names: "Claude, for Manoj", "Claude (Removed)". */
+function agentText(agent: AgentEditBannerAgent) {
+  return plainAgentName(agentOf(asPerson(agent)), agent.forPerson);
+}
+
 /** "Edited by Claude, for Manoj · 3 changes · 2m ago". */
 function Summary({
   agent,
@@ -191,11 +209,18 @@ function Summary({
   labels: AgentEditBannerLabels;
   children?: React.ReactNode;
 }) {
-  const label = plainAgentName(agent, agent.forPerson);
+  // The agent's name opens its card, and "for <person>" opens theirs.
+  const name = (
+    <AgentName
+      agent={agentOf(asPerson(agent))}
+      forPerson={agent.forPerson}
+      variant="sentence"
+    />
+  );
   return (
     <>
       <span className="text-foreground">
-        {kind === "created" ? labels.created(label) : labels.edited(label)}
+        {kind === "created" ? labels.createdBy(name) : labels.editedBy(name)}
       </span>
       {kind === "edited" && changeCount != null ? (
         <>
@@ -223,7 +248,7 @@ function Summary({
  *
  * @example
  * <AgentEditBanner
- *   agent={{ name: "Claude", forPerson: { name: "Manoj" } }}
+ *   agent={{ id: run.agentId, name: "Claude", status: "active", forPerson: manoj }}
  *   changeCount={3}
  *   at={run.lastWriteAt}
  *   status={undoing ? "undoing" : "idle"}
@@ -252,7 +277,7 @@ export function AgentEditBanner({
   ...props
 }: AgentEditBannerProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-  const agentText = plainAgentName(agent, agent.forPerson);
+  const label = agentText(agent);
   const refused = status === "refused";
   const undoing = status === "undoing";
   const approving = status === "approving";
@@ -331,7 +356,7 @@ export function AgentEditBanner({
             <Button
               variant="outline"
               size="sm"
-              aria-label={labels.viewChangesName(agentText)}
+              aria-label={labels.viewChangesName(label)}
               disabled={busy}
               onClick={onViewChanges}
             >
@@ -343,7 +368,7 @@ export function AgentEditBanner({
               data-slot="agent-edit-banner-approve"
               variant="outline"
               size="sm"
-              aria-label={labels.approveName(agentText)}
+              aria-label={labels.approveName(label)}
               loading={approving}
               disabled={undoing}
               onClick={onApprove}
@@ -355,7 +380,7 @@ export function AgentEditBanner({
             <Button
               variant="outline"
               size="sm"
-              aria-label={labels.undoName(agentText)}
+              aria-label={labels.undoName(label)}
               loading={undoing}
               disabled={approving}
               onClick={onUndo}
@@ -426,7 +451,7 @@ function MoreAgents({
           className="flex flex-col gap-2"
         >
           {agents.map((item) => {
-            const label = plainAgentName(item.agent, item.agent.forPerson);
+            const label = agentText(item.agent);
             const itemStatus = item.status ?? "idle";
             return (
               <li
