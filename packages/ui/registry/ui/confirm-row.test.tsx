@@ -221,6 +221,7 @@ test("several change lines: a cleared value reads → none, and each × drops it
     { field: "Due", before: "Mon 7 Dec", after: "Fri 11 Dec", onRemove },
     { field: "Assignee", before: "Ravi" },
     { field: "Blocked by", after: "#161" },
+    { field: "Place", before: "Showroom", after: "" },
   ];
   const screen = await render(
     <ConfirmRow
@@ -234,7 +235,8 @@ test("several change lines: a cleared value reads → none, and each × drops it
   const lines = screen.container.querySelectorAll(
     '[data-slot="confirm-row-change"]',
   );
-  expect(lines).toHaveLength(3);
+  expect(lines).toHaveLength(4);
+  expect(lines[3]!.textContent).toContain("none");
   expect(lines[1]!.textContent).toContain("Ravi");
   expect(lines[1]!.textContent).toContain("none");
   expect(lines[1]!.querySelector("del")!.textContent).toBe("Ravi");
@@ -258,7 +260,7 @@ test("several change lines: a cleared value reads → none, and each × drops it
   expect(screen.container.querySelectorAll("button")).toHaveLength(0);
   expect(
     screen.container.querySelectorAll('[data-slot="confirm-row-change"]'),
-  ).toHaveLength(3);
+  ).toHaveLength(4);
 });
 
 test("selection: a checkbox named by the title; ticking it doesn't open the row; none when it can't be confirmed", async () => {
@@ -538,4 +540,28 @@ test("a click on any control in the row is the control's: a switch or a text fie
   expect(onOpen).not.toHaveBeenCalled();
   await screen.getByText("Send samples").click();
   expect(onOpen).toHaveBeenCalledOnce();
+});
+
+test("a row with an action in flight is not confirmed again in bulk: its checkbox is off and it isn't counted", async () => {
+  const onConfirmSelected = vi.fn();
+  const row = (id: string, pending?: "confirm" | "dismiss") => ({
+    id,
+    title: `Task ${id}`,
+    checked: true,
+    pending,
+    onCheckedChange: () => {},
+    onConfirm: () => {},
+    onDismiss: () => {},
+  });
+  const screen = await render(
+    <ConfirmStrip
+      rows={[row("a"), row("b", "confirm"), row("c", "dismiss")]}
+      onConfirmSelected={onConfirmSelected}
+    />,
+  );
+  await screen.getByRole("button", { name: "Confirm selected (1)" }).click();
+  expect(onConfirmSelected).toHaveBeenCalledWith(["a"]);
+  await expect
+    .element(screen.getByRole("checkbox", { name: "Task b" }))
+    .toHaveAttribute("data-disabled");
 });

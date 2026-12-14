@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.166.1 sha256-0AJhl6tTcIJEvcdxeRyujKWjkbvBKFgjSGl5f32DQys=
+// @vegastack confirm-row@0.166.1 sha256-hBukobEW9HHEcFA6t6QT5/LTvQrxt488Hja/IJMkFso=
 
 "use client";
 
@@ -137,6 +137,11 @@ const ConfirmBoxContext = React.createContext<{ readOnly: boolean } | null>(
 const ConfirmBoxTitleContext = React.createContext<string | undefined>(
   undefined,
 );
+
+/** Absent as `ValueChange` reads it: nothing, a boolean, or an empty string. */
+function absent(value: React.ReactNode): boolean {
+  return value == null || typeof value === "boolean" || value === "";
+}
 
 /** One line of a row's `changes`: a property's before → after. */
 export interface ConfirmRowChange {
@@ -375,6 +380,7 @@ export function ConfirmRow({
         >
           <Checkbox
             checked={checked ?? false}
+            disabled={busy}
             onCheckedChange={(next) => onCheckedChange(next)}
             aria-labelledby={titleId}
           />
@@ -408,7 +414,7 @@ export function ConfirmRow({
                     <ValueChange
                       before={line.before}
                       after={
-                        line.after == null && line.before != null ? (
+                        absent(line.after) && !absent(line.before) ? (
                           <span className="text-muted-foreground">
                             {labels.none}
                           </span>
@@ -647,6 +653,7 @@ export function ConfirmStrip({
             row.checked &&
             row.onCheckedChange != null &&
             !row.readOnly &&
+            row.pending == null &&
             (row.state == null ||
               row.state === "pending" ||
               row.state === "changed"),
