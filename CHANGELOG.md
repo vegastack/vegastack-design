@@ -9,6 +9,25 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.170.0] — December 14, 2026
+
+<!-- assembled from 2 changesets: ecf687717386 -->
+
+### 🧩 New components
+
+- **TextEdit** adds `sectionHints`, an opt-in mode for a document of fixed `##` sections (the web app's Your memory): the named level-2 headings are read-only (no edit, merge, move or delete reaches them), an empty section shows its hint as a muted line under its heading, and a click there, Enter in the heading or text typed in it starts a line inside that section — never in the next heading. **ThreadRow** adds the `read` row action (the web app's Threads list): it reads Mark read while the row is unread and Mark unread once it is read, through the same `onSelect`, bound to U like `mark-unread`.
+  [`b73b7c9`](https://github.com/VegaStack/vegastack-design/commit/b73b7c9)
+
+### 🔧 Changed components
+
+- **Confirm Row** — optional parts for a list of suggestions, each off until passed so existing rows render as before: `changes` (several 12px before → after lines, a cleared value as "→ none", an optional × per line), `checked`/`onCheckedChange` (a leading checkbox named by the title) with `ConfirmStrip`'s "Confirm selected (n)" through `onConfirmSelected`, `meta` (a 12px line for the host's own one-click pickers, nodes or a `{ readOnly }` render function), `actionsOnHover` (Dismiss and Confirm on hover or focus from `md` up with a mouse, always below `md` or on touch), `depth` and `confirmLabel`, and `ConfirmBox`, a framed new project or milestone whose own Confirm creates it with its rows; a strip row with `rows` draws as one.
+  [docs](https://design.vegastack.com/docs/components/confirm-row) ·
+  [`adef553`](https://github.com/VegaStack/vegastack-design/commit/adef553)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.169.0 → 0.170.0.
+
 ## [0.169.0] — December 14, 2026
 
 <!-- assembled from 3 changesets: 38c2ce315903 -->

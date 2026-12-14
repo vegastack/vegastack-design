@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.170.0
+
+### Minor Changes
+
+- [#1183](https://github.com/vegastack/vegastack-design/pull/1183) [`adef553`](https://github.com/vegastack/vegastack-design/commit/adef5533ed4460d99083726aaa17db9e258d780c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Confirm Row** — optional parts for a list of suggestions, each off until passed so existing rows render as before: `changes` (several 12px before → after lines, a cleared value as "→ none", an optional × per line), `checked`/`onCheckedChange` (a leading checkbox named by the title) with `ConfirmStrip`'s "Confirm selected (n)" through `onConfirmSelected`, `meta` (a 12px line for the host's own one-click pickers, nodes or a `{ readOnly }` render function), `actionsOnHover` (Dismiss and Confirm on hover or focus from `md` up with a mouse, always below `md` or on touch), `depth` and `confirmLabel`, and `ConfirmBox`, a framed new project or milestone whose own Confirm creates it with its rows; a strip row with `rows` draws as one.
+  [docs](https://design.vegastack.com/docs/components/confirm-row)
+
+- [#1181](https://github.com/vegastack/vegastack-design/pull/1181) [`b73b7c9`](https://github.com/vegastack/vegastack-design/commit/b73b7c9a358f14782db1be52507bbf6a95dd1640) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **TextEdit** adds `sectionHints`, an opt-in mode for a document of fixed `##` sections (the web app's Your memory): the named level-2 headings are read-only (no edit, merge, move or delete reaches them), an empty section shows its hint as a muted line under its heading, and a click there, Enter in the heading or text typed in it starts a line inside that section — never in the next heading. **ThreadRow** adds the `read` row action (the web app's Threads list): it reads Mark read while the row is unread and Mark unread once it is read, through the same `onSelect`, bound to U like `mark-unread`.
+
 ## 0.169.0
 
 ### Minor Changes

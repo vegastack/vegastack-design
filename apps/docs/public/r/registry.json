@@ -20251,8 +20251,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.166.1",
-        "integrity": "sha256-fkq36BOGlQb7zezEbCK+CzDrZpW7z9jQzTVhPBIwnAs="
+        "version": "0.170.0",
+        "integrity": "sha256-s6J/36jYx5RYi0c1b7XReuIFezFPT5bZ040k/YBkY/k="
       }
     },
     {
@@ -21628,8 +21628,8 @@
       "meta": {
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
-        "version": "0.166.1",
-        "integrity": "sha256-GUs3TBU0dIHO2IOtr1PdyxxW4U7/yI6TXYcvptl7MLw="
+        "version": "0.170.0",
+        "integrity": "sha256-Slai9OYcPta+S+GjKIOgF+jSILMfIO54yFHibeyAU7A="
       }
     },
     {
@@ -26928,8 +26928,8 @@
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
-        "version": "0.166.1",
-        "integrity": "sha256-hBukobEW9HHEcFA6t6QT5/LTvQrxt488Hja/IJMkFso="
+        "version": "0.170.0",
+        "integrity": "sha256-hbMdicehT1Zg31P7wW40RBT7JLBztzehdzcLb4MM2Aw="
       }
     },
     {
