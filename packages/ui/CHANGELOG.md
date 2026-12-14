@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.172.1
+
+### Patch Changes
+
+- [#1189](https://github.com/vegastack/vegastack-design/pull/1189) [`243210c`](https://github.com/vegastack/vegastack-design/commit/243210cefb0c65f8c88a2af654e758efe1822d3d) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `Tabs` and `RouteTabs` keep their 44px touch targets when `overflow="menu"` has enough room to show the tabs.
+
 ## 0.172.0
 
 ### Minor Changes

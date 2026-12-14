@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.172.1] — December 14, 2026
+
+<!-- assembled from 1 changeset: 282fae609234 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.172.0 → 0.172.1.
+
+### 🐛 Fixed
+
+- `Tabs` and `RouteTabs` keep their 44px touch targets when `overflow="menu"` has enough room to show the tabs.
+  [`243210c`](https://github.com/VegaStack/vegastack-design/commit/243210c)
+
 ## [0.172.0] — December 14, 2026
 
 <!-- assembled from 1 changeset: e7419e40947e -->
