@@ -12,6 +12,7 @@ import {
   type PeoplePickerSearch,
 } from "./people-picker";
 import { Button } from "./button";
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -506,4 +507,55 @@ test("groups: a chosen row keeps its result's heading; an owner is searchable; a
           .length,
     )
     .toBe(1);
+});
+
+test("A-104: in a dialog the popover keeps clear of the dialog's footer, so Add stays reachable", async () => {
+  await page.viewport(900, 640);
+  function InDialog() {
+    const [value, setValue] = React.useState<PeoplePickerOption[]>([]);
+    return (
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Add people</DialogTitle>
+          <PeoplePicker
+            multiple
+            aria-label="Add people"
+            value={value}
+            onValueChange={setValue}
+            search={search}
+            actions={[{ label: "Invite by email", onSelect: () => {} }]}
+          />
+          <DialogFooter>
+            <Button>Add</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  try {
+    const screen = await render(<InDialog />);
+    await screen.getByRole("button", { name: "Add people" }).click();
+    await expect.element(screen.getByText("Asha Rao")).toBeVisible();
+    await settle();
+    const popover = document
+      .querySelector('[data-slot="people-picker-popover"]')!
+      .getBoundingClientRect();
+    const add = screen
+      .getByRole("button", { name: "Add", exact: true })
+      .element();
+    const footer = add
+      .closest('[data-slot="dialog-footer"]')!
+      .getBoundingClientRect();
+    expect(popover.bottom).toBeLessThanOrEqual(footer.top);
+    // Add is the element under its own centre: nothing lies over it.
+    const box = add.getBoundingClientRect();
+    expect(
+      document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      ),
+    ).toBe(add);
+  } finally {
+    await page.viewport(900, 800);
+  }
 });

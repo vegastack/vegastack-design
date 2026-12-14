@@ -6,7 +6,9 @@
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-36: `PopoverContent` takes `size` (`default` · `md` · `lg` · `fit`) and forwards `anchor` to the
-#     Positioner (an element or a virtual one, read in the window's coordinates); `PopoverBody`
+#     Positioner (an element or a virtual one, read in the window's coordinates), and the Positioner's
+#     `collisionAvoidance`, `collisionBoundary` and `collisionPadding` (a picker in a dialog keeps clear
+#     of the dialog's footer, A-104); `PopoverBody`
 #     scrolls long content; `PopoverAnchor` is an invisible 0×0 trigger; `PopoverDescription`
 #     keeps line breaks and inks a `strong` in the foreground.
 #   OVL-13: `PopoverContent` reads `useInternalThemeScope()` and attaches it to the Positioner
@@ -21,10 +23,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..befbdd3 100644
+index 3e7ac5f..326d247 100644
 --- a/popover.tsx
 +++ b/popover.tsx
-@@ -1,29 +1,49 @@
+@@ -1,29 +1,59 @@
 -"use client"
 +"use client";
  
@@ -62,13 +64,23 @@ index 3e7ac5f..befbdd3 100644
    sideOffset = 4,
 +  size = "default",
 +  anchor,
++  collisionAvoidance,
++  collisionBoundary,
++  collisionPadding,
    ...props
  }: PopoverPrimitive.Popup.Props &
    Pick<
      PopoverPrimitive.Positioner.Props,
 -    "align" | "alignOffset" | "side" | "sideOffset"
 -  >) {
-+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
++    | "align"
++    | "alignOffset"
++    | "side"
++    | "sideOffset"
++    | "anchor"
++    | "collisionAvoidance"
++    | "collisionBoundary"
++    | "collisionPadding"
 +  > & {
 +    /**
 +     * The popover's width: `default` 288px, `md` 320px, `lg` 384px (never wider than the window
@@ -82,12 +94,15 @@ index 3e7ac5f..befbdd3 100644
    return (
      <PopoverPrimitive.Portal>
        <PopoverPrimitive.Positioner
-@@ -31,19 +51,66 @@ function PopoverContent({
+@@ -31,19 +61,69 @@ function PopoverContent({
          alignOffset={alignOffset}
          side={side}
          sideOffset={sideOffset}
 -        className="isolate z-50"
 +        anchor={anchor}
++        collisionAvoidance={collisionAvoidance}
++        collisionBoundary={collisionBoundary}
++        collisionPadding={collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
          <PopoverPrimitive.Popup
@@ -153,7 +168,7 @@ index 3e7ac5f..befbdd3 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +120,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +133,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -162,7 +177,7 @@ index 3e7ac5f..befbdd3 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +130,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +143,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -171,7 +186,7 @@ index 3e7ac5f..befbdd3 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +140,23 @@ function PopoverDescription({
+@@ -73,17 +153,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"

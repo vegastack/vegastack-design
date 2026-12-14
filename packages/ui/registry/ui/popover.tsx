@@ -1,4 +1,4 @@
-// @vegastack popover@0.166.1 sha256-kmfQLHIXLnbbNFl/affY/OWoxZGiCiYnH4mfz5vYFoM=
+// @vegastack popover@0.166.1 sha256-mnZkzbscL45cA0+hSQ+KNIgdenz3ua+EOx/lIgCjYlI=
 
 "use client";
 
@@ -31,11 +31,21 @@ function PopoverContent({
   sideOffset = 4,
   size = "default",
   anchor,
+  collisionAvoidance,
+  collisionBoundary,
+  collisionPadding,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
+    | "align"
+    | "alignOffset"
+    | "side"
+    | "sideOffset"
+    | "anchor"
+    | "collisionAvoidance"
+    | "collisionBoundary"
+    | "collisionPadding"
   > & {
     /**
      * The popover's width: `default` 288px, `md` 320px, `lg` 384px (never wider than the window
@@ -54,6 +64,9 @@ function PopoverContent({
         side={side}
         sideOffset={sideOffset}
         anchor={anchor}
+        collisionAvoidance={collisionAvoidance}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
         className={cn("isolate z-50", themeScope)}
       >
         <PopoverPrimitive.Popup

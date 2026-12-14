@@ -521,3 +521,23 @@ test("the primary button is the row's last control, after the tools (P1a)", asyn
   );
   await expectNoA11yViolations(screen.container);
 });
+
+test("B-90: Tab through the tools shows one tooltip at a time, and leaving closes it", async () => {
+  const tips = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="tooltip-content"]',
+      ),
+    ].map((tip) => tip.textContent);
+  const screen = await render(<Harness />);
+  await screen.getByRole("searchbox", { name: "Search tasks" }).click();
+  await userEvent.tab();
+  await vi.waitFor(() => expect(tips()).toContain("FilterF"));
+  expect(tips()).toEqual(["FilterF"]);
+  await userEvent.tab();
+  await vi.waitFor(() => expect(tips()).toContain("Sort"));
+  expect(tips()).toEqual(["Sort"]);
+  await userEvent.tab({ shift: true });
+  await userEvent.tab({ shift: true });
+  await vi.waitFor(() => expect(tips()).toEqual([]));
+});

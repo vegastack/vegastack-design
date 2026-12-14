@@ -2374,7 +2374,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.166.1",
-        "integrity": "sha256-dL6RcfsP9LS6XNVYPfIrUy/R8E7l5Zf0eOXenhTrpC0="
+        "integrity": "sha256-WMm3s0TwsFELmYLWAejPt9Ep1xMQkyZ6VCSKotEvdgE="
       }
     },
     {
@@ -17857,7 +17857,7 @@
         "whenToUse": "A block in a document with controls of its own — a code block's copy, an image's caption and alt text, a diagram's expand — so every block's chrome sits in the same corner at the same size.",
         "whenNotToUse": "A page's or a panel's toolbar (a header row of actions), or a selection's formatting (TextEdit's bubble).",
         "version": "0.166.1",
-        "integrity": "sha256-vEe875QaokRR+0p/7SJ2/IFKPFMkm2uiE3qMB8AnMkM="
+        "integrity": "sha256-mRzqRugWXlqsNTxgmvQ9GFF+2XNmne329lZZy4/bfNo="
       }
     },
     {
@@ -18226,7 +18226,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-kmfQLHIXLnbbNFl/affY/OWoxZGiCiYnH4mfz5vYFoM="
+        "integrity": "sha256-mnZkzbscL45cA0+hSQ+KNIgdenz3ua+EOx/lIgCjYlI="
       }
     },
     {
@@ -18461,7 +18461,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.168.0",
-        "integrity": "sha256-vCSiCs0teoh2cuOcFJKmldtnA2l4nFZLDMuojfX8zKo="
+        "integrity": "sha256-WcohDxgmLXGxuRGmbDciu8Khaw17lrWKy/u2/VgbDaU="
       }
     },
     {
@@ -26328,7 +26328,7 @@
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
         "version": "0.166.1",
-        "integrity": "sha256-GrxS2A7Bpmcm8J4RKD4K5Djm73LplhZ0O7KoC9TPvCw="
+        "integrity": "sha256-Qlb6zOcTsQwx5dQYwX923QrSSvL6AqQ8Nw6Fwkl+pFo="
       }
     },
     {

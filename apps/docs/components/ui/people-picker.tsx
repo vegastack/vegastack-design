@@ -1,10 +1,10 @@
-// @vegastack people-picker@0.168.0 sha256-vCSiCs0teoh2cuOcFJKmldtnA2l4nFZLDMuojfX8zKo=
+// @vegastack people-picker@0.168.0 sha256-WcohDxgmLXGxuRGmbDciu8Khaw17lrWKy/u2/VgbDaU=
 
 "use client";
 
 import * as React from "react";
 import { ChevronsUpDown } from "lucide-react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -773,6 +773,32 @@ export interface PeoplePickerProps<
   ref?: React.Ref<HTMLButtonElement>;
 }
 
+/** The footers of the overlays a picker can sit in: their actions (Add, Save) must stay reachable. */
+const OVERLAY_FOOTER =
+  '[data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"], [data-slot="drawer-footer"]';
+
+/**
+ * A-104: how far the popover must stay above the bottom of the window so it never covers the
+ * footer of the dialog the trigger sits in — `null` outside a dialog, or when the footer is not
+ * below the trigger.
+ */
+function footerClearance(trigger: HTMLElement | null): number | null {
+  const dialog = trigger?.closest('[role="dialog"], [role="alertdialog"]');
+  if (!trigger || !dialog) return null;
+  const footer = [...dialog.querySelectorAll<HTMLElement>(OVERLAY_FOOTER)].find(
+    (el) =>
+      el.closest('[role="dialog"], [role="alertdialog"]') === dialog &&
+      !el.contains(trigger),
+  );
+  if (!footer) return null;
+  const top = footer.getBoundingClientRect().top;
+  if (top < trigger.getBoundingClientRect().bottom) return null;
+  // The primitive's own edge padding (5px) kept between the popover and the footer too.
+  return (
+    Math.max(0, trigger.ownerDocument.documentElement.clientHeight - top) + 5
+  );
+}
+
 /** "Asha Rao", "Asha Rao, Dev Menon", "Asha Rao, Dev Menon +2"; an agent "Scout, for Manoj". */
 function namesOf(list: readonly PeoplePickerOption[]): string {
   const shown = list
@@ -846,6 +872,18 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
     if (open) setPinned(chosen);
     else setSeed(undefined);
   }
+  // A-104: in a dialog, the popover keeps clear of the dialog's footer — it opens on whichever side
+  // of the trigger has more room above that footer (never sideways, over an Add beside it), and its
+  // list scrolls inside the room it has. Outside a dialog it places as every popover does.
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const setTriggerRef = React.useMemo(
+    () => mergeRefs<HTMLButtonElement>(triggerRef, ref),
+    [ref],
+  );
+  const [clearance, setClearance] = React.useState<number | null>(null);
+  React.useLayoutEffect(() => {
+    if (open) setClearance(footerClearance(triggerRef.current));
+  }, [open]);
   const text = placeholder ?? (multiple ? "Add people…" : "Select a person");
   const face = chosen.length > 0 ? namesOf(chosen) : text;
 
@@ -869,7 +907,7 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
         disabled={disabled}
         render={
           <Button
-            ref={ref}
+            ref={setTriggerRef}
             id={id}
             variant="outline"
             size={size}
@@ -922,8 +960,20 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
       <PopoverContent
         align={align}
         data-slot="people-picker-popover"
+        {...(clearance === null
+          ? {}
+          : {
+              collisionPadding: {
+                top: 5,
+                right: 5,
+                left: 5,
+                bottom: clearance,
+              },
+              collisionAvoidance: { side: "flip", fallbackAxisSide: "none" },
+            })}
         className={cn(
           "w-(--anchor-width) max-w-(--available-width) min-w-72 gap-0 p-0",
+          clearance !== null && "max-h-(--available-height)",
           contentClassName,
         )}
       >
