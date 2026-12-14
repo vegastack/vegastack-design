@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.166.1 sha256-5s3Cv+N9fGql8ihW1bzkjpyyrlmmYihEVrekfSK6rc0=
+// @vegastack confirm-row@0.166.1 sha256-0AJhl6tTcIJEvcdxeRyujKWjkbvBKFgjSGl5f32DQys=
 
 "use client";
 
@@ -106,15 +106,41 @@ const HOVER_ACTIONS =
   "transition-opacity md:pointer-fine:[[data-slot=confirm-row]:not(:hover,:focus-within,:has([data-popup-open]))>&]:opacity-0";
 
 /** A row's clicks that belong to a control inside it, not to opening the row. */
-const OWN_CONTROLS =
-  "button,a,input,label,[role=checkbox],[role=combobox],[role=menuitem],[role=option]";
+const OWN_CONTROLS = [
+  "button",
+  "a",
+  "input",
+  "select",
+  "textarea",
+  "label",
+  "[contenteditable=true]",
+  "[role=button]:not([data-slot=confirm-row-body])",
+  "[role=checkbox]",
+  "[role=switch]",
+  "[role=radio]",
+  "[role=combobox]",
+  "[role=slider]",
+  "[role=textbox]",
+  "[role=menuitem]",
+  "[role=option]",
+].join(",");
 
-/** Inside a `ConfirmBox` its rows wait for the box: no Confirm and no checkbox of their own. */
-const ConfirmBoxContext = React.createContext(false);
+/**
+ * Inside a `ConfirmBox` its rows wait for the box: no Confirm and no checkbox of their own, and a
+ * read-only box makes them read-only too.
+ */
+const ConfirmBoxContext = React.createContext<{ readOnly: boolean } | null>(
+  null,
+);
+
+/** A box's header row takes the id the box's group is named by. */
+const ConfirmBoxTitleContext = React.createContext<string | undefined>(
+  undefined,
+);
 
 /** One line of a row's `changes`: a property's before → after. */
 export interface ConfirmRowChange {
-  /** A stable key, when two lines share a field. @default field */
+  /** A stable key; required when two lines share a field. @default field */
   id?: string;
   /** The property's own label ("Due", "Assignee"). */
   field: string;
@@ -210,11 +236,7 @@ export interface ConfirmRowProps {
  *   onOpen={edit}
  * />
  */
-export function ConfirmRow(props: ConfirmRowProps) {
-  return <ConfirmRowView {...props} />;
-}
-
-function ConfirmRowView({
+export function ConfirmRow({
   icon,
   title,
   change,
@@ -223,7 +245,7 @@ function ConfirmRowView({
   source,
   state = "pending",
   note,
-  readOnly = false,
+  readOnly: readOnlyProp = false,
   checked,
   onCheckedChange,
   actionsOnHover = false,
@@ -236,9 +258,11 @@ function ConfirmRowView({
   pending,
   labels: labelsProp,
   className,
-  titleId: titleIdProp,
-}: ConfirmRowProps & { titleId?: string }) {
-  const inBox = React.useContext(ConfirmBoxContext);
+}: ConfirmRowProps) {
+  const box = React.useContext(ConfirmBoxContext);
+  const inBox = box != null;
+  const readOnly = readOnlyProp || (box?.readOnly ?? false);
+  const boxTitleId = React.useContext(ConfirmBoxTitleContext);
   const ownTitleId = React.useId();
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const onOpen = readOnly ? undefined : onOpenProp;
@@ -252,7 +276,7 @@ function ConfirmRowView({
     !inBox &&
     onCheckedChange != null &&
     (state === "pending" || state === "changed");
-  const titleId = titleIdProp ?? (selectable ? ownTitleId : undefined);
+  const titleId = boxTitleId ?? (selectable ? ownTitleId : undefined);
   const metaNode = typeof meta === "function" ? meta({ readOnly }) : meta;
   const hasChanges = changes != null && changes.length > 0;
   const body = (
@@ -373,9 +397,9 @@ function ConfirmRowView({
           {body}
           {hasChanges ? (
             <ul data-slot="confirm-row-changes" className="flex flex-col">
-              {changes.map((line, index) => (
+              {changes.map((line) => (
                 <li
-                  key={line.id ?? `${line.field}-${index}`}
+                  key={line.id ?? line.field}
                   data-slot="confirm-row-change"
                   className="flex min-h-6 min-w-0 items-center gap-1 text-xs"
                 >
@@ -483,7 +507,10 @@ export interface ConfirmBoxProps extends Omit<
   ConfirmRowProps,
   "className" | "depth"
 > {
-  /** The box's rows: `ConfirmRow`s, a subtask with `depth={1}`. They show no Confirm of their own. */
+  /**
+   * The box's rows: `ConfirmRow`s, a subtask with `depth={1}`. They show no Confirm of their own,
+   * and a read-only box makes them read-only. @default undefined
+   */
   children?: React.ReactNode;
   /** Classes for the frame. @default undefined */
   className?: string;
@@ -510,9 +537,11 @@ export function ConfirmBox({
   children,
   className,
   state = "pending",
+  readOnly = false,
   ...row
 }: ConfirmBoxProps) {
   const titleId = React.useId();
+  const context = React.useMemo(() => ({ readOnly }), [readOnly]);
   return (
     <div
       role="group"
@@ -524,13 +553,15 @@ export function ConfirmBox({
         className,
       )}
     >
-      <ConfirmRowView {...row} state={state} titleId={titleId} />
+      <ConfirmBoxTitleContext.Provider value={titleId}>
+        <ConfirmRow {...row} state={state} readOnly={readOnly} />
+      </ConfirmBoxTitleContext.Provider>
       {children != null ? (
         <div
           data-slot="confirm-box-rows"
           className="mt-1 flex flex-col border-t border-border pt-1"
         >
-          <ConfirmBoxContext.Provider value>
+          <ConfirmBoxContext.Provider value={context}>
             {children}
           </ConfirmBoxContext.Provider>
         </div>
@@ -539,12 +570,21 @@ export function ConfirmBox({
   );
 }
 
+/** One row inside a `ConfirmStrip`'s box: a task, or with `depth={1}` its subtask. */
+export interface ConfirmStripChildRow extends Omit<ConfirmRowProps, "labels"> {
+  /** A stable id. */
+  id: string;
+}
+
 /** One row of a `ConfirmStrip`. */
 export interface ConfirmStripRow extends Omit<ConfirmRowProps, "labels"> {
   /** A stable id. */
   id: string;
-  /** Rows inside: this row becomes a `ConfirmBox` with them in it. @default undefined */
-  rows?: readonly ConfirmStripRow[];
+  /**
+   * Rows inside: this row becomes a `ConfirmBox` with them in it, in order (a subtask follows its
+   * task with `depth={1}`). @default undefined
+   */
+  rows?: readonly ConfirmStripChildRow[];
 }
 
 /** Props accepted by `ConfirmStrip`. */
@@ -685,13 +725,8 @@ export function ConfirmStrip({
                   labels={labels}
                   className={cn("my-1", row.className)}
                 >
-                  {inside.map(({ id: insideId, rows: _nested, ...child }) => (
-                    <ConfirmRow
-                      key={insideId}
-                      {...child}
-                      readOnly={readOnly || row.readOnly || child.readOnly}
-                      labels={labels}
-                    />
+                  {inside.map(({ id: insideId, ...child }) => (
+                    <ConfirmRow key={insideId} {...child} labels={labels} />
                   ))}
                 </ConfirmBox>
               ) : (

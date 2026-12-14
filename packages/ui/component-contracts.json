@@ -62923,6 +62923,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ConfirmStripChildRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63038,6 +63047,45 @@
       },
       "previewModule": "confirm-row",
       "dataAttributes": {
+        "ConfirmRow": {
+          "attributes": [
+            {
+              "name": "data-actions",
+              "values": ["hover"]
+            },
+            {
+              "name": "data-depth",
+              "values": []
+            },
+            {
+              "name": "data-readonly",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "confirm-row",
+                "confirm-row-actions",
+                "confirm-row-body",
+                "confirm-row-change",
+                "confirm-row-changes",
+                "confirm-row-content",
+                "confirm-row-icon",
+                "confirm-row-meta",
+                "confirm-row-note",
+                "confirm-row-quote",
+                "confirm-row-select",
+                "confirm-row-source",
+                "confirm-row-title"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
         "ConfirmBox": {
           "attributes": [
             {

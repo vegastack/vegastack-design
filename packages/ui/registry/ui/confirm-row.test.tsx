@@ -278,13 +278,15 @@ test("selection: a checkbox named by the title; ticking it doesn't open the row;
   const screen = await render(row());
   const checkbox = screen.getByRole("checkbox", { name: "Send samples" });
   await expect.element(checkbox).not.toBeChecked();
-  await checkbox.click();
+  // The CSS-less harness gives the checkbox a zero-size box; a native click runs the same handler.
+  (checkbox.element() as HTMLElement).click();
   expect(onCheckedChange).toHaveBeenCalledWith(true);
   expect(onOpen).not.toHaveBeenCalled();
   await expectNoA11yViolations(screen.container);
   await screen.rerender(row({ checked: true }));
   await expect.element(checkbox).toBeChecked();
   // Reading order: the checkbox, then the text, then Dismiss and Confirm.
+  (document.activeElement as HTMLElement | null)?.blur();
   await userEvent.tab();
   await expect.element(checkbox).toHaveFocus();
   await userEvent.tab();
@@ -486,4 +488,54 @@ test("the strip draws a row with rows as a box", async () => {
     "Dismiss",
   ]);
   await expectNoA11yViolations(screen.container);
+});
+
+test("a read-only box makes its rows read-only: no buttons, no opening, meta told readOnly", async () => {
+  const onOpen = vi.fn();
+  const meta = vi.fn(({ readOnly }: { readOnly: boolean }) =>
+    readOnly ? "text" : "picker",
+  );
+  const screen = await render(
+    <ConfirmBox title="Showroom refit" readOnly onDismiss={() => {}}>
+      <ConfirmRow
+        title="Order the track lights"
+        meta={meta}
+        changes={[{ field: "Due", before: "Mon", onRemove: () => {} }]}
+        onDismiss={() => {}}
+        onOpen={onOpen}
+      />
+    </ConfirmBox>,
+  );
+  expect(
+    screen.container.querySelectorAll("button, [role=button], [role=checkbox]"),
+  ).toHaveLength(0);
+  expect(meta).toHaveBeenLastCalledWith({ readOnly: true });
+  await screen.getByText("Order the track lights").click();
+  expect(onOpen).not.toHaveBeenCalled();
+  await expectNoA11yViolations(screen.container);
+});
+
+test("a click on any control in the row is the control's: a switch or a text field doesn't open the row", async () => {
+  const onOpen = vi.fn();
+  const screen = await render(
+    <ConfirmRow
+      title="Send samples"
+      meta={
+        <>
+          <span role="switch" aria-checked="false" tabIndex={0}>
+            Billable
+          </span>
+          <span role="textbox" aria-label="Note" tabIndex={0} />
+        </>
+      }
+      onConfirm={() => {}}
+      onDismiss={() => {}}
+      onOpen={onOpen}
+    />,
+  );
+  (screen.getByRole("switch").element() as HTMLElement).click();
+  (screen.getByRole("textbox").element() as HTMLElement).click();
+  expect(onOpen).not.toHaveBeenCalled();
+  await screen.getByText("Send samples").click();
+  expect(onOpen).toHaveBeenCalledOnce();
 });
