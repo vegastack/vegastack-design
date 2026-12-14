@@ -65,16 +65,22 @@ their own because there is nothing to choose: you get them by adding the compone
 Three libs are worth importing directly, not only as a dependency:
 
 - **`@vegastack/number-format`** — numbers and amounts in a workspace's number style (`intl`
-  1,234,567.89, `indian` 12,34,567.89, `european` 1.234.567,89). `formatAmount` is the one
-  formatter for an amount of the workspace's money; never add an
+  1,234,567.89, `indian` 12,34,567.89, `european` 1.234.567,89). Use `formatAmount` for exact
+  amounts in the workspace’s currency. Never add an
   `Intl.NumberFormat({ style: "currency" })` of your own. A currency code `Intl` refuses reads as
   the number followed by the code. Show an amount with `whitespace-nowrap`, so it never breaks in
-  the middle.
+  the middle. Use `formatShortAmount` for a compact total beside a heading. Keep the full amount
+  wherever a person needs the exact value.
 
   ```ts
-  import { formatAmount } from "@/lib/number-format";
+  import { formatAmount, formatShortAmount } from "@/lib/number-format";
 
   formatAmount(120000, { currency: "INR", style: "indian", language: null }); // "₹1,20,000.00"
+  formatShortAmount(3800000, {
+    currency: "INR",
+    style: "indian",
+    language: null,
+  }); // "₹38L"
   ```
 
 - **`@vegastack/site`** — `normalizeSite`, `siteOfUrl` and `siteIconPath`: a site is a bare host
