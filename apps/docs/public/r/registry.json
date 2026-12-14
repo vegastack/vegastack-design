@@ -18461,7 +18461,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.168.0",
-        "integrity": "sha256-WcohDxgmLXGxuRGmbDciu8Khaw17lrWKy/u2/VgbDaU="
+        "integrity": "sha256-dcztHfikr1oElLMO+FBqxRBvwlALh6Dp8l7diu7sV2s="
       }
     },
     {

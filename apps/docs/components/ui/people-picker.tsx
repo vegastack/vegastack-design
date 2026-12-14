@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.168.0 sha256-WcohDxgmLXGxuRGmbDciu8Khaw17lrWKy/u2/VgbDaU=
+// @vegastack people-picker@0.168.0 sha256-dcztHfikr1oElLMO+FBqxRBvwlALh6Dp8l7diu7sV2s=
 
 "use client";
 
@@ -773,6 +773,9 @@ export interface PeoplePickerProps<
   ref?: React.Ref<HTMLButtonElement>;
 }
 
+/** The overlays a picker can sit in whose footers it keeps clear of. */
+const OVERLAY_DIALOG = '[role="dialog"], [role="alertdialog"]';
+
 /** The footers of the overlays a picker can sit in: their actions (Add, Save) must stay reachable. */
 const OVERLAY_FOOTER =
   '[data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"], [data-slot="drawer-footer"]';
@@ -783,12 +786,10 @@ const OVERLAY_FOOTER =
  * below the trigger.
  */
 function footerClearance(trigger: HTMLElement | null): number | null {
-  const dialog = trigger?.closest('[role="dialog"], [role="alertdialog"]');
+  const dialog = trigger?.closest(OVERLAY_DIALOG);
   if (!trigger || !dialog) return null;
   const footer = [...dialog.querySelectorAll<HTMLElement>(OVERLAY_FOOTER)].find(
-    (el) =>
-      el.closest('[role="dialog"], [role="alertdialog"]') === dialog &&
-      !el.contains(trigger),
+    (el) => el.closest(OVERLAY_DIALOG) === dialog && !el.contains(trigger),
   );
   if (!footer) return null;
   const top = footer.getBoundingClientRect().top;
@@ -881,8 +882,23 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
     [ref],
   );
   const [clearance, setClearance] = React.useState<number | null>(null);
+  // Live while open: the window resizing (a dialog recentres) or the dialog itself changing size
+  // moves the footer, and the popover's room moves with it.
   React.useLayoutEffect(() => {
-    if (open) setClearance(footerClearance(triggerRef.current));
+    const trigger = triggerRef.current;
+    if (!open || !trigger) return;
+    const update = () => setClearance(footerClearance(trigger));
+    update();
+    const dialog = trigger.closest(OVERLAY_DIALOG);
+    const win = trigger.ownerDocument.defaultView;
+    if (!dialog || !win) return;
+    const observer = new win.ResizeObserver(update);
+    observer.observe(dialog);
+    win.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      win.removeEventListener("resize", update);
+    };
   }, [open]);
   const text = placeholder ?? (multiple ? "Add people…" : "Select a person");
   const face = chosen.length > 0 ? namesOf(chosen) : text;
