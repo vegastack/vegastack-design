@@ -16,7 +16,11 @@ preview: confirmRow
 ## Usage
 
 ```tsx
-import { ConfirmRow, ConfirmStrip } from "@/components/ui/confirm-row";
+import {
+  ConfirmBox,
+  ConfirmRow,
+  ConfirmStrip,
+} from "@/components/ui/confirm-row";
 
 <ConfirmRow
   icon={<StageDot hue="green" />}
@@ -43,6 +47,24 @@ Who may confirm is the person it is for and anyone who can edit the record; ever
 row read-only, with no buttons. `ConfirmStrip` lists rows in a card under "3 to confirm", or
 "2 waiting" when the reader may only watch, and renders nothing when none wait.
 
+A list of suggestions — a recording's Tasks tab, and the phone's list of the same — uses the
+optional parts below; each is off until you pass it, so a plain row looks as it always has:
+
+- `changes`: one 12px line per property, before → after, a cleared value as "→ none", each with an
+  optional × (`onRemove`) that drops the line. The single `change` stays for one value in the title.
+- `checked` and `onCheckedChange`: a leading checkbox named by the title, on a row the reader may
+  confirm. `ConfirmStrip` adds "Confirm selected (n)" while any row is ticked and `onConfirmSelected`
+  is set.
+- `meta`: a 12px line for the host's own one-click fields (assignee, due date, place). Pass nodes, or
+  a function that receives `{ readOnly }` and draws text instead of pickers. The row never owns the
+  pickers, and a click on one, or in its popup, does not open the row.
+- `actionsOnHover`: Dismiss and Confirm show on hover or focus from `md` up with a mouse, and always
+  below `md` or on touch. Leave it off while the row is open.
+- `ConfirmBox`: a new project or milestone framed with its tasks. Its header is its own row, whose
+  `confirmLabel` names the result ("Create project and 2 tasks") and confirms it all; its rows inside
+  have Dismiss but no Confirm or checkbox, and `depth={1}` indents a subtask. In a strip, a row with
+  `rows` draws as a box.
+
 ## Anatomy
 
 <Anatomy name="confirm-row" />
@@ -63,6 +85,53 @@ flight. Settled rows dim.
 
 <ComponentPreview
   name="confirmRowStates"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### Several changes
+
+Each line is one property; the × drops it from the proposal. A cleared value reads "→ none".
+
+<ComponentPreview
+  name="confirmRowChanges"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### Meta fields
+
+The host's pickers sit on the 12px line, each value followed by where it came from. A reader who
+may not confirm sees the same values as text.
+
+<ComponentPreview
+  name="confirmRowMeta"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### Selection
+
+Tick rows and confirm them together with "Confirm selected (n)".
+
+<ComponentPreview
+  name="confirmRowSelection"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### Actions on hover
+
+From `md` up with a mouse, Dismiss and Confirm wait for hover or focus; on a phone they always show.
+
+<ComponentPreview
+  name="confirmRowHoverActions"
+  file="components/preview/confirm-row.tsx"
+/>
+
+### A box
+
+A new project or milestone with its tasks: the box's own Confirm creates it all, a subtask sits one
+step in, and a strip row with `rows` draws the same box.
+
+<ComponentPreview
+  name="confirmRowBox"
   file="components/preview/confirm-row.tsx"
 />
 
@@ -94,6 +163,20 @@ flight. Settled rows dim.
   name="ConfirmRowProps"
 />
 
+### ConfirmRowChange
+
+<ApiTable
+  path="../../packages/ui/registry/ui/confirm-row.tsx"
+  name="ConfirmRowChange"
+/>
+
+### ConfirmBox
+
+<ApiTable
+  path="../../packages/ui/registry/ui/confirm-row.tsx"
+  name="ConfirmBoxProps"
+/>
+
 ### ConfirmStrip
 
 <ApiTable
@@ -106,11 +189,18 @@ flight. Settled rows dim.
 - Dismiss and Confirm are named buttons; while one runs it is `aria-busy` and both are off.
 - The row's text is its keyboard handle, one button: Enter or Space on it opens the row, as a tap does.
 - The strip is a section named by its header.
+- A row's checkbox is named by its title; it comes first, then the row's text, its change lines and
+  meta fields, then Dismiss and Confirm.
+- A change line's × is named `Remove <field>`, for example "Remove Due".
+- Hover-only actions fade, never leave the tab order: focus inside the row shows them.
+- A box is a group named by its title.
+- Focus is the house tint; no row draws a ring.
 
 | Key                                 | Action                          |
 | ----------------------------------- | ------------------------------- |
 | <kbd>Tab</kbd>                      | Move to the text and buttons    |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the row, or press a button |
+| <kbd>Space</kbd> on the checkbox    | Tick or untick the row          |
 
 <StatesTested name="confirm-row" />
 
