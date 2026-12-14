@@ -125,7 +125,10 @@ test("the agent's name opens its card, and the person it acted for opens theirs"
   await expect
     .element(screen.getByRole("button", { name: UNDO }))
     .toBeInTheDocument();
-  await expectNoA11yViolations(document.body);
+  // color-contrast off: this unstyled test resolves no theme tokens, and axe
+  // samples the popups mid fade-in (see test/a11y.ts); real contrast is proven
+  // by test/contrast.browser.test.tsx.
+  await expectNoA11yViolations(document.body, ["color-contrast"]);
 });
 
 test("a removed agent reads Removed; an agent with no id has no card", async () => {
