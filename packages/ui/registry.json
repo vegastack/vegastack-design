@@ -22305,7 +22305,7 @@
       "name": "confirm-row",
       "type": "registry:ui",
       "title": "Confirm Row",
-      "description": "A proposed change with Dismiss and Confirm, its before → after and source quote, in every state; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
+      "description": "A proposed change with Dismiss and Confirm, its before → after (one or several lines) and source quote, in every state, with optional selection, meta fields and hover-only actions; ConfirmBox frames a new project with its rows; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -22314,6 +22314,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/skeleton",
         "@vegastack/value-change"
       ],

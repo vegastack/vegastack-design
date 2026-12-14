@@ -1,14 +1,31 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Phone, Mail } from "lucide-react";
+import {
+  CornerDownRight,
+  Flag,
+  Mail,
+  Phone,
+  RefreshCw,
+  SquareCheck,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
+  ConfirmBox,
   ConfirmRow,
   ConfirmStrip,
+  type ConfirmRowChange,
   type ConfirmRowState,
   type ConfirmStripRow,
 } from "@/components/ui/confirm-row";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { StageDot } from "@/components/ui/stage-dot";
 import { StatusIcon } from "@/components/ui/status-icon";
 
@@ -143,6 +160,226 @@ export function confirmRowStripStates(): ReactNode {
       <div className="flex w-full max-w-xl flex-col gap-3">
         <ConfirmStrip loading />
         <ConfirmStrip error onRetry={noop} />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Several change lines: a cleared value reads "→ none"; each × drops its line. */
+export function confirmRowChanges(): ReactNode {
+  const [changes, setChanges] = useState<ConfirmRowChange[]>([
+    { field: "Due", before: "Mon 7 Dec", after: "Fri 11 Dec" },
+    { field: "Assignee", before: "Ravi", after: "Anika" },
+    { field: "Status", before: "In review", after: "Done" },
+    { field: "Blocked by", after: "Wire the track" },
+    { field: "Place", before: "Showroom refit" },
+  ]);
+  const drop = (field: string) =>
+    setChanges((lines) => lines.filter((line) => line.field !== field));
+  return (
+    <Wrapper className="block">
+      <ConfirmRow
+        className="w-full max-w-xl"
+        icon={<RefreshCw />}
+        title="Fix the showroom lights"
+        source={{ label: "Call with Vikram" }}
+        changes={changes.map((line) => ({
+          ...line,
+          onRemove: () => drop(line.field),
+        }))}
+        onConfirm={noop}
+        onDismiss={noop}
+        onOpen={noop}
+      />
+    </Wrapper>
+  );
+}
+
+const PEOPLE = ["Ravi", "Anika", "Vikram"];
+const DUES = ["Thu 10 Dec", "Fri 11 Dec", "Mon 14 Dec"];
+
+function MetaPicker({
+  field,
+  value,
+  options,
+  onPick,
+}: {
+  field: string;
+  value: string;
+  options: string[];
+  onPick: (value: string) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="xs"
+            className="-mx-1.5 text-foreground"
+            aria-label={`${field}: ${value}`}
+          />
+        }
+      >
+        {value}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup
+          value={value}
+          onValueChange={(next) => onPick(String(next))}
+        >
+          {options.map((option) => (
+            <DropdownMenuRadioItem key={option} value={option}>
+              {option}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** A meta line of one-click fields the host owns; read-only, the same values as text. */
+export function confirmRowMeta(): ReactNode {
+  const [who, setWho] = useState("Ravi");
+  const [due, setDue] = useState("Fri 11 Dec");
+  const meta = ({ readOnly }: { readOnly: boolean }) => (
+    <>
+      <span className="flex items-center gap-1">
+        {readOnly ? (
+          <span className="text-foreground">{who}</span>
+        ) : (
+          <MetaPicker
+            field="Assignee"
+            value={who}
+            options={PEOPLE}
+            onPick={setWho}
+          />
+        )}
+        <span>from &ldquo;Ravi can take it&rdquo;</span>
+      </span>
+      <span className="flex items-center gap-1">
+        {readOnly ? (
+          <span className="text-foreground">{due}</span>
+        ) : (
+          <MetaPicker
+            field="Due date"
+            value={due}
+            options={DUES}
+            onPick={setDue}
+          />
+        )}
+        <span>from &ldquo;end of this week&rdquo;</span>
+      </span>
+    </>
+  );
+  return (
+    <Wrapper className="block">
+      <div className="flex w-full max-w-xl flex-col">
+        <ConfirmRow
+          icon={<SquareCheck />}
+          title="Send samples of the 24 W downlight"
+          meta={meta}
+          onConfirm={noop}
+          onDismiss={noop}
+          onOpen={noop}
+        />
+        <ConfirmRow
+          icon={<SquareCheck />}
+          title="Send samples of the 24 W downlight"
+          meta={meta}
+          readOnly
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Ticked rows: the strip offers "Confirm selected (n)". */
+export function confirmRowSelection(): ReactNode {
+  const [ticked, setTicked] = useState<string[]>(["task"]);
+  const rows = ROWS.map((row) => ({
+    ...row,
+    checked: ticked.includes(row.id),
+    onCheckedChange: (checked: boolean) =>
+      setTicked((ids) =>
+        checked ? [...ids, row.id] : ids.filter((id) => id !== row.id),
+      ),
+  }));
+  return (
+    <Wrapper className="block">
+      <ConfirmStrip
+        className="w-full max-w-xl"
+        rows={rows}
+        onConfirmSelected={() => setTicked([])}
+      />
+    </Wrapper>
+  );
+}
+
+/** From md up on a mouse, Dismiss and Confirm show on hover or focus; on a phone, always. */
+export function confirmRowHoverActions(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div className="flex w-full max-w-xl flex-col">
+        {ROWS.map(({ id, ...row }) => (
+          <ConfirmRow key={id} {...row} actionsOnHover />
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+/** A new project in a box: its own row confirms it all; its rows inside, a subtask indented. */
+export function confirmRowBox(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div className="flex w-full max-w-xl flex-col gap-3">
+        <ConfirmBox
+          icon={<Flag />}
+          title="Showroom refit"
+          source={{ label: "Call with Vikram" }}
+          meta={<span>Owner Ravi · Space Sales</span>}
+          confirmLabel="Create project and 2 tasks"
+          onConfirm={noop}
+          onDismiss={noop}
+          onOpen={noop}
+        >
+          <ConfirmRow
+            icon={<SquareCheck />}
+            title="Order the track lights"
+            onDismiss={noop}
+            onOpen={noop}
+          />
+          <ConfirmRow
+            depth={1}
+            icon={<CornerDownRight />}
+            title="Get three quotes"
+            onDismiss={noop}
+            onOpen={noop}
+          />
+        </ConfirmBox>
+        <ConfirmStrip
+          rows={[
+            {
+              id: "milestone",
+              icon: <Flag />,
+              title: "Handover",
+              confirmLabel: "Create milestone and 1 task",
+              onConfirm: noop,
+              onDismiss: noop,
+              rows: [
+                {
+                  id: "snag",
+                  icon: <SquareCheck />,
+                  title: "Walk the snag list",
+                  onDismiss: noop,
+                },
+              ],
+            },
+            ROWS[2]!,
+          ]}
+        />
       </div>
     </Wrapper>
   );

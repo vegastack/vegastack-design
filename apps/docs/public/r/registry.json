@@ -26903,7 +26903,7 @@
       "name": "confirm-row",
       "type": "registry:ui",
       "title": "Confirm Row",
-      "description": "A proposed change with Dismiss and Confirm, its before → after and source quote, in every state; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
+      "description": "A proposed change with Dismiss and Confirm, its before → after (one or several lines) and source quote, in every state, with optional selection, meta fields and hover-only actions; ConfirmBox frames a new project with its rows; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
       "categories": [
         "display"
       ],
@@ -26914,6 +26914,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/skeleton",
         "@vegastack/value-change"
       ],
@@ -26928,7 +26929,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-6RepAH9uwJS5WoalKWMdSgqRdYvpOmUIwHB+KvBuZTY="
+        "integrity": "sha256-5s3Cv+N9fGql8ihW1bzkjpyyrlmmYihEVrekfSK6rc0="
       }
     },
     {

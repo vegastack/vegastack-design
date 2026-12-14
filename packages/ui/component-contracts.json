@@ -62818,7 +62818,7 @@
       "name": "confirm-row",
       "registryType": "registry:ui",
       "title": "Confirm Row",
-      "summary": "A proposed change with Dismiss and Confirm, its before → after and source quote, in every state; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
+      "summary": "A proposed change with Dismiss and Confirm, its before → after (one or several lines) and source quote, in every state, with optional selection, meta fields and hover-only actions; ConfirmBox frames a new project with its rows; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
       "status": "stable",
       "since": "0.165.0",
       "family": "display",
@@ -62887,6 +62887,42 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ConfirmBox",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmBoxProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmRowChange",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConfirmRowMetaContext",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -62918,7 +62954,17 @@
             "strip-read-only",
             "strip-empty",
             "strip-error",
-            "strip-loading"
+            "strip-loading",
+            "change-lines",
+            "change-cleared",
+            "change-remove",
+            "selected",
+            "strip-confirm-selected",
+            "meta",
+            "meta-read-only",
+            "actions-on-hover",
+            "box",
+            "subtask"
           ],
           "evidence": "packages/ui/registry/ui/confirm-row.tsx + packages/ui/registry/ui/confirm-row.test.tsx"
         },
@@ -62929,13 +62975,29 @@
             "keyboard-open",
             "browser-accessibility-test",
             "named-strip",
-            "each-state-axe"
+            "each-state-axe",
+            "checkbox-named-by-title",
+            "remove-change-named",
+            "hover-actions-stay-focusable",
+            "box-named-group",
+            "no-nested-interactive"
           ],
           "evidence": "packages/ui/registry/ui/confirm-row.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["pending", "confirmed", "dimmed", "loading", "error"],
+          "values": [
+            "pending",
+            "confirmed",
+            "dimmed",
+            "loading",
+            "error",
+            "change-lines",
+            "selected",
+            "meta",
+            "hover-actions",
+            "box"
+          ],
           "evidence": "packages/ui/registry/ui/confirm-row.tsx"
         }
       },
@@ -62957,7 +63019,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/skeleton",
-        "@vegastack/value-change"
+        "@vegastack/value-change",
+        "@vegastack/checkbox"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -62975,24 +63038,11 @@
       },
       "previewModule": "confirm-row",
       "dataAttributes": {
-        "ConfirmRow": {
+        "ConfirmBox": {
           "attributes": [
             {
-              "name": "data-readonly",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "confirm-row",
-                "confirm-row-actions",
-                "confirm-row-body",
-                "confirm-row-icon",
-                "confirm-row-note",
-                "confirm-row-quote",
-                "confirm-row-source",
-                "confirm-row-title"
-              ]
+              "values": ["confirm-box", "confirm-box-rows"]
             },
             {
               "name": "data-state",
@@ -63005,7 +63055,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["confirm-strip"]
+              "values": ["confirm-strip", "confirm-strip-header"]
             },
             {
               "name": "data-state",
