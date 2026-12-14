@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.166.1 sha256-ovrY2cUIykwtwfoCnSAL7/bzJZP+0dU7etAuga9HaDs=
+// @vegastack text-edit@0.166.1 sha256-fkq36BOGlQb7zezEbCK+CzDrZpW7z9jQzTVhPBIwnAs=
 
 "use client";
 
@@ -1564,6 +1564,16 @@ export interface TextEditProps {
    */
   lineMenu?: (line: TextEditLine) => readonly TextEditMenuItem[];
   /**
+   * A document made of fixed `##` sections (a profile, a memory): each key is a level-2 heading's
+   * text, its value the hint that section shows while empty. Those headings are read-only — they
+   * can't be edited, merged into, moved or deleted — and an empty section shows its hint as a
+   * muted line under the heading: a click there, Enter in the heading, or text typed in it starts
+   * a line inside that section, never in the next heading. Headings it does not name, and the
+   * rest of the document, edit as usual. Fixed for the editor's life. Mounts the editor at once.
+   * @default undefined
+   */
+  sectionHints?: Readonly<Record<string, string>>;
+  /**
    * The host's own `/` menu items, listed after the built-in ones and filtered by the same query
    * (label and `keywords`). Choosing one removes the typed `/query` and calls `onSelect`, which can
    * insert a mention chip at the caret through `ctx.insertMention` (a new sub-page, say). A
@@ -2278,13 +2288,16 @@ export function TextEdit(props: TextEditProps) {
   const marking = (props.sectionMarks?.length ?? 0) > 0;
   // Line asides and menus are drawn by the editor, over its own lines: at once, too.
   const lined = props.lineAside !== undefined || props.lineMenu !== undefined;
+  // Fixed sections' hints are decorations on the document model, too.
+  const sectioned = props.sectionHints !== undefined;
   const eager =
     props.annotations !== undefined ||
     composer ||
     collaborative ||
     diffing ||
     marking ||
-    lined;
+    lined ||
+    sectioned;
   const boxed = variant === "boxed" || composer;
   const [field, setField] = React.useState<FieldAria>({});
   const disabled = disabledProp || field.disabled === true;

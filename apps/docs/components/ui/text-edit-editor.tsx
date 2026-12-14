@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.166.1 sha256-ovrY2cUIykwtwfoCnSAL7/bzJZP+0dU7etAuga9HaDs=
+// @vegastack text-edit@0.166.1 sha256-fkq36BOGlQb7zezEbCK+CzDrZpW7z9jQzTVhPBIwnAs=
 
 "use client";
 
@@ -10256,6 +10256,257 @@ function sectionMarksExtension(onMark: (key: string) => void) {
   });
 }
 
+/* --- fixed sections (`sectionHints`) ----------------------------------------------------------*/
+
+/** A fixed `##` heading at the top level: where it starts, the node, and its section's hint. */
+interface FixedHeading {
+  pos: number;
+  node: PMNode;
+  hint: string;
+}
+
+/** Whether `node` is one of the fixed headings `hints` names: a level-2 heading with that text. */
+function isFixedHeading(
+  node: PMNode,
+  hints: Readonly<Record<string, string>>,
+): boolean {
+  return (
+    node.type.name === "heading" &&
+    node.attrs.level === 2 &&
+    Object.hasOwn(hints, node.textContent)
+  );
+}
+
+/** The document's fixed headings, in order. */
+function fixedHeadings(
+  doc: PMNode,
+  hints: Readonly<Record<string, string>>,
+): FixedHeading[] {
+  const found: FixedHeading[] = [];
+  doc.forEach((node, pos) => {
+    if (isFixedHeading(node, hints))
+      found.push({ pos, node, hint: hints[node.textContent]! });
+  });
+  return found;
+}
+
+/**
+ * The fixed heading the selection sits in (both ends in the same one), or null. A selection
+ * reaching past it is left to the edit itself, which the guard refuses if it would change it.
+ */
+function fixedHeadingAt(
+  state: EditorState,
+  hints: Readonly<Record<string, string>>,
+): FixedHeading | null {
+  const { $from, $to } = state.selection;
+  if ($from.depth !== 1 || !$from.sameParent($to)) return null;
+  const node = $from.parent;
+  if (!isFixedHeading(node, hints)) return null;
+  return { pos: $from.before(1), node, hint: hints[node.textContent]! };
+}
+
+const isEmptyLine = (node: PMNode) =>
+  node.type.name === "paragraph" && node.content.size === 0;
+
+/**
+ * A line inside the section of the fixed heading at `headingPos`, the caret in it: its first line
+ * when that is empty (the hint's line), else a new empty line right under the heading. Never a
+ * merge into the heading or the next one.
+ */
+function openSectionLine(
+  state: EditorState,
+  headingPos: number,
+): Transaction | null {
+  const heading = state.doc.nodeAt(headingPos);
+  if (!heading) return null;
+  const at = headingPos + heading.nodeSize;
+  const next = state.doc.nodeAt(at);
+  const tr = state.tr;
+  if (!next || !isEmptyLine(next)) {
+    const paragraph = state.schema.nodes.paragraph;
+    if (!paragraph) return null;
+    tr.insert(at, paragraph.create());
+  }
+  return tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView();
+}
+
+/**
+ * Under each fixed heading whose section is empty, its hint: a muted line that a click turns into
+ * the section's first line, or — once that line exists, still empty — the hint drawn in it, as a
+ * placeholder is.
+ */
+function sectionHintDecorations(
+  doc: PMNode,
+  hints: Readonly<Record<string, string>>,
+): DecorationSet {
+  const decorations: PMDecoration[] = [];
+  const headings = fixedHeadings(doc, hints);
+  for (const { pos, node, hint } of headings) {
+    const start = pos + node.nodeSize;
+    // The section runs to the next heading of level 2 or above, or the document's end.
+    let first: { pos: number; node: PMNode } | null = null;
+    let empty = true;
+    let at = start;
+    for (
+      let index = doc.resolve(start).index(0);
+      index < doc.childCount;
+      index++
+    ) {
+      const block = doc.child(index);
+      if (block.type.name === "heading" && (block.attrs.level as number) <= 2)
+        break;
+      if (!first) first = { pos: at, node: block };
+      if (!isEmptyLine(block)) {
+        empty = false;
+        break;
+      }
+      at += block.nodeSize;
+    }
+    if (!empty) continue;
+    if (first)
+      decorations.push(
+        PMDecoration.node(first.pos, first.pos + first.node.nodeSize, {
+          "data-section-hint": hint,
+          class: SECTION_HINT_LINE_CLASS,
+        }),
+      );
+    else
+      decorations.push(
+        PMDecoration.widget(start, sectionHintWidget(hint), {
+          side: -1,
+          key: `section-hint:${node.textContent}`,
+          ignoreSelection: true,
+          stopEvent: (event) => event.type === "mousedown",
+        }),
+      );
+  }
+  return DecorationSet.create(doc, decorations);
+}
+
+/** An empty section's first line, drawing its hint as a placeholder (no reflow on the first key). */
+const SECTION_HINT_LINE_CLASS =
+  "before:pointer-events-none before:float-start before:h-0 before:text-muted-foreground before:content-[attr(data-section-hint)]";
+
+/** The hint line under a fixed heading with nothing in its section: a press opens the line. */
+function sectionHintWidget(hint: string) {
+  return (view: EditorView, getPos: () => number | undefined) => {
+    const line = document.createElement("p");
+    line.dataset.slot = "text-edit-section-hint";
+    line.contentEditable = "false";
+    // Full muted ink (AA), not the faint placeholder's: a hint is the section's only text.
+    line.className = "cursor-text text-muted-foreground";
+    line.textContent = hint;
+    line.addEventListener("mousedown", (event) => {
+      if (!view.editable || event.button !== 0) return;
+      const at = getPos();
+      if (at === undefined) return;
+      const $at = view.state.doc.resolve(at);
+      const heading = $at.nodeBefore;
+      if (!heading) return;
+      event.preventDefault();
+      const tr = openSectionLine(view.state, at - heading.nodeSize);
+      if (!tr) return;
+      view.dispatch(tr);
+      view.focus();
+    });
+    return line;
+  };
+}
+
+/**
+ * A document of fixed `##` sections (`sectionHints`): each fixed heading is read-only — no edit,
+ * merge, move or delete reaches it (a guard refuses the change; a collaborator's change and a
+ * replaced value are not edits here). Enter in a fixed heading, or text typed into it, starts a
+ * line in its own section, and an empty section shows its hint.
+ */
+function fixedSectionsExtension(hints: Readonly<Record<string, string>>) {
+  return Extension.create({
+    name: "textEditFixedSections",
+    // Before the other keymaps: Enter in a fixed heading is this extension's.
+    priority: 1000,
+    addProseMirrorPlugins() {
+      const editor = this.editor;
+      return [
+        new Plugin({
+          key: FIXED_SECTIONS_KEY,
+          state: {
+            init: (_config, state) => sectionHintDecorations(state.doc, hints),
+            apply: (tr, previous, _old, state) =>
+              tr.docChanged
+                ? sectionHintDecorations(state.doc, hints)
+                : previous,
+          },
+          filterTransaction(tr, state) {
+            if (
+              !tr.docChanged ||
+              tr.getMeta("preventUpdate") ||
+              isChangeOrigin(tr)
+            )
+              return true;
+            const before = fixedHeadings(state.doc, hints);
+            // No new fixed heading either (a duplicate, a paste, a typed one): once in, it could
+            // never be taken out again — not even by undoing the edit that added it.
+            if (fixedHeadings(tr.doc, hints).length > before.length)
+              return false;
+            for (const { pos, node } of before) {
+              const start = tr.mapping.mapResult(pos, 1);
+              const end = tr.mapping.mapResult(pos + node.nodeSize, -1);
+              const now = start.deleted ? null : tr.doc.nodeAt(start.pos);
+              if (
+                !now ||
+                // Still a top-level block: wrapped in a quote or callout, it would be unguarded.
+                tr.doc.resolve(start.pos).depth !== 0 ||
+                now.type !== node.type ||
+                now.attrs.level !== node.attrs.level ||
+                now.textContent !== node.textContent ||
+                end.pos !== start.pos + now.nodeSize
+              )
+                return false;
+            }
+            return true;
+          },
+          props: {
+            // Hints are for writing: a read-only document shows none. Editability changing ends
+            // in `view.updateState`, which asks for the decorations again.
+            decorations: (state) =>
+              editor.isEditable
+                ? FIXED_SECTIONS_KEY.getState(state)
+                : DecorationSet.empty,
+            handleKeyDown(view, event) {
+              if (
+                event.key !== "Enter" ||
+                event.shiftKey ||
+                event.altKey ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.isComposing
+              )
+                return false;
+              const heading = fixedHeadingAt(view.state, hints);
+              if (!heading) return false;
+              const tr = openSectionLine(view.state, heading.pos);
+              if (tr) view.dispatch(tr);
+              return true;
+            },
+            handleTextInput(view, _from, _to, text) {
+              const heading = fixedHeadingAt(view.state, hints);
+              if (!heading) return false;
+              const tr = openSectionLine(view.state, heading.pos);
+              if (!tr) return true;
+              view.dispatch(tr.insertText(text));
+              return true;
+            },
+          },
+        }),
+      ];
+    },
+  });
+}
+
+const FIXED_SECTIONS_KEY = new PluginKey<DecorationSet>(
+  "textEditFixedSections",
+);
+
 /* --- block menu (B2) ---------------------------------------------------------------------------*/
 
 /** The block a handle or ⇧F10 menu acts on. */
@@ -12099,10 +12350,13 @@ export function TextEditEditor({
   onBlockConverted,
   lineAside,
   lineMenu,
+  sectionHints,
 }: TextEditEditorProps) {
   // `blocks`, fixed for the editor's life: what it leaves out is never offered — no upload, embed,
   // bookmark, diagram or mention path for a kind it does not allow.
   const [blockList] = React.useState(() => blocks);
+  // `sectionHints`, fixed for the editor's life too: the fixed headings never change under it.
+  const [fixedSections] = React.useState(() => sectionHints);
   const [allowed] = React.useState<ReadonlySet<TextEditBlock> | null>(() =>
     blocks ? new Set(blocks) : null,
   );
@@ -12918,6 +13172,7 @@ export function TextEditEditor({
       diffing,
       [
         sectionMarksExtension((key) => sectionMarkRef.current?.(key)),
+        ...(fixedSections ? [fixedSectionsExtension(fixedSections)] : []),
         taskOffersExtension(),
         editableWatchExtension(),
         ...(blockList

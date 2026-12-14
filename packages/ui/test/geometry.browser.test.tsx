@@ -364,6 +364,10 @@ const DYNAMIC_DOM: Record<string, string> = {
   textEditRoomyMenus: ".ProseMirror[contenteditable]",
   textEditBookmarks: ".ProseMirror[contenteditable]",
   textEditMemoryMode: ".ProseMirror[contenteditable]",
+  // The empty sections' hints are widget decorations: they exist once the editor has resolved
+  // `sectionHints`.
+  textEditSections:
+    '.ProseMirror[contenteditable] [data-slot="text-edit-section-hint"]',
   textEditErgonomics: ".ProseMirror[contenteditable]",
   textEditAnnotations: ".ProseMirror[contenteditable]",
   markdownBlockHandles: ".ProseMirror[contenteditable]",

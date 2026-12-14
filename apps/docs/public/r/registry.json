@@ -20252,7 +20252,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.166.1",
-        "integrity": "sha256-ovrY2cUIykwtwfoCnSAL7/bzJZP+0dU7etAuga9HaDs="
+        "integrity": "sha256-fkq36BOGlQb7zezEbCK+CzDrZpW7z9jQzTVhPBIwnAs="
       }
     },
     {
@@ -21629,7 +21629,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.166.1",
-        "integrity": "sha256-YDsi6qTltdcBdHu1QrEQv8zF8pxsehOxZ07oH5JpUe8="
+        "integrity": "sha256-GUs3TBU0dIHO2IOtr1PdyxxW4U7/yI6TXYcvptl7MLw="
       }
     },
     {

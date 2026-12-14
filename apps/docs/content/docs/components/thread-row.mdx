@@ -34,8 +34,11 @@ A row is two lines: the title with the time, then the last line of the thread. A
 one status, the first of Needs you, Working, Waiting until and unread. A mark says where the thread
 came from — Slack, a check-in, a record — and people who share it stack beside it. An automation's
 thread is one row: its name, then "Last run · Next", "Not run yet", "Not scheduled" or "Paused".
-The ⋯ menu shows on hover or focus and always lists Pin, Rename, Share, Mark unread and Delete in
-that order, whichever the caller passes. The row shows each action's key; the list binds them.
+The ⋯ menu shows on hover or focus and always lists Pin, Rename, Share, Mark read and Delete in
+that order, whichever the caller passes. The row shows each action's key; the list binds them. The
+`read` action toggles: it reads Mark read while any of the row's statuses is unread (even under
+Needs you) and Mark unread once it is read, so one `onSelect` flips it. Pin reads Unpin the same
+way on a pinned row.
 
 <ComponentPreview name="threadRow" file="components/preview/thread-row.tsx" />
 
@@ -72,10 +75,10 @@ that order, whichever the caller passes. The row shows each action's key; the li
 - Needs you and Working are words, not colour alone; the unread dot is an `img` named "Unread".
 - The ⋯ button is named for its thread and stays in the tab order while hidden.
 
-| Key                                        | Action                                       |
-| ------------------------------------------ | -------------------------------------------- |
-| <kbd>Enter</kbd>                           | Open the thread                              |
-| <kbd>P</kbd> · <kbd>R</kbd> · <kbd>U</kbd> | Pin, Rename, Mark unread (bound by the list) |
+| Key                                        | Action                                               |
+| ------------------------------------------ | ---------------------------------------------------- |
+| <kbd>Enter</kbd>                           | Open the thread                                      |
+| <kbd>P</kbd> · <kbd>R</kbd> · <kbd>U</kbd> | Pin, Rename, Mark read or unread (bound by the list) |
 
 <StatesTested name="thread-row" />
 

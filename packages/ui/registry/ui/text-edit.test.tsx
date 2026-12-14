@@ -9014,3 +9014,158 @@ test("framed: a document editor declares its ancestor frame's border as its focu
   )!;
   expect(getComputedStyle(root).borderTopWidth).toBe("0px");
 });
+
+/* --- sectionHints: a document of fixed ## sections ---------------------------------------------*/
+
+const SECTION_HINTS = {
+  Summary: "A short description of you.",
+  Role: "What you own and answer for.",
+  Now: "What is on your plate this week.",
+};
+const SECTIONED = "## Summary\n\n## Role\n\nI lead sales.\n\n## Now\n";
+
+async function renderSectioned(
+  props: Partial<React.ComponentProps<typeof TextEdit>> = {},
+) {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Memory"
+      defaultValue={SECTIONED}
+      sectionHints={SECTION_HINTS}
+      onValueChange={onValueChange}
+      {...props}
+    />,
+  );
+  // The editor's own root (read-only, it is no textbox).
+  const box = () =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+  await vi.waitFor(() => expect(box()).not.toBeNull());
+  const heading = (text: string) =>
+    [...box().querySelectorAll("h2")].find((h) => h.textContent === text)!;
+  const hints = () =>
+    [
+      ...box().querySelectorAll<HTMLElement>(
+        "[data-slot=text-edit-section-hint],[data-section-hint]",
+      ),
+    ].map((line) => line.textContent || line.dataset.sectionHint);
+  return { screen, box, heading, hints, onValueChange };
+}
+
+test("sectionHints: only an empty section shows its hint, as a muted line under its heading", async () => {
+  const { box, hints, heading } = await renderSectioned();
+  await vi.waitFor(() =>
+    expect(hints()).toEqual([SECTION_HINTS.Summary, SECTION_HINTS.Now]),
+  );
+  const line = box().querySelector<HTMLElement>(
+    "[data-slot=text-edit-section-hint]",
+  )!;
+  expect(line.previousElementSibling).toBe(heading("Summary"));
+  expect(line).toHaveAttribute("contenteditable", "false");
+  await expectNoA11yViolations(box());
+});
+
+test("sectionHints: a read-only document shows no hints", async () => {
+  const readOnly = await renderSectioned({ readOnly: true });
+  await vi.waitFor(() =>
+    expect(readOnly.box().querySelectorAll("h2")).toHaveLength(3),
+  );
+  expect(readOnly.hints()).toEqual([]);
+});
+
+test("sectionHints: without it, nothing changes", async () => {
+  const plain = await renderSectioned({ sectionHints: undefined });
+  await vi.waitFor(() =>
+    expect(plain.box().querySelectorAll("h2")).toHaveLength(3),
+  );
+  expect(plain.hints()).toEqual([]);
+  // Off, a heading edits as before.
+  await userEvent.click(plain.heading("Role"));
+  caretAt(plain.heading("Role"), "Role".length);
+  await userEvent.keyboard("s");
+  await vi.waitFor(() =>
+    expect(lastValue(plain.onValueChange)).toContain("## Roles"),
+  );
+});
+
+test("sectionHints: a fixed heading can't be edited, merged into or deleted", async () => {
+  const { box, heading, onValueChange } = await renderSectioned();
+  await userEvent.click(heading("Role"));
+  caretAt(heading("Role"), "Role".length);
+  await userEvent.keyboard("{Backspace}{Backspace}{Delete}");
+  expect(heading("Role")).toBeDefined();
+  // Backspace at the start of the section's first line never joins it into the heading.
+  const line = [...box().querySelectorAll("p")].find(
+    (p) => p.textContent === "I lead sales.",
+  )!;
+  await userEvent.click(line);
+  caretAt(line, 0);
+  await userEvent.keyboard("{Backspace}");
+  expect(heading("Role")).toBeDefined();
+  expect(
+    [...box().querySelectorAll("p")].some(
+      (p) => p.textContent === "I lead sales.",
+    ),
+  ).toBe(true);
+  // Select everything and delete: the fixed headings stay.
+  await userEvent.keyboard(
+    "{ControlOrMeta>}a{/ControlOrMeta}{ControlOrMeta>}a{/ControlOrMeta}{Backspace}",
+  );
+  expect([...box().querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+    "Summary",
+    "Role",
+    "Now",
+  ]);
+  // Never wrapped into another block (where it would be unguarded), and never duplicated.
+  const editor = (box() as unknown as { editor: Editor }).editor;
+  // The caret inside "Now", the last block.
+  editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+  editor.commands.toggleBlockquote();
+  expect(heading("Now").closest("blockquote")).toBeNull();
+  editor.commands.insertContent("<h2>Now</h2>");
+  expect(box().querySelectorAll("h2")).toHaveLength(3);
+  for (const call of onValueChange.mock.calls)
+    expect(call[0]).toContain("## Role\n");
+});
+
+test("sectionHints: Enter at the end of a fixed heading starts a line inside its section", async () => {
+  const { heading, hints, onValueChange } = await renderSectioned();
+  await userEvent.click(heading("Summary"));
+  caretAt(heading("Summary"), "Summary".length);
+  await userEvent.keyboard("{Enter}");
+  // The new line is the section's empty first line: it draws the hint and takes the caret.
+  await vi.waitFor(() =>
+    expect(hints()).toEqual([SECTION_HINTS.Summary, SECTION_HINTS.Now]),
+  );
+  await userEvent.keyboard("Leads the west region");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain(
+      "## Summary\n\nLeads the west region\n\n## Role\n\nI lead sales.",
+    ),
+  );
+  expect(hints()).toEqual([SECTION_HINTS.Now]);
+});
+
+test("sectionHints: text typed under a heading stays in its section, never in the next heading", async () => {
+  const { box, heading, onValueChange } = await renderSectioned();
+  // A click on the empty section's hint line opens the line.
+  await userEvent.click(
+    box().querySelector<HTMLElement>("[data-slot=text-edit-section-hint]")!,
+  );
+  await userEvent.keyboard("RV2 note");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain(
+      "## Summary\n\nRV2 note\n\n## Role\n",
+    ),
+  );
+  // Typing with the caret at the start of a fixed heading lands in that heading's section.
+  await userEvent.click(heading("Now"));
+  caretAt(heading("Now"), 0);
+  await userEvent.keyboard("Q3 plan");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toMatch(/## Now\n\nQ3 plan$/),
+  );
+  expect(heading("Now")).toBeDefined();
+  expect(heading("Role")).toBeDefined();
+});
