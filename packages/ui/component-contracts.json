@@ -11792,7 +11792,8 @@
         "@vegastack/skeleton",
         "@vegastack/thread-message",
         "@vegastack/tooltip",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

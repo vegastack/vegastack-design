@@ -212,6 +212,13 @@ test("a message's content draws under its text; a wide card stays inside a 320px
     '[data-slot="side-chat-content"]',
   );
   expect(contents).toHaveLength(2);
+  // The overflowing card's slot is a named stop a keyboard can scroll; the one that fits is not.
+  await expect.poll(() => contents[1]!.getAttribute("tabindex")).toBe("0");
+  expect(contents[1]!.getAttribute("aria-label")).toBe("Message content");
+  expect(contents[0]!.hasAttribute("tabindex")).toBe(false);
+  contents[1]!.focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.poll(() => contents[1]!.scrollLeft).toBeGreaterThan(0);
   for (const content of contents)
     expect(content.getBoundingClientRect().right).toBeLessThanOrEqual(
       panel.getBoundingClientRect().right,

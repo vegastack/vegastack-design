@@ -18066,7 +18066,8 @@
         "@vegastack/skeleton",
         "@vegastack/thread-message",
         "@vegastack/tooltip",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {

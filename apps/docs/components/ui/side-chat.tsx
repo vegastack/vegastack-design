@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.166.1 sha256-WByIlDwn7EvifNZ+Wui/lkbl/0pevSsXl73j22t/3Rk=
+// @vegastack side-chat@0.166.1 sha256-r5W5fwDGom9CWOIlJNUa2WZKSkM5zphC54k7/X+qy1o=
 
 "use client";
 
@@ -34,6 +34,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ------------------------------------------------------------------------------------------------
  * SideChat — a short aside with the agent about the thread, over the thread while the work carries
@@ -310,13 +311,22 @@ function SideChat({
 
 /**
  * A message's rich content in the panel: a column at the panel's width. A card wider than that
- * (a table, a long unbroken line) scrolls inside it instead of widening the panel.
+ * (a table, a long unbroken line) scrolls inside it instead of widening the panel; while it
+ * overflows it is a named, focusable group, so a keyboard can scroll it (Safari doesn't put a
+ * scroller in the tab order by itself).
  */
 function SideChatContent({ children }: { children: React.ReactNode }) {
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const scrollable = useOverflow(node, { axis: "inline" });
   return (
     <div
+      ref={setNode}
       data-slot="side-chat-content"
-      className="relative flex max-w-full min-w-0 flex-col gap-2 overflow-x-auto"
+      data-scrollable={scrollable ? "" : undefined}
+      role={scrollable ? "group" : undefined}
+      aria-label={scrollable ? "Message content" : undefined}
+      tabIndex={scrollable ? 0 : undefined}
+      className="relative flex max-w-full min-w-0 flex-col gap-2 overflow-x-auto focus-visible:-outline-offset-2"
     >
       {children}
     </div>
