@@ -11792,7 +11792,8 @@
         "@vegastack/skeleton",
         "@vegastack/thread-message",
         "@vegastack/tooltip",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11821,6 +11822,7 @@
               "values": [
                 "side-chat",
                 "side-chat-empty",
+                "side-chat-message",
                 "side-chat-messages",
                 "side-chat-reply",
                 "side-chat-reply-menu"
@@ -25437,7 +25439,9 @@
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
         "@vegastack/use-overflow",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/person-hover-card",
+        "@vegastack/agent-name-lazy"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",

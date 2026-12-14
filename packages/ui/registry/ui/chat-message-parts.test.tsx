@@ -392,3 +392,27 @@ test("a turn waiting on agents it asked names them: one by name, several by coun
   );
   await expect.element(two.getByText(/Waiting on 2 agents/)).toBeVisible();
 });
+
+test("toolIcon reaches the work log: a connected app's step leads with its logo, VegaStack's own reads as words", async () => {
+  const work = [
+    tool("c1", "output-available", { toolName: "gmail__search" }),
+    tool("c2", "output-available"),
+  ];
+  const screen = await render(
+    <MessageParts
+      message={message(work)}
+      detail="normal"
+      live
+      toolIcon={(part) =>
+        part.toolName?.startsWith("gmail__") ? (
+          <svg data-testid="gmail-logo" />
+        ) : null
+      }
+    />,
+  );
+  const icons = screen.container.querySelectorAll(
+    '[data-slot="work-log"] [data-slot="chat-row-icon"]',
+  );
+  expect(icons).toHaveLength(1);
+  expect(icons[0]!.querySelector('[data-testid="gmail-logo"]')).not.toBeNull();
+});

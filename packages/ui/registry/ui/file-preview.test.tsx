@@ -205,3 +205,78 @@ test("a streamed file part passes as-is: its name comes from provider metadata",
     .element(screen.getByRole("button", { name: "drawings.zip" }))
     .toBeVisible();
 });
+
+test("madeBy names the agent after the file's size, as FileCard does", async () => {
+  const scout = {
+    id: null,
+    name: "Scout",
+    face: null,
+    status: "active" as const,
+  };
+  const screen = await render(
+    <FilePreview
+      url="/never-fetched.zip"
+      mediaType="application/zip"
+      filename="drawings.zip"
+      size={1180}
+      madeBy={scout}
+      onOpen={() => {}}
+    />,
+  );
+  expect(
+    card().querySelector('[data-slot="file-preview-meta"]')?.textContent,
+  ).toBe("1.2 KB");
+  await expect
+    .poll(
+      () =>
+        card().querySelector('[data-slot="file-preview-made-by"]')?.textContent,
+    )
+    .toBe("Made by Scout");
+  await expectNoA11yViolations(screen.container);
+});
+
+test("at 320px a long agent name truncates instead of pushing Download out of the card", async () => {
+  const agent = {
+    id: null,
+    name: "Customer Success Operations Assistant",
+    face: null,
+    status: "active" as const,
+  };
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await render(
+    <div style={{ width: 320 }}>
+      <FilePreview
+        url="/never-fetched.pdf"
+        mediaType="application/pdf"
+        filename="quarterly-lighting-review.pdf"
+        size={1180}
+        pages={12}
+        madeBy={agent}
+        onOpen={() => {}}
+      />
+    </div>,
+  );
+  const header = card().querySelector<HTMLElement>(
+    '[data-slot="thread-block-header"]',
+  )!;
+  const download = card()
+    .querySelector<HTMLElement>('[data-slot="file-preview-download"]')!
+    .getBoundingClientRect();
+  const box = card().getBoundingClientRect();
+  expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth);
+  expect(download.right).toBeLessThanOrEqual(box.right);
+  const made = card().querySelector<HTMLElement>(
+    '[data-slot="file-preview-made-by"]',
+  )!;
+  // On its own line under the name and size; cut, never gone, and inside the card.
+  const facts = card()
+    .querySelector<HTMLElement>('[data-slot="file-preview-meta"]')!
+    .getBoundingClientRect();
+  expect(made.getBoundingClientRect().top).toBeGreaterThanOrEqual(facts.bottom);
+  expect(made.scrollWidth).toBeGreaterThan(made.clientWidth);
+  expect(made.clientWidth).toBeGreaterThan(0);
+  expect(made.getBoundingClientRect().right).toBeLessThanOrEqual(box.right);
+});

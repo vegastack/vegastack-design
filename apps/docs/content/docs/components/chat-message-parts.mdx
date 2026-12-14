@@ -41,6 +41,10 @@ The reader setting decides how much work shows: **Summary** (the default) keeps 
 **Normal** opens it while the turn runs and folds it when the answer starts; **Verbose** also opens
 the thinking notes and each call's input. A person's own toggle wins until the setting changes.
 
+Pass `toolIcon` to lead each work-log step that used a connected app with that app's logo
+(`ConnectionIcon` from the tool's connector key); return `null` for VegaStack's own tools, which
+read as words. It is `WorkLog`'s own `toolIcon`, passed through.
+
 <ComponentPreview
   name="chatMessageParts"
   file="components/preview/chat-message-parts.tsx"

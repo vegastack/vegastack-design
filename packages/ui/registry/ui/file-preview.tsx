@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.166.1 sha256-Nl5BUcT3HeXrYFFkzRy8vEXDbcrAztuSNZbTU+oFRKA=
+// @vegastack file-preview@0.166.1 sha256-Zf8rOm/8gKfYHYo0Bs4P01MN2ajVblro4dGOJ7pY+LY=
 
 "use client";
 
@@ -15,6 +15,7 @@ import {
   readFileHead,
 } from "@/components/ui/file-viewer";
 import { MarkdownView } from "@/components/ui/markdown-view";
+import type { Agent } from "@/components/ui/person-hover-card";
 import { useOverflow } from "@/components/ui/use-overflow";
 import {
   FileTypeIcon,
@@ -37,6 +38,16 @@ import {
  * with pdf.js, loaded the first time one shows. The file's own `url` must be on the app's origin
  * (the `/content` route), so the reader's browser never fetches it across origins.
  * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * "Made by"'s name loads its hover-card wrapper after the card renders, as on `FileCard`: the plain
+ * name shows until then, so a preview carries nothing for it up front.
+ */
+const LazyAgentName = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/agent-name-lazy").then((m) => ({
+    default: m.LazyAgentName,
+  })),
+);
 
 /** How much of a text file the preview reads. */
 const HEAD_BYTES = 32 * 1024;
@@ -105,6 +116,13 @@ export interface FilePreviewProps {
   menu?: React.ReactNode;
   /** A row of actions under the preview ("Attach to #sales"). @default undefined */
   actions?: React.ReactNode;
+  /**
+   * The agent that made the file: "Made by <name>" after its size in the header (on its own line when
+   * the header is narrow), as on `FileCard`.
+   * The name opens the agent's card (loaded on first hover or focus).
+   * @default undefined
+   */
+  madeBy?: Agent | null;
   /** Extra classes on the card. @default undefined */
   className?: string;
 }
@@ -121,6 +139,10 @@ export interface FilePreviewProps {
  * @example
  * <FilePreview url="/api/files/f2/content" mediaType="application/pdf" filename="open-tasks.pdf"
  *   pages={3} onOpen={() => openViewer(file)} menu={<FileMenu file={file} />} />
+ *
+ * @example
+ * <FilePreview url="/api/files/f3/content" mediaType="text/csv" filename="fixtures.csv"
+ *   size={2048} madeBy={scout} onOpen={() => openViewer(file)} />
  */
 export function FilePreview(props: FilePreviewProps) {
   // Each file starts fresh — its own reading state and, for a PDF, its own canvas — so nothing
@@ -144,6 +166,7 @@ function FilePreviewCard({
   onOpen,
   menu,
   actions,
+  madeBy,
   className,
 }: FilePreviewProps & { filename: string }) {
   const kind = previewKindOf(mediaType, filename);
@@ -217,12 +240,23 @@ function FilePreviewCard({
   };
 
   const pageCount = pages ?? (loaded.state === "pdf" ? loaded.pages : null);
-  const meta = [
+  const facts = [
     pageCount ? `${pageCount} ${pageCount === 1 ? "page" : "pages"}` : null,
     size != null ? formatBytes(size) : null,
   ]
     .filter(Boolean)
     .join(" · ");
+  const made = madeBy ? (
+    <span
+      data-slot="file-preview-made-by"
+      className="max-w-full min-w-0 truncate text-xs font-normal text-muted-foreground"
+    >
+      Made by{" "}
+      <React.Suspense fallback={madeBy.name}>
+        <LazyAgentName agent={madeBy} />
+      </React.Suspense>
+    </span>
+  ) : null;
 
   const openFull = (
     <Button
@@ -349,28 +383,33 @@ function FilePreviewCard({
         className,
       )}
       title={
-        <span className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="link"
-            onClick={onOpen}
-            className="relative h-auto min-w-0 shrink gap-2 p-0 text-sm font-semibold text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
-          >
-            <FileTypeIcon
-              contentType={mediaType}
-              name={filename}
-              strokeWidth={1.5}
-              className="size-4 shrink-0 text-muted-foreground"
-            />
-            <span className="min-w-0 truncate">{filename}</span>
-          </Button>
-          {meta ? (
-            <span
-              data-slot="file-preview-meta"
-              className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
+        // The name and its facts keep one line (the name truncates first); "Made by" sits after
+        // them and wraps to its own line when there is no room, truncating there.
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="flex max-w-full min-w-0 items-center gap-2">
+            <Button
+              variant="link"
+              onClick={onOpen}
+              className="relative h-auto min-w-0 shrink gap-2 p-0 text-sm font-semibold text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
             >
-              {meta}
-            </span>
-          ) : null}
+              <FileTypeIcon
+                contentType={mediaType}
+                name={filename}
+                strokeWidth={1.5}
+                className="size-4 shrink-0 text-muted-foreground"
+              />
+              <span className="min-w-0 truncate">{filename}</span>
+            </Button>
+            {facts ? (
+              <span
+                data-slot="file-preview-meta"
+                className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
+              >
+                {facts}
+              </span>
+            ) : null}
+          </span>
+          {made}
         </span>
       }
       aside={

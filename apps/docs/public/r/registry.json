@@ -21118,7 +21118,7 @@
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
         "version": "0.166.1",
-        "integrity": "sha256-qvFm02u4KLTGyTbe32wsO/IHAHzX4bBhzQKYroT064M="
+        "integrity": "sha256-pKJRF5H65gjAI8+yJ4ZfrVxRTmKfr5Ly/p6c446hirA="
       }
     },
     {
@@ -21203,7 +21203,9 @@
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
         "@vegastack/use-overflow",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/person-hover-card",
+        "@vegastack/agent-name-lazy"
       ],
       "files": [
         {
@@ -21216,7 +21218,7 @@
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
         "version": "0.166.1",
-        "integrity": "sha256-Nl5BUcT3HeXrYFFkzRy8vEXDbcrAztuSNZbTU+oFRKA="
+        "integrity": "sha256-Zf8rOm/8gKfYHYo0Bs4P01MN2ajVblro4dGOJ7pY+LY="
       }
     },
     {
@@ -21841,7 +21843,8 @@
         "@vegastack/skeleton",
         "@vegastack/thread-message",
         "@vegastack/tooltip",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -21854,7 +21857,7 @@
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
         "version": "0.166.1",
-        "integrity": "sha256-XoKUb+bKXlT+ZzLn21VKhtTBC2JaXg3tIoLYsjP1TP0="
+        "integrity": "sha256-r5W5fwDGom9CWOIlJNUa2WZKSkM5zphC54k7/X+qy1o="
       }
     },
     {

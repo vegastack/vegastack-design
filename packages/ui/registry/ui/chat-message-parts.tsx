@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.166.1 sha256-qvFm02u4KLTGyTbe32wsO/IHAHzX4bBhzQKYroT064M=
+// @vegastack chat-message-parts@0.166.1 sha256-pKJRF5H65gjAI8+yJ4ZfrVxRTmKfr5Ly/p6c446hirA=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   type ChatDetail,
   type ChatPart,
   type ChatToolPart,
+  type WorkLogProps,
 } from "@/components/ui/chat-work-log";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { fileNameOf, type FilePartLike } from "@/lib/file-kind";
@@ -118,6 +119,12 @@ export interface MessagePartsProps {
   onStop?: () => void;
   /** The stuck line's Keep waiting. @default undefined */
   onKeepWaiting?: () => void;
+  /**
+   * The logo of the connected app each work-log step used (`ConnectionIcon`), before its verb;
+   * `null` for VegaStack's own tools. Passed to `WorkLog`.
+   * @default undefined
+   */
+  toolIcon?: WorkLogProps["toolIcon"];
   /** Props for every answer's Markdown view (mention links, link origin). @default undefined */
   markdownProps?: Omit<
     React.ComponentProps<typeof MarkdownView>,
@@ -237,6 +244,7 @@ function MessageParts({
   onRetry,
   onStop,
   onKeepWaiting,
+  toolIcon,
   markdownProps,
   className,
 }: MessagePartsProps) {
@@ -418,7 +426,12 @@ function MessageParts({
             />
           )}
           {workParts.length ? (
-            <WorkLog parts={workParts} detail={detail} open={open} />
+            <WorkLog
+              parts={workParts}
+              detail={detail}
+              open={open}
+              toolIcon={toolIcon}
+            />
           ) : null}
         </div>
       ) : null}
