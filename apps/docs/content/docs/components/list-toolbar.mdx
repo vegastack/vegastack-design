@@ -289,7 +289,8 @@ adds its own margins around the toolbar.
 
 - The row is a `toolbar` named by `aria-label` (default "List controls").
 - Every icon tool has an accessible name that carries its state ("Filter, 2 active", "Sort,
-  changed") and a tooltip with its name and shortcut on hover and focus.
+  changed") and a tooltip with its name and shortcut on hover and focus. The row has one tooltip:
+  moving between tools, with the pointer or Tab, moves it, and it closes when focus leaves.
 - Filter is a toggle for the row under it: `aria-expanded` and `aria-controls` point at the row.
 - Layout is one button named after the layout it switches to ("Board view").
 - Folded tabs are one menu button named after the tabs and the active tab ("Scope: My tasks"); the hidden tab list leaves

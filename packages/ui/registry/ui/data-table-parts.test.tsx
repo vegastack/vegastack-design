@@ -189,6 +189,33 @@ test("a single icon action is an icon button with a tooltip, not a menu (DS-32)"
   await expectNoA11yViolations(screen.container);
 });
 
+test("alwaysMenu keeps the ⋯ for a single icon action, its icon inside the menu", async () => {
+  const onDelete = vi.fn();
+  const screen = await render(
+    <RowActionsMenu
+      label="Aria"
+      alwaysMenu
+      actions={[
+        {
+          label: "Delete",
+          icon: <svg data-testid="icon" aria-hidden="true" />,
+          onSelect: onDelete,
+        },
+      ]}
+    />,
+  );
+  expect(
+    document.querySelector('[data-slot="row-actions-menu-action"]'),
+  ).toBeNull();
+  await screen.getByRole("button", { name: "Actions for Aria" }).click();
+  const item = screen.getByRole("menuitem", { name: "Delete" });
+  await expect.element(item).toBeVisible();
+  expect(item.element().querySelector('[data-testid="icon"]')).not.toBeNull();
+  await item.click();
+  expect(onDelete).toHaveBeenCalledOnce();
+  await expectNoA11yViolations(document.body);
+});
+
 test("a disabled single icon action is described by its reason (DS-32)", async () => {
   const screen = await render(
     <RowActionsMenu

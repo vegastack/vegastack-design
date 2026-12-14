@@ -38752,7 +38752,8 @@
                 "option-list-editor-marker",
                 "option-list-editor-name",
                 "option-list-editor-row",
-                "option-list-editor-usage"
+                "option-list-editor-usage",
+                "sortable-list-handle-spacer"
               ]
             },
             {

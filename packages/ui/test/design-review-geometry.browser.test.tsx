@@ -102,7 +102,7 @@ interface Person {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`DataList: keyboard focus in a row paints the wash and a foreground start bar — ${theme}`, async () => {
+  test(`DataList: keyboard focus in a row paints the soft focus tint, with no start bar — ${theme}`, async () => {
     const screen = await render(
       <div className={theme === "dark" ? "dark" : undefined}>
         <div className="bg-background p-4 text-foreground">
@@ -126,16 +126,14 @@ for (const theme of ["light", "dark"] as const) {
       '[data-slot="data-list-row"]',
     )!;
     await expect.poll(() => row.matches(":has(:focus-visible)")).toBe(true);
-    // BRD-12: the row's fills live on each cell's `row-fill` `::before` (an inset `item` shape),
-    // so the bar is the first layer of the first cell's shape and the wash is the layer under it.
+    // BRD-12: the row's fills live on each cell's `row-fill` `::before` (an inset `item` shape).
+    // Focus is the soft `state-focus` tint alone (FOC-13): one layer, no 2px start bar.
     const cell = row.firstElementChild as HTMLElement;
     const shape = getComputedStyle(cell, "::before");
-    const [bar, wash] = shape.backgroundImage.split(/,\s*(?=linear-gradient)/);
-    expect(bar).toContain("gradient");
-    expect(shape.backgroundSize).toBe("2px 100%, 100% 100%");
-    expect(wash).toContain("gradient");
-    // The wash covers the whole row, not only the cell that holds the bar.
+    expect(shape.backgroundImage.match(/gradient/g) ?? []).toHaveLength(1);
+    expect(shape.backgroundSize).not.toContain("2px");
+    // The tint covers the whole row, the same on every cell.
     const rest = getComputedStyle(row.lastElementChild!, "::before");
-    expect(rest.backgroundImage).toContain("gradient");
+    expect(rest.backgroundImage).toBe(shape.backgroundImage);
   });
 }

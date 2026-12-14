@@ -1,4 +1,4 @@
-// @vegastack accent@0.166.1 sha256-GrxS2A7Bpmcm8J4RKD4K5Djm73LplhZ0O7KoC9TPvCw=
+// @vegastack accent@0.166.1 sha256-Qlb6zOcTsQwx5dQYwX923QrSSvL6AqQ8Nw6Fwkl+pFo=
 
 import * as React from "react";
 import { Inbox, ListTodo } from "lucide-react";
@@ -47,7 +47,7 @@ const LABELS: AccentPreviewLabels = {
   linkBefore: "Priya shared the",
   link: "lighting plan",
   badge: "New",
-  notify: "Notify the team",
+  notify: "Notify the group",
   choice: "Everyone in Design",
   otherChoice: "Only me",
   cancel: "Cancel",

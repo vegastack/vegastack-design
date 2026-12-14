@@ -1,5 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
 import { expect, test, vi } from "vitest";
@@ -149,4 +150,24 @@ test("T12: a pressed segment of Display's joined outline control keeps its whole
     expect(document.elementFromPoint(box.left + 0.5, y)).toBe(item);
     expect(document.elementFromPoint(box.right - 0.5, y)).toBe(item);
   }
+});
+
+test("a column's whole row toggles it, by pointer on its label and by keyboard", async () => {
+  const screen = await render(<Harness />);
+  await screen.getByRole("button", { name: "Display" }).click();
+  await screen.getByRole("button", { name: /Columns/ }).click();
+  // The label is part of the toggle: pressing the name shows the column.
+  await screen.getByText("Owner", { exact: true }).click();
+  const row = screen.getByRole("button", { name: "Hide Owner" });
+  await expect.element(row).toBeVisible();
+  (row.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  const hidden = screen.getByRole("button", { name: "Show Owner" });
+  await expect.element(hidden).toBeVisible();
+  (hidden.element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  await expect
+    .element(screen.getByRole("button", { name: "Hide Owner" }))
+    .toBeVisible();
+  await expectNoA11yViolations(document.body);
 });

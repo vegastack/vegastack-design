@@ -12,6 +12,7 @@ import {
   type PeoplePickerSearch,
 } from "./people-picker";
 import { Button } from "./button";
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from "./dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -506,4 +507,99 @@ test("groups: a chosen row keeps its result's heading; an owner is searchable; a
           .length,
     )
     .toBe(1);
+});
+
+/** A directory long enough to fill the list's full height. */
+const manySearch: PeoplePickerSearch = () =>
+  Promise.resolve({
+    items: [
+      ...DIRECTORY,
+      ...Array.from({ length: 12 }, (_, i) => ({
+        id: `m${i}`,
+        name: `Member ${i}`,
+        email: `member${i}@acme.com`,
+      })),
+    ],
+  });
+
+/** A multiple picker in a dialog whose footer holds Add (A-104). */
+function InDialog({ gap = 0 }: { gap?: number }) {
+  const [value, setValue] = React.useState<PeoplePickerOption[]>([]);
+  return (
+    <Dialog open>
+      <DialogContent>
+        <DialogTitle>Add people</DialogTitle>
+        <PeoplePicker
+          multiple
+          aria-label="Add people"
+          value={value}
+          onValueChange={setValue}
+          search={manySearch}
+          actions={[{ label: "Invite by email", onSelect: () => {} }]}
+        />
+        <div style={{ height: gap }} />
+        <DialogFooter>
+          <Button>Add</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Whether the picker's popover lies clear of the dialog's footer, Add uncovered. */
+function expectFooterClear() {
+  const popover = document
+    .querySelector('[data-slot="people-picker-popover"]')!
+    .getBoundingClientRect();
+  const add = document.querySelector<HTMLElement>(
+    '[data-slot="dialog-footer"] button',
+  )!;
+  const footer = add
+    .closest('[data-slot="dialog-footer"]')!
+    .getBoundingClientRect();
+  expect(popover.bottom).toBeLessThanOrEqual(footer.top);
+  // Add is the element under its own centre: nothing lies over it.
+  const box = add.getBoundingClientRect();
+  expect(
+    document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    ),
+  ).toBe(add);
+}
+
+test("A-104: in a dialog the popover keeps clear of the dialog's footer, so Add stays reachable", async () => {
+  await page.viewport(900, 640);
+  try {
+    const screen = await render(<InDialog />);
+    await screen.getByRole("button", { name: "Add people" }).click();
+    await expect.element(screen.getByText("Asha Rao")).toBeVisible();
+    await settle();
+    expectFooterClear();
+  } finally {
+    await page.viewport(900, 800);
+  }
+});
+
+test("A-104: the popover stays clear of the footer as the window grows while it is open", async () => {
+  await page.viewport(900, 640);
+  try {
+    // Room below the trigger for part of the list: the popover opens down, capped above Add.
+    const screen = await render(<InDialog gap={220} />);
+    await screen.getByRole("button", { name: "Add people" }).click();
+    await expect.element(screen.getByText("Asha Rao")).toBeVisible();
+    await settle();
+    expect(
+      document
+        .querySelector('[data-slot="people-picker-popover"]')!
+        .getAttribute("data-side"),
+    ).toBe("bottom");
+    expectFooterClear();
+    // The dialog recentres lower in a taller window: the room the popover may use moves with it.
+    await page.viewport(900, 900);
+    await settle();
+    await vi.waitFor(() => expectFooterClear());
+  } finally {
+    await page.viewport(900, 800);
+  }
 });

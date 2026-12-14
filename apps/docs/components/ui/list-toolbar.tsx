@@ -1,8 +1,9 @@
-// @vegastack list-toolbar@0.166.1 sha256-dL6RcfsP9LS6XNVYPfIrUy/R8E7l5Zf0eOXenhTrpC0=
+// @vegastack list-toolbar@0.166.1 sha256-WMm3s0TwsFELmYLWAejPt9Ep1xMQkyZ6VCSKotEvdgE=
 
 "use client";
 
 import * as React from "react";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import {
   ArrowUpDown,
   ChartGantt,
@@ -341,8 +342,33 @@ export interface ListToolbarProps extends Omit<
   "aria-label"?: string;
 }
 
+// Read at module scope so the namespace stays tree-shakeable (see `tooltip.tsx`).
+const createTooltipHandle = TooltipPrimitive.createHandle;
+
+/** What a tool's tooltip says: its name and, when it has one, its shortcut. */
+interface ListToolbarTip {
+  label: string;
+  shortcut?: string | undefined;
+}
+
+/** The one tooltip a tool shows — in the toolbar's shared tooltip or a tool's own. */
+function ListToolbarTipContent({ label, shortcut }: ListToolbarTip) {
+  return (
+    <TooltipContent>
+      {label}
+      {shortcut ? <span className="text-background/60">{shortcut}</span> : null}
+    </TooltipContent>
+  );
+}
+
 /** What `ListToolbar` shares with the tools inside it. */
 interface ListToolbarContextValue {
+  /**
+   * The toolbar's ONE tooltip, shared by its tools through a Base UI handle: moving between tools
+   * (pointer or Tab) moves it rather than opening another, and it closes when focus or the pointer
+   * leaves the tools, so names never stack up.
+   */
+  tooltip: TooltipPrimitive.Handle<ListToolbarTip>;
   /** Tools 28px instead of 32px. */
   compact: boolean;
   /** Below the tablet tier: toolbar popovers become bottom sheets. */
@@ -426,6 +452,7 @@ export function ListToolbarButton({
 }: ListToolbarButtonProps) {
   const toolbar = React.useContext(ListToolbarContext);
   const compact = toolbar?.compact ?? false;
+  const tooltip = toolbar?.tooltip;
   const counted = count != null && count > 0;
   const name =
     ariaLabel ??
@@ -436,48 +463,50 @@ export function ListToolbarButton({
     ]
       .filter(Boolean)
       .join(", ");
+  const trigger = (
+    <TooltipTrigger
+      handle={tooltip}
+      payload={{ label, shortcut }}
+      render={
+        <Button
+          variant="ghost"
+          size={compact ? "icon-sm" : "icon"}
+          aria-label={name}
+          data-dot={dot && !counted ? "" : undefined}
+          className={cn(
+            "relative shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground",
+            counted && "w-auto gap-1 px-2",
+            className,
+          )}
+          {...props}
+        >
+          {icon}
+          {counted ? (
+            <span
+              aria-hidden
+              data-slot="list-toolbar-count"
+              className="text-xs text-foreground tabular-nums"
+            >
+              {count}
+            </span>
+          ) : null}
+          {dot && !counted ? (
+            <span
+              aria-hidden
+              data-slot="list-toolbar-dot"
+              className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-ink"
+            />
+          ) : null}
+        </Button>
+      }
+    />
+  );
+  // Inside a `ListToolbar` the toolbar's shared tooltip names it; on its own it carries its own.
+  if (tooltip) return trigger;
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="ghost"
-            size={compact ? "icon-sm" : "icon"}
-            aria-label={name}
-            data-dot={dot && !counted ? "" : undefined}
-            className={cn(
-              "relative shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground",
-              counted && "w-auto gap-1 px-2",
-              className,
-            )}
-            {...props}
-          >
-            {icon}
-            {counted ? (
-              <span
-                aria-hidden
-                data-slot="list-toolbar-count"
-                className="text-xs text-foreground tabular-nums"
-              >
-                {count}
-              </span>
-            ) : null}
-            {dot && !counted ? (
-              <span
-                aria-hidden
-                data-slot="list-toolbar-dot"
-                className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-ink"
-              />
-            ) : null}
-          </Button>
-        }
-      />
-      <TooltipContent>
-        {label}
-        {shortcut ? (
-          <span className="text-background/60">{shortcut}</span>
-        ) : null}
-      </TooltipContent>
+      {trigger}
+      <ListToolbarTipContent label={label} shortcut={shortcut} />
     </Tooltip>
   );
 }
@@ -1027,8 +1056,10 @@ export function ListToolbar({
       ?.focus();
   }, []);
 
+  const [tooltip] = React.useState(() => createTooltipHandle<ListToolbarTip>());
   const context = React.useMemo<ListToolbarContextValue>(
     () => ({
+      tooltip,
       compact,
       phone,
       foldedSort: foldSort ? sort! : null,
@@ -1038,6 +1069,7 @@ export function ListToolbar({
       closeFilterRow,
     }),
     [
+      tooltip,
       compact,
       phone,
       foldSort,
@@ -1358,6 +1390,13 @@ export function ListToolbar({
           />
         ) : null}
       </div>
+      <Tooltip handle={tooltip}>
+        {({ payload }) => {
+          // The shared Tooltip part is not generic over the handle; its payload is a tool's tip.
+          const tip = payload as ListToolbarTip | undefined;
+          return tip ? <ListToolbarTipContent {...tip} /> : null;
+        }}
+      </Tooltip>
     </ListToolbarContext.Provider>
   );
 }

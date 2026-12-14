@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.166.1 sha256-WgbAjHKHgsJy4XnyRrM8d+/yGDR1EO6MeFKbIrVzYp4=
+// @vegastack data-grid@0.166.1 sha256-jpuAfB6BixXONo/bA3Twg4Vlq7rYPJuzHc/LHZt5dIE=
 
 "use client";
 
@@ -1382,7 +1382,9 @@ interface GridCellProps<T> {
    * Which end of the row's `row-fill` band this cell is when it is not the `<tr>`'s first or last
    * child (BRD-12): the windowing spacers and the filler sit outside the real columns and paint the
    * band too (it is square and continuous), so these marks only keep the real end cells positioned
-   * for what sits on them — the peek and keyboard edge bar on the start cell.
+   * for what sits on them. The open row's (`activeRowId`) 2px edge bar is painted on the row's
+   * first child. Keyboard focus draws no bar on a row (FOC-13); the grid marks its current cell
+   * with the UX-05 inset outline instead (`CELL_BASE_CLASS`).
    */
   rowEdge?: "start" | "end" | "both";
   row: T;

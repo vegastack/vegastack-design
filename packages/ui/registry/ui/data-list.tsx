@@ -1,4 +1,4 @@
-// @vegastack data-list@0.166.1 sha256-rer2NUgvEneJqfx5v9qAxUVZTYDJYyHoIlKxI6OYD4g=
+// @vegastack data-list@0.166.1 sha256-SzFROdCLSUmALFxb+Nuw5WpXGjcG3w6hg6a3yuE4sCQ=
 
 "use client";
 
@@ -729,7 +729,7 @@ export interface DataListProps<T> extends Omit<
   /**
    * Keyboard row navigation for a page's main list. J or ↓ moves the row cursor down, K or ↑
    * moves it up, Enter opens the cursor row (its row link, or `onRowClick`), and Escape clears
-   * it. The cursor is the keyboard-focus cue, the hover wash plus the 2px start edge, and it
+   * it. The cursor is the keyboard-focus cue, the soft focus tint with no bar, and it
    * follows the mouse, so the keys carry on from the row under the pointer. The keys fire from
    * anywhere on the page except a text field, an open dialog or menu, or with ⌘/Ctrl/Alt held.
    * ↑/↓ act only from the page body or inside the list, so other widgets keep their arrows. When
@@ -1088,6 +1088,12 @@ export interface RowActionsColumnOptions<T> {
    * @default (label) => `Actions for ${label}`
    */
   actionsLabel?: (label: string) => string;
+  /**
+   * Every row keeps the ⋯ menu, a row with one icon action included (`RowActionsMenu`'s
+   * `alwaysMenu`).
+   * @default false
+   */
+  alwaysMenu?: boolean;
 }
 
 /**
@@ -1103,6 +1109,7 @@ export function rowActionsColumn<T>({
   key = "actions",
   headerLabel = "Actions",
   actionsLabel,
+  alwaysMenu,
 }: RowActionsColumnOptions<T>): DataListColumn<T> {
   return {
     key,
@@ -1116,6 +1123,7 @@ export function rowActionsColumn<T>({
         label={getRowLabel(row)}
         actions={actions(row)}
         actionsLabel={actionsLabel}
+        alwaysMenu={alwaysMenu}
       />
     ),
   };
@@ -1206,25 +1214,23 @@ const DROP_EDGE_ROW_CLASS =
   "[&[data-drop-edge][data-drop-edge]]:[--row-fill-color:transparent] [&[data-drop-edge][data-drop-edge]]:[--row-fill-layer:none] [&[data-drop-edge][data-drop-edge]>td]:before:bg-none [&[data-drop-edge]>td]:before:rounded-none [&[data-drop-edge]>td]:before:z-10 [&[data-drop-edge]>td]:relative [&[data-drop-edge=top]>td]:before:absolute [&[data-drop-edge=top]>td]:before:inset-x-0 [&[data-drop-edge=top]>td]:before:-top-px [&[data-drop-edge=top]>td]:before:bottom-auto [&[data-drop-edge=top]>td]:before:h-0.5 [&[data-drop-edge=top]>td]:before:bg-info [&[data-drop-edge=top]>td]:before:content-[''] [&[data-drop-edge=bottom]>td]:before:absolute [&[data-drop-edge=bottom]>td]:before:inset-x-0 [&[data-drop-edge=bottom]>td]:before:top-auto [&[data-drop-edge=bottom]>td]:before:-bottom-px [&[data-drop-edge=bottom]>td]:before:h-0.5 [&[data-drop-edge=bottom]>td]:before:bg-info [&[data-drop-edge=bottom]>td]:before:content-['']";
 
 /**
- * A row with keyboard focus inside it. `accent`/50 on a small link measured barely above 1:1, so
- * the whole row carries the cue: the hover wash (`muted`/50; a stronger fill drops muted text
- * under AA in light) plus a 2px start-edge bar in `foreground`, painted as an extra layer of the
- * first cell's `row-fill` band — a tint across the row's square band, not a ring or an
- * outline (FOC-13).
+ * A row with keyboard focus inside it: the soft focus tint (`state-focus`) across the row's
+ * `row-fill` band, in place of its hover wash. No ring, outline or start-edge bar (FOC-13; MK
+ * 2026-12-14: rows take the tint alone). The tint is the one cue that differs by hue from the
+ * neutral hover and selected washes, so a focused row still reads apart from a ticked one.
  */
 const FOCUS_ROW_CLASS =
-  "has-[:focus-visible]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))] [&:has(:focus-visible)>:first-child]:before:bg-[image:linear-gradient(var(--foreground),var(--foreground)),var(--row-fill-layer,none)] [&:has(:focus-visible)>:first-child]:before:bg-no-repeat [&:has(:focus-visible)>:first-child]:before:bg-size-[2px_100%,100%_100%] [&:has(:focus-visible)>:first-child]:before:bg-left rtl:[&:has(:focus-visible)>:first-child]:before:bg-right";
+  "has-[:focus-visible]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))]";
 
 /**
  * The keyboard cursor's row (`keyboardNavigation` / `cursorId`): the same cue as keyboard focus,
- * the wash plus the 2px start edge. `data-cursor` is painted on the row imperatively, so a
- * cursor move (one per row the pointer crosses) re-renders nothing. Its value says who moved it:
- * `key` (the keys, or a controlled `cursorId`) draws the edge; `pointer` (the mouse following
- * rows) draws nothing beyond the row's own faint hover wash, so hover never reads as the open
- * row, whose edge this is too (`PEEK_ACTIVE_ROW_CLASS`).
+ * the soft focus tint and no bar. `data-cursor` is painted on the row imperatively, so a cursor
+ * move (one per row the pointer crosses) re-renders nothing. Its value says who moved it: `key`
+ * (the keys, or a controlled `cursorId`) draws the tint; `pointer` (the mouse following rows)
+ * draws nothing beyond the row's own faint hover wash.
  */
 const CURSOR_ROW_CLASS =
-  "data-[cursor=key]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))] [&[data-cursor=key]>:first-child]:before:bg-[image:linear-gradient(var(--foreground),var(--foreground)),var(--row-fill-layer,none)] [&[data-cursor=key]>:first-child]:before:bg-no-repeat [&[data-cursor=key]>:first-child]:before:bg-size-[2px_100%,100%_100%] [&[data-cursor=key]>:first-child]:before:bg-left rtl:[&[data-cursor=key]>:first-child]:before:bg-right";
+  "data-[cursor=key]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))]";
 
 /** Lists with `keyboardNavigation` on, in mount order: only the last one answers the keys. */
 const keyboardLists: object[] = [];
@@ -2215,9 +2221,8 @@ export function DataList<T>({
           // `row-fill` shapes transition their colour; reduced motion drops the ease (global reset).
           highlighted &&
             "[--row-fill-color:var(--state-selected)] *:before:transition-colors *:before:duration-slow",
-          // Keyboard focus anywhere in the row (FOC-13: a background tint, never a ring): the row
-          // takes the hover wash — the strongest fill muted text keeps AA on — and its first cell
-          // paints a 2px `foreground` edge as a background layer, the part that clears 3:1.
+          // Keyboard focus anywhere in the row (FOC-13: a background tint, never a ring or a
+          // bar): the row takes the soft focus tint in place of its hover wash.
           FOCUS_ROW_CLASS,
           tracksCursor && CURSOR_ROW_CLASS,
           // Drag into: the carried rows dim, and a target washes in the primary tint (in the

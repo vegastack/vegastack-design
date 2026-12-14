@@ -295,3 +295,16 @@ test("a page row added unnamed takes focus and stays a field while it is named",
   expect(onCommit.mock.lastCall![0][2]).toEqual({ id: "new", label: "Events" });
   expect(screen.getByRole("textbox").elements()).toHaveLength(0);
 });
+
+test('handle="hover": read-only, inactive and retired rows keep the handle column', async () => {
+  const screen = await render(<Page handle="hover" reorderable disabled />);
+  const rows = screen.container.querySelectorAll(
+    '[data-slot="option-list-editor-row"]',
+  );
+  expect(rows.length).toBe(LIST.length);
+  for (const row of rows)
+    expect(row.firstElementChild?.getAttribute("data-slot")).toBe(
+      "sortable-list-handle-spacer",
+    );
+  await expectNoA11yViolations(screen.container);
+});

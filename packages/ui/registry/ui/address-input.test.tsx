@@ -32,3 +32,15 @@ test("a US address asks for a ZIP code", async () => {
   );
   await expect.element(screen.getByLabelText("ZIP code")).toBeInTheDocument();
 });
+
+test("the country field shows the country's name, not the object", async () => {
+  const screen = await render(
+    <AddressInput
+      value={{ lines: [], city: "Austin", country: "US" }}
+      onChange={() => {}}
+    />,
+  );
+  const country = screen.getByRole("combobox");
+  await expect.element(country).toHaveValue("United States");
+  expect((country.element() as HTMLInputElement).value).not.toContain("{");
+});

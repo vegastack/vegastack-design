@@ -57,7 +57,9 @@ Inside a menu, pass `inMenu` so typing in a name stays the field's own.
 
 Drag a row by its handle, long-press it on a touch screen, or press Space on the handle and move it
 with the arrows. Each move emits `onChange` with the new order, then `onCommit`. Inactive options
-follow under their heading.
+follow under their heading. `handle="hover"` keeps the handle's column on every row, the grip
+showing on hover or focus and an empty spacer where a row cannot move, so lists stacked together
+line up (`StatusGroupEditor` uses it).
 
 <ComponentPreview
   name="optionListEditorCompact"
