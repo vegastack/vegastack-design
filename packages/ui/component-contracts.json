@@ -76149,6 +76149,15 @@
             "status": "not-applicable",
             "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
           }
+        },
+        {
+          "name": "formatShortAmount",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
