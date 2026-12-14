@@ -33,7 +33,7 @@ formatting and fades out after a dozen lines; a CSV shows its first five rows; a
 page; an image itself. A click on the preview or the name opens the viewer — pair it with
 [`FileViewer`](/docs/components/file-viewer) in `mode="side"`. Pass the file's own URL on the
 app's origin: the preview reads only the first 32 KB of a text file, with one `Range` request.
-Give `madeBy` the agent that made the file and the header reads "Made by" and its name after the size,
+Give `madeBy` the agent that made the file and "Made by" and its name follow the size in the header (on a line of their own when narrow),
 as on [`FileCard`](/docs/components/file-card); the name opens the agent's card.
 
 <ComponentPreview

@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.166.1 sha256-OUvczufATGIRd77S511bzqt9LVz0evFRb9RHvcBPIzY=
+// @vegastack file-preview@0.166.1 sha256-Zf8rOm/8gKfYHYo0Bs4P01MN2ajVblro4dGOJ7pY+LY=
 
 "use client";
 
@@ -117,7 +117,8 @@ export interface FilePreviewProps {
   /** A row of actions under the preview ("Attach to #sales"). @default undefined */
   actions?: React.ReactNode;
   /**
-   * The agent that made the file: "Made by <name>" after its size in the header, as on `FileCard`.
+   * The agent that made the file: "Made by <name>" after its size in the header (on its own line when
+   * the header is narrow), as on `FileCard`.
    * The name opens the agent's card (loaded on first hover or focus).
    * @default undefined
    */
@@ -246,7 +247,10 @@ function FilePreviewCard({
     .filter(Boolean)
     .join(" · ");
   const made = madeBy ? (
-    <span data-slot="file-preview-made-by">
+    <span
+      data-slot="file-preview-made-by"
+      className="max-w-full min-w-0 truncate text-xs font-normal text-muted-foreground"
+    >
       Made by{" "}
       <React.Suspense fallback={madeBy.name}>
         <LazyAgentName agent={madeBy} />
@@ -379,30 +383,33 @@ function FilePreviewCard({
         className,
       )}
       title={
-        <span className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="link"
-            onClick={onOpen}
-            className="relative h-auto min-w-0 shrink gap-2 p-0 text-sm font-semibold text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
-          >
-            <FileTypeIcon
-              contentType={mediaType}
-              name={filename}
-              strokeWidth={1.5}
-              className="size-4 shrink-0 text-muted-foreground"
-            />
-            <span className="min-w-0 truncate">{filename}</span>
-          </Button>
-          {facts || made ? (
-            <span
-              data-slot="file-preview-meta"
-              className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
+        // The name and its facts keep one line (the name truncates first); "Made by" sits after
+        // them and wraps to its own line when there is no room, truncating there.
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="flex max-w-full min-w-0 items-center gap-2">
+            <Button
+              variant="link"
+              onClick={onOpen}
+              className="relative h-auto min-w-0 shrink gap-2 p-0 text-sm font-semibold text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
             >
-              {facts}
-              {facts && made ? " · " : null}
-              {made}
-            </span>
-          ) : null}
+              <FileTypeIcon
+                contentType={mediaType}
+                name={filename}
+                strokeWidth={1.5}
+                className="size-4 shrink-0 text-muted-foreground"
+              />
+              <span className="min-w-0 truncate">{filename}</span>
+            </Button>
+            {facts ? (
+              <span
+                data-slot="file-preview-meta"
+                className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
+              >
+                {facts}
+              </span>
+            ) : null}
+          </span>
+          {made}
         </span>
       }
       aside={

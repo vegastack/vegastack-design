@@ -21218,7 +21218,7 @@
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
         "version": "0.166.1",
-        "integrity": "sha256-OUvczufATGIRd77S511bzqt9LVz0evFRb9RHvcBPIzY="
+        "integrity": "sha256-Zf8rOm/8gKfYHYo0Bs4P01MN2ajVblro4dGOJ7pY+LY="
       }
     },
     {
