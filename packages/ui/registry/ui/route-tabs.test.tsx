@@ -1,3 +1,4 @@
+import { cdp, page } from "vitest/browser";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
@@ -346,6 +347,61 @@ test("controlled pendingHref: a click requests through onPendingHrefChange; the 
     .toBeNull();
   expect(requests).toEqual(["/connections/policy", null]);
 });
+
+test.each(["default", "line"] as const)(
+  "A11Y-24: %s route tabs that fit retain 44px phone targets in menu mode",
+  async (variant) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = (
+      await import("../../test/geometry.css?inline")
+    ).default;
+    document.head.append(sheet);
+    try {
+      await page.viewport(390, 844);
+      await cdp().send("Emulation.setTouchEmulationEnabled", {
+        enabled: true,
+        maxTouchPoints: 5,
+      });
+      expect(matchMedia("(pointer: coarse)").matches).toBe(true);
+      const screen = await render(
+        <div style={{ padding: 32 }}>
+          <RouteTabs
+            label="Page"
+            tabs={[
+              { href: "/a", label: "Tasks" },
+              { href: "/b", label: "Files" },
+            ]}
+            currentHref="/a"
+            overflow="menu"
+            variant={variant}
+          />
+        </div>,
+      );
+      for (const name of ["Tasks", "Files"]) {
+        const tab = screen.getByRole("link", { name }).element();
+        const box = tab.getBoundingClientRect();
+        for (const x of [
+          box.left + 1,
+          box.left + box.width / 2,
+          box.right - 1,
+        ]) {
+          for (let y = -21.5; y < 22; y += 1) {
+            expect(
+              document
+                .elementFromPoint(x, box.top + box.height / 2 + y)
+                ?.closest("a"),
+            ).toBe(tab);
+          }
+        }
+      }
+    } finally {
+      await cdp().send("Emulation.setTouchEmulationEnabled", {
+        enabled: false,
+      });
+      sheet.remove();
+    }
+  },
+);
 
 test("overflow=menu: a strip that does not fit folds to the current tab and a menu of links", async () => {
   const sheetCss = await import("../../test/geometry.css?inline");

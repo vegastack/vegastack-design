@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.166.1 sha256-VgxK5p/S/3JGoVuxU00MzO7nC398qNUpl7kHA/Dmgq8=
+// @vegastack route-tabs@0.166.1 sha256-4dWcAbJOlsHTFl+hYtN4euQegeOQXWt5fMxXqblqpRo=
 
 "use client";
 
@@ -253,6 +253,9 @@ export function RouteTabs({
     deps: [tabs.map((t) => `${t.href}:${t.count ?? ""}`).join("|")],
   });
   const folded = fold.folded;
+  // The menu is the fallback. The strip itself never scrolls in this mode,
+  // so it keeps the visible list's expanded touch targets (A11Y-24).
+  const stripOverflow = overflow === "menu" ? "visible" : overflow;
   const stripRef = React.useMemo(
     () => mergeRefs(strip, fold.contentRef),
     [fold.contentRef],
@@ -296,13 +299,13 @@ export function RouteTabs({
         data-slot="tabs-list"
         data-orientation="horizontal"
         data-variant={variant}
-        data-overflow={overflow}
+        data-overflow={stripOverflow}
         data-fold-content={overflow === "menu" ? "" : undefined}
         aria-hidden={folded || undefined}
         className={cn(
           tabsListVariants({
             variant,
-            overflow: overflow === "menu" ? "visible" : overflow,
+            overflow: stripOverflow,
           }),
           folded &&
             "pointer-events-none invisible absolute start-0 top-0 max-w-none",
