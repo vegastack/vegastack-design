@@ -1561,3 +1561,41 @@ export function textEditMemoryMode(): ReactNode {
     </Wrapper>
   );
 }
+
+const PROFILE_HINTS = {
+  Summary: "A short description of you and your work.",
+  "Role and responsibilities": "What you own and answer for.",
+  Preferences: "How you like answers and how you like to work, in your words.",
+  Now: "What is on your plate this week.",
+};
+
+/**
+ * Fixed sections: a document of `##` headings the host owns (`sectionHints`). The headings are
+ * read-only; an empty section shows its hint under its heading — click it, or press Enter at the
+ * end of the heading, to start a line in that section.
+ */
+export function textEditSections(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Your memory"
+        defaultValue={[
+          "## Summary",
+          "",
+          "## Role and responsibilities",
+          "",
+          "- Leads the Pune office's sales team",
+          "",
+          "## Preferences",
+          "",
+          "## Now",
+          "",
+        ].join("\n")}
+        blocks={MEMORY_BLOCKS}
+        sectionHints={PROFILE_HINTS}
+      />
+    </Wrapper>
+  );
+}

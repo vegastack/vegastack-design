@@ -16,7 +16,7 @@ const ACTIONS = [
   { id: "pin" as const, onSelect: noop },
   { id: "rename" as const, onSelect: noop },
   { id: "share" as const, onSelect: noop },
-  { id: "mark-unread" as const, onSelect: noop },
+  { id: "read" as const, onSelect: noop },
   { id: "delete" as const, onSelect: noop },
 ];
 const DAY = 86_400_000;

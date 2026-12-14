@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
@@ -94,6 +95,40 @@ test("the menu lists its actions in the fixed order, whatever order they come in
   ]);
   await items[0]!.click();
   expect(pin).toHaveBeenCalledOnce();
+});
+
+test("read: Mark read on an unread row, Mark unread on a read one, calling the same onSelect", async () => {
+  const toggle = vi.fn();
+  const row = (status?: React.ComponentProps<typeof ThreadRow>["status"]) => (
+    <ThreadRow
+      title="Quote"
+      time="2m"
+      href="/threads/t1"
+      status={status}
+      actions={[{ id: "read", onSelect: toggle }]}
+    />
+  );
+  // Unread, even under a higher status that the row shows instead of the dot.
+  const screen = await render(row([{ kind: "unread" }, { kind: "needs-you" }]));
+  const open = () =>
+    screen.getByRole("button", { name: "Actions for Quote" }).click();
+  await open();
+  const item = screen.getByRole("menuitem");
+  await expect.element(item).toHaveTextContent("Mark readU");
+  await expect.element(item).toHaveAttribute("aria-keyshortcuts", "U");
+  await expectNoA11yViolations(screen.container);
+  await item.click();
+  expect(toggle).toHaveBeenCalledOnce();
+  await screen.rerender(row({ kind: "working" }));
+  await open();
+  await expect
+    .element(screen.getByRole("menuitem"))
+    .toHaveTextContent("Mark unreadU");
+  await screen.rerender(row());
+  await open();
+  await expect
+    .element(screen.getByRole("menuitem"))
+    .toHaveTextContent("Mark unreadU");
 });
 
 test("the empty list says so", async () => {

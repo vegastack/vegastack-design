@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.166.1 sha256-YDsi6qTltdcBdHu1QrEQv8zF8pxsehOxZ07oH5JpUe8=
+// @vegastack thread-row@0.166.1 sha256-GUs3TBU0dIHO2IOtr1PdyxxW4U7/yI6TXYcvptl7MLw=
 
 "use client";
 
@@ -49,7 +49,7 @@ import {
  * ThreadRow — one thread in a list: two lines, one status at the far right, a mark for where it
  * came from. Line 1 is the title and the time; line 2 the summary, the mark, what it produced, the
  * people and who shared or started it. An automation's thread is one row whose second line reads
- * "Last run … · Next …". Its actions (Pin, Rename, Share, Mark unread, Delete) open from ⋯.
+ * "Last run … · Next …". Its actions (Pin, Rename, Share, Mark read or unread, Delete) open from ⋯.
  * ----------------------------------------------------------------------------------------------*/
 
 /** The one status a row shows, at the far right; the first in this order wins: needs-you, working, waiting, unread. */
@@ -84,8 +84,13 @@ export type ThreadRowOrigin =
 
 /** A row action the caller handles; the row draws them in its own fixed order. */
 export interface ThreadRowAction {
-  /** Which action: drawn as Pin (Unpin on a pinned row), Rename, Share, Mark unread, Delete. */
-  id: "pin" | "rename" | "share" | "mark-unread" | "delete";
+  /**
+   * Which action: drawn as Pin (Unpin on a pinned row), Rename, Share, Mark read (Mark unread on a
+   * read row), Delete. `read` toggles by the row's unread state — "Mark read" while any of its
+   * `status` is `unread`, "Mark unread" otherwise — so `onSelect` flips it. `mark-unread` is the
+   * one-way "Mark unread"; prefer `read`.
+   */
+  id: "pin" | "rename" | "share" | "read" | "mark-unread" | "delete";
   /** Runs the action. */
   onSelect: () => void;
   /** Shown but not available now. @default false */
@@ -96,6 +101,7 @@ const ACTION_ORDER: ThreadRowAction["id"][] = [
   "pin",
   "rename",
   "share",
+  "read",
   "mark-unread",
   "delete",
 ];
@@ -103,6 +109,7 @@ const ACTION_ORDER: ThreadRowAction["id"][] = [
 const ACTION_KEY: Partial<Record<ThreadRowAction["id"], string>> = {
   pin: "P",
   rename: "R",
+  read: "U",
   "mark-unread": "U",
   delete: "⌫",
 };
@@ -149,15 +156,21 @@ const STATUS_RANK: ThreadRowStatus["kind"][] = [
   "unread",
 ];
 
+/** The given status, as a list. */
+function statusList(
+  status: ThreadRowProps["status"],
+): readonly ThreadRowStatus[] {
+  if (!status) return [];
+  return Array.isArray(status)
+    ? (status as readonly ThreadRowStatus[])
+    : [status as ThreadRowStatus];
+}
+
 /** The status a row shows: the first of the given ones by priority. */
 function topStatus(
   status: ThreadRowProps["status"],
 ): ThreadRowStatus | undefined {
-  if (!status) return undefined;
-  const list = Array.isArray(status)
-    ? (status as readonly ThreadRowStatus[])
-    : [status as ThreadRowStatus];
-  return [...list].sort(
+  return [...statusList(status)].sort(
     (a, b) => STATUS_RANK.indexOf(a.kind) - STATUS_RANK.indexOf(b.kind),
   )[0];
 }
@@ -336,6 +349,8 @@ function ThreadRow({
   const now = useDateTimeNow();
   const options: DateTimeOptions = { timeZone, dateFormat, now };
   const shown = topStatus(status);
+  // Unread even when a higher status is the one shown (Needs you over the dot).
+  const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
   const name = automation ? automation.name : title;
   const second = automation ? automationLine(automation, options) : summary;
@@ -482,7 +497,7 @@ function ThreadRow({
                     }
                     onClick={action.onSelect}
                   >
-                    {ACTION_LABEL[action.id](pinned)}
+                    {ACTION_LABEL[action.id]({ pinned, unread })}
                     {ACTION_KEY[action.id] ? (
                       <DropdownMenuShortcut aria-hidden="true">
                         {ACTION_KEY[action.id]}
@@ -499,14 +514,17 @@ function ThreadRow({
   );
 }
 
-const ACTION_LABEL: Record<ThreadRowAction["id"], (pinned: boolean) => string> =
-  {
-    pin: (pinned) => (pinned ? "Unpin" : "Pin"),
-    rename: () => "Rename",
-    share: () => "Share",
-    "mark-unread": () => "Mark unread",
-    delete: () => "Delete",
-  };
+const ACTION_LABEL: Record<
+  ThreadRowAction["id"],
+  (row: { pinned: boolean; unread: boolean }) => string
+> = {
+  pin: ({ pinned }) => (pinned ? "Unpin" : "Pin"),
+  rename: () => "Rename",
+  share: () => "Share",
+  read: ({ unread }) => (unread ? "Mark read" : "Mark unread"),
+  "mark-unread": () => "Mark unread",
+  delete: () => "Delete",
+};
 
 /**
  * A row's placeholder while the list loads: two lines at the row's height.
