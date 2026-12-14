@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.166.1 sha256-9gkof9EG0iG6bTMkLCnBrqt9fN0GYNTruUpdTGUoS7U=
+// @vegastack text-edit@0.166.1 sha256-fkq36BOGlQb7zezEbCK+CzDrZpW7z9jQzTVhPBIwnAs=
 
 "use client";
 
@@ -10385,7 +10385,7 @@ function sectionHintDecorations(
 
 /** An empty section's first line, drawing its hint as a placeholder (no reflow on the first key). */
 const SECTION_HINT_LINE_CLASS =
-  "before:pointer-events-none before:float-start before:h-0 before:text-muted-foreground/60 before:content-[attr(data-section-hint)]";
+  "before:pointer-events-none before:float-start before:h-0 before:text-muted-foreground before:content-[attr(data-section-hint)]";
 
 /** The hint line under a fixed heading with nothing in its section: a press opens the line. */
 function sectionHintWidget(hint: string) {
@@ -10393,7 +10393,8 @@ function sectionHintWidget(hint: string) {
     const line = document.createElement("p");
     line.dataset.slot = "text-edit-section-hint";
     line.contentEditable = "false";
-    line.className = "cursor-text text-muted-foreground/60";
+    // Full muted ink (AA), not the faint placeholder's: a hint is the section's only text.
+    line.className = "cursor-text text-muted-foreground";
     line.textContent = hint;
     line.addEventListener("mousedown", (event) => {
       if (!view.editable || event.button !== 0) return;
@@ -10442,12 +10443,19 @@ function fixedSectionsExtension(hints: Readonly<Record<string, string>>) {
               isChangeOrigin(tr)
             )
               return true;
-            for (const { pos, node } of fixedHeadings(state.doc, hints)) {
+            const before = fixedHeadings(state.doc, hints);
+            // No new fixed heading either (a duplicate, a paste, a typed one): once in, it could
+            // never be taken out again — not even by undoing the edit that added it.
+            if (fixedHeadings(tr.doc, hints).length > before.length)
+              return false;
+            for (const { pos, node } of before) {
               const start = tr.mapping.mapResult(pos, 1);
               const end = tr.mapping.mapResult(pos + node.nodeSize, -1);
               const now = start.deleted ? null : tr.doc.nodeAt(start.pos);
               if (
                 !now ||
+                // Still a top-level block: wrapped in a quote or callout, it would be unguarded.
+                tr.doc.resolve(start.pos).depth !== 0 ||
                 now.type !== node.type ||
                 now.attrs.level !== node.attrs.level ||
                 now.textContent !== node.textContent ||

@@ -9117,6 +9117,14 @@ test("sectionHints: a fixed heading can't be edited, merged into or deleted", as
     "Role",
     "Now",
   ]);
+  // Never wrapped into another block (where it would be unguarded), and never duplicated.
+  const editor = (box() as unknown as { editor: Editor }).editor;
+  // The caret inside "Now", the last block.
+  editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+  editor.commands.toggleBlockquote();
+  expect(heading("Now").closest("blockquote")).toBeNull();
+  editor.commands.insertContent("<h2>Now</h2>");
+  expect(box().querySelectorAll("h2")).toHaveLength(3);
   for (const call of onValueChange.mock.calls)
     expect(call[0]).toContain("## Role\n");
 });
