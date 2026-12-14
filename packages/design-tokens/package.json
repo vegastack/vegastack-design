@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@vegastack/typescript-config": "workspace:*",
-    "style-dictionary": "5.5.2",
+    "style-dictionary": "5.8.0",
     "typescript": "catalog:"
   },
   "publishConfig": {

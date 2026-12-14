@@ -56,11 +56,11 @@
     "country-flag-icons": "1.6.20",
     "diff": "^8.0.4",
     "embla-carousel-react": "^8.6.0",
-    "fumadocs-core": "16.17.9",
-    "fumadocs-mdx": "15.4.10",
+    "fumadocs-core": "16.20.4",
+    "fumadocs-mdx": "15.6.6",
     "fumadocs-twoslash": "3.3.1",
-    "fumadocs-typescript": "5.6.0",
-    "fumadocs-ui": "16.17.9",
+    "fumadocs-typescript": "5.6.5",
+    "fumadocs-ui": "16.20.4",
     "geist": "^1.10.0",
     "hast-util-to-jsx-runtime": "^2.3.6",
     "highlight.js": "^11.11.1",
@@ -104,10 +104,10 @@
     "next-validate-link": "^1.6.7",
     "postcss": "^8.5.28",
     "serve": "^14.2.6",
-    "shadcn": "4.21.0",
+    "shadcn": "4.24.1",
     "tailwindcss": "catalog:",
     "tsx": "^4.23.13",
     "typescript": "catalog:",
-    "wrangler": "4.129.1"
+    "wrangler": "4.173.1"
   }
 }
