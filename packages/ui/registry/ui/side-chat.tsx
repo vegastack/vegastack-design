@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.166.1 sha256-XoKUb+bKXlT+ZzLn21VKhtTBC2JaXg3tIoLYsjP1TP0=
+// @vegastack side-chat@0.166.1 sha256-WByIlDwn7EvifNZ+Wui/lkbl/0pevSsXl73j22t/3Rk=
 
 "use client";
 
@@ -47,8 +47,15 @@ export interface SideChatMessage {
   id: string;
   /** `user` — the person, on the right; `agent` — the agent's reply, as plain text. */
   role: "user" | "agent";
-  /** The message, as Markdown. */
+  /** The message, as Markdown; an empty string draws no text, only `content`. */
   text: string;
+  /**
+   * What the message holds beyond its text, drawn by the app under it, as `MessageParts`' data
+   * renderers are: a request, question, Draft or Review card (`ThreadBlock`), a file
+   * (`FilePreview`). Held to the panel's width; what is wider scrolls inside it.
+   * @default undefined
+   */
+  content?: React.ReactNode;
   /** An agent reply already added to the thread: its button reads Added. @default false */
   added?: boolean;
 }
@@ -85,6 +92,10 @@ export interface SideChatProps extends Omit<
  *
  * @example
  * <SideChat open={open} onOpenChange={setOpen} messages={messages} onSend={send} onAddToThread={add} />
+ *
+ * @example
+ * <SideChat open={open} onOpenChange={setOpen} onSend={send} onAddToThread={add}
+ *   messages={[{ id: "a1", role: "agent", text: "", content: <ThreadRequestCard … /> }]} />
  */
 function SideChat({
   open,
@@ -179,16 +190,38 @@ function SideChat({
         ) : (
           messages.map((message) =>
             message.role === "user" ? (
-              <ThreadMessage key={message.id} side="own" text={message.text} />
+              message.content != null ? (
+                <div
+                  key={message.id}
+                  data-slot="side-chat-message"
+                  className="flex min-w-0 flex-col gap-2"
+                >
+                  {message.text ? (
+                    <ThreadMessage side="own" text={message.text} />
+                  ) : null}
+                  <SideChatContent>{message.content}</SideChatContent>
+                </div>
+              ) : (
+                <ThreadMessage
+                  key={message.id}
+                  side="own"
+                  text={message.text}
+                />
+              )
             ) : (
               <div
                 key={message.id}
                 data-slot="side-chat-reply"
                 className="group/side-chat-reply flex min-w-0 flex-col gap-1"
               >
-                <MarkdownView typeScale="compact" untrusted>
-                  {message.text}
-                </MarkdownView>
+                {message.text ? (
+                  <MarkdownView typeScale="compact" untrusted>
+                    {message.text}
+                  </MarkdownView>
+                ) : null}
+                {message.content != null ? (
+                  <SideChatContent>{message.content}</SideChatContent>
+                ) : null}
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -275,6 +308,21 @@ function SideChat({
   );
 }
 
+/**
+ * A message's rich content in the panel: a column at the panel's width. A card wider than that
+ * (a table, a long unbroken line) scrolls inside it instead of widening the panel.
+ */
+function SideChatContent({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      data-slot="side-chat-content"
+      className="relative flex max-w-full min-w-0 flex-col gap-2 overflow-x-auto"
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Props accepted by `SideChatLine`. */
 export interface SideChatLineProps extends Omit<
   React.ComponentProps<"button">,
@@ -339,18 +387,26 @@ export interface AgentPromptLineProps extends Omit<
 > {
   /** The agent's one sentence ("I read this as the Pune site — say if you meant Mumbai."). */
   text: React.ReactNode;
-  /** Starts a side chat about it. */
-  onStart: () => void;
+  /**
+   * Starts a side chat about it. Without it the line draws no Start side chat: the sentence alone,
+   * for a reader who can't write in the thread.
+   * @default undefined
+   */
+  onStart?: () => void;
   /** The reading it went with, once settled without a side chat: "Went with: <reading>". @default undefined */
   wentWith?: React.ReactNode;
 }
 
 /**
  * The agent's prompt in the thread: its one sentence and Start side chat, on a hairline line. When
- * the person didn't start one it settles to "Went with: <best reading>".
+ * the person didn't start one it settles to "Went with: <best reading>". With no `onStart` (a reader
+ * who can't write) it is the sentence alone.
  *
  * @example
  * <AgentPromptLine text="I read this as the Pune site." onStart={() => openSideChat()} />
+ *
+ * @example
+ * <AgentPromptLine text="I read this as the Pune site." />
  */
 function AgentPromptLine({
   text,
@@ -381,9 +437,11 @@ function AgentPromptLine({
       {...props}
     >
       <p className="min-w-0 flex-1 text-foreground">{text}</p>
-      <Button variant="outline" size="sm" onClick={onStart}>
-        Start side chat
-      </Button>
+      {onStart ? (
+        <Button variant="outline" size="sm" onClick={onStart}>
+          Start side chat
+        </Button>
+      ) : null}
     </div>
   );
 }

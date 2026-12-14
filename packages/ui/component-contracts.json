@@ -11821,6 +11821,7 @@
               "values": [
                 "side-chat",
                 "side-chat-empty",
+                "side-chat-message",
                 "side-chat-messages",
                 "side-chat-reply",
                 "side-chat-reply-menu"

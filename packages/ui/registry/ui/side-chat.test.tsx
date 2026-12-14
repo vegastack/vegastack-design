@@ -1,9 +1,11 @@
 import { render } from "vitest-browser-react";
 import * as React from "react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
+import geometryCss from "../../test/geometry.css?inline";
 import { AgentPromptLine, SideChat, SideChatLine } from "./side-chat";
+import { ThreadBlock } from "./thread-block";
 
 test("empty, it says what it is for", async () => {
   const screen = await render(
@@ -150,4 +152,77 @@ test("Escape closes it and focus goes back to what opened it", async () => {
   await userEvent.keyboard("{Escape}");
   expect(screen.container.querySelector('[data-slot="side-chat"]')).toBeNull();
   await expect.element(opener).toHaveFocus();
+});
+
+test("without onStart the prompt line is the sentence alone", async () => {
+  const screen = await render(
+    <AgentPromptLine text="I read this as the Pune site." />,
+  );
+  await expect
+    .element(screen.getByText("I read this as the Pune site."))
+    .toBeInTheDocument();
+  expect(screen.getByRole("button").query()).toBeNull();
+  await expectNoA11yViolations(screen.container);
+});
+
+test("a message's content draws under its text; a wide card stays inside a 320px panel", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    // 352px box: the panel is its width less 2rem, 320px.
+    <div className="relative h-150" style={{ width: 352 }}>
+      <SideChat
+        open
+        onOpenChange={() => {}}
+        messages={[
+          {
+            id: "u1",
+            role: "user",
+            text: "Draft the reply",
+            content: <span data-testid="user-file">quote.pdf</span>,
+          },
+          {
+            id: "a1",
+            role: "agent",
+            text: "",
+            content: (
+              <ThreadBlock title="Email draft" kindLabel="Email draft">
+                <div style={{ width: 640 }} data-testid="wide">
+                  A card wider than the panel
+                </div>
+              </ThreadBlock>
+            ),
+          },
+        ]}
+        onSend={() => {}}
+        onAddToThread={() => {}}
+      />
+    </div>,
+  );
+  const panel = document.querySelector<HTMLElement>('[data-slot="side-chat"]')!;
+  const messages = panel.querySelector<HTMLElement>(
+    '[data-slot="side-chat-messages"]',
+  )!;
+  expect(Math.round(panel.getBoundingClientRect().width)).toBe(320);
+  // The panel and its message column never scroll sideways: the card scrolls inside its slot.
+  expect(messages.scrollWidth).toBeLessThanOrEqual(messages.clientWidth);
+  const contents = panel.querySelectorAll<HTMLElement>(
+    '[data-slot="side-chat-content"]',
+  );
+  expect(contents).toHaveLength(2);
+  for (const content of contents)
+    expect(content.getBoundingClientRect().right).toBeLessThanOrEqual(
+      panel.getBoundingClientRect().right,
+    );
+  // An agent reply with no text draws no empty Markdown, only its card and Add to thread.
+  const reply = panel.querySelector('[data-slot="side-chat-reply"]')!;
+  expect(reply.querySelector('[data-slot="markdown-view"]')).toBeNull();
+  await expect
+    .element(screen.getByRole("button", { name: "Add to thread" }))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("Draft the reply")).toBeVisible();
+  await expect.element(screen.getByTestId("user-file")).toBeVisible();
+  await expectNoA11yViolations(screen.container);
 });

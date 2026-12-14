@@ -9,6 +9,8 @@ import {
   SideChatLine,
   type SideChatMessage,
 } from "@/components/ui/side-chat";
+import { Button } from "@/components/ui/button";
+import { ThreadBlock } from "@/components/ui/thread-block";
 
 const MESSAGES: SideChatMessage[] = [
   { id: "m1", role: "user", text: "Which site is the BOQ for?" },
@@ -83,6 +85,46 @@ export function sideChatEntry(): ReactNode {
         text="I read this as the Pune site."
         onStart={() => {}}
         wentWith="the Pune site"
+      />
+      <AgentPromptLine text="I read this as the Pune site — say if you meant Mumbai." />
+    </Wrapper>
+  );
+}
+
+/** A reply that holds a card: the app draws it in `content`, at the panel's width. */
+export function sideChatContent(): ReactNode {
+  return (
+    <Wrapper className="relative h-120 p-4">
+      <SideChat
+        open
+        onOpenChange={() => {}}
+        messages={[
+          { id: "c1", role: "user", text: "Draft a reply to Priya." },
+          {
+            id: "c2",
+            role: "agent",
+            text: "Here's a draft. Send it, or change it first.",
+            content: (
+              <ThreadBlock
+                title="Re: Pune BOQ"
+                kindLabel="Email draft"
+                actions={
+                  <>
+                    <Button variant="outline" size="sm">
+                      Edit
+                    </Button>
+                    <Button size="sm">Send</Button>
+                  </>
+                }
+              >
+                Hi Priya, the BOQ covers the Pune site only; Mumbai follows once
+                its plan is in.
+              </ThreadBlock>
+            ),
+          },
+        ]}
+        onSend={() => {}}
+        onAddToThread={() => {}}
       />
     </Wrapper>
   );
