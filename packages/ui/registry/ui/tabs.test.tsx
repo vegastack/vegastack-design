@@ -655,10 +655,10 @@ test("A11Y-24: on a coarse pointer a trigger's hit area reaches 44px tall, never
     .element()
     .className.split(/\s+/);
   expect(tokens).toContain(
-    "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-y-2",
+    "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:h-11",
   );
   expect(tokens).toContain(
-    "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:inset-x-0",
+    "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-x-px",
   );
 });
 

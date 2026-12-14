@@ -4,10 +4,9 @@
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   A11Y-24 (widened MK 2026-10-26, Regent product-cohesion W1-DS2): on a coarse pointer a
-#     horizontal trigger's invisible `before:` hit area reaches 44px tall (`-inset-y-2`,
-#     `-inset-y-2.5` in a `sm` list) and never wider, so neighbouring tabs never overlap; only in a
-#     list that does not scroll (`data-overflow="visible"`), which would clip it. `after:` stays
-#     the indicator.
+#     horizontal trigger has a centred 44px invisible hit area (`before:h-11`) across sizes.
+#     It never expands sideways. Only a non-scrolling list can show the full target.
+#     The `after:` element still draws the active indicator.
 #   API-29: `TabsList` gains a `size` axis (`default` | `sm`, written as `data-size`); `sm` is the
 #     compact h-7 list for scope/view tabs in a FilterBar, and its triggers take `px-2` and 14px
 #     icons. Tabs keep the one focus ring left in the system, from base.css (FOC-13).
@@ -77,7 +76,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/tabs.tsx b/tabs.tsx
-index c3262d3..b059a50 100644
+index c3262d3..3d53a62 100644
 --- a/tabs.tsx
 +++ b/tabs.tsx
 @@ -1,8 +1,19 @@
@@ -308,7 +307,7 @@ index c3262d3..b059a50 100644
 +        data-slot="tabs-list"
 +        data-variant={variant}
 +        data-size={size}
-+        data-overflow="menu"
++        data-overflow="visible"
 +        data-fold-content=""
 +        aria-hidden={folded || undefined}
 +        ref={mergedRef}
@@ -382,7 +381,7 @@ index c3262d3..b059a50 100644
 +  // `before:` box; `after:` is the line indicator), never wider, so neighbouring tabs never
 +  // overlap. Only where the list does not scroll: a scrolling list clips its overflow, and a
 +  // vertical list's neighbours sit above and below.
-+  "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:absolute group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:inset-x-0 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-y-2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:content-[''] group-data-[size=sm]/tabs-list:group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-y-2.5",
++  "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:absolute group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-x-px group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:top-1/2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-translate-y-1/2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:h-11 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:content-['']",
 +  "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-not-data-vertical/tabs:after:inset-x-0 group-not-data-vertical/tabs:after:bottom-[-5px] group-not-data-vertical/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
 +]);
 +

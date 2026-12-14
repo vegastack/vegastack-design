@@ -1,4 +1,4 @@
-// @vegastack tabs@0.166.1 sha256-WkeKMAFzlp+9Ci3vRqp8wkFh3sEHxLFuKyq9zLnQBrE=
+// @vegastack tabs@0.166.1 sha256-jXrCrwJmj1MgGTzUp36roShFSUGZeCkxDsCE0J8EayA=
 
 "use client";
 
@@ -217,7 +217,7 @@ function TabsFoldList({
         data-slot="tabs-list"
         data-variant={variant}
         data-size={size}
-        data-overflow="menu"
+        data-overflow="visible"
         data-fold-content=""
         aria-hidden={folded || undefined}
         ref={mergedRef}
@@ -291,7 +291,7 @@ const tabsTriggerVariants = cva([
   // `before:` box; `after:` is the line indicator), never wider, so neighbouring tabs never
   // overlap. Only where the list does not scroll: a scrolling list clips its overflow, and a
   // vertical list's neighbours sit above and below.
-  "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:absolute group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:inset-x-0 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-y-2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:content-[''] group-data-[size=sm]/tabs-list:group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-y-2.5",
+  "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:absolute group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-x-px group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:top-1/2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-translate-y-1/2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:h-11 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:content-['']",
   "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-not-data-vertical/tabs:after:inset-x-0 group-not-data-vertical/tabs:after:bottom-[-5px] group-not-data-vertical/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
 ]);
 
