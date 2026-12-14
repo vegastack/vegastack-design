@@ -17488,7 +17488,9 @@
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
         "@vegastack/use-overflow",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/person-hover-card",
+        "@vegastack/agent-name-lazy"
       ],
       "files": [
         {

@@ -25437,7 +25437,9 @@
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
         "@vegastack/use-overflow",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/person-hover-card",
+        "@vegastack/agent-name-lazy"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",

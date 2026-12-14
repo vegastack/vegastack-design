@@ -205,3 +205,29 @@ test("a streamed file part passes as-is: its name comes from provider metadata",
     .element(screen.getByRole("button", { name: "drawings.zip" }))
     .toBeVisible();
 });
+
+test("madeBy names the agent after the file's size, as FileCard does", async () => {
+  const scout = {
+    id: null,
+    name: "Scout",
+    face: null,
+    status: "active" as const,
+  };
+  const screen = await render(
+    <FilePreview
+      url="/never-fetched.zip"
+      mediaType="application/zip"
+      filename="drawings.zip"
+      size={1180}
+      madeBy={scout}
+      onOpen={() => {}}
+    />,
+  );
+  await expect
+    .poll(
+      () =>
+        card().querySelector('[data-slot="file-preview-meta"]')?.textContent,
+    )
+    .toBe("1.2 KB · Made by Scout");
+  await expectNoA11yViolations(screen.container);
+});
