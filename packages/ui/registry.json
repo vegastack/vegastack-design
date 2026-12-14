@@ -2932,7 +2932,7 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.159.0"
+        "version": "0.172.0"
       }
     },
     {

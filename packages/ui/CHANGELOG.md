@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.172.0
+
+### Minor Changes
+
+- [#1188](https://github.com/vegastack/vegastack-design/pull/1188) [`7613c0a`](https://github.com/vegastack/vegastack-design/commit/7613c0a30246e73291f65dfba7580f1958aa2734) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `number-format` adds `formatShortAmount` for compact heading totals in the workspace’s currency and number style.
+
 ## 0.171.0
 
 ### Minor Changes

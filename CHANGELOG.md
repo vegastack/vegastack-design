@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.172.0] — December 14, 2026
+
+<!-- assembled from 1 changeset: e7419e40947e -->
+
+### 🔧 Changed components
+
+- `number-format` adds `formatShortAmount` for compact heading totals in the workspace’s currency and number style.
+  [`7613c0a`](https://github.com/VegaStack/vegastack-design/commit/7613c0a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.171.0 → 0.172.0.
+
 ## [0.171.0] — December 14, 2026
 
 <!-- assembled from 2 changesets: 7d600de21089 -->

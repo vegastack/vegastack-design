@@ -3318,8 +3318,8 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.159.0",
-        "integrity": "sha256-ehfPpThemJ0KocH/VCCkao1amG9fUBKKODwlAE/tIWs="
+        "version": "0.172.0",
+        "integrity": "sha256-dKJvyH+4aqz2Qo1yyjUh1b7MiYPrHqZ+MQ9MtM12NLE="
       }
     },
     {
