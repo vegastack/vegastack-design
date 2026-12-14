@@ -10,6 +10,24 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.169.0] — December 14, 2026
+
+### 🔧 Changed components
+
+- **StatusGroupEditor** lines every group's glyphs up: a `single` group (Triage) and a group's only status keep the grip's column, empty, where they used to start 36px further left. The grip shows on hover or focus (always on a touch screen). This is `handle="hover"`, new on **SortableList** and **OptionListEditor**: every row keeps the handle column, a row that can move shows its grip on hover or focus, and one that can't (locked, alone, or in a list that does not reorder) keeps an invisible spacer. **DataList** rows show keyboard focus, and the keys' cursor, with the soft focus tint (`state-focus`) alone: the 2px start-edge bar is gone (FOC-13, no rings or bars on rows). The open row (`activeRowId`) keeps its edge. **RowActionsMenu** adds `alwaysMenu` (also on `rowActionsColumn`): a row with a single icon action keeps the ⋯ menu, the icon inside it, instead of a bare icon button. The default is unchanged.
+  [`df24efb`](https://github.com/VegaStack/vegastack-design/commit/df24efb)
+- **BlockToolbar** and **ListToolbar** have one tooltip each: moving between their buttons with Tab or the pointer moves it, and it closes when focus leaves, so names no longer stack up while their closing copies fade (B-90). **PeoplePicker** in a dialog keeps its popover clear of the dialog's footer, so Add stays reachable: it opens on the side with more room, never sideways, and its list scrolls (A-104). **PopoverContent** passes `collisionAvoidance`, `collisionBoundary` and `collisionPadding` to its positioner. The accent preview reads "Notify the group".
+  [`df24efb`](https://github.com/VegaStack/vegastack-design/commit/df24efb)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.168.0 → 0.169.0.
+
+### 🐛 Fixed
+
+- **FieldCell**: an address edited in its popover now saves on <kbd>Enter</kbd> (unless the country list is open, where Enter picks the country), and still saves when a press outside closes the popover. Before, Enter did nothing and the edit could be lost. **AddressInput**: the country field shows the country's name. It used to show the whole country object as text, because the name was passed as the value; the name is now the label (`itemToStringLabel`) and the code the value. **DisplayMenu**: in Columns, a column's whole row toggles it. The label and the eye are one button, so a press on the name or <kbd>Enter</kbd>/<kbd>Space</kbd> on the row shows or hides the column. It is named "Hide Due" / "Show Due" and no longer carries `aria-pressed`.
+  [`df24efb`](https://github.com/VegaStack/vegastack-design/commit/df24efb)
+
 ## [0.168.0] — December 13, 2026
 
 ### 🧩 New components
