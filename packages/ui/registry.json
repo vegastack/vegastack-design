@@ -17411,7 +17411,7 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.166.1"
+        "version": "0.171.0"
       }
     },
     {
@@ -17502,7 +17502,7 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.166.1"
+        "version": "0.171.0"
       }
     },
     {
@@ -18079,7 +18079,7 @@
       "meta": {
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
-        "version": "0.166.1"
+        "version": "0.171.0"
       }
     },
     {

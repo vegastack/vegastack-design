@@ -21117,8 +21117,8 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.166.1",
-        "integrity": "sha256-pKJRF5H65gjAI8+yJ4ZfrVxRTmKfr5Ly/p6c446hirA="
+        "version": "0.171.0",
+        "integrity": "sha256-QXoKQAAFofyzXAG4qU9H7nCGLNjFRdkoaqpkwahPyXk="
       }
     },
     {
@@ -21217,8 +21217,8 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.166.1",
-        "integrity": "sha256-Zf8rOm/8gKfYHYo0Bs4P01MN2ajVblro4dGOJ7pY+LY="
+        "version": "0.171.0",
+        "integrity": "sha256-QmlFVjVvtkz+aGyjES+0qioJ0sSQjnb0szzY2tfzCF4="
       }
     },
     {
@@ -21856,8 +21856,8 @@
       "meta": {
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
-        "version": "0.166.1",
-        "integrity": "sha256-r5W5fwDGom9CWOIlJNUa2WZKSkM5zphC54k7/X+qy1o="
+        "version": "0.171.0",
+        "integrity": "sha256-cM+LI4GSPuOtqiCWjlpJtFEQNv7YswytHY47QgK/1Jw="
       }
     },
     {

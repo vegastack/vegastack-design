@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.171.0] — December 14, 2026
+
+<!-- assembled from 2 changesets: 7d600de21089 -->
+
+### 🔧 Changed components
+
+- **FilePreview** adds `madeBy` (`Agent | null`): the header reads "Made by" and the agent's name after the file's size, as on `FileCard`, and the name opens the agent's card on first hover or focus. **MessageParts** (`chat-message-parts`) adds `toolIcon`, passed to `WorkLog`, so each work-log step that used a connected app leads with that app's logo.
+  [`451e8d2`](https://github.com/VegaStack/vegastack-design/commit/451e8d2)
+- **SideChat** adds `SideChatMessage.content`: a message's cards and files (a request, question, Draft or Review card, a `FilePreview`), drawn by the app under its text and held to the panel's width; an agent reply can be `content` alone (`text: ""`). **AgentPromptLine**'s `onStart` is now optional: without it the line is the sentence alone, with no Start side chat, for a reader who can't write in the thread.
+  [`451e8d2`](https://github.com/VegaStack/vegastack-design/commit/451e8d2)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.170.0 → 0.171.0.
+
 ## [0.170.0] — December 14, 2026
 
 <!-- assembled from 2 changesets: ecf687717386 -->

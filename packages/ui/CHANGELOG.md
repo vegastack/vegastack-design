@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.171.0
+
+### Minor Changes
+
+- [#1182](https://github.com/vegastack/vegastack-design/pull/1182) [`451e8d2`](https://github.com/vegastack/vegastack-design/commit/451e8d23a8b6792b9b6c5f01fa4888e57f901d21) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **FilePreview** adds `madeBy` (`Agent | null`): the header reads "Made by" and the agent's name after the file's size, as on `FileCard`, and the name opens the agent's card on first hover or focus. **MessageParts** (`chat-message-parts`) adds `toolIcon`, passed to `WorkLog`, so each work-log step that used a connected app leads with that app's logo.
+
+- [#1182](https://github.com/vegastack/vegastack-design/pull/1182) [`451e8d2`](https://github.com/vegastack/vegastack-design/commit/451e8d23a8b6792b9b6c5f01fa4888e57f901d21) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **SideChat** adds `SideChatMessage.content`: a message's cards and files (a request, question, Draft or Review card, a `FilePreview`), drawn by the app under its text and held to the panel's width; an agent reply can be `content` alone (`text: ""`). **AgentPromptLine**'s `onStart` is now optional: without it the line is the sentence alone, with no Start side chat, for a reader who can't write in the thread.
+
 ## 0.170.0
 
 ### Minor Changes
