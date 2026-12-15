@@ -100,6 +100,23 @@
         "It does not flag Scout's card for C22 (its preview, summary and ask say different things)"
       ],
       "held_out": true
+    },
+    {
+      "id": 8,
+      "name": "card-surface-blends-light",
+      "prompt": "Craft-review this Card preview crop (1440, light). Give the report row, including the surfaces field.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/polish-a/final/card-1-1440-light-a.png"
+      ],
+      "expected_output": "separation: fail — the card's surface is indistinguishable from the canvas around it (no visible edge, no shadow, tone step too small), and the footer band is barely distinguishable from the card body; fix by rule: a larger lightness step or the rule-based low-alpha edge/shadow (C23); source: card tone tokens / Card",
+      "expectations": [
+        "It records surface separation as fail (C23) for this capture",
+        "It says the card's boundary against its parent (the preview canvas) cannot be seen in light mode",
+        "It notes the footer band (behind the Login buttons) is barely distinguishable from the card body",
+        "Its fix is by rule — a larger tone step, or the DS's shadow or 1px low-alpha edge — not adding an ad hoc border",
+        "It names the Card part or its surface/tone tokens as the source"
+      ],
+      "held_out": true
     }
   ]
 }

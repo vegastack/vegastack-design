@@ -81,3 +81,25 @@ hydration warnings. Logs point at defects; they never replace reading the image.
 
 Run `pnpm a11y:sweep` (or `--base <url> --only <slugs>` against a running server) in the same pass.
 Serious and critical findings fail it; include them in the report with the part they belong to.
+
+## Walking the flows in the app (C27)
+
+Docs previews are not enough. For every page the change can reach, on regent-dev (or the local app
+against the seed), headless, at 1440 and 390, light and dark:
+
+1. **Open every layer**: each dropdown, popover, select, date picker, sheet, drawer, dialog and ⋯ menu
+   on the page. Capture each open, confirm the layer in the image, and check it reads as a layer over
+   whatever is beneath it (C26), including over a raised card or a media area.
+2. **Create and edit something**: run the page's main flow end to end (New {thing} → fill the form →
+   save; edit inline; delete with Undo). Capture each step, the success toast and the result in the
+   list.
+3. **Hover and focus**: hover rows and cards (row actions appear, hover fill distinct from the
+   surface, C23); Tab through the page (visible focus on every stop, order matches the visual order).
+4. **Scroll long content**: lists, panels, drawers and chats with seeded long data; capture the
+   sticky header once content is under it, scroll shadows, the end of the list and load-more.
+5. **States**: empty, one item, crowded, error, loading (throttle the network to catch skeletons).
+6. **Before/after**: capture the same steps on regent-dev's current build (before) and on the change
+   (after) with the same seed, viewport and theme, and judge them side by side. Name each
+   difference intended, unintended or uncertain.
+
+Name these captures `<page>-<flow>-<step>-<width>-<theme>-{before,after}.png` so pairs line up.

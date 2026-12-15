@@ -2,7 +2,7 @@
 
 Run 15-12-2026 · model: Claude Sonnet (fresh subagent per case, loaded only this skill: SKILL.md + references/, no evals/) · graded strictly by the coordinator agent (Opus 5.5) against `expectations[]`.
 
-**Reference-adjacent (cases 1–6): 6/6. Held-out (case 7): 1/1.**
+**Reference-adjacent (cases 1–6): 6/6. Held-out (cases 7–8): 2/2.**
 
 | #   | Case                                 | Result | Why                                                                                                                                                  |
 | --- | ------------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,6 +17,7 @@ Notes: case 4 added provisional taste findings on the covered capture (allowed; 
 
 ## Held-out cases (15-12-2026, same method)
 
-| #   | Case                     | Result | Why                                                                                                                                                                                                                                                                                                                                 |
-| --- | ------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7   | overview-agents-say-once | pass   | Added with C22 (say it once per card, row or region) and `say-once: pass\|fail` in the report row; the capture's strings appear nowhere in SKILL.md or references/ (grep). Found the Ledger card's fact in three lines (preview, summary, "3 need you") plus "matched 41" twice; kept the ask in the needs line; did not flag Scout |
+| #   | Case                      | Result | Why                                                                                                                                                                                                                                                                                                                                 |
+| --- | ------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7   | overview-agents-say-once  | pass   | Added with C22 (say it once per card, row or region) and `say-once: pass\|fail` in the report row; the capture's strings appear nowhere in SKILL.md or references/ (grep). Found the Ledger card's fact in three lines (preview, summary, "3 need you") plus "matched 41" twice; kept the ask in the needs line; did not flag Scout |
+| 8   | card-surface-blends-light | pass   | Added with C23–C27 and the `separation` field; no capture strings in SKILL.md or references/ (grep). separation: fail — card edge invisible against the canvas, footer band barely off the card; fix by rule (DS step, shadow or 1px low-alpha edge); source card.tsx. Also found the Sign Up misalignment and the repeated "Login" |

@@ -1,4 +1,4 @@
-# Micro-craft checklist (C1–C22)
+# Micro-craft checklist (C1–C27)
 
 Every crop, every element. These came from defects the operator found that rule-list passes missed:
 icons centred on multi-line rows, meta wrapping under the icon column, an orphan "|" in the page bar,
@@ -49,6 +49,31 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
 
 19. **C19** Judged with realistic seeded data (long names, many items, empty, one item, overflow),
     not a near-empty workspace.
+
+## Surfaces and layers
+
+Operator, 15-12-2026: going borderless must not let foreground and background "just get mixed";
+examine it across variants and scenarios. Judge every crop for these, in both themes and every accent.
+
+23. **C23 Adjacent tones are distinct.** Every pair of neighbouring tones (canvas↔surface,
+    surface↔raised, raised↔overlay, and each of them ↔ hover, selected, pressed and focus fills) is
+    measurably different, by at least the DS's minimum lightness step (checked by the contrast
+    script). A separated surface never relies on a step smaller than that. Where the step can't be
+    large enough (dark mode, nested surfaces), the surface gets a shadow or a 1px low-alpha edge,
+    chosen by rule, never ad hoc. **If you cannot see where a surface ends, it fails**, even when
+    the design intends it to be borderless.
+24. **C24 Contrast on every tone.** Text and icons meet contrast on every tone they can sit on
+    (canvas, surface, raised, hover, selected), not only on the default background.
+25. **C25 Nesting.** A surface inside a surface shifts one step (never the same tone twice) and the
+    stack never goes more than two steps deep.
+26. **C26 Layers read as layers.** Dropdowns, popovers, sheets, drawers and dialogs are visibly above
+    the page (tone + shadow, plus a scrim when modal) on every background they can open over,
+    including a raised card or a dark media area.
+27. **C27 Judged in context.** Every part is also judged inside real app pages with seeded data —
+    opened, typed into, scrolled, hovered, focused and dismissed as a person would — because parts
+    that pass in isolation fail in context (crowded page, long content, nested surfaces, sticky
+    headers). A docs-preview pass alone never clears a part. See the flow walk in
+    [capture.md](capture.md).
 
 ## Say it once
 

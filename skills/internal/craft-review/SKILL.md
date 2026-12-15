@@ -23,7 +23,9 @@ checklist. Logs, status codes and test results are evidence of something else.
 5. **Run `pnpm a11y:sweep` alongside** (axe in real Chromium over every docs preview, both themes,
    layers opened). Its serious and critical findings go into the same report; contrast it reports is
    a defect even if the crop looked fine.
-6. **Judge with realistic data** (long names, many items, one item, empty, overflow). A near-empty
+6. **Walk the flows in the app** (C27): docs previews prove a part in isolation; every part is also
+   judged in real pages with seeded data, used as a person would. Steps in capture.md.
+7. **Judge with realistic data** (long names, many items, one item, empty, overflow). A near-empty
    demo hides the defects that matter (check 19).
 
 How to capture (Playwright setup, theme switching, element crops, open states, hiding docs chrome):
@@ -36,8 +38,8 @@ How to capture (Playwright setup, theme switching, element crops, open states, h
   states, copy, personality, designed cards, density, muscle memory, scroll, records, drawers,
   alerts, forms, honest data).
 - **The micro-craft checklist** (C1–C19 on alignment, structure, honesty, type and shape, data, and
-  the taste gates C20 old-school test and C21 screenshot-worthy in every state, and C22 say it
-  once):
+  the taste gates C20 old-school test and C21 screenshot-worthy in every state, C22 say it once, and
+  C23–C27 surfaces and layers):
   [references/checklist.md](references/checklist.md). Apply it to every crop, not just every page.
 - **Copy** in any capture follows the `ui-copy` skill; a copy defect is a craft defect.
 
@@ -65,13 +67,15 @@ screenshot-worthy" and say what would give it life.
 One row per part, written as you go (append after each part, so a crash loses nothing):
 
 ```
-| part | verdict | images read | checks | taste | defects (what · capture · source) |
-| tabs | defect | 16/16 | L1, L17, C3, C16 | old-school: pass · screenshot-worthy: pass · say-once: pass | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
+| part | verdict | images read | checks | taste | surfaces | defects (what · capture · source) |
+| tabs | defect | 16/16 | L1, L17, C3, C16 | old-school: pass · screenshot-worthy: pass · say-once: pass | separation: pass | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
 ```
 
 - **verdict:** `good` (every capture read, nothing found, both taste gates pass), `defect`, or `retake` (the capture cannot
   be judged: layer missing, covered, cropped wrong). A retake is never "good".
-- **checks:** the L rules and checklist numbers (C1–C22) you applied. Every row that contains a card,
+- **surfaces:** its own field on every row: `separation: pass|fail` for C23–C26 (can you see where
+  each surface ends and which layer is on top, in this theme?), with the tone pair that fails.
+- **checks:** the L rules and checklist numbers (C1–C27) you applied. Every row that contains a card,
   row or region with more than one line of text records `say-once: pass|fail` (C22) beside the taste
   gates, and a fail lists the repeating lines. C20 and C21 are recorded on
   every row as `old-school: pass|fail` and `screenshot-worthy: pass|fail`.
