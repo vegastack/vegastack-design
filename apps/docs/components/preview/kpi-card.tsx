@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
+import { chartChange, formatUsd } from "@/lib/chart-format";
 
 const TREND = [12, 15, 14, 18, 17, 21, 24, 22, 27, 31, 29, 34];
 
@@ -317,6 +318,85 @@ export function kpiCardDashboard(): ReactNode {
             goodDirection: "down",
           }}
           spark={[7, 6, 5, 6, 4, 3, 3]}
+        />
+      </KpiGrid>
+    </Wrapper>
+  );
+}
+
+/**
+ * The Storage row as Settings › Analytics draws it with a small workspace's data: six tiles, each
+ * in its metric's hue (the sparkline's line where there is one, else a swatch), a label that runs
+ * long, a sub-cent monthly cost whose change is below a cent, and one estimate and one count time
+ * said once for the row. The Database tile was counted at another time, so it says its own.
+ */
+export function kpiCardStorageRow(): ReactNode {
+  // 100 micro-USD a month, up from 0: a real, sub-cent charge, and a change below a cent.
+  const cost = formatUsd(100);
+  const change = chartChange(100, 0, "usd", "down");
+  return (
+    <Wrapper className="block bg-background p-4">
+      <KpiGrid className="w-full" note="Estimated · as of 7:00 AM">
+        <KpiCard
+          label="Files and recordings"
+          metric="storage-total"
+          value="12.4"
+          unit="MB"
+          hint="Files and recordings kept in the workspace, each stored object counted once, at the last count."
+          delta={{
+            text: "↑ 2.1 MB",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "none",
+          }}
+          spark={[8.1, 8.4, 9.2, 9.9, 10.6, 11.8, 12.4]}
+        />
+        <KpiCard
+          label="Database"
+          metric="storage-database"
+          value="3.1"
+          unit="MB"
+          hint="The workspace’s share of the database, estimated from the size of its rows."
+          delta={{
+            text: "No change",
+            vs: "vs previous",
+            direction: "flat",
+          }}
+          asOf="2:00 AM"
+        />
+        <KpiCard
+          label="Growth"
+          metric="storage-growth"
+          value="310"
+          unit="KB a day"
+          hint="How much files and recordings grew each day on average over the range."
+        />
+        <KpiCard
+          label="In Trash"
+          series={8}
+          value="0"
+          unit="B"
+          hint="Deleted items’ files and recordings in shared spaces, removed for good after 30 days."
+        />
+        <KpiCard
+          label="Pending uploads"
+          metric="storage-pending"
+          value="0"
+          unit="B"
+          hint="Uploads still in progress in shared spaces and outside any space."
+        />
+        <KpiCard
+          label="Storage cost"
+          metric="storage-cost"
+          value={cost}
+          unit="a month"
+          hint="What storing the workspace’s files and recordings costs a month at the storage provider’s list price."
+          delta={{
+            text: change.text,
+            vs: "vs previous",
+            direction: change.direction,
+            goodDirection: "down",
+          }}
         />
       </KpiGrid>
     </Wrapper>

@@ -511,7 +511,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.398, 0.07, 227.39],
+      "components": [0.62, 0.13, 235],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -547,7 +547,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.598, 0.127, 104.2],
+      "components": [0.56, 0.2, 315],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -556,7 +556,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.531, 0.182, 256],
+      "components": [0.5, 0.19, 350],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."

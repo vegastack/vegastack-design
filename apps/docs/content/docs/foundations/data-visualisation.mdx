@@ -43,6 +43,10 @@ Never two y-axes. One chart shows one unit: cost and counts are two charts.
   page. Known measures keep their fixed hue (tokens `chart-1`, cost `chart-2`); two measures of one
   chart that land on one hue are split by the chart, so a legend never repeats a colour. The reds
   (`chart-5`, `chart-6`) are never a metric's hue. Text, deltas and controls stay in ink.
+  **On a KPI tile the hue appears once, every time** (R8 clarification, 15-12-2026): a tile with a
+  sparkline draws the line and its soft fill in the metric's hue and shows no swatch; a tile
+  without one shows an 8px squircle swatch before its label instead. Never both, and the label,
+  value and change stay ink. A tile with no metric key takes the palette by its place in the grid.
 - **The previous period** is a dashed line in `--chart-muted`, never a hue.
 - **A value with no basis** is `--chart-unknown`, never drawn as zero.
 - **ChartSpec heatmaps and cohort grids** step through `--chart-seq-1…7`; zero is the empty cell,
@@ -64,8 +68,9 @@ Specs and agents name a meaning (`tone: "danger"`) or nothing — never a colour
 The server keeps whole numbers and the kit formats them once, at display, with the **chart-format**
 lib:
 
-- **Money** is micro-USD (1 USD = 1,000,000). It keeps its cents, and small amounts keep more
-  decimals: a charge never reads `$0.00` (`$0.0042`, `<$0.0001`).
+- **Money** is micro-USD (1 USD = 1,000,000). It reads in whole cents, and a charge under a
+  cent reads `< $0.01`: never `$0.00`, and never a fraction of a cent (`$0.0042`). CSV exports keep
+  the exact figure.
 - **Percentages** come from whole numerators and denominators and are rounded once: a non-zero
   share never reads `0%`, a partial one never `100%`: near either end they keep up to three
   decimals (`0.4%`, `99.96%`), then say `<0.001%` or `>99.999%`.

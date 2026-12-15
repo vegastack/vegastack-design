@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.157.2 sha256-uxF5/hCxYTM8uT3eO3IEnU6xDskkoBSXSKlVYGXtmao=
+// @vegastack chart-format@0.157.2 sha256-Ejd9W+2dhx31bq6DbhTV/OxQ7M4MTgbV1YjXlAmW1p0=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -12,8 +12,8 @@ import type { ChartBasis, ChartValueFormat } from "@/lib/chart-spec";
  * workspace-analytics plan §19.1). Inputs are the integers the server keeps: money in micro-USD,
  * bytes in whole bytes, durations in seconds, percentages as a fraction the server computed from
  * whole numbers (or `percentOf(part, whole)` here). Rules:
- * - money keeps its cents, and small amounts keep more decimals: a non-zero amount never reads
- *   "$0.00" ("$0.0042", "<$0.0001");
+ * - money reads in whole cents, and a non-zero amount under a cent reads "< $0.01": never "$0.00",
+ *   which says free, and never "$0.0042", a fraction of a cent no bill shows;
  * - a non-zero percentage never reads "0%" or a partial one "100%" (it keeps up to three decimals);
  * - bytes use binary units with three significant figures ("469 MB", "4.82 GB");
  * - `compact` is for axis ticks only ("14.4K", "$1.2K"); tables, tooltips and CSV take the full
@@ -36,9 +36,10 @@ export interface ChartFormatOptions {
 const MICRO = 1_000_000;
 
 /**
- * Micro-USD to a dollar amount for display: "$1,234.50", "$0.05", "$0.0042", "<$0.0001". Only an
- * exact zero reads "$0.00": a positive amount below one micro-dollar (a rate, a share of a price) is
- * still a charge and reads "<$0.0001".
+ * Micro-USD to a dollar amount for display: "$1,234.50", "$0.05", "< $0.01". Only an exact zero
+ * reads "$0.00": a positive amount under a cent (a month of storage for a small workspace, a
+ * share of a price) is still a charge and reads "< $0.01" (a negative one "> -$0.01"), never a
+ * fraction of a cent. Exports that need the exact figure take `microUsdDecimal` (chart-csv).
  */
 export function formatUsd(
   micro: number,
@@ -48,29 +49,29 @@ export function formatUsd(
   const locale = options.locale ?? "en-US";
   const sign = micro < 0 ? "-" : "";
   if (micro === 0) return "$0.00";
-  const abs = Math.abs(Math.round(micro));
-  if (options.compact && abs >= 1_000 * MICRO) {
+  const abs = Math.abs(micro);
+  // Under a cent, before any rounding: a real charge never rounds up to a cent it isn't.
+  if (abs < 10_000) return sign ? "> -$0.01" : "< $0.01";
+  const whole = Math.round(abs);
+  if (options.compact && whole >= 1_000 * MICRO) {
     const text = new Intl.NumberFormat(locale, {
       style: "currency",
       currency: "USD",
       notation: "compact",
       maximumFractionDigits: 1,
-    }).format(abs / MICRO);
+    }).format(whole / MICRO);
     return sign + text;
   }
-  const usd = (value: number, min: number, max: number) =>
+  // Whole cents by integer rounding (half up), so 1 005 000 micro is $1.01, not a float's $1.00.
+  return (
+    sign +
     new Intl.NumberFormat(locale, {
       style: "currency",
       currency: "USD",
-      minimumFractionDigits: min,
-      maximumFractionDigits: max,
-    }).format(value);
-  // Whole cents by integer rounding (half up), so 1 005 000 micro is $1.01, not a float's $1.00.
-  if (abs >= 10_000) return sign + usd(Math.round(abs / 10_000) / 100, 2, 2);
-  // Under a cent: hundredths of a cent, so a real charge never shows as nothing.
-  const tenThousandths = Math.round(abs / 100);
-  if (tenThousandths === 0) return `${sign ? ">-" : "<"}$0.0001`;
-  return sign + usd(tenThousandths / 10_000, 2, 4);
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Math.round(whole / 10_000) / 100)
+  );
 }
 
 /** A whole-number share as a fraction, or `null` when there is no whole. */
@@ -303,7 +304,7 @@ export interface ChartChange {
   tone: "positive" | "negative" | "neutral";
   /** Which way is better for the measure, as `KpiCard`'s `goodDirection` reads it. */
   better: "up" | "down";
-  /** "↑ 9", "↓ $1.20", "↑ 0.31 GB", "–" (no change), or "" when there is nothing to compare. */
+  /** "↑ 9", "↓ $1.20", "↑ 0.31 GB", "No change", or "" when there is nothing to compare. */
   text: string;
 }
 
@@ -325,15 +326,27 @@ export function chartChange(
   )
     return { direction: "flat", tone: "neutral", better, text: "" };
   const diff = current - previous;
-  if (diff === 0)
-    return { direction: "flat", tone: "neutral", better, text: "–" };
+  const none: ChartChange = {
+    direction: "flat",
+    tone: "neutral",
+    better,
+    text: "No change",
+  };
+  if (diff === 0) return none;
   const direction = diff > 0 ? "up" : "down";
-  // A percentage's change is in points; anything else in the values' own unit.
-  // A percentage's change is in points, from the exact decimals written, rounded once.
+  // A percentage's change is in points, from the exact decimals written, rounded once; anything
+  // else in the values' own unit.
   const amount =
     format === "percent"
       ? `${formatNumber(pointsBetween(current, previous))} pts`
       : formatChartValue(Math.abs(diff), format);
+  // Below the display precision is no change: the two figures read the same, or the amount reads
+  // as a bound ("< $0.01") or as zero ("0", "0 B", "0 pts"). Never an arrow and a tone for it.
+  if (
+    formatChartValue(current, format) === formatChartValue(previous, format) ||
+    /^(?:[<>]|0(?![.,\d]))/.test(amount)
+  )
+    return none;
   return {
     direction,
     tone: direction === better ? "positive" : "negative",

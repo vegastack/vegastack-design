@@ -16331,7 +16331,8 @@
         "@vegastack/info-hint",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/truncated-text"
       ]
     },
     {

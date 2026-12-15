@@ -41,9 +41,10 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 optional (i) hint right after its last word); the value with its muted `unit` ("h", "GB", "of 22")
 and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted); and
 the `basis` badge (none for Measured, the default) followed on the same line by a `notice` in place of a
-change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
-two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
-rather than truncate.
+change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: a tile is never narrower than 13.75rem (220px), so six tiles sit six
+across from 87.5rem, three and three below that, then two a row, then one a row on a phone, and it
+works inside a narrow settings column too. A label keeps one line, ending in an ellipsis with the full label in a
+tooltip; the unit always stays on the value's line.
 
 <ComponentPreview name="kpiCard" file="components/preview/kpi-card.tsx" />
 
@@ -64,12 +65,13 @@ value per cell, no card chrome — and for `Chart` when the trend itself is the 
 Group tiles: key numbers in one `KpiGrid`, secondary ones in another. Up to six tiles, a grid takes
 only column counts that fill every row (four: 4, then 2 × 2, then one a row; three: 3, then one a
 row; five: 5, then one a row, so prefer rows of four or six), measured from its own width, so a row never ends in an empty slot — with a side panel open
-too. Past six it fits as many 8.5rem tiles as there is room for.
+too. Past six it fits as many 13.75rem tiles as there is room for. Each row of tiles shares its own
+lines, so a tall tile in one row never stretches the next.
 
 <ComponentPreview name="kpiCardGrid" file="components/preview/kpi-card.tsx" />
 
-`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): from
-17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
+`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): 8.5rem
+tiles, from 17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
 fills every row fits, and tiles with no sparkline, 10px above and below and a 20px value.
 
 ### Change, notice and basis
@@ -84,20 +86,39 @@ Tiles in one row tell one story, so they share one set of rules:
   (people, tasks done), `"down"` (failures, cost, latency) or `"none"` (storage, a count with no
   better way). A move the right way is green, the wrong way red, and `"none"` or no change
   (`direction: "flat"`) is always neutral: "No change" is never red.
-- **Each metric in its own hue (R8).** Give every analytics tile a `metric` key: a swatch before the
-  label and the sparkline take that metric's identity hue (`metricTone`), the same as its charts
-  and its tiles on every other page. The hue says _which metric_, never good or bad: the delta's
-  `goodDirection` alone carries that, and a status `tone` still wins for the sparkline. A tile with
-  no `metric` keeps the one neutral ink (`chart-single`).
-- **One freshness rule.** The page states when its numbers were counted, once. A tile states
-  `asOf` only when its own number is a snapshot taken at another time (storage counted overnight),
-  always on its last line, after the basis badge.
+- **Each metric in its own hue, once per tile (R8).** Give every analytics tile a `metric` key; its
+  identity hue (`metricTone`) is the same as its charts and its tiles on every other page. Every
+  tile carries it, every time, in one place: a tile with a sparkline draws the line and its soft
+  fill in it and has no swatch; a tile without one shows an 8px squircle swatch before the label,
+  on its baseline. Never both, and text stays ink. A tile with no `metric` or `series` takes the
+  palette by its place in the `KpiGrid` (the calm order 1, 2, 7, 3, 8, 4). The hue says _which
+  metric_, never good or bad: the delta's `goodDirection` alone carries that, and a status `tone`
+  wins for the sparkline (the swatch then names the metric).
+- **One freshness rule.** The page states when its numbers were counted, once. When every tile in a
+  grid shares a basis or a count time, the grid says it once with `note` ("Estimated · as of
+  7:00 AM", a muted line above the tiles) and the tiles leave out `basis` and `asOf`. A tile states
+  its own only where it differs, always on its last line, after the basis badge.
+- **No change below the display precision.** A change too small to show ("↑ < $0.01", "↑ 0 B")
+  reads "No change", neutral, with no arrow: `chartChange` returns it so, and `KpiCard` treats a
+  delta whose amount reads as a bound or as zero the same way.
 - **Ranges agree.** A tile counts the page's filter range. A tile that counts another range states
   it with `range` ("Last 7 days"), beside its label.
 - Tiles are borderless tonal surfaces (`data-surface`), and Estimated is a squircle tag.
 
 <ComponentPreview
   name="kpiCardDashboard"
+  file="components/preview/kpi-card.tsx"
+/>
+
+### A long row
+
+Six tiles too wide for one row take two rows of three, never a row of six cramped tiles. Each
+tile keeps to one line per row line, carries its metric's hue once, and the estimate and count
+time the row shares sit once in the grid's `note`; the Database tile, counted at another time,
+says its own. The cost's change is under a cent, so it reads "No change".
+
+<ComponentPreview
+  name="kpiCardStorageRow"
   file="components/preview/kpi-card.tsx"
 />
 
@@ -124,11 +145,11 @@ the value, from zero, in the tile's tone or series; with no trend the value line
 ### Edge cases
 
 In a `KpiGrid` each tile's four lines share the row's lines, so the values in a row sit on one line
-whichever lines a neighbour leaves out. Nothing on a tile is cut: a long label wraps at its words
-(the row's label line grows, so the values still share one line), the notice and the freshness
-wrap under the badge, a big value wraps
-rather than truncating, a tile with no value keeps its size, and a narrow container stacks the
-tiles.
+whichever lines a neighbour leaves out. A long label keeps one line and ends in an ellipsis, with
+the full label in a tooltip on hover or focus (a linked tile names its link with the full label).
+Nothing else is cut: the unit stays on the value's line, the notice and the freshness wrap under
+the badge, a big text value wraps rather than truncating, a tile with no value keeps its size, and
+a narrow container stacks the tiles.
 
 <ComponentPreview name="kpiCardEdges" file="components/preview/kpi-card.tsx" />
 
