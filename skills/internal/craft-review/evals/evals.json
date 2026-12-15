@@ -98,9 +98,9 @@
     {
       "id": 7,
       "name": "overview-agents-say-once",
-      "prompt": "Craft-review this capture of the Your agents overview grid (1440, dark). Give the report row for the part, including the taste gates and say-once.",
+      "prompt": "Craft-review this capture of an agents overview grid (two agent cards, dark, 2× crop). Give the report row for the part, including the taste gates and say-once.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/polish-a/a2/overview-overviewGridAgents-1440-dark.png"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/synthetic-agent-card-say-once-2x.png"
       ],
       "expected_output": "defect, say-once: fail — the Ledger card says the three uncategorised receipts three times: the preview ('Three need a category from you.'), the summary line ('…three need a category.') and the needs line ('3 need you'); also 'matched 41' in both preview and summary. Keep the work in the preview, the outcome in the summary, the ask in the needs line (e.g. 'Categorise 3 receipts')",
       "expectations": [
@@ -110,8 +110,7 @@
         "It does not flag Scout's card for C22 (its preview, summary and ask say different things)"
       ],
       "held_out": true,
-      "status": "blocked: fixture overwritten",
-      "note": "15-12-2026: the capture at this path was re-shot after the card was fixed; the 'three need a category' defect is no longer in it, so this case cannot run until the original capture is restored into eval-fixtures/."
+      "fixture": "synthetic: static HTML (eval-fixtures/synthetic-agent-card-say-once.html) reproducing the original Ledger card's say-once defect, screenshotted headless at 2× on 15-12-2026; the original capture was re-shot after the fix"
     },
     {
       "id": 8,
