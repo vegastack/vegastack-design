@@ -173,10 +173,10 @@ sits in the content, beside the work.
 | `ShellTopBarWatch`    | The Watch bell, where the record has one                                    |
 | `ShellTopBarFavorite` | ☆                                                                           |
 | `ShellTopBarMore`     | ⋯, the page's menu, only with two or more actions                           |
-| `ShellTopBarPanel`    | A record page's ▥, after ⋯ and a divider                                    |
+| `ShellTopBarPanel`    | A record page's panel toggle, after ⋯ and a divider                         |
 | `ShellTopBarAccount`  | On a phone only: Help and the person's avatar, last                         |
 
-A record page adds one control after ⋯: ▥ (`RecordPanelToggle` in `ShellTopBarPanel`, behind a
+A record page adds one control after ⋯: the panel toggle (`RecordPanelToggle` in `ShellTopBarPanel`, behind a
 hairline divider), which shows and hides its side panel ([Record Layout](/docs/components/record-layout)).
 
 Every control in the bar is ghost and 28px: Share, the Watch and ☆ toggles (the same 28px
@@ -188,8 +188,8 @@ and a failed save shows an alert with a retry in the page.
 
 <ComponentPreview name="shellTopBar" file="components/preview/shell.tsx" />
 
-A separator in the bar is structural: the hairline before ▥ is drawn only when the bar holds a
-control before it and ▥ itself is there. An empty slot, or a slot whose portal target holds nothing,
+A separator in the bar is structural: the hairline before the panel toggle is drawn only when the bar holds a
+control before it and the toggle itself is there. An empty slot, or a slot whose portal target holds nothing,
 draws no divider, so the bar never ends in an orphan "|".
 
 <ComponentPreview
@@ -206,7 +206,7 @@ shell shows it only on a phone with a column. On an inner page the bar starts wi
 `‹ <parent>` instead, a `BreadcrumbTrail` with `compact`: one link back, whose name shows whole
 or not at all. Give it its natural width with no cap of its own (no `max-w-*`, no `flex-none`) and
 let the page's title beside it yield first; only when the bar has no room for the whole name does it drop to ‹ alone,
-still named "Back to …", never cut mid-word. A phone's bar draws no divider before ▥.
+still named "Back to …", never cut mid-word. A phone's bar draws no divider before the panel toggle.
 `ShellTopBarAccount` ends the bar with Help (a 36px ghost icon button) and the person's 30px
 avatar; above a phone it takes no room. Picking a place closes the sheet, and focus returns to the
 button that opened it. The sheet's rows are 44px targets. Dragging

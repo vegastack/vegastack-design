@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-7JXF2+V/hy9kJEjof2xmd1NJXDSv+qEJ7eb6lubxT9M=
+// @vegastack timeline@0.166.1 sha256-F1ka/p3s96Ct2INZEMp57qjYKKLsuOBaTe8UWNbUVus=
 
 "use client";
 
@@ -834,7 +834,9 @@ function TimelineBars({
               data-slot="timeline-label-column"
               className={cn(
                 LABEL_COLUMN,
-                "sticky start-0 z-20 shrink-0 border-e bg-(--timeline-bg)",
+                // Fades at its end like the rows' label cells, so a calendar heading scrolled
+                // under it eases out instead of being cut mid-word.
+                "sticky start-0 z-20 shrink-0 border-e bg-(--timeline-bg) sticky-fade-e [--sticky-fade-color:var(--timeline-bg)]",
               )}
             />
             <div className="relative shrink-0" style={{ width }}>

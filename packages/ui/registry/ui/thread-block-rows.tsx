@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.166.1 sha256-2ZWT4r5fF6uHB5A+FbuSCed6TR2O79nIxGwPRTKVxfY=
+// @vegastack thread-block@0.166.1 sha256-dpEkZS21HBiF/T1vgeMYOsQP1m7N8z+WkUzqS00euwU=
 
 "use client";
 
@@ -89,6 +89,10 @@ function ChatRow({
   className,
   ...props
 }: ChatRowProps) {
+  // A short outcome ("12 results", "8 rows") keeps its whole width and the subject truncates
+  // instead: cut mid-word ("12 r…") it says nothing. Longer meta shares the room as below.
+  const shortMeta =
+    meta == null || (typeof meta === "string" && meta.length <= 16);
   const content = (
     <>
       {status ? <StatusGlyph status={status} /> : null}
@@ -123,7 +127,10 @@ function ChatRow({
           // The subject comes first: meta takes only the room it leaves (a zero basis that grows),
           // never under 4rem, and truncates its words before the duration. (`min()` can't take
           // `max-content`, so a floor on the subject itself would pad a short one.)
-          className="flex min-w-16 flex-[1_1_0%] items-center gap-2 text-xs text-muted-foreground tabular-nums"
+          className={cn(
+            "flex items-center gap-2 text-xs text-muted-foreground tabular-nums",
+            shortMeta ? "shrink-0" : "min-w-16 flex-[1_1_0%]",
+          )}
         >
           {meta != null ? <span className="truncate">{meta}</span> : null}{" "}
           {durationMs != null ? (

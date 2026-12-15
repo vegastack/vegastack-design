@@ -47,14 +47,15 @@ export function scrollAreaComposition(): ReactNode {
       <ScrollArea className="h-[200px] w-full max-w-[350px] rounded-card bg-raised text-sm">
         <div className="p-4">
           <p className="mb-2">
-            A `ScrollArea` is a viewport plus its scrollbars. The component
-            renders the vertical bar and the corner for you; the only part you
-            compose is `ScrollBar`, and only when you need the other axis.
+            A <code>ScrollArea</code> is a viewport plus its scrollbars. The
+            component renders the vertical bar and the corner for you; the only
+            part you compose is <code>ScrollBar</code>, and only when you need
+            the other axis.
           </p>
           <p className="mb-2">
             Everything you pass as a child lands inside the viewport, so a
-            horizontal `ScrollBar` is written beside the content rather than
-            outside the component.
+            horizontal <code>ScrollBar</code> is written beside the content
+            rather than outside the component.
           </p>
           <p className="mb-2">
             Give the area a bounded height or width — a scroll container that

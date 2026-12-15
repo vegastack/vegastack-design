@@ -120,7 +120,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-3p+/KoMclRObA3uQh0Wgz/EE93xilOLtsJ/t4j2LKms="
+        "integrity": "sha256-ero8Wn9TjVo4gj2pI9UsGiRjhsk58XdjmC6JmZ8eMDE="
       }
     },
     {
@@ -617,7 +617,7 @@
         "whenToUse": "A document's full history in DialogContent size=\"fullscreen\": read a version or its changes beside the list, and restore or copy it.",
         "whenNotToUse": "A short history beside a page (VersionList alone), an activity feed (ActivityFeed), or comparing two arbitrary texts (DiffView).",
         "version": "0.166.1",
-        "integrity": "sha256-JILrJkMQJ8Luwtb79K1+GAIApUKNUh+slBGMSY1O6PE="
+        "integrity": "sha256-slO2kOUQF2gNBjQ/HkTRPQ7PI9KhMXk1zEVAhmTw8r0="
       }
     },
     {
@@ -2714,7 +2714,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-SLlY59288NBt8Xywfygzpy54NXGCUecM6zmRTGxoCXU="
+        "integrity": "sha256-MbBySOkG1m8SJrxUYs9wVj/EyJMh4Evo8Lfo9iod9OU="
       }
     },
     {
@@ -3534,7 +3534,7 @@
         "whenToUse": "A touch-first panel the user drags — a mobile action sheet, a half-height detail panel, a stack of nested steps.",
         "whenNotToUse": "A desktop side panel with no gesture (Sheet), or a centred modal (Dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-mPf/NAwVxbw0HKCqqZqNFjwwrYgWQfoNTAj1h4fBYFA="
+        "integrity": "sha256-gb8mBc2RgSvQZ5Pen4RUX7EWFq1hQO/Hv3jt7Gz3/aU="
       }
     },
     {
@@ -18693,7 +18693,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-mfAEpBLHdQXNImjYey7KRIxUFDSoyNCnysMks2GyO1s="
+        "integrity": "sha256-ZN6UeXf9f1G1E4s13Uw5UrfEdrNtaXFBVQLU8O+6qjQ="
       }
     },
     {
@@ -19042,7 +19042,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-N10G5WQhYw1dlzIMxLqvcplwNgOkfQFl10iUyUrPwm4="
+        "integrity": "sha256-Q56Pc/1NzKydKg/MuFRAChfu87acnapX76UQfTeFuPw="
       }
     },
     {
@@ -19084,7 +19084,7 @@
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.173.0",
-        "integrity": "sha256-5rNdiLOWwW+qNYP67pDraTjb5B62iAYqbX5Ewx2ykLE="
+        "integrity": "sha256-Vs14BRwqV7cWZcKXWSApvx/QjFzoYJsP9up9FaOZ0Zs="
       }
     },
     {
@@ -19544,7 +19544,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.173.0",
-        "integrity": "sha256-3LSigadBFcV5HydYYAT4lK+Msmce8RJipV6zhwR+sEg="
+        "integrity": "sha256-078iXp0MQ4IXrabAkh3hxDDwumkl4qmHqDpL1XL8fwk="
       }
     },
     {
@@ -19662,7 +19662,7 @@
         "whenToUse": "Secondary content beside the page — filters, details, a settings panel, a long record form — that should not take the centre of the screen. Side sheets take size sm/default/lg/xl (Dialog's width scale); put long content in SheetBody so the footer stays on screen.",
         "whenNotToUse": "A decision (AlertDialog), a centred form (Dialog), or a touch-first panel with snap points (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-9NJOpOlqJgUzpesMOOhJibtT9JIozSaK+LLDKFSFTfY="
+        "integrity": "sha256-0gWY95G2JU4uKb3FBNCsyNizO/mwKEQJnA3wGFfyEsE="
       }
     },
     {
@@ -21347,7 +21347,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-7JXF2+V/hy9kJEjof2xmd1NJXDSv+qEJ7eb6lubxT9M="
+        "integrity": "sha256-F1ka/p3s96Ct2INZEMp57qjYKKLsuOBaTe8UWNbUVus="
       }
     },
     {
@@ -22099,7 +22099,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-2ZWT4r5fF6uHB5A+FbuSCed6TR2O79nIxGwPRTKVxfY="
+        "integrity": "sha256-dpEkZS21HBiF/T1vgeMYOsQP1m7N8z+WkUzqS00euwU="
       }
     },
     {
@@ -22142,7 +22142,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-a6YJuX8eEPB/Vw7ErlulKCqyeDQFGqCCngoJViJorqU="
+        "integrity": "sha256-qvFSNA/j+Hrz2Kj2rEiBVipHWq3jN5dmz/XyNeNuQfI="
       }
     },
     {
@@ -22331,7 +22331,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-dKxJ+NJN9n75VB5ncJtjwR00Ipp0gFvTUD2LiBnQkA8="
+        "integrity": "sha256-4z51m+/MHn9yx5OgPRIC/iDrBGJupw0bW7tFfmkKWyk="
       }
     },
     {
@@ -22470,7 +22470,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.166.1",
-        "integrity": "sha256-t3Uf3vYzJTwVAhXYkR42iVInJFs2KEFahbcx/J/i3JE="
+        "integrity": "sha256-BB86AbiQ0zE/8HPPKjFwKwDmILRL621TXs0rvHRyLcE="
       }
     },
     {
@@ -23354,7 +23354,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-3OFddiEkKrLWay9dgd5NPaB65BPjoE8vdWwwFwmL9Zg="
+        "integrity": "sha256-59PMCpN+wQRFn78mqxhWeOJjpA0zp/R6e03rE3Cnjs4="
       }
     },
     {
@@ -26979,7 +26979,7 @@
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-dsm8wEgA35GLr20uT6x9I4W1h3KAk9/emdysFzZPVkc="
+        "integrity": "sha256-ToBsNV8QadDYW7GJYUhJsd6l3EdFAJpEDOBYHA6jcT4="
       }
     },
     {
@@ -27602,7 +27602,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-cRGPVYr/oWrWFTEMGywapsnjiD4GLhKVbqAt1Z608o0="
+        "integrity": "sha256-izcORA2A+LTUSn9LHXCG6j5DrcX8JuJKtzgRxiWXj4k="
       }
     },
     {

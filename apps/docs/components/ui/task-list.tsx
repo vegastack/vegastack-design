@@ -1,4 +1,4 @@
-// @vegastack task-list@0.166.1 sha256-t3Uf3vYzJTwVAhXYkR42iVInJFs2KEFahbcx/J/i3JE=
+// @vegastack task-list@0.166.1 sha256-BB86AbiQ0zE/8HPPKjFwKwDmILRL621TXs0rvHRyLcE=
 
 "use client";
 
@@ -108,7 +108,7 @@ export interface TaskListLabels {
   moreFold: (count: number) => string;
   /** After a live item when the list stopped. @default "didn't finish" */
   didntFinish: string;
-  /** After a pending item when the list stopped. @default "not done" */
+  /** Read (not shown) after a pending item when the list stopped. @default "not done" */
   notDone: string;
   /** Read before each item, since the icon is what shows its state. @default { pending: "To do", in_progress: "In progress", completed: "Done", skipped: "Skipped" } */
   status: Record<TaskListItemStatus, string>;
@@ -761,8 +761,9 @@ export function TaskList({
               aria-hidden={state === "working" ? true : undefined}
               className="text-muted-foreground tabular-nums"
             >
-              {/* One unbreakable run, so a wrap never splits "4 of 20". */}
-              {` ·\u00a0${[headerCount, time]
+              {/* One unbreakable run, so a wrap never splits "4 of 20", tied to the summary's last
+                  word, so a wrapped line never starts with "·". */}
+              {`\u00a0·\u00a0${[headerCount, time]
                 .filter(Boolean)
                 .join(" · ")
                 .replace(/ /g, "\u00a0")}`}
@@ -985,8 +986,10 @@ function TaskListRow({
                 · {labels.didntFinish}
               </span>
             ) : null}
+            {/* The header already says the list stopped, so the rows after it don't each repeat
+                "not done" on screen; a screen reader, moving row by row, still hears it. */}
             {stoppedPending ? (
-              <span className="text-muted-foreground"> · {labels.notDone}</span>
+              <span className="sr-only"> · {labels.notDone}</span>
             ) : null}
           </span>
           {item.progress != null ? (

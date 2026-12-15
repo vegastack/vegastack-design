@@ -24,8 +24,13 @@ export function shortcutOverlay(): ReactNode {
   const [open, setOpen] = useState(false);
   return (
     <Wrapper className="block">
-      <div className="mx-auto flex w-full max-w-sm flex-col items-start gap-2">
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           View shortcuts
         </Button>
         <p className="text-xs text-muted-foreground">
@@ -58,8 +63,13 @@ export function shortcutOverlaySearch(): ReactNode {
   ];
   return (
     <Wrapper className="block">
-      <div className="mx-auto flex w-full max-w-sm flex-col items-start gap-2">
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           View all shortcuts
         </Button>
         <ShortcutOverlay
@@ -77,8 +87,13 @@ export function shortcutOverlayFooter(): ReactNode {
   const [open, setOpen] = useState(false);
   return (
     <Wrapper className="block">
-      <div className="mx-auto flex w-full max-w-sm flex-col items-start gap-2">
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           View shortcuts
         </Button>
         <ShortcutOverlay
@@ -91,7 +106,7 @@ export function shortcutOverlayFooter(): ReactNode {
               Press <Kbd>?</Kbd> anywhere to open this list.{" "}
               <a
                 href="/docs/components/shortcut-overlay"
-                className="text-primary-text underline-offset-4 hover:underline"
+                className="text-primary-text underline underline-offset-4"
               >
                 All shortcuts
               </a>
@@ -146,8 +161,13 @@ export function shortcutOverlayGroups(): ReactNode {
   const [open, setOpen] = useState(false);
   return (
     <Wrapper className="block">
-      <div className="mx-auto flex w-full max-w-sm flex-col items-start gap-2">
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           View shortcuts on a task page
         </Button>
         <ShortcutOverlay

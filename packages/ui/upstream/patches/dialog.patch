@@ -3,7 +3,8 @@
 # hunks:
 #   OVL-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Cancel first, action last (Recommended)"): `DialogFooter`'s
 #     `showCloseButton` close renders BEFORE the children, so the row reads Cancel, then the action;
-#     stacked below `sm` (upstream's `flex-col-reverse`) the action sits on top.
+#     stacked below `sm` it stacks `flex-col` (upstream's `flex-col-reverse`), so Cancel sits above
+#     and the action last (amended 16-12-2026: "action last also when stacked").
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the backdrop and popup enter on `quick`/`enter`
 #     and leave on `quick-exit`/`exit` (upstream's `duration-100`); the popup scales from .98, not
 #     .95.
@@ -70,7 +71,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..300165b 100644
+index 0b42f3f..ef099bd 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
 @@ -1,26 +1,41 @@
@@ -273,7 +274,7 @@ index 0b42f3f..300165b 100644
        className={cn(
 -        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
 -        className
-+        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
++        "flex flex-col gap-2 sm:flex-row sm:justify-end",
 +        className,
        )}
        {...props}

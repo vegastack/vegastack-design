@@ -525,13 +525,18 @@ export function dateTimeFormatProvider(): ReactNode {
           dateFormat={dateFormat}
           referenceNow={NOW}
         >
-          {/* A wrapped row stays closer to its own format than to the next one. */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            <code className="w-24 text-muted-foreground">{name}</code>
-            <DateTime date={new Date(now - 10 * DAY)} variant="datetime" />
-            <DateTime date={new Date(now)} variant="time" />
-            <DueLabel date={new Date(now + 12 * DAY)} />
-            <RelativeTime date={new Date(now - 2 * HOUR)} />
+          {/* The format name holds its own column; a wrapped value line starts under the values,
+              and stays closer to its own format than to the next one. */}
+          <div className="flex items-baseline gap-x-6">
+            <span className="w-24 shrink-0 text-xs font-medium text-muted-foreground">
+              {name}
+            </span>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
+              <DateTime date={new Date(now - 10 * DAY)} variant="datetime" />
+              <DateTime date={new Date(now)} variant="time" />
+              <DueLabel date={new Date(now + 12 * DAY)} />
+              <RelativeTime date={new Date(now - 2 * HOUR)} />
+            </div>
           </div>
         </TimeZoneProvider>
       ))}
