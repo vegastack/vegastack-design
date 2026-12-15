@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-/nzErT/9iYdhIeS6sDj7hSNCjo37vtrJZgiYwLbJTtA=
+// @vegastack overview-grid@0.173.0 sha256-mEt2HjRYvdrc3QKCI/gPgjEcqDsoXJmWm9kxpd/MXP4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -358,7 +358,7 @@ export function LivingCard({
           {activeAt != null ? (
             <RelativeTime
               date={activeAt}
-              className="shrink-0 text-xs text-muted-foreground tabular-nums"
+              className="ms-auto shrink-0 justify-end text-end text-xs text-muted-foreground tabular-nums"
             />
           ) : null}
         </span>

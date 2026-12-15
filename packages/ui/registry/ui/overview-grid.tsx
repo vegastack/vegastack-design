@@ -358,7 +358,7 @@ export function LivingCard({
           {activeAt != null ? (
             <RelativeTime
               date={activeAt}
-              className="shrink-0 text-xs text-muted-foreground tabular-nums"
+              className="ms-auto shrink-0 justify-end text-end text-xs text-muted-foreground tabular-nums"
             />
           ) : null}
         </span>
