@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.166.1 sha256-0B2eA04K8y2uSQFUhi16ghstZPZ4OjG4tIV8hSoOG1s=
+// @vegastack multi-value-field@0.166.1 sha256-vpSwUnPB0K3VRULQyTzKblSZ6pUzI/GXhkzyPge+03U=
 
 "use client";
 
@@ -23,10 +23,11 @@ import {
 
 /* ---
 `MultiValueField` holds several values of one kind — a contact's phones, emails, a company's
-domains — primary first. Each row is the host's input (`renderValue`), an optional label
-(Mobile, Work…), "Primary" on the primary row, and one ⋯ menu with Make primary and Remove; "Add
-phone" adds a row. With no values one empty row is there, ready for typing: there is no separate
-empty state. The values themselves, their checks and their storage are the host's.
+domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
+kind (Mobile, Work…) · a quiet "Primary" tag on the primary row (a state, not a control; a single
+value is primary implicitly and shows none) · one ⋯ menu with Make primary and Remove; only in a field narrower than 20rem does the
+value take its own line. "Add phone" adds a row. With no values one empty row is there, ready for
+typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
 
 /** One value's row: its id, whether it is the primary, its label. */
@@ -38,7 +39,7 @@ export interface MultiValueItem {
 
 /** The words a `MultiValueField` shows. */
 export interface MultiValueFieldLabels {
-  /** The primary row's badge. @default "Primary" */
+  /** The primary row's tag. @default "Primary" */
   primary: string;
   /** @default "Make primary" */
   makePrimary: string;
@@ -74,6 +75,12 @@ export interface MultiValueFieldProps<T extends MultiValueItem> {
   onRemove: (id: string) => void;
   /** Makes a value the primary. */
   onMakePrimary: (id: string) => void;
+  /**
+   * The value's words for its row menu's name ("More actions for abc.in"), so the menu says which
+   * value its Make primary and Remove act on.
+   * @default undefined — the menu is named "More actions"
+   */
+  itemLabel?: (item: T) => string;
   /** The add button's words ("Add phone", "Add email", "Add domain"). */
   addLabel: string;
   /** Read only: no menu, no label change, no Add. @default false */
@@ -100,6 +107,7 @@ export function MultiValueField<T extends MultiValueItem>({
   renderValue,
   labelOptions,
   onLabelChange,
+  itemLabel,
   onAdd,
   onRemove,
   onMakePrimary,
@@ -123,23 +131,29 @@ export function MultiValueField<T extends MultiValueItem>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [none, disabled]);
   const rows = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
+  const several = rows.length > 1;
   return (
     <div
       data-slot="multi-value-field"
       data-disabled={disabled || undefined}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/multi-value-field flex min-w-0 flex-col gap-2",
+        className,
+      )}
     >
       {rows.map((item) => (
         <div
           key={item.id}
           data-slot="multi-value-field-row"
           data-primary={item.primary || undefined}
-          className="flex min-w-0 flex-wrap items-start gap-2"
+          // One row per value: value · kind · Primary · ⋯ (polish Sales feedback). Only in a field
+          // narrower than 20rem does the value take its own line, the rest under it.
+          className="flex min-w-0 items-start gap-2 @max-xs/multi-value-field:flex-wrap"
         >
           {/* Disabled: a disabled fieldset makes every input inside it read-only. */}
           <fieldset
             disabled={disabled}
-            className="m-0 min-w-48 flex-1 border-0 p-0"
+            className="m-0 min-w-0 flex-1 border-0 p-0 @max-xs/multi-value-field:basis-full"
           >
             {renderValue(item)}
           </fieldset>
@@ -155,7 +169,7 @@ export function MultiValueField<T extends MultiValueItem>({
               <SelectTrigger
                 aria-label={labels.label}
                 data-slot="multi-value-field-label"
-                className="w-28 shrink-0"
+                className="w-24 shrink-0"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -168,10 +182,23 @@ export function MultiValueField<T extends MultiValueItem>({
               </SelectContent>
             </Select>
           ) : null}
-          {item.primary ? (
-            <Badge variant="outline" className="mt-1.5 shrink-0">
-              {labels.primary}
-            </Badge>
+          {/* Primary is a state, not a control: a quiet tag on the primary row, in a slot every row
+              keeps so the ⋯ column lines up. One value is primary implicitly: no tag, no slot. */}
+          {several ? (
+            <span
+              data-slot="multi-value-field-primary-slot"
+              className="flex h-8 w-16 shrink-0 items-center"
+            >
+              {item.primary ? (
+                <Badge
+                  variant="outline"
+                  data-slot="multi-value-field-primary"
+                  className="font-normal text-muted-foreground"
+                >
+                  {labels.primary}
+                </Badge>
+              ) : null}
+            </span>
           ) : null}
           {disabled ? null : (
             <DropdownMenu>
@@ -180,7 +207,13 @@ export function MultiValueField<T extends MultiValueItem>({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={labels.actions}
+                    // Names the value it acts on ("More actions for abc.in"), so a screen reader
+                    // knows which row's Make primary or Remove it is opening.
+                    aria-label={
+                      itemLabel?.(item)
+                        ? `${labels.actions} for ${itemLabel(item)}`
+                        : labels.actions
+                    }
                     data-slot="multi-value-field-actions"
                     className="shrink-0"
                   />
@@ -210,7 +243,8 @@ export function MultiValueField<T extends MultiValueItem>({
           variant="ghost"
           size="sm"
           data-slot="multi-value-field-add"
-          className="self-start"
+          // Hung by its own padding, so its + lines up with the fields' edge.
+          className="-ms-2.5 self-start"
           onClick={onAdd}
         >
           <Plus aria-hidden />

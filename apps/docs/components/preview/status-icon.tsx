@@ -322,3 +322,31 @@ export function statusIconCombobox(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A Started group of three statuses, then the same group with a fourth: each fills by its place. */
+export function statusIconOrder(): ReactNode {
+  const three = ["Scoping", "In progress", "In review"];
+  const four = ["Scoping", "In progress", "Testing", "In review"];
+  const row = (names: string[]) => (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {names.map((name, index) => (
+        <span key={name} className="inline-flex items-center gap-1.5 text-sm">
+          <StatusIcon
+            group="started"
+            index={index}
+            count={names.length}
+            size="sm"
+            label=""
+          />
+          {name}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <Wrapper className="flex-col items-start gap-4">
+      {row(three)}
+      {row(four)}
+    </Wrapper>
+  );
+}

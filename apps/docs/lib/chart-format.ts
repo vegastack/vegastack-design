@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.157.2 sha256-hrPe8n9+38G5n/3XAy3BnJX3HTue8Ual7Hkc4Wky+44=
+// @vegastack chart-format@0.157.2 sha256-uxF5/hCxYTM8uT3eO3IEnU6xDskkoBSXSKlVYGXtmao=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -301,6 +301,8 @@ export interface ChartChange {
   direction: "up" | "down" | "flat";
   /** Good, bad or neither, given which way is better. */
   tone: "positive" | "negative" | "neutral";
+  /** Which way is better for the measure, as `KpiCard`'s `goodDirection` reads it. */
+  better: "up" | "down";
   /** "↑ 9", "↓ $1.20", "↑ 0.31 GB", "–" (no change), or "" when there is nothing to compare. */
   text: string;
 }
@@ -321,9 +323,10 @@ export function chartChange(
     !Number.isFinite(current) ||
     !Number.isFinite(previous)
   )
-    return { direction: "flat", tone: "neutral", text: "" };
+    return { direction: "flat", tone: "neutral", better, text: "" };
   const diff = current - previous;
-  if (diff === 0) return { direction: "flat", tone: "neutral", text: "–" };
+  if (diff === 0)
+    return { direction: "flat", tone: "neutral", better, text: "–" };
   const direction = diff > 0 ? "up" : "down";
   // A percentage's change is in points; anything else in the values' own unit.
   // A percentage's change is in points, from the exact decimals written, rounded once.
@@ -334,6 +337,7 @@ export function chartChange(
   return {
     direction,
     tone: direction === better ? "positive" : "negative",
+    better,
     text: `${direction === "up" ? "↑" : "↓"} ${amount}`,
   };
 }

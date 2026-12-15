@@ -226,9 +226,9 @@ The tools a page lays over or around its text, each without a class of your own:
 
 What a document holds besides its prose, again without a class of your own:
 
-- `DocumentLayoutSection` — a section at the foot ("Pages inside"), named by its
-  `DocumentLayoutSectionTitle` (`count` follows it in the muted ink: "Pages inside · 3"), its title
-  row a `DocumentLayoutSectionHeader` with an action at the end. `DocumentLayoutSectionButton` is
+- `DocumentLayoutSection` — a section at the foot ("Pages inside"): its `title`, `count` and
+  `action` make its title row, the shared [Section Header](/docs/components/section-header), whose
+  heading names the section. `DocumentLayoutSectionButton` is
   its quiet button: `look="more"` loads the rest ("Show more pages", "Load earlier"), `look="add"`
   is the one line an empty section shows to someone who can fill it. `DocumentLayoutSectionSkeleton`
   holds its place while it loads.
@@ -330,7 +330,7 @@ link prints its address.
 
 <ApiTable
   path="../../packages/ui/registry/ui/document-layout-sections.tsx"
-  name="DocumentLayoutSectionTitleProps"
+  name="DocumentLayoutSectionProps"
 />
 
 <ApiTable

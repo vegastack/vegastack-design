@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d959d60dea318ccfad297451a567688b944ffbe91992ccb09fb7f9579cb5ae1d",
+  "contractSha256": "e76d2de698bdf7439b42c4c6e6a24e8c7990efcaa8a49b8cd4a50135c70a5834",
   "inventory": {
-    "expected": 905,
-    "actual": 905,
-    "unique": 905
+    "expected": 906,
+    "actual": 906,
+    "unique": 906
   },
   "classes": {
-    "components": 302,
+    "components": 303,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -174,8 +174,8 @@
       ]
     },
     "Data display": {
-      "expected": 83,
-      "actual": 83,
+      "expected": 84,
+      "actual": 84,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -246,6 +246,7 @@
         "record-files",
         "record-header",
         "record-list",
+        "section-header",
         "sort-menu",
         "source-mark",
         "stack-bar",
@@ -951,7 +952,7 @@
       ]
     }
   },
-  "componentRoutes": 295,
+  "componentRoutes": 296,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-rhPPCA8mq6FAl87KXLiUULILFGjel3o3R67A9E0NflU=
+// @vegastack record-header@0.166.1 sha256-X22AbNe7AG8CEw9atCTiEufD93wuqjbqPv/M30Cs8tw=
 
 "use client";
 
@@ -13,12 +13,15 @@ import { TruncatedText } from "@/components/ui/truncated-text";
  * RecordHeader — the head of any record, the same on its full page and inside a peek (L4, R5):
  *
  *   [where it lives] · [id chip]
- *   [leading] [icon] Title                       26/600 (`reading`: Geist Serif 32/40)
+ *   [leading] [icon] Title                [primary]   26/600 (`reading`: Geist Serif 32/40)
  *   One description line
  *   [ScopeTabs]
  *
  * Nothing else: no status, owner, meta or chip row — a record's facts live in its side panel's
- * Details (R5), and its actions in the page bar (`PageActions`). It knows no record kinds.
+ * Details (R5). Actions (P1a): record-level verbs in the page bar's ⋯ (`PageActions`), a
+ * create-a-linked-thing action in its section's header (`SectionHeader`), and at most one record
+ * primary (Convert on a lead) on the title row, right-aligned on the title's first line — never
+ * floating above it. It knows no record kinds.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -70,11 +73,19 @@ export interface RecordHeaderProps extends Omit<
    */
   leading?: React.ReactNode;
   /**
-   * The record's id chip ("TASK-42", "J-4") — a string is a small outline chip; pass a node for a
-   * copy-on-click chip.
+   * The record's id chip ("TASK-42", "J-4") — a string is drawn as `RecordKey`, the one id chip
+   * every surface uses; pass a node to wrap one (a `RecordKey` rendered as a link or a copy button).
    * @default undefined
    */
   keyBadge?: React.ReactNode;
+  /**
+   * The record's one primary action, if its type has one (Convert on a lead): a single `Button`
+   * at the end of the title row, centred on the title's first line. Never more than one — the
+   * record's other verbs go in the page bar's ⋯, and create-a-linked-thing actions ("New task",
+   * "Log activity") in their section's header (`SectionHeader`).
+   * @default undefined
+   */
+  primary?: React.ReactNode;
   /**
    * Where the record lives, before the id chip: a breadcrumb, a space chip. On a full page this is
    * the page bar's job; inside a peek it belongs here.
@@ -103,6 +114,8 @@ export interface RecordHeaderProps extends Omit<
  * />
  * @example
  * <RecordHeader variant="reading" title={page.title} onRename={rename} />
+ * @example
+ * <RecordHeader keyBadge="L-12" title={lead.name} primary={<Button>Convert</Button>} />
  */
 export function RecordHeader({
   title,
@@ -116,6 +129,7 @@ export function RecordHeader({
   icon,
   leading,
   keyBadge,
+  primary,
   eyebrow,
   description,
   tabs,
@@ -149,13 +163,7 @@ export function RecordHeader({
           ) : null}
           {keyBadge ? (
             typeof keyBadge === "string" ? (
-              <Badge
-                variant="outline"
-                data-slot="record-header-key"
-                className="shrink-0 tabular-nums"
-              >
-                {keyBadge}
-              </Badge>
+              <RecordKey data-slot="record-header-key">{keyBadge}</RecordKey>
             ) : (
               <span data-slot="record-header-key" className="shrink-0">
                 {keyBadge}
@@ -219,6 +227,16 @@ export function RecordHeader({
             <TruncatedText lines={3}>{title || placeholder}</TruncatedText>
           )}
         </Heading>
+        {primary ? (
+          <div
+            data-slot="record-header-primary"
+            // The title's first line box, so the action's centre is the title's centre: it sits on
+            // the title row, right-aligned, never above it.
+            className={cn("flex shrink-0 items-center gap-2 ps-2", line)}
+          >
+            {primary}
+          </div>
+        ) : null}
       </div>
 
       {description ? (
@@ -235,6 +253,34 @@ export function RecordHeader({
         </div>
       ) : null}
     </header>
+  );
+}
+
+/** Props accepted by `RecordKey`. */
+export type RecordKeyProps = React.ComponentProps<typeof Badge>;
+
+/**
+ * `RecordKey` — a record's id chip ("DEAL-MHF", "J-3", "TASK-42"), the one style every surface
+ * draws it in: the record header's eyebrow, a peek's path, a list row, a picker option. A quiet
+ * outline chip (`rounded-chip`, 6px) in the muted ink with tabular figures, so ids line up. It is
+ * a `Badge` underneath: pass `render` for a link or a copy button.
+ *
+ * @example
+ * <RecordKey>DEAL-MHF</RecordKey>
+ * @example
+ * <RecordKey render={<a href="/deals/mhf" />}>DEAL-MHF</RecordKey>
+ */
+export function RecordKey({ className, ...props }: RecordKeyProps) {
+  return (
+    <Badge
+      variant="outline"
+      data-slot="record-key"
+      className={cn(
+        "shrink-0 font-medium text-muted-foreground tabular-nums",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

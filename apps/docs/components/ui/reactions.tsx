@@ -1,4 +1,4 @@
-// @vegastack reactions@0.166.1 sha256-HZKOGGLhmhs02feDjX41VrPnSl3WwQiE4DkRIXhiDes=
+// @vegastack reactions@0.166.1 sha256-VCpnqMQgtaBNVxznitLryTj9JjZZBlZDwgfdgsID7yY=
 
 "use client";
 
@@ -172,7 +172,7 @@ function ReactionPill({
             }`}
             onClick={() => void toggle()}
             className={cn(
-              "rounded-chip border-border bg-transparent tabular-nums shadow-none state-layer dark:border-border dark:bg-transparent",
+              "rounded-capsule border-border bg-transparent tabular-nums shadow-none state-layer dark:border-border dark:bg-transparent",
               "data-[reacted]:border-primary/25 data-[reacted]:bg-primary/8 data-[reacted]:hover:bg-primary/12 dark:data-[reacted]:border-primary/30 dark:data-[reacted]:bg-primary/12 dark:data-[reacted]:hover:bg-primary/16",
             )}
           />

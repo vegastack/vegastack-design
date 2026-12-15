@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-ZNX3sSg9CJtJQJbBI+Coqx6BE/pTrZnIdQ+xP8sq7cw=
+// @vegastack record-layout@0.166.1 sha256-Sc69PhRMlIOqkNMoPdgEgKDa31URYDS34JgnZwYll7s=
 
 "use client";
 
@@ -8,8 +8,10 @@ import { useRender } from "@base-ui/react/use-render";
 import {
   Bell,
   BellRing,
+  Check,
   ChevronRight,
   Globe,
+  Link2,
   Lock,
   PanelRight,
   Plus,
@@ -40,6 +42,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAnnouncer } from "@/components/ui/use-announcer";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   formatShortcut,
@@ -1060,7 +1063,10 @@ export function RecordPanelEmpty({
 export interface PageActionsProps {
   /** Who has access: one `MembersStack`. @default undefined */
   members?: React.ReactNode;
-  /** Share: one `PageShareButton` (it opens the `ShareDialog`). @default undefined */
+  /**
+   * Share: one `PageShareButton`, which always opens the `ShareDialog`; or, on a page with nothing
+   * to share but its address, one `PageCopyLinkButton` ("Copy link"). @default undefined
+   */
   share?: React.ReactNode;
   /** Watch, where the record has one: one `PageWatchToggle`. @default undefined */
   watch?: React.ReactNode;
@@ -1138,7 +1144,9 @@ export interface PageShareButtonProps extends Omit<
 
 /**
  * `PageShareButton` — Share in the page bar: a 28px ghost button with the access icon and "Share"
- * (the icon alone when the bar is narrow). Never holds avatars: who has access is the members slot.
+ * (the icon alone when the bar is narrow). It always opens the `ShareDialog` (who has access,
+ * invite, the link): a page with only a link to give uses `PageCopyLinkButton` instead, never a
+ * "Share" that copies. Never holds avatars: who has access is the members slot.
  *
  * @example
  * <PageShareButton onClick={() => setSharing(true)} />
@@ -1166,6 +1174,87 @@ export function PageShareButton({
       {icon}
       <ShellTopBarLabel>{label}</ShellTopBarLabel>
     </Button>
+  );
+}
+
+/** Props for `PageCopyLinkButton` — a ghost `Button`'s, less what the bar fixes. */
+export interface PageCopyLinkButtonProps extends Omit<
+  React.ComponentPropsWithRef<typeof Button>,
+  "variant" | "size" | "children" | "value"
+> {
+  /** The address to copy. @default the page's own address (`location.href`) */
+  href?: string;
+  /** Called with the address once it is on the clipboard (a toast, say). @default undefined */
+  onCopied?: (href: string) => void;
+  /** The name and the tooltip. @default "Copy link" */
+  label?: string;
+  /** Spoken, and the tooltip, once it has copied. @default "Link copied" */
+  copiedLabel?: string;
+}
+
+/**
+ * `PageCopyLinkButton` — the Share slot's control on a page with nothing to share but its address
+ * (a settings page, a report): a 28px ghost icon button named and tooltipped "Copy link" that
+ * copies the address, swaps its link for a check for a moment and says "Link copied". It never
+ * wears the "Share" label: Share opens the Share dialog.
+ *
+ * @example
+ * <PageActions share={<PageCopyLinkButton onCopied={() => toast.add({ title: "Link copied" })} />} />
+ */
+export function PageCopyLinkButton({
+  href,
+  onCopied,
+  label = "Copy link",
+  copiedLabel = "Link copied",
+  onClick,
+  className,
+  ...props
+}: PageCopyLinkButtonProps) {
+  const [copied, setCopied] = React.useState(false);
+  const { announce, Announcer } = useAnnouncer();
+  React.useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            data-slot="page-copy-link"
+            data-copied={copied ? "" : undefined}
+            aria-label={copied ? copiedLabel : label}
+            className={className}
+            onClick={async (event) => {
+              onClick?.(event);
+              if (event.defaultPrevented) return;
+              const url = href ?? window.location.href;
+              try {
+                await navigator.clipboard.writeText(url);
+              } catch {
+                // Denied or insecure: no false "copied".
+                return;
+              }
+              setCopied(true);
+              announce(copiedLabel);
+              onCopied?.(url);
+            }}
+            {...props}
+          />
+        }
+      >
+        {copied ? (
+          <Check aria-hidden className="motion-pop-in" />
+        ) : (
+          <Link2 aria-hidden />
+        )}
+        <Announcer />
+      </TooltipTrigger>
+      <TooltipContent>{copied ? copiedLabel : label}</TooltipContent>
+    </Tooltip>
   );
 }
 

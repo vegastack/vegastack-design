@@ -19,17 +19,17 @@ export function kpiCard(): ReactNode {
           text: "↑ 2.1 h",
           vs: "vs previous",
           direction: "up",
-          tone: "positive",
+          goodDirection: "up",
         }}
         basis="measured"
-        note="As of 02:10"
+        asOf="02:10"
         spark={TREND}
       />
     </Wrapper>
   );
 }
 
-/** The CO board's tiles: up good, up bad, watch, estimated, since a date, too little data. */
+/** The change line: up good, up bad, no better way, estimated, since a date, too little data. */
 export function kpiCardChange(): ReactNode {
   return (
     <Wrapper className="block p-4">
@@ -41,10 +41,10 @@ export function kpiCardChange(): ReactNode {
             text: "↑ 9",
             vs: "vs previous",
             direction: "up",
-            tone: "positive",
+            goodDirection: "up",
           }}
           basis="measured"
-          note="As of 02:10"
+          asOf="02:10"
           series={1}
           spark={[2, 7, 5, 10, 7]}
         />
@@ -55,22 +55,21 @@ export function kpiCardChange(): ReactNode {
             text: "↑ 6",
             vs: "vs previous",
             direction: "up",
-            tone: "negative",
+            goodDirection: "down",
           }}
           basis="measured"
-          note="As of 02:10"
+          asOf="02:10"
         />
         <KpiCard
-          label="Watch"
+          label="No better way"
           value="304"
           delta={{
             text: "↑ 17",
             vs: "vs previous",
             direction: "up",
-            tone: "warning",
           }}
           basis="measured"
-          note="As of 02:10"
+          asOf="02:10"
         />
         <KpiCard
           label="Estimated"
@@ -80,10 +79,9 @@ export function kpiCardChange(): ReactNode {
             text: "↑ 0.31 GB",
             vs: "vs previous",
             direction: "up",
-            tone: "neutral",
           }}
           basis="estimated"
-          note="As of 02:40"
+          asOf="02:40"
         />
         <KpiCard
           label="No comparison"
@@ -111,21 +109,21 @@ export function kpiCardGrid(): ReactNode {
         <KpiCard
           label="Runs"
           value="1,284"
-          delta={{ text: "↑ 12%", direction: "up", tone: "positive" }}
+          delta={{ text: "↑ 12%", direction: "up", goodDirection: "up" }}
           spark={TREND}
         />
         <KpiCard
           label="Success"
           value="97.8%"
           tone="success"
-          delta={{ text: "No change", direction: "flat", tone: "neutral" }}
+          delta={{ text: "No change", direction: "flat" }}
           spark={[97, 98, 97, 98, 98, 97, 98]}
         />
         <KpiCard
           label="Provider cost"
           value="$41.20"
           series={2}
-          delta={{ text: "↓ 8%", direction: "down", tone: "positive" }}
+          delta={{ text: "↓ 8%", direction: "down", goodDirection: "down" }}
           spark={[52, 49, 47, 46, 44, 43, 41]}
         />
         <KpiCard label="Median run" value="4.2 s" />
@@ -208,7 +206,11 @@ export function kpiCardLinked(): ReactNode {
         label="Failures"
         value="28"
         hint="Runs that ended in an error."
-        delta={{ text: "↑ 9 vs last week", direction: "up", tone: "negative" }}
+        delta={{
+          text: "↑ 9 vs last week",
+          direction: "up",
+          goodDirection: "down",
+        }}
         spark={[2, 3, 1, 4, 6, 5, 7]}
         linkRender={<a href="#runs-failed" />}
       />
@@ -228,6 +230,91 @@ export function kpiCardStates(): ReactNode {
     <Wrapper className="items-start gap-3">
       <KpiCard className="w-56" label="Runs" value="1,284" loading />
       <KpiCard className="w-56" label="Runs" value={null} empty="No runs yet" />
+    </Wrapper>
+  );
+}
+
+/**
+ * A dashboard row as the Analytics overview draws it: one range for every tile (the filter's),
+ * one "as of" rule, one sparkline hue, and each delta judged by the metric's good direction.
+ */
+export function kpiCardDashboard(): ReactNode {
+  return (
+    <Wrapper className="block bg-background p-4">
+      <KpiGrid className="w-full">
+        <KpiCard
+          label="Active people"
+          value="25"
+          hint="People who used the workspace in the range."
+          delta={{
+            text: "↑ 5",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "up",
+          }}
+          spark={[18, 22, 17, 24, 19, 23, 25]}
+        />
+        <KpiCard
+          label="Active spaces"
+          value="8"
+          delta={{
+            text: "↑ 2",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "up",
+          }}
+          spark={[5, 5, 6, 6, 6, 7, 8]}
+        />
+        <KpiCard
+          label="Tasks completed"
+          value="151"
+          range="Last 7 days"
+          delta={{
+            text: "↑ 29",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "up",
+          }}
+          spark={[12, 18, 14, 30, 22, 26, 29]}
+        />
+        <KpiCard
+          label="Hours recorded"
+          value="10.2"
+          unit="h"
+          delta={{
+            text: "No change",
+            vs: "vs previous",
+            direction: "flat",
+            goodDirection: "up",
+          }}
+          spark={[1, 2, 1.5, 2, 1, 1.4, 1.3]}
+        />
+        <KpiCard
+          label="Storage"
+          value="4.3"
+          unit="GB"
+          delta={{
+            text: "↑ 2.17 GB",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "none",
+          }}
+          basis="estimated"
+          asOf="7:00 AM"
+          spark={[2.1, 2.4, 2.9, 3.3, 3.8, 4.1, 4.3]}
+        />
+        <KpiCard
+          label="Failed runs"
+          value="3"
+          delta={{
+            text: "↓ 4",
+            vs: "vs previous",
+            direction: "down",
+            goodDirection: "down",
+          }}
+          spark={[7, 6, 5, 6, 4, 3, 3]}
+        />
+      </KpiGrid>
     </Wrapper>
   );
 }

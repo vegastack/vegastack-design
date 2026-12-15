@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-bWiAfHuje2tkv7/hLPYEnI4e/17+o8w9PI9h2Tpc3E8=
+// @vegastack status-picker@0.173.0 sha256-ULuhb1eiE0WMrnqzLqW2x7eQXeScPTy0A0lc8p6MMm8=
 
 "use client";
 
@@ -36,7 +36,7 @@ import {
  *
  * A status always reads as its group's glyph in the option's hue followed by its name: never a
  * filled pill, never a coloured word on its own. `StatusChip` draws it, `plain` in a sentence or a
- * cell, `chip` on a quiet tonal capsule where it stands alone (a card, a header). `StatusPicker` is
+ * cell, `chip` on a quiet tonal chip (6px, `rounded-chip`) in a panel, a row or a header. `StatusPicker` is
  * that look opening the workspace's statuses: grouped under their group names in the order the
  * status-group model gives (the same groups `StatusGroupEditor` edits), searchable, keys 1–9 for
  * the first nine, a check on the current one, and a disabled row that says why. Its trigger is the
@@ -112,20 +112,35 @@ const GLYPH_KEYS: ReadonlySet<string> = new Set([
 const glyphKey = (key: StatusOption["semanticKey"]) =>
   key && GLYPH_KEYS.has(key) ? (key as StatusSemanticKey) : undefined;
 
+/** A status's place among its group's statuses in `options`, so an ordered group fills by order. */
+function placeOf(
+  status: Pick<StatusOption, "group"> & { id?: string },
+  options: readonly StatusOption[],
+): { index: number; count: number } | undefined {
+  const peers = options.filter((o) => o.group === status.group);
+  const index = peers.findIndex((o) => o.id === status.id);
+  return index < 0 ? undefined : { index, count: peers.length };
+}
+
 /** A status's glyph, decorative beside its name. */
 function Glyph({
   status,
   size,
   label = "",
   animated,
+  place,
 }: {
   status: Pick<StatusOption, "group" | "semanticKey" | "hue">;
   size: "xs" | "sm";
   label?: string;
   animated?: boolean;
+  /** Its place in its group (`placeOf`): an ordered group's pie fills by it. */
+  place?: { index: number; count: number };
 }) {
   return (
     <StatusIcon
+      index={place?.index}
+      count={place?.count}
       group={status.group}
       semanticKey={glyphKey(status.semanticKey)}
       hue={status.hue ?? undefined}
@@ -142,7 +157,7 @@ export const statusChipVariants = cva(
     variants: {
       variant: {
         plain: "",
-        chip: "rounded-capsule bg-muted",
+        chip: "rounded-chip bg-muted",
       },
       size: {
         sm: "gap-1 text-xs",
@@ -166,7 +181,7 @@ export interface StatusChipProps extends Omit<
   status: Pick<StatusOption, "group" | "semanticKey" | "hue" | "label">;
   /**
    * `plain` — the glyph and the name inline, for a sentence, a cell or a property value. `chip` —
-   * the same on a quiet tonal capsule (`muted`, no border), for a status that stands alone on a
+   * the same on a quiet tonal chip (`muted`, no border, `rounded-chip`), for a status shown on a
    * card or in a header. Neither fills with the status colour: the glyph carries it.
    * @default "plain"
    */
@@ -441,6 +456,7 @@ export function StatusPicker({
             status={current ?? UNSET}
             size={glyphSize}
             label={current?.label ?? labels.placeholder}
+            place={current ? placeOf(current, options) : undefined}
           />
         </span>
       );
@@ -464,7 +480,11 @@ export function StatusPicker({
 
   const face = current ? (
     <>
-      <Glyph status={current} size={glyphSize} />
+      <Glyph
+        status={current}
+        size={glyphSize}
+        place={placeOf(current, options)}
+      />
       <span>{current.label}</span>
     </>
   ) : (
@@ -503,7 +523,15 @@ export function StatusPicker({
   ) : (
     <RecordChip
       variant={variant === "outline" ? "default" : "ghost"}
-      icon={current ? <Glyph status={current} size={glyphSize} /> : undefined}
+      icon={
+        current ? (
+          <Glyph
+            status={current}
+            size={glyphSize}
+            place={placeOf(current, options)}
+          />
+        ) : undefined
+      }
       value={current?.label}
       placeholder={labels.placeholder}
       aria-label={accessibleName}
@@ -514,7 +542,11 @@ export function StatusPicker({
   const children =
     render || trigger !== "chip" ? (
       trigger === "icon" && !render ? (
-        <Glyph status={current ?? UNSET} size={glyphSize} />
+        <Glyph
+          status={current ?? UNSET}
+          size={glyphSize}
+          place={current ? placeOf(current, options) : undefined}
+        />
       ) : (
         face
       )
@@ -593,7 +625,11 @@ export function StatusPicker({
                       data-slot="status-picker-item"
                       onSelect={() => pick(option)}
                     >
-                      <Glyph status={option} size="sm" />
+                      <Glyph
+                        status={option}
+                        size="sm"
+                        place={placeOf(option, options)}
+                      />
                       <span className="min-w-0 flex-1 truncate">
                         {option.label}
                       </span>

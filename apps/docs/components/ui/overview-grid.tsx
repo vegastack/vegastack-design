@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-4vCBjmtmH/TnBhCXBMHtT3lcNwYAAvJQM5fx32k8D6w=
+// @vegastack overview-grid@0.173.0 sha256-Fa8wlB7Ea2dRs98xvFKRJ47U0qUI7GLyGdsAGxNxWdM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -16,6 +16,7 @@ import { NotificationDot } from "@/components/ui/notification-dot";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { PreviewCard } from "@/components/ui/preview-card";
 import { RelativeTime } from "@/components/ui/relative-time";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
@@ -27,7 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  *
  * Every state is designed: `loading` holds the final layout's size with skeletons (no shift),
  * `empty` is a quiet tier-2 empty (a small dot-matrix mark, one sentence, one action), `no-access`
- * says why in one line, and more than `max` items (6) shows the first six and "All 14 spaces".
+ * says why in one line, and more than `max` items (6) shows the first six and "All spaces".
  *
  * Server-safe: `LivingCard`, `OverviewGrid` and their skeletons hold no state; `JoinRow` is the
  * client leaf (its optimistic Join and Undo).
@@ -93,11 +94,12 @@ export const OVERVIEW_WORDS: Record<
 };
 
 /**
- * The cards' grid (density): one column on a phone, two from 768px, three from 1280px; each card
- * takes its own height, so a quiet card stays short beside a live one.
+ * The cards' grid (density), by its own width: one column, two from 32.5rem, three once each card
+ * gets at least ~260px (50.75rem) — so a page squeezed by a panel drops a column. Each card takes
+ * its own height, so a quiet card stays short beside a live one.
  */
 const OVERVIEW_GRID =
-  "grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3";
+  "grid grid-cols-1 items-start gap-4 @min-[32.5rem]/overview-grid:grid-cols-2 @min-[50.75rem]/overview-grid:grid-cols-3";
 
 const MARK_OF: Record<OverviewKind, "people" | "tasks" | "agents"> = {
   space: "people",
@@ -360,7 +362,7 @@ export interface OverviewGridProps extends Omit<
   kind: OverviewKind;
   /** `cards` — your items as `LivingCard`s · `rows` — the rest as `JoinRow`s. @default "cards" */
   layout?: "cards" | "rows";
-  /** The section's heading. @default "Your spaces" (`rows`: "More spaces") */
+  /** The section's heading, drawn by `SectionHeader` with the count after it. @default "Your spaces" (`rows`: "More spaces") */
   title?: React.ReactNode;
   /** The heading's element. @default "h2" */
   titleAs?: "h2" | "h3";
@@ -369,7 +371,7 @@ export interface OverviewGridProps extends Omit<
    * tier-2 empty · `no-access` says why the person can't see them. @default "ready"
    */
   state?: "ready" | "loading" | "empty" | "no-access";
-  /** The most items shown; more show "All 14 spaces". @default 6 */
+  /** The most items shown; past it the header ends in "All spaces". @default 6 */
   max?: number;
   /** How many there are when the children are only the first page. @default the children's count */
   total?: number;
@@ -406,7 +408,7 @@ export function OverviewGrid({
   kind,
   layout = "cards",
   title,
-  titleAs: TitleTag = "h2",
+  titleAs = "h2",
   state = "ready",
   max = 6,
   total,
@@ -434,7 +436,7 @@ export function OverviewGrid({
       "data-slot": "overview-grid-all",
       className:
         "shrink-0 rounded-inline text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground",
-      children: `All ${count} ${words.many}`,
+      children: `All ${words.many}`,
     };
     allLink = linkRender ? (
       React.cloneElement(linkRender, linkProps)
@@ -517,18 +519,18 @@ export function OverviewGrid({
       data-layout={layout}
       data-state={state}
       aria-busy={state === "loading" || undefined}
-      className={cn("flex min-w-0 flex-col gap-3", className)}
+      className={cn(
+        "@container/overview-grid flex min-w-0 flex-col gap-3",
+        className,
+      )}
       {...props}
     >
-      <div className="flex min-h-7 min-w-0 items-center justify-between gap-4">
-        <TitleTag
-          data-slot="overview-grid-title"
-          className="min-w-0 truncate text-lg font-semibold text-foreground"
-        >
-          {title ?? (rows ? words.others : words.yours)}
-        </TitleTag>
-        {allLink}
-      </div>
+      <SectionHeader
+        title={title ?? (rows ? words.others : words.yours)}
+        count={state === "ready" && count > 0 ? count : undefined}
+        action={allLink}
+        headingLevel={titleAs}
+      />
       {body}
     </section>
   );

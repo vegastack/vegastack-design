@@ -1,4 +1,4 @@
-// @vegastack item@0.166.1 sha256-+Wmh5fRZrBk3cli0NvEbPUC9Dojogd5d4LTP9en2HEM=
+// @vegastack item@0.166.1 sha256-7JJFbkUyaIuXtNFH4WeigG+bMQerLjMVOEu6cceEcYs=
 
 "use client";
 
@@ -300,7 +300,12 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-actions"
-      className={cn("flex items-center gap-2", className)}
+      className={cn(
+        // LAY-27 (polish micro-craft 3): a row of several lines holds its trailing parts on the
+        // first line, centred in a 20px box, the same rule as the leading media.
+        "flex items-center gap-2 group-has-data-[slot=item-description]/item:h-5 group-has-data-[slot=item-description]/item:self-start",
+        className,
+      )}
       {...props}
     />
   );

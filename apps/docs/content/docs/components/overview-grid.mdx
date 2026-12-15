@@ -84,8 +84,8 @@ faces show only who is working now; the one line is what is going on, not a desc
 The preview shows who is working now; when nobody is, it shows the open work (`work`). With
 neither the card is quiet: no preview, just its mark, name, AI line and one Geist Pixel line
 ("Quiet · active 2d ago"), so it is visibly shorter. `needs` takes a count or the one thing to
-do. Cards take their own height; the grid is one column on a phone, two from 768px and three
-from 1280px.
+do. Cards take their own height; the grid follows its own width: one column, two from 520px,
+three once each card gets about 260px.
 
 <ComponentPreview
   name="overviewGridProjects"
@@ -135,7 +135,7 @@ One line that says why the person can't see them and what to do.
 
 ### Many
 
-Six show, then "All 14 spaces" links to the full list (`allHref`; `total` when the children are
+Six show; the `SectionHeader` carries the count ("Your spaces 14") and ends in "All spaces", which links to the full list (`allHref`; `total` when the children are
 only the first page).
 
 <ComponentPreview

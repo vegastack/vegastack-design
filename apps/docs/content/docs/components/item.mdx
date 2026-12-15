@@ -149,6 +149,16 @@ are done.
 
 <ComponentPreview name="itemChecklist" file="components/preview/item.tsx" />
 
+### Rows of several lines
+
+A row's leading icon sits on the title's first line, never centred on the whole block, and every
+line of text (the title, the description, a meta line) starts in one text column beside it: put the
+meta line in `ItemContent` (a second `ItemDescription` at `text-xs`), never in an `ItemFooter`, which
+spans the whole row and wraps under the icon. Trailing parts in `ItemActions` (a chevron, a count, a button) align to the
+first line by the same rule, in every row. Rows in a group are separated by space, not dividers.
+
+<ComponentPreview name="itemLines" file="components/preview/item.tsx" />
+
 ### Link rows in a group
 
 An `Item` rendered as a link or a button inside an `ItemGroup` keeps its own role: the `listitem`

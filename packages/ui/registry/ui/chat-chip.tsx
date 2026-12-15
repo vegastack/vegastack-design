@@ -1,4 +1,4 @@
-// @vegastack chat-chip@0.166.1 sha256-AXcdejXFhGM+F/9aS+dVKX1uVJahdc5p3U5hzlwDTPU=
+// @vegastack chat-chip@0.166.1 sha256-B6MPuBh7k2pfSZzdQ+OB/FFuT5V7pwOwtVxdMgcTG94=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -30,7 +30,7 @@ export interface ChatChipProps extends Omit<
 }
 
 const CHIP =
-  "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-chip border border-chat-hairline bg-chat-card px-2.5 text-xs text-muted-foreground tabular-nums [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:shrink-0";
+  "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-capsule border border-chat-hairline bg-chat-card px-2.5 text-xs text-muted-foreground tabular-nums [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:shrink-0";
 
 /**
  * A compact pill for background work and counts — "7 background commands done, 3 running ›" — on the

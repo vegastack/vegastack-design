@@ -281,8 +281,9 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/input-group",
-        "@vegastack/skeleton",
         "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/skeleton",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -370,6 +371,7 @@
         "@vegastack/skeleton",
         "@vegastack/toggle",
         "@vegastack/tooltip",
+        "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-platform"
       ],
@@ -14392,6 +14394,30 @@
       }
     },
     {
+      "name": "section-header",
+      "type": "registry:ui",
+      "title": "Section Header",
+      "description": "A section title row in a page or a panel: the title, an optional count in tabular figures, and an optional action right-aligned on the title line.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/section-header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/section-header.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
+        "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordAsideSection, RecordPanelSection) or an embedded block (BlockHeader).",
+        "version": "0.166.1"
+      }
+    },
+    {
       "name": "entry-list",
       "type": "registry:ui",
       "title": "Entry List",
@@ -14935,7 +14961,7 @@
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1"
       },
-      "registryDependencies": []
+      "registryDependencies": ["@vegastack/copy-button"]
     },
     {
       "name": "members-stack",
@@ -15172,10 +15198,13 @@
       "description": "One overlay API that is a centred Dialog from 768px up and a bottom Sheet with a drag handle and a safe-area footer below it — the same header, body and footer in both.",
       "categories": ["overlay"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/sheet",
         "@vegastack/use-mobile"
@@ -15932,6 +15961,7 @@
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
+        "@vegastack/section-header",
         "@vegastack/skeleton",
         "@vegastack/toast"
       ],
@@ -15999,6 +16029,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/section-header",
         "@vegastack/use-modal-inert"
       ],
       "files": [
@@ -16428,7 +16459,7 @@
       "description": "One plain line that says what changed in a period: a lead, each figure with its change in its tone, a muted tail and one action; stacks in a narrow container.",
       "categories": ["display"],
       "dependencies": ["@vegastack/design@^0.41.0"],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/stat"],
       "files": [
         {
           "path": "packages/ui/registry/ui/change-line.tsx",

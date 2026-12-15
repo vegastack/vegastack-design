@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-n8ob5wiqDm/kOKh5Rr4EIxIAgczX+5I2YKHjHwIaEiY=
+// @vegastack text-edit@0.170.0 sha256-Zz5yXBBcEbh3lyYoKZrtbqCCE/VmcaiyaU3RF94p7Ng=
 
 "use client";
 
@@ -3705,7 +3705,7 @@ const IMAGE_MENU_SLOT =
 const IMAGE_CAPTION =
   "mt-1.5 max-w-full text-sm leading-snug text-muted-foreground wrap-break-word select-text";
 const IMAGE_SIZE_LABEL =
-  "pointer-events-none absolute bottom-1.5 start-1/2 z-10 hidden -translate-x-1/2 rounded-chip bg-popover px-1.5 py-0.5 text-xs text-popover-foreground tabular-nums shadow-sm border border-popover-border surface-popup group-data-[resize-state=true]/image:block";
+  "pointer-events-none absolute bottom-1.5 start-1/2 z-10 hidden -translate-x-1/2 rounded-capsule bg-popover px-1.5 py-0.5 text-xs text-popover-foreground tabular-nums shadow-sm border border-popover-border surface-popup group-data-[resize-state=true]/image:block";
 const IMAGE_GUIDE =
   "pointer-events-none absolute top-0 bottom-0 z-10 w-0 border-s border-dashed border-border data-active:border-solid data-active:border-primary";
 

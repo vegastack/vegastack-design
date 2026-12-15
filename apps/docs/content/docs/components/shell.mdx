@@ -188,6 +188,15 @@ and a failed save shows an alert with a retry in the page.
 
 <ComponentPreview name="shellTopBar" file="components/preview/shell.tsx" />
 
+A separator in the bar is structural: the hairline before ▥ is drawn only when the bar holds a
+control before it and ▥ itself is there. An empty slot, or a slot whose portal target holds nothing,
+draws no divider, so the bar never ends in an orphan "|".
+
+<ComponentPreview
+  name="shellTopBarDivider"
+  file="components/preview/shell.tsx"
+/>
+
 ### Phones
 
 There is no rail, ▤ or global bar on a phone, so its top bar carries their jobs. At the top of a

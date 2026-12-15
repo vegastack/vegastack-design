@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-YifrerFcw/2pm5iwWbF3pmzo+Bs76w+Nui87u7EYJCc=
+// @vegastack markdown-view@0.166.1 sha256-+X5sf8ianoleAoS2z8+6EaF7ODGKhT8/GfeKfhxfhIY=
 
 "use client";
 
@@ -72,7 +72,7 @@ const LONG_PRESS_MS = 450;
 // keeps its height. Keyboard focus is `base.css`'s own background tint — no ring (FOC-13). The
 // `after:` box grows the hit area to 24px without moving the text (WCAG 2.5.8).
 const MARKER =
-  "h-4 min-w-4 rounded-chip bg-muted px-1.5 text-xs leading-none font-medium text-muted-foreground tabular-nums no-underline state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground after:absolute after:-inset-1.5";
+  "h-4 min-w-4 rounded-capsule bg-muted px-1.5 text-xs leading-none font-medium text-muted-foreground tabular-nums no-underline state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground after:absolute after:-inset-1.5";
 
 /**
  * `MarkdownCitationMarker` — the citation `MarkdownView` renders for a `[[n]]` marker when its
