@@ -35,11 +35,27 @@ const CORNER_ROLES = [
   "overlay",
   "tile",
 ] as const;
-const twMerge = extendTailwindMerge({
+// L17 (polish #1193): the edge-fade utilities each own the element's `mask-image` and scroll-driven
+// `animation`, so two never combine — the one that sorts later in the stylesheet won regardless of
+// order, and a call site could not turn a part's `scroll-fade-b` into `scroll-fade-y`. One class
+// group makes the later fade replace the earlier, like any other conflicting utility.
+const SCROLL_FADES = [
+  "scroll-fade",
+  ...["x", "y", "t", "b", "l", "r", "s", "e"].map(
+    (edge) => `scroll-fade-${edge}`,
+  ),
+  "scroll-area-fade-x",
+  "scroll-area-fade-y",
+  "scroll-area-fade-xy",
+];
+const twMerge = extendTailwindMerge<"scroll-fade">({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
       text: ["page-title"],
+    },
+    classGroups: {
+      "scroll-fade": SCROLL_FADES,
     },
   },
 });

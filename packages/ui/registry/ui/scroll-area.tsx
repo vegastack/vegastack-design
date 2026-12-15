@@ -1,4 +1,4 @@
-// @vegastack scroll-area@0.166.1 sha256-9cuusKhk3buNvzP52qPKH2CZjaYYjbzshySUzzz4h9o=
+// @vegastack scroll-area@0.166.1 sha256-QrqGAmeyMTDVneiKASx+Hzgh9j5x6gJTUux7S2beHF4=
 
 "use client";
 
@@ -16,7 +16,7 @@ function ScrollArea({
   viewportClassName,
   viewportRender,
   viewportProps,
-  fade = "none",
+  fade = "both",
   scrollbars = "vertical",
   overscroll = "contain",
   snap,
@@ -36,9 +36,11 @@ function ScrollArea({
   };
   /**
    * Scroll shadows (L17): the content fades out at an edge only while there is more past it, so
-   * a header above the list needs no border. `y` top and bottom, `x` start and end, `both`.
-   * Reads Base UI's `--scroll-area-overflow-*` distances, so it works in every browser.
-   * @default "none"
+   * a header above the list needs no border and a cut row always reads as "more". `both` fades
+   * whichever edges have content past them, on either axis; `y` or `x` limits it to one axis;
+   * `none` turns it off for a scroller that draws its own edge. Reads Base UI's
+   * `--scroll-area-overflow-*` distances, so it works in every browser.
+   * @default "both"
    */
   fade?: "none" | "x" | "y" | "both";
   /**

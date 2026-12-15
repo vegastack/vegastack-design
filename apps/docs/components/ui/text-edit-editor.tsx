@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-yy+qHsRrSXPqgSezJ2mcdMWjgLvYZF8yENeDz3YsAJs=
+// @vegastack text-edit@0.170.0 sha256-ddt0HFm+zsNM/s2MwBchLjpbytv2sz4ge4vVp2OVmtE=
 
 "use client";
 
@@ -1123,7 +1123,8 @@ function CodeLanguagePicker({
       >
         <Command>
           <CommandInput placeholder="Search languages…" />
-          <CommandList>
+          {/* L17: the language list runs past its height, so its edges fade where more is past. */}
+          <CommandList className="scroll-fade-y">
             <CommandEmpty>No language found.</CommandEmpty>
             {options.map(([id, name]) => (
               <CommandItem

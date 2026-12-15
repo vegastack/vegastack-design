@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.166.1 sha256-geiHyI6MpVPFPQFGX9E1Ui4FOq8EEuY0nDDrHGYevYk=
+// @vegastack recent-strip@0.166.1 sha256-YNSIkO0FbQxAWOU5+sPqGzGAG8RbjvLIEXTNknYSTAA=
 
 "use client";
 
@@ -316,7 +316,8 @@ function RecentStripList({
         onKeyDown={(event) => {
           if (STRIP_KEYS.has(event.key)) nav.handleKeyDown(event);
         }}
-        className="relative flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-fade-x scrollbar-none"
+        // L17: full-size edge fade within 16px of scroll, so a short overflow never cuts hard.
+        className="relative flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-fade-x [--scroll-fade-reveal:--spacing(4)] scrollbar-none"
       >
         {items.map((item, index) => {
           const itemProps = nav.getItemProps(index);
@@ -424,7 +425,7 @@ function RecentStripSkeleton({ count }: { count: number }) {
     <div
       data-slot="recent-strip-skeleton"
       aria-hidden="true"
-      className="flex min-w-0 shrink-0 gap-2 overflow-hidden"
+      className="relative flex min-w-0 shrink-0 scroll-fade-x gap-2 overflow-hidden"
     >
       {Array.from({ length: count }, (_, index) => (
         <div

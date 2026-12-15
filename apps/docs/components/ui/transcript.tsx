@@ -1,4 +1,4 @@
-// @vegastack transcript@0.166.1 sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0=
+// @vegastack transcript@0.166.1 sha256-GvcvcCSZX8kFOmShpxVI6Oo712PoO2btWsl382UqS4c=
 
 "use client";
 
@@ -1459,6 +1459,10 @@ export function TranscriptList({
       <MessageScrollerViewport
         ref={viewportRef}
         aria-label={label}
+        // L17: a transcript scrolled to a quote has lines above it too, so it fades at both ends
+        // (the viewport's own `scroll-fade-b` fades only the bottom); each edge only while more is
+        // past it, at full size within 16px, so a row scrolled a few px under the top still fades.
+        className="scroll-fade-y [--scroll-fade-reveal:--spacing(4)]"
         onWheel={pause}
         onTouchMove={pause}
         onPointerDown={(event) => {

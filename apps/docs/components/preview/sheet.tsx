@@ -264,7 +264,8 @@ export function sheetScrollingBody(): ReactNode {
               The body scrolls; the header and the footer stay put.
             </SheetDescription>
           </SheetHeader>
-          <SheetBody>
+          {/* L17: the body fades at the edge its fields run past, so a cut field reads as "more". */}
+          <SheetBody className="scroll-fade-y">
             <FieldGroup>
               {Array.from({ length: 10 }, (_, index) => (
                 <Field key={index}>

@@ -84,7 +84,10 @@ export function threadMessageJump(): ReactNode {
       <div className="w-full max-w-md">
         <MessageScrollerProvider defaultScrollPosition="start">
           <MessageScroller className="h-64 rounded-block border border-border">
-            <MessageScrollerViewport aria-label="Thread" className="p-4">
+            <MessageScrollerViewport
+              aria-label="Thread"
+              className="scroll-fade-y p-4"
+            >
               <MessageScrollerContent className="gap-3">
                 {Array.from({ length: 16 }, (_, i) => (
                   <Fragment key={i}>
