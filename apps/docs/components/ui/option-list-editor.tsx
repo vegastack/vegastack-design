@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.169.0 sha256-8uFMWTVOTiOpHTmqtYEfaAtEJzzpzt/mW5Xik+9Xadk=
+// @vegastack option-list-editor@0.169.0 sha256-77Fx6JqTET1YMCavRqP/UASNnxpa8rL63ZTwf8PPJnM=
 
 "use client";
 
@@ -396,7 +396,8 @@ export function OptionListEditor({
     window.setTimeout(() =>
       row
         ?.querySelector<HTMLElement>(
-          'button[data-slot="option-list-editor-marker"]',
+          // The row's colour button: its marker, or with `colourAt="end"` its swatch.
+          'button[data-slot="option-list-editor-marker"], button[data-slot="option-list-editor-swatch"]',
         )
         ?.focus(),
     );
@@ -502,7 +503,7 @@ export function OptionListEditor({
     option.note == null ? null : (
       <span
         data-slot="option-list-editor-note"
-        className="min-w-0 shrink truncate text-xs whitespace-nowrap text-muted-foreground"
+        className="min-w-0 max-w-2/5 shrink truncate text-xs whitespace-nowrap text-muted-foreground"
       >
         {option.note}
       </span>
