@@ -211,14 +211,30 @@ export function agentActivitySizes(): ReactNode {
         <AgentActivity state="working" label="Searching the web" />
       </div>
       <div className="flex items-center gap-6">
-        <AgentActivity size="face" state="thinking" agent={ledger} />
-        <AgentActivity size="face" state="working" agent={scout} />
         <AgentActivity
           size="face"
+          surface="var(--card)"
+          state="thinking"
+          agent={ledger}
+        />
+        <AgentActivity
+          size="face"
+          surface="var(--card)"
+          state="working"
+          agent={scout}
+        />
+        <AgentActivity
+          size="face"
+          surface="var(--card)"
           state="needs-you"
           agent={{ name: "Atlas" }}
         />
-        <AgentActivity size="face" state="idle" agent={{ name: "Iris" }} />
+        <AgentActivity
+          size="face"
+          surface="var(--card)"
+          state="idle"
+          agent={{ name: "Iris" }}
+        />
       </div>
     </Wrapper>
   );
@@ -291,6 +307,7 @@ export function characterSidebar(): ReactNode {
               icon={
                 <AgentActivity
                   size="face"
+                  surface="var(--card)"
                   state="working"
                   agent={ledger}
                   faceSize={16}
@@ -304,6 +321,7 @@ export function characterSidebar(): ReactNode {
               icon={
                 <AgentActivity
                   size="face"
+                  surface="var(--card)"
                   state="needs-you"
                   agent={scout}
                   faceSize={16}
