@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-K9I7YmEzvAneJyJfPPNhWNhzTlNBzkOTSK6Lxth5+oQ=
+// @vegastack overview-grid@0.173.0 sha256-u0+8fK9ByW5ItSPYOs7VS99172rTs0WlrOVLkpxQNmk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -329,6 +329,7 @@ export function LivingCard({
   const agentWorking = agent
     ? now != null
     : working.some((person) => person.kind === "agent");
+  // An agent says it is working once, in its band; a space or project beside its name.
   const live = agentWorking || (!agent && working.length > 0);
 
   let life: React.ReactNode = null;
@@ -344,7 +345,7 @@ export function LivingCard({
               <span
                 key={person.id ?? index}
                 className={cn(
-                  "rounded-full ring-2 ring-surface not-first:-ms-1.5",
+                  "rounded-full ring-2 ring-surface not-first:-ms-1",
                   PERSON_AVATAR_STACK_ITEM,
                 )}
               >
@@ -451,7 +452,7 @@ export function LivingCard({
       }
       href={href}
       linkRender={linkRender}
-      live={live}
+      live={live && !agent}
       liveLabel={agentWorking ? "An agent is working" : "Working now"}
       titleAs={titleAs}
       description={brief ?? null}
