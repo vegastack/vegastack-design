@@ -9,7 +9,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="group/record-row flex w-full max-w-md items-center gap-2 rounded-item px-2 py-1.5 hover:bg-accent">
+    <div className="group/record-row flex w-full max-w-md items-center gap-2 rounded-item px-2 py-1.5 state-layer">
       <FileText aria-hidden className="size-4 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate text-sm">{title}</span>
       {children}
