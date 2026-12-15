@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-q9TF8tW6+m77ZbytPgefIGmhPzCmzvjp2JTOM33xaa0=
+// @vegastack responsive-dialog@0.166.1 sha256-j6U/PN9iDk7LjbY1ImNtVvjX0dqQ2ZiRW183SUkoEkA=
 
 "use client";
 
@@ -318,6 +318,30 @@ export function ResponsiveDialogFooter({
  * the record goes to the record page, and what is optional folds behind a one-line "Add …".
  * ----------------------------------------------------------------------------------------------*/
 
+/**
+ * Whether a scroller has content below its bottom edge, kept current on scroll and on any resize
+ * of the scroller or its children (a folded group opening). Returns a callback ref and the flag.
+ */
+function useContentBelow(): [(node: HTMLElement | null) => void, boolean] {
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
+  const [below, setBelow] = React.useState(false);
+  React.useEffect(() => {
+    if (!node) return;
+    const measure = () =>
+      setBelow(node.scrollTop + node.clientHeight < node.scrollHeight - 1);
+    measure();
+    node.addEventListener("scroll", measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    for (const child of Array.from(node.children)) observer.observe(child);
+    return () => {
+      node.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
+  }, [node]);
+  return [setNode, below];
+}
+
 /** Props accepted by `FormDialog`. */
 export interface FormDialogProps extends Omit<
   ResponsiveDialogProps,
@@ -377,6 +401,7 @@ export function FormDialog({
   children,
   ...props
 }: FormDialogProps) {
+  const [bodyRef, contentBelow] = useContentBelow();
   return (
     <ResponsiveDialog {...props}>
       {trigger ? (
@@ -405,10 +430,16 @@ export function FormDialog({
             ) : null}
           </ResponsiveDialogHeader>
           <ResponsiveDialogBody
+            ref={bodyRef}
             data-slot="form-dialog-body"
-            className="flex flex-col gap-5 py-1"
+            data-content-below={contentBelow ? "" : undefined}
+            className="group/form-body flex flex-col gap-5 py-1"
           >
             {children}
+            {/* The body is the one scroller and ends where the footer starts. While there is more
+                below, a hairline and a soft shadow mark its bottom edge (L17), so nothing reads as
+                sitting under the footer. */}
+            <FormDialogEdge />
           </ResponsiveDialogBody>
           <ResponsiveDialogFooter data-slot="form-dialog-footer">
             {footerStart ? (
@@ -430,6 +461,25 @@ export function FormDialog({
         </form>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
+  );
+}
+
+/**
+ * The scroll edge at the bottom of a `FormDialog`'s body: a zero-height sticky line at the visible
+ * bottom, full bleed, shown while the body has more content below.
+ */
+function FormDialogEdge() {
+  return (
+    <div
+      aria-hidden
+      data-slot="form-dialog-edge"
+      // `-mt-5` cancels the body's gap, so the edge adds no height at the end of the content;
+      // `-bottom-1` cancels the body's 4px bottom padding, so the line sits on the body's very
+      // bottom and nothing shows between it and the footer.
+      className="pointer-events-none sticky -bottom-1 -mx-4 -mt-5 h-0 shrink-0"
+    >
+      <span className="absolute inset-x-0 bottom-0 h-3 border-b border-border bg-linear-to-t from-foreground/6 to-transparent opacity-0 transition-opacity duration-quick ease-standard group-data-content-below/form-body:opacity-100" />
+    </div>
   );
 }
 

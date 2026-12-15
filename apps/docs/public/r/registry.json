@@ -18638,7 +18638,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-q9TF8tW6+m77ZbytPgefIGmhPzCmzvjp2JTOM33xaa0="
+        "integrity": "sha256-j6U/PN9iDk7LjbY1ImNtVvjX0dqQ2ZiRW183SUkoEkA="
       }
     },
     {
