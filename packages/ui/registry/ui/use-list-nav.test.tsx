@@ -1,8 +1,6 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { useListNav, type UseListNavOptions } from "./use-list-nav";
 
 function Grid({
@@ -185,15 +183,6 @@ test("unhandled keys pass through (no preventDefault)", async () => {
   });
   first.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(false);
-});
-
-test("no a11y violations — roving grid harness", async () => {
-  const screen = await render(
-    <div role="toolbar" aria-label="Items">
-      <Grid count={6} columns={3} />
-    </div>,
-  );
-  await expectNoA11yViolations(screen.container);
 });
 
 // Category sections can end before the final column; Down must follow the visual row.

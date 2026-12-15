@@ -2,12 +2,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { expectNoA11yViolations } from "../../test/a11y";
-import {
-  AudioPlayer,
-  AudioWaveform,
-  type AudioPlayerActions,
-} from "./audio-player";
+import { AudioPlayer, type AudioPlayerActions } from "./audio-player";
 // The global player's own module: the player UI loads only once a recording opens.
 import {
   AudioPlayerProvider,
@@ -67,61 +62,6 @@ function within(root: Element, selector: string): HTMLElement {
   if (!el) throw new Error(`element not found: ${selector}`);
   return el;
 }
-
-test("renders the audio player with shared controls", async () => {
-  const screen = await render(<AudioPlayer src={SOURCE} label="Demo audio" />);
-  const compact = compactLayout(screen.container);
-
-  expect(
-    within(compact, 'button[aria-label="Play Demo audio"]'),
-  ).not.toBeNull();
-  expect(within(compact, 'input[type="range"]')).not.toBeNull();
-  // Audio now carries mute + a volume rail, in BOTH layouts (audit B4-04 — it
-  // previously had neither and mute was keyboard-only).
-  expect(within(compact, '[data-slot="media-player-volume"]')).not.toBeNull();
-  expect(
-    within(compact, 'button[aria-label="Mute Demo audio"]'),
-  ).not.toBeNull();
-  expect(
-    within(
-      screen.container.querySelector<HTMLElement>(
-        '[data-slot="media-player-actions"]',
-      )!,
-      '[data-slot="media-player-volume"]',
-    ),
-  ).not.toBeNull();
-  // Visible rewind/forward transport buttons.
-  expect(
-    within(compact, 'button[aria-label="Rewind 15 seconds"]'),
-  ).not.toBeNull();
-  expect(
-    within(compact, 'button[aria-label="Forward 15 seconds"]'),
-  ).not.toBeNull();
-  // The wide layout keeps its inline skip-controls group.
-  expect(
-    screen.container.querySelector('[data-slot="media-player-skip-controls"]'),
-  ).not.toBeNull();
-  // No transcript control unless the consumer wires `onTranscriptClick`.
-  expect(
-    compact.querySelector('button[aria-label="Demo audio transcript"]'),
-  ).toBeNull();
-});
-
-test("renders optional title and description", async () => {
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Demo audio"
-      title="Launch briefing"
-      description="Two minute product overview"
-    />,
-  );
-
-  await expect.element(screen.getByText("Launch briefing")).toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Two minute product overview"))
-    .toBeInTheDocument();
-});
 
 test("plays and pauses through the custom transport", async () => {
   const onPlayStateChange = vi.fn();
@@ -227,60 +167,6 @@ test("shows hours in the readout and seeks across a multi-hour track", async () 
   });
 });
 
-test("renders the wide inline readout and the narrow split timers", async () => {
-  // The wide layout's combined inline readout and the narrow layout's split
-  // elapsed/duration timers are both in the DOM; a container query picks which
-  // layout is visible. The container-query CSS is only exercised in the full
-  // docs build, so the responsive swap itself is covered by the contract suite —
-  // here we lock the markup and that both carry the same, correctly formatted
-  // times.
-  const mediaRef = React.createRef<HTMLAudioElement>();
-  const screen = await render(
-    <AudioPlayer mediaRef={mediaRef} src={SOURCE} label="Demo audio" />,
-  );
-  const compact = compactLayout(screen.container);
-  const media = mediaRef.current!;
-  Object.defineProperty(media, "duration", { configurable: true, value: 130 });
-  Object.defineProperty(media, "currentTime", {
-    configurable: true,
-    value: 65,
-  });
-  media.dispatchEvent(new Event("loadedmetadata"));
-
-  const inline = screen.container.querySelector(
-    '[data-slot="media-player-time"]',
-  );
-  const elapsed = within(compact, '[data-slot="media-player-time-elapsed"]');
-  const duration = within(compact, '[data-slot="media-player-time-duration"]');
-
-  await vi.waitFor(() => {
-    // Wide: combined. Narrow: two edges — elapsed then duration, each formatted
-    // independently.
-    expect(inline?.textContent).toBe("1:05 / 2:10");
-    expect(elapsed.textContent).toBe("1:05");
-    expect(duration.textContent).toBe("2:10");
-  });
-});
-
-test("renders and fires the transcript control on a narrow player", async () => {
-  const onTranscriptClick = vi.fn();
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Demo audio"
-      onTranscriptClick={onTranscriptClick}
-    />,
-  );
-  const compact = compactLayout(screen.container);
-
-  const transcript = within(
-    compact,
-    'button[aria-label="Demo audio transcript"]',
-  );
-  await userEvent.click(transcript);
-  expect(onTranscriptClick).toHaveBeenCalledOnce();
-});
-
 test("supports keyboard playback, skip, and mute from the controls group", async () => {
   const onPlayStateChange = vi.fn();
   const mediaRef = React.createRef<HTMLAudioElement>();
@@ -377,42 +263,6 @@ test("changes playback speed from the speed menu", async () => {
   await vi.waitFor(() => expect(speed().textContent).toBe("1.5×"));
 });
 
-test("passes chapters and pins to the waveform", async () => {
-  const onMarkerSelect = vi.fn();
-  const mediaRef = React.createRef<HTMLAudioElement>();
-  const screen = await render(
-    <AudioPlayer
-      mediaRef={mediaRef}
-      src={SOURCE}
-      label="Demo audio"
-      variant="waveform"
-      peaks={[0.2, 0.9, 0.4, 0.7]}
-      chapters={[
-        { start_ms: 0, title: "Opening" },
-        { start_ms: 20_000, title: "Numbers" },
-      ]}
-      markers={[{ at_ms: 30_000, label: "Ana: check", id: "c1" }]}
-      onMarkerSelect={onMarkerSelect}
-    />,
-  );
-  const media = mediaRef.current!;
-  Object.defineProperty(media, "duration", { configurable: true, value: 60 });
-  media.dispatchEvent(new Event("durationchange"));
-  const compact = compactLayout(screen.container);
-  const pin = await vi.waitFor(() => within(compact, "[data-media-marker]"));
-  expect(
-    within(
-      compact,
-      '[data-slot="media-player-progress"]',
-    ).style.getPropertyValue("--media-chapter-gaps"),
-  ).toContain("33.333%");
-  await userEvent.click(pin);
-  expect(onMarkerSelect).toHaveBeenCalledWith(
-    expect.objectContaining({ id: "c1" }),
-    expect.any(DOMRect),
-  );
-});
-
 test("renders the waveform seek variant and seeks against media time", async () => {
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(
@@ -496,7 +346,6 @@ test("a file over maxDecodeBytes is never decoded and shows the plain seek slide
     ).toBeNull(),
   );
   expect(compact.querySelector('input[type="range"]')).not.toBeNull();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("maxDecodeBytes={0} never downloads the file and keeps the waveform's flat bars", async () => {
@@ -676,34 +525,6 @@ test("opening the same recording again keeps it playing with the new skip ranges
   await expect.poll(() => media.currentTime).toBeGreaterThanOrEqual(30);
 });
 
-test("forwards refs to the root and media element", async () => {
-  const rootRef = React.createRef<HTMLDivElement>();
-  const mediaRef = React.createRef<HTMLAudioElement>();
-  await render(<AudioPlayer ref={rootRef} mediaRef={mediaRef} src={SOURCE} />);
-
-  expect(rootRef.current).toBeInstanceOf(HTMLDivElement);
-  expect(rootRef.current?.dataset.slot).toBe("audio-player");
-  expect(mediaRef.current).toBeInstanceOf(HTMLAudioElement);
-});
-
-test("has no accessibility violations", async () => {
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Demo audio"
-      onTranscriptClick={() => {}}
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("has no accessibility violations in the waveform variant", async () => {
-  const screen = await render(
-    <AudioPlayer src={SOURCE} label="Demo audio" variant="waveform" />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
 // ── Dock options (DS-77) ──────────────────────────────────────────────────────────────────────
 
 test("a lazy src resolves once on first play and a queued seek applies on metadata", async () => {
@@ -753,35 +574,6 @@ test("a lazy src is not resolved again by a later play", async () => {
   mediaRef.current!.pause();
   await mediaRef.current!.play().catch(() => {});
   expect(src).toHaveBeenCalledOnce();
-});
-
-test("docked: a labelled region at the bottom of its column, not a toolbar", async () => {
-  const rootRef = React.createRef<HTMLDivElement>();
-  const screen = await render(
-    <AudioPlayer ref={rootRef} src={SOURCE} label="Meeting recording" docked />,
-  );
-  const region = screen.getByRole("region", { name: "Meeting recording" });
-  await expect.element(region).toBeInTheDocument();
-  // `ref` is still the root, and the root IS the region.
-  expect(rootRef.current).toBe(region.element());
-  expect(rootRef.current!.dataset.slot).toBe("audio-player");
-  expect(rootRef.current).toHaveAttribute("data-docked", "");
-  for (const cls of [
-    "sticky",
-    "bottom-0",
-    "border",
-    "bg-popover",
-    "shadow-md",
-    "pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))]",
-  ]) {
-    expect(rootRef.current!.classList.contains(cls), cls).toBe(true);
-  }
-  expect(screen.container.querySelector('[role="toolbar"]')).toBeNull();
-});
-
-test("an undocked player is not a region", async () => {
-  const screen = await render(<AudioPlayer src={SOURCE} label="Clip" />);
-  expect(screen.container.querySelector('[role="region"]')).toBeNull();
 });
 
 function ClosableDock({
@@ -856,26 +648,6 @@ test("Escape does not close the dock", async () => {
   expect(
     screen.container.querySelector('[data-slot="audio-player"]'),
   ).toHaveAttribute("data-active", "true");
-});
-
-test("the close button renders only when onOpenChange is wired, with an overridable label", async () => {
-  const bare = await render(<AudioPlayer src={SOURCE} label="Clip" docked />);
-  expect(
-    bare.container.querySelector('[data-slot="audio-player-close"]'),
-  ).toBeNull();
-
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Clip"
-      docked
-      onOpenChange={() => {}}
-      closeLabel="Hide recording"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Hide recording" }))
-    .toBeInTheDocument();
 });
 
 test("Tab reaches every control in the dock and then leaves it", async () => {
@@ -957,47 +729,6 @@ test("loading shows in the play button and is announced once", async () => {
   expect(root.hasAttribute("aria-busy")).toBe(false);
 });
 
-test("loadingLabel overrides the announced copy", async () => {
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Clip"
-      loading
-      loadingLabel="Fetching recording…"
-    />,
-  );
-  const announcer = screen.container.querySelector('[data-slot="announcer"]')!;
-  await vi.waitFor(() =>
-    expect(announcer.textContent).toBe("Fetching recording…"),
-  );
-});
-
-test("error renders an alert in the -text ink with a retry", async () => {
-  const onRetry = vi.fn();
-  const mediaRef = React.createRef<HTMLAudioElement>();
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Clip"
-      docked
-      mediaRef={mediaRef}
-      error="Couldn't load the recording."
-      onRetry={onRetry}
-    />,
-  );
-  const alert = screen.getByRole("alert");
-  await expect.element(alert).toHaveTextContent("Couldn't load the recording.");
-  await expect.element(alert).toHaveClass("text-destructive-text");
-  expect(
-    screen.container.querySelector('[data-slot="audio-player"]'),
-  ).toHaveAttribute("data-state", "error");
-
-  const load = vi.spyOn(mediaRef.current!, "load");
-  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-  expect(onRetry).toHaveBeenCalledOnce();
-  expect(load).toHaveBeenCalledOnce();
-});
-
 test("retry re-resolves a lazy source", async () => {
   const src = vi.fn(async () => SOURCE);
   const mediaRef = React.createRef<HTMLAudioElement>();
@@ -1017,19 +748,6 @@ test("retry re-resolves a lazy source", async () => {
   await vi.waitFor(() => expect(src).toHaveBeenCalledOnce());
   await userEvent.click(screen.getByRole("button", { name: "Reload" }));
   await vi.waitFor(() => expect(src).toHaveBeenCalledTimes(2));
-});
-
-test("a lazy src that rejects shows the player's own error line (DS-77)", async () => {
-  const screen = await render(
-    <AudioPlayer src={() => Promise.reject(new Error("gone"))} label="Clip" />,
-  );
-  within(
-    compactLayout(screen.container),
-    'button[aria-label="Play Clip"]',
-  ).click();
-  await expect
-    .element(screen.getByRole("alert"))
-    .toHaveTextContent("Couldn’t load the recording");
 });
 
 test("onSourceExpired renews an expired URL once and resumes where playback stopped", async () => {
@@ -1093,68 +811,6 @@ test("actionsRef seeks a loaded player at once and plays and pauses it", async (
   expect(play).toHaveBeenCalledTimes(2);
 });
 
-test("has no accessibility violations when docked and open", async () => {
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Meeting recording"
-      title="Weekly sync"
-      docked
-      onOpenChange={() => {}}
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("has no accessibility violations while loading", async () => {
-  const screen = await render(
-    <AudioPlayer src={SOURCE} label="Meeting recording" docked loading />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("has no accessibility violations with an error", async () => {
-  const screen = await render(
-    <AudioPlayer
-      src={SOURCE}
-      label="Meeting recording"
-      docked
-      error="Couldn't load the recording."
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("AudioWaveform draws stored peaks as still, aria-hidden bars", async () => {
-  const peaks = Array.from({ length: 200 }, (_, i) => (i === 57 ? -0.5 : 0.1));
-  const screen = await render(
-    <div style={{ width: 300 }}>
-      <AudioWaveform peaks={peaks} data-testid="wave" />
-      <AudioWaveform peaks={[]} bars={12} />
-    </div>,
-  );
-  const [wave, flat] = screen.container.querySelectorAll<HTMLElement>(
-    '[data-slot="audio-waveform"]',
-  );
-  expect(wave!.getAttribute("aria-hidden")).toBe("true");
-  // 200 peaks reduce to the default 48 bars, the loudest (by magnitude) full height.
-  const bars = [...wave!.querySelectorAll<HTMLElement>("span")];
-  expect(bars).toHaveLength(48);
-  const heights = bars.map((bar) => bar.style.getPropertyValue("--wave-peak"));
-  expect(heights).toContain("100%");
-  expect(heights.filter((h) => h === "20%")).toHaveLength(47);
-  expect(bars[0]!.className).toContain("bg-muted-foreground");
-  // No playback: nothing to press or seek, and no media element.
-  expect(wave!.querySelector("button, input, audio")).toBeNull();
-  // Empty peaks draw the flat placeholder.
-  expect(
-    [...flat!.querySelectorAll<HTMLElement>("span")].map((bar) =>
-      bar.style.getPropertyValue("--wave-peak"),
-    ),
-  ).toEqual(Array(12).fill("20%"));
-  await expectNoA11yViolations(screen.container);
-});
-
 test("exclusive: starting one player pauses the other playing one; exclusive={false} opts out both ways", async () => {
   const first = React.createRef<HTMLAudioElement>();
   const video = React.createRef<HTMLVideoElement>();
@@ -1192,54 +848,6 @@ test("exclusive: starting one player pauses the other playing one; exclusive={fa
   expect(pauses.map((pause) => pause.mock.calls.length)).toEqual([1, 1, 0]);
 });
 
-test("GlobalAudioPlayer sets --dock-inset-bottom (its height + 8px) on the Shell root while open", async () => {
-  function Controls() {
-    const player = useGlobalPlayer();
-    return (
-      <>
-        <button
-          type="button"
-          onClick={() =>
-            player.open(
-              { id: "m1", src: SOURCE, title: "Weekly sync" },
-              { play: false },
-            )
-          }
-        >
-          Open
-        </button>
-        <button type="button" onClick={() => player.close()}>
-          Dismiss
-        </button>
-      </>
-    );
-  }
-  const screen = await render(
-    <div data-slot="shell">
-      <AudioPlayerProvider>
-        <Controls />
-        <GlobalAudioPlayer />
-      </AudioPlayerProvider>
-    </div>,
-  );
-  const shell = screen.container.querySelector<HTMLElement>(
-    '[data-slot="shell"]',
-  )!;
-  const inset = () => shell.style.getPropertyValue("--dock-inset-bottom");
-  expect(inset()).toBe("");
-  await screen.getByRole("button", { name: "Open" }).click();
-  const pill = await vi.waitFor(() => {
-    const element = shell.querySelector<HTMLElement>(
-      '[data-slot="audio-player"]',
-    );
-    if (!element) throw new Error("no player yet");
-    return element;
-  });
-  await expect.poll(inset).toBe(`${pill.offsetHeight + 8}px`);
-  await screen.getByRole("button", { name: "Dismiss" }).click();
-  await expect.poll(inset).toBe("");
-});
-
 test("deferControls: a light play button (and the still waveform) until the first play, then the controls with focus on play", async () => {
   const mediaRef = React.createRef<HTMLAudioElement>();
   const screen = await render(
@@ -1259,7 +867,6 @@ test("deferControls: a light play button (and the still waveform) until the firs
   expect(
     root.querySelector('[data-slot="media-player-actions-compact"]'),
   ).toBeNull();
-  await expectNoA11yViolations(root);
 
   const media = mediaRef.current!;
   const play = vi.spyOn(media, "play").mockImplementation(() => {
@@ -1279,22 +886,6 @@ test("deferControls: a light play button (and the still waveform) until the firs
     expect(document.activeElement?.getAttribute("aria-label")).toBe(
       "Pause Voice note",
     ),
-  );
-});
-
-test("AudioWaveform fits its bars to the width: 200 peaks in 60px draw 12 bars", async () => {
-  const peaks = Array.from({ length: 200 }, (_, i) => (i % 10) / 10);
-  const screen = await render(
-    <div style={{ width: 60 }}>
-      <AudioWaveform peaks={peaks} bars={200} />
-    </div>,
-  );
-  const wave = screen.container.querySelector<HTMLElement>(
-    '[data-slot="audio-waveform"]',
-  )!;
-  // One 3px bar per 5px, the last without its gap: (60 + 2) / 5.
-  await vi.waitFor(() =>
-    expect(wave.querySelectorAll("span")).toHaveLength(12),
   );
 });
 

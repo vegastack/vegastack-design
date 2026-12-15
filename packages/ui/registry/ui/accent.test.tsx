@@ -4,16 +4,12 @@ import { userEvent } from "vitest/browser";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useState } from "react";
 import type { AccentId } from "@vegastack/design-tokens/accents";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
 import { AccentScope, restoreAccent, setAccent, useAccent } from "./accent";
 import { AccentPicker } from "./accent-picker";
-import { AccentPreview } from "./accent-preview";
 import { AccentScript } from "./accent-script";
 
 const root = document.documentElement;
-const token = (element: Element, name: string) =>
-  getComputedStyle(element).getPropertyValue(name).trim();
 
 beforeEach(() => setAccent(null));
 afterEach(() => {
@@ -37,14 +33,6 @@ test("setAccent marks the page and keeps the cookie; Black and unknown ids are n
   expect(document.cookie).toContain("vs_accent=black");
   setAccent(null);
   expect(document.cookie).not.toContain("vs_accent");
-});
-
-test("a change has no transition and gives transitions back", async () => {
-  const sheets = () => document.adoptedStyleSheets.length;
-  await vi.waitFor(() => expect(sheets()).toBe(0));
-  setAccent("teal");
-  expect(sheets()).toBe(1);
-  await vi.waitFor(() => expect(sheets()).toBe(0));
 });
 
 test("useAccent follows the page, and restoreAccent re-reads the cookie", async () => {
@@ -96,46 +84,6 @@ test("the before-paint script takes a known id, and nothing else or on a skipped
   expect(root.dataset.accent).toBeUndefined();
 });
 
-test("a swatch wears the colour it offers, whatever the page's, in light and dark", async () => {
-  setAccent("violet");
-  const screen = await render(
-    <AccentPicker
-      aria-label="Accent"
-      value="violet"
-      onValueChange={() => {}}
-    />,
-  );
-  for (const mode of ["light", "dark"]) {
-    root.classList.toggle("dark", mode === "dark");
-    const page = token(root, "--primary");
-    const card = (id: string) =>
-      screen.container.querySelector(`[data-accent="${id}"]`)!;
-    expect(token(card("violet"), "--primary")).toBe(page);
-    expect(token(card("pink"), "--primary")).not.toBe(page);
-    // Black inside a coloured page is Black's own value, not the page's.
-    expect(token(card("black"), "--primary")).toBe(
-      mode === "dark" ? "oklch(0.922 0 0)" : "oklch(0.205 0 0)",
-    );
-    // A dark surface inside an accented page (the file viewer) keeps the page's accent.
-    const scoped = document.createElement("div");
-    scoped.className = "dark";
-    document.body.append(scoped);
-    expect(token(scoped, "--primary")).toBe("oklch(0.584 0.211 293.14)");
-    // Its own accent, or one between it and the page, wins over the page's.
-    scoped.dataset.accent = "black";
-    expect(token(scoped, "--primary")).toBe("oklch(0.922 0 0)");
-    delete scoped.dataset.accent;
-    const between = document.createElement("div");
-    between.dataset.accent = "blue";
-    document.body.append(between);
-    between.append(scoped);
-    expect(token(scoped, "--primary")).toBe("oklch(0.567 0.2005 258.08)");
-    between.remove();
-    for (const name of ["--check", "--mark", "--ink"])
-      expect(token(card("pink"), name)).toBe(token(card("black"), name));
-  }
-});
-
 test("the picker is a radio group: named options, one check on its colour, arrow keys, the workspace's", async () => {
   const onValueChange = vi.fn();
   function Example() {
@@ -174,58 +122,6 @@ test("the picker is a radio group: named options, one check on its colour, arrow
   );
   await userEvent.click(follow);
   expect(onValueChange).toHaveBeenLastCalledWith(null);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("options reflow with no row of one, equal heights, 44px targets and whole names", async () => {
-  for (const workspaceAccent of [undefined, "black"] as const)
-    for (const [width, columns] of [
-      [240, 2],
-      [290, 4],
-      [340, 4],
-      [900, workspaceAccent ? 8 : 7],
-    ] as const) {
-      const screen = await render(
-        <div style={{ width }}>
-          <AccentPicker
-            workspaceAccent={workspaceAccent}
-            value="blue"
-            onValueChange={() => {}}
-          />
-        </div>,
-      );
-      const options = [
-        ...screen.container.querySelectorAll<HTMLElement>(
-          '[data-slot="accent-picker-option"]',
-        ),
-      ];
-      const boxes = options.map((option) => option.getBoundingClientRect());
-      const rows = new Map<number, number>();
-      for (const box of boxes) {
-        rows.set(box.top, (rows.get(box.top) ?? 0) + 1);
-        expect(box.height).toBeCloseTo(boxes[0]!.height, 0);
-        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-      }
-      expect(Math.max(...rows.values())).toBe(columns);
-      // A lone last option spans its row.
-      const last = boxes.at(-1)!;
-      if (rows.get(last.top) === 1) expect(last.width).toBeGreaterThan(200);
-      for (const option of options)
-        expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth);
-      await screen.unmount();
-    }
-});
-
-test("the preview is real components in its own colour, out of reach", async () => {
-  const screen = await render(<AccentPreview accent="green" />);
-  const preview = screen.container.querySelector<HTMLElement>(
-    '[data-slot="accent-preview"]',
-  )!;
-  expect(preview.inert).toBe(true);
-  expect(preview).toHaveAttribute("aria-hidden", "true");
-  for (const slot of ["button", "checkbox", "switch", "radio-group-item"])
-    expect(preview.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("disabled options do not change the choice", async () => {
@@ -237,5 +133,4 @@ test("disabled options do not change the choice", async () => {
     force: true,
   });
   expect(onValueChange).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container);
 });

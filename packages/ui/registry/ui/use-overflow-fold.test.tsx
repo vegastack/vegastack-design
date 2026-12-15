@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";

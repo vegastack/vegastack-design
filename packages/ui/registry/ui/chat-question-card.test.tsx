@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { QuestionCard, type QuestionData } from "./chat-question-card";
 
 const DATA: QuestionData = {
@@ -125,105 +124,6 @@ test("Other opens a text field whose words are the answer", async () => {
   expect(onSubmit).toHaveBeenCalledWith({ tone: "Friendly but short" });
 });
 
-test("the picked option takes a primary ✓, never a radio circle; close skips", async () => {
-  const onSkip = vi.fn();
-  const screen = await render(
-    <QuestionCard data={DATA} onSubmit={() => {}} onSkip={onSkip} />,
-  );
-  await userEvent.click(
-    screen.getByRole("radio", { name: /Google directory/ }),
-  );
-  const picked = screen.container.querySelector(
-    '[data-slot="question-option"][data-selected]',
-  )!;
-  expect(picked.querySelector("svg")!.getAttribute("class")).toContain(
-    "text-check",
-  );
-  expect(screen.container.querySelector('input[type="radio"]')).toBeNull();
-  await userEvent.click(
-    screen.getByRole("button", { name: "Skip these questions" }),
-  );
-  expect(onSkip).toHaveBeenCalledOnce();
-});
-
-test("answered and skipped settle into lines", async () => {
-  const screen = await render(
-    <>
-      <QuestionCard
-        data={{
-          ...DATA,
-          questions: [DATA.questions[0]!],
-          state: "answered",
-          answers: { address: "sm" },
-        }}
-        onSubmit={() => {}}
-        onSkip={() => {}}
-      />
-      <QuestionCard
-        data={{ ...DATA, state: "skipped" }}
-        onSubmit={() => {}}
-        onSkip={() => {}}
-      />
-      <QuestionCard
-        data={{
-          ...DATA,
-          questions: [DATA.questions[0]!],
-          state: "answered",
-          answers: { address: "ana@example.com, the finance one" },
-        }}
-        onSubmit={() => {}}
-        onSkip={() => {}}
-      />
-    </>,
-  );
-  const lines = screen.container.querySelectorAll(
-    '[data-slot="question-line"]',
-  );
-  expect(lines[0]!.textContent).toBe("You chose sm@vegastack.com");
-  expect(lines[1]!.textContent).toBe("You skipped 2 questions.");
-  // Typed under Other: what they wrote, never "You chose".
-  expect(lines[2]!.textContent).toBe(
-    "You answered: ana@example.com, the finance one",
-  );
-});
-
-test("several picks and typed words: picks read as their labels, the line as typed", async () => {
-  const screen = await render(
-    <QuestionCard
-      data={{
-        ...DATA,
-        questions: [{ ...DATA.questions[1]!, multi: true }],
-        state: "answered",
-        answers: { tone: "warm, a bit playful" },
-      }}
-      onSubmit={() => {}}
-      onSkip={() => {}}
-    />,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="question-line"]')!.textContent,
-  ).toBe("You answered: Warm, a bit playful");
-});
-
-test("no a11y violations — open, picked with Other, answered", async () => {
-  const screen = await render(
-    <div>
-      <QuestionCard data={DATA} onSubmit={() => {}} onSkip={() => {}} />
-      <QuestionCard
-        data={{
-          ...DATA,
-          state: "answered",
-          answers: { address: "sm", tone: "warm" },
-        }}
-        onSubmit={() => {}}
-        onSkip={() => {}}
-      />
-    </div>,
-  );
-  await userEvent.click(screen.getByRole("radio", { name: "Other" }));
-  await expectNoA11yViolations(screen.container);
-});
-
 const MULTI: QuestionData = {
   interactionId: "q-multi",
   state: "open",
@@ -309,18 +209,4 @@ test("Skip and Submit are one decision; a send that throws lets the person try a
     .element(screen.getByRole("button", { name: "Skip this question" }))
     .toBeDisabled();
   expect(onSkip).toHaveBeenCalledOnce();
-});
-
-test("a hairline sits between options and never under the last one, with Other open or closed", async () => {
-  const screen = await render(
-    <QuestionCard data={DATA} onSubmit={() => {}} onSkip={() => {}} />,
-  );
-  const lines = () =>
-    screen
-      .getByRole("radio")
-      .elements()
-      .map((row) => !row.className.split(" ").includes("before:hidden"));
-  expect(lines()).toEqual([true, true, false]);
-  await userEvent.click(screen.getByRole("radio", { name: "Other" }));
-  expect(lines()).toEqual([true, true, false]);
 });

@@ -185,7 +185,7 @@ test("chart-check imports nothing at run time from Zod or chart-spec", () => {
         query: "?raw",
         import: "default",
         eager: true,
-        // The repo's ambient `ImportMeta.glob` (declared in animated-icons.test.tsx) is narrower
+        // The repo's ambient `ImportMeta.glob` (declared in test/import-meta-glob.d.ts) is narrower
         // than Vite's own signature; the assertion re-widens it without loosening the call.
       } as { eager: true }),
     )[0] ?? "";

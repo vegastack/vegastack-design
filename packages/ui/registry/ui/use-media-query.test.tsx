@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { useMediaQuery, usePrefersReducedMotion } from "./use-media-query";
@@ -185,10 +184,4 @@ test("usePrefersReducedMotion reads (prefers-reduced-motion: reduce), live", asy
       await expect.element(screen.getByTestId("rm")).toHaveTextContent("false");
     },
   );
-});
-
-test("no a11y violations — hook harness", async () => {
-  const { expectNoA11yViolations } = await import("../../test/a11y");
-  const screen = await render(<Harness query="(min-width: 100px)" />);
-  await expectNoA11yViolations(screen.container);
 });

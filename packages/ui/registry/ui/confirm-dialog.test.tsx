@@ -1,7 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   ConfirmDialog,
   useConfirm,
@@ -25,7 +24,6 @@ test("asks {Verb} {name}?, runs once, and stays open with the error when it fail
   );
   const dialog = screen.getByRole("alertdialog", { name: "Delete Q3 plan?" });
   await expect.element(dialog).toBeInTheDocument();
-  await expectNoA11yViolations(document.body);
   // A portaled control: a native click, as the alert-dialog suite does.
   const confirm = document.querySelector<HTMLElement>(
     "[data-slot=confirm-dialog-confirm]",

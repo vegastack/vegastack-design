@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { AssistantCard } from "./shell-assistant";
 
 function Host({ onBody }: { onBody?: () => void }) {
@@ -35,7 +34,6 @@ test("the card is not rendered until asked for", async () => {
     screen.container.querySelector("[data-slot=assistant-card]"),
   ).toBeNull();
   expect(bodies).toBe(0);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("opening moves focus to the composer; Escape closes and focus returns to the opener", async () => {
@@ -48,7 +46,6 @@ test("opening moves focus to the composer; Escape closes and focus returns to th
   await expect
     .element(screen.getByRole("textbox", { name: "Message William" }))
     .toHaveFocus();
-  await expectNoA11yViolations(screen.container);
   await userEvent.keyboard("{Escape}");
   await expect.element(card).not.toHaveAttribute("data-open");
   expect(card.element().hasAttribute("inert")).toBe(true);

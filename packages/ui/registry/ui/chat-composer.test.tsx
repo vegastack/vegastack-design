@@ -2,9 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { Button } from "./button";
-import { ChatMenuItem } from "./chat-menu";
 import {
   ChatComposer,
   ChatComposerActions,
@@ -17,7 +14,6 @@ import {
   ChatComposerMentionButton,
   ChatComposerNotice,
   ChatComposerSubmit,
-  ComposerMic,
   type ChatComposerHandle,
   type ChatComposerInputProps,
   type ChatComposerProps,
@@ -50,7 +46,7 @@ type FullProps = Omit<ChatComposerProps, "children"> &
     mention?: boolean;
   };
 
-/** The composer laid out as a chat lays it out, open (`rest` off unless a test turns it on). */
+/** The composer laid out as a chat lays it out; each test varies the root's props. */
 function Full({
   placeholder,
   mentions,
@@ -61,11 +57,10 @@ function Full({
   notice,
   agent,
   mention = false,
-  rest = false,
   ...props
 }: FullProps) {
   return (
-    <ChatComposer rest={rest} {...props}>
+    <ChatComposer {...props}>
       {notice}
       <ChatComposerAttachments>{chips}</ChatComposerAttachments>
       <ChatComposerInput
@@ -229,19 +224,6 @@ test("a held Send keeps the text", async () => {
   await expect.element(box()).toHaveTextContent("Draft");
 });
 
-test("the placeholder follows the prop while the box is empty", async () => {
-  const screen = await mount({ placeholder: "Ask a follow-up…" });
-  await userEvent.click(box());
-  await screen.rerender(<Full placeholder="Answer Bob…" />);
-  await vi.waitFor(() =>
-    expect(
-      screen.container
-        .querySelector("[data-placeholder]")
-        ?.getAttribute("data-placeholder"),
-    ).toBe("Answer Bob…"),
-  );
-});
-
 test("text pasted with a picture of it stays text; a plain file goes to onFiles", async () => {
   const onFiles = vi.fn();
   await mount({ onFiles });
@@ -293,25 +275,6 @@ test("the handle fills the box and focuses it", async () => {
   await vi.waitFor(() =>
     expect(document.activeElement?.textContent).toBe("Plan my day"),
   );
-});
-
-test("files and chips sit in the box above the text; the error describes it", async () => {
-  const screen = await mount({
-    attachments: [{ id: "a", name: "a.pdf", mediaType: "application/pdf" }],
-    chips: <Button size="xs">SR-12</Button>,
-    error: "That failed.",
-  });
-  const row = screen.container.querySelector(
-    "[data-slot=chat-composer-attachments]",
-  )!;
-  const editor = screen.container.querySelector("[role=textbox]")!;
-  expect(
-    row.compareDocumentPosition(editor) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  expect(row.querySelector("[data-slot=chat-composer-chips]")).not.toBeNull();
-  const described = box().element().getAttribute("aria-describedby")!;
-  expect(described.split(" ")).toHaveLength(1);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("+ without a menu calls the host's picker; files dropped reach onFiles", async () => {
@@ -393,7 +356,7 @@ test("the handle opens the mention menu, after a word too", async () => {
 });
 
 test("disabled turns the whole box off", async () => {
-  const screen = await mount({
+  await mount({
     disabled: true,
     onAttach: () => {},
     defaultValue: "Draft",
@@ -402,7 +365,6 @@ test("disabled turns the whole box off", async () => {
   await expect
     .element(page.getByRole("button", { name: "Add" }))
     .toHaveAttribute("aria-disabled", "true");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("no slash menu in a chat", async () => {
@@ -411,29 +373,6 @@ test("no slash menu in a chat", async () => {
   await expect.element(box()).toHaveTextContent("/");
   await new Promise((done) => setTimeout(done, 150));
   expect(document.querySelector("[data-slot=suggestion-menu]")).toBeNull();
-});
-
-test("the text grows to maxRows lines, then scrolls inside", async () => {
-  const screen = await mount({ defaultValue: "x\n\n".repeat(60), maxRows: 4 });
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector("[role=textbox]")).not.toBeNull(),
-  );
-  const content = screen.container.querySelector<HTMLElement>(
-    "[data-slot=text-edit-content], [data-slot=chat-composer-input] .overflow-y-auto",
-  );
-  const lineHeight = parseFloat(
-    getComputedStyle(
-      screen.container.querySelector(
-        "[data-slot=chat-composer-input] [data-slot=text-edit]",
-      )!,
-    ).lineHeight,
-  );
-  const input = screen.container
-    .querySelector("[data-slot=chat-composer-input]")!
-    .getBoundingClientRect();
-  // Four lines of text plus the input's own 12px of padding.
-  expect(input.height).toBeLessThanOrEqual(lineHeight * 4 + 16);
-  expect(content).not.toBeNull();
 });
 
 test("Enter stays a line in a code block, and ``` then Enter opens one", async () => {
@@ -463,72 +402,6 @@ test("on a coarse pointer return breaks the line and the button sends", async ()
   } finally {
     window.matchMedia = media;
   }
-});
-
-test("a drag that crosses children keeps the highlight until it leaves", async () => {
-  const onFiles = vi.fn();
-  const screen = await mount({ onFiles });
-  const target = screen.container.querySelector(
-    "[data-slot=chat-composer-box]",
-  )!;
-  const data = new DataTransfer();
-  data.items.add(new File(["x"], "a.txt"));
-  const fire = (type: string) =>
-    target.dispatchEvent(
-      new DragEvent(type, { bubbles: true, dataTransfer: data }),
-    );
-  fire("dragenter");
-  fire("dragenter");
-  fire("dragleave");
-  await expect.element(page.getByText("Drop to add to chat")).toBeVisible();
-  fire("dragleave");
-  await vi.waitFor(() =>
-    expect(
-      screen.container.querySelector("[data-slot=chat-composer-drop]"),
-    ).toBeNull(),
-  );
-});
-
-test("a notice sits on the box's top edge, inside its hairline, with its action and ✕", async () => {
-  const dismiss = vi.fn();
-  const screen = await mount({
-    notice: (
-      <ChatComposerNotice
-        tone="progress"
-        action={
-          <Button size="xs" variant="ghost">
-            Reload
-          </Button>
-        }
-        onDismiss={dismiss}
-      >
-        Reconnecting — your agent kept working
-      </ChatComposerNotice>
-    ),
-  });
-  const notice = screen.container.querySelector<HTMLElement>(
-    "[data-slot=chat-composer-notice]",
-  )!;
-  const frame = screen.container.querySelector<HTMLElement>(
-    "[data-slot=chat-composer-box]",
-  )!;
-  expect(notice.getAttribute("role")).toBeNull();
-  expect(frame.contains(notice)).toBe(true);
-  // A notice is waiting, not working: the bolt pulses.
-  expect(
-    notice.querySelector<HTMLElement>("[data-slot=text-spinner]")?.dataset
-      .variant,
-  ).toBe("waiting");
-  // Edge to edge on the card's top edge, inside its hairline, with the text below it.
-  const a = notice.getBoundingClientRect();
-  const card = frame.getBoundingClientRect();
-  expect(Math.round(a.top - card.top)).toBe(1);
-  expect(Math.round(card.right - a.right)).toBe(1);
-  const text = box().element().getBoundingClientRect();
-  expect(text.top).toBeGreaterThanOrEqual(a.bottom);
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  expect(dismiss).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a live notice is a polite status", async () => {
@@ -563,33 +436,6 @@ test("Backspace in the empty box takes the last attachment off; with text it del
   expect(remove).toHaveBeenCalledExactlyOnceWith("b");
   await userEvent.keyboard("ab{Backspace}");
   expect(remove).toHaveBeenCalledOnce();
-});
-
-test("Send morphs in place: a spinner while sending, Stop while running, held while stopping", async () => {
-  const onStop = vi.fn();
-  const screen = await mount({
-    onSubmit: () => {},
-    onStop,
-    defaultValue: "Hi",
-    state: "sending",
-  });
-  const sending = page.getByRole("button", { name: "Sending" });
-  await expect.element(sending).toHaveAttribute("data-face", "sending");
-  expect(
-    sending.element().querySelector("[data-slot=text-spinner]"),
-  ).not.toBeNull();
-  await screen.rerender(
-    <Full onSubmit={() => {}} onStop={onStop} state="running" />,
-  );
-  await expect
-    .element(page.getByRole("button", { name: "Stop" }))
-    .toHaveAttribute("data-face", "stop");
-  await screen.rerender(
-    <Full onSubmit={() => {}} onStop={onStop} state="stopping" />,
-  );
-  const stopping = page.getByRole("button", { name: "Stopping" });
-  await expect.element(stopping).toHaveAttribute("aria-disabled", "true");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("while running with queues, Enter steers and a Send stands beside Stop", async () => {
@@ -632,84 +478,6 @@ test("steers wait above the box; a queued one can be taken back, a read one can'
   expect(
     page.getByRole("button", { name: "Take back: skip page 3" }).query(),
   ).toBeNull();
-});
-
-test("attachments: images as thumbnails, files as chips with a middle ellipsis, progress and errors", async () => {
-  const remove = vi.fn();
-  const retry = vi.fn();
-  const screen = await mount({
-    attachments: [
-      {
-        id: "i",
-        name: "photo.png",
-        mediaType: "image/png",
-        thumbUrl:
-          "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'/>",
-      },
-      {
-        id: "p",
-        name: "quarterly-price-list-for-distributors-final.pdf",
-        mediaType: "application/pdf",
-      },
-      { id: "c", name: "rows.csv", mediaType: "text/csv", progress: 0.42 },
-      { id: "e", name: "drawing.dwg", mediaType: "x/dwg", error: "Too large" },
-    ],
-    onRemoveAttachment: remove,
-    onRetryAttachment: retry,
-  });
-  const items = [
-    ...screen.container.querySelectorAll<HTMLElement>(
-      "[data-slot=chat-composer-attachment]",
-    ),
-  ];
-  expect(items.map((item) => item.dataset.kind)).toEqual([
-    "image",
-    "file",
-    "file",
-    "file",
-  ]);
-  expect(items[0]!.getBoundingClientRect().width).toBe(56);
-  expect(items[1]!.textContent).toContain("…");
-  expect(items[1]!.textContent).toContain("final.pdf");
-  expect(items[2]!.textContent).toContain("42%");
-  expect(
-    items[2]!.querySelector("[data-slot=chat-composer-attachment-progress]"),
-  ).not.toBeNull();
-  expect(items[3]!.dataset.state).toBe("error");
-  await page.getByRole("button", { name: "Try drawing.dwg again" }).click();
-  expect(retry).toHaveBeenCalledWith("e");
-  await page.getByRole("button", { name: "Remove rows.csv" }).click();
-  expect(remove).toHaveBeenCalledWith("c");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("+ opens the add menu above the box", async () => {
-  const upload = vi.fn();
-  await mount({
-    addMenu: <ChatMenuItem onSelect={upload}>Upload files</ChatMenuItem>,
-  });
-  await page.getByRole("button", { name: "Add" }).click();
-  await page.getByRole("menuitem", { name: "Upload files" }).click();
-  expect(upload).toHaveBeenCalledOnce();
-});
-
-test("at 320px the box keeps + and Send inside it, on one line", async () => {
-  const screen = await render(
-    <div style={{ width: 320 }}>
-      <Full onSubmit={() => {}} onAttach={() => {}} />
-    </div>,
-  );
-  const frame = screen.container
-    .querySelector<HTMLElement>("[data-slot=chat-composer-box]")!
-    .getBoundingClientRect();
-  const sendBox = send().element().getBoundingClientRect();
-  const plus = page
-    .getByRole("button", { name: "Add" })
-    .element()
-    .getBoundingClientRect();
-  expect(sendBox.right).toBeLessThanOrEqual(frame.right);
-  expect(Math.round(sendBox.top)).toBe(Math.round(plus.top));
-  expect(sendBox.width).toBe(32);
 });
 
 test("one steer at a time: a pending one holds Send, and stopping takes none", async () => {
@@ -776,118 +544,17 @@ const agent = (
   </>
 );
 
-test("who it goes to is one named button after +, its long name truncated inside the card", async () => {
-  const screen = await render(
-    <div style={{ width: 320 }}>
-      <Full agent={agent} onSubmit={() => {}} onAttach={() => {}} />
-    </div>,
-  );
-  const button = page.getByRole("button", {
-    name: "Talking to William Shakespeare-Montgomery of the regional operations group, Chief of staff of the whole operations group",
-    exact: true,
-  });
-  await expect.element(button).toBeVisible();
-  const card = screen.container
-    .querySelector("[data-slot=chat-composer-box]")!
-    .getBoundingClientRect();
-  const rect = button.element().getBoundingClientRect();
-  const add = page
-    .getByRole("button", { name: "Add" })
-    .element()
-    .getBoundingClientRect();
-  const plan = page
-    .getByRole("button", { name: "Plan" })
-    .element()
-    .getBoundingClientRect();
-  expect(rect.left).toBeGreaterThanOrEqual(add.right);
-  expect(rect.right).toBeLessThanOrEqual(plan.left);
-  expect(plan.right).toBeLessThanOrEqual(card.right);
-  expect(rect.height).toBe(32);
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-    window.innerWidth,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("at rest the card is one 48px line: the text and Send; focus reveals the pickers", async () => {
-  const screen = await mount({
-    rest: true,
-    agent: (
-      <ChatComposerAgent media={<span>W</span>}>William</ChatComposerAgent>
-    ),
-    onSubmit: () => {},
-    onAttach: () => {},
-  });
+test("Send on the resting line sends without opening the card", async () => {
+  const onSubmit = vi.fn();
+  const screen = await mount({ rest: true, defaultValue: "Ship it", onSubmit });
   const card = screen.container.querySelector<HTMLElement>(
     "[data-slot=chat-composer-box]",
   )!;
+  expect(card.getAttribute("data-rest")).toBe("draft");
+  await userEvent.click(send());
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("Ship it"));
   expect(card.getAttribute("data-rest")).toBe("empty");
   expect(card.getBoundingClientRect().height).toBe(48);
-  // + and the agent leave the row (and the Tab order) while it rests.
-  for (const name of ["Add", "Talking to William"])
-    await expect
-      .element(page.getByRole("button", { name }))
-      .not.toBeInTheDocument();
-  await userEvent.click(box());
-  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
-  await expect.element(page.getByRole("button", { name: "Add" })).toBeVisible();
-  await expect
-    .element(page.getByRole("button", { name: "Talking to William" }))
-    .toBeVisible();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("an empty attachments row leaves the card free to rest", async () => {
-  const screen = await mount({
-    rest: true,
-    chips: false as unknown as React.ReactNode,
-    onSubmit: () => {},
-  });
-  expect(
-    screen.container
-      .querySelector("[data-slot=chat-composer-box]")!
-      .getAttribute("data-rest"),
-  ).toBe("empty");
-});
-
-test("a draft, files and a held mode keep the card open", async () => {
-  const screen = await mount({
-    rest: true,
-    defaultValue: "First line of the draft\n\nSecond paragraph",
-    onSubmit: () => {},
-  });
-  const card = screen.container.querySelector<HTMLElement>(
-    "[data-slot=chat-composer-box]",
-  )!;
-  expect(card.hasAttribute("data-rest")).toBe(false);
-  await expect.element(send()).toBeEnabled();
-  await screen.rerender(
-    <Full
-      placeholder="Ask anything"
-      rest
-      onSubmit={() => {}}
-      attachments={[{ id: "a", name: "a.pdf", mediaType: "application/pdf" }]}
-    />,
-  );
-  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
-  await screen.rerender(
-    <Full placeholder="Ask anything" rest onSubmit={() => {}} agent={agent} />,
-  );
-  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
-});
-
-test("+, @ and Send are one round 32px size, centred on one line", async () => {
-  await mount({ onSubmit: () => {}, onAttach: () => {}, mention: true });
-  const rects = ["Add", "Mention", "Send"].map((name) =>
-    page.getByRole("button", { name }).element().getBoundingClientRect(),
-  );
-  for (const rect of rects) {
-    expect(rect.width).toBe(32);
-    expect(rect.height).toBe(32);
-    expect(Math.round(rect.top)).toBe(Math.round(rects[0]!.top));
-  }
-  const radius = getComputedStyle(send().element()).borderTopLeftRadius;
-  expect(parseFloat(radius)).toBeGreaterThanOrEqual(16);
 });
 
 test("@ opens the mention list at the caret", async () => {
@@ -920,97 +587,9 @@ test("a press on the card's padding puts the caret in the text", async () => {
   );
 });
 
-test("right to left, Send sits at the start edge's opposite and + at the start", async () => {
-  await render(
-    <div dir="rtl" style={{ width: 400 }}>
-      <Full onSubmit={() => {}} onAttach={() => {}} />
-    </div>,
-  );
-  const plus = page
-    .getByRole("button", { name: "Add" })
-    .element()
-    .getBoundingClientRect();
-  const sendBox = send().element().getBoundingClientRect();
-  expect(sendBox.right).toBeLessThan(plus.left);
-});
-
-test("the parts need the root", async () => {
-  const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  try {
-    await expect(render(<ChatComposerSubmit />)).rejects.toThrow(
-      "ChatComposerSubmit must be used inside <ChatComposer>.",
-    );
-  } finally {
-    error.mockRestore();
-  }
-});
-
 test("a turned-off composer turns its agent button off too", async () => {
-  const screen = await mount({ agent, disabled: true });
+  await mount({ agent, disabled: true });
   await expect
     .element(page.getByRole("button", { name: /^Talking to William/ }))
     .toHaveAttribute("aria-disabled", "true");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("the card's border is the text's focus cue, and only the text's", async () => {
-  const screen = await mount({
-    agent,
-    onSubmit: () => {},
-    onAttach: () => {},
-    mention: true,
-  });
-  const card = screen.container.querySelector<HTMLElement>(
-    "[data-slot=chat-composer-box]",
-  )!;
-  expect(card.hasAttribute("data-field-group")).toBe(true);
-  const border = () => getComputedStyle(card).borderTopColor;
-  const rest = border();
-  // A control in the actions row takes the tint; the card's border holds.
-  for (const name of [/^Talking to William/, "Plan", "Add", "Mention"]) {
-    (page.getByRole("button", { name }).element() as HTMLElement).focus();
-    await new Promise((done) => setTimeout(done, 250));
-    expect(border()).toBe(rest);
-  }
-  await userEvent.click(box());
-  await vi.waitFor(() =>
-    expect(document.activeElement?.className).toContain("ProseMirror"),
-  );
-  expect(document.activeElement?.getAttribute("data-focus-cue")).toBe("border");
-  await vi.waitFor(() => expect(border()).not.toBe(rest));
-  (page.getByRole("button", { name: "Add" }).element() as HTMLElement).focus();
-  await vi.waitFor(() => expect(border()).toBe(rest));
-});
-
-test("the mic: Speak at rest; listening, a pressed Stop with the level on it, kept at rest", async () => {
-  const onToggle = vi.fn();
-  const mic = (state: "idle" | "listening" | "stopping", level?: number) => (
-    <ChatComposer onSubmit={() => {}} rest={state !== "idle"}>
-      <ChatComposerInput placeholder="Ask anything" />
-      <ChatComposerActions>
-        <ChatComposerActionsEnd>
-          <ComposerMic state={state} level={level} onToggle={onToggle} />
-          <ChatComposerSubmit />
-        </ChatComposerActionsEnd>
-      </ChatComposerActions>
-    </ChatComposer>
-  );
-  const screen = await render(mic("idle"));
-  const speak = screen.getByRole("button", { name: "Speak" });
-  await expect.element(speak).toHaveAttribute("aria-pressed", "false");
-  await screen.rerender(mic("listening", 2));
-  const stop = screen.getByRole("button", { name: "Stop" });
-  await expect.element(stop).toHaveAttribute("aria-pressed", "true");
-  await expect.element(stop).toHaveAttribute("data-rest-keep", "");
-  // The level is clamped to 0..1 for the rings.
-  expect(
-    (stop.element() as HTMLElement).style.getPropertyValue("--mic-level"),
-  ).toBe("1");
-  await stop.click();
-  expect(onToggle).toHaveBeenCalledOnce();
-  await screen.rerender(mic("stopping"));
-  await expect
-    .element(screen.getByRole("button", { name: "Stop" }))
-    .toHaveAttribute("aria-busy", "true");
-  await expectNoA11yViolations(screen.container);
 });

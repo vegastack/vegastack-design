@@ -2,7 +2,6 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import * as React from "react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { ConfirmDialog } from "./confirm-dialog";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { Sheet, SheetContent, SheetTitle } from "./sheet";
@@ -90,7 +89,6 @@ test("sequences and display tokens", async () => {
   expect(go).toHaveBeenCalledTimes(1);
   expect(shortcutTokens("mod+enter", "mac")).toEqual(["⌘", "↵"]);
   expect(shortcutTokens("g d", "other")).toEqual(["G", "D"]);
-  await expectNoA11yViolations(document.body);
 });
 
 // Invariant: a page's bindings stand down behind any open modal, with no ShortcutLayer — Dialog,

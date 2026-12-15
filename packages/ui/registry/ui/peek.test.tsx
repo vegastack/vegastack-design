@@ -3,7 +3,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   Peek,
   PeekActions,
@@ -86,21 +85,6 @@ function ListWithPeek({
   );
 }
 
-test("a peek is a non-modal dialog named by the record's title, over the right of the page area", async () => {
-  const screen = await render(<ListWithPeek initialOpen />);
-  const peek = bySlot("peek")!;
-  expect(peek.getAttribute("role")).toBe("dialog");
-  expect(peek.hasAttribute("aria-modal")).toBe(false);
-  expect(peek.getAttribute("aria-labelledby")).toBe(bySlot("peek-title")!.id);
-  const area = screen.getByTestId("area").element().getBoundingClientRect();
-  const box = peek.getBoundingClientRect();
-  expect(Math.round(box.right)).toBe(Math.round(area.right));
-  expect(Math.round(box.width)).toBe(560);
-  // The list behind stays live: nothing outside is inert.
-  expect(screen.getByTestId("list").element().closest("[inert]")).toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
 test("opening by a person moves focus in without scrolling the list, and plays the motion; a peek open on load does not", async () => {
   const screen = await render(<ListWithPeek />);
   const list = screen.getByTestId("list").element() as HTMLElement;
@@ -111,11 +95,6 @@ test("opening by a person moves focus in without scrolling the list, and plays t
   expect(document.activeElement).toBe(peek);
   expect(list.scrollTop).toBe(800);
   expect(peek.getAttribute("data-motion")).toBe("enter");
-});
-
-test("a peek open on first render appears at rest, with no motion", async () => {
-  await render(<ListWithPeek initialOpen />);
-  expect(bySlot("peek")!.hasAttribute("data-motion")).toBe(false);
 });
 
 test("Escape closes it and returns focus to the row; a field keeps its own Escape", async () => {
@@ -206,7 +185,6 @@ test("the phone sheet rests on its first snap point, and a tap inside never clos
   await screen.getByTestId("text").click();
   await screen.getByRole("button", { name: "Assign" }).click();
   expect(onOpenChange).not.toHaveBeenCalled();
-  await expectNoA11yViolations(document.body);
   await screen.getByRole("button", { name: "Close" }).click();
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });

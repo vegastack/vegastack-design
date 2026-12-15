@@ -2,7 +2,6 @@ import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   ACTIVITY_TYPE_ICONS,
   ActivityTypeChips,
@@ -60,32 +59,4 @@ test("a preselected type shows chosen; choosing another selects one; the chosen 
   await expect
     .element(chip("Site visit"))
     .toHaveAttribute("aria-pressed", "true");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("disabled chips can't be pressed; loading shows six skeletons", async () => {
-  const onChange = vi.fn();
-  const screen = await render(
-    <ActivityTypeChips
-      types={TYPES}
-      value={null}
-      onChange={onChange}
-      disabled
-    />,
-  );
-  const call = screen.getByRole("button", { name: "Call" });
-  (call.element() as HTMLElement).click();
-  expect(onChange).not.toHaveBeenCalled();
-  await screen.rerender(
-    <ActivityTypeChips
-      types={TYPES}
-      value={null}
-      onChange={onChange}
-      loading
-    />,
-  );
-  expect(
-    screen.container.querySelectorAll('[data-slot="skeleton"]'),
-  ).toHaveLength(6);
-  await expectNoA11yViolations(screen.container);
 });

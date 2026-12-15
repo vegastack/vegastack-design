@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/stacking.css";
 import {
   UploadPanel,
@@ -12,13 +11,6 @@ import {
 } from "./upload-panel";
 
 const MB = 1024 * 1024;
-
-/**
- * The overlays fade in, so axe's colour-contrast rule reads text at partial opacity; the
- * dialog and sheet suites skip it for the same reason (`responsive-dialog.test.tsx`), and real
- * contrast is proven by `test/contrast.browser.test.tsx` on compiled tokens.
- */
-const OVERLAY_AXE_SKIP = ["color-contrast"];
 
 /** The visible header (the sr-only announcer repeats its title). */
 const header = () =>
@@ -72,35 +64,6 @@ function Harness(props: Partial<UploadPanelProps>) {
   );
 }
 
-test("names the batch, shows time left, rows with a labelled ring, and collapses", async () => {
-  const onOpen = vi.fn();
-  const screen = await render(<Harness onOpen={onOpen} onCancel={() => {}} />);
-  const panel = screen.getByRole("region", { name: "Uploads" });
-  await expect.element(header().getByText("Uploading 3 items")).toBeVisible();
-  await expect
-    .element(panel.getByText("About 2 minutes left · 2 MB of 6 MB"))
-    .toBeVisible();
-  const ring = panel.getByRole("progressbar", {
-    name: "quarterly-site-survey-final-2026.pdf",
-  });
-  await expect.element(ring).toHaveAttribute("aria-valuenow", "25");
-  await expect.element(panel.getByText("25% · 1 MB of 4 MB")).toBeVisible();
-  // The middle truncation keeps the stem's tail and the extension in one unbroken span.
-  await expect.element(panel.getByText("2026.pdf")).toBeInTheDocument();
-  await panel.getByRole("link", { name: "Product › Specs" }).click();
-  expect(onOpen).toHaveBeenCalledWith("/library/specs");
-  await expectNoA11yViolations(document.body);
-
-  await panel.getByRole("button", { name: "Collapse uploads" }).click();
-  await expect
-    .element(panel.getByRole("button", { name: "Expand uploads" }))
-    .toHaveAttribute("aria-expanded", "false");
-  expect(document.querySelector('[data-slot="upload-panel-list"]')).toBeNull();
-  await expect
-    .element(panel.getByRole("progressbar", { name: "Uploading 3 items" }))
-    .toBeInTheDocument();
-});
-
 test("publishes --upload-panel-inset while on screen and clears it after", async () => {
   const screen = await render(<Harness />);
   const inset = () =>
@@ -119,7 +82,6 @@ test("closing while active asks first; confirming cancels and dismisses", async 
   await screen.getByRole("button", { name: "Close uploads" }).click();
   const dialog = screen.getByRole("alertdialog", { name: "Cancel 3 uploads?" });
   await expect.element(dialog).toBeVisible();
-  await expectNoA11yViolations(document.body, OVERLAY_AXE_SKIP);
   (
     dialog
       .getByRole("button", { name: "Cancel uploads" })
@@ -168,86 +130,6 @@ test("unfinished progress stops at 99%", async () => {
   await expect
     .element(screen.getByRole("progressbar", { name: "Uploading 1 item" }))
     .toHaveAttribute("aria-valuenow", "99");
-});
-
-test("failures stay with Retry; interrupted rows offer Choose file", async () => {
-  const onRetry = vi.fn();
-  const onResume = vi.fn();
-  const onRetryFailed = vi.fn();
-  const screen = await render(
-    <UploadPanel
-      items={[
-        { id: "a", name: "a.pdf", size: MB, status: "done" },
-        {
-          id: "b",
-          name: "b.mov",
-          size: MB,
-          status: "failed",
-          error: "Network connection lost",
-        },
-        { id: "c", name: "c.zip", size: MB, status: "interrupted" },
-      ]}
-      summary={{
-        ...activeSummary,
-        done: 1,
-        failed: 1,
-        status: "failed",
-        timeLeftMs: null,
-      }}
-      onRetry={onRetry}
-      onResume={onResume}
-      onRetryFailed={onRetryFailed}
-    />,
-  );
-  await expect
-    .element(header().getByText("1 of 3 uploads failed"))
-    .toBeVisible();
-  await expect
-    .element(screen.getByText("Network connection lost"))
-    .toBeVisible();
-  await screen.getByRole("button", { name: "Retry b.mov" }).click();
-  expect(onRetry).toHaveBeenCalledWith("b");
-  await screen.getByRole("button", { name: "Choose file: c.zip" }).click();
-  expect(onResume).toHaveBeenCalledWith("c");
-  await screen.getByRole("button", { name: "Retry failed" }).click();
-  expect(onRetryFailed).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(document.body);
-});
-
-test("a folder is one row with aggregate progress that expands to its files", async () => {
-  const screen = await render(
-    <UploadPanel
-      items={[
-        {
-          type: "folder",
-          id: "f",
-          name: "Site photos",
-          files: [
-            { id: "1", name: "1.jpg", size: MB, status: "done" },
-            {
-              id: "2",
-              name: "2.jpg",
-              size: MB,
-              bytesDone: MB / 2,
-              status: "uploading",
-            },
-          ],
-        },
-      ]}
-      summary={{ ...activeSummary, total: 2, done: 1 }}
-    />,
-  );
-  await expect.element(screen.getByText("1 of 2 uploaded · 75%")).toBeVisible();
-  await expect
-    .element(screen.getByRole("progressbar", { name: "Site photos" }))
-    .toHaveAttribute("aria-valuenow", "75");
-  const toggle = screen.getByRole("button", {
-    name: "Show files in Site photos",
-  });
-  await toggle.click();
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect.element(screen.getByText("2.jpg")).toBeVisible();
-  await expectNoA11yViolations(document.body);
 });
 
 test("the done card dismisses itself after 8 s, paused while hovered", async () => {
@@ -313,18 +195,6 @@ test("a failure mid-batch is announced as a failure, and so is the final state",
     .poll(() => document.querySelector('[data-slot="announcer"] > span'))
     .not.toBe(midBatch);
   expect(region()).toBe("1 of 3 uploads failed");
-});
-
-test("on a phone it is a bar that opens the list in a bottom sheet", async () => {
-  await page.viewport(390, 844);
-  const screen = await render(<Harness />);
-  const panel = screen.getByRole("region", { name: "Uploads" });
-  await expect.element(panel).toHaveAttribute("data-state", "collapsed");
-  await panel.getByRole("button", { name: /Uploading 3 items/ }).click();
-  const sheet = screen.getByRole("dialog", { name: "Uploading 3 items" });
-  await expect.element(sheet).toBeVisible();
-  await expect.element(sheet.getByText("photo.jpg")).toBeVisible();
-  await expectNoA11yViolations(document.body, OVERLAY_AXE_SKIP);
 });
 
 test("resizing out of the phone form closes the sheet, so the done card is not held open", async () => {

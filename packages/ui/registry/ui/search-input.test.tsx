@@ -1,9 +1,8 @@
 import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { SearchInput } from "./search-input";
 
 test("controlled pointer clear reports one empty value and restores focus", async () => {
@@ -112,38 +111,6 @@ test("Escape clears a filled input once and is a no-op when empty", async () => 
   expect(onValueChange).toHaveBeenCalledTimes(1);
 });
 
-test("forwards the input ref, attributes, handlers, and form value", async () => {
-  const ref = React.createRef<HTMLInputElement>();
-  const onInput = vi.fn();
-  const screen = await render(
-    <form>
-      <label htmlFor="query">Query</label>
-      <p id="hint">Search all records</p>
-      <SearchInput
-        ref={ref}
-        id="query"
-        name="query"
-        required
-        autoComplete="off"
-        aria-describedby="hint"
-        aria-invalid="true"
-        onInput={onInput}
-      />
-    </form>,
-  );
-  const input = screen.getByRole("searchbox", { name: "Query" });
-  expect(ref.current).toBe(input.element());
-  await expect.element(input).toHaveAttribute("name", "query");
-  await expect.element(input).toHaveAttribute("required");
-  await expect.element(input).toHaveAttribute("autocomplete", "off");
-  await expect.element(input).toHaveAttribute("aria-describedby", "hint");
-  await input.fill("northwind");
-  expect(onInput).toHaveBeenCalled();
-  expect(
-    new FormData((input.element() as HTMLInputElement).form!).get("query"),
-  ).toBe("northwind");
-});
-
 test.each([
   ["empty", { value: "" }],
   ["disabled", { value: "northwind", disabled: true }],
@@ -155,35 +122,6 @@ test.each([
   ).toBeNull();
 });
 
-test("supports a custom clear label and suppresses the native cancel control", async () => {
-  const screen = await render(
-    <SearchInput
-      defaultValue="northwind"
-      aria-label="Search"
-      clearLabel="Remove query"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Remove query" }))
-    .toBeInTheDocument();
-  expect(
-    (screen.getByRole("searchbox", { name: "Search" }).element() as HTMLElement)
-      .className,
-  ).toContain("search-cancel-button");
-});
-
-test("renders logical icon order in RTL", async () => {
-  const screen = await render(
-    <div dir="rtl">
-      <SearchInput defaultValue="بحث" aria-label="بحث" />
-    </div>,
-  );
-  const group = screen.container.querySelector('[data-slot="search-input"]')!;
-  const addons = group.querySelectorAll('[data-slot="input-group-addon"]');
-  expect(addons[0]?.getAttribute("data-align")).toBe("inline-start");
-  expect(addons[1]?.getAttribute("data-align")).toBe("inline-end");
-});
-
 test("Tab moves from the input to the clear action", async () => {
   const screen = await render(
     <SearchInput defaultValue="northwind" aria-label="Search" />,
@@ -193,93 +131,6 @@ test("Tab moves from the input to the clear action", async () => {
   expect(document.activeElement).toBe(
     screen.getByRole("button", { name: "Clear search" }).element(),
   );
-});
-
-test("stays contained at a 320px viewport", async () => {
-  await page.viewport(320, 480);
-  const screen = await render(
-    <div style={{ width: "100%" }}>
-      <SearchInput defaultValue="northwind" aria-label="Search" />
-    </div>,
-  );
-  const group = screen.container.querySelector(
-    '[data-slot="search-input"]',
-  ) as HTMLElement;
-  expect(group.getBoundingClientRect().right).toBeLessThanOrEqual(320);
-});
-
-test("clear target is 24px and remains unobstructed", async () => {
-  const style = document.createElement("style");
-  style.textContent = `
-    body { margin: 24px; }
-    [data-slot="search-input"] { display: flex; width: 240px; }
-    [data-slot="search-input-clear"] { display: inline-flex; box-sizing: border-box; width: 24px; height: 24px; }
-  `;
-  document.head.appendChild(style);
-  try {
-    const screen = await render(
-      <SearchInput defaultValue="northwind" aria-label="Search" />,
-    );
-    const button = screen
-      .getByRole("button", { name: "Clear search" })
-      .element() as HTMLElement;
-    const rect = button.getBoundingClientRect();
-    expect(rect.width).toBe(24);
-    expect(rect.height).toBe(24);
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const half = 12 - 0.5;
-    const samples = [
-      [centerX - half, centerY],
-      [centerX + half, centerY],
-      [centerX, centerY - half],
-      [centerX, centerY + half],
-      [centerX, centerY],
-    ] as const;
-    for (const [x, y] of samples) {
-      const hit = document.elementFromPoint(x, y);
-      expect(hit === button || button.contains(hit)).toBe(true);
-    }
-  } finally {
-    style.remove();
-  }
-});
-
-test.each(["light", "dark"])(
-  "has no axe violations in %s mode",
-  async (theme) => {
-    const screen = await render(
-      <div className={theme === "dark" ? "dark" : undefined}>
-        <SearchInput defaultValue="northwind" aria-label="Search" />
-      </div>,
-    );
-    await expectNoA11yViolations(screen.container);
-  },
-);
-
-// The clear button's addon stays inside the group box. Upstream's inline-end addon carries
-// `has-[>button]:me-[-0.3rem]`, which put its box ~4px past the group's edge and made any container
-// the SearchInput filled overflow by that much; the clear button itself keeps its position.
-test("the clear addon stays inside the group, and the clear button keeps its inset", async () => {
-  const screen = await render(
-    <div style={{ width: 200 }}>
-      <SearchInput defaultValue="Northwind" aria-label="Search" />
-    </div>,
-  );
-  const group = screen.container
-    .querySelector('[data-slot="search-input"]')!
-    .getBoundingClientRect();
-  const addon = screen.container
-    .querySelector('[data-slot="search-input-clear"]')!
-    .closest('[data-slot="input-group-addon"]')!
-    .getBoundingClientRect();
-  const clear = screen.container
-    .querySelector('[data-slot="search-input-clear"]')!
-    .getBoundingClientRect();
-  expect(addon.right).toBeLessThanOrEqual(group.right);
-  // 1px border + ~4px of padding: the button sits where upstream's margin/padding pair put it.
-  expect(group.right - clear.right).toBeGreaterThanOrEqual(4);
-  expect(group.right - clear.right).toBeLessThanOrEqual(6);
 });
 
 test("onValueCommitted fires after the debounce and at once on Enter (DS-37)", async () => {
@@ -406,5 +257,4 @@ test("collapsible: an icon until pressed, open while it holds a query, folds on 
     .element(screen.getByRole("button", { name: "Search rows" }))
     .toHaveFocus();
   expect(onExpandedChange).toHaveBeenLastCalledWith(false);
-  await expectNoA11yViolations(screen.container);
 });

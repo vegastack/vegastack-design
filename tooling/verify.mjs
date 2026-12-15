@@ -114,17 +114,6 @@ const BROWSER_STEPS = [
     ],
   },
   {
-    name: "docs generated sources the geometry fixtures import",
-    argv: [
-      "pnpm",
-      "exec",
-      "turbo",
-      "run",
-      "prepare:content",
-      "--filter=@vegastack/docs",
-    ],
-  },
-  {
     name: "affected Chromium tests",
     argv: [
       "node",

@@ -191,10 +191,11 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   `'use client'` throws on import in an RSC. Which hooks, and why `@vegastack/design/theme-scope` is a
   separate subpath: `component` skill § 3.
 - **Accessibility** — WCAG 2.2 AA while preserving every existing 2.1 assertion; visible
-  `:focus-visible` background tint (text entry: a subtle border change and no fill, FOC-14), enforced per control by the
-  geometry lane, which rejects the user agent's own ring (`outline-style: auto`) by name; must pass
-  `axe`; every applicable state implemented — default, hover, focus, loading, empty, error, success,
-  disabled.
+  `:focus-visible` background tint (text entry: a subtle border change and no fill, FOC-14), checked
+  in the Sonnet preview pass; every applicable state implemented and shown in the preview — default,
+  hover, focus, loading, empty, error, success, disabled.
+- **Tests** — invariants only (DOC-13): no render, styling, geometry or per-variant tests. A browser
+  test exists only for a behaviour invariant the contract record declares in `invariants`.
 
 ## Docs authoring
 

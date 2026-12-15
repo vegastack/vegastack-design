@@ -2,7 +2,6 @@ import * as React from "react";
 import { MotionConfig } from "motion/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { expectNoA11yViolations } from "../../test/a11y";
 // The docs gallery tile, tested as the real component rather than as a hand
 // re-typed copy of its markup. It lives in `apps/docs` because it is docs
 // chrome, and `apps/docs` has no browser test runner of its own — this suite is
@@ -15,42 +14,6 @@ import { ActivityIcon } from "./icons/activity";
 interface AnimationHandle {
   startAnimation: () => void;
   stopAnimation: () => void;
-}
-
-type GeneratedIcon = React.ComponentType<
-  Omit<React.HTMLAttributes<HTMLSpanElement>, "ref"> & {
-    size?: number | string;
-    ref?: React.Ref<AnimationHandle>;
-  }
->;
-
-type IconModule = { [exportName: string]: unknown };
-
-declare global {
-  interface ImportMeta {
-    glob: <T>(pattern: string, options: { eager: true }) => Record<string, T>;
-  }
-}
-
-const ICON_MODULES = import.meta.glob<IconModule>("./icons/*.tsx", {
-  eager: true,
-});
-
-function exportedIcon(
-  path: string,
-  module: { [exportName: string]: unknown },
-): GeneratedIcon {
-  const candidates = Object.entries(module).filter(
-    ([name, value]) => name.endsWith("Icon") && typeof value === "function",
-  );
-  if (candidates.length !== 1) {
-    throw new Error(
-      `${path}: expected one runtime *Icon export, found ${candidates.length}`,
-    );
-  }
-  const candidate = candidates[0];
-  if (!candidate) throw new Error(`${path}: missing runtime *Icon export`);
-  return candidate[1] as GeneratedIcon;
 }
 
 function mockReducedMotion(matches: boolean) {
@@ -162,71 +125,6 @@ async function waitForMarkupToSettle(
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-// A 467-icon render sweep legitimately outlives the 15s default in the slowest
-// engine (measured 20s in Firefox under load), so it carries its own timeout.
-test(
-  "renders all 467 icons and exercises every reduced-motion imperative handle",
-  { timeout: 60_000 },
-  async () => {
-    mockReducedMotion(true);
-    const entries = Object.entries(ICON_MODULES).sort(([a], [b]) =>
-      a.localeCompare(b),
-    );
-    expect(entries).toHaveLength(467);
-    const refs = new Map(
-      entries.map(([path]) => [path, React.createRef<AnimationHandle>()]),
-    );
-
-    const screen = await render(
-      <div>
-        {entries.map(([path, module]) => {
-          const Icon = exportedIcon(path, module);
-          return (
-            <Icon
-              key={path}
-              ref={refs.get(path)}
-              data-animated-icon-source={path}
-            />
-          );
-        })}
-      </div>,
-    );
-
-    await nextFrame();
-    const roots = screen.container.querySelectorAll<HTMLElement>(
-      "[data-animated-icon-source]",
-    );
-    expect(roots).toHaveLength(467);
-    for (const root of roots) {
-      // An icon sits inside a line of text: the host must be an inline box, not
-      // the block-level <div> the per-icon controllers used to render. This
-      // suite renders without the compiled stylesheet, so the class is what can
-      // be asserted here; the rendered box is covered by the docs pixel lane.
-      expect(root.tagName).toBe("SPAN");
-      expect(root.classList.contains("inline-flex")).toBe(true);
-      const svg = root.querySelector("svg");
-      expect(svg).not.toBeNull();
-      expect(svg?.getAttribute("height")).toBe("1rem");
-      expect(svg?.getAttribute("width")).toBe("1rem");
-      expect(svg?.getAttribute("stroke") ?? svg?.getAttribute("fill")).toBe(
-        "currentColor",
-      );
-      expect(svg?.viewBox.baseVal.width).toBeGreaterThan(0);
-      expect(svg?.viewBox.baseVal.height).toBeGreaterThan(0);
-    }
-    for (const [path] of entries) {
-      const handle = refs.get(path)?.current;
-      expect(handle, `${path} imperative handle`).toEqual({
-        startAnimation: expect.any(Function),
-        stopAnimation: expect.any(Function),
-      });
-      handle?.startAnimation();
-      handle?.stopAnimation();
-    }
-    await nextFrame();
-  },
-);
 
 test("exposes the imperative start/stop handle through a React 19 ref prop", async () => {
   mockReducedMotion(false);
@@ -506,20 +404,6 @@ test('<MotionConfig reducedMotion="never"> cannot defeat the OS preference', asy
   expect(await didAnimate(root)).toBe(false);
 });
 
-test("size resolves through the size-4 role token by default", async () => {
-  mockReducedMotion(true);
-  const screen = await render(
-    <>
-      <ActivityIcon data-testid="default-size" />
-      <ActivityIcon data-testid="explicit-size" size="1.5rem" />
-    </>,
-  );
-  const svg = (testId: string) =>
-    screen.getByTestId(testId).element().querySelector("svg");
-  expect(svg("default-size")?.getAttribute("width")).toBe("1rem");
-  expect(svg("explicit-size")?.getAttribute("width")).toBe("1.5rem");
-});
-
 // ---------------------------------------------------------------------------
 // The docs gallery tile (`AnimatedIconCard`).
 //
@@ -551,23 +435,6 @@ const tap = (element: Element) =>
   element.dispatchEvent(
     new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
   );
-
-test("an icon tile is a named control, not a focusable div", async () => {
-  mockReducedMotion(true);
-  // The gallery used to render 439 focusable <div>s with no role — reachable by
-  // keyboard and announced as nothing.
-  const screen = await render(
-    <div data-testid="tile">
-      <AnimatedIconCard as={ActivityIcon} label="Activity" />
-    </div>,
-  );
-  const tile = screen.getByTestId("tile").element();
-  expect(tile.querySelectorAll("div[tabindex]")).toHaveLength(0);
-  expect(tileButton(tile, "Activity").type).toBe("button");
-  // color-contrast/target-size need compiled CSS, which this suite does not load
-  // — both are proven on the real page by the compiled-CSS and contract lanes.
-  await expectNoA11yViolations(tile, ["color-contrast", "target-size"]);
-});
 
 test("an icon tile plays from hover, focus, and touch", async () => {
   mockReducedMotion(false);

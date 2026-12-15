@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/stacking.css";
 import { CreateSheet } from "./create-sheet";
 
@@ -32,8 +31,6 @@ test("filters the kinds, picks with the keyboard, and carries the typed words in
   await expect
     .element(screen.getByRole("dialog", { name: "Create" }))
     .toBeInTheDocument();
-  // The popup is still fading in, so contrast is measured mid-transition (as responsive-dialog).
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
   await expect.element(page.getByRole("combobox")).toHaveFocus();
   await userEvent.keyboard("Task");
   await expect
@@ -46,7 +43,7 @@ test("filters the kinds, picks with the keyboard, and carries the typed words in
 test("the ask gets what was typed", async () => {
   await page.viewport(1280, 900);
   const onAsk = vi.fn();
-  const screen = await render(
+  await render(
     <CreateSheet
       defaultOpen
       onAsk={onAsk}

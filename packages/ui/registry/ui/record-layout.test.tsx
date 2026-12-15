@@ -3,7 +3,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   PropertyLabel,
   PropertyList,
@@ -100,40 +99,6 @@ function Record({
     </RecordPanelProvider>
   );
 }
-
-test("from 69rem (the default dockAt) the panel docks, 320px wide, open on first render, and the main column takes the rest", async () => {
-  await page.viewport(1440, 900);
-  const screen = await render(<Record width={1300} />);
-  const panel = slot("record-panel")!;
-  // Open on the first render (the server's): no motion, nothing moves on hydration.
-  expect(panel.hasAttribute("data-motion")).toBe(false);
-  expect(getComputedStyle(panel).position).not.toBe("absolute");
-  expect(Math.round(panel.getBoundingClientRect().width)).toBe(320);
-  const main = slot("record-layout-main")!.getBoundingClientRect();
-  expect(Math.round(main.width)).toBe(1300 - 320);
-  // One full-height divider: the panel runs the layout's height.
-  expect(Math.round(panel.getBoundingClientRect().height)).toBe(600);
-  expect(
-    screen.getByRole("button", { name: "Hide details" }).element(),
-  ).toHaveAttribute("aria-expanded", "true");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("dockAt moves the threshold: a 1150px record docks at the default 69rem and floats at 74rem", async () => {
-  await page.viewport(1440, 900);
-  const docked = await render(<Record width={1150} />);
-  await frames();
-  expect(slot("record-panel")!.getAttribute("data-dock")).toBe("69");
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("flex");
-  await docked.unmount();
-  const screen = await render(<Record width={1150} dockAt={74} open />);
-  await frames();
-  const panel = slot("record-panel")!;
-  expect(panel.getAttribute("data-dock")).toBe("74");
-  expect(getComputedStyle(panel).display).toBe("none");
-  await screen.getByRole("button", { name: "Show details" }).click();
-  expect(getComputedStyle(slot("record-panel")!).position).toBe("absolute");
-});
 
 test("▥ hides and shows the docked panel, reporting each choice, and ⌘. does the same", async () => {
   await page.viewport(1440, 900);
@@ -248,7 +213,6 @@ test("on a phone ▥ in the bar opens the sections as a sheet; the remembered ch
   await screen.getByText("Asha Rao").click();
   expect(slot("peek-sheet")).not.toBeNull();
   expect(changes).toEqual([]);
-  await expectNoA11yViolations(document.body);
   await page.viewport(1440, 900);
 });
 
@@ -322,49 +286,4 @@ test("a reveal asked before the record is measured opens where it ends up: float
   expect(getComputedStyle(panel).display).toBe("flex");
   expect(panel.getAttribute("data-surface")).toBe("overlay");
   expect(screen.getByText("rollout-plan.pdf").element()).toBeVisible();
-});
-
-test("a row's action takes the detail's place on hover or focus, and no room at rest", async () => {
-  const screen = await render(
-    <RecordPanelList style={{ width: 288 }}>
-      <RecordPanelItem
-        detail="Created"
-        action={
-          <button
-            type="button"
-            aria-label="Stop watching"
-            style={{ width: 24, height: 24 }}
-          >
-            ×
-          </button>
-        }
-      >
-        You
-      </RecordPanelItem>
-    </RecordPanelList>,
-  );
-  const item = screen.container.querySelector<HTMLElement>(
-    '[data-slot="record-panel-item"]',
-  )!;
-  const detail = screen.container.querySelector<HTMLElement>(
-    '[data-slot="record-panel-item-detail"]',
-  )!;
-  const action = screen.container.querySelector<HTMLElement>(
-    '[data-slot="record-panel-item-action"]',
-  )!;
-  // At rest: the detail ends the row, 8px in; the action is transparent and takes no layout room.
-  expect(
-    Math.round(
-      item.getBoundingClientRect().right - detail.getBoundingClientRect().right,
-    ),
-  ).toBe(8);
-  expect(getComputedStyle(action).opacity).toBe("0");
-  await userEvent.tab();
-  await expect.poll(() => getComputedStyle(action).opacity).toBe("1");
-  // The detail gives way only under a fine pointer; on touch (and in a runner whose browser reports
-  // no fine pointer) the action always shows and the detail stays.
-  expect(getComputedStyle(detail).display).toBe(
-    matchMedia("(pointer: fine)").matches ? "none" : "block",
-  );
-  await expectNoA11yViolations(screen.container);
 });
