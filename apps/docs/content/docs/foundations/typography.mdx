@@ -120,8 +120,18 @@ does the rest of the hierarchy work.
 | Identifiers         | `font-mono` — references and keys such as `SYS-1042`, never a count or a sum |
 
 **One page heading.** A page's title goes through `PageHeader`, at `font-heading text-page-title font-semibold` (26/600);
-never hand-size an `h1`. Below it, a section is `font-heading text-base font-medium` and a group
-label inside a list or a menu is `text-xs font-medium text-muted-foreground`.
+never hand-size an `h1`. Below it, every section title is `SectionHeader`, on the stock scale (there is no
+15px step):
+
+| Step                          | Size                               | Where                                                    |
+| ----------------------------- | ---------------------------------- | -------------------------------------------------------- |
+| Page title                    | 26/600 (`text-page-title`)         | the page's one `h1`                                      |
+| Page section over a card grid | 18/600 (`SectionHeader size="lg"`) | "Your spaces", overview groups: one step above the cards |
+| Record section                | 16/600 (`SectionHeader`)           | Open work, Activity on a record                          |
+| Card title                    | 16/600 (`PreviewCard size="sm"`)   | living cards, preview cards in a grid                    |
+| Panel or card section         | 14/500 (`SectionHeader size="sm"`) | a side panel's groups                                    |
+
+A group label inside a list or a menu is `text-xs font-medium text-muted-foreground`.
 
 ## Voices: the four faces and their roles
 
