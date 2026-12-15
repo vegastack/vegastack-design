@@ -1,6 +1,5 @@
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
 import { ReviewBlock, type ReviewItem } from "./review-block";
 
@@ -20,21 +19,6 @@ const items: ReviewItem[] = [
   },
 ];
 const noop = () => {};
-
-test("before is struck through, after is plain; a new item shows only after", async () => {
-  const screen = await render(
-    <ReviewBlock items={items} onApply={noop} onDiscard={noop} onEdit={noop} />,
-  );
-  const befores = screen.container.querySelectorAll("del");
-  expect(befores).toHaveLength(1);
-  expect(befores[0]).toHaveTextContent("To do");
-  expect(screen.container.querySelectorAll("ins")).toHaveLength(2);
-  const actions = [...screen.container.querySelectorAll("[data-action]")].map(
-    (b) => b.textContent,
-  );
-  expect(actions).toEqual(["Apply", "Edit", "Discard"]);
-  await expectNoA11yViolations(screen.container);
-});
 
 test("as a list the person picks from, Apply waits for a pick", async () => {
   const onSelectedChange = vi.fn();

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { useIsMobile } from "./use-mobile";

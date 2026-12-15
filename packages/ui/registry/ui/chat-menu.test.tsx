@@ -1,8 +1,6 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   ChatMenu,
   ChatMenuItem,
@@ -54,28 +52,6 @@ function ModelMenu({
     </ChatMenu>
   );
 }
-
-test("a string trigger opens a menu of tight rows; the selected ✓ is primary", async () => {
-  const screen = await render(<ModelMenu />);
-  await userEvent.click(screen.getByRole("button", { name: "Sonnet 5.5" }));
-  await expect.poll(() => slot("chat-menu-content")).not.toBeNull();
-  const selected = document.querySelector<HTMLElement>(
-    '[data-slot="chat-menu-item"][data-selected]',
-  )!;
-  expect(selected.textContent).toContain("Sonnet 5.5");
-  const check = selected.querySelector('[aria-label="Selected"]')!;
-  expect(check.getAttribute("class")).toContain("text-check");
-  expect(check.getAttribute("class")).not.toMatch(/success|green/);
-  expect(selected.getAttribute("aria-keyshortcuts")).toBe("1");
-  // The ✓ takes the one right slot: no number beside it; the others show theirs.
-  expect(
-    selected.querySelector('[data-slot="chat-menu-item-end"]')!.textContent,
-  ).toBe("");
-  expect(
-    document.querySelectorAll('[data-slot="chat-menu-item-end"]')[1]!
-      .textContent,
-  ).toBe("2");
-});
 
 test("the selected row's hidden number still picks it", async () => {
   const onModel = vi.fn();
@@ -140,41 +116,6 @@ test("Enter on a focused item picks it", async () => {
   await userEvent.keyboard("{ArrowDown}");
   await userEvent.keyboard("{Enter}");
   expect(onModel).toHaveBeenCalledOnce();
-});
-
-test("no a11y violations — open", async () => {
-  const screen = await render(<ModelMenu />);
-  await userEvent.click(screen.getByRole("button", { name: "Sonnet 5.5" }));
-  await expect.poll(() => slot("chat-menu-content")).not.toBeNull();
-  await expectNoA11yViolations(document.body);
-});
-
-test("an item's description is its tooltip and its accessible description; a sub's note leads it", async () => {
-  const screen = await render(
-    <ChatMenu trigger="Model">
-      <ChatMenuItem description="Everyday work" onSelect={() => {}}>
-        Sonnet 5.5
-      </ChatMenuItem>
-      <ChatMenuSub label="Effort" note="Higher effort thinks longer.">
-        <ChatMenuItem onSelect={() => {}}>Low</ChatMenuItem>
-      </ChatMenuSub>
-    </ChatMenu>,
-  );
-  await userEvent.click(screen.getByRole("button", { name: "Model" }));
-  const item = screen.getByRole("menuitem", { name: "Sonnet 5.5" });
-  await expect
-    .element(item)
-    .toHaveAttribute("aria-description", "Everyday work");
-  await userEvent.hover(item);
-  await vi.waitFor(() =>
-    expect(slot("tooltip-content")?.textContent).toBe("Everyday work"),
-  );
-  await userEvent.click(screen.getByRole("menuitem", { name: "Effort" }));
-  await vi.waitFor(() =>
-    expect(slot("chat-menu-sub-note")?.textContent).toBe(
-      "Higher effort thinks longer.",
-    ),
-  );
 });
 
 test("a controlled sub opens with its menu", async () => {

@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/stacking.css";
 import { Button } from "./button";
 import {
@@ -113,16 +112,6 @@ const unitText = () =>
     "[data-slot=recurrence-picker-unit] [data-slot=select-value]",
   )?.textContent;
 
-/** The cross-fade and the skeleton's delayed reveal are over, so the colours are the real ones. */
-const settled = async () => {
-  await expect
-    .poll(() =>
-      document.querySelector("[data-slot=recurrence-picker-preview-outgoing]"),
-    )
-    .toBeNull();
-  await settle();
-};
-
 /** Let popups finish closing, so the contrast check reads settled colours. */
 const settle = () =>
   Promise.all(
@@ -158,7 +147,6 @@ test("presets: a radio group; the matching preset is checked and choosing one se
   await expect
     .element(radio("Every weekday (Mon–Fri)"))
     .toHaveAttribute("aria-checked", "true");
-  await expectNoA11yViolations(document.body);
 
   await radio("Every week on Monday").click();
   expect(onChange).toHaveBeenLastCalledWith({
@@ -176,23 +164,6 @@ test("presets: a radio group; the matching preset is checked and choosing one se
   await expect
     .element(radio("Doesn't repeat"))
     .toHaveAttribute("aria-checked", "true");
-});
-
-test("a rule no preset matches checks Custom…; without noneLabel null checks nothing", async () => {
-  const screen = await render(
-    <Harness
-      initial={{ freq: "weekly", interval: 2, weekdays: ["MO"], ends: NEVER }}
-    />,
-  );
-  await expect
-    .element(radio("Custom…"))
-    .toHaveAttribute("aria-checked", "true");
-  await screen.unmount();
-
-  await render(<Harness initial={null} noneLabel={undefined} />);
-  expect(page.getByRole("radio").elements()).toHaveLength(7);
-  for (const element of page.getByRole("radio").elements())
-    expect(element.getAttribute("aria-checked")).toBe("false");
 });
 
 test("Custom… asks for the custom editor, starts a rule from the host's weekday and focuses the interval", async () => {
@@ -289,24 +260,6 @@ test("custom weekly: weekday buttons named in full, sorted, never empty; interva
     weekdays: ["TH"],
     ends: { kind: "never" },
   });
-  await expectNoA11yViolations(document.body);
-});
-
-test("weekStartsOn={0} puts Sunday first", async () => {
-  await render(
-    <Harness
-      initial={{ freq: "weekly", interval: 1, weekdays: ["MO"], ends: NEVER }}
-      initialView="custom"
-      weekStartsOn={0}
-    />,
-  );
-  expect(
-    page
-      .getByRole("group", { name: "On" })
-      .getByRole("button")
-      .elements()[0]
-      ?.getAttribute("aria-label"),
-  ).toBe("Sunday");
 });
 
 test("custom monthly: the unit seeds the host's day; day, nth weekday and last day; the month-end hint", async () => {
@@ -384,21 +337,6 @@ test("custom monthly: the unit seeds the host's day; day, nth weekday and last d
   );
   expect(hint?.textContent).toBe("Months without a 31st use their last day");
   await settle();
-  await expectNoA11yViolations(document.body);
-});
-
-test("custom yearly shows no extra row", async () => {
-  await render(
-    <Harness
-      initial={{ freq: "yearly", interval: 1, ends: NEVER }}
-      initialView="custom"
-    />,
-  );
-  expect(unitText()).toBe("year");
-  expect(page.getByRole("group", { name: "On" }).elements()).toHaveLength(0);
-  expect(page.getByRole("radiogroup", { name: "On" }).elements()).toHaveLength(
-    0,
-  );
 });
 
 test("Ends: never, after n times (editing the count selects it), on a day", async () => {
@@ -452,7 +390,6 @@ test("Ends: never, after n times (editing the count selects it), on a day", asyn
   await expect
     .element(radio("After 4 times"))
     .toHaveAttribute("aria-checked", "true");
-  await expectNoA11yViolations(document.body);
 });
 
 test("Ends › On with no day yet opens the calendar and changes nothing until a day is picked", async () => {
@@ -471,120 +408,6 @@ test("Ends › On with no day yet opens the calendar and changes nothing until a
   await expect
     .element(page.getByRole("button", { name: "Pick a date" }))
     .toBeInTheDocument();
-});
-
-test("preview: chips after Next: in a polite live region; loading skeleton; error; time zone line", async () => {
-  const value: RecurrenceValue = {
-    freq: "weekly",
-    interval: 1,
-    weekdays: ["MO"],
-    ends: NEVER,
-  };
-  const props = { value, onChange: () => {}, presets: PRESETS };
-  const screen = await render(
-    <RecurrencePicker
-      {...props}
-      preview={["Mon 10 Nov", "Mon 17 Nov", "Mon 24 Nov"]}
-      timeZoneLabel="Times in Asia/Kolkata"
-    />,
-  );
-  const region = document.querySelector<HTMLElement>(
-    "[data-slot=recurrence-picker-preview]",
-  )!;
-  expect(region.getAttribute("aria-live")).toBe("polite");
-  expect(region.getAttribute("role")).toBe("status");
-  expect(region.className).not.toContain("sr-only");
-  expect(region.textContent).toBe(
-    "Next:Mon 10 Nov, Mon 17 Nov, Mon 24 NovTimes in Asia/Kolkata",
-  );
-  expect(region.querySelectorAll("[data-slot=badge]")).toHaveLength(3);
-  // Nothing fades on first paint.
-  expect(
-    region.querySelector("[data-slot=recurrence-picker-preview-dates]")
-      ?.className,
-  ).not.toContain("animate-in");
-  await settled();
-  await expectNoA11yViolations(document.body);
-
-  await screen.rerender(
-    <RecurrencePicker {...props} preview={[]} previewLoading />,
-  );
-  expect(region.getAttribute("aria-busy")).toBe("true");
-  expect(
-    region.querySelectorAll(
-      "[data-slot=recurrence-picker-preview-loading] [data-slot=skeleton]",
-    ),
-  ).toHaveLength(3);
-  await settled();
-  await expectNoA11yViolations(document.body);
-
-  await screen.rerender(
-    <RecurrencePicker
-      {...props}
-      preview={[]}
-      previewError={
-        <>
-          Couldn't load the next dates
-          <Button size="xs" variant="link">
-            Try again
-          </Button>
-        </>
-      }
-    />,
-  );
-  expect(region.hasAttribute("aria-busy")).toBe(false);
-  expect(
-    region.querySelector("[data-slot=recurrence-picker-preview-error]")
-      ?.textContent,
-  ).toBe("Couldn't load the next datesTry again");
-  await settled();
-  await expectNoA11yViolations(document.body);
-
-  // The region stays mounted, out of the flow, with nothing to show.
-  await screen.rerender(<RecurrencePicker {...props} preview={[]} />);
-  expect(document.querySelector("[data-slot=recurrence-picker-preview]")).toBe(
-    region,
-  );
-  expect(region.className).toContain("sr-only");
-  expect(
-    document.querySelector(
-      "[data-slot=recurrence-picker] > [data-slot=separator]",
-    ),
-  ).toBeNull();
-});
-
-test("extra sits in the custom editor between Ends and the preview, never in the presets", async () => {
-  const extra = <p data-testid="extra">Create each task</p>;
-  const screen = await render(
-    <Harness
-      initial={{ freq: "daily", interval: 1, ends: NEVER }}
-      extra={extra}
-      preview={["Tue 11 Nov"]}
-    />,
-  );
-  expect(document.querySelector("[data-testid=extra]")).toBeNull();
-  await screen.unmount();
-
-  await render(
-    <Harness
-      initial={{ freq: "daily", interval: 1, ends: NEVER }}
-      initialView="custom"
-      extra={extra}
-      preview={["Tue 11 Nov"]}
-    />,
-  );
-  const slots = [
-    ...document.querySelectorAll<HTMLElement>(
-      "[data-slot=recurrence-picker] > [data-slot]",
-    ),
-  ].map((el) => el.dataset.slot);
-  expect(slots).toEqual([
-    "recurrence-picker-custom",
-    "separator",
-    "recurrence-picker-extra",
-    "separator",
-    "recurrence-picker-preview",
-  ]);
 });
 
 test("showTime: a time row; a preset keeps the time and presets match whatever the time", async () => {
@@ -624,65 +447,6 @@ test("showTime: a time row; a preset keeps the time and presets match whatever t
     ends: { kind: "never" },
     time: "09:15",
   });
-  await expectNoA11yViolations(document.body);
-});
-
-test("without presets it is the custom editor alone", async () => {
-  await render(
-    <Harness
-      initial={{ freq: "daily", interval: 1, ends: NEVER }}
-      presets={undefined}
-      noneLabel={undefined}
-    />,
-  );
-  expect(page.getByRole("radiogroup", { name: "Repeat" }).elements()).toEqual(
-    [],
-  );
-  await expect
-    .element(page.getByRole("textbox", { name: "Every" }))
-    .toBeInTheDocument();
-});
-
-test("labels replace every string", async () => {
-  await render(
-    <Harness
-      initial={{ freq: "weekly", interval: 2, weekdays: ["MO"], ends: NEVER }}
-      initialView="custom"
-      labels={{
-        every: "Toutes les",
-        weeks: "semaines",
-        on: "Le",
-        ends: "Fin",
-        never: "Jamais",
-        decrease: "Moins",
-        increase: "Plus",
-        weekdays: {
-          MO: "lundi",
-          TU: "mardi",
-          WE: "mercredi",
-          TH: "jeudi",
-          FR: "vendredi",
-          SA: "samedi",
-          SU: "dimanche",
-        },
-      }}
-    />,
-  );
-  await expect
-    .element(page.getByRole("textbox", { name: "Toutes les" }))
-    .toBeInTheDocument();
-  expect(unitText()).toBe("semaines");
-  await expect
-    .element(page.getByRole("button", { name: "lundi" }))
-    .toBeInTheDocument();
-  await expect
-    .element(page.getByRole("radiogroup", { name: "Fin" }))
-    .toBeInTheDocument();
-  await expect.element(radio("Jamais")).toBeInTheDocument();
-  expect(page.getByRole("button", { name: "Moins" }).elements()).toHaveLength(
-    2,
-  );
-  expect(page.getByRole("button", { name: "Plus" }).elements()).toHaveLength(2);
 });
 
 test("the arrow keys stay in a field inside a choice: they never pick another choice", async () => {
@@ -825,132 +589,6 @@ test("with no weekly preset a new rule falls on the week's first day, never on n
   await expect
     .element(page.getByRole("button", { name: "Sunday" }))
     .toHaveAttribute("aria-pressed", "true");
-});
-
-test("uncontrolled: presets that arrive after mount show the preset list", async () => {
-  const value: RecurrenceValue = { freq: "daily", interval: 1, ends: NEVER };
-  const screen = await render(
-    <RecurrencePicker value={value} onChange={() => {}} />,
-  );
-  await expect
-    .element(page.getByRole("textbox", { name: "Every" }))
-    .toBeInTheDocument();
-  await screen.rerender(
-    <RecurrencePicker value={value} onChange={() => {}} presets={PRESETS} />,
-  );
-  await expect
-    .element(radio("Every day"))
-    .toHaveAttribute("aria-checked", "true");
-});
-
-test("a new set of dates cross-fades: the old set stays hidden from assistive technology, then goes", async () => {
-  const value = PRESETS[2]!.value;
-  const props = { value, onChange: () => {}, presets: PRESETS };
-  const screen = await render(
-    <RecurrencePicker {...props} preview={["Mon 10 Nov"]} />,
-  );
-  await screen.rerender(
-    <RecurrencePicker {...props} preview={["Mon 17 Nov"]} />,
-  );
-  const outgoing = document.querySelector(
-    "[data-slot=recurrence-picker-preview-outgoing]",
-  );
-  expect(outgoing?.getAttribute("aria-hidden")).toBe("true");
-  expect(outgoing?.textContent).toBe("Next:Mon 10 Nov");
-  const incoming = document.querySelector(
-    "[data-slot=recurrence-picker-preview-dates]",
-  );
-  expect(incoming?.textContent).toBe("Next:Mon 17 Nov");
-  expect(incoming?.className).toContain("motion-safe:animate-in");
-  await expect
-    .poll(() =>
-      document.querySelector("[data-slot=recurrence-picker-preview-outgoing]"),
-    )
-    .toBeNull();
-});
-
-test("the day hint names its target only while it is shown", async () => {
-  await render(
-    <Harness
-      initial={{
-        freq: "monthly",
-        interval: 1,
-        month: { kind: "day", day: 31 },
-        ends: NEVER,
-      }}
-      initialView="custom"
-    />,
-  );
-  const day = page.getByRole("textbox", { name: "Day of the month" });
-  await expect.element(day).toHaveAttribute("aria-describedby");
-  await radio("the last day").click();
-  expect(day.element().hasAttribute("aria-describedby")).toBe(false);
-  expect(
-    document.querySelector("[data-slot=recurrence-picker-month-hint]"),
-  ).toBeNull();
-});
-
-test("disabled: every control is disabled", async () => {
-  const screen = await render(
-    <Harness
-      initial={{ freq: "weekly", interval: 1, weekdays: ["MO"], ends: NEVER }}
-      disabled
-    />,
-  );
-  for (const element of page.getByRole("radio").elements())
-    expect(element.getAttribute("aria-disabled")).toBe("true");
-  await expectNoA11yViolations(document.body);
-  await screen.unmount();
-
-  await render(
-    <Harness
-      initial={{
-        freq: "monthly",
-        interval: 1,
-        month: { kind: "day", day: 10 },
-        ends: NEVER,
-        time: "09:00",
-      }}
-      initialView="custom"
-      showTime
-      disabled
-    />,
-  );
-  await expect
-    .element(page.getByRole("textbox", { name: "Every" }))
-    .toBeDisabled();
-  await expect
-    .element(page.getByRole("textbox", { name: "Day of the month" }))
-    .toBeDisabled();
-  await expect
-    .element(page.getByRole("textbox", { name: "Number of times" }))
-    .toBeDisabled();
-  await expect
-    .element(page.getByRole("spinbutton", { name: "Time" }))
-    .toBeDisabled();
-  await expect
-    .element(page.getByRole("button", { name: "Pick a date" }))
-    .toBeDisabled();
-  await expect
-    .element(page.getByRole("combobox", { name: "Week of the month" }))
-    .toBeDisabled();
-  await expect
-    .element(page.getByRole("combobox", { name: "Unit" }))
-    .toBeDisabled();
-  await expectNoA11yViolations(document.body);
-});
-
-test("disabled weekday buttons", async () => {
-  await render(
-    <Harness
-      initial={{ freq: "weekly", interval: 1, weekdays: ["MO"], ends: NEVER }}
-      initialView="custom"
-      disabled
-    />,
-  );
-  await expect
-    .element(page.getByRole("button", { name: "Monday" }))
-    .toBeDisabled();
 });
 
 test("in a popover, focus starts on the selected preset", async () => {

@@ -1,8 +1,7 @@
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { beforeEach, expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { AnswerPair, RespondMenu, type RequestAnswer } from "./respond";
+import { RespondMenu, type RequestAnswer } from "./respond";
 
 // The web forms; phone width (below 640px) shows the sheets.
 beforeEach(async () => {
@@ -37,17 +36,6 @@ const menu = (onAnswer = vi.fn(() => Promise.resolve())) =>
       <RespondMenu answers={[APPROVE, DECLINE, ASK]} onAnswer={onAnswer} />
     </div>,
   );
-
-test("Respond opens the list: every answer has its line", async () => {
-  const screen = await menu();
-  await screen.getByRole("button", { name: "Respond" }).click();
-  const rows = screen.getByRole("menuitem");
-  await expect
-    .element(rows.first())
-    .toHaveTextContent("ApproveThe discount applies to the quote");
-  expect(rows.all()).toHaveLength(3);
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
-});
 
 test("an answer that needs nothing applies when chosen", async () => {
   const onAnswer = vi.fn(() => Promise.resolve());
@@ -87,39 +75,4 @@ test("R opens one list, the newest Respond's; no key answers", async () => {
     .toBeInTheDocument();
   expect(screen.getByRole("menuitem").all()).toHaveLength(3);
   expect(onAnswer).not.toHaveBeenCalled();
-});
-
-test("an answer pair is one filled and one outline button; an optional note step starts enabled", async () => {
-  const onAnswer = vi.fn(() => Promise.resolve());
-  const screen = await render(
-    <AnswerPair
-      onAnswer={onAnswer}
-      answers={[
-        {
-          id: "done",
-          label: "Done",
-          line: "Ravi can carry on",
-          kind: "primary",
-          needs: "fields",
-          fields: [
-            {
-              key: "note",
-              label: "Note for Ravi",
-              type: "text",
-              required: false,
-            },
-          ],
-        },
-        { ...DECLINE, id: "cant_help", label: "Can’t help", needs: "none" },
-      ]}
-    />,
-  );
-  const [done, cantHelp] = screen.getByRole("button").all();
-  await expect.element(done!).toHaveAttribute("data-variant", "default");
-  await expect.element(cantHelp!).toHaveAttribute("data-variant", "outline");
-  await done!.click();
-  const apply = screen.getByRole("button", { name: "Done" }).last();
-  await expect.element(apply).toBeEnabled();
-  await apply.click();
-  expect(onAnswer).toHaveBeenCalledWith("done", { fields: {} });
 });

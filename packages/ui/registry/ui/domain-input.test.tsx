@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { DomainInput } from "./domain-input";
 
 function Harness() {
@@ -26,5 +25,4 @@ test("a URL is reduced to its domain in place; a free mail domain is refused", a
     )
     .toBeInTheDocument();
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });

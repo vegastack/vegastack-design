@@ -8,8 +8,9 @@
  * reconciled against real imports by verify-registry-deps.mjs, so the reverse closure computed here
  * is an executable contract rather than a filename convention.
  *
- * Unknown paths fail. Broad inputs select owned contract suites and fixed geometry canaries; they
- * never silently expand to the complete component suite. The complete suite is manual-only.
+ * Unknown paths fail. Broad inputs select the owned cross-cutting suites; they never silently expand
+ * to the complete component suite. Tests exist only for declared invariants (DOC-13), so the plan
+ * also lists the affected preview modules: those are what the Sonnet preview pass captures.
  */
 
 import { spawnSync } from "node:child_process";
@@ -60,13 +61,6 @@ const DEPENDENCY_FILES = new Set([
   "pnpm-workspace.yaml",
   ".npmrc",
 ]);
-const CANARY_BROAD_GROUPS = new Set([
-  "tokens",
-  "shared-runtime",
-  "test-infrastructure",
-  "dependencies",
-]);
-
 function slash(path) {
   return path.split(sep).join("/").replace(/^\.\//, "");
 }
@@ -167,15 +161,12 @@ function iconRecords(contracts) {
 
 /**
  * The 68 ported chart blocks (Batch 8 of the shadcn reset). Modeled like the icon mirrors: a
- * compact member list under a shared contract, one shared browser suite, and a preview module per
- * family — so they are indexed here the same way, by their own source file and preview module,
- * and resolve to the shared test rather than to one of their own.
+ * compact member list under a shared contract and a preview module per family — so they are
+ * indexed here the same way, by their own source file and preview module. They have no test.
  */
 function chartBlockRecords(contracts) {
   return contracts.chartBlocks?.members ?? [];
 }
-
-const CHART_BLOCK_TEST = "packages/ui/registry/blocks/chart-blocks.test.tsx";
 
 function recordsByName(contracts) {
   return new Map(
@@ -312,7 +303,7 @@ export function exportedPreviewFixtures(path, { cwd = ROOT } = {}) {
         ts.isEnumDeclaration(statement)) &&
       statement.name
     ) {
-      // Geometry fixtures are exported functions; retaining only functions prevents a helper
+      // Preview fixtures are exported functions; retaining only functions prevents a helper
       // constant/type from becoming a requested test name.
       if (ts.isFunctionDeclaration(statement)) names.push(statement.name.text);
       continue;
@@ -365,13 +356,6 @@ export function validateAffectedPolicy(contracts, { cwd = ROOT } = {}) {
   if (!policy || typeof policy !== "object")
     return ["component contracts have no affectedTestPolicy"];
   const records = recordsByName(contracts);
-  if (
-    !policy.geometryUnswept ||
-    typeof policy.geometryUnswept !== "object" ||
-    Array.isArray(policy.geometryUnswept)
-  ) {
-    errors.push("geometryUnswept must be an object of fixture -> reason");
-  }
   const entries = policy.crossCuttingTests;
   if (!Array.isArray(entries)) return ["crossCuttingTests must be an array"];
   const declaredFiles = entries.map((entry) => entry.file);
@@ -394,10 +378,7 @@ export function validateAffectedPolicy(contracts, { cwd = ROOT } = {}) {
     for (const group of entry.globalInputGroups ?? [])
       if (!new Set(["tokens", "shared-runtime"]).has(group))
         errors.push(`${entry.file}: unknown global input group ${group}`);
-    if (
-      entry.file !== policy.geometryTestFile &&
-      existsSync(join(cwd, entry.file))
-    ) {
+    if (existsSync(join(cwd, entry.file))) {
       const source = readFileSync(join(cwd, entry.file), "utf8");
       for (const owner of registryImports(entry.file, { cwd }))
         if (!(entry.owners ?? []).includes(owner))
@@ -413,26 +394,6 @@ export function validateAffectedPolicy(contracts, { cwd = ROOT } = {}) {
         );
     }
   }
-  if (!declaredFiles.includes(policy.geometryTestFile))
-    errors.push("geometryTestFile is not a crossCuttingTests entry");
-  const fixtureNames = new Set(
-    richRecords(contracts).flatMap((record) =>
-      record.previewModule
-        ? exportedPreviewFixtures(
-            `apps/docs/components/preview/${record.previewModule}.tsx`,
-            { cwd },
-          )
-        : [],
-    ),
-  );
-  if (
-    !Array.isArray(policy.geometryCanaries) ||
-    policy.geometryCanaries.length === 0
-  )
-    errors.push("geometryCanaries must be a non-empty array");
-  for (const fixture of policy.geometryCanaries ?? [])
-    if (!fixtureNames.has(fixture))
-      errors.push(`unknown geometry canary ${fixture}`);
   return sorted(errors);
 }
 
@@ -601,8 +562,6 @@ export function createAffectedPlan({
       // vitest would fail to resolve the file. `crossByFile` carries the base contracts so the
       // deletion classifies; the presence check is what keeps it out of the run.
       if (existsSync(join(cwd, path))) changedCrossTests.add(path);
-      if (path === policy.geometryTestFile)
-        broadGroups.add("test-infrastructure");
       classifications.push({ path, kind: "cross-cutting-test" });
       continue;
     }
@@ -649,22 +608,14 @@ export function createAffectedPlan({
       classifications.push({ path, kind: "animated-icon-source" });
       continue;
     }
-    // The ONE suite for all 68 chart blocks, for the same reason as the icons': the members are
-    // exempt from a per-item test, so no record lists this file and the pseudo-item owns it.
-    if (path === CHART_BLOCK_TEST) {
-      directTestOwners.add("__chart-blocks__");
-      registryCheck = true;
-      classifications.push({ path, kind: "chart-block-test" });
-      continue;
-    }
     if (
       path === "apps/docs/components/preview/index.tsx" ||
       path === "apps/docs/components/preview-controls.tsx" ||
       // Not a component's preview module: `utilities.tsx` demonstrates the shared `@utility`
       // helpers (shimmer, scroll-fade, scrollbar) on the Foundations pages and `wrapper.tsx` is the
       // frame every hero demo mounts inside, so no contract record owns either and none should.
-      // Both are preview INFRASTRUCTURE, and a change to one selects the named contracts plus the
-      // fixed canaries rather than nothing.
+      // Both are preview INFRASTRUCTURE, and a change to one selects the cross-cutting suites
+      // rather than nothing.
       path === "apps/docs/components/preview/utilities.tsx" ||
       path === "apps/docs/components/preview/wrapper.tsx"
     ) {
@@ -769,10 +720,7 @@ export function createAffectedPlan({
       componentTests.push("packages/ui/registry/ui/animated-icons.test.tsx");
       continue;
     }
-    if (owner === "__chart-blocks__" || chartBlockNames.has(owner)) {
-      componentTests.push(CHART_BLOCK_TEST);
-      continue;
-    }
+    if (chartBlockNames.has(owner)) continue;
     const record = currentRecords.get(owner) ?? oldRecords.get(owner);
     for (const file of record?.testFiles ?? []) {
       if (existsSync(join(cwd, file))) componentTests.push(file);
@@ -803,26 +751,8 @@ export function createAffectedPlan({
         break;
       }
   }
-  // A fixture the geometry suite declares UNSWEPT is never requested. The suite rejects an unswept
-  // request by name — correctly, because an author asking for one is asking for an assertion that
-  // does not exist — and an automated planner enumerating a preview module's exports would hit that
-  // every time the module became affected. `geometryUnswept` in the contracts is the one authority
-  // both sides read, so the planner and the suite cannot disagree about it.
-  const unswept = new Set(Object.keys(policy.geometryUnswept ?? {}));
-  const geometryFixtures = [];
-  for (const module of previewModules) {
-    geometryFixtures.push(
-      ...exportedPreviewFixtures(`apps/docs/components/preview/${module}.tsx`, {
-        cwd,
-      }).filter((name) => !unswept.has(name)),
-    );
-  }
-  if ([...broadGroups].some((group) => CANARY_BROAD_GROUPS.has(group)))
-    geometryFixtures.push(...policy.geometryCanaries);
-
   const crossCuttingTests = new Set(changedCrossTests);
   for (const entry of policy.crossCuttingTests) {
-    if (entry.file === policy.geometryTestFile) continue;
     if (entry.owners.some((owner) => testedOwners.has(owner)))
       crossCuttingTests.add(entry.file);
     if (
@@ -832,10 +762,6 @@ export function createAffectedPlan({
     )
       crossCuttingTests.add(entry.file);
   }
-
-  const selectedGeometryFixtures = sorted(geometryFixtures);
-  if (selectedGeometryFixtures.length > 0)
-    crossCuttingTests.add(policy.geometryTestFile);
 
   const nonBrowserPackageTests = [];
   if (
@@ -858,14 +784,13 @@ export function createAffectedPlan({
     componentTestFiles: sorted(componentTests),
     droppedTestFiles: sorted(droppedTestFiles),
     previewModules: sorted(previewModules),
-    geometryFixtures: selectedGeometryFixtures,
     crossCuttingTestFiles: sorted(crossCuttingTests),
     browserTestFiles,
     nonBrowserPackageTests: sorted(nonBrowserPackageTests),
     broadImpactGroups: sorted(broadGroups),
     broadImpactWarning:
       broadGroups.size > 0
-        ? "Dedicated contracts and fixed canaries selected; the manual full-component audit was not run."
+        ? "The owned cross-cutting suites were selected; the manual full-component suite was not run."
         : null,
     registryCheck,
     errors: sorted(errors),
@@ -887,7 +812,9 @@ function printPlan(plan) {
   if (plan.droppedTestFiles.length > 0)
     console.log(`  deleted in range, not run: ${list(plan.droppedTestFiles)}`);
   console.log(`  cross-cutting tests: ${list(plan.crossCuttingTestFiles)}`);
-  console.log(`  geometry fixtures: ${list(plan.geometryFixtures)}`);
+  console.log(
+    `  preview modules (Sonnet preview pass): ${list(plan.previewModules)}`,
+  );
   console.log(`  broad groups: ${list(plan.broadImpactGroups)}`);
   if (plan.broadImpactWarning)
     console.log(`  note: ${plan.broadImpactWarning}`);
@@ -975,25 +902,14 @@ export function executeAffectedPlan(
         "build",
         "--filter=@vegastack/design",
       ]);
-    runCommand(
-      "pnpm",
-      [
-        "-F",
-        "@vegastack/ui",
-        "exec",
-        "vitest",
-        "run",
-        ...plan.browserTestFiles.map(relativeUiTest),
-      ],
-      {
-        env:
-          plan.geometryFixtures.length > 0
-            ? {
-                VEGASTACK_GEOMETRY_FIXTURES: plan.geometryFixtures.join(","),
-              }
-            : undefined,
-      },
-    );
+    runCommand("pnpm", [
+      "-F",
+      "@vegastack/ui",
+      "exec",
+      "vitest",
+      "run",
+      ...plan.browserTestFiles.map(relativeUiTest),
+    ]);
   } else {
     console.log(`\n${PREFIX}: no browser tests selected`);
   }

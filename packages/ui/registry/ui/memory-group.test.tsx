@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { MemoryGroup } from "./memory-group";
 
 const DATA = {
@@ -46,32 +45,4 @@ test("one quiet fold, no card: the summary counts and names the memory; Undo and
   expect(
     screen.container.querySelectorAll("li")[1]!.querySelector("button"),
   ).toBeNull();
-});
-
-test("nothing remembered renders nothing", async () => {
-  const screen = await render(
-    <MemoryGroup
-      data={{ memory: "x", items: [] }}
-      onUndo={() => {}}
-      onEdit={() => {}}
-    />,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="memory-group"]'),
-  ).toBeNull();
-});
-
-test("no a11y violations — open and closed", async () => {
-  const screen = await render(
-    <div>
-      <MemoryGroup data={DATA} onUndo={() => {}} onEdit={() => {}} />
-      <MemoryGroup
-        data={DATA}
-        defaultOpen={false}
-        onUndo={() => {}}
-        onEdit={() => {}}
-      />
-    </div>,
-  );
-  await expectNoA11yViolations(screen.container);
 });

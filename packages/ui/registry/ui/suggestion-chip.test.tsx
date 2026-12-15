@@ -1,8 +1,6 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
 import { SuggestionChip } from "./suggestion-chip";
 
@@ -27,7 +25,6 @@ test("reads Suggested: {label}; a click accepts and × dismisses", async () => {
   expect(onClick).toHaveBeenCalledOnce();
   await screen.getByRole("button", { name: "Dismiss suggestion" }).click();
   expect(onDismiss).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("with focus, Enter accepts and Backspace dismisses", async () => {

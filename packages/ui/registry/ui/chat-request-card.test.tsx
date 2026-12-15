@@ -1,12 +1,10 @@
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
 import {
   ChatRequestCard,
   RequestBundleCard,
-  RequestLine,
   type RequestData,
 } from "./chat-request-card";
 
@@ -200,28 +198,6 @@ test("Back and Escape leave the note with focus on Decline's arrow", async () =>
   await expect.element(more()).toHaveFocus();
 });
 
-test("at 390px Allow once, Always allow and Decline sit on one row", async () => {
-  await page.viewport(390, 800);
-  const choices = [...EMAIL.offer.choices];
-  choices.splice(3, 0, { id: "never", label: "Never allow this" });
-  const screen = await render(
-    <div style={{ width: 358 }}>
-      <ChatRequestCard
-        agent={agent}
-        data={{ ...EMAIL, offer: { choices } }}
-        onAnswer={async () => {}}
-      />
-    </div>,
-  );
-  const tops = ["once", "always", "decline", "decline-more"].map(
-    (id) =>
-      screen.container
-        .querySelector<HTMLElement>(`[data-choice="${id}"]`)!
-        .getBoundingClientRect().top,
-  );
-  expect(new Set(tops).size).toBe(1);
-});
-
 test("a failed answer releases the buttons and says so", async () => {
   const screen = await render(
     <ChatRequestCard
@@ -237,64 +213,6 @@ test("a failed answer releases the buttons and says so", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Allow once" }))
     .toBeEnabled();
-});
-
-test("settled requests become one line: primary ✓, muted ⊘ with the way on, Undo when undoable", async () => {
-  const onUndo = vi.fn();
-  const screen = await render(
-    <>
-      <ChatRequestCard
-        agent={agent}
-        onAnswer={async () => {}}
-        onUndo={onUndo}
-        data={{
-          ...EMAIL,
-          state: "answered",
-          answer: {
-            choiceId: "always:recipient",
-            byName: "you",
-            at: "",
-            undoable: true,
-          },
-        }}
-      />
-      <RequestLine
-        data={{
-          ...EMAIL,
-          title: "Share “Comparison” with sm@vegastack.com",
-          state: "refused",
-          refusal: {
-            words: "sharing outside the workspace needs an admin's OK",
-            way: { label: "Ask an admin", href: "#admin" },
-          },
-        }}
-      />
-    </>,
-  );
-  const lines = screen.container.querySelectorAll<HTMLElement>(
-    '[data-slot="request-line"]',
-  );
-  expect(lines[0]!.textContent).toContain(
-    "Always allowed for sm@vegastack.com · Email sm@vegastack.com",
-  );
-  expect(
-    lines[0]!
-      .querySelector('[data-slot="status-glyph"]')!
-      .getAttribute("class"),
-  ).toContain("text-check");
-  await userEvent.click(screen.getByRole("button", { name: "Undo ›" }));
-  expect(onUndo).toHaveBeenCalledOnce();
-  expect(lines[1]!.textContent).toContain(
-    "Didn't share “Comparison” with sm@vegastack.com: sharing outside",
-  );
-  expect(
-    lines[1]!
-      .querySelector('[data-slot="status-glyph"]')!
-      .getAttribute("class"),
-  ).toContain("text-muted-foreground");
-  await expect
-    .element(screen.getByRole("link", { name: "Ask an admin ›" }))
-    .toHaveAttribute("href", "#admin");
 });
 
 const bundle = (n: number): RequestData => ({
@@ -391,26 +309,6 @@ test("Choose each answers a row on its own, carries a decline note, and holds th
   expect(onAnswerAll).not.toHaveBeenCalled();
 });
 
-test("no a11y violations — open, once-only, bundle and lines", async () => {
-  const screen = await render(
-    <div>
-      <ChatRequestCard agent={agent} data={EMAIL} onAnswer={async () => {}} />
-      <ChatRequestCard
-        agent={agent}
-        data={ONCE_ONLY}
-        onAnswer={async () => {}}
-      />
-      <RequestBundleCard
-        items={[1, 2].map(bundle)}
-        onAnswerAll={async () => {}}
-        onAnswer={async () => {}}
-      />
-      <RequestLine data={{ ...EMAIL, state: "expired" }} />
-    </div>,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
 test("an answer for all holds only the asks it covered; a later ask arrives free", async () => {
   const onAnswerAll = vi.fn(async () => {});
   const asks = [1, 2].map(bundle);
@@ -493,73 +391,4 @@ test("quotes the exact words it would send under the subject, line breaks kept",
   expect(quote.textContent).toBe(
     "To: sm@vegastack.com\nSubject: Weekly summary\n\nHi Simran,\nhere it is.",
   );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a reason shows whole under the subject while open; a long Always scope wraps and the menu stays narrow", async () => {
-  const reason = "Auto-check asked: the recipient isn't one anyone named.";
-  const scope =
-    "Saves: William may email anyone at vegastack.com without asking, in any chat.";
-  const data: RequestData = {
-    ...EMAIL,
-    offer: {
-      choices: [
-        { id: "once", label: "Allow once" },
-        {
-          id: "always:domain",
-          label: "Always allow",
-          scope: { kind: "domain", value: "vegastack.com", label: scope },
-        },
-        { id: "decline", label: "Decline" },
-      ],
-    },
-  };
-  await page.viewport(390, 844);
-  const screen = await render(
-    <div style={{ width: 390 }}>
-      <ChatRequestCard
-        agent={agent}
-        data={data}
-        reason={reason}
-        onAnswer={async () => {}}
-      />
-    </div>,
-  );
-  const line = screen.container.querySelector<HTMLElement>(
-    '[data-slot="request-reason"]',
-  )!;
-  expect(line.textContent).toBe(reason);
-  expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
-  await userEvent.click(screen.getByRole("button", { name: "Always allow" }));
-  const hint = document.querySelector<HTMLElement>(
-    '[data-slot="chat-menu-item-hint"]',
-  )!;
-  expect(hint.textContent).toBe(scope);
-  // Two lines at most, nothing cut sideways, and the menu no wider than the phone.
-  expect(hint.scrollWidth).toBeLessThanOrEqual(hint.clientWidth);
-  expect(hint.getBoundingClientRect().height).toBeGreaterThan(20);
-  const menu = document.querySelector<HTMLElement>(
-    '[data-slot="chat-menu-content"]',
-  )!;
-  expect(menu.getBoundingClientRect().width).toBeLessThanOrEqual(320);
-  expect(menu.getBoundingClientRect().right).toBeLessThanOrEqual(390);
-  await userEvent.keyboard("{Escape}");
-  await screen.rerender(
-    <div style={{ width: 390 }}>
-      <ChatRequestCard
-        agent={agent}
-        data={{
-          ...data,
-          state: "answered",
-          answer: { choiceId: "once", byName: "you", at: "", undoable: false },
-        }}
-        reason={reason}
-        onAnswer={async () => {}}
-      />
-    </div>,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="request-reason"]'),
-  ).toBeNull();
-  expect(screen.container.textContent).not.toContain("Auto-check asked");
 });

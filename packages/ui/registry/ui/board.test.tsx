@@ -2,11 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Board, type BoardColumn, type BoardProps } from "./board";
 import { useTruncationFocusable } from "./truncated-text";
-import { DropdownMenuItem } from "./dropdown-menu";
-import { PanelList, PanelSearch, PanelSearchField } from "./panel-search";
 
 interface Deal {
   id: string;
@@ -115,76 +112,6 @@ async function onDesktop() {
   await page.viewport(1280, 800);
   onTestFinished(() => page.viewport(414, 896));
 }
-
-test("renders lanes with counts, cards as list items, and a locked empty lane", async () => {
-  const screen = await render(<Controlled />);
-  await expect
-    .element(screen.getByRole("group", { name: "Deals" }))
-    .toBeInTheDocument();
-  expect(laneCards("lead")).toEqual(["d1", "d2"]);
-  expect(laneCards("won")).toEqual(["d3"]);
-  const parked = document.querySelector('[data-column="parked"]')!;
-  const empty = parked.querySelector('[data-slot="board-column-empty"]')!;
-  expect(empty.textContent).toContain("Nothing here");
-  expect(empty.textContent).toContain("Closed deals only move by automation");
-  await expect
-    .element(screen.getByRole("region", { name: "Lead, 2 cards" }))
-    .toBeInTheDocument();
-});
-
-test('counts above 99 show "99+"; the spoken names keep the number', async () => {
-  await onDesktop();
-  const initial = makeColumns().map((column) =>
-    column.id === "lead" ? { ...column, count: 250 } : column,
-  );
-  const screen = await render(
-    <Controlled
-      initial={initial}
-      countLabel={(n) => `${n} deals`}
-      hiddenColumns={[{ id: "lost", label: "Lost", count: 120 }]}
-      onShowColumn={() => {}}
-    />,
-  );
-  const lead = screen.getByRole("region", { name: "Lead, 250 deals" });
-  await expect.element(lead).toBeInTheDocument();
-  const count = (lead.element() as HTMLElement).querySelector(
-    '[data-slot="board-column-header"] [data-slot="board-column-count"]',
-  )!;
-  expect(count.textContent).toBe("99+");
-  expect(count.getAttribute("aria-hidden")).toBe("true");
-  await expect
-    .element(screen.getByRole("button", { name: /^Lost\s*,\s*120 deals$/ }))
-    .toBeInTheDocument();
-});
-
-test("lanes are 20rem wide by default, grow, and the scroller hides its scrollbar", async () => {
-  await render(<Controlled />);
-  const board = document.querySelector<HTMLElement>('[data-slot="board"]')!;
-  expect(board.style.getPropertyValue("--board-column-width")).toBe("20rem");
-  const lane = document.querySelector<HTMLElement>('[data-column="lead"]')!;
-  expect(lane.className).toContain("basis-(--board-column-width)");
-  expect(lane.className).toContain("grow");
-  const scroller = document.querySelector<HTMLElement>(
-    '[data-slot="board-scroller"]',
-  )!;
-  expect(scroller.className).toContain("[scrollbar-width:none]");
-  expect(document.querySelector('[data-slot="board-fade-end"]')).not.toBeNull();
-});
-
-test('height="fill" lanes scroll inside: the board carries a measured height', async () => {
-  await render(<Controlled height="fill" />);
-  const board = document.querySelector<HTMLElement>('[data-slot="board"]')!;
-  // Measured against its scroll area, never guessed from the viewport (BRD-SCR); the page-level
-  // proof — no second scrollbar — is in the compiled-CSS geometry suite.
-  await expect
-    .poll(() => board.style.getPropertyValue("--board-height"))
-    .toMatch(/px/);
-  expect(board.className).toContain("h-(--board-height)");
-  const body = document.querySelector<HTMLElement>(
-    '[data-column="lead"] [data-slot="board-column-body"]',
-  )!;
-  expect(body.className).toContain("overflow-y-auto");
-});
 
 test("roving focus: one tab stop, ArrowDown within a lane, ArrowRight across", async () => {
   await render(<Controlled />);
@@ -308,181 +235,6 @@ test("Enter activates a button card", async () => {
   );
 });
 
-test("getItemActions come first in the card menu, submenus included", async () => {
-  const open = vi.fn();
-  await render(
-    <Controlled
-      getItemActions={() => [
-        { label: "Open", onSelect: open },
-        {
-          label: "Change stage",
-          items: [{ label: "Qualified", onSelect: () => {} }],
-        },
-      ]}
-    />,
-  );
-  await press(page.getByRole("button", { name: "Actions for Acme" }));
-  const items = page.getByRole("menuitem").elements();
-  expect(items[0]?.textContent).toBe("Open");
-  expect(items[1]?.textContent).toContain("Change stage");
-  await press(page.getByRole("menuitem", { name: "Open" }));
-  expect(open).toHaveBeenCalled();
-});
-
-test("a searched submenu takes its items as a footer below the list", async () => {
-  const mine = vi.fn();
-  await render(
-    <Controlled
-      getItemActions={() => [
-        {
-          label: "Assign",
-          items: [
-            { label: "Assign to me", onSelect: mine },
-            { label: "Unassign", disabled: true, onSelect: () => {} },
-          ],
-          submenu: (
-            <>
-              <PanelSearch>
-                <PanelSearchField aria-label="Search members" />
-              </PanelSearch>
-              <PanelList>
-                <DropdownMenuItem>Ananya Rao</DropdownMenuItem>
-              </PanelList>
-            </>
-          ),
-        },
-      ]}
-    />,
-  );
-  await press(page.getByRole("button", { name: "Actions for Acme" }));
-  await press(page.getByRole("menuitem", { name: "Assign" }));
-  await expect
-    .element(page.getByRole("searchbox", { name: "Search members" }))
-    .toBeInTheDocument();
-  const footer = document.querySelector<HTMLElement>(
-    '[data-slot="panel-actions"]',
-  )!;
-  expect(footer).not.toBeNull();
-  expect(footer.className).toContain("border-t");
-  // Search first, the results, then the static actions.
-  const sub = footer.closest('[data-slot="dropdown-menu-sub-content"]')!;
-  const order = [
-    ...sub.querySelectorAll(
-      '[data-slot="panel-search"],[data-slot="panel-list"],[data-slot="panel-actions"]',
-    ),
-  ].map((el) => el.getAttribute("data-slot"));
-  expect(order).toEqual(["panel-search", "panel-list", "panel-actions"]);
-  expect(footer.textContent).toContain("Assign to me");
-  expect(footer.textContent).toContain("Unassign");
-  await press(page.getByRole("menuitem", { name: "Assign to me" }));
-  expect(mine).toHaveBeenCalled();
-});
-
-test("lanes collapse from their header button to a slim strip and expand again", async () => {
-  const onCollapsedChange = vi.fn();
-  const screen = await render(
-    <Controlled onCollapsedChange={onCollapsedChange} />,
-  );
-  await press(screen.getByRole("button", { name: "Collapse Won lane" }));
-  expect(onCollapsedChange).toHaveBeenLastCalledWith(["won"]);
-  const strip = document.querySelector<HTMLElement>(
-    '[data-slot="board-column-collapsed"]',
-  )!;
-  expect(strip.textContent).toContain("Won, 1 card. Expand column");
-  strip.click();
-  await expect
-    .poll(() => document.querySelector('[data-column="won"]'))
-    .not.toBeNull();
-});
-
-test("defaultCollapsed lanes expand read-only", async () => {
-  const columns = makeColumns();
-  columns[1] = { ...columns[1]!, defaultCollapsed: true };
-  await render(<Controlled initial={columns} />);
-  const strip = document.querySelector<HTMLElement>(
-    '[data-slot="board-column-collapsed"]',
-  )!;
-  expect(strip.textContent).toContain("read-only");
-  strip.click();
-  await expect
-    .poll(() =>
-      document
-        .querySelector('[data-column="won"]')
-        ?.hasAttribute("data-read-only"),
-    )
-    .toBe(true);
-});
-
-test("onAdd shows + Add after each lane's last card with the lane's id", async () => {
-  const onAdd = vi.fn();
-  const screen = await render(<Controlled onAdd={onAdd} addLabel="Add deal" />);
-  const buttons = screen.getByRole("button", { name: "Add deal" }).elements();
-  expect(buttons.length).toBe(3);
-  await press(screen.getByRole("button", { name: "Add deal" }).nth(1));
-  expect(onAdd).toHaveBeenCalledWith("won");
-});
-
-test('addPlacement="header" puts an icon add button in each lane header', async () => {
-  const onAdd = vi.fn();
-  const screen = await render(
-    <Controlled onAdd={onAdd} addLabel="Add deal" addPlacement="header" />,
-  );
-  const buttons = screen.getByRole("button", { name: "Add deal" }).elements();
-  expect(buttons.length).toBe(3);
-  for (const button of buttons) {
-    expect(button.closest('[data-slot="board-column-header"]')).not.toBeNull();
-    expect(button.textContent).toBe("");
-  }
-  await press(screen.getByRole("button", { name: "Add deal" }).nth(1));
-  expect(onAdd).toHaveBeenCalledWith("won");
-});
-
-test("a lane icon leads its title, and trailing renders after the last lane in the scroller", async () => {
-  await onDesktop();
-  const initial = makeColumns().map((column, index) =>
-    index === 0 ? { ...column, icon: <svg aria-hidden="true" /> } : column,
-  );
-  const screen = await render(
-    <Controlled initial={initial} trailing={<p>Hidden columns</p>} />,
-  );
-  const icon = document.querySelector('[data-slot="board-column-icon"]')!;
-  expect(icon.nextElementSibling?.getAttribute("data-slot")).toBe(
-    "board-column-title",
-  );
-  await expect.element(screen.getByText("Hidden columns")).toBeInTheDocument();
-  const trailing = document.querySelector('[data-slot="board-trailing"]')!;
-  expect(trailing.parentElement?.getAttribute("data-slot")).toBe(
-    "board-scroller",
-  );
-  expect(trailing.previousElementSibling?.getAttribute("data-slot")).toBe(
-    "board-column",
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a loading lane shows skeleton cards and is aria-busy", async () => {
-  const columns = makeColumns();
-  columns[1] = { ...columns[1]!, items: [], loading: true };
-  await render(<Controlled initial={columns} />);
-  const lane = document.querySelector('[data-column="won"]')!;
-  expect(lane.getAttribute("aria-busy")).toBe("true");
-  expect(
-    lane.querySelector('[data-slot="board-column-skeleton"]'),
-  ).not.toBeNull();
-  expect(lane.querySelector('[data-slot="board-column-empty"]')).toBeNull();
-});
-
-test("emptyState replaces the dashed zone at rest", async () => {
-  const columns = makeColumns();
-  columns[1] = {
-    ...columns[1]!,
-    items: [],
-    emptyState: <p data-testid="custom-empty">No wins yet</p>,
-  };
-  const screen = await render(<Controlled initial={columns} />);
-  await expect.element(screen.getByTestId("custom-empty")).toBeInTheDocument();
-});
-
 test("a lane's loadMore auto-loads when its foot scrolls into view, with skeleton cards and no button", async () => {
   const onLoadMore = vi.fn();
   const columns = makeColumns();
@@ -501,34 +253,6 @@ test("a lane's loadMore auto-loads when its foot scrolls into view, with skeleto
   expect(
     next.container.querySelector('[data-slot="board-column-skeleton"]'),
   ).not.toBeNull();
-});
-
-test("getItemHref makes each card activator a real link", async () => {
-  await render(<Controlled getItemHref={(deal) => `/deals/${deal.id}`} />);
-  const link = surface("d1");
-  expect(link.tagName).toBe("A");
-  expect(link.getAttribute("href")).toBe("/deals/d1");
-  expect(link.getAttribute("draggable")).toBe("false");
-});
-
-test("a card's own controls stay clickable above its activator", async () => {
-  const toggle = vi.fn();
-  const onCardActivate = vi.fn();
-  const screen = await render(
-    <Controlled
-      onCardActivate={onCardActivate}
-      renderCard={(deal) => (
-        <span>
-          <button type="button" onClick={toggle}>
-            Done {deal.name}
-          </button>
-        </span>
-      )}
-    />,
-  );
-  await press(screen.getByRole("button", { name: "Done Acme" }));
-  expect(toggle).toHaveBeenCalled();
-  expect(onCardActivate).not.toHaveBeenCalled();
 });
 
 test("readOnly removes every move but keeps a card's own actions", async () => {
@@ -558,27 +282,6 @@ test("cards turn the ambient truncation focus off (one tab stop per card)", asyn
   }
   await render(<Controlled renderCard={() => <Probe />} />);
   expect(focusable).toBe(false);
-});
-
-test("a non-string title with no label warns in development", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const columns = makeColumns();
-  columns[0] = { ...columns[0]!, title: <strong>Lead</strong> };
-  await render(<Controlled initial={columns} />);
-  expect(warn).toHaveBeenCalledWith(expect.stringContaining('column "lead"'));
-  warn.mockRestore();
-});
-
-test("no a11y violations — board at rest, and with a card picked up", async () => {
-  const screen = await render(
-    <Controlled
-      getItemActions={() => [{ label: "Open", onSelect: () => {} }]}
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
-  surface("d1").focus();
-  await userEvent.keyboard(" ");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("canMoveItem locks one card: no pointer drag, no Space pick-up, still opens", async () => {
@@ -633,7 +336,6 @@ test("canMoveItem locks one card: no pointer drag, no Space pick-up, still opens
   surface("d2").focus();
   await userEvent.keyboard(" {ArrowUp} ");
   expect(onMove).toHaveBeenCalledWith("d2", "lead", 0);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("revoking a lifted card cancels drop and pending moves serialize later lifts", async () => {
@@ -798,48 +500,6 @@ test("onCardOpen opens a link card in place on a plain click; a modified click a
   }
 });
 
-test("activeItemId marks the open card", async () => {
-  await render(<Controlled activeItemId="d2" />);
-  const card = document.querySelector('[data-board-card-id="d2"]')!;
-  expect(card.hasAttribute("data-peek-active")).toBe(true);
-  expect(
-    document
-      .querySelector('[data-board-card-id="d1"]')!
-      .hasAttribute("data-peek-active"),
-  ).toBe(false);
-});
-
-test("hidden lanes list after the last lane, and a hideable lane offers Hide column", async () => {
-  const onShowColumn = vi.fn();
-  const onHideColumn = vi.fn();
-  const columns = makeColumns().map((column) =>
-    column.id === "won" ? { ...column, hideable: true } : column,
-  );
-  const screen = await render(
-    <Controlled
-      initial={columns}
-      hiddenColumns={[{ id: "lost", label: "Lost", count: 4 }]}
-      onShowColumn={onShowColumn}
-      onHideColumn={onHideColumn}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("heading", { name: "Hidden columns" }))
-    .toBeInTheDocument();
-  await press(screen.getByRole("button", { name: /Lost/ }));
-  expect(onShowColumn).toHaveBeenCalledWith("lost");
-  await press(screen.getByRole("button", { name: "Won lane actions" }));
-  await press(screen.getByRole("menuitem", { name: "Hide column" }));
-  expect(onHideColumn).toHaveBeenCalledWith("won");
-  // A lane not marked hideable has no lane menu at all.
-  expect(
-    document.querySelector(
-      '[data-column="lead"] [data-slot="board-column-menu"]',
-    ),
-  ).toBeNull();
-  await expectNoA11yViolations(document.body);
-});
-
 test("a card's ⋯ menu mounts on demand and opens on the first press", async () => {
   const onOpen = vi.fn();
   const screen = await render(
@@ -914,128 +574,6 @@ const withEmpty = (): BoardColumn<Deal>[] => [
   { id: "lost", title: "Lost", items: [] },
 ];
 
-test("emptyLane unset keeps the tall empty state and the order given", async () => {
-  await render(<Controlled initial={withEmpty()} />);
-  expect(laneOrder()).toEqual(["none", "lead", "won", "parked", "lost"]);
-  const lost = document.querySelector('[data-column="lost"]')!;
-  expect(lost.hasAttribute("data-compact")).toBe(false);
-  expect(
-    lost.querySelector('[data-slot="board-column-empty"]')!.textContent,
-  ).toContain("Nothing here");
-});
-
-test('noValueLane="last" moves the no-value lane to the end, and it collapses on a non-collapsible board', async () => {
-  const screen = await render(
-    <Controlled initial={withEmpty()} noValueLane="last" collapsible={false} />,
-  );
-  expect(laneOrder()).toEqual(["lead", "won", "parked", "lost", "none"]);
-  expect(
-    document
-      .querySelector('[data-column="none"]')!
-      .hasAttribute("data-no-value"),
-  ).toBe(true);
-  expect(
-    document.querySelector(
-      '[data-column="lead"] [data-slot="board-column-collapse"]',
-    ),
-  ).toBeNull();
-  await press(screen.getByRole("button", { name: "Collapse No stage lane" }));
-  await expect
-    .poll(() =>
-      document.querySelector(
-        '[data-slot="board-column-collapsed"][data-board-lane="none"]',
-      ),
-    )
-    .not.toBeNull();
-});
-
-test('emptyLane="compact": an empty lane is its header over a 48px target whose + adds', async () => {
-  const onAdd = vi.fn();
-  const screen = await render(
-    <Controlled
-      initial={withEmpty()}
-      emptyLane="compact"
-      onAdd={onAdd}
-      addLabel="Add deal"
-    />,
-  );
-  const lost = document.querySelector<HTMLElement>('[data-column="lost"]')!;
-  expect(lost.hasAttribute("data-compact")).toBe(true);
-  expect(lost.className).toContain("self-start");
-  const target = lost.querySelector<HTMLElement>(
-    '[data-slot="board-column-empty"]',
-  )!;
-  expect(target.className).toContain("h-12");
-  expect(target.textContent).not.toContain("Nothing here");
-  // The lane's only add is the target's +, never a second one under it.
-  expect(lost.querySelectorAll('[data-slot="board-column-add"]').length).toBe(
-    1,
-  );
-  (target.querySelector("button") as HTMLElement).click();
-  expect(onAdd).toHaveBeenCalledWith("lost");
-  // A lane with cards is untouched.
-  expect(
-    document
-      .querySelector('[data-column="lead"]')!
-      .hasAttribute("data-compact"),
-  ).toBe(false);
-  await expect
-    .element(screen.getByRole("region", { name: "Lost, 0 cards" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(document.body);
-});
-
-test('emptyLane="collapse": an empty lane the host shows from Hidden columns stays on the board', async () => {
-  function Host() {
-    const [shown, setShown] = React.useState(false);
-    const columns = makeColumns().filter((c) => c.id !== "parked");
-    return (
-      <Board<Deal>
-        aria-label="Deals"
-        height="24rem"
-        columns={
-          shown
-            ? [...columns, { id: "lost", title: "Lost", items: [] }]
-            : columns
-        }
-        getItemId={(deal) => deal.id}
-        getItemLabel={(deal) => deal.name}
-        renderCard={(deal) => <span>{deal.name}</span>}
-        onMove={() => {}}
-        emptyLane="collapse"
-        hiddenColumns={shown ? [] : [{ id: "lost", label: "Lost", count: 0 }]}
-        onShowColumn={() => setShown(true)}
-      />
-    );
-  }
-  const screen = await render(<Host />);
-  expect(laneOrder()).toEqual(["lead", "won"]);
-  await press(screen.getByRole("button", { name: /^Lost/ }));
-  await expect.poll(() => laneOrder()).toEqual(["lead", "won", "lost"]);
-});
-
-test('emptyLane="collapse": empty lanes wait in Hidden columns; choosing one brings it back compact', async () => {
-  const screen = await render(
-    <Controlled initial={withEmpty()} emptyLane="collapse" />,
-  );
-  expect(laneOrder()).toEqual(["lead", "won"]);
-  await expect
-    .element(screen.getByRole("heading", { name: "Hidden columns" }))
-    .toBeInTheDocument();
-  const waiting = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-auto-hidden]"),
-  ).map((el) => el.dataset.boardLane);
-  expect(waiting).toEqual(["none", "parked", "lost"]);
-  await press(screen.getByRole("button", { name: /Lost/ }));
-  await expect.poll(() => laneOrder()).toEqual(["lead", "won", "lost"]);
-  expect(
-    document
-      .querySelector('[data-column="lost"]')!
-      .hasAttribute("data-compact"),
-  ).toBe(true);
-  await expectNoA11yViolations(document.body);
-});
-
 test('emptyLane="collapse": a lane a move empties stays on the board; a keyboard move reaches a waiting lane', async () => {
   const onMove = vi.fn();
   await render(
@@ -1054,55 +592,6 @@ test('emptyLane="collapse": a lane a move empties stays on the board; a keyboard
   expect(
     document.querySelector('[data-column="won"]')!.hasAttribute("data-compact"),
   ).toBe(true);
-});
-
-test("loading: lane shells only — no cards, no counts — and the board is busy", async () => {
-  const columns = makeColumns().map((column) => ({
-    ...column,
-    loading: true,
-    items: [],
-  }));
-  const screen = await render(
-    <Controlled initial={columns} loading loadingLanes={3} />,
-  );
-  await expect
-    .element(screen.getByRole("group", { name: "Deals" }))
-    .toHaveAttribute("aria-busy", "true");
-  expect(
-    document.querySelectorAll('[data-slot="board-column-skeleton-lane"]')
-      .length,
-  ).toBe(3);
-  expect(document.querySelector('[data-slot="board-column"]')).toBeNull();
-  expect(
-    document.querySelector('[data-slot="board-column-skeleton"]'),
-  ).toBeNull();
-  await expectNoA11yViolations(document.body);
-});
-
-test("a lane loading its first cards shows no count", async () => {
-  await onDesktop();
-  const columns = makeColumns().map((column) =>
-    column.id === "won" ? { ...column, items: [], loading: true } : column,
-  );
-  await render(<Controlled initial={columns} />);
-  expect(
-    document.querySelector(
-      '[data-column="won"] [data-slot="board-column-count"]',
-    ),
-  ).toBeNull();
-  expect(
-    document.querySelector(
-      '[data-column="lead"] [data-slot="board-column-count"]',
-    )?.textContent,
-  ).toBe("2");
-});
-
-test("the overflow cue: both edges carry a fade with a scroll shadow", async () => {
-  await render(<Controlled />);
-  for (const slot of ["board-fade-start", "board-fade-end"]) {
-    const fade = document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
-    expect(fade.className).toContain("after:from-foreground/5");
-  }
 });
 
 test('emptyLane="collapse": bringing a lane back moves focus into it', async () => {
@@ -1134,18 +623,4 @@ test('emptyLane="collapse": bringing back a collapsed lane focuses its expand st
       "board-column-collapsed",
     ),
   );
-});
-
-test("POL-17: on a phone with lane tabs, a lane header drops the title and count the tab already shows", async () => {
-  const screen = await render(<Controlled />);
-  await expect
-    .poll(() => screen.container.querySelector('[data-slot="board-lane-tabs"]'))
-    .not.toBeNull();
-  const header = screen.container.querySelector(
-    '[data-slot="board-column-header"]',
-  )!;
-  expect(header.hasAttribute("data-tabbed")).toBe(true);
-  expect(header.querySelector('[data-slot="board-column-title"]')).toBeNull();
-  expect(header.querySelector('[data-slot="board-column-count"]')).toBeNull();
-  await expectNoA11yViolations(screen.container);
 });

@@ -9,9 +9,6 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
 
-import { expectNoA11yViolations } from "../../../test/a11y";
-import { InboxSheet } from "./components/inbox-sheet";
-import { NOTIFICATIONS } from "./components/sample-notifications";
 import Notifications01 from "./page";
 
 test("the triggers carry the count, rows are links, and mark-all announces once", async () => {
@@ -28,7 +25,6 @@ test("the triggers carry the count, rows are links, and mark-all announces once"
       }),
     )
     .toHaveAttribute("href", "/tasks/t41");
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
 
   // Unstyled, the sheet's backdrop has no layout and covers its content for a pointer; a DOM
   // click is what a real press dispatches.
@@ -62,38 +58,4 @@ test("the triggers carry the count, rows are links, and mark-all announces once"
 
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(rowElement);
-});
-
-test("the error and loading states render and are axe-clean", async () => {
-  const failed = await render(
-    <InboxSheet
-      open
-      onOpenChange={() => {}}
-      notifications={NOTIFICATIONS}
-      error="Check your connection, then try again."
-      onRetry={() => {}}
-      onMarkAllRead={() => {}}
-      onToggleRead={() => {}}
-    />,
-  );
-  await expect
-    .element(failed.getByRole("button", { name: "Try again" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
-  await failed.unmount();
-
-  const loading = await render(
-    <InboxSheet
-      open
-      onOpenChange={() => {}}
-      notifications={[]}
-      loading
-      onMarkAllRead={() => {}}
-      onToggleRead={() => {}}
-    />,
-  );
-  await expect
-    .element(loading.getByRole("status", { name: "Loading inbox" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
 });

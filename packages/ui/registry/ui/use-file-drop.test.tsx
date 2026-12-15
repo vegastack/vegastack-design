@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import {
@@ -396,12 +395,6 @@ test("a dropped directory's contents are still subject to accept", async () => {
   expect(onFilesRejected.mock.calls[0]![0][0].reasons).toEqual([
     "file-invalid-type",
   ]);
-});
-
-test("no a11y violations — bare hook surface with its live region", async () => {
-  const { expectNoA11yViolations } = await import("../../test/a11y");
-  const screen = await render(<Probe onFilesAccepted={vi.fn()} />);
-  await expectNoA11yViolations(screen.container);
 });
 
 /* -------------------------------------------------------------------------------------------

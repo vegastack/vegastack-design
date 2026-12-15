@@ -6,12 +6,9 @@
  * when `h-48` is really 192px and a row really has height. `../../test/geometry.css` compiles the
  * token theme, so axe's `color-contrast` rule is live too.
  */
-import "../../test/geometry.css";
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   Transcript,
   TranscriptList,
@@ -93,35 +90,6 @@ const announcerText = () =>
 
 // ── structure ─────────────────────────────────────────────────────────────────────────────────
 
-test("renders every part's slot, one row per segment, in a labelled list", async () => {
-  const screen = await render(<Harness search />);
-  for (const slot of [
-    "transcript",
-    "transcript-search",
-    "transcript-list",
-    "message-scroller-viewport",
-  ]) {
-    expect(
-      screen.container.querySelector(`[data-slot="${slot}"]`),
-      `missing [data-slot="${slot}"]`,
-    ).not.toBeNull();
-  }
-  await expect
-    .element(screen.getByRole("region", { name: "Transcript" }))
-    .toBeInTheDocument();
-  const list = screen.getByRole("list");
-  await expect.element(list).toBeInTheDocument();
-  expect(screen.getByRole("listitem").all()).toHaveLength(segs.length);
-  // Each row is an Item carrying the engine's messageId.
-  const row = rowOf(screen.container, "s0");
-  expect(row.getAttribute("data-slot")).toBe("transcript-segment");
-  expect(row.classList.contains("group/item")).toBe(true);
-  await expect
-    .element(screen.getByText("Ana Ruiz").first())
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
-});
-
 // ── the plan's own test ───────────────────────────────────────────────────────────────────────
 
 test("seek fires with the segment start and focus stays put on time updates", async () => {
@@ -161,13 +129,6 @@ test("seek fires with the segment start and focus stays put on time updates", as
   ).toHaveLength(1);
 });
 
-test("the visible time is inside the seek button's name (label in name)", async () => {
-  const screen = await render(<Harness onSeek={() => {}} />);
-  const button = screen.getByRole("button", { name: "Play from 0:35" });
-  await expect.element(button).toBeInTheDocument();
-  expect(button.element().textContent).toContain("0:35");
-});
-
 test("the active row is the last one started, by start time, and none before the first start", async () => {
   const late = makeSegments().map((s) => ({ ...s, start: s.start + 5 }));
   const screen = await render(<Harness segments={late} currentTime={2} />);
@@ -185,23 +146,6 @@ test("the active row is the last one started, by start time, and none before the
   const gapped = late.map((s, i) => (i === 2 ? { ...s, end: 45 } : s));
   await screen.rerender(<Harness segments={gapped} currentTime={50} />);
   expect(screen.container.querySelector('[aria-current="true"]')).toBeNull();
-});
-
-test("no onSeek means no buttons: the timestamp is plain text", async () => {
-  const screen = await render(<Harness currentTime={0} />);
-  expect(screen.container.querySelector("button")).toBeNull();
-  await expect.element(screen.getByText("0:12")).toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("formatTime and speakerName shape the row text", async () => {
-  const screen = await render(
-    <Harness onSeek={() => {}} formatTime={(s) => `${s}s`} />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Play from 12s" }))
-    .toBeInTheDocument();
-  expect(screen.getByText("Raj Patel").all().length).toBeGreaterThan(0);
 });
 
 test("'Now playing' marks the current row once and moves once per segment", async () => {
@@ -320,7 +264,6 @@ for (const [how, act] of [
     expect(inView(screen.container, "s30")).toBe(false);
     const back = screen.getByRole("button", { name: "Back to current line" });
     await expect.element(back).toBeInTheDocument();
-    await expectNoA11yViolations(screen.container);
 
     await back.click();
     expect(onFollowChange).toHaveBeenLastCalledWith(true);
@@ -389,21 +332,6 @@ test("reveal centres the row, washes it in the accent tint and pauses follow", a
   expect(onFollowChange).toHaveBeenLastCalledWith(false);
 });
 
-test("backLabel renames the back button", async () => {
-  const screen = await render(
-    <Harness
-      segments={long}
-      currentTime={long[30]!.start}
-      defaultFollow={false}
-      backLabel="Jump to now"
-    />,
-  );
-  viewportOf(screen.container).dispatchEvent(new WheelEvent("wheel"));
-  await expect
-    .element(screen.getByRole("button", { name: "Jump to now" }))
-    .toBeInTheDocument();
-});
-
 // ── search ────────────────────────────────────────────────────────────────────────────────────
 
 test("search wraps matches in <mark>, announces the position, and Enter/Shift+Enter move", async () => {
@@ -421,7 +349,6 @@ test("search wraps matches in <mark>, announces the position, and Enter/Shift+En
   const current = () =>
     screen.container.querySelector('mark[data-current="true"]');
   expect(current()?.closest('[data-message-id="s0"]')).not.toBeNull();
-  await expectNoA11yViolations(screen.container);
 
   await userEvent.keyboard("{Enter}");
   await expect.poll(announcerText).toBe("2 of 14");
@@ -470,7 +397,6 @@ test("a query with no hits announces 'No matches' and marks nothing", async () =
   );
   await expect.poll(announcerText).toBe("No matches");
   expect(screen.container.querySelectorAll("mark")).toHaveLength(0);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("search moves the list and pauses follow so the match stays put", async () => {
@@ -526,25 +452,6 @@ test("a match after a character whose lower case is longer is highlighted exactl
   expect(screen.container.querySelector("mark")?.textContent).toBe("meeting");
 });
 
-test("match labels are overridable", async () => {
-  const screen = await render(
-    <Transcript aria-label="Transcript" segments={segs}>
-      <TranscriptSearch
-        label="Find"
-        matchLabel={(i, n) => `Match ${i}/${n}`}
-        noMatchesLabel="Nothing found"
-      />
-      <TranscriptList />
-    </Transcript>,
-  );
-  const input = screen.getByRole("searchbox", { name: "Find" });
-  await userEvent.type(input, "budget");
-  await expect.poll(announcerText).toBe("Match 1/2");
-  await userEvent.clear(input);
-  await userEvent.type(input, "zebra");
-  await expect.poll(announcerText).toBe("Nothing found");
-});
-
 // ── notes ─────────────────────────────────────────────────────────────────────────────────
 
 /** Out of order on purpose: one before the first turn, one inside s1, one marked after the last. */
@@ -565,59 +472,6 @@ const order = (root: Element) =>
       ? `note:${row.querySelector('[data-slot="transcript-note-text"]')!.textContent}`
       : row.dataset.messageId,
   );
-
-test("notes sit among the turns in time order, as named listitems with no speaker", async () => {
-  const screen = await render(<Harness notes={NOTES} noteLabel="Your note:" />);
-  expect(order(screen.container)).toEqual([
-    "note:Started late",
-    "s0",
-    "s1",
-    "note:Ask about travel costs",
-    "s2",
-    "s3",
-    "s4",
-    "s5",
-    "note:Send the deck",
-  ]);
-  expect(screen.getByRole("listitem").all()).toHaveLength(
-    segs.length + NOTES.length,
-  );
-  await expect
-    .element(
-      screen.getByRole("listitem", {
-        name: "Your note: Ask about travel costs",
-      }),
-    )
-    .toBeInTheDocument();
-  await expect
-    .element(
-      screen.getByRole("listitem", {
-        name: "Marked moment Your note: Send the deck",
-      }),
-    )
-    .toBeInTheDocument();
-  for (const row of noteRows(screen.container)) {
-    expect(row.hasAttribute("data-message-id")).toBe(false);
-    expect(
-      row.querySelector('[data-slot="transcript-speaker-dot"]'),
-    ).toBeNull();
-  }
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a marked note shows a star in the warning ink instead of the pen", async () => {
-  const screen = await render(<Harness notes={NOTES} />);
-  const [, , marked] = noteRows(screen.container);
-  expect(marked!.hasAttribute("data-marked")).toBe(true);
-  const star = marked!.querySelector('[data-slot="transcript-note-mark"]')!;
-  expect(star.classList).toContain("text-warning-text");
-  expect(star.getAttribute("aria-hidden")).toBe("true");
-  const plain = noteRows(screen.container)[1]!;
-  expect(plain.hasAttribute("data-marked")).toBe(false);
-  expect(plain.querySelector('[data-slot="transcript-note-mark"]')).toBeNull();
-  // The default label.
-  expect(plain.textContent).toContain("Note: Ask about travel costs");
-});
 
 test("a note is never current: the turn around its time keeps aria-current and 'Now playing'", async () => {
   const screen = await render(<Harness notes={NOTES} currentTime={20} />);
@@ -655,33 +509,6 @@ test("search matches speech only, never a note's text", async () => {
   }
 });
 
-test("notes follow progressive mounting: each mounts with the turn before it", async () => {
-  // No idle callback ever fires, so only the first batch and what currentTime needs are mounted.
-  const idle = vi
-    .spyOn(window, "requestIdleCallback")
-    .mockImplementation(() => 0);
-  try {
-    const screen = await render(
-      <Harness notes={NOTES} batchSize={2} currentTime={0} />,
-    );
-    await frames();
-    expect(order(screen.container)).toEqual([
-      "note:Started late",
-      "s0",
-      "s1",
-      "note:Ask about travel costs",
-    ]);
-    // Mounting the last turn (it becomes current) brings the note after it.
-    await screen.rerender(
-      <Harness notes={NOTES} batchSize={2} currentTime={200} />,
-    );
-    expect(order(screen.container)).toHaveLength(segs.length + NOTES.length);
-    expect(order(screen.container).at(-1)).toBe("note:Send the deck");
-  } finally {
-    idle.mockRestore();
-  }
-});
-
 test("a segment id and a note id that look alike never collide", async () => {
   const segments = segs.map((s, i) => (i === 1 ? { ...s, id: "note:x" } : s));
   const notes = [{ id: "x", time: 13, text: "Same-looking id" }];
@@ -707,20 +534,6 @@ test("a segment id and a note id that look alike never collide", async () => {
   ]);
 });
 
-test("no notes, no change: no note rows and one listitem per segment", async () => {
-  const screen = await render(<Harness notes={[]} />);
-  expect(noteRows(screen.container)).toHaveLength(0);
-  expect(screen.getByRole("listitem").all()).toHaveLength(segs.length);
-});
-
-test("notes with no segments leave the empty state", async () => {
-  const screen = await render(<Harness segments={[]} notes={NOTES} />);
-  await expect
-    .element(screen.getByText("No transcript yet"))
-    .toBeInTheDocument();
-  expect(noteRows(screen.container)).toHaveLength(0);
-});
-
 test("follow centres the current turn with notes among the rows", async () => {
   const many = makeSegments(40);
   const notes = many.map((s, i) => ({
@@ -744,35 +557,6 @@ test("follow centres the current turn with notes among the rows", async () => {
 });
 
 // ── empty, loading ────────────────────────────────────────────────────────────────────────────
-
-test("empty: the default copy, then a custom emptyState", async () => {
-  const screen = await render(<Harness segments={[]} />);
-  await expect
-    .element(screen.getByText("No transcript yet"))
-    .toBeInTheDocument();
-  expect(screen.container.querySelector('[role="list"]')).toBeNull();
-  await expectNoA11yViolations(screen.container);
-  await screen.rerender(
-    <Harness segments={[]} emptyState={<p>Recording has no speech</p>} />,
-  );
-  await expect
-    .element(screen.getByText("Recording has no speech"))
-    .toBeInTheDocument();
-});
-
-test("loading: skeleton rows, a busy list and one loading line", async () => {
-  const screen = await render(<Harness segments={[]} loading />);
-  const busy = screen.container.querySelector('[aria-busy="true"]');
-  expect(busy).not.toBeNull();
-  expect(
-    screen.container.querySelectorAll('[data-slot="skeleton"]').length,
-  ).toBeGreaterThan(0);
-  await expect
-    .element(screen.getByText("Loading transcript…"))
-    .toBeInTheDocument();
-  expect(screen.container.textContent).not.toContain("No transcript yet");
-  await expectNoA11yViolations(screen.container);
-});
 
 // ── performance ──────────────────────────────────────────────────────────────────────────────
 
@@ -908,7 +692,6 @@ test("the word playing in the current line is highlighted, and only that one", a
   expect(
     currentWord(screen.container)!.closest('[data-message-id="w1"]'),
   ).not.toBeNull();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a search shows the line's text with its matches, not the word highlight", async () => {

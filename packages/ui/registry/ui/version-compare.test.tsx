@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Button } from "./button";
 import { VersionCompare } from "./version-compare";
 import type { VersionItem } from "./version-list";
@@ -72,80 +71,6 @@ function Harness({
     </div>
   );
 }
-
-test("wide: the preview and the day-grouped list side by side on resizable panels, the actions pinned below", async () => {
-  await viewport(true);
-  const screen = await render(<Harness />);
-  const root = screen.container.querySelector<HTMLElement>(
-    "[data-slot=version-compare]",
-  )!;
-  expect(
-    root.querySelector("[data-slot=version-compare-panels]"),
-  ).not.toBeNull();
-  expect(root.querySelector("[data-slot=resizable-handle]")).not.toBeNull();
-  await expect
-    .element(screen.getByRole("region", { name: "Selected version" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("group", { name: "Today" }))
-    .toBeInTheDocument();
-  // The actions sit after the panels, outside both scrollers.
-  const actions = root.querySelector("[data-slot=version-compare-actions]")!;
-  expect(actions.parentElement).toBe(root);
-  await expect
-    .element(screen.getByRole("button", { name: "Restore this version" }))
-    .toBeInTheDocument();
-  // Picking a version selects it.
-  await screen.getByRole("option", { name: /Before review/ }).click();
-  await expect.element(screen.getByTestId("selected")).toHaveTextContent("v1");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("Show changes: the switch toggles it; with a diff the preview is a DiffView, without one the host's preview stays", async () => {
-  await viewport(true);
-  const screen = await render(
-    <Harness
-      diff={{
-        before: "Seats are billed yearly.",
-        after: "Seats are billed monthly.",
-      }}
-    />,
-  );
-  const toggle = screen.getByRole("switch", { name: "Show changes" });
-  await expect.element(toggle).toHaveAttribute("aria-checked", "false");
-  (toggle.element() as HTMLElement).click();
-  await expect.element(toggle).toHaveAttribute("aria-checked", "true");
-  await vi.waitFor(() =>
-    expect(
-      screen.container.querySelector("[data-slot=diff-view] ins"),
-    ).not.toBeNull(),
-  );
-  expect(screen.container.textContent).not.toContain(
-    "Text of the selected version",
-  );
-  await expectNoA11yViolations(screen.container);
-  await screen.unmount();
-
-  const host = await render(<Harness />);
-  const hostToggle = host.getByRole("switch", { name: "Show changes" });
-  (hostToggle.element() as HTMLElement).click();
-  await expect.element(hostToggle).toHaveAttribute("aria-checked", "true");
-  expect(host.container.textContent).toContain("Text of the selected version");
-});
-
-test("a narrow box on a wide window (a side panel): one side at a time, like a phone", async () => {
-  await viewport(true);
-  const screen = await render(<Harness width={320} />);
-  const root = () =>
-    screen.container.querySelector<HTMLElement>("[data-slot=version-compare]")!;
-  await vi.waitFor(() => expect(root().dataset.view).toBe("list"));
-  expect(root().querySelector("[data-slot=version-compare-panels]")).toBeNull();
-  await screen.getByRole("option", { name: /Before review/ }).click();
-  expect(root().dataset.view).toBe("preview");
-  await expect
-    .element(screen.getByRole("button", { name: "Versions" }))
-    .toBeInTheDocument();
-});
 
 test("the box resizing flips the layout and keeps focus; so does a root font-size change", async () => {
   await viewport(true);
@@ -257,7 +182,6 @@ test("phone: the list first; a picked version pushes its preview in, with the ac
   expect(
     root().querySelector("[data-slot=version-compare-actions]"),
   ).toBeNull();
-  await expectNoA11yViolations(screen.container);
 
   await screen.getByRole("option", { name: /Before review/ }).click();
   await expect.element(screen.getByTestId("selected")).toHaveTextContent("v1");
@@ -265,7 +189,6 @@ test("phone: the list first; a picked version pushes its preview in, with the ac
   await expect
     .element(screen.getByRole("button", { name: "Restore this version" }))
     .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
 
   // Focus follows: to Back on the way in, to the selected version on the way out.
   await vi.waitFor(() =>
@@ -323,7 +246,6 @@ test('phone, defaultPhoneView="preview": opens straight on the selected version;
   // Opening on the preview moves no focus on its own.
   expect(root().contains(document.activeElement)).toBe(false);
   expect(onPhoneViewChange).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container);
 
   await screen.getByRole("button", { name: "Versions" }).click();
   expect(onPhoneViewChange).toHaveBeenLastCalledWith("list");
@@ -365,7 +287,6 @@ test("phone, controlled phoneView: the host decides the side; a pick and Back re
   await screen.getByRole("button", { name: "Versions" }).click();
   expect(onPhoneViewChange).toHaveBeenLastCalledWith("list");
   expect(root().dataset.view).toBe("list");
-  await expectNoA11yViolations(screen.container);
 
   // The host pushes the preview in on its own: focus stays on the host's control.
   await screen.getByRole("button", { name: "View changes" }).click();

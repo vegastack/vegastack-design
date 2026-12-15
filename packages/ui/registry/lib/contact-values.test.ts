@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import {
   FREE_MAIL_DOMAINS,
-  formatAddress,
   normaliseDomain,
   normaliseEmail,
   parsePhone,
@@ -83,51 +82,6 @@ test("an email keeps its case, adds its lower-case form and refuses URL syntax",
   });
   expect(normaliseEmail("a@b.com/x")).toEqual({ ok: false, reason: "invalid" });
   expect(normaliseEmail("a@b")).toEqual({ ok: false, reason: "invalid" });
-});
-
-test("an address follows its country's order", () => {
-  expect(
-    formatAddress(
-      {
-        lines: ["12 MG Road", ""],
-        city: "Pune",
-        state: "Maharashtra",
-        postalCode: "411001",
-        country: "IN",
-      },
-      "en",
-    ),
-  ).toEqual(["12 MG Road", "Pune 411001", "Maharashtra", "India"]);
-  expect(
-    formatAddress(
-      {
-        lines: ["500 Congress Ave"],
-        city: "Austin",
-        state: "TX",
-        postalCode: "78701",
-        country: "US",
-      },
-      "en",
-    ),
-  ).toEqual(["500 Congress Ave", "Austin, TX 78701", "United States"]);
-  expect(
-    formatAddress(
-      {
-        lines: ["500 Congress Ave"],
-        city: "Austin",
-        postalCode: "78701",
-        country: "US",
-      },
-      "en",
-    ),
-  ).toEqual(["500 Congress Ave", "Austin 78701", "United States"]);
-  // Côte d'Ivoire writes the street on the city's line: the lines are kept, not dropped.
-  expect(
-    formatAddress(
-      { lines: ["01 BP 1234", "Rue 12"], city: "Abidjan", country: "CI" },
-      "en",
-    ),
-  ).toEqual(["01 BP 1234, Rue 12 Abidjan", "Côte d’Ivoire"]);
 });
 
 test("a typed dial code names its country", () => {

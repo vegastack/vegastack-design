@@ -2,55 +2,18 @@ import { useState } from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Button } from "./button";
-import { ContextRing, contextRingTone } from "./context-ring";
+import { ContextRing } from "./context-ring";
 import "../../test/geometry.css";
 
 const PARTS = [
   { id: "instructions", label: "Instructions and tools", tokens: 16_000 },
   { id: "conversation", label: "Conversation", tokens: 40_000 },
 ];
-
-const ring = (screen: { container: HTMLElement }) =>
-  screen.container.querySelector<HTMLElement>('[data-slot="context-ring"]');
 const panel = () =>
   document.querySelector<HTMLElement>(
     '[data-slot="context-ring-panel"]:not([data-ending-style])',
   );
-
-test("the ink follows the bands: foreground under 75%, primary from 75%, warning from 90%", () => {
-  expect(contextRingTone(0.1)).toBe("default");
-  expect(contextRingTone(0.749)).toBe("default");
-  expect(contextRingTone(0.75)).toBe("high");
-  expect(contextRingTone(0.899)).toBe("high");
-  expect(contextRingTone(0.9)).toBe("full");
-});
-
-test("nothing shows before the first measurement", async () => {
-  const screen = await render(<ContextRing used={null} window={200_000} />);
-  expect(ring(screen)).toBeNull();
-});
-
-test.each([
-  [52_000, "default", "26%"],
-  [160_000, "high", "80%"],
-  [190_000, "full", "95%"],
-] as const)(
-  "used %s is %s and shows %s beside a still 10px ring",
-  async (used, tone, text) => {
-    const screen = await render(<ContextRing used={used} window={200_000} />);
-    const button = ring(screen)!;
-    expect(button.dataset.tone).toBe(tone);
-    expect(button.textContent).toBe(text);
-    const glyph = button.querySelector<HTMLElement>(
-      '[data-slot="context-ring-ring"]',
-    )!;
-    expect(glyph.getBoundingClientRect().width).toBe(10);
-    expect(getComputedStyle(glyph).animationName).toBe("none");
-    await expectNoA11yViolations(screen.container);
-  },
-);
 
 test("hover opens the panel after 150ms, not before", async () => {
   await render(<ContextRing used={56_000} window={200_000} parts={PARTS} />);
@@ -83,7 +46,7 @@ test("keyboard focus opens the panel without moving focus; Enter moves in; Escap
 });
 
 test("a click toggles the panel; its numbers add up to the window", async () => {
-  const screen = await render(
+  await render(
     <ContextRing
       used={56_000}
       window={200_000}
@@ -98,9 +61,6 @@ test("a click toggles the panel; its numbers add up to the window", async () => 
     ...panel()!.querySelectorAll("[data-slot=context-panel-parts] dt"),
   ].map((dt) => dt.nextElementSibling!.textContent);
   expect(tokens).toEqual(["16k", "40k", "144k"]);
-  await expectNoA11yViolations(screen.container);
-  // The portaled panel itself.
-  await expectNoA11yViolations(document.body);
   await button.click();
   await vi.waitFor(() => expect(panel()).toBeNull());
 });

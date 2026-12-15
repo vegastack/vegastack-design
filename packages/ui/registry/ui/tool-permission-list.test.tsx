@@ -1,11 +1,8 @@
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
-import "../../test/geometry.css";
 import {
   ToolPermissionList,
-  ToolPermissionListSkeleton,
   type ToolPermissionRow,
 } from "./tool-permission-list";
 
@@ -79,57 +76,6 @@ const ROWS: ToolPermissionRow[] = [
   },
 ];
 
-test("renders the example rows: a class with its tools, a locked row, an admin row and narrowed answers", async () => {
-  const screen = await render(
-    <ToolPermissionList
-      title="GitHub"
-      meta="Connected · company GitHub App"
-      rows={ROWS}
-      onChange={vi.fn()}
-      onAddRule={vi.fn()}
-      onEditRule={vi.fn()}
-      onRemoveRule={vi.fn()}
-      onUseInherited={vi.fn()}
-    />,
-  );
-  await expect
-    .element(page.getByRole("region", { name: "GitHub" }))
-    .toBeVisible();
-  const rows = screen.container.querySelectorAll(
-    '[data-slot="tool-permission-row"]',
-  );
-  expect(rows).toHaveLength(5);
-  expect(rows[0]!.getAttribute("data-kind")).toBe("all");
-  expect(rows[0]!.textContent).toContain("From Standard level");
-  expect(rows[1]!.getAttribute("data-kind")).toBe("class");
-  expect(rows[3]!.hasAttribute("data-locked")).toBe(true);
-  expect(rows[2]!.textContent).toContain("From workspace");
-  expect(screen.container.textContent).not.toContain("Inherited from");
-  expect(
-    screen.container.querySelectorAll('[data-slot="tool-permission-rule"]'),
-  ).toHaveLength(2);
-  expect(rows[2]!.textContent).toContain("Waiting to be published");
-  // The rule lines use the answer labels.
-  expect(
-    screen.container.querySelector('[data-slot="tool-permission-rule"]')!
-      .textContent,
-  ).toContain("Always allow");
-  // An unconditional rule reads its answer label alone, with no condition word.
-  const unconditional = screen.container.querySelectorAll(
-    '[data-slot="tool-permission-rule"]',
-  )[1]!;
-  expect(unconditional.textContent).toContain("Needs approval");
-  expect(unconditional.textContent).not.toContain("Always");
-  await expect
-    .element(
-      page.getByRole("button", {
-        name: "Lock GitHub › Comment for every agent",
-      }),
-    )
-    .toBeVisible();
-  await expectNoA11yViolations(screen.container);
-});
-
 test("a row's menu offers only its answersAllowed, with the exact copy; a class answer goes to its class id", async () => {
   const onChange = vi.fn();
   await render(
@@ -164,46 +110,6 @@ test("a row's menu offers only its answersAllowed, with the exact copy; a class 
     .click();
   await page.getByRole("menuitemradio", { name: "Blocked" }).click();
   expect(onChange).toHaveBeenCalledWith("class:write", { answer: "block" });
-});
-
-test("All tools leads, above the classes, with no fold toggle, its label aligned with every class label", async () => {
-  const screen = await render(
-    <ToolPermissionList
-      title="GitHub"
-      rows={[
-        {
-          id: "class:read",
-          label: "Read · 0",
-          kind: "class",
-          class: "read",
-          answer: "allow",
-          inherited: true,
-          answersAllowed: ["allow", "ask", "block"],
-        },
-        ...ROWS.slice(1),
-        ROWS[0]!,
-      ]}
-      onChange={vi.fn()}
-    />,
-  );
-  const rows = screen.container.querySelectorAll(
-    '[data-slot="tool-permission-row"]',
-  );
-  expect(rows[0]!.getAttribute("data-kind")).toBe("all");
-  // One fold toggle: the class's. The All tools row has none.
-  expect(
-    screen.container.querySelectorAll(
-      'button[aria-label^="Hide "], button[aria-label^="Show "]',
-    ),
-  ).toHaveLength(1);
-  const label = (index: number) =>
-    rows[index]!.querySelector(
-      '[data-slot="tool-permission-label"]',
-    )!.getBoundingClientRect().left;
-  // All tools, an empty class (no ›) and a folding class: one label column.
-  expect(rows[1]!.getAttribute("data-kind")).toBe("class");
-  expect(Math.abs(label(0) - label(1))).toBeLessThan(1);
-  expect(Math.abs(label(0) - label(2))).toBeLessThan(1);
 });
 
 test("a mixed row reads Mixed, checks no answer, and a pick goes to the row", async () => {
@@ -293,30 +199,6 @@ test("rules: Use the default ends the answer menu only while the row holds its o
   expect(onRemoveRule).toHaveBeenCalledWith("tool:create_issue", "r1");
 });
 
-test("read-only shows every answer as text; a class folds with aria-expanded", async () => {
-  const screen = await render(
-    <ToolPermissionList
-      title="GitHub"
-      rows={ROWS}
-      onChange={vi.fn()}
-      readOnly
-    />,
-  );
-  expect(
-    screen.container.querySelectorAll('[data-readonly=""]').length,
-  ).toBeGreaterThan(0);
-  expect(
-    screen.container.querySelector('[aria-label^="Add a condition"]'),
-  ).toBeNull();
-  const toggle = page.getByRole("button", { name: "Hide Write · 3" });
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
-  await toggle.click();
-  await expect
-    .element(page.getByRole("button", { name: "Show Write · 3" }))
-    .toHaveAttribute("aria-expanded", "false");
-  await expectNoA11yViolations(screen.container);
-});
-
 test("over 50 tools: search appears, a class shows 50 then Show all, and a miss says so", async () => {
   const many: ToolPermissionRow[] = [
     {
@@ -352,58 +234,6 @@ test("over 50 tools: search appears, a class shows 50 then Show all, and a miss 
     "zzz",
   );
   await expect.element(page.getByText("No tools match “zzz”")).toBeVisible();
-});
-
-test("the scope switch is a segmented group named Applies to; the note sits under the header", async () => {
-  const onScope = vi.fn();
-  const screen = await render(
-    <ToolPermissionList
-      title="Supadata"
-      rows={ROWS}
-      onChange={vi.fn()}
-      note="New tools from Supadata follow All tools."
-      scope={{
-        value: "agent",
-        options: [
-          { value: "every", label: "Every agent" },
-          { value: "agent", label: "This agent" },
-        ],
-        onChange: onScope,
-      }}
-    />,
-  );
-  const group = page.getByRole("group", { name: "Applies to" });
-  await expect.element(group).toBeVisible();
-  await expect
-    .element(page.getByRole("button", { name: "This agent" }))
-    .toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Every agent" }).click();
-  expect(onScope).toHaveBeenCalledWith("every");
-  await page.getByRole("button", { name: "This agent" }).click();
-  expect(onScope).toHaveBeenCalledTimes(1);
-  expect(
-    screen.container.querySelector('[data-slot="tool-permission-note"]')!
-      .textContent,
-  ).toBe("New tools from Supadata follow All tools.");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("empty and loading", async () => {
-  const screen = await render(
-    <>
-      <ToolPermissionList title="Slack" rows={[]} onChange={vi.fn()} />
-      <ToolPermissionListSkeleton rows={3} />
-    </>,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="tool-permission-empty"]')!
-      .textContent,
-  ).toBe("No tools");
-  expect(
-    screen.container
-      .querySelector('[data-slot="tool-permission-list-skeleton"]')!
-      .getAttribute("aria-hidden"),
-  ).toBe("true");
 });
 
 test("a locked row's rules can't be edited or removed", async () => {

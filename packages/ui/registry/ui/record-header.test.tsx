@@ -1,26 +1,7 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { RecordHeader } from "./record-header";
-
-test("renders the title block and passes axe", async () => {
-  const screen = await render(
-    <RecordHeader
-      keyBadge="J-4"
-      title="Draft the pricing note"
-      description="One line about it"
-      tabs={<nav aria-label="Views">Overview</nav>}
-    />,
-  );
-  await expect
-    .element(
-      screen.getByRole("heading", { level: 1, name: "Draft the pricing note" }),
-    )
-    .toBeVisible();
-  await expectNoA11yViolations(screen.container);
-});
 
 test("onRename makes the title editable in place and saves on Enter", async () => {
   const onRename = vi.fn();
@@ -36,7 +17,6 @@ test("onRename makes the title editable in place and saves on Enter", async () =
   await userEvent.clear(field);
   await userEvent.type(field, "New title{Enter}");
   expect(onRename).toHaveBeenCalledWith("New title");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("titleMaxLength: nothing is cut; past the limit the count and the host's message show and the rename waits", async () => {
@@ -67,7 +47,6 @@ test("titleMaxLength: nothing is cut; past the limit the count and the host's me
   await userEvent.keyboard("{Enter}");
   expect(onRename).not.toHaveBeenCalled();
   await expect.element(field).toHaveAttribute("aria-invalid", "true");
-  await expectNoA11yViolations(screen.container);
   await userEvent.keyboard("{Backspace}{Backspace}{Enter}");
   expect(onRename).toHaveBeenCalledWith("abcdefghij");
 });

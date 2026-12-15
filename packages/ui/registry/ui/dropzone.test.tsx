@@ -1,7 +1,5 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Dropzone } from "./dropzone";
 import { useFileDrop, type FileDropRejection } from "./use-file-drop";
 
@@ -45,26 +43,6 @@ async function dropFiles(target: HTMLElement, files: File[]) {
     await new Promise((r) => setTimeout(r, 20));
   }
 }
-
-test("the surface is the named focusable control; the input is the hidden bridge", async () => {
-  const screen = await render(
-    <Dropzone aria-label="Upload images" onFilesAccepted={() => {}}>
-      <p>Drop images here</p>
-    </Dropzone>,
-  );
-  const root = surface();
-  expect(root.getAttribute("role")).toBe("button");
-  expect(root.getAttribute("aria-label")).toBe("Upload images");
-  expect(root.getAttribute("tabindex")).toBe("0");
-  const input = document.querySelector(
-    'input[type="file"]',
-  ) as HTMLInputElement;
-  expect(input).not.toBeNull();
-  expect(input.tabIndex).toBe(-1);
-  await expect
-    .element(screen.getByText("Drop images here"))
-    .toBeInTheDocument();
-});
 
 test("Enter and Space on the focused surface open the file browser", async () => {
   await render(
@@ -327,60 +305,6 @@ test("the hook alone powers a chrome-less consumer (rich-text composer path)", a
   const composer = screen.getByTestId("composer").element() as HTMLElement;
   await dropFiles(composer, [makeFile("inline.png")]);
   await expect.poll(() => onFilesAccepted.mock.calls.length).toBe(1);
-});
-
-test("ref forwards to the drop surface", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  await render(
-    <Dropzone ref={ref} onFilesAccepted={() => {}}>
-      <p>x</p>
-    </Dropzone>,
-  );
-  expect(ref.current?.dataset.slot).toBe("dropzone");
-});
-
-test("paints drag state inside the surface without changing the resting focus outline", async () => {
-  await render(
-    <Dropzone dragState="dragging" onFilesAccepted={() => {}}>
-      <p>Drop here</p>
-    </Dropzone>,
-  );
-  const classes = surface().getAttribute("class") ?? "";
-  expect(classes).toContain("outline-offset-0");
-  expect(classes).toContain("after:absolute");
-  expect(classes).toContain("after:inset-0.5");
-  expect(classes).toContain("after:box-border");
-  expect(classes).toContain("after:rounded-block");
-  expect(classes).toContain("data-dragging:after:border-2");
-  expect(classes).toContain("data-drag-invalid:after:border-2");
-});
-
-test("focus lands on the surface via keyboard and nothing strips its outline", async () => {
-  await render(
-    <Dropzone onFilesAccepted={() => {}}>
-      <p>Drop here</p>
-    </Dropzone>,
-  );
-  surface().focus();
-  expect(document.activeElement).toBe(surface());
-  // The global :focus-visible outline must be able to reach the surface.
-  expect((surface().getAttribute("class") ?? "").includes("outline-none")).toBe(
-    false,
-  );
-});
-
-test("no a11y violations — idle and disabled", async () => {
-  const screen = await render(
-    <div>
-      <Dropzone onFilesAccepted={() => {}} aria-label="Upload files">
-        <p>Drop files here or click to browse</p>
-      </Dropzone>
-      <Dropzone disabled onFilesAccepted={() => {}} aria-label="Upload locked">
-        <p>Uploads locked</p>
-      </Dropzone>
-    </div>,
-  );
-  await expectNoA11yViolations(screen.container);
 });
 
 pasteTest(

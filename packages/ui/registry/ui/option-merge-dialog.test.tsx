@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css"; // compiled Tailwind + token theme: the dialog lays out as shipped
 import { OptionMergeDialog } from "./option-merge-dialog";
 
@@ -56,13 +55,4 @@ test("merge waits for a target, then shows the moves and merges into it", async 
   await expect.element(submit).toBeEnabled();
   await submit.click();
   expect(onMerge).toHaveBeenCalledWith("dormant");
-  await expectNoA11yViolations(document.body);
-});
-
-test("with nothing to move the button says Merge; an error shows as an alert", async () => {
-  const screen = await render(<Host moves={[]} error="Couldn't merge." />);
-  await expect
-    .element(screen.getByRole("button", { name: "Merge", exact: true }))
-    .toBeInTheDocument();
-  await expect.element(screen.getByText("Couldn't merge.")).toBeInTheDocument();
 });

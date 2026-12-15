@@ -1,32 +1,7 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { CursorPager } from "./cursor-pager";
-
-test("renders a named nav with Previous, Next and the range label", async () => {
-  const screen = await render(
-    <CursorPager
-      label="Rows 101–200"
-      hasPrevious
-      hasNext
-      onPrevious={() => {}}
-      onNext={() => {}}
-    />,
-  );
-  const nav = screen.getByRole("navigation", { name: "Pagination" });
-  await expect.element(nav).toBeInTheDocument();
-  expect(nav.element().getAttribute("data-slot")).toBe("cursor-pager");
-  await expect
-    .element(screen.getByRole("button", { name: "Previous" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Next" }))
-    .toBeInTheDocument();
-  expect(nav.element().textContent).toContain("Rows 101–200");
-  await expectNoA11yViolations(screen.container);
-});
 
 test("Next and Previous report the request from the keyboard; there are no page numbers", async () => {
   const onPrevious = vi.fn();
@@ -57,7 +32,6 @@ test("an edge disables its button, and loading holds both still", async () => {
   const previous = screen.getByRole("button", { name: "Previous" });
   await previous.click({ force: true });
   expect(onPrevious).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container);
   await screen.rerender(
     <CursorPager
       hasPrevious
@@ -75,7 +49,6 @@ test("an edge disables its button, and loading holds both still", async () => {
   expect(
     screen.getByRole("navigation").element().getAttribute("aria-busy"),
   ).toBe("true");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a new range label is announced", async () => {

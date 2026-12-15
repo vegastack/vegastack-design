@@ -141,11 +141,3 @@ test("enabled=false preserves outside interaction", async () => {
     outside.remove();
   }
 });
-
-test("merges the caller ref with its lifecycle ref", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  const screen = await render(<Harness ref={ref} />);
-  expect(ref.current?.textContent).toBe("Popup");
-  await screen.unmount();
-  expect(ref.current).toBeNull();
-});

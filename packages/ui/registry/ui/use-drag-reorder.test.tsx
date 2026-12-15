@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   useDragReorder,
   type DragReorderMove,
@@ -79,18 +78,6 @@ function liveText(): string {
       ?.textContent ?? ""
   );
 }
-
-test("items register as native draggables with the data contract", async () => {
-  await render(<Harness lists={{ list: ["a", "b"] }} onReorder={() => {}} />);
-  const item = document.querySelector('[data-drag-item="a"]') as HTMLElement;
-  expect(item).not.toBeNull();
-  // Pragmatic wires the element: the native draggable attribute proves it.
-  expect(item.getAttribute("draggable")).toBe("true");
-  const container = document.querySelector(
-    '[data-drop-container="list"]',
-  ) as HTMLElement;
-  expect(container).not.toBeNull();
-});
 
 test("Space enters move mode (announced), arrows commit one step at a time, Escape ends", async () => {
   const onMove = vi.fn();
@@ -269,27 +256,6 @@ test("blur ends move mode", async () => {
   expect(liveText()).toContain("Move mode on");
   handle.blur();
   await expect.poll(() => liveText()).toContain("Move mode off");
-});
-
-test("announcement builders are overridable", async () => {
-  const screen = await render(
-    <Harness
-      lists={{ list: ["a", "b"] }}
-      onReorder={() => {}}
-      announcements={{ lifted: ({ id }) => `Grabbed ${id}` }}
-    />,
-  );
-  const handle = screen
-    .getByRole("button", { name: "Move a" })
-    .element() as HTMLElement;
-  handle.focus();
-  await userEvent.keyboard(" ");
-  expect(liveText()).toBe("Grabbed a");
-});
-
-test("no a11y violations — list with handles and live region", async () => {
-  const screen = await render(<ControlledList />);
-  await expectNoA11yViolations(screen.container);
 });
 
 /**

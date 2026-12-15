@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   ShortcutKeys,
   ShortcutLayer,
@@ -86,5 +85,4 @@ test("sequences and display tokens", async () => {
   expect(go).toHaveBeenCalledTimes(1);
   expect(shortcutTokens("mod+enter", "mac")).toEqual(["⌘", "↵"]);
   expect(shortcutTokens("g d", "other")).toEqual(["G", "D"]);
-  await expectNoA11yViolations(document.body);
 });

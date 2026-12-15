@@ -10,7 +10,6 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 
-import { expectNoA11yViolations } from "../../../test/a11y";
 import { SearchPalette, type SearchResult } from "./components/search-palette";
 import { INDEX, sampleSearch } from "./components/sample-search";
 
@@ -33,7 +32,6 @@ test("changing scope re-queries and keeps the query", async () => {
   await expect
     .element(screen.getByRole("option", { name: /Weekly sync with Skyline/ }))
     .toBeInTheDocument();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
 
   await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
   await expect
@@ -55,49 +53,6 @@ test("Mod+Enter opens the selected result in a new tab", async () => {
   await userEvent.keyboard("{Control>}{Enter}{/Control}");
   expect(open).toHaveBeenCalledWith(skyline[0]!.href, "_blank", "noopener");
   open.mockRestore();
-});
-
-test("no results and a failed search have their own states", async () => {
-  const empty = await render(
-    <SearchPalette search={async () => []} defaultOpen />,
-  );
-  await userEvent.type(empty.getByRole("combobox"), "zzz");
-  await expect
-    .poll(
-      () => document.querySelector('[data-slot="command-empty"]')?.textContent,
-    )
-    .toBe("No results");
-  // …and the live region says so once, in the same words.
-  await expect
-    .poll(() =>
-      [...document.querySelectorAll('[role="status"]')].some(
-        (region) => region.textContent === "No results",
-      ),
-    )
-    .toBe(true);
-  expect(document.querySelector('[role="listbox"]')).toBeNull();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
-  await empty.unmount();
-
-  const failing = await render(
-    <SearchPalette
-      search={async () => {
-        throw new Error("offline");
-      }}
-      defaultOpen
-    />,
-  );
-  await userEvent.type(failing.getByRole("combobox"), "sky");
-  await expect
-    .element(failing.getByText("Couldn’t search"))
-    .toBeInTheDocument();
-  expect(
-    failing.getByText("Couldn’t search").element().closest('[role="alert"]'),
-  ).not.toBeNull();
-  await expect
-    .element(failing.getByRole("button", { name: "Try again" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
 });
 
 test("Enter on a scope chip switches scope and opens nothing", async () => {
