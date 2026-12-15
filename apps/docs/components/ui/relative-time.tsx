@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.166.1 sha256-HAYYCbZdrDd6GU9WvpC6WYw/uUjJAvLOZ6r3bP9Zr2M=
+// @vegastack relative-time@0.166.1 sha256-vgEe9sOvuCvYsFVe3gYCTo0PIhQuXEnGn0YHqKY+h28=
 
 "use client";
 
@@ -683,8 +683,10 @@ export function RelativeTime({
         // measured in `geometry.browser.test.tsx`'s `timeline` fixture after Batch 2 tightened
         // Item's padding. A box the browser lays out cannot be out-painted the same way. A plain
         // label (`title={false}`) is not a target, so it stays inline text at the line's height.
+        // A label shorter than the box ("Fri", "2d") sits at its end, not its centre, so times in
+        // a trailing column share one right edge whatever their length.
         hasTooltip &&
-          "relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-inline",
+          "relative inline-flex min-h-6 min-w-6 items-center justify-end rounded-inline",
         className,
       )}
       {...props}
@@ -716,7 +718,7 @@ export function RelativeTime({
 
 /** A tooltip trigger is a real pointer target: at least 24×24 (WCAG 2.5.8). */
 const TRIGGER_BOX =
-  "relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-inline";
+  "relative inline-flex min-h-6 min-w-6 items-center justify-end rounded-inline";
 
 /** Wrap a `<time>` in the absolute-time Tooltip when `title` asks for one. */
 function WithTooltip({

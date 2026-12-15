@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-ZumRXw8S59rmDub4t0de1equdmS4Mkk/5+b5nJK1Lec=
+// @vegastack members-stack@0.168.0 sha256-Koea2VsQhsqn8Psw4c9cbQb4D6oTyZjehYm2OteGEQI=
 
 "use client";
 
@@ -293,8 +293,8 @@ export function MembersStack({
         >
           <PersonAvatar
             person={person}
-            // `viewers`: 22px, between the 20px row step and the 24px stack (its one initial
-            // sizes to the circle); a thin ring — the surface's, or the hue's for who is here.
+            // `viewers`: 22px, between the 20px row step and the 24px stack (its two initials
+            // size to the circle); a thin ring — the surface's, or the hue's for who is here.
             size="sm"
             className={
               viewers
