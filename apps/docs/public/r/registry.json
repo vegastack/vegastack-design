@@ -17736,7 +17736,7 @@
         "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
         "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordAsideSection, RecordPanelSection) or an embedded block (BlockHeader).",
         "version": "0.166.1",
-        "integrity": "sha256-QSN5y5DsaVl4YK+0SOzWvuXQGRFqGdWn2PMKeCjyMow="
+        "integrity": "sha256-qEZk5UEBA//NzBZ6DbBvAd2fbig43+7ljeLwdgi2tps="
       }
     },
     {
@@ -18890,7 +18890,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-MEfRxlw/a7PdR84wz4GT4ZCNlHiVxBYPWX7H+B7NDlw="
+        "integrity": "sha256-/RACI6QB5Wh18yiaUcZsbX4L+QIRHIZtWRLJEhFOG8w="
       }
     },
     {
@@ -19537,7 +19537,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-blV5mzyft3SpN6PpQArC6UJRNV9GXwspdPNc4UB5S+Q="
+        "integrity": "sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q="
       }
     },
     {

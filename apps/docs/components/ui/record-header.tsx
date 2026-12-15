@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-MEfRxlw/a7PdR84wz4GT4ZCNlHiVxBYPWX7H+B7NDlw=
+// @vegastack record-header@0.166.1 sha256-/RACI6QB5Wh18yiaUcZsbX4L+QIRHIZtWRLJEhFOG8w=
 
 "use client";
 
@@ -256,7 +256,8 @@ export function RecordHeader({
             // The title's first line box, so the actions' centre is the title's centre: they sit on
             // the title row, right-aligned, never above it.
             className={cn(
-              "flex shrink-0 items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1",
+              // A ghost button last at the edge is pulled out by its padding (optical alignment).
+              "flex shrink-0 items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1 [&>[data-variant=ghost]:last-child]:-me-2.5",
               line,
             )}
           >
