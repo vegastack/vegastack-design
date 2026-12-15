@@ -1134,7 +1134,7 @@
   "font-family-serif": {
     "$type": "fontFamily",
     "$value": ["Geist Serif", "serif"],
-    "$description": "Serif accent: the Home opening and the thought for the day, never running text."
+    "$description": "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
   },
   "font-family-display": {
     "$type": "fontFamily",

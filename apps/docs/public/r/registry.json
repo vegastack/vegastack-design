@@ -18890,7 +18890,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-X22AbNe7AG8CEw9atCTiEufD93wuqjbqPv/M30Cs8tw="
+        "integrity": "sha256-2Z+cIJvWa0fHMdm0yg/UStgPx/4osUPG+gyl1NQiUl0="
       }
     },
     {
@@ -19453,7 +19453,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-cE7drTNwqSps4hcRDp6DoSApB8BxaX+0bCgRjq0Fqaw="
+        "integrity": "sha256-oqPqtzA7sQANMY2wZF+sac1TOj/+CEOL2WKaI+t3848="
       }
     },
     {
@@ -19488,7 +19488,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.173.0",
-        "integrity": "sha256-0+3CvmF5sjHLsqeotqpQw+8p4AGS/mqEkQzL+WsJOWw="
+        "integrity": "sha256-3LSigadBFcV5HydYYAT4lK+Msmce8RJipV6zhwR+sEg="
       }
     },
     {
@@ -19537,7 +19537,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk="
+        "integrity": "sha256-MHE15Y2k+nHNwWqIjqgywLsA1hQDn/aT/Ynj3ulmbqU="
       }
     },
     {
@@ -26846,7 +26846,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-5XCH/9iyWRqXvX/i8MSzJKop817+GEb+AthaLYHoWQc="
+        "integrity": "sha256-OxkfW4Hr8oZ87CT9A4FlUjee/Dr47SYh/Xl6DFGvTOg="
       }
     },
     {
@@ -27574,7 +27574,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.166.1",
-        "integrity": "sha256-ktXJfeMSMSlC2r7/VpfkzHu8ER56Ui99sqMMc+8qPso="
+        "integrity": "sha256-LIG9JcRkN/7Llpg78kohPyKv+gKdG8x0MMcAWhv7WI8="
       }
     },
     {

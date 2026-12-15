@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-0+3CvmF5sjHLsqeotqpQw+8p4AGS/mqEkQzL+WsJOWw=
+// @vegastack record-brief@0.173.0 sha256-3LSigadBFcV5HydYYAT4lK+Msmce8RJipV6zhwR+sEg=
 
 "use client";
 
@@ -19,7 +19,9 @@ import {
 
 /* ------------------------------------------------------------------------------------------------
  * RecordBrief — the record's one question answered first (L20, API-51): two calm sentences in
- * Geist Serif on "where do we stand and what next?", written from the record's activity. It
+ * Geist Sans at body size and the normal ink (R3, Regent operator 15-12-2026: AI text reads as
+ * ordinary text, never serif) on "where do we stand and what next?", written from the record's
+ * activity. It
  * streams in word by word on its first generation (`stream-word`) and is still on every revisit.
  * Under it, one muted line: "Updated 2h ago" and regenerate; then at most two suggested next
  * actions as quiet chips, and, when an agent has just changed the record, one quiet `changes`
@@ -180,7 +182,7 @@ function StreamedWords({ text }: { text: string }) {
 }
 
 /**
- * `RecordBrief` — the record's AI brief: two serif sentences, "Updated …" with regenerate, at most
+ * `RecordBrief` — the record's AI brief: two sentences in body text, "Updated …" with regenerate, at most
  * two suggested actions, sources on hover, and an agent's change with Undo. It streams on first
  * generation and is still on revisit.
  *
@@ -234,10 +236,10 @@ export function RecordBrief({
       </h2>
 
       {state === "loading" ? (
-        // Two serif lines' room, held while it reads, so nothing moves when the words arrive.
+        // Two lines' room, held while it reads, so nothing moves when the words arrive.
         <p
           data-slot="record-brief-loading"
-          className="flex min-h-16 items-start gap-2 font-pixel text-sm text-muted-foreground"
+          className="flex min-h-10 items-start gap-2 font-pixel text-sm text-muted-foreground"
         >
           <TextSpinner variant="waiting" label="" />
           {labels.loading}
@@ -260,11 +262,11 @@ export function RecordBrief({
           ) : null}
         </p>
       ) : (
-        // The reading measure (L3): 50ch of Geist Serif holds about 64 characters a line.
+        // Body text (R3): 14px Geist Sans, two lines' room held, in a ~75-character measure.
         <p
           data-slot="record-brief-text"
           className={cn(
-            "min-h-14 max-w-[50ch] font-serif text-lg text-pretty text-foreground @lg/record-brief:min-h-16 @lg/record-brief:text-xl",
+            "min-h-10 max-w-[75ch] text-sm text-pretty text-foreground",
             state === "stale" && "text-foreground/75",
           )}
         >
@@ -284,7 +286,7 @@ export function RecordBrief({
               data-slot="record-brief-sources"
               // Sources wait behind the text: shown while the brief is hovered or holds focus,
               // always on touch, where nothing hovers.
-              className="ms-1.5 inline-flex gap-1 align-middle font-sans opacity-0 transition-opacity duration-state ease-standard group-hover/record-brief:opacity-100 group-focus-within/record-brief:opacity-100 pointer-coarse:opacity-100"
+              className="ms-1.5 inline-flex gap-1 align-middle opacity-0 transition-opacity duration-state ease-standard group-hover/record-brief:opacity-100 group-focus-within/record-brief:opacity-100 pointer-coarse:opacity-100"
             >
               {sources.map((source, index) => (
                 <MarkdownCitationMarker

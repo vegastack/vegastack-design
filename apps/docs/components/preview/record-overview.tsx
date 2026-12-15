@@ -2,9 +2,17 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { FileText, MoreHorizontal, Plus, Presentation } from "lucide-react";
+import {
+  FileText,
+  MoreHorizontal,
+  Plus,
+  Presentation,
+  UserPlus,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
+import { ContactMenu } from "@/components/ui/contact-menu";
+import { ContactValue } from "@/components/ui/contact-value";
 import { MembersStack } from "@/components/ui/members-stack";
 import { MiniStages } from "@/components/ui/mini-stages";
 import {
@@ -90,22 +98,45 @@ const UP_NEXT: UpNextItem[] = [
 ];
 
 const PEOPLE: PeopleStripPerson[] = [
-  { id: "priya", person: PRIYA, role: "Purchase head", strength: 4 },
-  { id: "ravi", person: RAVI, role: "Site engineer", strength: 3 },
+  {
+    id: "priya",
+    person: PRIYA,
+    role: "Purchase head",
+    lastTouch: at(-2, 16),
+    strength: 4,
+    href: "#priya",
+  },
+  {
+    id: "ravi",
+    person: RAVI,
+    role: "Site engineer",
+    lastTouch: at(-4, 12),
+    strength: 3,
+    href: "#ravi",
+  },
   {
     id: "kiran",
     person: { name: "Kiran Patil", hue: "orange" },
     role: "Architect",
+    lastTouch: at(-12, 15),
     strength: 2,
+    href: "#kiran",
   },
   {
     id: "nitin",
     person: { name: "Nitin Shah", hue: "purple" },
     role: "Director",
+    lastTouch: at(-41, 11),
     strength: 1,
+    href: "#nitin",
   },
 ];
 
+/**
+ * The side panel's facts (R5): the ones people reach for daily show up front — owner, status, tier,
+ * phones, email, website, address, domains, tax id and the workspace's own fields; "More details"
+ * holds only the rarely used.
+ */
 const FIELDS: MoreDetailsField[] = [
   {
     id: "owner",
@@ -131,29 +162,81 @@ const FIELDS: MoreDetailsField[] = [
   },
   { id: "tier", label: "Tier", essential: true, value: "A" },
   {
+    id: "phone",
+    label: "Phone",
+    essential: true,
+    value: (
+      <ContactValue
+        kind="phone"
+        value={{ e164: "+912026123456" }}
+        homeCountry="IN"
+      />
+    ),
+  },
+  {
+    id: "mobile",
+    label: "Mobile",
+    essential: true,
+    value: (
+      <ContactValue
+        kind="phone"
+        value={{ e164: "+919822041234" }}
+        homeCountry="IN"
+      />
+    ),
+  },
+  {
+    id: "email",
+    label: "Email",
+    essential: true,
+    value: <ContactValue kind="email" value="purchase@abc.in" />,
+  },
+  {
     id: "website",
     label: "Website",
     essential: true,
-    value: (
-      <a href="#website" className="text-info-text no-underline">
-        abc.in
-      </a>
-    ),
+    value: <ContactValue kind="url" value="https://abc.in" />,
   },
-  { id: "phone", label: "Phone", essential: true, value: "020 2612 3456" },
-  { id: "industry", label: "Industry", value: "Electrical contracting" },
-  { id: "size", label: "Size", value: "51–200 people" },
-  { id: "founded", label: "Founded", value: "2009" },
   {
     id: "address",
     label: "Address",
-    value: "Plot 14, Baner Road, Pune 411045",
+    essential: true,
+    value: (
+      <ContactValue
+        kind="address"
+        value={{
+          lines: ["Plot 14, Baner Road"],
+          city: "Pune",
+          postalCode: "411045",
+          country: "IN",
+        }}
+        homeCountry="IN"
+      />
+    ),
+  },
+  {
+    id: "domains",
+    label: "Domains",
+    essential: true,
+    value: <ContactValue kind="domain" value="abc.in" />,
   },
   {
     id: "gstin",
     label: "GSTIN",
+    essential: true,
     value: <span className="font-mono text-sm">27AABCA1234F1Z5</span>,
   },
+  { id: "region", label: "Region", essential: true, value: "Pune West" },
+  {
+    id: "credit",
+    label: "Credit limit",
+    essential: true,
+    value: <span className="tabular-nums">₹5,00,000</span>,
+  },
+  { id: "industry", label: "Industry", value: "Electrical contracting" },
+  { id: "size", label: "Size", value: "51–200 people" },
+  { id: "founded", label: "Founded", value: "2009" },
+  { id: "source", label: "Source", value: "Trade fair, Mumbai 2024" },
   { id: "parent", label: "Parent company", value: null },
   { id: "linkedin", label: "LinkedIn", value: "" },
 ];
@@ -236,15 +319,53 @@ function DealCard({
   );
 }
 
-/** The company's Overview column: Brief → Up next → Deals → People → Recent (L21). */
-function CompanyOverview({ settle = true }: { settle?: boolean }) {
+/** A section's one-click create action, in its header (R5): "New task", "New deal". */
+function SectionAction({
+  icon = <Plus />,
+  children,
+}: {
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Button variant="ghost" size="sm">
+      {icon}
+      {children}
+    </Button>
+  );
+}
+
+/**
+ * The company's Overview column: Brief → Up next → Deals → People → Recent (L21). `empty` is a
+ * company added today: no brief yet, and every section is one quiet line with its starter (R4).
+ */
+function CompanyOverview({
+  settle = true,
+  empty = false,
+}: {
+  settle?: boolean;
+  empty?: boolean;
+}) {
   return (
     <RecordOverview settle={settle}>
-      <CompanyBrief />
-      <RecordOverviewSection title="Up next">
+      {empty ? null : <CompanyBrief />}
+      <RecordOverviewSection
+        title="Up next"
+        action={<SectionAction>New task</SectionAction>}
+        empty={empty}
+        emptyLabel="Nothing scheduled"
+        emptyStarter={<SectionAction>Plan a follow-up</SectionAction>}
+      >
         <UpNext items={UP_NEXT} now={NOW} seeAllHref="#work" />
       </RecordOverviewSection>
-      <RecordOverviewSection title="Deals" count={2}>
+      <RecordOverviewSection
+        title="Deals"
+        count={2}
+        action={<SectionAction>New deal</SectionAction>}
+        empty={empty}
+        emptyLabel="No deals yet"
+        emptyStarter={<SectionAction>New deal</SectionAction>}
+      >
         <PreviewCardGrid columns={2} gap="md">
           <DealCard
             title="ABC – Metro Depot"
@@ -258,8 +379,17 @@ function CompanyOverview({ settle = true }: { settle?: boolean }) {
           />
         </PreviewCardGrid>
       </RecordOverviewSection>
-      <RecordOverviewSection title="People" count={4}>
-        <PeopleStrip people={PEOPLE} />
+      <RecordOverviewSection
+        title="People at ABC Contractors"
+        count={4}
+        action={<SectionAction icon={<UserPlus />}>Add person</SectionAction>}
+        empty={empty}
+        emptyLabel="No people yet"
+        emptyStarter={
+          <SectionAction icon={<UserPlus />}>Add person</SectionAction>
+        }
+      >
+        <PeopleStrip people={PEOPLE} now={NOW} />
       </RecordOverviewSection>
       <RecordOverviewSection
         title="Recent"
@@ -273,6 +403,8 @@ function CompanyOverview({ settle = true }: { settle?: boolean }) {
             See all activity
           </Button>
         }
+        empty={empty}
+        emptyLabel="No activity yet"
       >
         <div className="-mx-2 flex flex-col">
           <TouchpointItem
@@ -355,10 +487,19 @@ function CompanyBar() {
 }
 
 /**
- * A company record built to the one record anatomy (L21): the header (title, one line, four
- * tabs), the Overview column, and the side panel with its essentials and "More details".
+ * A company record built to the one record anatomy (L21): the header (title, one line, Contact ▾
+ * and Log activity one click away, four tabs), the Overview column, and the side panel with the
+ * facts people use up front and "More details" for the rare ones. The panel runs from the bar to
+ * the page's bottom, flush with the bar and the frame's edge (R2): the frame sets the page gutter
+ * that `RecordLayout` reaches past, as `ShellPage` does in the app.
  */
-export function CompanyRecord({ settle = true }: { settle?: boolean }) {
+export function CompanyRecord({
+  settle = true,
+  empty = false,
+}: {
+  settle?: boolean;
+  empty?: boolean;
+}) {
   return (
     <RecordPanelProvider dockAt={74} shortcut={false}>
       <div
@@ -366,13 +507,19 @@ export function CompanyRecord({ settle = true }: { settle?: boolean }) {
         className="flex flex-col overflow-hidden rounded-card border bg-background"
       >
         <CompanyBar />
-        <div className="flex min-h-0 flex-1 flex-col p-8 max-sm:p-4">
+        <div className="flex min-h-0 flex-1 flex-col p-(--page-gutter) [--page-gutter:--spacing(8)] max-sm:[--page-gutter:--spacing(4)]">
           <RecordLayout>
             <RecordLayoutMain>
               <div className="mx-auto flex w-full max-w-reading flex-col gap-8">
                 <RecordHeader
-                  title="ABC Contractors"
-                  description="Contractor · Pune"
+                  title={empty ? "Shree Ganesh Electricals" : "ABC Contractors"}
+                  description={empty ? "Dealer · Nashik" : "Contractor · Pune"}
+                  actions={
+                    <ContactMenu
+                      phones={empty ? EMPTY_PHONES : PHONES}
+                      emails={empty ? [] : [{ address: "purchase@abc.in" }]}
+                    />
+                  }
                   primary={
                     <Button size="sm">
                       <Plus />
@@ -392,12 +539,12 @@ export function CompanyRecord({ settle = true }: { settle?: boolean }) {
                     />
                   }
                 />
-                <CompanyOverview settle={settle} />
+                <CompanyOverview settle={settle} empty={empty} />
               </div>
             </RecordLayoutMain>
             <RecordPanel>
               <RecordPanelDetails>
-                <MoreDetails fields={FIELDS} />
+                <MoreDetails fields={empty ? EMPTY_FIELDS : FIELDS} />
               </RecordPanelDetails>
             </RecordPanel>
           </RecordLayout>
@@ -406,6 +553,32 @@ export function CompanyRecord({ settle = true }: { settle?: boolean }) {
     </RecordPanelProvider>
   );
 }
+
+const PHONES = [
+  { e164: "+912026123456", label: "Office", homeCountry: "IN" },
+  { e164: "+919822041234", label: "Mobile", homeCountry: "IN" },
+] as const;
+const EMPTY_PHONES = [
+  { e164: "+919890011223", label: "Mobile", homeCountry: "IN" },
+] as const;
+
+/** A company added today: the owner, status and the one number taken at the counter. */
+const EMPTY_FIELDS: MoreDetailsField[] = [
+  FIELDS[0]!,
+  FIELDS[1]!,
+  {
+    id: "mobile",
+    label: "Mobile",
+    essential: true,
+    value: (
+      <ContactValue
+        kind="phone"
+        value={{ e164: "+919890011223" }}
+        homeCountry="IN"
+      />
+    ),
+  },
+];
 
 /**
  * Lays a 1280px page out at its real width and scales it to the room it has, so the side panel
@@ -458,6 +631,17 @@ export function recordOverviewCompany(): ReactNode {
   );
 }
 
+/** A company added today: every Overview section is one quiet line with its starter (R4). */
+export function recordOverviewEmpty(): ReactNode {
+  return (
+    <Wrapper className="block p-4">
+      <FitFrame>
+        <CompanyRecord empty />
+      </FitFrame>
+    </Wrapper>
+  );
+}
+
 /** Before: the C3 company frame as it shipped. After: the same record to L19–L22. */
 export function recordOverviewBeforeAfter(): ReactNode {
   return (
@@ -504,22 +688,50 @@ export function upNext(): ReactNode {
   );
 }
 
-/** Up next with nothing planned. */
+/** Up next with nothing scheduled: one quiet line and one starter (R4). */
 export function upNextEmpty(): ReactNode {
   return (
     <Wrapper className="block p-6">
-      <UpNext items={[]} now={NOW} />
+      <UpNext
+        items={[]}
+        now={NOW}
+        emptyStarter={
+          <Button variant="ghost" size="sm">
+            <Plus />
+            Plan a follow-up
+          </Button>
+        }
+      />
     </Wrapper>
   );
 }
 
-/** People: faces, roles and one quiet strength meter each; past `max`, a "+n" face. */
+/** Nobody on the record yet: one quiet line and one starter, never a heading over nothing (R4). */
+export function peopleStripEmpty(): ReactNode {
+  return (
+    <Wrapper className="block p-6">
+      <PeopleStrip
+        people={[]}
+        emptyLabel="No people yet"
+        emptyStarter={
+          <Button variant="ghost" size="sm">
+            <UserPlus />
+            Add person
+          </Button>
+        }
+      />
+    </Wrapper>
+  );
+}
+
+/** People as a team: small cards with face, name, role, last touch and strength; past `max`, "+n more". */
 export function peopleStrip(): ReactNode {
   return (
     <Wrapper className="block p-6">
       <div className="mx-auto flex max-w-reading flex-col gap-6">
-        <PeopleStrip people={PEOPLE} />
+        <PeopleStrip people={PEOPLE} now={NOW} />
         <PeopleStrip
+          now={NOW}
           people={[
             ...PEOPLE,
             {
@@ -529,7 +741,7 @@ export function peopleStrip(): ReactNode {
             },
             { id: "kunal", person: { name: "Kunal Pawar" }, role: "Accounts" },
           ]}
-          max={4}
+          max={5}
           moreHref="#people"
         />
       </div>
@@ -537,7 +749,7 @@ export function peopleStrip(): ReactNode {
   );
 }
 
-/** The side panel's Details: five essentials, the rest under More details, empties left out. */
+/** The side panel's Details: the everyday facts up front, the rare ones under More details, empties left out. */
 export function moreDetails(): ReactNode {
   return (
     <Wrapper className="block p-6">

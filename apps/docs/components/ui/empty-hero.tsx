@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.166.1 sha256-ktXJfeMSMSlC2r7/VpfkzHu8ER56Ui99sqMMc+8qPso=
+// @vegastack empty-hero@0.166.1 sha256-LIG9JcRkN/7Llpg78kohPyKv+gKdG8x0MMcAWhv7WI8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 `EmptyHero` is tier 1 of the empty states (L8, API-50): a whole view with nothing in it yet — no
 tasks, no chats, no pages. It is the one place an empty state gets a moment of its own: the canvas
 takes the grain (COL-31), a dot-matrix mark draws the thing in the machine's voice (Geist Pixel's
-idiom, TYP-22), a serif headline speaks to the person (`text-hero`), one sentence says what goes
-here, and there is one primary action. Where it helps, a few one-tap `starters` (an agent prompt, a
+idiom, TYP-22), a Geist Sans headline names it (18/600; R3, Regent operator 15-12-2026: serif is
+for Library documents only, never an empty state), one sentence says what goes here, and there is one primary action. Where it helps, a few one-tap `starters` (an agent prompt, a
 template) sit under it.
 
 It arrives once, quietly — the mark, the headline and the rest rise in a short stagger (MOT-16) — and
@@ -180,7 +180,7 @@ export interface EmptyHeroProps extends Omit<
   React.ComponentPropsWithRef<"section">,
   "title" | "children"
 > {
-  /** The headline, in Geist Serif: "No tasks yet". */
+  /** The headline, in Geist Sans 18/600: "No tasks yet". */
   title: React.ReactNode;
   /**
    * One sentence on what goes here and why it is worth starting.
@@ -216,7 +216,7 @@ export interface EmptyHeroProps extends Omit<
 }
 
 /**
- * `EmptyHero` — the immersive tier-1 empty state: grain canvas, a dot-matrix mark, a serif headline,
+ * `EmptyHero` — the immersive tier-1 empty state: grain canvas, a dot-matrix mark, a sans headline,
  * one sentence, one primary action and optional starters, arriving once in a quiet stagger.
  *
  * @example
@@ -264,7 +264,7 @@ export function EmptyHero({
         ) : null}
         <Heading
           data-slot="empty-hero-title"
-          className="text-hero text-balance text-foreground max-sm:text-2xl"
+          className="font-heading text-lg font-semibold text-balance text-foreground"
         >
           {title}
         </Heading>

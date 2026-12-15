@@ -19,8 +19,14 @@ the fact moves: into "More details", a tab, or a hover (L19).
 
 A page answers its one question before anything else (L20). A record's is **where do we stand, and
 what next?** The answer is the Overview's first block, the [Record Brief](/docs/components/record-brief):
-two sentences in Geist Serif written from the record's activity, with sources and at most two
-suggested next actions.
+two sentences in Geist Sans at body size and the normal ink (R3: AI text reads as ordinary text),
+written from the record's activity, with sources and at most two suggested next actions.
+
+## Shell
+
+The app frame is fixed (R2): the side panel runs from the top bar to the page's bottom and out to
+the frame's edge, on its own surface tone, with no border or gap of its own between it and the
+bar. Polish changes what is inside the frame, never the frame.
 
 ## Page bar
 
@@ -33,8 +39,12 @@ header scrolls away.
 
 - The title, then **one line**: the kind and a place or a key fact ("Contractor · Pune").
 - At most **four tabs** (Overview, Activity, Work, Files), one `ScopeTabs`.
-- No status, owner, chips or counters in the header: facts live in the side panel. The record's
-  verbs live in the page bar's ⋯, its one primary beside the title.
+- No status, owner, chips or counters in the header: facts live in the side panel.
+- **Every needed action is one click away** (R5, "function before minimalism"). The record's
+  everyday actions sit on the title row: one primary ("Log activity") and up to two more before it
+  (`ContactMenu`'s "Contact ▾"); on a phone they wrap under the title. Create-a-linked-thing actions
+  sit in their section's header ("New task" on Up next, "New deal" on Deals, "Add person" on
+  People). Only rarer verbs go in the page bar's ⋯.
 
 ## Overview
 
@@ -44,23 +54,33 @@ One column in the reading width (720px), in this order, each block at most once:
 2. **Up next** — the next activity and open work as one short timeline, at most five rows
    (`UpNext`).
 3. **Related records** — deals, projects — as `PreviewCard`s with a living preview.
-4. **People** — faces with one quiet strength meter (`PeopleStrip`).
+4. **People** — titled by whose people they are ("People at ABC Contractors"): small cards with
+   the face, name, role, last touch and one quiet strength meter, in a grid that wraps
+   (`PeopleStrip`, R6).
 5. **Recent** — three entries and "See all activity".
 
-Sections part by space, never by boxes or lines. An empty section is left out or shows one quiet
-line with a starter.
+Sections part by space, never by boxes or lines. **Never an empty heading** (R4): a section with
+nothing in it is one quiet line and one starter ("Nothing scheduled · Plan a follow-up"), or it
+folds away — `RecordOverviewSection empty` with `emptyLabel` and `emptyStarter`.
+
+<ComponentPreview
+  name="recordOverviewEmpty"
+  file="components/preview/record-overview.tsx"
+/>
 
 ## Side panel
 
-Essentials only: owner, status and the three to five facts people use every day. Everything else
-waits under **More details** (`MoreDetails`). A field with no value is left out everywhere, never
-drawn as "—". On a phone the panel is a sheet behind ▥.
+The handy facts up front, as many as fit cleanly (R5): owner, status, types, tier, phones,
+emails, website, address, domains, tax id and the workspace's own fields, with phones, emails and
+links live (`ContactValue`). **More details** (`MoreDetails`) holds only the rarely used ones
+(industry, size, founded, source). A field with no value is left out everywhere, never drawn as
+"—". On a phone the panel is a sheet behind ▥.
 
 ## One way to say each fact
 
 Nothing appears twice on one screen. If the header's line says "Contractor", the panel does not
 list Types; if People shows Priya as the strongest contact, the panel does not repeat a Contacts
-list.
+list. "Contact ▾" offers the numbers the panel lists, as actions rather than a second list.
 
 ## Before and after
 

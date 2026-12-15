@@ -3,7 +3,7 @@
 // mandate § 1 non-negotiable 5).
 import StyleDictionary from "style-dictionary";
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
-import { SERIF_STEPS } from "./sd-hooks.mjs"; // also registers the transforms + format
+import "./sd-hooks.mjs"; // registers the transforms + format
 import {
   DARK_SOURCES,
   LIGHT_SOURCES,
@@ -264,25 +264,17 @@ const firstFamily = (value) =>
     .split(",")[0]
     .trim()
     .replace(/^["']|["']$/g, "");
-const px = (rem) => (rem * 16).toFixed(1);
-const step = ({ size, line, weight, tracking }) =>
-  `(size: ${px(size)}, line: ${px(line)}, weight: ${weight}, tracking: ${tracking === 0 ? "0.0" : tracking})`;
 writeFileSync(
   "dist/type.dart",
   dartHeader("TYP-21") +
-    `/// The type families and the serif steps. Sizes and lines in logical pixels, tracking in em.\n` +
+    `/// The type families and the reading steps. Sizes and lines in logical pixels, tracking in em.\n` +
     `abstract final class DesignType {\n` +
     `  static const sansFamily = '${firstFamily(light["font-family-sans"])}';\n` +
     `  static const monoFamily = '${firstFamily(light["font-family-mono"])}';\n` +
     `  static const serifFamily = '${firstFamily(light["font-family-serif"])}';\n` +
     `  static const pixelFamily = '${firstFamily(light["font-family-pixel"])}';\n\n` +
-    `  /// TYP-22: a tier-1 empty headline, a creation or onboarding hero, a brief's heading.\n  static const serifHero = (size: 28.0, line: 34.0, weight: 400, tracking: -0.02);\n\n` +
-    `  /// TYP-22: the hero under 640 wide.\n  static const serifHeroCompact = (size: 24.0, line: 30.0, weight: 400, tracking: -0.02);\n\n` +
     `  /// TYP-22: a Library page's title in its reading view, a report.\n  static const serifReadingTitle = (size: 32.0, line: 40.0, weight: 400, tracking: -0.02);\n\n` +
-    `  /// TYP-22: long-form reading prose, line height as a multiple.\n  static const prose = (size: 16.0, height: 1.65);\n\n` +
-    `  /// Home's opening.\n  static const serifOpening = ${step(SERIF_STEPS.opening)};\n\n` +
-    `  /// Home's opening on a phone.\n  static const serifOpeningPhone = ${step(SERIF_STEPS.openingPhone)};\n\n` +
-    `  /// The thought for the day on its card.\n  static const serifQuote = ${step(SERIF_STEPS.quote)};\n}\n`,
+    `  /// TYP-22: long-form reading prose, line height as a multiple.\n  static const prose = (size: 16.0, height: 1.65);\n}\n`,
 );
 const argb = (text) => {
   const hex = toHex(text).slice(1);

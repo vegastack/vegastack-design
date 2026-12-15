@@ -45278,6 +45278,7 @@
               "name": "data-slot",
               "values": [
                 "record-header",
+                "record-header-actions",
                 "record-header-description",
                 "record-header-eyebrow",
                 "record-header-icon",
@@ -50351,7 +50352,7 @@
       },
       "name": "record-brief",
       "title": "Record Brief",
-      "summary": "A record's AI brief: two Geist Serif sentences on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
+      "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
       "family": "ai",
       "wave": "AI/chat",
       "sourceFiles": ["packages/ui/registry/ui/record-brief.tsx"],
@@ -50440,7 +50441,7 @@
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One size: two serif lines in the reading column."
+        "rationale": "One size: two body lines in the reading column."
       },
       "states": {
         "behavior": {
@@ -50552,7 +50553,7 @@
       },
       "name": "record-overview",
       "title": "Record Overview",
-      "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (the record's people as small cards: face, name, role, last touch and one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
       "family": "display",
       "wave": "Data display",
       "sourceFiles": [
@@ -50800,8 +50801,15 @@
         "RecordOverviewSection": {
           "attributes": [
             {
+              "name": "data-empty",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["record-overview-section"]
+              "values": [
+                "record-overview-section",
+                "record-overview-section-empty"
+              ]
             }
           ],
           "cssVariables": []
@@ -50838,11 +50846,17 @@
               "name": "data-slot",
               "values": [
                 "people-strip",
+                "people-strip-empty",
+                "people-strip-last-touch",
                 "people-strip-more",
                 "people-strip-name",
                 "people-strip-person",
                 "people-strip-role"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -62629,7 +62643,7 @@
       "name": "home",
       "registryType": "registry:ui",
       "title": "Home",
-      "summary": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the serif HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
+      "summary": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
       "status": "stable",
       "since": "0.165.0",
       "family": "data-display",
@@ -62995,7 +63009,7 @@
             "warn",
             "at-risk",
             "check-in-gradient",
-            "serif-opening",
+            "opening",
             "plain-opening"
           ],
           "evidence": "packages/ui/registry/ui/home.tsx"
@@ -67271,7 +67285,7 @@
       "name": "empty-hero",
       "registryType": "registry:ui",
       "title": "Empty Hero",
-      "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
+      "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a sans headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
       "status": "preview",
       "since": "0.174.0",
       "family": "feedback",

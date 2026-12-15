@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Circle, CircleCheck } from "lucide-react";
+import { Circle, CircleCheck, Plus } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
   RecordHeader,
@@ -9,6 +9,7 @@ import {
   RecordKey,
 } from "@/components/ui/record-header";
 import { Button } from "@/components/ui/button";
+import { ContactMenu } from "@/components/ui/contact-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /** A stand-in for the record's `ScopeTabs`. */
@@ -49,6 +50,37 @@ export function recordHeaderPrimary(): ReactNode {
         title="Maple & Hearth Furniture — showroom lighting"
         description="Inbound from the website, 12 Dec."
         primary={<Button>Convert</Button>}
+        tabs={<Views />}
+      />
+    </Wrapper>
+  );
+}
+
+/**
+ * A company's everyday actions one click away (R5): Contact ▾ and Log activity on the title row,
+ * wrapping under the title on a phone.
+ */
+export function recordHeaderActions(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        title="ABC Contractors"
+        description="Contractor · Pune"
+        actions={
+          <ContactMenu
+            phones={[
+              { e164: "+912026123456", label: "Office", homeCountry: "IN" },
+              { e164: "+919822041234", label: "Mobile", homeCountry: "IN" },
+            ]}
+            emails={[{ address: "purchase@abc.in" }]}
+          />
+        }
+        primary={
+          <Button size="sm">
+            <Plus />
+            Log activity
+          </Button>
+        }
         tabs={<Views />}
       />
     </Wrapper>
