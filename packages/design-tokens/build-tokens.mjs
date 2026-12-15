@@ -315,7 +315,6 @@ const surfaceRows = [
   ["card", "card"],
   ["presence", "presence"],
   ["presenceGlow", "presence-glow"],
-  ["presenceText", "presence-text"],
 ];
 const surfaceSet = (mode) =>
   `(\n` +

@@ -276,7 +276,6 @@ const SURFACE_TEXT_INKS = [
   "brand-text",
   "primary-text",
   "link",
-  "presence-text",
 ];
 const SURFACE_NONTEXT_INKS = ["control-boundary", "unread", "presence"];
 
@@ -1011,7 +1010,7 @@ export function checkTheme(css) {
             `${theme}: link-hover on ${name} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
           );
         // Readable ink, at rest and on a hovered row.
-        for (const ink of ["primary-text", "link", "presence-text"]) {
+        for (const ink of ["primary-text", "link"]) {
           gate(theme, vars[ink], surface, AA_NORMAL, `${ink} on ${name}`);
           composite(
             vars[ink],

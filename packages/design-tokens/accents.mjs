@@ -24,16 +24,11 @@ export const ACCENT_KEYS = [
   "nav-selected",
   "nav-selected-foreground",
   "nav-selected-icon",
-  "presence",
-  "presence-glow",
-  "presence-text",
 ];
 /** What an accent authors per mode; the rest is derived below. */
 export const AUTHORED_KEYS = ACCENT_KEYS.slice(0, 6);
 /** The nav tint: the fill at this alpha. */
 const NAV_ALPHA = { light: 0.1, dark: 0.2 };
-/** COL-32: the presence glow, the accent fill at this alpha. */
-const PRESENCE_GLOW_ALPHA = { light: 0.14, dark: 0.22 };
 
 export const formatOklch = ([l, c, h], alpha = 1) =>
   alpha === 1 ? `oklch(${l} ${c} ${h})` : `oklch(${l} ${c} ${h} / ${alpha})`;
@@ -126,14 +121,6 @@ export function buildAccents(semantic) {
         );
         out["nav-selected-foreground"] = out["primary-text"];
         out["nav-selected-icon"] = out["primary-text"];
-        // COL-32: agent presence follows the accent — its fill in light, its readable ink in dark,
-        // and a soft glow of the fill for the focused composer and a working agent's aura.
-        out.presence = mode === "light" ? out.primary : out["primary-text"];
-        out["presence-text"] = out["primary-text"];
-        out["presence-glow"] = formatOklch(
-          authored.primary.$value.components,
-          PRESENCE_GLOW_ALPHA[mode],
-        );
         modes[mode] = out;
       }
       return { id, label, ...modes };
