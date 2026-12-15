@@ -17,7 +17,10 @@
   overhangs the line).
 - **AskCard**: the default answer's fill stands off the chat card in light; a receipt wraps with
   its who and when together; a settled line with no glyph keeps the glyph's column; the deadline
-  line reads "If nobody answers, it won't send."
+  line reads "If nobody answers, it won't send."; inline (inside a ForYouCard) it no longer repeats
+  the agent's face and name, and Why? sits on the title's line.
+- **Board**: lanes fade from the translucent tile step, so they read on a light page.
+- **Attachment**: a file name truncates in its middle and keeps its extension ("portrait-ada….png").
 - **ChatRequestCard**: a settled line with no glyph keeps the glyph's column; bundle rows separate
   by spacing until each row carries its own buttons.
 - **BoardCard**: a done card shows no due chip; editable chips sit the row's one gap apart.

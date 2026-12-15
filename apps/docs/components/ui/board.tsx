@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-gKgzsTAglPY+k8dvnysoWhqXaPxnZRTG4aPOg69LNoM=
+// @vegastack board@0.166.1 sha256-rpAFfzWUTI7Tx4F2vZxFmydTrdnAL0+rjo97XfSsWvo=
 
 "use client";
 
@@ -1806,8 +1806,9 @@ export function Board<T>({
         data-no-value={column.noValue ? "" : undefined}
         data-compact={compact ? "" : undefined}
         className={cn(
-          // A subtle top-down fade marks the lane; drop-over swaps it for a solid accent wash.
-          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-muted/50 to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
+          // A top-down fade marks the lane (a translucent tile step, which reads on a light page where
+          // `muted`/50 did not); drop-over swaps it for a solid accent wash.
+          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
           "max-md:basis-full max-md:snap-start max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",
@@ -2106,7 +2107,7 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-skeleton-lane"
                   className={cn(
-                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-muted/50 to-transparent px-3 pt-3 pb-2",
+                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent px-3 pt-3 pb-2",
                     "max-md:basis-full max-md:snap-start",
                     fill ? "h-full" : "h-48 self-start",
                   )}

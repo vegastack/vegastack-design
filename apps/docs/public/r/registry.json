@@ -995,7 +995,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.166.1",
-        "integrity": "sha256-BYOlThNxEarpkzppVfnRxb9YSb90MESQhpADtDm/ys0="
+        "integrity": "sha256-lDdeKvk8JoJngYsKZqqvyDV4L/MWHcec8RwhKbYvgTM="
       }
     },
     {
@@ -1205,7 +1205,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-gKgzsTAglPY+k8dvnysoWhqXaPxnZRTG4aPOg69LNoM="
+        "integrity": "sha256-rpAFfzWUTI7Tx4F2vZxFmydTrdnAL0+rjo97XfSsWvo="
       }
     },
     {
@@ -20955,7 +20955,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.166.1",
-        "integrity": "sha256-QBnsONPWA8vECheHKUofd5xUULqoexOXBXuY5ika1CA="
+        "integrity": "sha256-K2nLoeJGICpZehiuwo9BdxbIscIzNJhTfCX8WaRj85Q="
       }
     },
     {

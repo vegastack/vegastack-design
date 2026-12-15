@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.166.1 sha256-QBnsONPWA8vECheHKUofd5xUULqoexOXBXuY5ika1CA=
+// @vegastack ask-card@0.166.1 sha256-K2nLoeJGICpZehiuwo9BdxbIscIzNJhTfCX8WaRj85Q=
 
 "use client";
 
@@ -155,8 +155,8 @@ export interface AskCardProps extends Omit<
     onAnswerAll?: (choiceId: string) => void | Promise<void>;
   };
   /**
-   * `card` — its own surface, in a chat. `inline` — no surface of its own, inside a host card such
-   * as `ForYouCard`.
+   * `card` — its own surface, in a chat. `inline` — no surface and no agent line of its own, inside
+   * a host card such as `ForYouCard`, which already names the agent.
    * @default "card"
    */
   density?: "inline" | "card";
@@ -857,26 +857,43 @@ export function AskCard({
       )}
       {...props}
     >
-      <header
-        data-slot="ask-card-header"
-        className="flex min-w-0 items-center gap-2"
-      >
-        <span data-slot="ask-card-avatar" className="inline-flex shrink-0">
-          {agent.avatar}
-        </span>
-        <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{agent.name}</span>
-          {agent.onBehalfOf ? ` · ${agent.onBehalfOf}` : null}
-        </p>
-        {whyControl}
-      </header>
+      {/* Inline, the host card (a ForYouCard) already names the agent: no second face and name;
+          Why? moves to the title's line. */}
+      {density === "card" ? (
+        <header
+          data-slot="ask-card-header"
+          className="flex min-w-0 items-center gap-2"
+        >
+          <span data-slot="ask-card-avatar" className="inline-flex shrink-0">
+            {agent.avatar}
+          </span>
+          <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{agent.name}</span>
+            {agent.onBehalfOf ? ` · ${agent.onBehalfOf}` : null}
+          </p>
+          {whyControl}
+        </header>
+      ) : null}
 
       <div data-slot="ask-card-body" className="flex min-w-0 flex-col gap-2">
-        <ActionTitle
-          id={titleId}
-          title={action.title}
-          toolClass={action.toolClass}
-        />
+        {density === "inline" && whyControl ? (
+          <div className="flex min-w-0 items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <ActionTitle
+                id={titleId}
+                title={action.title}
+                toolClass={action.toolClass}
+              />
+            </div>
+            {whyControl}
+          </div>
+        ) : (
+          <ActionTitle
+            id={titleId}
+            title={action.title}
+            toolClass={action.toolClass}
+          />
+        )}
         {action.facts?.length ? <AskFacts facts={action.facts} /> : null}
         {reason && open ? (
           <p
