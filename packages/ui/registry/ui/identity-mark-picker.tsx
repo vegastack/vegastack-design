@@ -1,4 +1,4 @@
-// @vegastack identity-mark-picker@0.174.0 sha256-MneYAXy6sIO3yIRcLiRZ/LzW0cc3ZAwFjKsXJkxCySk=
+// @vegastack identity-mark-picker@0.174.0 sha256-IjKgpPm92aqoxVZQ2KXYES6cK+bW75WrOE5k8CeNSGY=
 
 "use client";
 import * as React from "react";
@@ -361,7 +361,7 @@ export function IdentityMarkPicker({
                 kind={kind}
                 icon={shownValue}
                 hue={suggested ? suggested.hue : hue}
-                size="2xs"
+                size="xs"
                 data-suggested={suggested ? "" : undefined}
               />
             </Button>

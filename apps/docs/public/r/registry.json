@@ -18822,7 +18822,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-JbY9hFCEpxHRwMnOw+gyYDIEzGTWR7ChQju2jKYruEE="
+        "integrity": "sha256-N+kFLxSGIpZS+63O69B5ScvK4uw66Hmmq52iTYTV6ZU="
       }
     },
     {
@@ -26225,7 +26225,7 @@
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.174.0",
-        "integrity": "sha256-MneYAXy6sIO3yIRcLiRZ/LzW0cc3ZAwFjKsXJkxCySk="
+        "integrity": "sha256-IjKgpPm92aqoxVZQ2KXYES6cK+bW75WrOE5k8CeNSGY="
       }
     },
     {
