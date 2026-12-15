@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c=
+// @vegastack record-layout@0.166.1 sha256-/4swPyvb45inDc8A11UntGh5rzUdupYr9Fj2O2g/Fmc=
 
 "use client";
 
@@ -9,6 +9,7 @@ import {
   Bell,
   BellRing,
   ChevronRight,
+  Globe,
   Lock,
   PanelRight,
   Plus,
@@ -1167,7 +1168,14 @@ export interface PageShareButtonProps extends Omit<
   React.ComponentPropsWithRef<typeof Button>,
   "variant" | "size" | "children"
 > {
-  /** The icon before the label: the item's access (a lock while private). @default <Lock /> */
+  /**
+   * Who can open the item, which picks the icon: `private` (only you: a lock), `shared` (people or
+   * groups: no icon, since the members slot beside it shows who), `public` (anyone with the link: a
+   * globe). A lock never sits on a shared page.
+   * @default "private"
+   */
+  access?: "private" | "shared" | "public";
+  /** Overrides the icon `access` picks. @default undefined */
   icon?: React.ReactNode;
   /** The label; a narrow bar shows the icon alone. @default "Share" */
   label?: string;
@@ -1181,16 +1189,21 @@ export interface PageShareButtonProps extends Omit<
  * <PageShareButton onClick={() => setSharing(true)} />
  */
 export function PageShareButton({
-  icon = <Lock />,
+  access = "private",
+  icon: iconProp,
   label = "Share",
   className,
   ...props
 }: PageShareButtonProps) {
+  const icon =
+    iconProp ??
+    (access === "private" ? <Lock /> : access === "public" ? <Globe /> : null);
   return (
     <Button
       variant="ghost"
       size="sm"
       data-slot="page-share-button"
+      data-access={access}
       aria-label={label}
       className={className}
       {...props}

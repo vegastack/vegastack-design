@@ -429,7 +429,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c="
+        "integrity": "sha256-/4swPyvb45inDc8A11UntGh5rzUdupYr9Fj2O2g/Fmc="
       }
     },
     {
@@ -18358,7 +18358,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-9iidrdUXSUhadMemi1C7qNyLsiV8i+lcbqRyC1ohSzM="
+        "integrity": "sha256-VlJr5nIFMoZtgSkDweBV7mKwCUzbo4qlqQPSoyAorf4="
       }
     },
     {

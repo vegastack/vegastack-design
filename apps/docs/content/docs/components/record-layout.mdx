@@ -49,7 +49,7 @@ import {
 >
   <PageActions
     members={<MembersStack people={members} />}
-    share={<PageShareButton onClick={openShare} />}
+    share={<PageShareButton access="shared" onClick={openShare} />}
     watch={<PageWatchToggle pressed={watching} onPressedChange={watch} />}
     favorite={<PageFavoriteToggle pressed={starred} onPressedChange={star} />}
     menu={<RecordMenu … />}
