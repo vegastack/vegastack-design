@@ -1,16 +1,10 @@
-// @vegastack share-dialog@0.168.0 sha256-L7V/Xx9C0ufJO8iWXPrELsrV0xqFMw/2ILYWYZUZSCo=
+// @vegastack share-dialog@0.168.0 sha256-3uozA2+K+2jWiw5tSZ3sZLSz1zTm3S3aupCttTj1rSA=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import {
-  ChevronDown,
-  GlobeIcon,
-  RotateCcwIcon,
-  UserLock,
-  Lock,
-} from "lucide-react";
+import { GlobeIcon, RotateCcwIcon, UserLock, Lock, Users } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,8 +79,9 @@ import {
  * in through props and every change goes out through a callback. A `ResponsiveDialog` (`md`, 512px)
  * on wide screens and a bottom sheet on phones, with two tabs:
  *
- *   Share — "Who can see this" first (the summary, closed until asked), an invite row
- *   (`MemberListAdd`: PeoplePicker + the level for the batch + Invite; while people are chosen,
+ *   Share — "Who can see this" first (the summary, shown on asking), an invite row
+ *   ("Add people or groups…", or "…, groups or agents" with `agents`: PeoplePicker + the level for
+ *   the batch + Give access; while people are chosen,
  *   Notify and an optional message), People with access (a `MemberList`: each level a chip menu,
  *   Remove access in the row's ⋯ menu, built-in rows locked with the reason in a tooltip), Space
  *   access, and a footer "Copy link" for the item's own (signed-in) link.
@@ -121,8 +116,10 @@ export interface ShareEntry {
    * project's members, who can only ever view. @default false
    */
   levelReadOnly?: boolean;
-  /** This row is the viewer; "(you)" follows the name. @default false */
+  /** This row is the viewer; "(you)" follows the name, and with `onLeave` its ⋯ offers Leave. @default false */
   you?: boolean;
+  /** A short muted tag after the name — a project's "Lead". @default undefined */
+  tag?: React.ReactNode;
 }
 
 /** What `onInvite` receives. */
@@ -154,8 +151,18 @@ export interface SharePublicLink {
   expiresAt?: string | null;
 }
 
-/** Who in the item's space can open it. */
+/**
+ * Who the general-access row speaks for: `space` — the item's space ("Space access", "Everyone in
+ * Sales" / "Only people invited"); `workspace` — a place open to the whole workspace or to its
+ * members only, as a project ("Workspace access", "Everyone in Acme" / "Only members"). One row,
+ * one look, either way.
+ */
+export type ShareAccessScope = "space" | "workspace";
+
+/** Who in the item's space (or the workspace, `scope: "workspace"`) can open it. */
 export interface ShareGeneralAccess {
+  /** What the row speaks for, and so its words. @default "space" */
+  scope?: ShareAccessScope;
   /**
    * The item's space. The viewer's own personal space (`access: "personal"`) reads "My space ·
    * Only you and the people above", with no mode or level to change. `null` when the viewer
@@ -252,6 +259,12 @@ export interface ShareDialogLabels {
   removeAccess?: string;
   /** A row's ⋯ button. @default (name) => `More for ${name}` */
   moreFor?: (name: string) => string;
+  /** The viewer's own row's way out, with `onLeave` ("Leave project"). @default "Leave" */
+  leave?: string;
+  /** "Who can see this" while folded: the action that shows it. @default "Show" */
+  audienceShow?: string;
+  /** "Who can see this" while open: the action that hides it. @default "Hide" */
+  audienceHide?: string;
 }
 
 /** What the message says past its limit when the host gave no words. */
@@ -260,9 +273,10 @@ const defaultExcessMessage = (excess: number) =>
 
 const defaultLabels: ShareDialogLabels = {
   title: "Share",
-  invitePlaceholder: "Add people or teams…",
-  inviteSearchPlaceholder: "Search people or teams",
-  inviteEmpty: "No people or teams found",
+  // The canonical "group", never "team" (Settings › Groups); the button a verb and a noun (C2).
+  invitePlaceholder: "Add people or groups…",
+  inviteSearchPlaceholder: "Search people or groups",
+  inviteEmpty: "No people or groups found",
   inviteLevel: (level) => `Access for new people: ${level}`,
   notify: "Notify people",
   messagePlaceholder: "Add a message (optional)",
@@ -292,7 +306,7 @@ const defaultLabels: ShareDialogLabels = {
   copied: "Copied",
   shareTab: "Share",
   publishTab: "Publish",
-  invite: "Invite",
+  invite: "Give access",
   copyLinkHint: "Only people with access can open it",
   copyLinkHintSpace: (space) =>
     `Members of ${space} and people with access can open it`,
@@ -319,6 +333,29 @@ const defaultLabels: ShareDialogLabels = {
       : `Who can see this · ${count.toLocaleString()} ${count === 1 ? "person" : "people"}`,
   removeAccess: "Remove access",
   moreFor: (name) => `More for ${name}`,
+  leave: "Leave",
+  audienceShow: "Show",
+  audienceHide: "Hide",
+};
+
+/** The invite words when agents can be added beside people and groups (`agents`). */
+const agentWords: Partial<ShareDialogLabels> = {
+  invitePlaceholder: "Add people, groups or agents…",
+  inviteSearchPlaceholder: "Search people, groups or agents",
+  inviteEmpty: "No people, groups or agents found",
+};
+
+/** The general-access row's words for a workspace-wide place (`scope: "workspace"`), e.g. a project. */
+const workspaceWords: Partial<ShareDialogLabels> = {
+  peopleHeading: "Members",
+  generalHeading: "Workspace access",
+  onlyInvited: "Only members",
+  generalHint: (mode, workspace) =>
+    mode === "space"
+      ? `Everyone in ${workspace} can find and view it`
+      : "Only its members can find and open it",
+  copyLinkHint: "Only members can open it",
+  copyLinkHintSpace: (workspace) => `Everyone in ${workspace} can open it`,
 };
 
 /** Props for `ShareDialog`. */
@@ -380,6 +417,23 @@ export interface ShareDialogProps {
   onLevelChange?: (id: string, level: string) => void;
   /** Removes one row's access; adds "Remove access" to its menu. @default undefined */
   onRemove?: (id: string) => void;
+  /**
+   * The viewer leaves the item (a project, a space): their own row's ⋯ offers `labels.leave` in
+   * place of Remove access, whether or not they manage it. @default undefined
+   */
+  onLeave?: () => void;
+  /**
+   * Agents can be added beside people and groups: the invite row says "Add people, groups or
+   * agents…". The host's `search` returns them (`kind: "agent"`). @default false
+   */
+  agents?: boolean;
+  /**
+   * The levels one principal may hold, when narrower than `levels` — an agent's Can view and Can
+   * edit, never Full access. Applies to its row's menu, and while it is among the invitees the
+   * batch's level menu offers only what every one of them may hold. `undefined` means `levels`.
+   * @default undefined
+   */
+  levelsFor?: (person: Person) => readonly PermissionMenuOption[] | undefined;
   /** The item's space and who in it can open the item. Omit to hide General access. @default undefined */
   generalAccess?: ShareGeneralAccess;
   /** The levels a whole space may get. @default levels */
@@ -539,6 +593,9 @@ export function ShareDialog({
   messageMaxLengthMessage,
   onLevelChange,
   onRemove,
+  onLeave,
+  agents = false,
+  levelsFor,
   generalAccess,
   generalLevels = levels,
   generalLevelReadOnly = false,
@@ -562,7 +619,12 @@ export function ShareDialog({
   defaultTab = "share",
   hints = {},
 }: ShareDialogProps) {
-  const labels = { ...defaultLabels, ...labelsProp };
+  const labels: ShareDialogLabels = {
+    ...defaultLabels,
+    ...(agents ? agentWords : null),
+    ...(generalAccess?.scope === "workspace" ? workspaceWords : null),
+    ...labelsProp,
+  };
 
   const [openState, setOpenState] = React.useState(defaultOpen);
   const open = openProp ?? openState;
@@ -600,6 +662,9 @@ export function ShareDialog({
   const [message, setMessage] = React.useState("");
   const [inviting, setInviting] = React.useState(false);
   const [confirmStop, setConfirmStop] = React.useState(false);
+  const [audienceOpen, setAudienceOpen] = React.useState(false);
+  const audienceHeadingId = React.useId();
+  const audienceActionId = React.useId();
   const [confirmReset, setConfirmReset] = React.useState(false);
   const publishLabelId = React.useId();
   const publishTabRef = React.useRef<HTMLButtonElement>(null);
@@ -610,6 +675,23 @@ export function ShareDialog({
     panelsRef.current?.parentElement?.scrollTo({ top: 0 });
   }, [tab]);
   const inviteMode = canManage && invitees.length > 0;
+  // The batch's level menu: only what every invitee may hold (an agent never gets Full access),
+  // and a chosen level outside it steps down to the most it allows.
+  const inviteLevels = React.useMemo(() => {
+    if (!levelsFor) return levels;
+    const allowed = invitees
+      .map((option) => levelsFor(option))
+      .filter(
+        (options): options is readonly PermissionMenuOption[] => !!options,
+      );
+    if (allowed.length === 0) return levels;
+    return levels.filter((level) =>
+      allowed.every((options) => options.some((o) => o.value === level.value)),
+    );
+  }, [levels, levelsFor, invitees]);
+  const batchLevel = inviteLevels.some((o) => o.value === inviteLevel)
+    ? inviteLevel
+    : (inviteLevels[0]?.value ?? inviteLevel);
 
   const resetInvite = () => {
     setInvitees([]);
@@ -634,7 +716,7 @@ export function ShareDialog({
     try {
       const saved = await onInvite({
         invitees,
-        level: inviteLevel,
+        level: batchLevel,
         notify,
         // With a limit set, a message hidden by turning Notify off is not sent (it may be past it).
         message: notify || messageMaxLength === undefined ? message : "",
@@ -669,8 +751,8 @@ export function ShareDialog({
             disabled={inviting}
           />
         }
-        roles={levels}
-        role={inviteLevel}
+        roles={inviteLevels}
+        role={batchLevel}
         onRoleChange={setInviteLevel}
         roleLabel={(label) => labels.inviteLevel(label)}
         onAdd={sendInvite}
@@ -737,6 +819,8 @@ export function ShareDialog({
     person: entry.person,
     description: entry.reason,
     role: entry.level,
+    roles: levelsFor?.(entry.person),
+    tag: entry.tag,
     locked: entry.readOnly,
     roleReadOnly: entry.levelReadOnly,
     lockedReason:
@@ -760,12 +844,14 @@ export function ShareDialog({
         empty={null}
         onRoleChange={onLevelChange}
         onRemove={onRemove}
+        onLeave={onLeave}
         labels={{
           list: labels.peopleHeading,
           you: labels.you,
           roleFor: labels.levelFor,
-          more: labels.moreFor ?? defaultLabels.moreFor,
-          remove: labels.removeAccess ?? defaultLabels.removeAccess,
+          more: labels.moreFor ?? defaultLabels.moreFor!,
+          remove: labels.removeAccess ?? defaultLabels.removeAccess!,
+          leave: labels.leave ?? defaultLabels.leave!,
         }}
       />
     </section>
@@ -916,35 +1002,48 @@ export function ShareDialog({
       </p>
     ) : null;
 
-  // "Who can see this": closed at first, its rows the host's (loaded when it opens).
+  // "Who can see this": a summary row — its tile, the heading with the head count, and Show —
+  // whose rows (the host's, loaded when it opens) appear under it on asking (L15). Never a bare
+  // chevron row that reads as broken.
   const audienceSection =
     audience !== undefined ? (
       <Collapsible
         data-slot="share-audience"
-        onOpenChange={(open) => onAudienceOpenChange?.(open)}
+        open={audienceOpen}
+        onOpenChange={(open) => {
+          setAudienceOpen(open);
+          onAudienceOpenChange?.(open);
+        }}
         className="flex flex-col gap-2"
       >
-        <CollapsibleTrigger
-          render={
-            <Button
-              data-disclosure=""
-              variant="ghost"
-              size="sm"
-              className={cn(
-                "-mx-2 w-[calc(100%+var(--spacing)*4)] justify-between px-2 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:text-foreground [&[data-panel-open]>svg]:rotate-180",
-                disclosureTriggerClasses,
-              )}
-            />
-          }
-        >
-          <span className="min-w-0 truncate">
+        <div className="flex min-w-0 items-center gap-2">
+          <IconTile>
+            <Users />
+          </IconTile>
+          <span
+            id={audienceHeadingId}
+            className="min-w-0 flex-1 truncate text-sm"
+          >
             {labels.audienceHeading(audienceCount)}
           </span>
-          <ChevronDown
-            aria-hidden
-            className="transition-transform duration-150"
-          />
-        </CollapsibleTrigger>
+          <CollapsibleTrigger
+            aria-labelledby={`${audienceActionId} ${audienceHeadingId}`}
+            render={
+              <Button
+                data-disclosure=""
+                variant="ghost"
+                size="sm"
+                className={cn("shrink-0", disclosureTriggerClasses)}
+              />
+            }
+          >
+            <span id={audienceActionId}>
+              {audienceOpen
+                ? (labels.audienceHide ?? defaultLabels.audienceHide)
+                : (labels.audienceShow ?? defaultLabels.audienceShow)}
+            </span>
+          </CollapsibleTrigger>
+        </div>
         <CollapsibleContent data-slot="share-audience-content">
           {audience}
         </CollapsibleContent>

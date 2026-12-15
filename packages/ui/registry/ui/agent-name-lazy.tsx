@@ -1,22 +1,34 @@
-// @vegastack agent-name-lazy@0.166.1 sha256-WG/OCwQN1LEeCtAUf5J8cpw3MVyszpehWPFc0Tgl84s=
+// @vegastack agent-name-lazy@0.166.1 sha256-ETu9WA8K63s7ARDZlao02AAlq+m/aKo9pNlI2wu9kXQ=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
-import type { Agent, AgentNameProps } from "@/components/ui/person-hover-card";
+import type {
+  Agent,
+  AgentNameProps,
+  Person,
+  PersonNameProps,
+} from "@/components/ui/person-hover-card";
 
 /* ------------------------------------------------------------------------------------------------
- * LazyAgentName — an agent's name that costs nothing up front: the name as plain text, and the
- * name card's module (`AgentName`) only on the first hover or focus. For surfaces on many pages
- * (file cards) that show an agent's name now and then; the same pattern `PersonAvatar` uses for a
- * face. An agent with no `id` has no card, so it stays text.
+ * LazyAgentName and LazyPersonName — `AgentName` and `PersonName` split out of a route's first
+ * load: the name as plain text, and the names module only on the first hover or focus. For
+ * surfaces on many pages (file cards, a notice) that show a name now and then; the same pattern
+ * `PersonAvatar` uses for a face. Inside one module that already holds the names, pass `lazy` to
+ * `PersonName`/`AgentName` instead: the same plain text until intent, without a second request.
+ * An agent or person with no `id` has no card, so it stays text.
  * ----------------------------------------------------------------------------------------------*/
 
 const AgentName = /* @__PURE__ */ React.lazy(() =>
   import("@/components/ui/person-hover-card").then((m) => ({
     default: m.AgentName,
+  })),
+);
+const PersonName = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/person-hover-card").then((m) => ({
+    default: m.PersonName,
   })),
 );
 
@@ -42,7 +54,7 @@ function LazyAgentName({
   variant = "compact",
   className,
 }: LazyAgentNameProps) {
-  const [wanted, setWanted] = React.useState(agent.status === "removed");
+  const [wanted, setWanted] = React.useState(agent.status !== "active");
   const hadFocus = React.useRef(false);
   const boxRef = React.useRef<HTMLSpanElement>(null);
   const loaded = React.useRef(false);
@@ -106,4 +118,78 @@ function Loaded({
   return children;
 }
 
-export { LazyAgentName };
+/** Props accepted by `LazyPersonName`. */
+export interface LazyPersonNameProps {
+  /** The person; `null` reads "Someone". */
+  person: Person | null;
+  /** How the loaded name reads (`PersonName`'s `variant`). @default "sentence" */
+  variant?: PersonNameProps["variant"];
+  /** Classes for the name. @default undefined */
+  className?: string;
+}
+
+/**
+ * The person's name as text until someone points at it or tabs to it; then `PersonName` loads and
+ * takes its place, keeping focus. Someone who left loads at once, so it reads Inactive.
+ *
+ * @example
+ * <span>Shared by <LazyPersonName person={share.by} /></span>
+ */
+function LazyPersonName({
+  person,
+  variant = "sentence",
+  className,
+}: LazyPersonNameProps) {
+  const [wanted, setWanted] = React.useState(person?.status === "inactive");
+  const hadFocus = React.useRef(false);
+  const boxRef = React.useRef<HTMLSpanElement>(null);
+  const loaded = React.useRef(false);
+  const onLoaded = React.useCallback(() => {
+    if (loaded.current) return;
+    loaded.current = true;
+    if (!hadFocus.current) return;
+    boxRef.current
+      ?.querySelector<HTMLElement>(
+        "a[href], button, [tabindex]:not([tabindex='-1'])",
+      )
+      ?.focus();
+  }, []);
+
+  if (!person || person.id == null)
+    return (
+      <span
+        data-slot="person-name-lazy"
+        className={cn(!person && "text-muted-foreground", className)}
+      >
+        {person?.name ?? "Someone"}
+      </span>
+    );
+
+  const text = (focusable: boolean) => (
+    <span
+      data-slot="person-name-lazy"
+      tabIndex={focusable ? 0 : undefined}
+      className={cn("outline-none focus-visible:underline", className)}
+      onPointerEnter={() => setWanted(true)}
+      onFocus={() => {
+        hadFocus.current = true;
+        setWanted(true);
+      }}
+    >
+      {person.name}
+    </span>
+  );
+
+  if (!wanted) return text(true);
+  return (
+    <span ref={boxRef} data-slot="person-name-lazy-box" className="contents">
+      <React.Suspense fallback={text(false)}>
+        <Loaded onLoaded={onLoaded}>
+          <PersonName person={person} variant={variant} className={className} />
+        </Loaded>
+      </React.Suspense>
+    </span>
+  );
+}
+
+export { LazyAgentName, LazyPersonName };

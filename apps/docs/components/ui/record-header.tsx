@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-AQfC1K8U4orkegEZKHDl45ORumgIASO1OKQUdwAurng=
+// @vegastack record-header@0.166.1 sha256-rhPPCA8mq6FAl87KXLiUULILFGjel3o3R67A9E0NflU=
 
 "use client";
 
@@ -10,11 +10,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
- * RecordHeader — the head of any record, the same on its full page and inside a peek: an
- * eyebrow line (where it lives · its key), the icon and the title (renamed in place), the status
- * beside the title, a meta line and a chip row, with presence and the record's actions at the end.
- * It knows no record kinds: the app fills the slots.
+ * RecordHeader — the head of any record, the same on its full page and inside a peek (L4, R5):
+ *
+ *   [where it lives] · [id chip]
+ *   [leading] [icon] Title                       26/600 (`reading`: Geist Serif 32/40)
+ *   One description line
+ *   [ScopeTabs]
+ *
+ * Nothing else: no status, owner, meta or chip row — a record's facts live in its side panel's
+ * Details (R5), and its actions in the page bar (`PageActions`). It knows no record kinds.
  * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * `default` — the UI title, 26/600 Geist Sans (T1); `reading` — a Library page in its reading
+ * view: the title in Geist Serif 32/40 (`text-reading-title`, TYP-22).
+ */
+export type RecordHeaderVariant = "default" | "reading";
 
 /** Props accepted by `RecordHeader`. */
 export interface RecordHeaderProps extends Omit<
@@ -33,110 +44,65 @@ export interface RecordHeaderProps extends Omit<
    * The most characters the title may hold while renamed (`String.length`, as a server counts it).
    * Nothing typed or pasted is cut: a quiet `n/max` count shows under the title from 90% of it,
    * past it the count turns destructive with `titleMaxLengthMessage`, and the rename doesn't save
-   * until the title is shorter. A save the host refuses rolls back with an error toast carrying the
-   * rejection's message.
+   * until the title is shorter.
    * @default undefined
    */
   titleMaxLength?: number;
   /**
-   * What the title says while past `titleMaxLength`, given how many characters are over — the
-   * host's words ("Title can be up to 500 characters. Remove 12 to save.").
+   * What the title says while past `titleMaxLength`, given how many characters are over.
    * @default (excess) => `Remove ${excess} characters`
    */
   titleMaxLengthMessage?: (excess: number) => string;
-  /**
-   * The title's accessible label while it is editable.
-   * @default "Title"
-   */
+  /** The title's accessible label while it is editable. @default "Title" */
   titleLabel?: string;
-  /**
-   * What an empty title reads as ("Untitled").
-   * @default "Untitled"
-   */
+  /** What an empty title reads as. @default "Untitled" */
   placeholder?: string;
-  /**
-   * The heading level: `1` on the record's own page, `2` inside a peek or a dialog.
-   * @default 1
-   */
+  /** The heading level: `1` on the record's own page, `2` inside a peek or a dialog. @default 1 */
   level?: 1 | 2;
-  /**
-   * The record's icon or emoji before the title (an `IconGlyph`, a file-kind icon).
-   * @default undefined
-   */
+  /** `default` (26/600) or `reading` (a Library page's serif title, TYP-22). @default "default" */
+  variant?: RecordHeaderVariant;
+  /** The record's icon or emoji before the title (an `IconGlyph`, a file-kind icon). @default undefined */
   icon?: React.ReactNode;
   /**
-   * A control before the title (a status circle that opens a menu): not decorative like `icon`,
-   * so it stays in the accessibility tree and comes before the title in focus order. Centred on
-   * the title's first line.
+   * A control before the title (a task's status circle in a peek): it stays in the accessibility
+   * tree and comes before the title in focus order. Centred on the title's first line.
    * @default undefined
    */
   leading?: React.ReactNode;
   /**
-   * The record's key or reference ("TASK-42", "SR-12") — a string is a small outline chip; pass a
-   * node for a copy-on-click chip.
+   * The record's id chip ("TASK-42", "J-4") — a string is a small outline chip; pass a node for a
+   * copy-on-click chip.
    * @default undefined
    */
   keyBadge?: React.ReactNode;
   /**
-   * Where the record lives, before the key: a breadcrumb, a space chip. On a full page this is
-   * usually the top bar's job; inside a peek it belongs here.
+   * Where the record lives, before the id chip: a breadcrumb, a space chip. On a full page this is
+   * the page bar's job; inside a peek it belongs here.
    * @default undefined
    */
   eyebrow?: React.ReactNode;
-  /**
-   * The record's status beside the title (a `StatusBadge`, a `StatusLine`).
-   * @default undefined
-   */
-  status?: React.ReactNode;
-  /**
-   * Who else is here (a `MembersStack`), at the end of the eyebrow line.
-   * @default undefined
-   */
-  presence?: React.ReactNode;
-  /**
-   * The record's actions at the end of the eyebrow line, in the contract's order: Share, Watch,
-   * the ⋮ menu. On a full page they usually live in the top bar instead.
-   * @default undefined
-   */
-  actions?: React.ReactNode;
-  /**
-   * The meta line under the title: a `MetaLine` of facts (created, updated, owner).
-   * @default undefined
-   */
-  meta?: React.ReactNode;
-  /**
-   * The chip row under the meta line: the record's key properties as `RecordChip`s (assignee,
-   * due, priority).
-   * @default undefined
-   */
-  chips?: React.ReactNode;
+  /** One description line under the title (a project's brief, an agent's purpose); it truncates. @default undefined */
+  description?: React.ReactNode;
+  /** The record's view tabs under the description: one `ScopeTabs`. @default undefined */
+  tabs?: React.ReactNode;
 }
 
 /**
- * `RecordHeader` — the head of a record, one anatomy for every kind and both places a record
- * opens: its full page and a peek. An eyebrow line holds where it lives and its key
- * (`eyebrow`, `keyBadge`) with `presence` and `actions` at the end; then a `leading` control,
- * the `icon` and the `title` — renamed in place with `onRename` (an `EditableCell` heading) — with its `status`
- * beside it; then the `meta` line and the `chips` row. Every slot is optional except the title,
- * and a slot left empty leaves no gap.
+ * `RecordHeader` — a record's title block: where it lives and its id chip, an optional `leading`
+ * control and `icon`, the title (renamed in place with `onRename`), one `description` line and
+ * the `tabs`. Every slot but the title is optional, and an empty slot leaves no gap. Facts go in
+ * the side panel, actions in the page bar (R5).
  *
  * @example
  * <RecordHeader
- *   level={2}
- *   eyebrow={<SpaceChip space={space} />}
- *   keyBadge="TASK-42"
- *   title={task.title}
- *   onRename={(title) => updateTask({ title })}
- *   status={<StatusBadge status={task.status} />}
- *   presence={<MembersStack people={here} />}
- *   actions={<TaskActionsMenu task={task} />}
- *   meta={
- *     <MetaLine>
- *       <MetaLineItem icon={<Calendar />}>Created 12 Oct</MetaLineItem>
- *     </MetaLine>
- *   }
- *   chips={<TaskChips task={task} />}
+ *   keyBadge="J-4"
+ *   title={project.title}
+ *   onRename={(title) => rename({ title })}
+ *   description={project.brief}
+ *   tabs={<ScopeTabs … />}
  * />
+ * @example
+ * <RecordHeader variant="reading" title={page.title} onRename={rename} />
  */
 export function RecordHeader({
   title,
@@ -146,144 +112,126 @@ export function RecordHeader({
   titleLabel = "Title",
   placeholder = "Untitled",
   level = 1,
+  variant = "default",
   icon,
   leading,
   keyBadge,
   eyebrow,
-  status,
-  presence,
-  actions,
-  meta,
-  chips,
+  description,
+  tabs,
   className,
   ...props
 }: RecordHeaderProps) {
   const Heading = level === 1 ? "h1" : "h2";
-  const hasEyebrow = Boolean(eyebrow || keyBadge || presence || actions);
+  const reading = variant === "reading";
+  // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
+  const line = reading ? "h-10" : level === 1 ? "h-8" : "h-7";
   return (
     <header
       data-slot="record-header"
       data-level={level}
+      data-variant={variant}
       className={cn("flex min-w-0 flex-col gap-2", className)}
       {...props}
     >
-      {hasEyebrow ? (
+      {eyebrow || keyBadge ? (
         <div
           data-slot="record-header-eyebrow"
-          className="flex min-h-8 min-w-0 items-center gap-2"
+          className="flex min-h-6 min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
-          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
-            {eyebrow ? (
-              <div
-                data-slot="record-header-location"
-                className="flex min-w-0 items-center gap-1"
-              >
-                {eyebrow}
-              </div>
-            ) : null}
-            {keyBadge ? (
-              typeof keyBadge === "string" ? (
-                <Badge
-                  variant="outline"
-                  data-slot="record-header-key"
-                  className="shrink-0 tabular-nums"
-                >
-                  {keyBadge}
-                </Badge>
-              ) : (
-                <span data-slot="record-header-key" className="shrink-0">
-                  {keyBadge}
-                </span>
-              )
-            ) : null}
-          </div>
-          {presence || actions ? (
+          {eyebrow ? (
             <div
-              data-slot="record-header-actions"
-              className="flex shrink-0 items-center gap-1"
+              data-slot="record-header-location"
+              className="flex min-w-0 items-center gap-1"
             >
-              {presence}
-              {actions}
+              {eyebrow}
             </div>
+          ) : null}
+          {keyBadge ? (
+            typeof keyBadge === "string" ? (
+              <Badge
+                variant="outline"
+                data-slot="record-header-key"
+                className="shrink-0 tabular-nums"
+              >
+                {keyBadge}
+              </Badge>
+            ) : (
+              <span data-slot="record-header-key" className="shrink-0">
+                {keyBadge}
+              </span>
+            )
           ) : null}
         </div>
       ) : null}
 
       <div
         data-slot="record-header-title-row"
-        className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1"
+        className="flex min-w-0 items-start gap-2"
       >
-        <div className="flex min-w-0 flex-1 basis-48 items-start gap-2">
-          {leading ? (
-            <div
-              data-slot="record-header-leading"
-              className={cn(
-                "flex shrink-0 items-center",
-                level === 1 ? "h-8" : "h-7",
-              )}
-            >
-              {leading}
-            </div>
-          ) : null}
-          {icon ? (
-            <span
-              data-slot="record-header-icon"
-              aria-hidden
-              className={cn(
-                "flex shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-5",
-                level === 1 ? "h-8" : "h-7",
-              )}
-            >
-              {icon}
-            </span>
-          ) : null}
-          <Heading
-            data-slot="record-header-title"
-            className={cn(
-              "min-w-0 flex-1 font-heading font-semibold wrap-anywhere text-foreground",
-              level === 1 ? "text-2xl" : "text-xl",
-            )}
-          >
-            {onRename ? (
-              <EditableCell
-                variant="heading"
-                wrap
-                required
-                label={titleLabel}
-                editor={{
-                  type: "text",
-                  maxLength: titleMaxLength,
-                  overflow: "allow",
-                  maxLengthMessage: titleMaxLengthMessage,
-                }}
-                value={title}
-                onSave={onRename}
-              />
-            ) : (
-              <TruncatedText lines={3}>{title || placeholder}</TruncatedText>
-            )}
-          </Heading>
-        </div>
-        {status ? (
+        {leading ? (
           <div
-            data-slot="record-header-status"
-            className={cn(
-              "flex shrink-0 items-center",
-              level === 1 ? "h-8" : "h-7",
-            )}
+            data-slot="record-header-leading"
+            className={cn("flex shrink-0 items-center", line)}
           >
-            {status}
+            {leading}
           </div>
         ) : null}
+        {icon ? (
+          <span
+            data-slot="record-header-icon"
+            aria-hidden
+            className={cn(
+              "flex shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-5",
+              line,
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
+        <Heading
+          data-slot="record-header-title"
+          className={cn(
+            "min-w-0 flex-1 wrap-anywhere text-foreground",
+            reading
+              ? "text-reading-title"
+              : level === 1
+                ? "text-page-title"
+                : "text-xl font-semibold",
+          )}
+        >
+          {onRename ? (
+            <EditableCell
+              variant="heading"
+              wrap
+              required
+              label={titleLabel}
+              editor={{
+                type: "text",
+                maxLength: titleMaxLength,
+                overflow: "allow",
+                maxLengthMessage: titleMaxLengthMessage,
+              }}
+              value={title}
+              onSave={onRename}
+            />
+          ) : (
+            <TruncatedText lines={3}>{title || placeholder}</TruncatedText>
+          )}
+        </Heading>
       </div>
 
-      {meta ? <div data-slot="record-header-meta">{meta}</div> : null}
-      {chips ? (
-        <div
-          data-slot="record-header-chips"
-          className="flex min-w-0 flex-wrap items-center gap-1.5"
+      {description ? (
+        <p
+          data-slot="record-header-description"
+          className="min-w-0 truncate text-sm text-muted-foreground"
         >
-          {chips}
+          {description}
+        </p>
+      ) : null}
+      {tabs ? (
+        <div data-slot="record-header-tabs" className="min-w-0 pt-2">
+          {tabs}
         </div>
       ) : null}
     </header>
@@ -303,10 +251,10 @@ export interface RecordHeaderSkeletonProps extends React.ComponentPropsWithRef<"
    */
   eyebrow?: boolean;
   /**
-   * Reserve the chip row.
-   * @default true
+   * Reserve the tabs row.
+   * @default false
    */
-  chips?: boolean;
+  tabs?: boolean;
 }
 
 /**
@@ -319,7 +267,7 @@ export interface RecordHeaderSkeletonProps extends React.ComponentPropsWithRef<"
 export function RecordHeaderSkeleton({
   level = 1,
   eyebrow = true,
-  chips = true,
+  tabs = false,
   className,
   ...props
 }: RecordHeaderSkeletonProps) {
@@ -331,7 +279,7 @@ export function RecordHeaderSkeleton({
       {...props}
     >
       {eyebrow ? (
-        <div className="flex h-8 items-center gap-2">
+        <div className="flex h-6 items-center gap-2">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-5 w-14" />
         </div>
@@ -342,11 +290,9 @@ export function RecordHeaderSkeleton({
       <div className="flex h-5 items-center">
         <Skeleton className="h-3.5 w-2/5" />
       </div>
-      {chips ? (
-        <div className="flex h-7 items-center gap-1.5">
-          <Skeleton className="h-6 w-20" />
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-6 w-16" />
+      {tabs ? (
+        <div className="flex h-9 items-end pt-2">
+          <Skeleton className="h-7 w-56" />
         </div>
       ) : null}
     </div>

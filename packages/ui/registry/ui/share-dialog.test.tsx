@@ -38,7 +38,9 @@ test("share-dialog invite mode: the level beside the input, Notify on, a message
     .element(dialog.getByText("People with access"))
     .not.toBeInTheDocument();
   await expectNoA11yViolations(document.body, ["color-contrast"]);
-  await dialog.getByRole("button", { name: "Invite", exact: true }).click();
+  await dialog
+    .getByRole("button", { name: "Give access", exact: true })
+    .click();
   await expect.element(dialog.getByText("People with access")).toBeVisible();
   await expect.element(dialog.getByText("Lena Ortiz")).toBeVisible();
 });
@@ -293,9 +295,9 @@ test("share-dialog defaultInvitees is reactive and keeps edits until it changes"
     .toBeVisible();
 
   // A new array with the same people is not a change; the viewer's edit stays.
-  await dialog.getByRole("button", { name: "Add people or teams" }).click();
+  await dialog.getByRole("button", { name: "Add people or groups" }).click();
   await screen
-    .getByRole("combobox", { name: "Search people or teams" })
+    .getByRole("combobox", { name: "Search people or groups" })
     .fill("Lena");
   await screen.getByRole("option", { name: /Lena Ortiz/ }).click();
   await userEvent.keyboard("{Escape}");
@@ -532,41 +534,6 @@ test("share-dialog canPublish gates the Publish controls apart from canManage", 
     .not.toBeInTheDocument();
 });
 
-test("share-dialog hints sit right after the People, Space access and Publish labels", async () => {
-  await page.viewport(1280, 900);
-  const screen = await render(
-    <ShareDialog
-      open
-      levels={LEVELS}
-      people={[]}
-      generalAccess={{
-        space: { name: "Sales", hue: "green", access: "private" },
-        mode: "space",
-        level: "edit",
-      }}
-      hints={{
-        people: <span data-testid="hint-people">?</span>,
-        general: <span data-testid="hint-general">?</span>,
-        publish: <span data-testid="hint-publish">?</span>,
-      }}
-    />,
-  );
-  const dialog = screen.getByRole("dialog", { name: "Share" });
-  await expect.element(dialog.getByText("People with access")).toBeVisible();
-  const after = (id: string) =>
-    document.querySelector(`[data-testid="${id}"]`)?.previousElementSibling
-      ?.textContent;
-  expect(after("hint-people")).toBe("People with access");
-  expect(after("hint-general")).toBe("Space access");
-  expect(after("hint-publish")).toBe("Publish to the web");
-  // The Publish switch keeps its accessible name from the label alone.
-  await dialog.getByRole("tab", { name: "Publish" }).click();
-  await expect
-    .element(dialog.getByRole("switch", { name: "Publish to the web" }))
-    .toBeVisible();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
-});
-
 const shareLevels = [
   { value: "full", label: "Full access" },
   { value: "edit", label: "Can edit" },
@@ -589,7 +556,7 @@ test("share-dialog: Who can see this is the summary at the top, closed at first,
   );
   const dialog = screen.getByRole("dialog", { name: "Share" });
   const trigger = dialog.getByRole("button", {
-    name: "Who can see this · 31 people",
+    name: "Show Who can see this · 31 people",
   });
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   // UXP-25: the summary comes first — above the invite row and the people list.
@@ -748,7 +715,7 @@ test("share-dialog messageMaxLength: nothing is cut; past the limit the host's m
       ?.textContent,
   ).toContain("17/10");
   await dialog
-    .getByRole("button", { name: "Invite", exact: true })
+    .getByRole("button", { name: "Give access", exact: true })
     .click({ force: true });
   expect(onInvite).not.toHaveBeenCalled();
   await expectNoA11yViolations(document.body, ["color-contrast"]);

@@ -40,7 +40,10 @@ export function membersStack(): ReactNode {
 /** Every combination, top to bottom: only you, one other, three, many, 140, a space, a team. */
 export function membersStackCases(): ReactNode {
   const rows: { label: string; node: ReactNode }[] = [
-    { label: "Only you", node: <MembersStack audience="only-you" /> },
+    {
+      label: "Only you",
+      node: <MembersStack people={[{ name: "Manoj Kumar", you: true }]} />,
+    },
     {
       label: "You and one other",
       node: <MembersStack people={PEOPLE.slice(0, 2)} />,
@@ -57,6 +60,15 @@ export function membersStackCases(): ReactNode {
         <MembersStack
           audience="everyone"
           group={{ name: "General", kind: "workspace", hue: "blue" }}
+        />
+      ),
+    },
+    {
+      label: "Open to the workspace",
+      node: (
+        <MembersStack
+          everyone={{ name: "Acme", kind: "workspace", hue: "purple" }}
+          people={[{ name: "Manoj Kumar", you: true }]}
         />
       ),
     },

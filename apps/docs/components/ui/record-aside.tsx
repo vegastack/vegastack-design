@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.166.1 sha256-6AS6yx3P8G56EXj254x0RegHon/kStfXmhiJNP6EPx8=
+// @vegastack record-aside@0.166.1 sha256-duqdGRbPu+lHGz2SdFb8qs1cpVz4oWL/N1ltH2yytVk=
 
 "use client";
 
@@ -39,8 +39,10 @@ import {
 export type RecordAsideCardProps = React.ComponentPropsWithRef<"div">;
 
 /**
- * `RecordAsideCard` — one card of the rail: a small outline `Card` (a border, no fill) whose sections
- * stack with a steady gap.
+ * `RecordAsideCard` — one card of the rail: a small `Card` on the surface step with no border
+ * (BRD-14: tone, not a line; `data-surface` draws its edge in forced colours), whose sections stack
+ * with a steady gap. A record page's side panel is `RecordPanel`; this card is for a rail inside
+ * other content (a peek body, a settings overview).
  *
  * @example
  * <RecordAsideCard><RecordAsideSection title="Details">…</RecordAsideSection></RecordAsideCard>
@@ -53,10 +55,13 @@ export function RecordAsideCard({
   return (
     <Card
       size="sm"
-      variant="outline"
       data-slot="record-aside-card"
+      data-surface=""
       // The small card's inset, restated here: ActionList rows use it to run edge to edge.
-      className={cn("shrink-0 [--card-spacing:--spacing(3)]", className)}
+      className={cn(
+        "shrink-0 border-0 bg-surface [--card-spacing:--spacing(3)]",
+        className,
+      )}
       {...props}
     >
       <CardContent className="flex min-w-0 flex-col gap-5">

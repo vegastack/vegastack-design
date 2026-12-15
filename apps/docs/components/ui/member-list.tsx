@@ -1,4 +1,4 @@
-// @vegastack member-list@0.168.0 sha256-GJvwI1qDq5aHaiWf0ddOlfM+N4BG1Bcpt6uRIzJczpw=
+// @vegastack member-list@0.168.0 sha256-Nh4zDMcmQ3O3DoiD2DkPujLz/lDIhIUkVxp0OOd+AdU=
 
 "use client";
 
@@ -24,8 +24,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
- * MemberList — the ONE "people in X" list: a team's members, a space's members, who an item is
- * shared with, an invite list. An optional add row on top (a picker · an optional role · Add),
+ * MemberList — the ONE "people in X" list: a group's members, a space's or project's members, who
+ * an item is shared with, an invite list. Rows are people, groups (`kind: "team"`) and agents
+ * alike; each row's role is a chip menu of the list's `roles` (or its own, e.g. an agent's narrower
+ * set), and the viewer's own row offers Leave (`onLeave`). An optional add row on top (a picker · an optional role · Add),
  * then 36px rows — avatar · name over a muted sub line ("2 people", "Creator") · the role as a
  * chip menu or plain text · a ⋯ menu with Remove — that scroll inside the list after `maxRows`.
  *
@@ -43,6 +45,13 @@ export interface MemberListMember {
   description?: React.ReactNode;
   /** Their role — one of the list's `roles`, or plain text when the list has none. @default undefined */
   role?: string;
+  /**
+   * This row's own role choices, in place of the list's `roles` — an agent may hold Can view or
+   * Can edit, never Full access. @default the list's `roles`
+   */
+  roles?: readonly PermissionMenuOption[];
+  /** A short muted tag after the name — a project's "Lead". @default undefined */
+  tag?: React.ReactNode;
   /** Show this row's role as text, with no menu, even for a manager. @default false */
   roleReadOnly?: boolean;
   /**
@@ -70,6 +79,8 @@ export interface MemberListLabels {
   more: (name: string) => string;
   /** The ⋯ menu's remove item. */
   remove: string;
+  /** The viewer's own row's way out ("Leave project", "Leave space"). */
+  leave: string;
   /** Shown when there are no rows (and no `empty` node). */
   empty: string;
 }
@@ -80,6 +91,7 @@ const defaultLabels: MemberListLabels = {
   roleFor: (name, role) => `${name}'s role: ${role}`,
   more: (name) => `More for ${name}`,
   remove: "Remove",
+  leave: "Leave",
   empty: "No members yet",
 };
 
@@ -99,6 +111,11 @@ export interface MemberListProps extends Omit<
   onRoleChange?: (id: string, role: string) => void;
   /** Removes one row; adds Remove to its ⋯ menu. @default undefined */
   onRemove?: (id: string) => void;
+  /**
+   * The viewer leaves: the `you` row's ⋯ offers `labels.leave` in place of Remove, even for a
+   * viewer who cannot manage the list. @default undefined
+   */
+  onLeave?: () => void;
   /**
    * More items for a row's ⋯ menu, above Remove — `DropdownMenuItem`s ("Resend invite").
    * @default undefined
@@ -148,6 +165,7 @@ export function MemberList({
   roles,
   onRoleChange,
   onRemove,
+  onLeave,
   menuItems,
   canManage = true,
   add,
@@ -161,10 +179,11 @@ export function MemberList({
 }: MemberListProps) {
   const labels = { ...defaultLabels, ...labelsProp };
   const hasMenu =
-    canManage && (onRemove !== undefined || menuItems !== undefined);
+    (canManage && (onRemove !== undefined || menuItems !== undefined)) ||
+    (onLeave !== undefined && members.some((m) => m.you));
   const scrolls = members.length > maxRows;
-  const roleLabel = (value: string) =>
-    roles?.find((option) => option.value === value)?.label ?? value;
+  const roleLabel = (value: string, options = roles) =>
+    options?.find((option) => option.value === value)?.label ?? value;
 
   let body: React.ReactNode;
   if (loading) {
@@ -206,11 +225,19 @@ export function MemberList({
               ? plainAgentName(agentOf(member.person), member.person.forPerson)
               : plainName(member.person);
           const locked = canManage && member.locked === true;
+          const leaves = member.you === true && onLeave !== undefined;
           const removable =
-            onRemove !== undefined && member.removable !== false && !locked;
+            !leaves &&
+            canManage &&
+            onRemove !== undefined &&
+            member.removable !== false &&
+            !locked;
           const showMenu =
-            hasMenu && !locked && (removable || menuItems !== undefined);
-          const extra = showMenu ? menuItems?.(member) : null;
+            hasMenu &&
+            !locked &&
+            (leaves || removable || (canManage && menuItems !== undefined));
+          const extra = showMenu && canManage ? menuItems?.(member) : null;
+          const options = member.roles ?? roles;
           return (
             <li
               key={member.id}
@@ -228,6 +255,15 @@ export function MemberList({
                   {member.you ? (
                     <span className="text-muted-foreground"> {labels.you}</span>
                   ) : null}
+                  {member.tag != null ? (
+                    <span
+                      data-slot="member-list-tag"
+                      className="text-xs text-muted-foreground"
+                    >
+                      {" · "}
+                      {member.tag}
+                    </span>
+                  ) : null}
                 </span>
                 {member.description != null ? (
                   <span
@@ -239,11 +275,11 @@ export function MemberList({
                 ) : null}
               </span>
               {member.role !== undefined ? (
-                roles ? (
+                options ? (
                   <PermissionMenu
                     variant="chip"
                     value={member.role}
-                    options={roles}
+                    options={options}
                     // No handler, no menu: a role that cannot change reads as text.
                     readOnly={
                       !canManage ||
@@ -253,7 +289,10 @@ export function MemberList({
                     locked={locked}
                     lockedReason={member.lockedReason}
                     onValueChange={(role) => onRoleChange?.(member.id, role)}
-                    aria-label={labels.roleFor(name, roleLabel(member.role))}
+                    aria-label={labels.roleFor(
+                      name,
+                      roleLabel(member.role, options),
+                    )}
                   />
                 ) : (
                   <span
@@ -281,7 +320,17 @@ export function MemberList({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     {extra}
-                    {extra && removable ? <DropdownMenuSeparator /> : null}
+                    {extra && (removable || leaves) ? (
+                      <DropdownMenuSeparator />
+                    ) : null}
+                    {leaves ? (
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => onLeave?.()}
+                      >
+                        {labels.leave}
+                      </DropdownMenuItem>
+                    ) : null}
                     {removable ? (
                       <DropdownMenuItem
                         variant="destructive"
@@ -352,7 +401,7 @@ export interface MemberListAddProps extends Omit<
   adding?: boolean;
   /** Nothing to add yet (no one chosen): Add is disabled. @default false */
   disabled?: boolean;
-  /** The Add button's text. @default "Add" */
+  /** The add button's text, a verb and a noun (C2). @default "Add members" */
   addLabel?: string;
   /** The role control's accessible name, with the visible role in it. @default (role) => `Role for new members: ${role}` */
   roleLabel?: (role: string) => string;
@@ -381,7 +430,7 @@ export function MemberListAdd({
   onAdd,
   adding = false,
   disabled = false,
-  addLabel = "Add",
+  addLabel = "Add members",
   roleLabel = (label) => `Role for new members: ${label}`,
   className,
   ref,

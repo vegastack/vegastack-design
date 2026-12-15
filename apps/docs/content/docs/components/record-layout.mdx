@@ -32,33 +32,43 @@ import {
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
+  RecordPanelDetails,
+  PageActions,
+  PageShareButton,
+  PageWatchToggle,
+  PageFavoriteToggle,
+  recordPanelStorageKey,
 } from "@/components/ui/record-layout";
 
 <RecordPanelProvider
-  open={open}
-  onOpenChange={rememberOpen}
+  storageKey={recordPanelStorageKey("task")}
+  open={prefs.open ?? true}
+  onOpenChange={remember}
   sections={folds}
   onSectionOpenChange={rememberFold}
 >
-  <ShellTopBarPanel>
-    <RecordPanelToggle />
-  </ShellTopBarPanel>
+  <PageActions
+    members={<MembersStack people={members} />}
+    share={<PageShareButton onClick={openShare} />}
+    watch={<PageWatchToggle pressed={watching} onPressedChange={watch} />}
+    favorite={<PageFavoriteToggle pressed={starred} onPressedChange={star} />}
+    menu={<RecordMenu … />}
+    panelToggle={<RecordPanelToggle />}
+  />
   <RecordLayout>
     <RecordLayoutMain>
-      <PageHeader title="Technical Datasheet design format" />
-      <RecordPanelTrigger />
+      <RecordHeader title="Technical Datasheet design format" />
       {/* description, subtasks, activity and comments, in reading order */}
     </RecordLayoutMain>
     <RecordPanel>
-      <RecordPanelSection value="details" title="Details">
+      <RecordPanelDetails>
         <PropertyList variant="panel" aria-label="Task details">
           <PropertyRow>
             <PropertyLabel>Status</PropertyLabel>
             <PropertyValue>…</PropertyValue>
           </PropertyRow>
         </PropertyList>
-      </RecordPanelSection>
+      </RecordPanelDetails>
       <RecordPanelSection
         value="files"
         title="Files"
@@ -100,11 +110,11 @@ bottom. There is no strip of icons. Never on a list page: a list's rows open in
 The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and a divider
 (`ShellTopBarPanel`), and **⌘.** (Ctrl+. elsewhere) does the same from anywhere on the page.
 
-| Record width      | Panel                                                                                 | On load                 |
-| ----------------- | ------------------------------------------------------------------------------------- | ----------------------- |
-| from `dockAt`     | docks beside the main column, which re-centres its content in the room left           | `open` (the app's call) |
-| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar, with a shadow on its left      | closed                  |
-| under 640px       | the "Details" button (`RecordPanelTrigger`) opens the same sections as a bottom sheet | closed                  |
+| Record width      | Panel                                                                            | On load                 |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------- |
+| from `dockAt`     | docks beside the main column, which re-centres its content in the room left      | `open` (the app's call) |
+| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar, with a shadow on its left | closed                  |
+| under 640px       | ▥ in the page bar opens the same sections as a bottom sheet titled "Details"     | closed                  |
 
 - `dockAt` on `RecordPanelProvider` is the record width, in rem, from which the panel docks, set
   per page type so the main column never shrinks below its measure: `69` (1104px, the default) for
@@ -131,6 +141,29 @@ The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and 
   name="recordLayoutWidths"
   file="components/preview/record-layout.tsx"
 />
+
+### Page bar actions
+
+`PageActions` is the page bar's right cluster as typed slots — `members`, `share`, `watch`,
+`favorite`, `menu`, `panelToggle` — rendered in one order whatever a page has (P1, R2): a page names
+what it has and can't pass a free-form cluster or reorder it. `PageShareButton`,
+`PageWatchToggle` and `PageFavoriteToggle` are the bar's own 28px ghost shapes; `members` takes one
+`MembersStack`, `menu` the record's ⋯ (two or more actions, P3) and `panelToggle` the
+`RecordPanelToggle`, which on a phone stays in the bar and opens the Details sheet.
+
+<ComponentPreview
+  name="recordLayoutPageActions"
+  file="components/preview/record-layout.tsx"
+/>
+
+### Remembered, open by default
+
+Every record type opens with its panel open (`RECORD_PANEL_DEFAULT_OPEN`), and the person's
+choice is the app's to keep: give the provider `storageKey={recordPanelStorageKey(type)}` and it
+hands the key back to `onOpenChange` and `onSectionOpenChange`, so one persist callback serves every
+type. The design system stores nothing. The panel's first section is always `RecordPanelDetails`
+("Details"). It sits on the surface step with no border (BRD-14): tone and space part it from the
+work, and its sections part by space.
 
 ### Sections and rows
 
@@ -217,6 +250,13 @@ panels under the tab row (spread `useTabsSwipe()` onto it), `RecordTabCount` put
   name="RecordPanelProps"
 />
 
+### PageActions
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-layout-side.tsx"
+  name="PageActionsProps"
+/>
+
 ### RecordPanelSection
 
 <ApiTable
@@ -238,7 +278,7 @@ panels under the tab row (spread `useTabsSwipe()` onto it), `RecordTabCount` put
   name="RecordPanelItemProps"
 />
 
-`RecordPanelToggle` and `RecordPanelTrigger` take a `Button`'s props, less the variant and size
+`RecordPanelToggle` (and the deprecated `RecordPanelTrigger`) take a `Button`'s props, less the variant and size
 they fix; `RecordPanelList` and `RecordPanelEmpty` take their element's.
 
 ## Accessibility

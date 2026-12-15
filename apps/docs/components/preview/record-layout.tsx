@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { FileText, Link2 } from "lucide-react";
+import { FileText, Link2, MoreHorizontal } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
   PropertyLabel,
@@ -20,8 +20,14 @@ import {
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
+  PageActions,
+  PageFavoriteToggle,
+  PageShareButton,
+  PageWatchToggle,
 } from "@/components/ui/record-layout";
+import { MembersStack } from "@/components/ui/members-stack";
+import { Button } from "@/components/ui/button";
+import { ShellTopBar, ShellTopBarTitle } from "@/components/ui/shell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /** The task's sections, in the order R4 fixes: Details · Related · Files · Watching. */
@@ -128,7 +134,6 @@ function Work() {
       <h2 className="text-2xl font-semibold">
         Technical Datasheet design format
       </h2>
-      <RecordPanelTrigger />
       <p className="text-sm">
         Create a sample TDS PDF and share it for reference. Review the LightUp
         Black DALI-2 family for what Product Master captures today.
@@ -225,6 +230,56 @@ export function recordLayoutTabs(): ReactNode {
           </Tabs>
         </RecordLayoutMain>
       </RecordLayout>
+    </Wrapper>
+  );
+}
+
+/**
+ * The page bar's actions as typed slots: members · Share · Watch · ☆ · ⋯ · ▥, in that order
+ * whatever a page has. Every control ghost and 28px.
+ */
+export function recordLayoutPageActions(): ReactNode {
+  const [watching, setWatching] = React.useState(true);
+  const [starred, setStarred] = React.useState(false);
+  return (
+    <Wrapper className="block">
+      <RecordPanelProvider>
+        <ShellTopBar className="rounded-block bg-surface" data-surface="">
+          <ShellTopBarTitle parents={<a href="#projects">Projects</a>}>
+            Q4 range launch
+          </ShellTopBarTitle>
+          <PageActions
+            members={
+              <MembersStack
+                everyone={{ name: "Acme", kind: "workspace", hue: "purple" }}
+                people={[
+                  { name: "Asha Chen", hue: "blue" },
+                  { name: "Ravi Shah", hue: "green" },
+                ]}
+              />
+            }
+            share={<PageShareButton />}
+            watch={
+              <PageWatchToggle
+                pressed={watching}
+                onPressedChange={setWatching}
+              />
+            }
+            favorite={
+              <PageFavoriteToggle
+                pressed={starred}
+                onPressedChange={setStarred}
+              />
+            }
+            menu={
+              <Button variant="ghost" size="icon-sm" aria-label="More actions">
+                <MoreHorizontal />
+              </Button>
+            }
+            panelToggle={<RecordPanelToggle />}
+          />
+        </ShellTopBar>
+      </RecordPanelProvider>
     </Wrapper>
   );
 }
