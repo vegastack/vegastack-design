@@ -43954,6 +43954,10 @@
             {
               "name": "data-slot",
               "values": ["rail-badge"]
+            },
+            {
+              "name": "data-wide",
+              "values": [""]
             }
           ],
           "cssVariables": []

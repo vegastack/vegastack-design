@@ -1,4 +1,4 @@
-// @vegastack rail@0.166.1 sha256-Of/6dX2jMBJFSjMHZBQ1guK2rhTkpPmF4WtpCILdiGY=
+// @vegastack rail@0.166.1 sha256-+S2CPTIkK142kqKowdnh//61YB4t+YFoYu3rzQ5wNKs=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -54,11 +54,13 @@ export function RailBadge({ count, className, ...props }: RailBadgeProps) {
   return (
     <span
       data-slot="rail-badge"
+      data-wide={text.length > 2 ? "" : undefined}
       aria-hidden="true"
       className={cn(
         // Anchored at the icon's top-right: its start edge sits 4px inside the icon, its middle on
-        // the icon's top edge, so it bites only the corner.
-        "pointer-events-none absolute -top-1.5 start-[calc(100%-0.25rem)] grid h-3.5 min-w-3.5 place-items-center rounded-capsule bg-foreground px-0.75 text-[0.625rem] leading-none font-semibold text-background tabular-nums shadow-[0_0_0_1.5px_var(--sidebar)]",
+        // the icon's top edge, so it bites only the corner. "99+" steps 4px further in, so it
+        // keeps clear of the rail's edge instead of reaching it.
+        "pointer-events-none absolute -top-1.5 start-[calc(100%-0.25rem)] data-wide:-translate-x-1 rtl:data-wide:translate-x-1 grid h-3.5 min-w-3.5 place-items-center rounded-capsule bg-foreground px-0.75 text-[0.625rem] leading-none font-semibold text-background tabular-nums shadow-[0_0_0_1.5px_var(--sidebar)]",
         className,
       )}
       {...props}

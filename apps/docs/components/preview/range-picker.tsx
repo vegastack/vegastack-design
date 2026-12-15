@@ -12,6 +12,11 @@ import {
   type AnalyticsRange,
 } from "@/lib/analytics-range";
 
+/** A date never breaks at its hyphens. */
+function Day({ value }: { value: string }) {
+  return <span className="whitespace-nowrap tabular-nums">{value}</span>;
+}
+
 function Demo() {
   const zone = "Asia/Kolkata";
   const [range, setRange] = React.useState<AnalyticsRange>(() =>
@@ -22,10 +27,13 @@ function Demo() {
     <div className="flex w-full flex-col gap-3">
       <RangePicker value={range} onValueChange={setRange} timeZone={zone} />
       <p className="text-xs text-muted-foreground">
-        {range.from} to {range.to}
-        {range.compare
-          ? `, compared with ${prev.from} to ${prev.to}`
-          : ""} · {formatRange(range)}
+        <Day value={range.from} /> to <Day value={range.to} />
+        {range.compare ? (
+          <>
+            , compared with <Day value={prev.from} /> to <Day value={prev.to} />
+          </>
+        ) : null}{" "}
+        · {formatRange(range)}
       </p>
     </div>
   );

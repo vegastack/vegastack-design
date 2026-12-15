@@ -347,7 +347,8 @@ export function shapeInPage(): ReactNode {
           <MoreHorizontal aria-hidden />
         </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Top-aligned: the tab panel's caption sits under the list, and the actions stay on the list's line. */}
+      <div className="flex flex-wrap items-start gap-2">
         <Tabs defaultValue="mine">
           <TabsList aria-label="Meetings">
             <TabsTrigger value="mine">My meetings</TabsTrigger>
@@ -364,13 +365,15 @@ export function shapeInPage(): ReactNode {
             Every meeting you can see.
           </TabsContent>
         </Tabs>
-        <Button variant="outline" size="xs">
-          <Copy aria-hidden />
-          Copy
-        </Button>
-        <Button variant="ghost" size="icon-xs" aria-label="Remove">
-          <Trash2 aria-hidden />
-        </Button>
+        <div className="flex h-8 items-center gap-2">
+          <Button variant="outline" size="xs">
+            <Copy aria-hidden />
+            Copy
+          </Button>
+          <Button variant="ghost" size="icon-xs" aria-label="Remove">
+            <Trash2 aria-hidden />
+          </Button>
+        </div>
       </div>
     </Wrapper>
   );

@@ -232,8 +232,8 @@ export function recordAsideEmpty(): ReactNode {
 /** Sections that fold from their title; the empty one is its header alone. */
 export function recordAsideCollapsible(): ReactNode {
   return (
-    <Wrapper className="block max-w-sm">
-      <div className="flex flex-col gap-4">
+    <Wrapper className="block">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
         <RecordAsideSection
           collapsible
           headingLevel="h3"

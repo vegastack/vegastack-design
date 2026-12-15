@@ -93,34 +93,54 @@ export function recordFiles(): ReactNode {
 }
 
 /** Uploading (with a failure to try again), loading, failed, empty and read-only. */
+/** One state of the states preview, named, so two empty states never read as one repeated line. */
+function State({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <p className="text-xs font-medium text-muted-foreground">{name}</p>
+      {children}
+    </section>
+  );
+}
+
 export function recordFilesStates(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-1 items-stretch gap-6 bg-background">
-      <RecordFiles
-        files={[]}
-        uploads={[
-          {
-            id: "a",
-            name: "floor-plan.pdf",
-            type: "application/pdf",
-            progress: 62,
-          },
-          {
-            id: "b",
-            name: "render.mov",
-            type: "video/quicktime",
-            progress: null,
-            error: "The file is over 2 GB.",
-          },
-        ]}
-        onUpload={() => {}}
-        onCancelUpload={() => {}}
-        onRetryUpload={() => {}}
-      />
-      <RecordFiles files={null} />
-      <RecordFiles files={null} error onRetryLoad={() => {}} />
-      <RecordFiles files={[]} onUpload={() => {}} />
-      <RecordFiles files={[]} canEdit={false} />
+    <Wrapper className="grid grid-cols-1 items-stretch gap-8 bg-background">
+      <State name="Uploading">
+        <RecordFiles
+          files={[]}
+          uploads={[
+            {
+              id: "a",
+              name: "floor-plan.pdf",
+              type: "application/pdf",
+              progress: 62,
+            },
+            {
+              id: "b",
+              name: "render.mov",
+              type: "video/quicktime",
+              progress: null,
+              error: "The file is over 2 GB.",
+            },
+          ]}
+          onUpload={() => {}}
+          onCancelUpload={() => {}}
+          onRetryUpload={() => {}}
+        />
+      </State>
+      <State name="Loading">
+        <RecordFiles files={null} />
+      </State>
+      <State name="Couldn't load">
+        <RecordFiles files={null} error onRetryLoad={() => {}} />
+      </State>
+      <State name="Empty, with Upload">
+        <RecordFiles files={[]} onUpload={() => {}} />
+      </State>
+      <State name="Empty, read only">
+        <RecordFiles files={[]} canEdit={false} />
+      </State>
     </Wrapper>
   );
 }

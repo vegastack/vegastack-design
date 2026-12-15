@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k=
+// @vegastack share-dialog@0.168.0 sha256-awbN1FkTcqgLBWDaeETd7Hy0s5rvsc5T8aQk3OWvGPY=
 
 "use client";
 
@@ -922,13 +922,20 @@ export function ShareDialog({
         </div>
       ) : space ? (
         <div className="flex min-w-0 items-center gap-2">
-          <IconGlyph
-            fallback={
-              space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
-            }
-            hue={space.hue}
-            size="default"
-          />
+          {/* The space's glyph on a tile the size of a member's avatar, so the row reads as one of
+              the list's faces rather than a bare letter. */}
+          <span
+            aria-hidden
+            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-muted"
+          >
+            <IconGlyph
+              fallback={
+                space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
+              }
+              hue={space.hue}
+              size="xs"
+            />
+          </span>
           <div className="flex min-w-0 flex-1 flex-col items-start">
             {canManage ? (
               <Select
@@ -987,6 +994,10 @@ export function ShareDialog({
                 levelLabel(generalAccess.level, generalLevels),
               )}
             />
+          ) : null}
+          {canManage ? (
+            // The member list's ⋯ column, kept so this row's level lines up with theirs.
+            <span aria-hidden className="size-7 shrink-0" />
           ) : null}
         </div>
       ) : null}

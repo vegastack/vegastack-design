@@ -294,7 +294,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.166.1",
-        "integrity": "sha256-Of/6dX2jMBJFSjMHZBQ1guK2rhTkpPmF4WtpCILdiGY="
+        "integrity": "sha256-+S2CPTIkK142kqKowdnh//61YB4t+YFoYu3rzQ5wNKs="
       }
     },
     {
@@ -1581,7 +1581,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.166.1",
-        "integrity": "sha256-YtYvdbW6lHNjCz+2yiDZKcYYKkWTiXQpoWn1B19IIEg="
+        "integrity": "sha256-Ad68jznr/gThILrVrG8dii2AoRT189IXiEO0aRwN7Po="
       }
     },
     {
@@ -17708,7 +17708,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-79BY92amNyZOftAvdvfWSqZluVkjS6Eyb3rAAZBO9d8="
+        "integrity": "sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0="
       }
     },
     {
@@ -17890,7 +17890,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.166.1",
-        "integrity": "sha256-KmUzUYlGa7gRkKajy/YN6KpchRUuPZLR7/uF1CRxitE="
+        "integrity": "sha256-71mvi9BF6t14jQVvm882xw7PHmszTfx9QVAH4MsVypc="
       }
     },
     {
@@ -19057,7 +19057,7 @@
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.173.0",
-        "integrity": "sha256-u4//hY5w9vs7uS5567bJ5i3fxh940iP+bhkdr2L8G6M="
+        "integrity": "sha256-3ksdqtoC8AV6CHmsK4Wu+447NDlRSKaRFilD1RHY378="
       }
     },
     {
@@ -19127,7 +19127,7 @@
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
         "version": "0.173.0",
-        "integrity": "sha256-kWNvNuvzEj8ji1TiGRs3krZ6483Q1CinyeDExHa8d90="
+        "integrity": "sha256-nFOyPFFStQ0acFrdxlnA+LBJXEAK+FxNsnpJOUB3+2I="
       }
     },
     {
@@ -19253,7 +19253,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.166.1",
-        "integrity": "sha256-zkWFmJ9ZGxAGfdDTGq0L/FyFLZf8hQeFt0pCPqEH5dU="
+        "integrity": "sha256-9FzSWWu8SFeAfd9K4gg7IYmFl17rejsoQVZG/Cyk4go="
       }
     },
     {
@@ -19314,7 +19314,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.166.1",
-        "integrity": "sha256-4uQGfRGfr0s9GRgCTkrI2KAvrhNILydHbBp0JbRXooQ="
+        "integrity": "sha256-yTCqh2+iWRdtgwCv7j/aZtM/25V2NYJm+B4X4Ou3zpQ="
       }
     },
     {
@@ -19845,7 +19845,7 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-XlZZY8U4a7g59wBvHd2uEv4qGNW2cNdf3Ad7kU1tfRg="
+        "integrity": "sha256-bLdcOgTQ+Yaea39iLtVGkRRzYDpL1kGJyq+GHbYxK+Q="
       },
       "registryDependencies": [
         "@vegastack/skeleton",
@@ -21290,7 +21290,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-JAVN09lCgWuswyiN4+Tj73eHss+c5grQJoutxBgd9iM="
+        "integrity": "sha256-FWVWS6OenQ02fL0GcbjpPfUcRO/oTu5kuztetncsaDw="
       }
     },
     {
@@ -22274,7 +22274,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-p2/3YtvpqWs5aW+NThB2ipNP3g3ythCkrsA422NAn18="
+        "integrity": "sha256-dKxJ+NJN9n75VB5ncJtjwR00Ipp0gFvTUD2LiBnQkA8="
       }
     },
     {
@@ -22311,7 +22311,7 @@
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
         "version": "0.173.1",
-        "integrity": "sha256-ld397++9SGDwAPIz5gfixcKNPjljffGLINOtkhLmqMU="
+        "integrity": "sha256-ERmqsqLc46hT9UtyMZkGyLkXImpAyC9x+3dlaKRNJUQ="
       }
     },
     {
@@ -22448,7 +22448,7 @@
         "whenToUse": "Show what an agent run used: the chip under an answer, the panel in a run drawer, the table of model calls for maintainers and admins.",
         "whenNotToUse": "Workspace-wide spend over time (a chart) or a single context gauge in the composer (ContextRing).",
         "version": "0.166.1",
-        "integrity": "sha256-glc/Ok88Yh6W3lXuTAXu4DH+CqLCAH5A4Oqzpz7+18s="
+        "integrity": "sha256-V3iBCQATbGsbSMu8asmGIpGKjSE4Zt3yN2bM/iqJKdw="
       }
     },
     {
@@ -23027,7 +23027,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.166.1",
-        "integrity": "sha256-dmITxW645GjdaAoEyS2B/y6BXAbkhXAph9+M7TnDUyY="
+        "integrity": "sha256-PZ3Dg+KQ+kqGH1DPfKakx0CxV4C9YEuUWQh/O7/9RKc="
       }
     },
     {
@@ -23298,7 +23298,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k="
+        "integrity": "sha256-awbN1FkTcqgLBWDaeETd7Hy0s5rvsc5T8aQk3OWvGPY="
       }
     },
     {

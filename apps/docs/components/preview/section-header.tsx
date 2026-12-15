@@ -66,7 +66,7 @@ export function sectionHeader(): ReactNode {
 export function sectionHeaderSmall(): ReactNode {
   return (
     <Wrapper className="block">
-      <div className="w-80 rounded-card border border-border p-4">
+      <div className="mx-auto w-full max-w-80 rounded-card border border-border p-4">
         <SectionHeader
           size="sm"
           headingLevel="h3"

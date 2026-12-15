@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-zkWFmJ9ZGxAGfdDTGq0L/FyFLZf8hQeFt0pCPqEH5dU=
+// @vegastack searchable-select@0.166.1 sha256-9FzSWWu8SFeAfd9K4gg7IYmFl17rejsoQVZG/Cyk4go=
 
 "use client";
 
@@ -1042,7 +1042,7 @@ export function SearchableSelect<
                   "w-full justify-start pe-9 font-normal",
                   size === "sm" && "text-sm",
                   ghost &&
-                    "border-transparent bg-transparent shadow-none hover:border-input dark:bg-transparent",
+                    "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input",
                   flat &&
                     "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent",
                   // `wrap`: the trigger's fixed height becomes its minimum, and the value runs onto
@@ -1092,7 +1092,17 @@ export function SearchableSelect<
                         className="data-[size=sm]:size-5"
                       />
                     ) : null}
-                    <span className={valueClass}>
+                    <span
+                      className={cn(
+                        valueClass,
+                        // A rendered face (icon + name) lays out on one line: svg is a block
+                        // box, so inline flow would stack it above the name.
+                        !isMultiple &&
+                          !isPerson &&
+                          (renderValue ?? renderItem) &&
+                          "flex items-center gap-2",
+                      )}
+                    >
                       {isMultiple ? valueText(list) : face(list[0]!)}
                     </span>
                   </>

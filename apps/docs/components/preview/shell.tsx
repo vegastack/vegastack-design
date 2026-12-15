@@ -136,7 +136,7 @@ export function shellTopBarDivider(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch gap-4">
       <ShellTopBar className="rounded-block bg-surface" data-surface="">
-        <ShellTopBarTitle>Share and ▥</ShellTopBarTitle>
+        <ShellTopBarTitle>Share and the panel toggle</ShellTopBarTitle>
         {share}
         {panel}
       </ShellTopBar>
@@ -150,7 +150,7 @@ export function shellTopBarDivider(): ReactNode {
         </ShellTopBarPanel>
       </ShellTopBar>
       <ShellTopBar className="rounded-block bg-surface" data-surface="">
-        <ShellTopBarTitle>▥ alone</ShellTopBarTitle>
+        <ShellTopBarTitle>The panel toggle alone</ShellTopBarTitle>
         {panel}
       </ShellTopBar>
     </Wrapper>

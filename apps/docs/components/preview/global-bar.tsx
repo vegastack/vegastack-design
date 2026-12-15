@@ -90,6 +90,11 @@ export function shapeFrame(): ReactNode {
           <GlobalBarHelp />
         </GlobalBarTrailing>
       </GlobalBar>
+      {/* The bar hides under 40rem of shell, as in the app: say so rather than show an empty frame. */}
+      <p className="hidden p-6 text-center text-sm text-muted-foreground @max-[40rem]/shell:block">
+        On a phone the global bar is hidden and the page's own top row takes
+        over.
+      </p>
     </Wrapper>
   );
 }

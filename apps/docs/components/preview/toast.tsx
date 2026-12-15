@@ -60,7 +60,7 @@ export function toast(): ReactNode {
         <ContextRow
           icon={<CalendarPlus />}
           title="Design review"
-          meta="Sunday, December 3 at 9:00 AM"
+          meta="Sun, Dec 3 · 9:00 AM"
         >
           <Button size="sm" onClick={showToast}>
             Create event
@@ -147,7 +147,7 @@ export function toastAction(): ReactNode {
     <Wrapper>
       <Toaster toastManager={actionToast}>
         <Button variant="outline" onClick={showToast}>
-          Create Event
+          Create event
         </Button>
       </Toaster>
     </Wrapper>
@@ -198,7 +198,7 @@ export function toastPromise(): ReactNode {
     <Wrapper>
       <Toaster toastManager={promiseToast}>
         <Button variant="outline" onClick={showToast}>
-          Create Event
+          Create event
         </Button>
       </Toaster>
     </Wrapper>

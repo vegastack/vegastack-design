@@ -280,11 +280,13 @@ const O = { now: NOW, timeZone: TZ };
 
 function Rows({ rows }: { rows: ReadonlyArray<readonly [string, string]> }) {
   return (
-    <div className="grid w-full max-w-md grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 text-sm">
+    // On a phone each input sits over its output, so neither column squeezes the other into
+    // one-word lines; from `sm` they share a row.
+    <div className="grid w-full max-w-md grid-cols-1 gap-y-3 text-sm sm:grid-cols-[1fr_auto] sm:gap-x-6 sm:gap-y-1.5">
       {rows.map(([code, out]) => (
-        <div key={code} className="contents">
+        <div key={code} className="flex flex-col sm:contents">
           <code className="text-muted-foreground">{code}</code>
-          <span className="text-right tabular-nums">{out}</span>
+          <span className="tabular-nums sm:text-right">{out}</span>
         </div>
       ))}
     </div>
