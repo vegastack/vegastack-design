@@ -17736,7 +17736,7 @@
         "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
         "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordAsideSection, RecordPanelSection) or an embedded block (BlockHeader).",
         "version": "0.166.1",
-        "integrity": "sha256-rdR2oow/ZVKa0HWg5L6kdDtmF6bSSCYNvpzxTYWzT9c="
+        "integrity": "sha256-QSN5y5DsaVl4YK+0SOzWvuXQGRFqGdWn2PMKeCjyMow="
       }
     },
     {
