@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 **Designed cards, Create anywhere and airy settings** (polish amendment 1, L12–L14; BRD-14, TYP-22, API-50). `PreviewCard` is the one designed card: a title, one line, a small living preview drawn with real data and one action, on a borderless tonal surface that lifts its tone on hover; the title is its one link (`href`, `linkRender`), `layout="side"` and `size="lg"` make a featured card, `accent` sets a serif title or a pixel eyebrow. `PreviewCardGrid` (2–4 columns by its own width, 16/24px gaps) and `PreviewCardSkeleton` come with it, and seven mini previews fill it: `MiniCalendar`, `MiniList`, `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute` and `MiniFaces` — data in, static, light and dark. `CreateSheet` lists every kind a person can make with its icon and one line plus "Ask an agent": a dialog with type-to-filter and arrow keys from 768px, a bottom sheet with a full-width pill ask on phones. ⚠️ `SettingsCard` and `SettingsMatrix` are resting tonal surfaces now: no border, and `SettingsRow` drops its divider — rows separate by their own spacing (20px side padding); a section's description is 14px.

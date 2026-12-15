@@ -380,21 +380,15 @@ test("SettingsCard IS upstream's Card, flattened for a divided list", async () =
   // Upstream's own card contract, not a copy of its values.
   expect(card.className).toContain("rounded-card");
   expect(card.className).toContain("bg-card");
-  // BRD-1: the hairline is a real border, not upstream's ring outline.
-  expect(card.className.split(/\s+/)).toContain("border");
-  expect(card.className.split(/\s+/)).toContain("border-border");
+  // BRD-14: a resting surface separates by tone — no hairline, and forced colours' edge instead.
+  expect(card.className.split(/\s+/)).toContain("border-0");
+  expect(card).toHaveAttribute("data-surface");
   expect(card.className).not.toMatch(/(^|\s)ring-1(\s|$)|ring-foreground/);
   expect(card.className).toContain("overflow-hidden");
-  // …flattened: no card padding, no inter-section gap, so rows sit edge to edge.
-  expect(card.className).toContain("py-0");
+  // …flattened: no inter-section gap, so the rows' own spacing separates them.
   expect(card.className).toContain("gap-0");
   // The re-stamped slot still wins over `Card`'s own, because it is spread after it.
   expect(card.getAttribute("data-slot")).toBe("settings-card");
-
-  // The last row's divider is collapsed so the list ends on the card edge.
-  expect(card.className).toContain(
-    "[&>[data-slot=settings-row]:last-child]:border-b-0",
-  );
 });
 
 const controlBox = (row: Element) =>
@@ -493,8 +487,8 @@ test("controlSize: a stacked (narrow) row's control spans the row", async () => 
     </SettingsCard>,
   );
   const row = screen.container.querySelector('[data-slot="settings-row"]')!;
-  // The card is 320 wide: a 1px border and 16px of row padding each side.
-  expect(Math.round(controlBox(row).width)).toBe(286);
+  // The card is 320 wide, no border, and 20px of row padding each side.
+  expect(Math.round(controlBox(row).width)).toBe(280);
 });
 
 const ROWS = (

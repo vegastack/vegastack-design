@@ -1543,6 +1543,53 @@
       "family": "data",
       "source": "Catch-up program package DS-7 (thread parts) \u2014 operator approved 12-12-2026: \"Approve, go dark to end\"",
       "rationale": "Upstream ships no agent names. FileCard shows \"Made by\" an agent on every page that lists files, and a static AgentName costs ~8.5 KB gzipped up front for a card that is rarely opened; this keeps the name as text until the first hover or focus loads AgentName. Composes person-hover-card (AgentName); no patch."
+    },
+    "create-sheet": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\"",
+      "rationale": "Upstream ships Command and Sheet but no create launcher. A recipe over upstream command and our responsive-dialog; no patch."
+    },
+    "mini-calendar": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-chart": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-doc": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-faces": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-list": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-route": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-thread": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "preview-card": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\"",
+      "rationale": "Upstream ships Card but no designed card with a living preview. A borderless tonal surface (BRD-14) with a stretched title link and one action over upstream skeleton; no patch."
     }
   }
 }

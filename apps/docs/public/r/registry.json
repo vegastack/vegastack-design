@@ -19190,7 +19190,110 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.173.0",
-        "integrity": "sha256-Yz0CL7K7rOAi7E62IYUi0W9VhgnQIrzndi+b/15rI+4="
+        "integrity": "sha256-19TTIvU3Ejr4GE1s0mjJ4crYJGHtu35BbAup3LtpHb0="
+      }
+    },
+    {
+      "name": "preview-card",
+      "type": "registry:ui",
+      "title": "Preview Card",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces).",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/chip",
+        "@vegastack/person-avatar",
+        "@vegastack/skeleton",
+        "@vegastack/status-icon"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/preview-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/preview-card.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-calendar.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-list.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-chart.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-doc.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-doc.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-thread.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-thread.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-route.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-route.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-faces.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-faces.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
+        "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
+        "version": "0.173.0",
+        "integrity": "sha256-f3lgl+poWDvSwFK0DsjlbyGMah7VgAMsKZNSYwPoH08="
+      }
+    },
+    {
+      "name": "create-sheet",
+      "type": "registry:ui",
+      "title": "Create Sheet",
+      "description": "Create anywhere: one labelled list of every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.",
+      "categories": [
+        "overlay"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/command",
+        "@vegastack/kbd",
+        "@vegastack/link-provider",
+        "@vegastack/responsive-dialog"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/create-sheet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/create-sheet.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The global ⊕ and ⌘N: making any kind of thing from anywhere, and the phone's create button.",
+        "whenNotToUse": "A New {thing} button on a list (NewButton), or a menu of actions on one record (RecordMenu).",
+        "version": "0.173.0",
+        "integrity": "sha256-mOJnQMLSkhtXu1KL+tCQhVNotqVa4wlWxJ7/s3lvb/8="
       }
     },
     {
