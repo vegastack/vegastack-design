@@ -405,7 +405,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.06
     },
-    "$description": "COL-24: inner tiles (an icon tile in a row, a count chip) \u2014 translucent, so a tile stays one step above its row in every row state and never inverts on hover."
+    "$description": "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) \u2014 translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
   },
   "chat-card": {
     "$type": "color",

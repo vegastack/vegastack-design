@@ -6114,8 +6114,6 @@
                 "board-column-skeleton-lane",
                 "board-column-title",
                 "board-drag-overlay",
-                "board-fade-end",
-                "board-fade-start",
                 "board-hidden-column",
                 "board-hidden-columns",
                 "board-lane-tabs",
@@ -6129,10 +6127,6 @@
             },
             {
               "name": "data-tabbed",
-              "values": [""]
-            },
-            {
-              "name": "data-visible",
               "values": [""]
             }
           ],

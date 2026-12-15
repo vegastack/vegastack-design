@@ -123,7 +123,7 @@ const NAV_SURFACES = [
 
 // Non-text UI parts (1.4.11): the ring token (used by text-entry borders; ordinary controls use the no-ring tint) and `primary`, which carries switch/checkbox/radio/tab/slider selection.
 const NONTEXT = ["ring", "primary"];
-// Progress `tone` (API-41): a status fill on the bar's `muted` track is a non-text part too.
+// Progress `tone` (API-41): a status fill on the bar's `state-tile` track is a non-text part too.
 const TRACK_FILLS = ["warning", "destructive"];
 // FOC-3: text entry darkens its BORDER to `input-focus` rather than painting an outline, because a raw
 // text field cannot tell a mouse click from a Tab. FOC-10 gates that border, composited at the
@@ -744,11 +744,22 @@ export function checkTheme(css) {
           );
       }
     }
+    // The track is translucent `state-tile` (COL-24), so it is measured composited over every
+    // resting tone a bar can sit on.
     for (const part of TRACK_FILLS) {
       const ink = need(theme, vars, part, "a progress fill");
-      const track = need(theme, vars, "muted", `progress ${part}`);
-      if (ink && track)
-        gate(theme, ink, track, AA_NONTEXT, `progress ${part} on muted`);
+      const track = need(theme, vars, "state-tile", `progress ${part}`);
+      if (!ink || !track) continue;
+      for (const tone of ["canvas", "surface", "raised"]) {
+        const ground = need(theme, vars, tone, `progress ${part}`);
+        if (!ground) continue;
+        checked++;
+        const r = ratioLin(solidLin(ink), overLin(track, solidLin(ground)));
+        if (r < AA_NONTEXT)
+          fail(
+            `${theme}: progress ${part} on its state-tile track over ${tone} = ${r.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
+          );
+      }
     }
     for (const part of MARKERS) {
       const ink = need(theme, vars, part, "a marker");

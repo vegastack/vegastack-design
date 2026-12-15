@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71219
-      sha256: "b400225d3b3cfcec180fe88f77da02a5dc8c8427781bcb86eca9eb13dbbc3009"
+      bytes: 71335
+      sha256: "14caca47bb5434312b61dde45694d5c4b6ec241f70dbef8f321a3b713097ba74"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 36088
@@ -809,7 +809,7 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.145 0 0 / 0.06)"
-      description: "COL-24: inner tiles (an icon tile in a row, a count chip) — translucent, so a tile stays one step above its row in every row state and never inverts on hover."
+      description: "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) — translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
     success:
       type: "color"
       value: "oklch(0.53 0.15 150)"
@@ -2450,15 +2450,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                              | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| hover                              | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
-| pressed                            | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
-| selected · current · open          | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)   | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                     | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip) | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with the row, so it stays one step above it in every state     |
-| text entry                         | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                                                                  | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
+| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
+| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
+| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a

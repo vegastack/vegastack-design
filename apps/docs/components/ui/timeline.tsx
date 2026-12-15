@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-65/QFu7KM3o/1hOJXaqWGClYpQOU3z6pKsy9VFNaE6c=
+// @vegastack timeline@0.166.1 sha256-JAVN09lCgWuswyiN4+Tj73eHss+c5grQJoutxBgd9iM=
 
 "use client";
 
@@ -490,7 +490,7 @@ export function Timeline({
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-6 animate-pulse rounded-item bg-muted"
+                  className="h-6 animate-pulse rounded-item bg-state-tile"
                 />
               ))}
             </div>

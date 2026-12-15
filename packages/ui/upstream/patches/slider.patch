@@ -1,6 +1,9 @@
 # component: slider
-# decisions: A11Y-16, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4
+# decisions: A11Y-16, COL-24, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4
 # hunks:
+#   COL-24 (polish #1193): the track fill is `bg-state-tile`, not `bg-muted` — translucent ink,
+#     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
+#     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
 #   FOC-1, FOC-6: the thumb's `ring-ring/50` colour and its three glow triggers (`hover:ring-3`,
 #     `focus-visible:ring-3`, `active:ring-3`) are removed, along with
 #     `focus-visible:outline-hidden`, which would have suppressed the global outline on a control
@@ -27,7 +30,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/slider.tsx b/slider.tsx
-index f517abd..cf4dddf 100644
+index f517abd..4ba8650 100644
 --- a/slider.tsx
 +++ b/slider.tsx
 @@ -1,5 +1,5 @@
@@ -64,7 +67,7 @@ index f517abd..cf4dddf 100644
  
    return (
      <SliderPrimitive.Root
-@@ -24,7 +37,7 @@ function Slider({
+@@ -24,12 +37,12 @@ function Slider({
        min={min}
        max={max}
        thumbAlignment="edge"
@@ -73,6 +76,12 @@ index f517abd..cf4dddf 100644
      >
        <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
          <SliderPrimitive.Track
+           data-slot="slider-track"
+-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
++          className="relative grow overflow-hidden rounded-full bg-state-tile select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
+         >
+           <SliderPrimitive.Indicator
+             data-slot="slider-range"
 @@ -40,12 +53,14 @@ function Slider({
            <SliderPrimitive.Thumb
              data-slot="slider-thumb"

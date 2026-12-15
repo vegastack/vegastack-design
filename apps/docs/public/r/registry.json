@@ -1204,7 +1204,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-TmXP/muffaRUm0ZAxNZ5Azry6NR2cYU6iOkYVvC2zHE="
+        "integrity": "sha256-6a+D1rLAx+YaveZPtRdsns46zWdaXDcxt04NXBxtCg4="
       }
     },
     {
@@ -17224,7 +17224,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.166.1",
-        "integrity": "sha256-InHcQiH+l7Uu0BjvcNBq1DJNlSqWYp6RAR71ZSjxEVA="
+        "integrity": "sha256-hnZhirtiPehM09j/Qdg/9gtZkmGaOzmZrQ97UeiMZr4="
       }
     },
     {
@@ -18320,7 +18320,7 @@
         "whenToUse": "Completion of a measurable task — uploads, multi-step forms, onboarding.",
         "whenNotToUse": "Indefinite waits (Spinner) or radial percentage display (out of scope).",
         "version": "0.166.1",
-        "integrity": "sha256-RJIO5a7gGzFmbKyDGbthEfZO1Hz/6Ks+MGaR9FJcNr0="
+        "integrity": "sha256-yggfRCaCtZwjNZjAQr4aOfX+MMdsqiu2wzruNW9cKeM="
       }
     },
     {
@@ -19726,7 +19726,7 @@
         "whenToUse": "Reserve layout space while content loads to avoid layout shift.",
         "whenNotToUse": "Indeterminate progress with no known layout (Spinner) or determinate tasks (progress bar).",
         "version": "0.166.1",
-        "integrity": "sha256-YeJOe4ZJGX9RRbbuly3wPstrou97cDWTBeRseYpnCbQ="
+        "integrity": "sha256-Vdq+4pNJwNUwzRBFSPgzWfzvMIw8oZRkNSEfNwsD4j0="
       }
     },
     {
@@ -19754,7 +19754,7 @@
         "whenToUse": "An imprecise value over a bounded range — volume, brightness, a price filter.",
         "whenNotToUse": "Exact values or large/open ranges (number input); on/off (Switch).",
         "version": "0.166.1",
-        "integrity": "sha256-qLh3SFab5rytPfBH/5c0gomwpErU/3cs+NWLokJTDQU="
+        "integrity": "sha256-2yEfS/h2p37xNQIXyftnHu1uG5onYZ0PkgRzGt7QNc8="
       }
     },
     {
@@ -21290,7 +21290,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-65/QFu7KM3o/1hOJXaqWGClYpQOU3z6pKsy9VFNaE6c="
+        "integrity": "sha256-JAVN09lCgWuswyiN4+Tj73eHss+c5grQJoutxBgd9iM="
       }
     },
     {
@@ -26616,7 +26616,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-qWexnYflnOlTRr1wXhCCVuT70e4zPl1+o5pcv2glCZA="
+        "integrity": "sha256-rQZ4IgAlbQcwN6mTiZV96deRQBV9ZrsZB5v+WDUYoPw="
       }
     },
     {

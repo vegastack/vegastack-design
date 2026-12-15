@@ -136,7 +136,10 @@ Upstream's file plus `packages/ui/upstream/patches/progress.patch`. Every hunk:
   fill moves into `progressIndicatorVariants`.
 - **API-42** — `tone="success"` (`bg-success`), and `size` (`default` · `lg`) on `Progress` and
   `ProgressTrack`, written as `data-size`; the `lg` track is `h-2`.
-- **NO OTHER STYLING HUNK** — Progress has no interactive element at all: no focus, no cursor, no
+- **COL-24** — the track is `bg-state-tile`, not `bg-muted`: translucent ink stays one visible step
+  off a page, a card or a dialog, where opaque `muted` melts into a card's `surface`. Each status fill
+  holds 3:1 on it over every resting tone (`contrast-check`).
+- **NO OTHER STYLING HUNK** — beyond the track, Progress has no interactive element at all: no focus, no cursor, no
   disabled state, so no exception in the plan's matrix reaches it. `transition-all` on the indicator
   is upstream's, and the global reduced-motion reset (MOT-5) neutralises it.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
