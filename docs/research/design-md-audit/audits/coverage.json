@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "afca077bc41148b84b31de328c5fb271a6e379cc4ccd447dd927cd091a183978",
+  "contractSha256": "fa7c751806d9b78e4e0aaf6c822784669faf8985255baede539790f7ab953f57",
   "inventory": {
     "expected": 891,
-    "actual": 891,
-    "unique": 891
+    "actual": 893,
+    "unique": 893
   },
   "classes": {
-    "components": 287,
+    "components": 289,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -134,13 +134,14 @@
       ]
     },
     "Overlays": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 28,
+      "actual": 28,
       "members": [
         "action-bar",
         "alert-dialog",
         "command-search",
         "context-menu",
+        "create-sheet",
         "dialog",
         "drawer",
         "dropdown-menu",
@@ -167,8 +168,8 @@
       ]
     },
     "Data display": {
-      "expected": 77,
-      "actual": 77,
+      "expected": 78,
+      "actual": 78,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -226,6 +227,7 @@
         "milestone-list",
         "permission-table",
         "person-hover-card",
+        "preview-card",
         "property-list",
         "qr-code",
         "quick-actions",
@@ -937,7 +939,7 @@
       ]
     }
   },
-  "componentRoutes": 280,
+  "componentRoutes": 282,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }
