@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 "use client";
 
@@ -19,9 +19,11 @@ import {
 } from "@/components/ui/property-list";
 
 /* ------------------------------------------------------------------------------------------------
- * MoreDetails — the record side panel's essentials and its fold (L21, API-51). The essentials —
- * owner, status, types and the three to five facts people use daily — show as a panel
- * `PropertyList`; everything else waits under "More details", which opens in place. A field with
+ * MoreDetails — the record side panel's essentials and its fold (L21, API-51). The essentials show
+ * as a panel `PropertyList`: as many handy facts as fit cleanly (R5, Regent operator 15-12-2026:
+ * "function before minimalism") — owner, status, types, tier, phones, emails, website, address,
+ * domains, tax id and the workspace's own fields. Only the rarely used wait under "More details",
+ * which opens in place. A field with
  * no value is left out everywhere, never drawn as "—": an empty record's panel is short, not a
  * column of dashes. Put it inside `RecordPanelDetails`.
  * ----------------------------------------------------------------------------------------------*/

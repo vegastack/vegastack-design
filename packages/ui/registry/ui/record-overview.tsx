@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,7 +11,9 @@ import { SectionHeader } from "@/components/ui/section-header";
  *   Brief (RecordBrief) → Up next (UpNext) → related records (PreviewCardGrid) → People
  *   (PeopleStrip) → Recent (three entries and "See all activity")
  *
- * Sections part by space, never by lines or boxes (L1, L22). On a first visit the sections settle
+ * Sections part by space, never by lines or boxes (L1, L22). A section with nothing in it never
+ * draws its heading over nothing (R4, Regent operator 15-12-2026): `empty` turns it into one quiet
+ * line and one starter ("No deals yet · New deal"), or, with neither, folds it away. On a first visit the sections settle
  * in once, a short stagger of at most five (L23); pass `settle={false}` on a revisit or a back
  * navigation, where it shows at once. Server-safe; the parts it holds own their own state.
  * ----------------------------------------------------------------------------------------------*/
@@ -48,6 +50,8 @@ export function RecordOverview({
         "mx-auto flex w-full max-w-reading min-w-0 flex-col gap-10",
         // At most five settle; the stagger's tail shares the fifth's delay.
         settle && "motion-stagger [--vs-stagger-step:40ms]",
+        // Empty sections in a row read as one short list of starters, 16px apart, not 40.
+        "[&>[data-empty]+[data-empty]]:-mt-6",
         className,
       )}
       {...props}
@@ -68,11 +72,34 @@ export interface RecordOverviewSectionProps extends Omit<
   action?: React.ReactNode;
   /** The heading's level. @default "h2" */
   headingLevel?: "h2" | "h3";
+  /**
+   * The section has nothing to show (R4): no heading, no content — `emptyLabel` and
+   * `emptyStarter` on one quiet line, or nothing at all when neither is given (it folds away).
+   * @default false
+   */
+  empty?: boolean;
+  /** The empty line: "No deals yet", "Nothing scheduled". @default undefined */
+  emptyLabel?: React.ReactNode;
+  /**
+   * The one starter after the empty line: a small ghost `Button` ("New deal", "Plan a follow-up").
+   * @default undefined
+   */
+  emptyStarter?: React.ReactNode;
 }
 
 /**
  * `RecordOverviewSection` — one Overview section: a `SectionHeader` (title, muted count, one action
- * at the end) over its content, 12px below.
+ * at the end) over its content, 12px below. Empty, it is one quiet line and a starter, or nothing.
+ *
+ * @example
+ * <RecordOverviewSection
+ *   title="Deals"
+ *   empty={deals.length === 0}
+ *   emptyLabel="No deals yet"
+ *   emptyStarter={<Button variant="ghost" size="sm"><Plus />New deal</Button>}
+ * >
+ *   …
+ * </RecordOverviewSection>
  *
  * @example
  * <RecordOverviewSection title="Recent" action={<Button variant="ghost" size="sm" render={<a href="#activity" />} nativeButton={false}>See all activity</Button>}>
@@ -84,11 +111,35 @@ export function RecordOverviewSection({
   count,
   action,
   headingLevel = "h2",
+  empty = false,
+  emptyLabel,
+  emptyStarter,
   className,
   children,
   ...props
 }: RecordOverviewSectionProps) {
   const id = React.useId();
+  if (empty) {
+    if (emptyLabel == null && emptyStarter == null) return null;
+    // One line, named by its own words: the section's title would be a heading over nothing.
+    return (
+      <section
+        data-slot="record-overview-section"
+        data-empty=""
+        aria-label={typeof title === "string" ? title : undefined}
+        className={cn(
+          "flex min-h-8 min-w-0 flex-wrap items-center gap-x-1 text-sm text-muted-foreground",
+          className,
+        )}
+        {...props}
+      >
+        {emptyLabel != null ? (
+          <span data-slot="record-overview-section-empty">{emptyLabel}</span>
+        ) : null}
+        {emptyStarter}
+      </section>
+    );
+  }
   return (
     <section
       data-slot="record-overview-section"

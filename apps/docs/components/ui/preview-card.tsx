@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-iBCHv/cRgfxyJSGncjjlR2EUOyyu2PYYAluohyaeS7A=
+// @vegastack preview-card@0.173.0 sha256-r1vGMBTBH2Yk5b/smQPFIdQM9N8CUIG3YzlLN58m84A=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -60,7 +60,7 @@ export interface PreviewCardProps extends Omit<
   /** In a `PreviewCardGrid`, how many columns it spans once the grid has two or more. @default 1 */
   span?: 1 | 2;
   /**
-   * The personality accent (L11): `serif` sets the title in Geist Serif (an intro or a document).
+   * The personality accent (L11): `serif` sets the title in Geist Serif: a Library document only (R3).
    * Use it sparingly. @default "none"
    */
   accent?: "none" | "serif";

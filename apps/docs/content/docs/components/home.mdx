@@ -68,8 +68,9 @@ area's top and is never taller than `--home-frame-height` less that offset; set 
 (`style={{ "--home-frame-top": "3rem", "--home-frame-height": "calc(100dvh - 3rem)" }}`). They
 default to 0 and the window's height.
 
-The serif is worn in two places only: the opening (`text-opening`, 34/40; 30/36 under 640px) and
-a thought for the day (`text-quote`). The Check-in card is the one highlighted card: nothing else
+Home wears no serif (R3, 15-12-2026: serif is for Library documents only). The opening is AI text,
+so it reads in Geist Sans at the airy body size (16/24, `text-base`) in the normal ink; a thought for
+the day is a step up (`text-lg`). The Check-in card is the one highlighted card: nothing else
 on a page wears `bg-check-in`. Your work is one list, and the app keeps one card open at a time,
 so Your work shows one filled answer button at a time.
 
@@ -91,7 +92,7 @@ so Your work shows one filled answer button at a time.
 
 - `HomeFrame` — the layout: slots for the opening, the composer, the For you line, Your work, the
   Check-in card, quick actions, Today, My reports and For you today.
-- `HomeOpening` — the date, the opening in the serif (or the greeting in sans) and who wrote it.
+- `HomeOpening` — the date, the opening in body text (or the greeting as a heading) and who wrote it.
 - `HomeForYouCount` — "4 in For you" and an arrow, at the end of the Your work heading.
 - `WorkList` — Your work's surface, the "3 more after these" line and the empty state.
 - `WorkCard`, `WorkCardSkeleton` — one card that opens in place, and its loading row.
@@ -107,8 +108,8 @@ so Your work shows one filled answer button at a time.
 
 ### The opening
 
-The opening in the serif with who wrote it; `plain` (AI off, or not written yet) draws the
-greeting in sans; loading shows three lines at the serif's line height.
+The opening in body text with who wrote it; `plain` (AI off, or not written yet) draws the
+greeting as the page's heading; loading shows three lines at the opening's line height.
 
 <ComponentPreview name="homeOpening" file="components/preview/home.tsx" />
 
@@ -177,7 +178,7 @@ heading's end when a refresh fails; `ListError` when the first read fails.
 
 ### For you today
 
-On the tile fill with no border: a win ("A win"), a tip, and a thought in the serif with who said
+On the tile fill with no border: a win ("A win"), a tip, and a thought a step above the body with who said
 it and where. Less like this is in the card's menu, shown on hover and focus. Two columns in a
 narrow frame (a `large` card spans both); a row that scrolls sideways at 520px and below.
 
@@ -255,6 +256,6 @@ A card with answers takes both `answers` and `onAnswer`; the type refuses one wi
 />
 
 <DoDont
-  do="Wear the serif only on the opening and a thought, and bg-check-in only on the Check-in card."
-  dont="Set another heading in the serif or give a second card the gradient."
+  do="Keep the opening in body text, and bg-check-in only on the Check-in card."
+  dont="Set Home's text in the serif or give a second card the gradient."
 />

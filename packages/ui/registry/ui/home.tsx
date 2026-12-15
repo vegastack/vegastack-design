@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-5XCH/9iyWRqXvX/i8MSzJKop817+GEb+AthaLYHoWQc=
+// @vegastack home@0.166.1 sha256-OxkfW4Hr8oZ87CT9A4FlUjee/Dr47SYh/Xl6DFGvTOg=
 
 "use client";
 
@@ -326,14 +326,15 @@ export interface HomeOpeningProps extends React.ComponentProps<"div"> {
   status?: React.ReactNode;
   /** No opening (AI off, or not written yet): `children` is the greeting, in sans. @default false */
   plain?: boolean;
-  /** Three skeleton lines at the serif's line height. @default false */
+  /** Three skeleton lines at the opening's line height. @default false */
   loading?: boolean;
 }
 
 /**
- * HomeOpening — the opening at the top of Home: the date, then two or three sentences in Geist
- * Serif (`text-opening`, 34/40; 30/36 under 640px), then who wrote it and when. `plain` draws the
- * greeting in sans instead and drops `by`. It has no Reply link.
+ * HomeOpening — the opening at the top of Home: the date, then two or three sentences the Assistant
+ * wrote, in Geist Sans at the airy body size (16/24; R3, Regent operator 15-12-2026: AI text reads as
+ * ordinary text, never serif), then who wrote it and when. `plain` draws the app's greeting as the
+ * page's sans heading instead and drops `by`. It has no Reply link.
  *
  * @example
  * <HomeOpening date="Saturday 12 December" by={<>Scout · 7:02</>}>
@@ -363,11 +364,11 @@ export function HomeOpening({
         <div
           aria-hidden
           data-slot="home-opening-skeleton"
-          className="flex max-w-[60ch] flex-col gap-3"
+          className="flex max-w-[65ch] flex-col"
         >
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="my-1 h-4 w-full" />
+          <Skeleton className="my-1 h-4 w-full" />
+          <Skeleton className="my-1 h-4 w-2/3" />
         </div>
       ) : plain ? (
         <h1
@@ -379,7 +380,7 @@ export function HomeOpening({
       ) : (
         <p
           data-slot="home-opening-text"
-          className="max-w-[60ch] text-opening text-foreground max-sm:text-3xl max-sm:leading-9"
+          className="max-w-[65ch] text-base text-pretty text-foreground"
         >
           {children}
         </p>
@@ -1500,7 +1501,7 @@ export interface ForYouTodayCardProps extends Omit<
   source?: HomeSource;
   /** Less like this, in the card's menu. @default undefined */
   onLessLikeThis?: () => void;
-  /** A thought's quote, in the serif. @default undefined */
+  /** A thought's quote, set a step above the body (18/28). @default undefined */
   quote?: string;
   /** Who said it; a fact has none. @default undefined */
   author?: string;
@@ -1514,7 +1515,7 @@ export interface ForYouTodayCardProps extends Omit<
 
 /**
  * ForYouTodayCard — one For you today card on the tile fill: the kind's tile and fixed label, the
- * title and text, an action and the source. A thought sets its quote in the serif (`text-quote`)
+ * title and text, an action and the source. A thought sets its quote a step above the body (18/28)
  * with who said it and where, its source a `LinkChip`. Its menu (on hover and focus; always on a
  * touch screen) holds Less like this; it has no close button.
  *
@@ -1593,7 +1594,7 @@ export function ForYouTodayCard({
           {thought && quote ? (
             <blockquote
               data-slot="for-you-today-quote"
-              className="text-quote text-foreground"
+              className="text-lg text-pretty text-foreground"
             >
               {quote}
             </blockquote>

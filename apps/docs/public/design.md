@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71580
-      sha256: "0def1b45c8e2ca54172df9a44c4ff4f06469991a986bb96553d3bd0c2651cb8e"
+      bytes: 71642
+      sha256: "8624d8dec1133b8a5f46b7117ac170f54c8b392b33236f3e6c3c2b4a7780ddc6"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 36421
@@ -515,7 +515,7 @@ themes:
     font-family-serif:
       type: "fontFamily"
       value: "'Geist Serif', serif"
-      description: "Serif accent: the Home opening and the thought for the day, never running text."
+      description: "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
     foreground:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -1408,7 +1408,7 @@ themes:
     font-family-serif:
       type: "fontFamily"
       value: "'Geist Serif', serif"
-      description: "Serif accent: the Home opening and the thought for the day, never running text."
+      description: "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
     foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -1880,10 +1880,11 @@ interface is **calm** (people spend their day in it), **precise** (it holds a co
 2026-12-15): **depth from tone, edge or border, chosen** (BRD-14, amended by R1) — surfaces separate
 by shade and space first, and a border is chosen wherever it separates best, never left out where
 surfaces would melt; **type with a voice** (TYP-22) — Geist
-Sans does the work, Geist Serif speaks for the person and the outcome, Geist Mono carries ids and
+Sans does the work (AI text, greetings and empty states included), Geist Serif is for Library
+documents only (R3, 2026-12-15), Geist Mono carries ids and
 code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) — things move only
 when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
-only. Personality is spent in those named places: neutral ink, one warm accent for agent presence,
+only. Personality is spent in those named places: neutral ink, one muted blue-violet for agent presence (R14),
 generous space, a signature visual per module drawn from the same parts, and cards that show a
 living preview of their content rather than a list of fields.
 
@@ -2166,8 +2167,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
-- **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — serif only on the opening and the
-  thought; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
+- **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — no serif since R3 (2026-12-15):
+  the AI-written opening reads in body text (16/24), a thought a step up; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
   list with one card open, so Your work shows one filled answer button at a time. The frame reads its own width (a container
   query): two columns with a right column that stays over 860px, one column below.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant
@@ -2226,11 +2227,18 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   `PreviewCardGrid`, never a list of fields; hover lifts its tone one step.
 - **One record anatomy** (API-51, polish L19–L21) — every record type is a header (title, one
   line, at most four tabs), an Overview in the reading width that answers the record's one question
-  first — `RecordBrief`, two serif sentences with sources, at most two suggested actions and an
-  agent's change with Undo — then `UpNext`, related `PreviewCard`s, `PeopleStrip` (faces with one
-  quiet four-dot meter) and Recent, all in `RecordOverview`; and a side panel of essentials with
+  first — `RecordBrief`, two sentences in Geist Sans body text (R3) with sources, at most two
+  suggested actions and an agent's change with Undo — then `UpNext`, related `PreviewCard`s,
+  `PeopleStrip` ("People at {company}": small cards with face, name, role, last touch and one quiet
+  four-dot meter, R6) and Recent, all in `RecordOverview`; and a side panel of essentials with
   the rest under `MoreDetails`, empty fields left out, never "—". Each fact is said once per
-  screen; where a board is denser, the fact moves (Foundations › Record anatomy).
+  screen; where a board is denser, the fact moves (Foundations › Record anatomy). Amendment 5
+  (Regent operator, 2026-12-15): never a heading over nothing — an empty section is one quiet line
+  and one starter, or folds away (R4, `RecordOverviewSection empty`); function before minimalism —
+  every needed action is one click away, "Contact ▾" and the primary on the title row
+  (`RecordHeader` `actions`), create-linked actions in their section header, and the panel shows the
+  handy facts up front with only rare fields under "More details" (R5); the app frame is fixed, the
+  panel flush to the top bar (R2).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
   what something is before any label: a circle is a person, a rounded square a team or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
@@ -2668,17 +2676,18 @@ message lifts with `motion-send`; route changes use React's `<ViewTransition>` w
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
 properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —
-`text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. Three named steps
-sit on top of it (TYP-21): `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a page's
-title (`PageHeader` wears it) and of nothing else (Regent UI ground rules T1, 2026-11-18); and two
-Geist Serif steps at 400 that carry the serif themselves (2026-12-12): `text-opening`, 34/40 at
-−0.02em, Home's opening, and `text-quote`, 22/30, the thought for the day on its card. Nothing
-else takes them. TYP-22 (2026-12-15) adds the voices: `text-hero` (serif 28/34) for a tier-1 empty
-headline, a creation or onboarding hero and a brief's heading; `text-reading-title` (serif 32/40)
-for a Library page's title in its reading view and a generated report; `prose-reading` (16/1.65 in
-the 720px measure) for long-form reading; and `font-pixel` (Geist Pixel) for agents working and
-thinking, dot-matrix marks and streaming stand-ins. Serif and Pixel are never controls, navigation,
-tables, tabs, badges or settings. Layout measures are named too (LAY-27): `max-w-reading` 45rem,
+`text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. One named step
+sits on top of it (TYP-21): `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a
+page's title (`PageHeader` wears it) and of nothing else (Regent UI ground rules T1, 2026-11-18).
+TYP-22 (2026-12-15) adds the voices: `text-reading-title` (Geist Serif 32/40) for a Library page's
+title in its reading view and a generated report; `prose-reading` (16/1.65 in the 720px measure)
+for long-form reading; and `font-pixel` (Geist Pixel) for agents working and thinking, dot-matrix
+marks and streaming stand-ins. **R3 amends it (Regent operator, 2026-12-15, polish Amendment 5:
+"AI briefs, summaries and AI lines use Geist Sans at body size, normal tone. Serif is only for
+Library documents (titles and reading view) — not for AI text, greetings or empty states"):** the
+brief is `text-sm` body ink, Home's opening `text-base`, a tier-1 empty headline 18/600 sans, and
+`text-hero`, `text-opening` and `text-quote` are retired. Serif and Pixel are never controls,
+navigation, tables, tabs, badges or settings. Layout measures are named too (LAY-27): `max-w-reading` 45rem,
 `w-panel` 20rem, `h-page-bar` 3rem.
 
 **Type metrics are the one exception, and they are global** (TYP-15/16/17/18, MK 2026-09-22).

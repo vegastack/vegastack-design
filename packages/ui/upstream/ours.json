@@ -275,7 +275,7 @@
       "disposition": "keep",
       "family": "data-display",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-6 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no Home. Home's parts over upstream button, collapsible, dropdown-menu and skeleton with our respond, snooze-menu, list-error, link-chip and record-chip pill: a frame on a container query with a column that stays, the serif opening, Your work's cards that open in place, the one Check-in card on bg-check-in, the plain live lists and For you today's cards; no patch."
+      "rationale": "Upstream ships no Home. Home's parts over upstream button, collapsible, dropdown-menu and skeleton with our respond, snooze-menu, list-error, link-chip and record-chip pill: a frame on a container query with a column that stays, the opening in body text (R3), Your work's cards that open in place, the one Check-in card on bg-check-in, the plain live lists and For you today's cards; no patch."
     },
     "info-hint": {
       "disposition": "keep",
@@ -1650,7 +1650,7 @@
       "disposition": "keep",
       "family": "feedback",
       "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
-      "rationale": "Upstream ships Empty, which stays every quiet tier. Tier 1 gets its own moment per L8: surface-grain (COL-31), a dot-matrix mark, text-hero (TYP-22) and a stagger (MOT-16); no patch."
+      "rationale": "Upstream ships Empty, which stays every quiet tier. Tier 1 gets its own moment per L8: surface-grain (COL-31), a dot-matrix mark, a Geist Sans headline (TYP-22 as amended by R3) and a stagger (MOT-16); no patch."
     },
     "vegastack-mark": {
       "disposition": "keep",
@@ -1662,7 +1662,7 @@
       "disposition": "keep",
       "family": "ai",
       "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19–L25: \"these kind of pages don't they look cluttered to you? … design it for modern AI OS platform\"; one record anatomy, API-51)",
-      "rationale": "Upstream ships no generated summary. Two serif sentences (TYP-22) on a grained surface (COL-31), streamed on stream-word (MOT-16), composing upstream Button and Tooltip with our citation marker; no patch."
+      "rationale": "Upstream ships no generated summary. Two sentences in Geist Sans body text (TYP-22 as amended by R3) on a grained surface (COL-31), streamed on stream-word (MOT-16), composing upstream Button and Tooltip with our citation marker; no patch."
     },
     "record-overview": {
       "disposition": "keep",

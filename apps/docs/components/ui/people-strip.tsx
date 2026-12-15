@@ -1,16 +1,21 @@
-// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { RelativeTime } from "@/components/ui/relative-time";
 
 /* ------------------------------------------------------------------------------------------------
- * PeopleStrip — the people on a record (L21, API-51): faces in a row, each with the name, one
- * muted role line and one quiet relationship-strength meter — four dots in the ink, lit by
- * strength, drawn like Geist Pixel. Never bars plus a word, never a traffic-light colour (L22):
- * the meter's words are for a screen reader and the tooltip. Strongest connection first is the
- * host's order. Server-safe; a face is a link when it has an `href`.
+ * PeopleStrip — a record's people as a team (L21, R6, API-51): small cards in a grid that wraps,
+ * each with the face, the name, one muted role line, when you last touched base (`RelativeTime`)
+ * and one quiet relationship-strength meter — four dots in the ink, lit by strength, drawn like
+ * Geist Pixel. Never bars plus a word, never a traffic-light colour (L22): the meter's words are
+ * for a screen reader and the tooltip. The section that holds it is titled by whose people they
+ * are ("People at ABC Contractors"). Cards sit on the surface step with its edge (BRD-14, R1), the
+ * same separation as the record's other cards. Strongest connection first is the host's order.
+ * With nobody, it is one quiet line and a starter (R4), or nothing. Server-safe; a card is a link
+ * when it has an `href`.
  * ----------------------------------------------------------------------------------------------*/
 
 /** How strong the connection is: 1 very weak · 2 weak · 3 strong · 4 very strong. */
@@ -22,8 +27,10 @@ export interface PeopleStripPerson {
   id: string;
   /** Who they are. */
   person: Pick<Person, "name" | "image" | "hue" | "kind" | "face">;
-  /** One muted line: their role ("Director"). @default undefined */
+  /** One muted line: their role ("Purchase head"). @default undefined */
   role?: React.ReactNode;
+  /** When you last touched base (a call, an email, a visit), on the name's line. @default undefined */
+  lastTouch?: Date | string | number;
   /** The connection's strength; no meter without it. @default undefined */
   strength?: PeopleStripStrength;
   /** Their page. @default undefined */
@@ -37,14 +44,22 @@ export interface PeopleStripProps extends Omit<
 > {
   /** The people, strongest connection first. Six show. */
   people: readonly PeopleStripPerson[];
-  /** How many show; the rest are counted in a "+n" face linked to `moreHref`. @default 6 */
+  /** How many show; the rest are counted in a "+n more" card linked to `moreHref`. @default 6 */
   max?: number;
-  /** Where "+n" goes. @default undefined */
+  /** Where "+n more" goes. @default undefined */
   moreHref?: string;
   /** The strength words, very weak to very strong. @default ["Very weak connection", "Weak connection", "Strong connection", "Very strong connection"] */
   strengthLabels?: readonly [string, string, string, string];
+  /** What a screen reader hears before the last-touch time. @default "Last touch" */
+  lastTouchLabel?: string;
+  /** The line shown when there is nobody (R4). Without it and `emptyStarter`, nothing renders. @default undefined */
+  emptyLabel?: React.ReactNode;
+  /** The one starter after the empty line: a small ghost `Button` ("Add a person"). @default undefined */
+  emptyStarter?: React.ReactNode;
   /** The list's accessible name. @default "People" */
   label?: string;
+  /** Pin the clock (docs, tests). @default undefined */
+  now?: number;
 }
 
 const STRENGTH_LABELS = [
@@ -54,18 +69,9 @@ const STRENGTH_LABELS = [
   "Very strong connection",
 ] as const;
 
-const TILE =
-  "flex min-w-0 flex-col items-center gap-2 rounded-item px-2 py-3 text-center no-underline";
-
-/** The "+n" face: the count in a 40px circle, named "n more". */
-function MoreFace({ more }: { more: number }) {
-  return (
-    <span className="grid size-10 place-items-center rounded-full bg-muted text-sm text-muted-foreground tabular-nums">
-      <span aria-hidden>+{more}</span>
-      <span className="sr-only">{`${more} more`}</span>
-    </span>
-  );
-}
+/** A person's card: the surface step and its edge (BRD-14), the face top-aligned to the name. */
+const CARD =
+  "flex h-full min-w-0 items-start gap-3 rounded-card bg-surface p-3 text-start no-underline";
 
 /**
  * `PeopleStripMeter` — the four-dot strength meter on its own: lit dots in the ink, the rest a
@@ -107,25 +113,47 @@ export function PeopleStripMeter({
 }
 
 /**
- * `PeopleStrip` — faces in a row with name, role and one quiet strength meter each.
+ * `PeopleStrip` — a record's people as small cards: face, name, role, last touch and one quiet
+ * strength meter each, in a grid that wraps.
  *
  * @example
- * <PeopleStrip
- *   people={[
- *     { id: "p", person: { name: "Priya Deshpande", hue: "blue" }, role: "Purchase head", strength: 4 },
- *     { id: "r", person: { name: "Ravi Joshi", hue: "green" }, role: "Site engineer", strength: 3 },
- *   ]}
- * />
+ * <RecordOverviewSection title={`People at ${company.name}`} count={people.length}>
+ *   <PeopleStrip
+ *     people={[
+ *       { id: "p", person: { name: "Priya Deshpande", hue: "blue" }, role: "Purchase head", lastTouch: callAt, strength: 4 },
+ *       { id: "r", person: { name: "Ravi Joshi", hue: "green" }, role: "Site engineer", strength: 3 },
+ *     ]}
+ *   />
+ * </RecordOverviewSection>
  */
 export function PeopleStrip({
   people,
   max = 6,
   moreHref,
   strengthLabels = STRENGTH_LABELS,
+  lastTouchLabel = "Last touch",
+  emptyLabel,
+  emptyStarter,
   label = "People",
+  now,
   className,
   ...props
 }: PeopleStripProps) {
+  if (people.length === 0) {
+    if (emptyLabel == null && emptyStarter == null) return null;
+    return (
+      <p
+        data-slot="people-strip-empty"
+        className={cn(
+          "flex min-h-8 flex-wrap items-center gap-x-1 text-sm text-muted-foreground",
+          className,
+        )}
+      >
+        {emptyLabel}
+        {emptyStarter}
+      </p>
+    );
+  }
   const shown = people.slice(0, max);
   const more = people.length - shown.length;
   return (
@@ -134,7 +162,7 @@ export function PeopleStrip({
       aria-label={label}
       data-slot="people-strip"
       className={cn(
-        "-mx-2 grid min-w-0 grid-cols-[repeat(auto-fill,minmax(--spacing(32),1fr))] gap-1",
+        "grid min-w-0 grid-cols-[repeat(auto-fill,minmax(--spacing(56),1fr))] gap-2",
         className,
       )}
       {...props}
@@ -142,27 +170,46 @@ export function PeopleStrip({
       {shown.map((entry) => {
         const body = (
           <>
-            <PersonAvatar person={entry.person} size="lg" aria-hidden />
-            <span
-              data-slot="people-strip-name"
-              className="w-full min-w-0 truncate text-sm text-foreground"
-            >
-              {entry.person.name}
-            </span>
-            {entry.role != null && entry.role !== "" ? (
-              <span
-                data-slot="people-strip-role"
-                className="-mt-1.5 w-full min-w-0 truncate text-xs text-muted-foreground"
-              >
-                {entry.role}
+            <PersonAvatar person={entry.person} aria-hidden />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span
+                  data-slot="people-strip-name"
+                  className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+                >
+                  {entry.person.name}
+                </span>
+                {entry.lastTouch !== undefined ? (
+                  <span
+                    data-slot="people-strip-last-touch"
+                    className="shrink-0 text-xs text-muted-foreground tabular-nums"
+                  >
+                    <span className="sr-only">{lastTouchLabel} </span>
+                    <RelativeTime
+                      date={entry.lastTouch}
+                      mode="ago"
+                      now={now}
+                      focusable={false}
+                    />
+                  </span>
+                ) : null}
               </span>
-            ) : null}
-            {entry.strength ? (
-              <PeopleStripMeter
-                strength={entry.strength}
-                label={strengthLabels[entry.strength - 1] ?? ""}
-              />
-            ) : null}
+              <span className="flex min-h-4 min-w-0 items-center gap-2">
+                <span
+                  data-slot="people-strip-role"
+                  className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+                >
+                  {entry.role}
+                </span>
+                {entry.strength ? (
+                  <PeopleStripMeter
+                    strength={entry.strength}
+                    label={strengthLabels[entry.strength - 1] ?? ""}
+                    className="shrink-0"
+                  />
+                ) : null}
+              </span>
+            </span>
           </>
         );
         return (
@@ -172,11 +219,17 @@ export function PeopleStrip({
             className="min-w-0"
           >
             {entry.href ? (
-              <a href={entry.href} className={cn(TILE, "state-layer")}>
+              <a
+                href={entry.href}
+                data-surface=""
+                className={cn(CARD, "state-layer")}
+              >
                 {body}
               </a>
             ) : (
-              <div className={TILE}>{body}</div>
+              <div data-surface="" className={CARD}>
+                {body}
+              </div>
             )}
           </li>
         );
@@ -184,16 +237,35 @@ export function PeopleStrip({
       {more > 0 ? (
         <li data-slot="people-strip-more" className="min-w-0">
           {moreHref ? (
-            <a href={moreHref} className={cn(TILE, "state-layer")}>
-              <MoreFace more={more} />
+            <a
+              href={moreHref}
+              data-surface=""
+              className={cn(CARD, "state-layer items-center")}
+            >
+              <MoreBody more={more} />
             </a>
           ) : (
-            <div className={TILE}>
-              <MoreFace more={more} />
+            <div data-surface="" className={cn(CARD, "items-center")}>
+              <MoreBody more={more} />
             </div>
           )}
         </li>
       ) : null}
     </ul>
+  );
+}
+
+/** The "+n more" card's face and words. */
+function MoreBody({ more }: { more: number }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs text-muted-foreground tabular-nums"
+      >
+        +{more}
+      </span>
+      <span className="text-sm text-muted-foreground">{`${more} more`}</span>
+    </>
   );
 }
