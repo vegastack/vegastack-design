@@ -1,9 +1,10 @@
-// @vegastack multi-value-field@0.166.1 sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk=
+// @vegastack multi-value-field@0.166.1 sha256-RvRl1gko34OVHxruy5sNO/e29cKq7iSy3J+b34corSQ=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import { Ellipsis, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -261,11 +262,10 @@ export function MultiValueField<T extends MultiValueItem>({
       ))}
       {disabled ? null : (
         <Button
-          variant="ghost"
-          size="sm"
+          {...addRowButtonProps}
           data-slot="multi-value-field-add"
           // Hung by its own padding, so its + lines up with the fields' edge.
-          className="-ms-2.5 self-start"
+          className={addRowHangClasses}
           onClick={onAdd}
         >
           <Plus aria-hidden />

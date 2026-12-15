@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-mr8hfX3reAPKs8F1NXZ9DHTr3PBSWNXvO2Nadu3i1ds=
+// @vegastack data-grid@0.169.0 sha256-mNZtbkTaTRaqiKoc+YTiQZXQYr1xWXfVx+9mqnHixQo=
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { cn, mergeRefs } from "@vegastack/design";
+import { addRowButtonProps } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -3173,10 +3174,8 @@ function GridBlockFooter({
     >
       {canAdd ? (
         <Button
-          variant="ghost"
-          size="sm"
+          {...addRowButtonProps}
           data-slot="data-grid-new-row"
-          className="text-muted-foreground"
           onClick={onNewRow}
         >
           <Plus aria-hidden />

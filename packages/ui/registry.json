@@ -1675,13 +1675,18 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/action-bar",
+        "@vegastack/add-row",
         "@vegastack/auto-save-input",
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/context-menu",
         "@vegastack/cursor-pager",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/editable-cell",
+        "@vegastack/empty",
+        "@vegastack/floating-cell-editor",
         "@vegastack/grid-clipboard",
         "@vegastack/load-more",
         "@vegastack/skeleton",
@@ -1689,11 +1694,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection",
-        "@vegastack/checkbox",
-        "@vegastack/empty",
-        "@vegastack/action-bar",
-        "@vegastack/floating-cell-editor"
+        "@vegastack/use-grid-selection"
       ],
       "files": [
         {
@@ -1772,6 +1773,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -1808,6 +1810,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -3048,6 +3051,27 @@
       "meta": {
         "whenToUse": "A ghost Button that is a CollapsibleTrigger or otherwise toggles a section open in place — put disclosureTriggerClasses in its className.",
         "whenNotToUse": "A trigger that opens a popup (menu, popover, select) — there the aria-expanded grey is the right cue.",
+        "version": "0.148.1"
+      }
+    },
+    {
+      "name": "add-row",
+      "type": "registry:lib",
+      "title": "Add Row",
+      "description": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/add-row.ts",
+          "type": "registry:lib",
+          "target": "@lib/add-row.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A \"+ Add {thing}\" action that ends a list or a repeating group of fields — spread addRowButtonProps on the Button and, under a column, add addRowHangClasses.",
+        "whenNotToUse": "A page or toolbar primary (\"New {thing}\") — that is a default Button; an empty state's action — that follows Empty.",
         "version": "0.148.1"
       }
     },
@@ -15202,6 +15226,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dialog",
@@ -17590,6 +17615,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/data-table-parts",
@@ -22497,10 +22523,11 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select",
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/select"
       ],
       "files": [
         {

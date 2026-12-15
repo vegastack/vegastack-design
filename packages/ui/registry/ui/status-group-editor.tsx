@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.173.0 sha256-b593GmU/sF6ttaKGJoDv3PyW3MCAAE2i4GewOouDG48=
+// @vegastack status-group-editor@0.173.0 sha256-0PqA5iblwqdEaYuZirS569IGdszj1zOQj/sCEuLE4dc=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Plus } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { addRowButtonProps } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
 import type { ChipHue } from "@/components/ui/chip";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -326,8 +327,7 @@ export function StatusGroupEditor({
                   {group.single || disabled ? null : (
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="sm"
+                      {...addRowButtonProps}
                       aria-label={`${labels.add} · ${group.label}`}
                       onClick={() => onAdd(group.key)}
                     >

@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 906,
+    "totalRegistryItems": 907,
     "components": 303,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 37,
+    "libs": 38,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -17331,7 +17331,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection"
+        "@vegastack/use-grid-selection",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "@tanstack/react-table@^9.2.4",
@@ -37513,7 +37514,8 @@
         "@vegastack/sortable-list",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -39101,7 +39103,8 @@
         "@vegastack/input",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
-        "@vegastack/stage-dot"
+        "@vegastack/stage-dot",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -47696,7 +47699,8 @@
         "@vegastack/sheet",
         "@vegastack/use-mobile",
         "@vegastack/button",
-        "@vegastack/collapsible"
+        "@vegastack/collapsible",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -61967,7 +61971,8 @@
         "@vegastack/responsive-dialog",
         "@vegastack/select",
         "@vegastack/skeleton",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -64254,7 +64259,8 @@
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/select",
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -77146,6 +77152,94 @@
       }
     },
     {
+      "name": "add-row",
+      "registryType": "registry:lib",
+      "title": "Add Row",
+      "summary": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/add-row.ts"],
+      "publicSymbols": [
+        {
+          "name": "addRowButtonProps",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/add-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "addRowHangClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/add-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Class strings: consumers own the DOM and state; this recipe styles it."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM — the disclosure Button's aria-expanded comes from Collapsible or the caller."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["expanded", "hover"],
+          "evidence": "aria-expanded clears the ghost bg-muted while not hovered; hover keeps the variant's fill."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "invariants": [
+        "cycleSort runs asc, desc, cleared, appends only when additive and drops the oldest key past the cap",
+        "Selection keeps rows outside the view and selecting never activates the row",
+        "Controlled state defers to a controlled value; uncontrolled keeps its own",
+        "Column resize steps and clamps by keyboard and commits once on drag release; summary picker reports changes"
+      ],
+      "testFiles": ["packages/ui/registry/ui/data-table-parts.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
       "name": "drag-item",
       "registryType": "registry:lib",
       "title": "Drag Item",
@@ -81153,6 +81247,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "phoneExample",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

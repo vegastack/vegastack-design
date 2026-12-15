@@ -1885,13 +1885,18 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/action-bar",
+        "@vegastack/add-row",
         "@vegastack/auto-save-input",
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/context-menu",
         "@vegastack/cursor-pager",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/editable-cell",
+        "@vegastack/empty",
+        "@vegastack/floating-cell-editor",
         "@vegastack/grid-clipboard",
         "@vegastack/load-more",
         "@vegastack/skeleton",
@@ -1899,11 +1904,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection",
-        "@vegastack/checkbox",
-        "@vegastack/empty",
-        "@vegastack/action-bar",
-        "@vegastack/floating-cell-editor"
+        "@vegastack/use-grid-selection"
       ],
       "files": [
         {
@@ -1916,7 +1917,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-mr8hfX3reAPKs8F1NXZ9DHTr3PBSWNXvO2Nadu3i1ds="
+        "integrity": "sha256-mNZtbkTaTRaqiKoc+YTiQZXQYr1xWXfVx+9mqnHixQo="
       }
     },
     {
@@ -1993,6 +1994,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -2015,7 +2017,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.173.2",
-        "integrity": "sha256-KkAD/a95mkCgP324B9N4mzkY+oSDbSYXyiijME8DCyY="
+        "integrity": "sha256-48svHH0MgXX8yAEwJkgsllc3Uhm1X+KN+CLI1Y7ODQg="
       }
     },
     {
@@ -2032,6 +2034,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -2053,7 +2056,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-b593GmU/sF6ttaKGJoDv3PyW3MCAAE2i4GewOouDG48="
+        "integrity": "sha256-0PqA5iblwqdEaYuZirS569IGdszj1zOQj/sCEuLE4dc="
       }
     },
     {
@@ -3451,6 +3454,30 @@
         "whenNotToUse": "A trigger that opens a popup (menu, popover, select) — there the aria-expanded grey is the right cue.",
         "version": "0.148.1",
         "integrity": "sha256-Whv9JbM1WI6pvp052fl5l6i6YKDcJyaAK4PgFX9+SKE="
+      }
+    },
+    {
+      "name": "add-row",
+      "type": "registry:lib",
+      "title": "Add Row",
+      "description": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/add-row.ts",
+          "type": "registry:lib",
+          "target": "@lib/add-row.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A \"+ Add {thing}\" action that ends a list or a repeating group of fields — spread addRowButtonProps on the Button and, under a column, add addRowHangClasses.",
+        "whenNotToUse": "A page or toolbar primary (\"New {thing}\") — that is a default Button; an empty state's action — that follows Empty.",
+        "version": "0.148.1",
+        "integrity": "sha256-klM8ScQWph+O4+fS2Kjs4X0CesB8tcd+NKbc1ic/2hc="
       }
     },
     {
@@ -18621,6 +18648,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dialog",
@@ -18638,7 +18666,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-Nw0M+KpsKGRLILeMQd9cq6fN3X7yvAZsypMNlHqELEE="
+        "integrity": "sha256-3QrJcG2ZY8iFnyvDmc8a+tNayCkilIJKeaDRaivCgpc="
       }
     },
     {
@@ -21306,6 +21334,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/data-table-parts",
@@ -21325,7 +21354,7 @@
         "whenToUse": "The big steps of an initiative or project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.166.1",
-        "integrity": "sha256-71gEANwsYxtpt1EzXitdW0QN2xyQRVJZRS4uf2PlrSA="
+        "integrity": "sha256-mLhRuvecaf2CeEKWggB5+lGwUh+9xNZkjh67CBpELYc="
       }
     },
     {
@@ -26962,7 +26991,7 @@
         "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
         "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
         "version": "0.164.0",
-        "integrity": "sha256-3PgE40wq0hgV6KnPjoLy4Sp1B0Lk2ebvy1xMbNBxQ18="
+        "integrity": "sha256-G11VgR7QodN2dYiJem0WaB6yROyRVEwwmGW5urS/cG8="
       }
     },
     {
@@ -27024,7 +27053,7 @@
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-vFV+JX1zjJqFTC7EelaQrqA9yTfN2uujw0CKwXCv1k0="
+        "integrity": "sha256-2Gh0MXqdPR/O2c5nUgDte02ZSx55AQPN3EhyhWvs/68="
       }
     },
     {
@@ -27103,10 +27132,11 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select",
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/select"
       ],
       "files": [
         {
@@ -27119,7 +27149,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk="
+        "integrity": "sha256-RvRl1gko34OVHxruy5sNO/e29cKq7iSy3J+b34corSQ="
       }
     },
     {

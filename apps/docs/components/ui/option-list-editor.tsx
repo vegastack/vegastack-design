@@ -1,10 +1,11 @@
-// @vegastack option-list-editor@0.173.2 sha256-KkAD/a95mkCgP324B9N4mzkY+oSDbSYXyiijME8DCyY=
+// @vegastack option-list-editor@0.173.2 sha256-48svHH0MgXX8yAEwJkgsllc3Uhm1X+KN+CLI1Y7ODQg=
 
 "use client";
 
 import * as React from "react";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
 import type { ChipHue } from "@/components/ui/chip";
 import { ColorPicker, HUE_COLORS } from "@/components/ui/color-picker";
@@ -927,9 +928,8 @@ export function OptionListEditor({
       {showFooter ? (
         <Button
           type="button"
-          variant="outline"
-          size="sm"
-          className="self-start"
+          {...addRowButtonProps}
+          className={addRowHangClasses}
           onClick={add}
         >
           <Plus aria-hidden />
