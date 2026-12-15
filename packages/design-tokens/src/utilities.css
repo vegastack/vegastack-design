@@ -1455,8 +1455,9 @@
  *                   words settle to plain muted ink. Never on headings or body text, one per row.
  *   skeleton-sweep  a loading skeleton: the `state-tile` fill with a barely-there
  *                   `skeleton-highlight` band. The band is laid in viewport space
- *                   (`background-attachment: fixed`), so every skeleton on the page shows one light
- *                   crossing the page together; blocks mounted in the same frame share one start.
+ *                   (`background-attachment: fixed`) and its position is one clock on the root
+ *                   (`--vs-sweep-x`), so every skeleton on the page shows one light crossing the
+ *                   page together, however late it mounted.
  *
  * Paint-only: `background-position` on the element's own background, no layout, no JS. Reduced
  * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
@@ -1469,6 +1470,34 @@
   to {
     background-position: 0 0;
   }
+}
+
+/* The skeletons' one clock: a registered position animated on the root while any skeleton is on
+ * the page. Every skeleton reads it, so one mounted 700ms after the rest sweeps in phase with them;
+ * no per-element animation, no JavaScript. It does not inherit: only a skeleton and its ancestors
+ * pass it down (`inherit` below), so a tick restyles that one chain, never the whole document. */
+@property --vs-sweep-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+:where(:has(.skeleton-sweep), .skeleton-sweep) {
+  --vs-sweep-x: inherit;
+}
+
+@keyframes vs-sweep-clock {
+  from {
+    --vs-sweep-x: 100%;
+  }
+  to {
+    --vs-sweep-x: 0%;
+  }
+}
+
+:root:has(.skeleton-sweep) {
+  animation: vs-sweep-clock calc(var(--duration-loader-dots) * 8) linear
+    infinite;
 }
 
 @utility shimmer-live {
@@ -1491,6 +1520,12 @@
   &:where([dir="rtl"], [dir="rtl"] *) {
     animation-direction: reverse;
   }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 @utility skeleton-sweep {
@@ -1504,22 +1539,13 @@
   background-repeat: no-repeat;
   background-size: 300vw 100%;
   background-attachment: fixed;
-  background-position: 100% 0;
-  animation: vs-sweep calc(var(--duration-loader-dots) * 8) linear infinite;
+  background-position: var(--vs-sweep-x) 0;
 
   &:where([dir="rtl"], [dir="rtl"] *) {
-    animation-direction: reverse;
+    background-position: calc(100% - var(--vs-sweep-x)) 0;
   }
-}
 
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .shimmer-live {
-    animation: none;
-    background-image: none;
-    -webkit-text-fill-color: currentColor;
-  }
-  .skeleton-sweep {
-    animation: none;
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     background-image: none;
   }
 }

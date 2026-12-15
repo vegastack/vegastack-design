@@ -995,7 +995,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.166.1",
-        "integrity": "sha256-lDdeKvk8JoJngYsKZqqvyDV4L/MWHcec8RwhKbYvgTM="
+        "integrity": "sha256-dxV9fNUPUSlud+HH20pPKbTU+NnbLqHi/WUXIMIAQdY="
       }
     },
     {

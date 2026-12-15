@@ -78,14 +78,15 @@ and all seven accents at the AA text floor. Light `muted-foreground` already sit
 />
 
 `Skeleton` (and `SkeletonText`, `Image`'s placeholder and `Timeline`'s loading rows) carry
-`skeleton-sweep`. Blocks that mount in the same frame share one start, and the band is laid in
-viewport space, so a page of skeletons shows one light crossing it rather than thirty out of step.
+`skeleton-sweep`. The band is laid in viewport space and its position is one clock on the root
+(`--vs-sweep-x`, animated while any skeleton is on the page), so every skeleton shows the same
+light at the same moment, including one that mounts later than the rest.
 
 ### The general utility
 
-`shimmer` is upstream's text sweep for copy that is not an agent state (a file uploading, a
-pending move). Its light-theme band is the text at 20% alpha, which falls below AA on muted
-ink, so never use it for agent words.
+`shimmer` is upstream's text sweep, kept for upstream's own examples (Marker, Message). Its
+light-theme band is the text at 20% alpha, which falls below AA on muted ink, so product parts use
+`shimmer-live` instead — `Attachment`'s uploading title included.
 
 <ComponentPreview name="shimmer" file="components/preview/utilities.tsx" />
 

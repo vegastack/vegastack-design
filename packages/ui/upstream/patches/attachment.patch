@@ -1,6 +1,9 @@
 # component: attachment
-# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14
+# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14, MOT-19
 # hunks:
+#   MOT-19 (operator 16-12-2026): the uploading and processing title sweeps with `shimmer-live`
+#     (muted ink, AA at every point) instead of upstream's `shimmer`, whose light band falls below
+#     AA on muted text.
 #   BRD-14 (Regent operator 2026-12-15, polish L1): in `AttachmentGroup layout="cards"` a tile
 #     carries `data-surface`, so forced colours draws the edge the record-card surface now leaves
 #     transparent (tone, not a line).
@@ -49,7 +52,7 @@
 #       inside Base UI's `Progress.Root`, takes its own full-width row in the tile, is named
 #       "Upload progress" unless `aria-label` says otherwise, and announces `aria-valuetext`
 #       "{n}%" of `max`. `value={null}` keeps the engine's indeterminate text. `state="uploading"`
-#       without it keeps upstream's title shimmer.
+#       without it sweeps the title.
 #     - `Attachment` takes `muted?: boolean`, reflected as `data-muted`, which dims the media to
 #       `opacity-50` and leaves the title and description at full ink.
 #     - image media styles a nested `<img>` (`[&_img]` in place of `*:[img]`) and sizes a nested
@@ -88,7 +91,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/attachment.tsx b/attachment.tsx
-index f8ca4a8..3aaa675 100644
+index f8ca4a8..de87391 100644
 --- a/attachment.tsx
 +++ b/attachment.tsx
 @@ -1,66 +1,288 @@
@@ -444,7 +447,7 @@ index f8ca4a8..3aaa675 100644
        className={cn(
 -        "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
 -        className
-+        "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
++        "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer-live group-data-[state=uploading]/attachment:shimmer-live",
 +        parts ? "flex" : "block truncate",
 +        className,
        )}
