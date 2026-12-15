@@ -2017,7 +2017,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.173.2",
-        "integrity": "sha256-48svHH0MgXX8yAEwJkgsllc3Uhm1X+KN+CLI1Y7ODQg="
+        "integrity": "sha256-dtAj4eCqK4rUzbwPLy39jfak74C6EnZtYb3F86f4WHI="
       }
     },
     {
@@ -17284,7 +17284,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-Vdy9GuHOw5PVybYZQHPwLVjQfDXnqBYy+gkbnqlnlUc="
+        "integrity": "sha256-aFX1iweKN9hip653WoyD88sE2kt89epSAEH2MvhjqU4="
       }
     },
     {
@@ -19876,7 +19876,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.166.1",
-        "integrity": "sha256-stUgCKuXHDKWoHxIwGAmUDes1IL2I+i61DvOMKmop1A="
+        "integrity": "sha256-xl0e680kMmtG9x4x3OAzV2Dyu651yi4mxuRsr1qKwM0="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -20705,7 +20705,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-cAZJjOu+1T2pEh4eDMzjbyfZ6PDXcts1gxBBxcznj4U="
+        "integrity": "sha256-yy+qHsRrSXPqgSezJ2mcdMWjgLvYZF8yENeDz3YsAJs="
       }
     },
     {
@@ -27150,7 +27150,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-RvRl1gko34OVHxruy5sNO/e29cKq7iSy3J+b34corSQ="
+        "integrity": "sha256-1qb7gdk2lqFuJieVhyf8m8ZWDXvw12Tfk4F+PsABbzY="
       }
     },
     {

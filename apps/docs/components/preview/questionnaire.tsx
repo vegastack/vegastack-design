@@ -171,34 +171,35 @@ export function questionnaireComposition(): ReactNode {
           }
         >
           <QuestionnaireProgress />
-          <QuestionnaireItem
-            name="shape"
-            required
-            className="rounded-card border border-dashed border-border p-3"
-          >
-            <QuestionnaireTitle>
-              Which part owns which decision?
-            </QuestionnaireTitle>
-            <QuestionnaireDescription>
-              Questionnaire owns the ordered items, the active item, answers,
-              validation, progress and navigation.
-            </QuestionnaireDescription>
-            <QuestionnaireChoices>
-              <QuestionnaireChoice value="questionnaire">
-                <span className="font-medium">The Questionnaire</span>
-                <QuestionnaireChoiceDescription>
-                  Items, active item, answers, validation, progress, navigation.
-                </QuestionnaireChoiceDescription>
-              </QuestionnaireChoice>
-              <QuestionnaireChoice value="host">
-                <span className="font-medium">The page, card or dialog</span>
-                <QuestionnaireChoiceDescription>
-                  Close and cancellation, persistence, transport, branching.
-                </QuestionnaireChoiceDescription>
-              </QuestionnaireChoice>
-            </QuestionnaireChoices>
-            <QuestionnaireError />
-          </QuestionnaireItem>
+          {/* The dashed box marks the item's bounds; it is a wrapper, since a fieldset's own border
+              runs through its legend. */}
+          <div className="rounded-card border border-dashed border-border p-3">
+            <QuestionnaireItem name="shape" required>
+              <QuestionnaireTitle>
+                Which part owns which decision?
+              </QuestionnaireTitle>
+              <QuestionnaireDescription>
+                Questionnaire owns the ordered items, the active item, answers,
+                validation, progress and navigation.
+              </QuestionnaireDescription>
+              <QuestionnaireChoices>
+                <QuestionnaireChoice value="questionnaire">
+                  <span className="font-medium">The Questionnaire</span>
+                  <QuestionnaireChoiceDescription>
+                    Items, active item, answers, validation, progress,
+                    navigation.
+                  </QuestionnaireChoiceDescription>
+                </QuestionnaireChoice>
+                <QuestionnaireChoice value="host">
+                  <span className="font-medium">The page, card or dialog</span>
+                  <QuestionnaireChoiceDescription>
+                    Close and cancellation, persistence, transport, branching.
+                  </QuestionnaireChoiceDescription>
+                </QuestionnaireChoice>
+              </QuestionnaireChoices>
+              <QuestionnaireError />
+            </QuestionnaireItem>
+          </div>
           <QuestionnaireActions>
             <QuestionnaireSubmit>Confirm</QuestionnaireSubmit>
           </QuestionnaireActions>
@@ -695,10 +696,12 @@ export function questionnaireValidation(): ReactNode {
                 <QuestionnaireTitle>
                   How much detail should the answer include?
                 </QuestionnaireTitle>
-                <QuestionnaireDescription>
+                <QuestionnaireDescription className="col-span-2">
                   Choose the response depth.
                 </QuestionnaireDescription>
-                <CardAction>
+                {/* On the title's first line, and only there: the description below takes the
+                    full width. */}
+                <CardAction className="row-span-1 self-baseline">
                   <ValidationProgress />
                 </CardAction>
               </CardHeader>
@@ -730,10 +733,12 @@ export function questionnaireValidation(): ReactNode {
                 <QuestionnaireTitle>
                   Who will read the answer?
                 </QuestionnaireTitle>
-                <QuestionnaireDescription>
+                <QuestionnaireDescription className="col-span-2">
                   Public answers require complete context.
                 </QuestionnaireDescription>
-                <CardAction>
+                {/* On the title's first line, and only there: the description below takes the
+                    full width. */}
+                <CardAction className="row-span-1 self-baseline">
                   <ValidationProgress />
                 </CardAction>
               </CardHeader>
@@ -961,7 +966,12 @@ export function questionnaireResume(): ReactNode {
           </QuestionnaireItem>
 
           <QuestionnaireActions>
-            <Button type="reset" variant="outline">
+            {/* The host's own button takes the row's touch height, as Previous and Next do. */}
+            <Button
+              type="reset"
+              variant="outline"
+              className="min-h-11 sm:min-h-0"
+            >
               Reset changes
             </Button>
             <QuestionnairePrevious />
@@ -1459,10 +1469,15 @@ export function questionnaireCard(): ReactNode {
                 >
                   What should the agent work on?
                 </QuestionnaireTitle>
-                <QuestionnaireDescription render={<CardDescription />}>
+                <QuestionnaireDescription
+                  render={<CardDescription />}
+                  className="col-span-2"
+                >
                   Choose the task that should be handled next.
                 </QuestionnaireDescription>
-                <CardAction>
+                {/* On the title's first line, and only there: the description below takes the
+                    full width. */}
+                <CardAction className="row-span-1 self-baseline">
                   <QuestionnaireProgress />
                 </CardAction>
               </CardHeader>
@@ -1494,10 +1509,15 @@ export function questionnaireCard(): ReactNode {
                 >
                   What should the final handoff include?
                 </QuestionnaireTitle>
-                <QuestionnaireDescription render={<CardDescription />}>
+                <QuestionnaireDescription
+                  render={<CardDescription />}
+                  className="col-span-2"
+                >
                   Pick the level of detail needed for review.
                 </QuestionnaireDescription>
-                <CardAction>
+                {/* On the title's first line, and only there: the description below takes the
+                    full width. */}
+                <CardAction className="row-span-1 self-baseline">
                   <QuestionnaireProgress />
                 </CardAction>
               </CardHeader>
@@ -1743,10 +1763,11 @@ export function questionnaireUnstyled(): ReactNode {
                 >
                   {/* The real control: one input stretched over the row, exactly the shape the
                       styled recipe uses. Every class here is this example's own. */}
-                  <QuestionnairePrimitive.ChoiceInput className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" />
+                  <QuestionnairePrimitive.ChoiceInput className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" />
+                  {/* The dot is the choice's only cue, so it takes the control boundary (FOC-17). */}
                   <span
                     aria-hidden="true"
-                    className="size-3 rounded-full border border-border bg-transparent"
+                    className="size-4 shrink-0 rounded-full border border-control-boundary bg-transparent peer-checked:border-5 peer-checked:border-primary"
                   />
                   <QuestionnairePrimitive.ChoiceLabel className="has-[+*]:min-w-0">
                     {label}

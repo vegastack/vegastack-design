@@ -74,7 +74,7 @@ export function kpiCardChange(): ReactNode {
           asOf="02:10"
         />
         <KpiCard
-          label="Estimated"
+          label="Storage used"
           value="4.82"
           unit="GB"
           delta={{
@@ -86,14 +86,14 @@ export function kpiCardChange(): ReactNode {
           asOf="02:40"
         />
         <KpiCard
-          label="No comparison"
+          label="Active spaces"
           value="15"
           unit="of 22"
           notice="No comparison before 2 Dec"
           basis="measured"
         />
         <KpiCard
-          label="Too little data"
+          label="Helpful"
           value={null}
           empty="Too few views"
           basis="measured"
@@ -141,30 +141,42 @@ export function kpiCardGrid(): ReactNode {
   );
 }
 
-/** Tone by threshold: the value and the spark take the status family; words still carry it. */
+/**
+ * Tone by threshold: a status glyph beside the label, or before the notice when there is one. The
+ * value stays ink and the sparkline keeps the metric's hue.
+ */
 export function kpiCardTones(): ReactNode {
   return (
     <Wrapper className="items-start gap-3">
       <KpiCard
-        className="w-48"
-        label="Success"
+        className="w-56"
+        label="Success rate"
+        metric="successful-runs"
         value="98%"
         tone="success"
         spark={[96, 97, 98, 98]}
       />
       <KpiCard
-        className="w-48"
-        label="Success"
+        className="w-56"
+        label="Allowance used"
+        metric="allowance"
         value="84%"
         tone="warning"
-        spark={[92, 90, 87, 84]}
+        notice="Resets on 1 Jan"
       />
       <KpiCard
-        className="w-48"
-        label="Success"
-        value="61%"
+        className="w-56"
+        label="Error rate"
+        metric="error-rate"
+        value="12%"
         tone="danger"
-        spark={[80, 72, 66, 61]}
+        delta={{
+          text: "↑ 4 pts",
+          vs: "vs previous",
+          direction: "up",
+          goodDirection: "down",
+        }}
+        spark={[4, 6, 7, 9, 12]}
       />
     </Wrapper>
   );
@@ -173,24 +185,26 @@ export function kpiCardTones(): ReactNode {
 /** Edge cases: a long label, a big value, no value, and a narrow container. */
 export function kpiCardEdges(): ReactNode {
   return (
-    <Wrapper className="items-start gap-3">
-      <KpiCard
-        className="w-40"
-        label="Median time to decide on an approval request"
-        value="1 h 12 min"
-      />
-      <KpiCard
-        className="w-40"
-        label="Tokens"
-        value="1,284,903,112"
-        series={3}
-      />
-      <KpiCard
-        className="w-40"
-        label="Helpful"
-        value={null}
-        empty="Needs 5 ratings"
-      />
+    <Wrapper className="flex-col items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
+        <KpiCard
+          className="w-40"
+          label="Median time to decide on an approval request"
+          value="1 h 12 min"
+        />
+        <KpiCard
+          className="w-40"
+          label="Tokens"
+          value="1,284,903,112"
+          series={3}
+        />
+        <KpiCard
+          className="w-40"
+          label="Helpful"
+          value={null}
+          empty="Needs 5 ratings"
+        />
+      </div>
       <div className="w-36">
         <KpiGrid>
           <KpiCard label="Runs" value="12" />

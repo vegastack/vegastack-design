@@ -44,7 +44,9 @@ Each value is **one row**: the input, with the kind (Mobile, Work…) and the pr
 its end, then ⋯ (R11). The kind is a compact select inside the field, like the phone field's
 country; the primary row reads "Mobile · Primary" in the same control, and with no kinds a quiet
 "Primary" sits there instead. Pass the `end` that `renderValue` hands you to the input's `end` prop
-(`PhoneInput`, `EmailInput` and `DomainInput` take it). Primary is a state, not a control: the
+(`PhoneInput`, `EmailInput` and `DomainInput` take it). In a field narrower than 20rem the value
+needs that room, so the kind moves to its own line under the input, never cutting the number.
+Primary is a state, not a control: the
 primary is drawn first, a single value is primary implicitly and shows none, and every other row has
 Make primary in its ⋯. Make primary and Remove sit in each row's ⋯ menu; "Add phone" adds a row.
 With no values one empty row is there, ready for typing (`onAdd` is called),

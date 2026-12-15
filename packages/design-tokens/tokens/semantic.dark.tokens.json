@@ -424,7 +424,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.696, 0.17, 162.48],
+      "components": [0.74, 0.13, 185],
       "alpha": 1
     }
   },
@@ -719,7 +719,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.72, 0.15, 117],
+      "components": [0.78, 0.19, 128],
       "alpha": 1
     }
   },
@@ -727,7 +727,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.275, 0.05, 117],
+      "components": [0.275, 0.05, 128],
       "alpha": 1
     }
   },
@@ -735,7 +735,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.75, 0.13, 117],
+      "components": [0.8, 0.17, 128],
       "alpha": 1
     }
   },

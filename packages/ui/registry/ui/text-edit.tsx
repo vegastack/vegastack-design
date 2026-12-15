@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-cAZJjOu+1T2pEh4eDMzjbyfZ6PDXcts1gxBBxcznj4U=
+// @vegastack text-edit@0.170.0 sha256-yy+qHsRrSXPqgSezJ2mcdMWjgLvYZF8yENeDz3YsAJs=
 
 "use client";
 
@@ -733,7 +733,7 @@ export interface TextEditCollaboration {
  * The editor surface (ProseMirror's `.tiptap` root) wears the shared `prose` recipe — the SAME
  * string `MarkdownView` puts on its root — so edited and rendered markdown are one typography.
  * Added here: no outline, no border and NO fill in any state — the caret is the focus cue
- * (`data-focus-cue="caret"`); the placeholder as a faint zero-height pseudo-element (no reflow on
+ * (`data-focus-cue="caret"`); the placeholder as a muted zero-height pseudo-element (the field placeholder ink, AA on the page) (no reflow on
  * the first keystroke), which becomes the "Type / for commands" hint while focused; the table
  * scroll box, the selected-cell wash and the column-resize line; and the selected-node wash
  * `MarkdownView` has no equivalent of.
@@ -743,7 +743,7 @@ const editorBaseClassName = cn(
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
-  "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground/60 [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+  "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   "[&_.tableWrapper]:my-2 [&_.tableWrapper]:w-full [&_.tableWrapper]:max-w-full [&_.tableWrapper]:overflow-x-auto [&_.selectedCell]:bg-accent",
   // A wide table fades at an edge with more beyond it (24px), like `MarkdownView`'s. CSS only —
   // scroll-driven, so nothing writes to the editable DOM ProseMirror watches; a browser without
@@ -766,7 +766,7 @@ const editorBaseClassName = cn(
   // shows its outline instead (the image node view).
   "[&_.ProseMirror-selectednode:not([data-slot=text-edit-image-node])]:rounded-inline [&_.ProseMirror-selectednode:not([data-slot=text-edit-image-node])]:bg-accent",
   // An empty toggle title or body shows its hint (the Placeholder extension's `is-empty`).
-  "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:pointer-events-none [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:float-start [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:h-0 [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:text-muted-foreground/60 [&_[data-slot=toggle-content]>[data-node-view-content-react]>[data-slot=toggle-summary].is-empty]:before:content-[attr(data-placeholder)] [&_[data-slot=toggle-content]>[data-node-view-content-react]>p.is-empty]:before:content-['Empty_toggle._Type_or_press_/_for_commands']",
+  "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:pointer-events-none [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:float-start [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:h-0 [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:text-muted-foreground [&_[data-slot=toggle-content]>[data-node-view-content-react]>[data-slot=toggle-summary].is-empty]:before:content-[attr(data-placeholder)] [&_[data-slot=toggle-content]>[data-node-view-content-react]>p.is-empty]:before:content-['Empty_toggle._Type_or_press_/_for_commands']",
 );
 
 /**
