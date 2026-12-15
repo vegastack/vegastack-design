@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71302
-      sha256: "7b549568569ee79c6a4d075b418aeac0868067d0d74e527e45c00bd3833387a0"
+      bytes: 71293
+      sha256: "e4450879a53140a4681f120f9fefe64cf927fe07c5540384afb688d808009e3e"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36051
-      sha256: "94d9282928de1346d743e80724ec72622822e6a525ea39225e87f7521e0d3e48"
+      bytes: 36045
+      sha256: "b90233408d93dd2447f96eeffd2df769a6da6f510fa6ed256f8f5d5a56b113d2"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -75,7 +75,7 @@ themes:
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-3:
       type: "color"
-      value: "oklch(0.398 0.07 227.39)"
+      value: "oklch(0.55 0.12 222)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-4:
       type: "color"
@@ -91,7 +91,7 @@ themes:
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-7:
       type: "color"
-      value: "oklch(0.598 0.127 104.2)"
+      value: "oklch(0.56 0.2 315)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-8:
       type: "color"
@@ -982,7 +982,7 @@ themes:
       value: "oklch(0.696 0.17 162.48)"
     chart-3:
       type: "color"
-      value: "oklch(0.769 0.188 70.08)"
+      value: "oklch(0.75 0.12 222)"
     chart-4:
       type: "color"
       value: "oklch(0.75 0.183 55.93)"
@@ -994,7 +994,7 @@ themes:
       value: "oklch(0.69 0.21 25)"
     chart-7:
       type: "color"
-      value: "oklch(0.72 0.15 103.9)"
+      value: "oklch(0.72 0.17 315)"
     chart-8:
       type: "color"
       value: "oklch(0.72 0.13 256)"
