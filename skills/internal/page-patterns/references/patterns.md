@@ -62,6 +62,14 @@ with starters; filtered-empty says "No {things} match" with Clear filters; failu
   operation"; a bare URL field first with no detection; full-width empty fields with no examples;
   the primary floating at the bottom-right with no context.
 
+## Proposed changes (Inbox Confirm, AI suggestions)
+
+The detail shows **the thing proposed**: the suggested task with its title, owner, due date and
+source, the field values an agent wants to set, the rows to import. Then the canonical pair:
+**Confirm** (the primary; it creates or applies) and **Dismiss** (a ghost beside it). Discuss and
+Snooze are secondary. Several proposals: each row carries its own Confirm · Dismiss plus a
+"Confirm all" primary. Never Approve, Reject, Skip, Discard or a "Create task" verb for this.
+
 ## Empty tiers (L8, L27)
 
 - **Tier 1** — a whole view with nothing yet: `EmptyHero`.
