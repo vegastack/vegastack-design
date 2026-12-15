@@ -84,8 +84,11 @@ Tiles in one row tell one story, so they share one set of rules:
   (people, tasks done), `"down"` (failures, cost, latency) or `"none"` (storage, a count with no
   better way). A move the right way is green, the wrong way red, and `"none"` or no change
   (`direction: "flat"`) is always neutral: "No change" is never red.
-- **One sparkline hue.** Every spark is `chart-single` unless the measure has its own series hue
-  that its charts use too (`series`); never a different hue per tile.
+- **Each metric in its own hue (R8).** Give every analytics tile a `metric` key: a swatch before the
+  label and the sparkline take that metric's identity hue (`metricTone`), the same as its charts
+  and its tiles on every other page. The hue says _which metric_, never good or bad: the delta's
+  `goodDirection` alone carries that, and a status `tone` still wins for the sparkline. A tile with
+  no `metric` keeps the one neutral ink (`chart-single`).
 - **One freshness rule.** The page states when its numbers were counted, once. A tile states
   `asOf` only when its own number is a snapshot taken at another time (storage counted overnight),
   always on its last line, after the basis badge.

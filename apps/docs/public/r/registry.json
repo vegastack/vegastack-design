@@ -2054,7 +2054,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-WhZPtTP9gAeofMurA+UYzebl7ZECIWmlQDu1kac9PSw="
+        "integrity": "sha256-q1IcHg8UCfaQ/qKpAZna5bZATzSYIC9lGtv/tlKmuYI="
       }
     },
     {
@@ -3041,7 +3041,7 @@
         "version": "0.158.2",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-XEAYdGtnDDCiqtpjl2eywKm+gHSDahq9oY+EnH3+hTM="
+        "integrity": "sha256-P53bR9kWI/kQ1BElBjMk0q3HLVVP+A86nAP+2m4+GOg="
       }
     },
     {
@@ -3100,7 +3100,7 @@
         "version": "0.166.1",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-mGwF8RqQUmaz9ayiD0L4+w8efB8hMux2PB/7SqoRows="
+        "integrity": "sha256-2BCFz6JpYIK/0vIoNvPngs9sJJ7KtqbHv2McafMRsYQ="
       }
     },
     {
@@ -18639,7 +18639,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-EGYSB2IQqeLgMFwqQf7KrQfkCHHyh5a5DB0yyCCEHcg="
+        "integrity": "sha256-Nw0M+KpsKGRLILeMQd9cq6fN3X7yvAZsypMNlHqELEE="
       }
     },
     {
@@ -19400,7 +19400,8 @@
         "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/chart-tones"
       ],
       "files": [
         {
@@ -19453,7 +19454,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-cE7drTNwqSps4hcRDp6DoSApB8BxaX+0bCgRjq0Fqaw="
+        "integrity": "sha256-iBCHv/cRgfxyJSGncjjlR2EUOyyu2PYYAluohyaeS7A="
       }
     },
     {
@@ -19817,11 +19818,12 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-uFGV6m5kza5ni7gBeBzKdqPYa1XGF4bGIiME7k3xBqs="
+        "integrity": "sha256-XlZZY8U4a7g59wBvHd2uEv4qGNW2cNdf3Ad7kU1tfRg="
       },
       "registryDependencies": [
         "@vegastack/skeleton",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -19847,7 +19849,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.166.1",
-        "integrity": "sha256-0xT6ChGeFCjSLLgNZLLqNeXL/Xrc0KMsQWRDWcqs1VU="
+        "integrity": "sha256-tPZTivWtU1H61+Zq2lcDUTQ+oAblLVskYEY9wVSrQs8="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19856,7 +19858,8 @@
         "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat"
+        "@vegastack/stat",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -20483,7 +20486,7 @@
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
         "version": "0.172.1",
-        "integrity": "sha256-X7YPnQnz5qPexmz/P1g6cufqeiiKh8bftOGpg74PzyM="
+        "integrity": "sha256-REmrmO9sadBgzxGNjZ4S492Jm8UNpiWwWgaa6sPfeRE="
       }
     },
     {
@@ -21806,7 +21809,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-WptIz9/flPYZLlZxAobdhCPlKBjyqEcYzWBAP/sXEvA="
+        "integrity": "sha256-JxqzZPNw/txb1Fn/sQZNBCRvBvapKBn8dH+HxNCxxSM="
       }
     },
     {
@@ -27022,7 +27025,7 @@
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-pHuJkrlBsX/6U25tH4oJ5dc1V30pLrVgdzGpFWKiQns="
+        "integrity": "sha256-vFV+JX1zjJqFTC7EelaQrqA9yTfN2uujw0CKwXCv1k0="
       }
     },
     {
@@ -27039,7 +27042,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -27052,7 +27056,7 @@
         "whenToUse": "Entering an email address — a contact's emails, a form, a table's email field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-XyrawS9xIIIWvVYd46LL/pSvfww6VdlnRyJkDp2SfJQ="
+        "integrity": "sha256-1HIA4IBFoJt3qPoCFKR6vGd2qM4HGlnH2DtSLSDpHIk="
       }
     },
     {
@@ -27069,7 +27073,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -27082,7 +27087,7 @@
         "whenToUse": "A company's domains, or any field that stores a bare domain.",
         "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
         "version": "0.166.1",
-        "integrity": "sha256-TgtFSdfxcP7P0wTL+VC0OigbOZXyT+32RP77fXnvnbE="
+        "integrity": "sha256-1zYzVxnbbYsgxrmXv/GoCz3GgtHfszBBdQSF6rZq9D4="
       }
     },
     {
@@ -27099,10 +27104,10 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -27115,7 +27120,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-vpSwUnPB0K3VRULQyTzKblSZ6pUzI/GXhkzyPge+03U="
+        "integrity": "sha256-n63CnZpKadypzGQnaUpQWNQFrPWIO68q8vywaFb4rcE="
       }
     },
     {

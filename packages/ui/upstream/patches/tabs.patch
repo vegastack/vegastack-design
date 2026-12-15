@@ -5,6 +5,11 @@
 #     too (it was `visible`), so a list wider than its column scrolls with an edge fade.
 #   BRD-14 (Regent operator 2026-12-15, polish L1): the dark segmented thumb is tone only — the
 #     active trigger's and the indicator's `dark:border-input` outline is dropped.
+#   BRD-14 amended (R9, Regent operator 2026-12-15: "line tabs keep their line … segmented tabs keep
+#     their track"): `line` keeps a full-width 1px `border-border` baseline (horizontal: the list is
+#     `w-full`, `border-b`; vertical: `border-e`) and the 2px active line sits on it (inside the scroll box, so never clipped);
+#     the segmented track is `bg-state-tile` (it steps from every tone by the gated minimum), not
+#     upstream's `bg-muted`, which melts into a `surface` in light.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): one sliding indicator: `TabsIndicator` (Base
 #     UI's `Tabs.Indicator`, `renderBeforeHydration`) is rendered first in every `TabsList` (the fold
 #     list too) and moves on `motion-indicator` over `--active-tab-*`; `default` draws the segmented
@@ -88,7 +93,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/tabs.tsx b/tabs.tsx
-index c3262d3..e51991a 100644
+index c3262d3..feb992a 100644
 --- a/tabs.tsx
 +++ b/tabs.tsx
 @@ -1,8 +1,19 @@
@@ -115,7 +120,7 @@ index c3262d3..e51991a 100644
  
  function Tabs({
    className,
-@@ -13,69 +24,403 @@ function Tabs({
+@@ -13,69 +24,406 @@ function Tabs({
      <TabsPrimitive.Root
        data-slot="tabs"
        data-orientation={orientation}
@@ -139,9 +144,12 @@ index c3262d3..e51991a 100644
        variant: {
 -        default: "bg-muted",
 -        line: "gap-1 bg-transparent",
++        // R9: the segmented track stays visible on every tone (`state-tile` steps from canvas,
++        // surface and raised by the gated minimum); the sliding thumb rides on it.
 +        default:
-+          "bg-muted p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
-+        line: "gap-1 bg-transparent p-[3px] [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
++          "bg-state-tile p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
++        // R9: an underline list keeps its full-width 1px baseline; the active line rides on it.
++        line: "gap-1 border-border bg-transparent p-[3px] group-not-data-vertical/tabs:w-full group-not-data-vertical/tabs:justify-start group-not-data-vertical/tabs:border-b group-data-vertical/tabs:border-e [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
 +      },
 +      size: {
 +        default: "",

@@ -55,7 +55,10 @@ Tabs
 ### Line
 
 Use the `variant="line"` prop on `TabsList` for a line style. The default is `variant="default"`,
-the grey segmented track (`rounded-control`, its triggers `rounded-segment`) — the two are the whole variant set.
+the segmented track (`rounded-control`, its triggers `rounded-segment`) — the two are the whole variant set.
+Each keeps its defining line (R9): a line list draws a full-width 1px baseline with the active line
+sitting on it, and the segmented track (`bg-state-tile`) stays visible on every surface tone, the
+sliding thumb riding on it.
 
 <ComponentPreview name="tabsLine" file="components/preview/tabs.tsx" />
 
@@ -376,6 +379,9 @@ Upstream's file plus `packages/ui/upstream/patches/tabs.patch`. Every hunk:
   that is not vertical, so a route list with no `data-orientation` scrolls too. Widened (MK,
   29-10-2026): `overflow="menu"` folds the list into one dropdown when it does not fit, measured by
   `useOverflowFold`.
+- **BRD-14 (R9)** — a `line` list keeps a full-width 1px `border-border` baseline (`border-b`, or
+  `border-e` when vertical) under its active line; the segmented track is `bg-state-tile` rather
+  than `bg-muted`, so it reads on `canvas`, `surface` and `raised` alike.
 - **MOT-16** — one sliding indicator (`TabsIndicator`, rendered first in every list, the fold list
   too) replaces the trigger's own active fill, shadow and fading `after:` line, which stays only as
   the no-indicator fallback; the list is `relative` so the indicator measures against it, and the

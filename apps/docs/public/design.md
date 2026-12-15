@@ -1877,8 +1877,9 @@ layer — see `docs/MIGRATING-SHADCN-RESET.md`.
 VegaStack is the operating system a business runs its work on, with AI agents as teammates; the
 interface is **calm** (people spend their day in it), **precise** (it holds a company's facts) and
 **alive** (agents work inside it). Three moves carry that (Regent operator, polish program,
-2026-12-15): **depth from tone, not lines** (BRD-14) — surfaces separate by shade and space, and
-borders survive only where they draw structure a person scans; **type with a voice** (TYP-22) — Geist
+2026-12-15): **depth from tone, edge or border, chosen** (BRD-14, amended by R1) — surfaces separate
+by shade and space first, and a border is chosen wherever it separates best, never left out where
+surfaces would melt; **type with a voice** (TYP-22) — Geist
 Sans does the work, Geist Serif speaks for the person and the outcome, Geist Mono carries ids and
 code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) — things move only
 when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
@@ -2201,6 +2202,14 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
   targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
   `design-lint`'s `no-surface-ring` keeps the ring from returning.
+- **Tone, edge or border, chosen** (BRD-14 amended by the operator's R1, 2026-12-15: "borders are
+  not banned, they are chosen … never none where the surfaces would melt") — each surface separates
+  by whichever works best on its ground: **tone** where the step is ΔL ≥ 0.03 and the surface is a
+  calm block; **edge** (`data-surface`) where the step is smaller and the surface is one quiet block;
+  **border** where a person must read the boundary at a glance (a grey surface holding controls on a
+  white page, tables, inputs, floating surfaces, a sticky bar under scroll). One means per boundary,
+  never edge plus border; a component's defining line (a tab baseline, a segmented track, an input
+  border) is never removed (R9). Foundation: Elevation › Tone, edge or border.
 - **Surface steps** (BRD-14 amended, 2026-12-15) — every adjacent tone pair is measured in OKLCH
   lightness by `contrast-check`, both themes, all seven accents: ΔL 0.03 separates by tone alone;
   below it a resting surface draws `--surface-edge` (6% light, 4% dark, a 1px outline that

@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.166.1 sha256-0xT6ChGeFCjSLLgNZLLqNeXL/Xrc0KMsQWRDWcqs1VU=
+// @vegastack kpi-card@0.166.1 sha256-tPZTivWtU1H61+Zq2lcDUTQ+oAblLVskYEY9wVSrQs8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -17,6 +17,7 @@ import {
   StatValue,
   type StatGoodDirection,
 } from "@/components/ui/stat";
+import { metricSlot } from "@/lib/chart-tones";
 
 /* ------------------------------------------------------------------------------------------------
  * KpiCard — one dashboard KPI tile: a `Stat size="lg"` inside the `Card` chrome, with an optional
@@ -95,9 +96,16 @@ export interface KpiCardProps extends Omit<
    */
   tone?: KpiCardTone;
   /**
-   * The palette hue of a measure that has its own series colour in its charts (tokens, cost), so
-   * its sparkline matches them. Leave it out otherwise: every sparkline is `chart-single`, one hue
-   * for every tile in a row, never a hue per tile. A `tone` other than `neutral` wins.
+   * The metric's stable key ("revenue", "runs", "open-deals"): its identity hue (R8, `metricTone`,
+   * the same in every tile and chart across the app) inks the sparkline and a swatch before the
+   * label. Give every analytics tile one; the label may change, the key does not. A `tone` other
+   * than `neutral` wins for the sparkline (a status), the swatch still names the metric.
+   * @default undefined
+   */
+  metric?: string;
+  /**
+   * A palette slot set by hand, for a measure whose charts already fix it. Prefer `metric`, which
+   * derives the slot; this wins over it when both are given.
    * @default undefined
    */
   series?: KpiCardSeries;
@@ -129,7 +137,7 @@ export interface KpiCardProps extends Omit<
   /**
    * A trend for the sparkline beside the value, one point per period (only the last 120 are drawn).
    * It draws only when at least 3 points hold data (non-zero) — fewer reads as a flat line and a
-   * cliff, not a trend — as a line over a soft area, from zero, in the tile's tone or series.
+   * cliff, not a trend — as a line over a soft area, from zero, in the tile's tone or its metric's hue.
    * Decorative; the value and delta carry the meaning.
    * @default undefined
    */
@@ -168,11 +176,21 @@ const VALUE_TONE: Record<KpiCardTone, string | undefined> = {
   danger: "text-destructive-text",
 };
 
-/** The sparkline's ink (`currentColor`): the tone's fill, else the series hue, else one ink. */
+/** The sparkline's ink (`currentColor`): the tone's fill, else the metric's hue, else one ink. */
 const SPARK_TONE: Record<Exclude<KpiCardTone, "neutral">, string> = {
   success: "text-success",
   warning: "text-warning",
   danger: "text-destructive",
+};
+const SWATCH_SERIES: Record<KpiCardSeries, string> = {
+  1: "bg-chart-1",
+  2: "bg-chart-2",
+  3: "bg-chart-3",
+  4: "bg-chart-4",
+  5: "bg-chart-5",
+  6: "bg-chart-6",
+  7: "bg-chart-7",
+  8: "bg-chart-8",
 };
 const SPARK_SERIES: Record<KpiCardSeries, string> = {
   1: "text-chart-1",
@@ -314,6 +332,7 @@ export function KpiCard({
   empty,
   tone = "neutral",
   series,
+  metric,
   range,
   delta,
   notice,
@@ -406,11 +425,14 @@ export function KpiCard({
       } as object)
     : null;
 
+  // R8: a metric carries its identity hue; a status tone wins; nothing named falls back to one ink.
+  const slot =
+    series ?? (metric ? (metricSlot(metric) as KpiCardSeries) : undefined);
   const sparkInk =
     tone !== "neutral"
       ? SPARK_TONE[tone]
-      : series
-        ? SPARK_SERIES[series]
+      : slot
+        ? SPARK_SERIES[slot]
         : "text-chart-single";
 
   return (
@@ -439,6 +461,16 @@ export function KpiCard({
               part,
             )}
           >
+            {slot ? (
+              <span
+                aria-hidden="true"
+                data-slot="kpi-card-swatch"
+                className={cn(
+                  "me-1.5 inline-block size-2 rounded-full align-middle",
+                  SWATCH_SERIES[slot],
+                )}
+              />
+            ) : null}
             <StatLabel
               id={`${id}-label`}
               className="inline text-sm font-normal"

@@ -1,11 +1,13 @@
 ---
 title: Elevation
-description: Depth from tone, not lines — three measured surface steps, an edge by rule where tone is too small, two levels of nesting, and shadow only for what floats.
+description: Tone, edge or border, chosen per surface — three measured steps, the separator that works best, two levels of nesting, shadow only for what floats.
 audience: public
 ---
 
-Surfaces separate by **tone and space**, not by lines (decision **BRD-14**, 15-12-2026, amending
-BRD-1 for resting surfaces). Each theme has three tonal steps; a surface sits one step off its
+Surfaces separate by **tone, edge or border — whichever separates best for that surface**
+(decision **BRD-14**, 15-12-2026, amending BRD-1 for resting surfaces; amended the same day by the
+operator's R1: "a grey surface on a white page may carry a border; borders are not banned, they are
+chosen … never none where the surfaces would melt"). Each theme has three tonal steps; a surface sits one step off its
 parent, and shadow means a surface genuinely floats above the page. Every step is **measured**:
 `tooling/contrast-check.mjs` fails the build when two adjacent tones melt into each other, in both
 themes and all seven accents (BRD-14 amended, 15-12-2026, after the operator's "when you're going
@@ -83,26 +85,36 @@ their own structural border (`data-surface="docked"`, `overlay`, `sheet`, `side`
   dont="Put a bg-card box inside a bg-card card, or a third tinted box inside a nested one."
 />
 
-## Where borders stay
+## Tone, edge or border: choose per surface
 
-A border is structure a person scans, never decoration. It stays on:
+Every surface separates from what is under it by one of three means. Pick the one that separates
+best **for that surface on that ground**; never pick none where the two tones would melt (R1).
 
-- **Inputs** and their focus (the text-entry border darkens to `border-input-focus`, FOC-14).
-- **Tables**: row hairlines, and column lines where a grid asks for them.
-- **Floating surfaces**: dialogs, sheets, popovers, menus, tooltips and toasts keep a 1px hairline
-  under their shadow (`border-border`, or `border-popover-border` on a popup).
-- **A sticky bar once content scrolls under it**: the edge appears when it detaches, not at rest.
-- **Drop targets and placeholders**: a dashed edge says "put something here".
+| Means      | What draws it                                          | Choose it when                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tone**   | the next step (`bg-card`, `bg-raised`), ΔL ≥ 0.03      | The pair already steps by 0.03 (dark's card on the page), the surface is large and calm (a panel, a section box, a settings group), and rows inside part by space and hover fill      |
+| **Edge**   | `data-surface` → `--surface-edge`, a faint 1px outline | The tone step is under 0.03 (light's card on white) and the surface should still read as one quiet block: cards in a grid, list containers, side panels                               |
+| **Border** | `border border-border` (or the part's own hairline)    | The surface must be read as a bounded thing at a glance: a grey surface on a white page that holds controls, a table, a grid of choices, a tab strip's baseline, any floating surface |
 
-It goes from everything else. A card, panel, list container, side panel, settings group, block
-view or section box has **no border**: it is `bg-card` on the canvas with `data-surface`, whose faint
-edge belongs to the surface. Rows inside it separate by spacing and their hover fill, not dividers.
-`Card variant="outline"` is the one bordered, tone-less card, for the rare card that sits on its
-own surface step and needs an edge to read.
+Rules that hold whichever you pick:
+
+- **A border is chosen, not default.** Use it where a person scans the boundary (inputs and their
+  focus, tables, floating surfaces, a sticky bar once content scrolls under it, dashed drop
+  targets), or where tone and edge leave the surface hard to see (a grey box on white that holds
+  actions). It is `border-border`, 1px, never a colour, never doubled with an edge.
+- **A component's defining line is never removed** (R9): an underline tab strip keeps its baseline
+  and active line; a segmented control keeps its track; an input keeps its border.
+- **One means per boundary.** Tone plus edge is the resting default; tone plus border replaces the
+  edge (`Card variant="outline"`, or a bordered surface with no `data-surface`); never edge plus
+  border.
+- **Rows still part by space.** Inside a surface, rows separate by spacing and their hover fill;
+  dividers only in tables and where a list is a grid people scan across.
+- **Judge it in context.** If, in either theme or any accent, you cannot see where a surface ends,
+  it fails (craft-review C23), whatever the design intended.
 
 <DoDont
-  do="Put a resting card or panel on bg-card with data-surface and no border, and let rows separate by space and their hover fill."
-  dont="Draw border-border around a resting card, panel or list, or add divide-y between rows for decoration."
+  do="Pick tone, edge or border per surface: a card grid on its edge, a grey actions box on white with a border, a dark panel by tone alone."
+  dont="Strip every border for the look, leaving a grey surface that melts into the page, or draw a border and an edge on the same box."
 />
 
 ## Shadow

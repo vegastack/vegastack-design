@@ -12,6 +12,7 @@ export function kpiCard(): ReactNode {
       <KpiCard
         className="w-60"
         label="Hours recorded"
+        metric="hours-recorded"
         value="9.6"
         unit="h"
         hint="Meeting and clip recording time in the range."
@@ -45,7 +46,7 @@ export function kpiCardChange(): ReactNode {
           }}
           basis="measured"
           asOf="02:10"
-          series={1}
+          metric="new-companies"
           spark={[2, 7, 5, 10, 7]}
         />
         <KpiCard
@@ -108,12 +109,14 @@ export function kpiCardGrid(): ReactNode {
       <KpiGrid className="w-full">
         <KpiCard
           label="Runs"
+          metric="runs"
           value="1,284"
           delta={{ text: "↑ 12%", direction: "up", goodDirection: "up" }}
           spark={TREND}
         />
         <KpiCard
           label="Success"
+          metric="success-rate"
           value="97.8%"
           tone="success"
           delta={{ text: "No change", direction: "flat" }}
@@ -122,11 +125,11 @@ export function kpiCardGrid(): ReactNode {
         <KpiCard
           label="Provider cost"
           value="$41.20"
-          series={2}
+          metric="cost"
           delta={{ text: "↓ 8%", direction: "down", goodDirection: "down" }}
           spark={[52, 49, 47, 46, 44, 43, 41]}
         />
-        <KpiCard label="Median run" value="4.2 s" />
+        <KpiCard label="Median run" metric="median-run" value="4.2 s" />
       </KpiGrid>
       <KpiGrid className="w-full">
         <KpiCard label="Slowest runs (p95)" value="12 s" />
@@ -279,6 +282,7 @@ export function kpiCardDashboard(): ReactNode {
         />
         <KpiCard
           label="Hours recorded"
+          metric="hours-recorded"
           value="10.2"
           unit="h"
           delta={{

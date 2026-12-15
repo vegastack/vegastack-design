@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.173.0 sha256-WhZPtTP9gAeofMurA+UYzebl7ZECIWmlQDu1kac9PSw=
+// @vegastack status-group-editor@0.173.0 sha256-q1IcHg8UCfaQ/qKpAZna5bZATzSYIC9lGtv/tlKmuYI=
 
 "use client";
 
@@ -47,7 +47,8 @@ on create" for each binding that points at it, "Reserved" in a `single` group, t
 deactivated or merged. A group keeps at least one status (its last one's Delete is disabled); a
 `single` group (Triage) holds exactly one: no Add, no Delete. "Defaults" binds the list's moments
 (create, start, review, complete, cancel) to a status: a panel beside the groups when the editor is
-48rem wide or more, under them when it is narrower.
+42rem wide or more (a card like the groups), under them when it is narrower. No indent before a
+status glyph: the grip hangs in the group card's start padding.
 
 `StatusDeleteDialog` is the delete step: where the status's records move (same group) and, for each
 binding that points at it, the status that takes its place.
@@ -277,7 +278,8 @@ export function StatusGroupEditor({
         className={cn(
           "flex flex-col gap-6",
           hasBindings &&
-            "@3xl/status-group-editor:grid @3xl/status-group-editor:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] @3xl/status-group-editor:items-start",
+            // Defaults sit beside the groups from 42rem, below them under it.
+            "@2xl/status-group-editor:grid @2xl/status-group-editor:grid-cols-[minmax(0,1fr)_minmax(15rem,18rem)] @2xl/status-group-editor:items-start @2xl/status-group-editor:gap-3",
         )}
       >
         <div className="flex min-w-0 flex-col gap-3">
@@ -290,9 +292,11 @@ export function StatusGroupEditor({
                 data-slot="status-group-editor-group"
                 data-group={group.key}
                 data-surface=""
-                className="flex flex-col gap-1 rounded-card bg-card p-2"
+                // No indent before the status glyph: the grip hangs in the card's start padding
+                // (shown on hover or focus), so the glyph lines up under the group's name.
+                className="flex flex-col gap-1 rounded-card bg-card py-2 ps-7 pe-2 [&_[data-slot=sortable-list-handle]]:absolute [&_[data-slot=sortable-list-handle]]:-start-6 [&_[data-slot=sortable-list-handle]]:size-6 [&_[data-slot=sortable-list-handle-spacer]]:hidden [&_[data-slot=sortable-list-item]]:relative"
               >
-                <div className="flex min-h-8 items-center justify-between gap-2 px-1">
+                <div className="flex min-h-8 items-center justify-between gap-2 ps-1.5">
                   <h3 id={headingId} className="text-sm font-semibold">
                     {group.label}
                   </h3>
@@ -361,11 +365,13 @@ export function StatusGroupEditor({
           <section
             aria-labelledby={`${uid}-defaults`}
             data-slot="status-group-editor-defaults"
-            className="flex flex-col @3xl/status-group-editor:sticky @3xl/status-group-editor:top-4"
+            data-surface=""
+            // The same card as a group, so the two columns read as one settings page.
+            className="flex flex-col gap-1 rounded-card bg-card p-2 @2xl/status-group-editor:sticky @2xl/status-group-editor:top-4"
           >
             <h3
               id={`${uid}-defaults`}
-              className="flex min-h-8 items-center text-sm font-semibold"
+              className="flex min-h-8 items-center px-1 text-sm font-semibold"
             >
               {labels.defaults}
             </h3>
@@ -375,9 +381,12 @@ export function StatusGroupEditor({
                 <div
                   key={binding.key}
                   data-slot="status-group-editor-binding"
-                  className="flex min-h-11 items-center justify-between gap-4 border-b border-border py-1"
+                  className="flex min-h-10 items-center justify-between gap-3 px-1"
                 >
-                  <span id={id} className="min-w-0 truncate text-sm">
+                  <span
+                    id={id}
+                    className="min-w-0 truncate text-sm text-muted-foreground"
+                  >
                     {binding.label}
                   </span>
                   <Select
@@ -394,7 +403,7 @@ export function StatusGroupEditor({
                   >
                     <SelectTrigger
                       aria-labelledby={id}
-                      className="w-44 shrink-0"
+                      className="w-36 shrink-0"
                     >
                       {glyphOf(binding.value)}
                       <SelectValue placeholder={labels.none} />

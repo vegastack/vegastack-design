@@ -1,4 +1,4 @@
-// @vegastack tabs@0.172.1 sha256-X7YPnQnz5qPexmz/P1g6cufqeiiKh8bftOGpg74PzyM=
+// @vegastack tabs@0.172.1 sha256-REmrmO9sadBgzxGNjZ4S492Jm8UNpiWwWgaa6sPfeRE=
 
 "use client";
 
@@ -41,9 +41,12 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
+        // R9: the segmented track stays visible on every tone (`state-tile` steps from canvas,
+        // surface and raised by the gated minimum); the sliding thumb rides on it.
         default:
-          "bg-muted p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
-        line: "gap-1 bg-transparent p-[3px] [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
+          "bg-state-tile p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
+        // R9: an underline list keeps its full-width 1px baseline; the active line rides on it.
+        line: "gap-1 border-border bg-transparent p-[3px] group-not-data-vertical/tabs:w-full group-not-data-vertical/tabs:justify-start group-not-data-vertical/tabs:border-b group-data-vertical/tabs:border-e [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
       },
       size: {
         default: "",

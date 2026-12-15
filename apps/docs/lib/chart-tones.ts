@@ -1,4 +1,4 @@
-// @vegastack chart-tones@0.158.2 sha256-XEAYdGtnDDCiqtpjl2eywKm+gHSDahq9oY+EnH3+hTM=
+// @vegastack chart-tones@0.158.2 sha256-P53bR9kWI/kQ1BElBjMk0q3HLVVP+A86nAP+2m4+GOg=
 
 import type { ChartSeriesTone } from "@/lib/chart-spec";
 import type { ChartTone } from "@/components/ui/chart";
@@ -79,6 +79,32 @@ export const SERIES_ORDER = [1, 2, 7, 3, 8, 4] as const;
 export const seriesTone = (i: number): CalmTone =>
   `series-${SERIES_ORDER[((i % SERIES_ORDER.length) + SERIES_ORDER.length) % SERIES_ORDER.length]}` as CalmTone;
 
+/**
+ * R8 (operator, 15-12-2026: "each analytics metric has its own categorical colour from the chart
+ * palette, stable across the app"): a metric's identity hue. A known measure keeps its own
+ * (`MEASURE_TONES`: tokens, cost); any other metric key ("revenue", "runs", "open-deals") hashes,
+ * deterministically, onto the six calm hues (`SERIES_ORDER`), so the same key is the same colour
+ * in every tile, sparkline and single-series chart, on every page and device. The reds
+ * (`series-5`, `series-6`) are never drawn: a metric must not look like a failure. The key is the
+ * metric, not its label: rename the label freely, the colour stays.
+ */
+export function metricTone(metric: string): CalmTone {
+  const key = metric.trim().toLowerCase();
+  if (key in MEASURE_TONES)
+    return MEASURE_TONES[key as keyof typeof MEASURE_TONES];
+  // FNV-1a, 32-bit: stable across runtimes (the Flutter app ports the same eight lines).
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return seriesTone(hash % SERIES_ORDER.length);
+}
+
+/** A metric's palette slot (1–8), for a `text-chart-N`/`bg-chart-N` utility. */
+export const metricSlot = (metric: string): number =>
+  Number(metricTone(metric).slice(7));
+
 /** Success (finished out of finished and failed): healthy from 95 %, attention from 80 %. */
 export const SUCCESS_THRESHOLDS = { good: 95, attention: 80 } as const;
 
@@ -156,6 +182,33 @@ export function specSeriesColors(
   return series.map((s) =>
     s.tone ? SPEC_TONE_COLORS[s.tone] : specSeriesColor(undefined, plain++),
   );
+}
+
+/**
+ * R8: colours for a spec's measures by identity. A series that names a meaning keeps it; any other
+ * takes its field's `metricTone`, so a column ("revenue", "assigned") is the same hue in every chart
+ * and tile. Two measures of one chart that hash to one hue: the later takes the next calm hue not
+ * yet used in that chart, so a legend never repeats a colour.
+ */
+export function metricSeriesColors(
+  series: readonly { field: string; tone?: ChartSeriesTone }[],
+): string[] {
+  const used = new Set<string>();
+  for (const s of series) if (s.tone) used.add(SPEC_TONE_COLORS[s.tone]);
+  return series.map((s) => {
+    if (s.tone) return SPEC_TONE_COLORS[s.tone];
+    const start = SERIES_ORDER.indexOf(
+      metricSlot(s.field) as (typeof SERIES_ORDER)[number],
+    );
+    for (let k = 0; k < SERIES_ORDER.length; k++) {
+      const color = `var(--chart-${SERIES_ORDER[(start + k) % SERIES_ORDER.length]})`;
+      if (!used.has(color)) {
+        used.add(color);
+        return color;
+      }
+    }
+    return `var(--chart-${SERIES_ORDER[start]})`;
+  });
 }
 
 /** Steps in the sequential and diverging scales. */

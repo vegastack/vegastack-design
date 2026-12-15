@@ -32215,7 +32215,8 @@
         "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat"
+        "@vegastack/stat",
+        "@vegastack/chart-tones"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -32255,6 +32256,7 @@
                 "kpi-card-note",
                 "kpi-card-notice",
                 "kpi-card-range",
+                "kpi-card-swatch",
                 "kpi-card-unit"
               ]
             },
@@ -50099,7 +50101,8 @@
         "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/chart-tones"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -54205,6 +54208,25 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "MetricSwatch",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/stat.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/stat.tsx."
+          }
+        },
+        {
+          "name": "MetricSwatchProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/stat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -54274,7 +54296,8 @@
       "docsSlug": "/docs/components/stat",
       "registryDependencies": [
         "@vegastack/link-provider",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/chart-tones"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -54300,6 +54323,19 @@
             {
               "name": "data-slot",
               "values": ["stat"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MetricSwatch": {
+          "attributes": [
+            {
+              "name": "data-metric",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["metric-swatch"]
             }
           ],
           "cssVariables": []
@@ -63966,7 +64002,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/email-input",
-      "registryDependencies": ["@vegastack/contact-values", "@vegastack/input"],
+      "registryDependencies": [
+        "@vegastack/contact-values",
+        "@vegastack/input",
+        "@vegastack/input-group"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
@@ -64068,7 +64108,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/domain-input",
-      "registryDependencies": ["@vegastack/contact-values", "@vegastack/input"],
+      "registryDependencies": [
+        "@vegastack/contact-values",
+        "@vegastack/input",
+        "@vegastack/input-group"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
@@ -64198,7 +64242,7 @@
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/select",
-        "@vegastack/badge"
+        "@vegastack/input-group"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -64237,7 +64281,6 @@
                 "multi-value-field-add",
                 "multi-value-field-label",
                 "multi-value-field-primary",
-                "multi-value-field-primary-slot",
                 "multi-value-field-row"
               ]
             }
@@ -75612,6 +75655,33 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "metricSeriesColors",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "metricSlot",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "metricTone",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-tones.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

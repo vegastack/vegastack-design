@@ -41,21 +41,21 @@ export function statTiles(): ReactNode {
   return (
     <Wrapper className="items-start gap-10">
       <Stat size="lg">
-        <StatLabel>Active companies</StatLabel>
+        <StatLabel metric="active-companies">Active companies</StatLabel>
         <StatValue>1,284</StatValue>
         <StatDelta intent="up" goodDirection="up">
           ↑ 12% this month
         </StatDelta>
       </Stat>
       <Stat size="lg">
-        <StatLabel>Churned</StatLabel>
+        <StatLabel metric="churned">Churned</StatLabel>
         <StatValue>17</StatValue>
         <StatDelta intent="down" goodDirection="up">
           ↓ 3 vs last month
         </StatDelta>
       </Stat>
       <Stat size="lg">
-        <StatLabel>Open deals</StatLabel>
+        <StatLabel metric="open-deals">Open deals</StatLabel>
         <StatValue>62</StatValue>
         <StatDelta>No change</StatDelta>
       </Stat>

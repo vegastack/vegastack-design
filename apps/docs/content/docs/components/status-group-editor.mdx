@@ -43,8 +43,9 @@ least one status: its last one's Delete is disabled. A `single` group (Triage) h
 Add, no Delete. A `locked` (built-in) status has no Delete.
 
 **Defaults** binds each moment of the list to a status, each picker showing the status's
-glyph. The editor is a container: from 48rem wide the bindings are a panel beside the groups; below
-that (a phone, a narrow pane) they follow the groups.
+glyph. The editor is a container: from 42rem wide the bindings are a card beside the groups, styled
+like them; below that (a phone, a narrow pane) they follow the groups. A status's glyph lines up
+under its group's name: the reorder grip hangs in the card's start padding, shown on hover or focus.
 
 Delete hands the status to the host, which opens `StatusDeleteDialog`: where its records move (the
 same group) and, for each binding that points at it, the status that takes its place.
