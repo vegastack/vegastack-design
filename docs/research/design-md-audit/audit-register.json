@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2b2b93b9ff96c5854076737e5460d00cc42dac4fdf39229c4255be99ce1ef764",
+  "contractSha256": "eb9fd567e43e318f2b9f8947c11bf4a14597a7b04e879860531cfc220a974e8c",
   "expectedCounts": {
-    "totalRegistryItems": 889,
-    "components": 286,
+    "totalRegistryItems": 891,
+    "components": 287,
     "animatedIcons": 467,
-    "hooks": 16,
+    "hooks": 17,
     "blocks": 15,
     "libs": 37,
     "chartBlocks": 68
@@ -2410,6 +2410,17 @@
         "packages/ui/registry/ui/shortcut-overlay.tsx"
       ],
       "docsSlug": "/docs/components/shortcut-overlay",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "shortcuts",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/shortcuts.tsx"
+      ],
+      "docsSlug": "/docs/components/shortcuts",
       "contractStatus": "reconciled"
     },
     {
@@ -8395,6 +8406,17 @@
       "family": "hook",
       "sourceFiles": [
         "packages/ui/registry/ui/use-list-nav.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "use-roving-focus",
+      "inventoryClass": "hook",
+      "wave": "Hooks",
+      "family": "hook",
+      "sourceFiles": [
+        "packages/ui/registry/ui/use-roving-focus.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

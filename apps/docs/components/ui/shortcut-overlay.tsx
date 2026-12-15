@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.166.1 sha256-AQ6Ii9tMwmWIUBkilOWMmUxbAP4PQbLzMbsKjLY9slg=
+// @vegastack shortcut-overlay@0.166.1 sha256-YouIPHZlMymcMelmdUnKhrdWd9K9GjzK8Tia6g+0KLg=
 
 "use client";
 
@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
+import { toShortcutGroups, useShortcutList } from "@/components/ui/shortcuts";
 import {
   formatShortcutKey,
   isEditableTarget,
@@ -35,12 +36,10 @@ entire content is keys wants the real component — including its `os` modifier
 rewriting, driven here by `use-platform` so ⌘ never ships to a Windows user.
 
 Deliberately NOT done here:
-- No key-event dispatching. The overlay documents bindings; executing them is the
-  app's key handler (or its command layer). One source of truth for *what exists*,
-  not a second event system.
+- No key-event dispatching of its own. Bindings run through the `shortcuts` registry
+  (`useShortcut`); with neither `shortcuts` nor `groups` passed, the overlay lists that
+  registry's live bindings, so a key declared once is also documented once.
 - No persistence or customisation UI. Rebindable shortcuts are app policy.
-- No auto-registration context. Declarations arrive as a plain array prop —
-  cross-part state via props, not a context the host must wire.
 --- */
 
 /** One declared shortcut — declare once, render everywhere. */
@@ -102,7 +101,8 @@ export interface ShortcutGroup {
 export interface ShortcutOverlayProps {
   /**
    * The declared shortcuts, sectioned by `category` in first-appearance order. Pass this or
-   * `groups`; with `groups` it is ignored.
+   * `groups`; with `groups` it is ignored. Pass neither to list the bindings registered with
+   * `useShortcut` (the `shortcuts` registry), grouped by their `group`.
    * @default []
    */
   shortcuts?: readonly ShortcutDefinition[];
@@ -251,6 +251,12 @@ export function ShortcutOverlay({
 
   const [query, setQuery] = React.useState("");
   const { os } = usePlatform();
+  const registered = useShortcutList();
+  const listed =
+    groups ??
+    (shortcuts.length === 0 && registered.length > 0
+      ? toShortcutGroups(registered, os)
+      : undefined);
 
   // The global `?` binding. Never fires from a text field or other editable
   // surface, and defers to `shouldHandle` while another overlay owns the keys.
@@ -287,11 +293,11 @@ export function ShortcutOverlay({
   // Both inputs reduce to sections. `shortcuts` sections by category in first-appearance order —
   // the declaration order is the information architecture; `groups` arrive sectioned, the page's
   // own (`active: true`) first, then the everywhere groups, then the other pages' (`active: false`).
-  const sections: Section[] = groups
+  const sections: Section[] = listed
     ? [
-        ...groups.filter((g) => g.active === true),
-        ...groups.filter((g) => g.active === undefined),
-        ...groups.filter((g) => g.active === false),
+        ...listed.filter((g) => g.active === true),
+        ...listed.filter((g) => g.active === undefined),
+        ...listed.filter((g) => g.active === false),
       ].map((g) => ({
         key: g.id,
         name: g.label,

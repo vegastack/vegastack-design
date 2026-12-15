@@ -12,10 +12,10 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 889,
-    "components": 286,
+    "totalRegistryItems": 891,
+    "components": 287,
     "animatedIcons": 467,
-    "hooks": 16,
+    "hooks": 17,
     "blocks": 15,
     "libs": 37,
     "chartBlocks": 68
@@ -24,12 +24,12 @@
     "Core controls": 24,
     "Forms/editing": 48,
     "Navigation/layout": 27,
-    "Overlays": 26,
+    "Overlays": 27,
     "Data display": 77,
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 63,
-    "Hooks": 16,
+    "Hooks": 17,
     "Block": 15,
     "Animated icons": 467
   },
@@ -165,7 +165,8 @@
       "tooltip",
       "option-merge-dialog",
       "respond",
-      "snooze-menu"
+      "snooze-menu",
+      "shortcuts"
     ],
     "Data display": [
       "activity-feed",
@@ -352,7 +353,8 @@
       "use-view-transition",
       "use-overflow-fold",
       "use-grid-selection",
-      "use-stick-to-bottom"
+      "use-stick-to-bottom",
+      "use-roving-focus"
     ],
     "Block": [
       "board-01",
@@ -47938,8 +47940,16 @@
         "ScrollArea": {
           "attributes": [
             {
+              "name": "data-fade",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": ["scroll-area", "scroll-area-viewport"]
+            },
+            {
+              "name": "data-snap",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -50586,6 +50596,7 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
+        "@vegastack/shortcuts",
         "@vegastack/switch",
         "@vegastack/use-platform"
       ],
@@ -50620,6 +50631,219 @@
                 "shortcut-overlay-row",
                 "shortcut-overlay-scope"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "shortcuts",
+      "registryType": "registry:ui",
+      "title": "Shortcuts",
+      "summary": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut, useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
+      "status": "preview",
+      "since": "0.174.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/shortcuts.tsx"],
+      "publicSymbols": [
+        {
+          "name": "CANONICAL_SHORTCUTS",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RegisteredShortcut",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RegisteredShortcutGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutKeys",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "Props, ref included, spread onto the KbdGroup root."
+          }
+        },
+        {
+          "name": "ShortcutKeysProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutLayer",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a context provider only; no DOM node."
+          }
+        },
+        {
+          "name": "ShortcutLayerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutProvider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders context providers only; no DOM node."
+          }
+        },
+        {
+          "name": "ShortcutProviderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "shortcutTokens",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "toShortcutGroups",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "useShortcut",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "useShortcutList",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "default",
+            "layered",
+            "suppressed",
+            "sequence",
+            "gated-when"
+          ],
+          "evidence": "Only the top layer fires; root bindings stand down under a modal or inside a menu/listbox; plain keys are ignored while typing (⌘ chords fire); g d sequences; when:false removes a binding."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["keyboard", "semantic-html"],
+          "evidence": "Shortcuts never fire from text entry; Escape is left to the layer; ShortcutKeys renders real kbd elements in platform glyphs."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "dark"],
+          "evidence": "ShortcutKeys is a KbdGroup of Kbd chips."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "An inline chip group; no layout of its own."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Enter/exit motion is owned by the composed Dialog."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/shortcuts",
+      "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/shortcuts.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "shortcuts",
+      "dataAttributes": {
+        "ShortcutKeys": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["shortcut-keys"]
             }
           ],
           "cssVariables": []
@@ -66854,9 +67078,118 @@
       },
       "engines": [],
       "docsSlug": "/docs/guides/components",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/use-roving-focus"],
       "npmDependencies": [],
       "testFiles": ["packages/ui/registry/ui/use-list-nav.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "use-roving-focus",
+      "registryType": "registry:hook",
+      "title": "useRovingFocus",
+      "summary": "The one roving-tabindex engine for lists, menus, tab strips and grids we draw ourselves — orientation, loop, skip, Home/End, optional typeahead and J/K.",
+      "family": "hook",
+      "wave": "Hooks",
+      "sourceFiles": ["packages/ui/registry/ui/use-roving-focus.ts"],
+      "publicSymbols": [
+        {
+          "name": "useRovingFocus",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/use-roving-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "RovingOrientation",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/use-roving-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UseRovingFocusItemProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/use-roving-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UseRovingFocusOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/use-roving-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UseRovingFocusReturn",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/use-roving-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "disabled"],
+          "evidence": "disabled and shouldHandle suppress key handling; orientation limits the arrows; loop wraps; skip steps over items; typeahead and J/K move by text and letter; the active index re-clamps on shrink."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["roving-tabindex"],
+          "evidence": "One tabIndex=0 item per collection; arrow keys move DOM focus with preventDefault, RTL-aware horizontal arrows; typing in the collection jumps by label."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure hooks do not render visual states."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/guides/components",
+      "registryDependencies": [],
+      "npmDependencies": [],
+      "testFiles": ["packages/ui/registry/ui/use-roving-focus.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "required",
@@ -74002,6 +74335,33 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PAGE_DENSITIES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/page-layout.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageDensity",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/page-layout.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "pageDensityProps",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/page-layout.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

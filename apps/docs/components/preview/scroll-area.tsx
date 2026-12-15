@@ -266,3 +266,84 @@ export function scrollStrip(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * Scroll shadows: the header above the list has no border; the list fades at whichever edge has
+ * more past it (`fade="y"`), so the edge under the header appears only once content is there.
+ */
+export function scrollShadows(): ReactNode {
+  return (
+    <Wrapper className="block p-0">
+      <div className="flex h-64 flex-col">
+        <div className="flex h-11 flex-none items-center px-4 text-sm font-medium">
+          Inbox
+        </div>
+        <ScrollArea
+          aria-label="Inbox"
+          fade="y"
+          className="min-h-0 flex-1"
+          viewportClassName="px-2 pb-1"
+        >
+          {ROWS.map((row) => (
+            <div
+              key={row}
+              className="flex h-8 items-center rounded-item px-2 text-sm"
+            >
+              {row}
+            </div>
+          ))}
+        </ScrollArea>
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * A sticky header inside the scroller: flat at rest, a hairline and a soft shadow once content
+ * scrolls under it (`scroll-header`).
+ */
+export function scrollStickyHeader(): ReactNode {
+  return (
+    <Wrapper className="block p-0">
+      <ScrollArea aria-label="Activity" className="h-64">
+        <div className="sticky top-0 z-10 flex h-11 items-center bg-card px-4 text-sm font-medium scroll-header">
+          Activity
+        </div>
+        <div className="px-2 py-1">
+          {ROWS.map((row) => (
+            <div
+              key={row}
+              className="flex h-8 items-center rounded-item px-2 text-sm"
+            >
+              {row} was updated
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </Wrapper>
+  );
+}
+
+/** A sideways strip on the overlay bar: edge fades where there is more, and proximity snapping. */
+export function scrollSnapStrip(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <ScrollArea
+        aria-label="Recent"
+        scrollbars="horizontal"
+        fade="x"
+        snap="x"
+        viewportClassName="flex gap-3 pb-3"
+      >
+        {ROWS.map((row) => (
+          <div
+            key={row}
+            className="flex h-20 w-40 shrink-0 snap-start items-end rounded-card bg-muted p-3 text-sm"
+          >
+            {row}
+          </div>
+        ))}
+      </ScrollArea>
+    </Wrapper>
+  );
+}

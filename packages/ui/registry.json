@@ -15736,6 +15736,7 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
+        "@vegastack/shortcuts",
         "@vegastack/switch",
         "@vegastack/use-platform"
       ],
@@ -15750,6 +15751,30 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.166.1"
+      }
+    },
+    {
+      "name": "shortcuts",
+      "type": "registry:ui",
+      "title": "Shortcuts",
+      "description": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut and useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
+      "categories": ["hook"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/shortcuts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcuts.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
+        "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
+        "version": "0.1.0"
       }
     },
     {
@@ -18528,7 +18553,7 @@
       "description": "Roving-tabindex keyboard navigation for a list or grid of focusable items — one Tab stop per collection, RTL-aware arrows, Home/End jumps scoped to the collection or the row.",
       "categories": ["hook"],
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/use-roving-focus"],
       "files": [
         {
           "path": "packages/ui/registry/ui/use-list-nav.ts",
@@ -18540,6 +18565,27 @@
         "whenToUse": "Any hand-rolled collection of focusable items that should read as ONE Tab stop with arrow-key movement — swatch grids, emoji grids, card lists, custom pickers.",
         "whenNotToUse": "Base UI-owned collections (Select, Combobox, Menu, Tabs) — their primitives already own roving focus; and single controls that need no internal navigation.",
         "version": "0.26.4"
+      }
+    },
+    {
+      "name": "use-roving-focus",
+      "type": "registry:hook",
+      "title": "useRovingFocus",
+      "description": "The one roving-tabindex engine for lists, menus, tab strips and grids we draw ourselves — orientation, loop, skip, Home/End, optional typeahead and J/K.",
+      "categories": ["hook"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/use-roving-focus.ts",
+          "type": "registry:hook",
+          "target": "@ui/use-roving-focus.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A hand-drawn collection of focusable items that should be one Tab stop with arrow-key movement — record lists (J/K), our own tab strips (horizontal), long lists (typeahead), card grids.",
+        "whenNotToUse": "Base UI collections (Menu, Select, Combobox, Tabs, Toolbar) — their primitives already rove; a single control.",
+        "version": "0.1.0"
       }
     },
     {

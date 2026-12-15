@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2b2b93b9ff96c5854076737e5460d00cc42dac4fdf39229c4255be99ce1ef764",
+  "contractSha256": "eb9fd567e43e318f2b9f8947c11bf4a14597a7b04e879860531cfc220a974e8c",
   "inventory": {
-    "expected": 889,
-    "actual": 889,
-    "unique": 889
+    "expected": 891,
+    "actual": 891,
+    "unique": 891
   },
   "classes": {
-    "components": 286,
+    "components": 287,
     "animatedIcons": 467,
-    "hooks": 16,
+    "hooks": 17,
     "blocks": 15,
     "chartBlocks": 68,
     "libs": 37
@@ -134,8 +134,8 @@
       ]
     },
     "Overlays": {
-      "expected": 26,
-      "actual": 26,
+      "expected": 27,
+      "actual": 27,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -160,6 +160,7 @@
         "share-dialog",
         "sheet",
         "shortcut-overlay",
+        "shortcuts",
         "snooze-menu",
         "toast",
         "tooltip"
@@ -351,8 +352,8 @@
       ]
     },
     "Hooks": {
-      "expected": 16,
-      "actual": 16,
+      "expected": 17,
+      "actual": 17,
       "members": [
         "use-announcer",
         "use-async-search",
@@ -367,6 +368,7 @@
         "use-overflow",
         "use-overflow-fold",
         "use-platform",
+        "use-roving-focus",
         "use-stick-to-bottom",
         "use-tabs-swipe",
         "use-view-transition"
@@ -935,7 +937,7 @@
       ]
     }
   },
-  "componentRoutes": 279,
+  "componentRoutes": 280,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 170,
+    "total": 172,
     "fromExtras": 40
   },
   "items": {
@@ -536,6 +536,12 @@
       "family": "overlay",
       "source": "extras.md"
     },
+    "shortcuts": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "internal shared part; not listed in extras.md. Polish amendment 1 (L14/L16, API-50): the one keyboard-shortcut registry.",
+      "rationale": "Upstream ships no shortcut registry. A provider, a layer stack and one keydown listener with top-layer scoping and typing safety, plus ShortcutKeys over our kbd and use-platform; no patch."
+    },
     "sortable-list": {
       "disposition": "keep",
       "family": "data",
@@ -679,6 +685,12 @@
       "disposition": "keep",
       "family": "hook",
       "source": "registry:hook \u2014 not a component, so extras.md does not list it"
+    },
+    "use-roving-focus": {
+      "disposition": "keep",
+      "family": "hook",
+      "source": "registry:hook \u2014 not a component, so extras.md does not list it",
+      "rationale": "Upstream ships no roving-focus hook. The engine use-list-nav now wraps (polish L16, API-50): orientation, loop, skip, typeahead and J/K over plain props and handlers; no patch."
     },
     "use-media-query": {
       "disposition": "keep",
