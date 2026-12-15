@@ -13,3 +13,4 @@ so every part shows it as a still ✋ in the body ink with the words in weight.
 - **ThreadRow**: Needs you is ✋ and words in ink, and sits on the summary line's baseline.
 - **Comments**: a `question` shows ✋ and "Needs your reply" in ink after the name, with no amber
   pill and no bar.
+- **AgentFace**: the needs-you cue (its ticks and glow) and the badge dot are ink, not amber.
