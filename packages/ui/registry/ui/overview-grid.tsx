@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-u0+8fK9ByW5ItSPYOs7VS99172rTs0WlrOVLkpxQNmk=
+// @vegastack overview-grid@0.173.0 sha256-ceLRhcELlMH/Ey2b/rgbA+yy5rcq/vxHUN4K0Z0ZWXY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -242,7 +242,11 @@ function Band({
         </span>
         <span
           data-slot="living-card-now"
-          className="flex min-w-0 items-center gap-1.5 font-pixel text-xs text-muted-foreground"
+          className={cn(
+            "flex min-w-0 items-center gap-1.5 text-muted-foreground",
+            // Pixel is only the live step line; idle words are Geist Sans.
+            now ? "font-pixel text-xs" : "text-sm",
+          )}
         >
           {now ? <AgentActivityMark state="working" size="dot" /> : null}
           <span className="truncate">{now ?? "Waiting for its next run"}</span>
@@ -329,8 +333,10 @@ export function LivingCard({
   const agentWorking = agent
     ? now != null
     : working.some((person) => person.kind === "agent");
-  // An agent says it is working once, in its band; a space or project beside its name.
-  const live = agentWorking || (!agent && working.length > 0);
+  // The mark beside a space's or project's name means one thing: an agent is working in it now
+  // (AgentActivityMark on the presence token). People working alone show only in the faces line.
+  // An agent says it once, in its band.
+  const live = agentWorking;
 
   let life: React.ReactNode = null;
   if (!agent) {
@@ -375,7 +381,7 @@ export function LivingCard({
       life = (
         <span
           data-slot="living-card-quiet"
-          className="flex h-6 items-center font-pixel text-xs text-muted-foreground"
+          className="flex h-6 items-center text-sm text-muted-foreground"
         >
           Quiet right now
         </span>
@@ -403,7 +409,13 @@ export function LivingCard({
             </span>
           </>
         ) : (
-          <span className="line-clamp-2 min-w-0">{needs}</span>
+          <>
+            {/* The same 16px leading slot as the next-thing row, so both lines share one text edge. */}
+            <span className="flex h-5 w-4 shrink-0 items-center justify-center">
+              <AgentActivityMark state="needs-you" />
+            </span>
+            <span className="line-clamp-2 min-w-0">{needs}</span>
+          </>
         )}
       </span>
     );
@@ -453,7 +465,7 @@ export function LivingCard({
       href={href}
       linkRender={linkRender}
       live={live && !agent}
-      liveLabel={agentWorking ? "An agent is working" : "Working now"}
+      liveLabel="An agent is working"
       titleAs={titleAs}
       description={brief ?? null}
       preview={hasBand ? band : undefined}

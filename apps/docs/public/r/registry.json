@@ -19505,7 +19505,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.173.0",
-        "integrity": "sha256-u0+8fK9ByW5ItSPYOs7VS99172rTs0WlrOVLkpxQNmk="
+        "integrity": "sha256-ceLRhcELlMH/Ey2b/rgbA+yy5rcq/vxHUN4K0Z0ZWXY="
       }
     },
     {
