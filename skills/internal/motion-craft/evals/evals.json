@@ -1,6 +1,6 @@
 {
   "skill_name": "motion-craft",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases come from the polish program's motion audit (real hard-coded motion found in the DS and the apps).",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases come from the polish program's motion audit (real hard-coded motion found in the DS and the apps). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
   "evals": [
     {
       "id": 1,

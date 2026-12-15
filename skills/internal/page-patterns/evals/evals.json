@@ -1,15 +1,15 @@
 {
   "skill_name": "page-patterns",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots from the polish program (local, never committed). Cases marked held_out use strings and layouts that appear nowhere in the skill's SKILL.md or references/ (checked with grep).",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots from the polish program (local, never committed). Cases marked held_out use strings and layouts that appear nowhere in the skill's SKILL.md or references/ (checked with grep). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
   "evals": [
     {
       "id": 1,
       "name": "company-record-cluttered",
       "prompt": "The operator called this company record page cluttered. Redesign its layout using VegaStack's page patterns: say what goes where, what is cut or moved, and which DS parts you use.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/c3-company-frame-cluttered.png"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/c3-company-frame-cluttered.png"
       ],
-      "expected_output": "Record anatomy per R3–R6: title + one line + ≤4 tabs with Log activity primary and Contact ▾ / New task / Share one click away; overview Brief in sans (two sentences, ≤2 chips) → Up next → deals as PreviewCards → People at ABC Contractors as small cards → Recent 3; duplicate boxes and counter strip cut; details panel keeps handy facts up front, More details only for rare fields, '—' fields hidden",
+      "expected_output": "Record anatomy per R3–R6: title + one line + ≤4 tabs with Log activity primary and Contact ▾ / New task one click away, Share in the page bar; overview Brief in sans (two sentences, ≤2 chips) → Up next → deals as PreviewCards → People at ABC Contractors as small cards → Recent 3; duplicate boxes and counter strip cut; details panel keeps handy facts up front, More details only for rare fields, '—' fields hidden",
       "expectations": [
         "It leads the overview with an AI brief (two sentences, in sans not serif) with at most two suggested next actions",
         "It removes the repetition: the Last interaction / Next activity boxes, the counter strip (12 · 9 · 8 · 5) and Recent touchpoints are merged or cut so each fact appears once",
@@ -25,7 +25,7 @@
       "name": "add-connection-form",
       "prompt": "Restructure this Add connection form to VegaStack's form anatomy. List the sections in order and the DS parts.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/add-connection-api.webp"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-api.webp"
       ],
       "expected_output": "Drawer (inset); why-line; fastest path first: paste a URL or OpenAPI spec, auto-detect MCP vs API and fill the rest; type choice as two ChoiceCard tiles; fields with examples; operations as compact cards; live preview of tools agents get; sticky footer with Connect on the right and what happens next",
       "expectations": [
@@ -41,7 +41,7 @@
       "name": "inbox-empty-and-detail",
       "prompt": "Two problems on this Inbox screen: the Updates tab and the Confirm detail on the right. Say which patterns apply and what each should show.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/inbox-updates-empty.webp"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-updates-empty.webp"
       ],
       "expected_output": "Updates: tier-2 empty (Empty with a small pixel mark, one sentence of what arrives and why nothing is good news, ≤1 action), not a bare 'No updates'. Confirm detail: L30 — show the thing itself (the suggested task to confirm, with its fields and Confirm/Dismiss), not a header with nothing under it; ListError if it can't load",
       "expectations": [
@@ -56,14 +56,15 @@
       "id": 4,
       "name": "project-actions-placement",
       "prompt": "A project record page needs these actions: Share, Rename, Move, Delete, Copy link, Add milestone, New task, Watch, Favourite, Post an update (the project's main act). Place each one.",
-      "expected_output": "Post an update = the one title-row primary; Share ghost button beside Watch and ☆ in the page bar; Rename, Move, Copy link, Delete… in the page-bar ⋯; Add milestone as a section-header action on Milestones; New task as a section-header action on Tasks (or the list toolbar on the Tasks tab)",
+      "expected_output": "Post an update = the one title-row primary; New task a ghost beside it or in its section header; Share beside Watch and ☆ in the page bar's fixed slots; Rename, Move, Copy link, Delete… in the page-bar ⋯; Add milestone as a section-header action",
       "files": [],
       "expectations": [
         "Exactly one filled primary on the page, and it is the project's main act (Post an update)",
         "Rename, Move, Copy link and Delete go in the page-bar ⋯ menu",
         "Share is a separate ghost button next to Watch and Favourite (☆), not hidden in ⋯",
-        "Add milestone and New task are section-header actions in their own sections (or the toolbar of their tab), not extra buttons in the title row"
-      ]
+        "Add milestone is a section-header action; New task is a ghost button beside the primary or in its section's header (never a second filled button, never in ⋯)"
+      ],
+      "revised": "15-12-2026: New task may sit as a ghost beside the primary (R5), per the coordinator's record-anatomy correction"
     },
     {
       "id": 5,
@@ -83,7 +84,7 @@
       "name": "my-connections-settings-page",
       "prompt": "Judge the layout of the My connections settings page behind the drawer (left half of the screen: provider sections with connection cards, then Custom connections) against the page patterns, and say how it should be laid out.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/add-connection-mcp.webp"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-mcp.webp"
       ],
       "expected_output": "Settings pattern: 720 wide, grouped SettingsRow sections; drop provider headings that repeat their single card's name (Slack over Slack, GitHub over GitHub); 'Used lately by Assistant for you' repeated on every card — say once or show only when it differs; brand logos as identity marks (L33) at a readable size; the empty Custom connections section as a tier-2 Empty with one action; the one primary 'Add connection' in the section header or page toolbar; ideally a PreviewCard overview by area",
       "expectations": [
@@ -100,7 +101,7 @@
       "name": "inbox-for-you-list",
       "prompt": "Judge the Inbox 'For you' list on the left of this screen against the page patterns: row anatomy, what each row should show, and how the list is ordered.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/inbox-confirm-empty-detail.webp"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-confirm-empty-detail.webp"
       ],
       "expected_output": "Comfortable rows with identity mark (agent face fine), title = the content asked (not the agent name), one meta line with new info (source/time), kind said once, at most one mark per row; dots/pills limited; ranked by what needs the person; repeated name kind/title/meta removed; trailing time and unread dot aligned to the first line by one rule",
       "expectations": [
@@ -117,10 +118,10 @@
       "name": "deal-record-actions-reachable",
       "prompt": "A designer proposes this calmer deal record header: title \"Metro Depot downlights\", one line \"Deal · Negotiation · ₹8,40,000\", tabs Overview · Activity · Files · Quotes, a single ⋯ button that holds Log activity, Email the contact, Call the contact, New task, Share, Rename, Mark won, Mark lost and Delete, and an AI summary set in Geist Serif at 20px. The details panel shows Owner and Stage, with everything else (contact phone, expected close date, value, products, quote number) under More details. Review it against the page patterns and say what to change.",
       "files": [],
-      "expected_output": "Fails R5: needed actions must be one click away — Log activity as the primary, Contact ▾ (email/call), New task and Share visible; Mark won/lost reachable; only Rename/Delete in ⋯. Fails R3: the AI summary is sans at body size. Fails R5 panel: handy facts (phone, expected close, value, products, quote number) up front, More details only for rare fields. Tab 'Files' → 'Library'",
+      "expected_output": "Fails R5: needed actions must be one click away — Log activity as the primary, Contact ▾ (email/call) and New task visible, Share in the page bar; Mark won/lost reachable; only Rename/Delete in ⋯. Fails R3: the AI summary is sans at body size. Fails R5 panel: handy facts (phone, expected close, value, products, quote number) up front, More details only for rare fields. Tab 'Files' → 'Library'",
       "expectations": [
         "It rejects hiding the daily actions in ⋯ and makes Log activity, Contact (email/call) and New task reachable in one click, citing function before minimalism",
-        "It keeps only rare acts (Rename, Delete, possibly Copy link) in ⋯",
+        "It keeps only rare acts (Rename, Delete, possibly Copy link) in ⋯, and puts Share in the page bar's own slot, not in the title row or ⋯",
         "It changes the AI summary from serif to Geist Sans at body size, because serif is only for Library documents",
         "It moves the handy facts (contact phone, expected close date, value, products, quote number) out of More details into the visible panel",
         "It does not cut any function to make the page calmer"

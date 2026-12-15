@@ -5,8 +5,9 @@
 **Header** (`RecordHeader`): title (renamed in place), optional id chip, one line (kind · place or
 the key fact), ≤4 tabs (`ScopeTabs`). **The record's needed actions are one click away** (R5): one
 filled primary for the main act (Log activity), and the other actions people use daily (Contact ▾
-via `ContactMenu`, New task, Share) as ghost or outline buttons beside it. ⋯ holds only rare acts
-(Rename, Move, Copy link, Delete). Never remove an action to make the header calmer.
+via `ContactMenu`, New task) as ghost buttons beside it or in their section's header. **Share stays
+in the page bar's fixed slots** ([members] [Share] [Watch] [☆] [⋯] [▥], P1), never in the title row.
+Page-bar ⋯ holds only rare acts (Rename, Move, Copy link, Delete). Never remove an action to make the header calmer.
 
 **Overview**, one column in the reading width (`max-w-reading`):
 

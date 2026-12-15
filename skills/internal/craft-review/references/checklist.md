@@ -63,7 +63,10 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     script). A separated surface never relies on a step smaller than that. Where the step can't be
     large enough (dark mode, nested surfaces), the surface gets a shadow or a 1px low-alpha edge,
     chosen by rule, never ad hoc. **Tone, edge or border — whichever separates best, chosen** (R1): a
-    grey surface on a white page may carry a border. **If you cannot see where a surface ends, it
+    grey surface on a white page may carry a border. **Check every boundary in the crop, outermost first.** In a docs preview crop the
+    outer rounded outline is the preview frame (chrome), not the part: find the part's own edge inside
+    it, and if the part has none against the frame's tone, that is the failure. Then (the surface
+    against its parent canvas, then each nested surface such as a header, footer band or well). **If you cannot see where a surface ends, it
     fails**; "borderless" is never a reason to accept melting surfaces.
 24. **C24 Contrast on every tone.** Text and icons meet contrast on every tone they can sit on
     (canvas, surface, raised, hover, selected), not only on the default background.
@@ -99,7 +102,7 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     shows one quiet line and one starter action, or folds away. A heading over nothing, or over
     "No X", is a defect.
 32. **R5** Function before minimalism: every action a person needs on a record is **one click away**
-    (Log activity, Contact ▾, New task, Share…), and the details panel shows the handy facts up front
+    (Log activity, Contact ▾, New task, and Share in the page bar's fixed slot), and the details panel shows the handy facts up front
     (owner, status, types, phones, emails, website, address, domains, tier, tax id, custom fields);
     "More details" holds only rarely used fields. A needed action hidden in ⋯ or a sub-menu, or a
     handy fact hidden under More details, is a defect.

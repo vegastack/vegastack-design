@@ -1,6 +1,6 @@
 {
   "skill_name": "performance",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases are client-side situations from the polish program's Snappy rules (L18, L36).",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases are client-side situations from the polish program's Snappy rules (L18, L36). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
   "evals": [
     {
       "id": 1,

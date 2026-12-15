@@ -1,6 +1,6 @@
 {
   "skill_name": "ui-copy",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Strings come from the polish program's copy audit (web, phone, desktop). Cases marked held_out use strings and layouts that appear nowhere in the skill's SKILL.md or references/ (checked with grep).",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Strings come from the polish program's copy audit (web, phone, desktop). Cases marked held_out use strings and layouts that appear nowhere in the skill's SKILL.md or references/ (checked with grep). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
   "evals": [
     {
       "id": 1,
@@ -88,7 +88,7 @@
       "name": "inbox-row-copy",
       "prompt": "Rewrite the copy of these two Inbox rows (kind line · title · meta line) to the copy standard. Row 1: \"Confirm · Daily alive check\" / \"Daily alive check\" / \"Daily alive check finished\". Row 2: \"Approve · YouTube notes\" / \"YouTube notes\" / \"Needs your approval\". Row 1 is an agent run that finished and proposes 2 tasks; row 2 is the YouTube notes agent asking to post a summary to #marketing.",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/inbox-confirm-empty-detail.webp"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-confirm-empty-detail.webp"
       ],
       "expected_output": "Each fact once: the agent name appears once; the title says what is asked or proposed (e.g. '2 tasks to confirm' / 'Post a summary to #marketing'); the meta adds new information (source, time) instead of restating the kind; 'Needs your approval' dropped because the Approve kind already says it",
       "expectations": [
@@ -104,8 +104,8 @@
       "name": "connection-form-strings",
       "prompt": "Fix these strings from the My connections page and its Add connection drawer to the copy standard: (1) the empty line under Custom connections: \"None here use your own account yet.\" (2) the help under the \"Only reads\" checkbox: \"It looks things up and changes nothing. Reads only. Runs without asking until the thread reads content from outside your workspace.\" (3) the checkbox label \"This address contains a key\" (it marks the URL as secret so it is stored encrypted and hidden).",
       "files": [
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/add-connection-mcp.webp",
-        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/add-connection-api.webp"
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-mcp.webp",
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-api.webp"
       ],
       "expected_output": "(1) empty template: 'No custom connections yet' + one line of what they are, optional 'Add connection' (2) one or two clear sentences, no repetition of 'reads', 'chat' not 'thread' (3) a label saying what checking it does for the person, e.g. 'Hide this URL — it contains a key'",
       "expectations": [

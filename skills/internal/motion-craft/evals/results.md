@@ -10,3 +10,7 @@ Run 15-12-2026 · model: Claude Sonnet (fresh subagent per case, loaded only thi
 | 2   | task-complete-and-undo           | pass   | motion-check; strike then motion-list-remove; Undo with motion-list-insert; confetti declined                             |
 | 3   | never-animate-and-reduced-motion | pass   | 1, 2, 4, 5 still; indicator via motion-indicator; count via motion-number + key; reduced motion collapses globally        |
 | 4   | page-load-choreography           | pass   | stagger ≤5 enter-up/quick once; deals crossfade into reserved space; brief streams first time only; Back is instant       |
+
+## Regression run, 15-12-2026 (every case)
+
+**4/4.** No regressions.
