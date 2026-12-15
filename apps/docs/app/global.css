@@ -34,6 +34,7 @@
   --font-family-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-family-serif:
     var(--font-geist-serif-regular), ui-serif, Georgia, serif;
+  --font-family-pixel: var(--font-geist-pixel-square), ui-monospace, monospace;
 }
 
 /* ── The docs shell is upstream's, unremapped (shadcn reset, Batch 1) ────────────────────────

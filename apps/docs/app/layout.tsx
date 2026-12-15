@@ -2,6 +2,7 @@ import "./global.css";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { GeistSerifRegular } from "geist/font/serif/regular";
+import { GeistPixelSquare } from "geist/font/pixel/square";
 import { Provider } from "@/components/provider";
 import { cn } from "@/lib/cn";
 import {
@@ -52,6 +53,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
         GeistSans.variable,
         GeistMono.variable,
         GeistSerifRegular.variable,
+        GeistPixelSquare.variable,
       )}
       suppressHydrationWarning
     >
