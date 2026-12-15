@@ -192,7 +192,7 @@ export function agentActivitySettle(): ReactNode {
   );
 }
 
-/** The three sizes: a dot for the tightest places, the inline line, and the ring on a face. */
+/** The three sizes: a dot for the tightest places, the inline line, and the halo on a face. */
 export function agentActivitySizes(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-4 text-sm">
@@ -211,14 +211,14 @@ export function agentActivitySizes(): ReactNode {
         <AgentActivity state="working" label="Searching the web" />
       </div>
       <div className="flex items-center gap-6">
-        <AgentActivity size="face-ring" state="thinking" agent={ledger} />
-        <AgentActivity size="face-ring" state="working" agent={scout} />
+        <AgentActivity size="face-halo" state="thinking" agent={ledger} />
+        <AgentActivity size="face-halo" state="working" agent={scout} />
         <AgentActivity
-          size="face-ring"
+          size="face-halo"
           state="needs-you"
           agent={{ name: "Atlas" }}
         />
-        <AgentActivity size="face-ring" state="idle" agent={{ name: "Iris" }} />
+        <AgentActivity size="face-halo" state="idle" agent={{ name: "Iris" }} />
       </div>
     </Wrapper>
   );
@@ -278,7 +278,7 @@ export function agentActivityIdle(): ReactNode {
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
-/** The sidebar's chats: the busy chat's face wears the presence ring; the rest are plain. */
+/** The sidebar's chats: the busy chat's 16px face keeps the presence dot; the rest are plain. */
 export function characterSidebar(): ReactNode {
   return (
     <Wrapper className="items-start justify-start">
@@ -290,7 +290,7 @@ export function characterSidebar(): ReactNode {
               label="Weekly sales summary"
               icon={
                 <AgentActivity
-                  size="face-ring"
+                  size="face-halo"
                   state="working"
                   agent={ledger}
                   faceSize={16}
@@ -303,7 +303,7 @@ export function characterSidebar(): ReactNode {
               label="Marriott lobby quote"
               icon={
                 <AgentActivity
-                  size="face-ring"
+                  size="face-halo"
                   state="needs-you"
                   agent={scout}
                   faceSize={16}
@@ -590,5 +590,82 @@ function EmptyDrawDemo(): ReactNode {
         </Button>
       </div>
     </>
+  );
+}
+
+/** The face lit from behind: an "Agents at work" card, a 48px agent header and a 24px dense row. */
+export function agentActivityHalo(): ReactNode {
+  const rows = [
+    { agent: ledger, state: "working" as const, words: "Reading 2 sheets" },
+    {
+      agent: scout,
+      state: "thinking" as const,
+      words: "Planning the follow-ups",
+    },
+    { agent: { name: "Atlas" }, state: "idle" as const, words: "Ready" },
+  ];
+  return (
+    <Wrapper className="flex-col items-stretch gap-6">
+      <section
+        data-halo-shot="card"
+        className="flex w-full max-w-sm flex-col gap-4 rounded-card bg-surface p-5"
+      >
+        <h3 className="text-base font-medium text-foreground">
+          Agents at work
+        </h3>
+        <ul className="flex flex-col gap-4">
+          {rows.map((row) => (
+            <li key={row.agent.name} className="flex items-center gap-3">
+              <AgentActivity
+                size="face-halo"
+                state={row.state}
+                agent={row.agent}
+                faceSize={40}
+                label={row.words}
+              />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm font-medium text-foreground">
+                  {row.agent.name}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {row.words}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <header data-halo-shot="header" className="flex items-center gap-4 px-1">
+        <AgentActivity
+          size="face-halo"
+          state="working"
+          agent={ledger}
+          faceSize={48}
+          label="Working on 2 chats"
+        />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-lg font-semibold text-foreground">Ledger</span>
+          <span className="text-sm text-muted-foreground">
+            Working on 2 chats
+          </span>
+        </span>
+      </header>
+      <div
+        data-halo-shot="row"
+        className="flex w-full max-w-sm items-center gap-2 rounded-item px-2 py-1.5"
+      >
+        <AgentActivity
+          size="face-halo"
+          state="working"
+          agent={scout}
+          faceSize={24}
+          label="Reading 3 files"
+        />
+        <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+          Scout
+        </span>
+        <span className="text-xs text-muted-foreground">Reading 3 files</span>
+      </div>
+    </Wrapper>
   );
 }

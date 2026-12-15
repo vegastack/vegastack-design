@@ -17701,7 +17701,7 @@
       "name": "agent-activity",
       "type": "registry:ui",
       "title": "Agent Activity",
-      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a presence ring on its face.",
+      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a soft presence halo behind its face.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.41.0",

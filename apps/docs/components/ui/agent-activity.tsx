@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.166.1 sha256-zaexQmJd3rj+NxSQw0Et86xiNGdX9RnJVPK3ux42370=
+// @vegastack agent-activity@0.166.1 sha256-mhJ+LUvljEHkO8M6YeLUqMQB2whsczWBDjq6tA0bCG4=
 
 "use client";
 
@@ -38,8 +38,8 @@ const AgentFace = React.lazy(() =>
 export type AgentActivityState =
   "idle" | "thinking" | "working" | "needs-you" | "done" | "failed";
 
-/** How much of it shows: a bare mark, the mark with its words, or a ring on the agent's face. */
-export type AgentActivitySize = "dot" | "inline" | "face-ring";
+/** How much of it shows: a bare mark, the mark with its words, or the agent's face lit from behind. */
+export type AgentActivitySize = "dot" | "inline" | "face-halo";
 
 /** Each state's words when the host passes none. */
 export const AGENT_ACTIVITY_LABELS: Record<AgentActivityState, string> = {
@@ -185,21 +185,22 @@ export interface AgentActivityProps extends Omit<
   /**
    * The words. While it works, the real step as the server says it ("Reading 3 files",
    * "Searching the web"), never a made-up loop; without one, the state's own word
-   * (`AGENT_ACTIVITY_LABELS`). `dot` and `face-ring` read it to screen readers only. When the step
+   * (`AGENT_ACTIVITY_LABELS`). `dot` and `face-halo` read it to screen readers only. When the step
    * changes, the new words fade in once.
    * @default the state's word
    */
   label?: string;
   /**
    * `inline` — the mark and its words, at the text size of the line it sits in (a row's status
-   * slot, a card's meta line). `dot` — the mark alone, the words for screen readers. `face-ring` —
-   * the agent's face (`agent`) with a presence ring while it thinks or works.
+   * slot, a card's meta line). `dot` — the mark alone, the words for screen readers. `face-halo` —
+   * the agent's face (`agent`) lit from behind by a soft presence halo while it thinks or works
+   * (from 32px; a smaller face keeps the presence dot at its corner).
    * @default "inline"
    */
   size?: AgentActivitySize;
-  /** The agent, for `face-ring`: its face, else one picked from its name. @default undefined */
+  /** The agent, for `face-halo`: its face, else one picked from its name. @default undefined */
   agent?: { name: string; face?: AgentFaceSpec | null };
-  /** The face's size in CSS pixels, for `face-ring`. @default 24 */
+  /** The face's size in CSS pixels, for `face-halo`. @default 24 */
   faceSize?: number;
   /**
    * The state arrived while the person was away (a run finished, or started waiting on them,
@@ -222,7 +223,7 @@ export interface AgentActivityProps extends Omit<
  * <AgentActivity state="working" label="Reading 3 files" />
  *
  * @example
- * <AgentActivity state="thinking" size="face-ring" agent={{ name: "Scout" }} />
+ * <AgentActivity state="thinking" size="face-halo" faceSize={48} agent={{ name: "Scout" }} />
  */
 export function AgentActivity({
   state,
@@ -240,10 +241,12 @@ export function AgentActivity({
     change.settle || (arrived && (state === "done" || state === "needs-you"));
   const live = isLive(state);
 
-  if (size === "face-ring") {
-    // The ring is 1.5px, a step out from the face; under 24px it hugs closer so a 16px sidebar
-    // face keeps its row height.
-    const small = faceSize < 24;
+  if (size === "face-halo") {
+    // From 32px a working or thinking face is lit from behind: a soft filled halo in
+    // `presence-glow`, about 1.35× the face, no stroke and no edge (coordinator ruling: never a
+    // ring). Below 32px a halo reads as a smudge, so a dense row's face keeps the presence dot.
+    const halo = live && faceSize >= 32;
+    const dot = live && !halo;
     return (
       <span
         role="img"
@@ -252,12 +255,30 @@ export function AgentActivity({
         data-state={state}
         data-size={size}
         className={cn(
-          "relative inline-flex shrink-0 items-center justify-center rounded-full",
+          "relative inline-flex shrink-0 items-center justify-center",
           settle && state === "done" && "motion-check",
           className,
         )}
         {...props}
       >
+        {halo ? (
+          <span
+            aria-hidden="true"
+            data-slot="agent-activity-halo"
+            className={cn(
+              "pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full",
+              state === "working" ? "motion-halo" : "motion-pulse",
+            )}
+            style={{
+              width: faceSize * 1.35,
+              height: faceSize * 1.35,
+              background:
+                // Two layers of the glow token, solid under the face and falling off to nothing
+                // past its edge, so the light shows round the face rather than behind it.
+                "radial-gradient(closest-side, var(--presence-glow) 55%, transparent), radial-gradient(closest-side, var(--presence-glow) 62%, transparent)",
+            }}
+          />
+        ) : null}
         <React.Suspense
           fallback={
             <span
@@ -272,19 +293,16 @@ export function AgentActivity({
             state={FACE_STATE[state]}
             size={faceSize}
             label=""
+            className="relative"
           />
         </React.Suspense>
-        {live ? (
-          // The presence ring: the face itself stays still (its pose already says the state), so
-          // the ring is the row's one moving thing.
-          <span
-            aria-hidden="true"
-            data-slot="agent-activity-ring"
-            className={cn(
-              "pointer-events-none absolute rounded-full border-[1.5px] border-presence",
-              small ? "-inset-0.5" : "-inset-1",
-              state === "working" ? "motion-strike" : "motion-pulse",
-            )}
+        {dot ? (
+          // The face holds its still pose; the dot at its corner is the row's one moving mark.
+          <AgentActivityMark
+            state={state}
+            size="dot"
+            data-slot="agent-activity-face-dot"
+            className="absolute -end-1 -bottom-1"
           />
         ) : null}
       </span>

@@ -75,13 +75,24 @@ page that opens on a finished run shows a still ✓.
 ### Sizes
 
 `inline` is the mark and its words at the size of the line it sits in. `dot` is a 6px presence dot
-for the tightest places (a sidebar item, a card's corner), its words read to screen readers. `face-ring`
-draws the agent's face (`agent`) with a presence ring while it thinks or works; the face holds its
-still pose, so the ring is the one moving thing. A face that needs you shows its own badge and no
-ring.
+for the tightest places (a sidebar item, a card's corner), its words read to screen readers. `face-halo`
+draws the agent's face (`agent`) lit from behind while it thinks or works: a soft filled halo in
+`presence-glow`, about 1.35× the face, no stroke and no edge, breathing slowly while it works
+(2.4s) and on Pulse while it thinks. The face holds its still pose, so the halo is the one moving
+thing. Under 32px a halo reads as a smudge, so a small face in a dense row keeps the presence dot at
+its corner instead. A face that needs you shows its own badge and no halo; idle and done have none.
+Never a ring or an outline round a face (R15, operator 15-12-2026).
 
 <ComponentPreview
   name="agentActivitySizes"
+  file="components/preview/agent-activity.tsx"
+/>
+
+A face lit from behind: an "Agents at work" card at 40px, an agent's header at 48px, and a dense
+24px row that keeps the dot.
+
+<ComponentPreview
+  name="agentActivityHalo"
   file="components/preview/agent-activity.tsx"
 />
 
@@ -112,8 +123,8 @@ change, once, or for as long as the state lasts, and is still under reduced moti
 
 #### In the sidebar
 
-A chat's face takes the presence ring while its run is live (`size="face-ring"`, `faceSize={16}`
-as a `NavTreeItem` icon); the ring hugs a 16px face so the row keeps its height.
+A chat's 16px face (`size="face-halo"`, `faceSize={16}`, as a `NavTreeItem` icon) keeps the
+presence dot at its corner while its run is live: a halo that small would read as a smudge.
 
 <ComponentPreview
   name="characterSidebar"
@@ -225,7 +236,7 @@ own layout (a badge, a gutter):
 ## Accessibility
 
 - The mark is decorative (`aria-hidden`). At `inline` the words are visible text; at `dot` they are
-  visually hidden text; at `face-ring` the part is an image named "Scout, Thinking".
+  visually hidden text; at `face-halo` the part is an image named "Scout, Thinking".
 - It is not a live region: a list of rows would talk over itself. The host announces the change that
   matters once (a chat turn's live line already does).
 - Under reduced motion every mark is still — Strike and Pulse end on the full bolt and the loader
@@ -244,5 +255,5 @@ own layout (a badge, a gutter):
 
 <DoDont
   do="Show one activity per row, in the status slot or on the face."
-  dont="Put a moving face, a moving ring and a moving bolt in the same row, or tint the row, its title or its button in the presence colour."
+  dont="Put a moving face, a moving halo and a moving bolt in the same row, or tint the row, its title or its button in the presence colour."
 />

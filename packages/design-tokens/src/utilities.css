@@ -1477,6 +1477,25 @@
   animation: vs-pulse calc(var(--duration-loader-dots) * 6) step-end infinite;
 }
 
+/* motion-halo — an agent face's presence halo breathing while it works (R15, coordinator ruling
+ * 2026-12-15: "filled halo", no ring). A smooth opacity breath, 1 → .55 → 1 over eight loader-dot
+ * frames (2.4s). It ends on the resting opacity, so reduced motion (the 0ms loader token) is a
+ * still halo. Thinking uses `motion-pulse` on the same halo. */
+@keyframes vs-halo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility motion-halo {
+  animation: vs-halo calc(var(--duration-loader-dots) * 8)
+    var(--motion-ease-standard) infinite;
+}
+
 /* ---------------------------------------------------------------------------
  * motion-face-* — agent faces (`AgentFace`; operator 27-11-2026, "Approve, go dark",
  * MOT-15). Every keyframe starts and ends on the face's resting pose, so the

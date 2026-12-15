@@ -21429,7 +21429,7 @@
       "name": "agent-activity",
       "type": "registry:ui",
       "title": "Agent Activity",
-      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a presence ring on its face.",
+      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a soft presence halo behind its face.",
       "categories": [
         "chat"
       ],
@@ -21453,7 +21453,7 @@
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (StatusIcon).",
         "version": "0.166.1",
-        "integrity": "sha256-zaexQmJd3rj+NxSQw0Et86xiNGdX9RnJVPK3ux42370="
+        "integrity": "sha256-mhJ+LUvljEHkO8M6YeLUqMQB2whsczWBDjq6tA0bCG4="
       }
     },
     {
@@ -21843,7 +21843,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-bgLZJkAYJUoDShmIwEzoiNAFdXrhYiw4JXsKigXH5dU="
+        "integrity": "sha256-URMhcdN4551ixh0HGYd9km6R9NTPb+8YXZvlEVHjdOI="
       }
     },
     {

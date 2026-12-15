@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-bgLZJkAYJUoDShmIwEzoiNAFdXrhYiw4JXsKigXH5dU=
+// @vegastack chat-work-log@0.166.1 sha256-URMhcdN4551ixh0HGYd9km6R9NTPb+8YXZvlEVHjdOI=
 
 "use client";
 
@@ -264,7 +264,7 @@ export interface LiveLineProps {
   /** The turn waits on a person or a limit: the timer holds still. @default false */
   paused?: boolean;
   /**
-   * How many steps have finished: "· 3 steps" after the timer, the number rising once each time a
+   * How many steps have finished: "· 3 steps" before the timer, the number rising once each time a
    * step lands (`motion-number`). @default undefined
    */
   steps?: number;
@@ -368,18 +368,6 @@ function LiveLine({
       >
         {words}
       </span>
-      {startedAt || (workedMs != null && countedAt) ? (
-        <>
-          <span aria-hidden="true">·</span>
-          <ChatClock
-            startedAt={startedAt}
-            workedMs={workedMs}
-            countedAt={countedAt}
-            running={!paused}
-            aria-hidden="true"
-          />
-        </>
-      ) : null}
       {steps ? (
         <>
           <span aria-hidden="true">·</span>
@@ -392,6 +380,18 @@ function LiveLine({
             </span>
             {steps === 1 ? " step" : " steps"}
           </span>
+        </>
+      ) : null}
+      {startedAt || (workedMs != null && countedAt) ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <ChatClock
+            startedAt={startedAt}
+            workedMs={workedMs}
+            countedAt={countedAt}
+            running={!paused}
+            aria-hidden="true"
+          />
         </>
       ) : null}
       {onToggle ? <Chevron open={open} /> : null}
