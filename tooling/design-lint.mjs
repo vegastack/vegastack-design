@@ -1999,6 +1999,46 @@ for (const root of tokenCssRoots) {
           ts.forEachChild(node, visitChecks);
         };
         visitChecks(sf);
+        // The custom-property path (L25, Regent coordinator 2026-12-15, after Alert's success variant
+        // fed a green check through `--alert-icon`): a part that colours the icons it is given
+        // through a custom property (`*:[svg]:text-(--alert-icon)`, or any `--…-icon`) must not
+        // assign a success or green colour to it (`[--alert-icon:var(--success-text)]`), because a
+        // consumer's check glyph lands in that slot. Read over every class literal in the file.
+        {
+          const literalsIn = [];
+          const collect = (node) => {
+            if (ts.isStringLiteralLike(node))
+              literalsIn.push({ text: node.text, node });
+            else if (ts.isTemplateExpression(node)) {
+              literalsIn.push({ text: node.head.text, node });
+              for (const span of node.templateSpans)
+                literalsIn.push({ text: span.literal.text, node });
+            }
+            ts.forEachChild(node, collect);
+          };
+          collect(sf);
+          const iconProps = new Set();
+          for (const { text } of literalsIn)
+            for (const token of text.split(/\s+/)) {
+              const consumed =
+                /svg[^\s]*:(?:text|fill|stroke)-\(--([\w-]+)\)$/.exec(token);
+              if (consumed) iconProps.add(consumed[1]);
+            }
+          const GREEN_VALUE =
+            /var\(--(?:success|green|emerald|tag-green)[\w-]*\)/;
+          for (const { text, node } of literalsIn)
+            for (const token of text.split(/\s+/)) {
+              const assigned = /\[--([\w-]+):([^\]]+)\]$/.exec(token);
+              if (!assigned) continue;
+              const [, name, value] = assigned;
+              if (!(iconProps.has(name) || /(?:^|-)icon$/.test(name))) continue;
+              if (!GREEN_VALUE.test(value)) continue;
+              console.log(
+                `${file}:${lineOf(node)} [no-success-check] a success/green colour assigned to the icon property --${name} (COL-25): a check glyph in that slot reads green; give the icon \`var(--check)\` and keep the tone on the fill and the actions`,
+              );
+              violations++;
+            }
+        }
         if (agentFile) {
           const visitLiterals = (node) => {
             const texts = ts.isStringLiteralLike(node)

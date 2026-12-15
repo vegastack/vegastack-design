@@ -1,4 +1,4 @@
-// @vegastack alert@0.166.1 sha256-CFgty6nwcsiZBQLs4dlF3L2mCSroMTqf4kYIHU/OJIQ=
+// @vegastack alert@0.166.1 sha256-D/iuac2p/+qEq5BX28BU00mfrMqFhNHlmgZ0iD8m8dc=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -31,7 +31,7 @@ const alertVariants = cva(
         destructive:
           "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-ink:var(--destructive-text)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] [--alert-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
         success:
-          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--success-text)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
         warning:
           "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-ink:var(--warning-text)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] [--alert-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
         info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-ink:var(--info-text)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] [--alert-hover:color-mix(in_oklab,var(--info)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--info)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",

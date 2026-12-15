@@ -1,5 +1,5 @@
 # component: alert
-# decisions: A11Y-3, A11Y-8, A11Y-13, API-29, COL-12, DOC-2, LAY-15, BRD-12, BRD-14, COL-27, COL-32
+# decisions: A11Y-3, A11Y-8, A11Y-13, API-29, COL-12, COL-25, DOC-2, LAY-15, BRD-12, BRD-14, COL-27, COL-32
 # hunks:
 #   COL-27: `AlertAction` is `data-accent="black"`, so a filled button on a status ground is ink in every accent (Black is unchanged).
 #   BRD-12: corners are roles, not sizes — `layout="inline"` (the default) is `rounded-block`; `layout="banner"`
@@ -27,6 +27,8 @@
 #     `presence-text`, the one place the presence hue shows.
 #   COL-12: `success`, `warning` and `info` variants beside upstream's `destructive`, each with the
 #     family's tint and its `-text` ink on the icon and actions (amended 2026-12-15: no border, quiet text).
+#     COL-25: the success icon takes `check`, never green — a check is the one glyph that slot holds; the
+#     success tone stays on the fill, the action and the banner accent (design-lint `no-success-check`).
 #   A11Y-13: every status variant takes the family's `-text` ink rather than the fill. Upstream's
 #     `text-destructive` on card measures 3.98:1 in light, under the AA floor A11Y-1 enforces.
 #   A11Y-8: status is never colour alone — the docs page requires an icon and a title beside the
@@ -40,7 +42,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/alert.tsx b/alert.tsx
-index babd454..be17aa6 100644
+index babd454..b2a10c6 100644
 --- a/alert.tsx
 +++ b/alert.tsx
 @@ -1,36 +1,82 @@
@@ -81,7 +83,7 @@ index babd454..be17aa6 100644
 -          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
 +          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-ink:var(--destructive-text)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] [--alert-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
 +        success:
-+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--success-text)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
 +        warning:
 +          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-ink:var(--warning-text)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] [--alert-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
 +        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-ink:var(--info-text)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] [--alert-hover:color-mix(in_oklab,var(--info)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--info)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",

@@ -92,7 +92,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.166.1",
-        "integrity": "sha256-CFgty6nwcsiZBQLs4dlF3L2mCSroMTqf4kYIHU/OJIQ="
+        "integrity": "sha256-D/iuac2p/+qEq5BX28BU00mfrMqFhNHlmgZ0iD8m8dc="
       }
     },
     {
