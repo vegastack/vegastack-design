@@ -77,7 +77,9 @@ Claude subagent review instead; never skip the review.
   `render`; icons via `lucide-react`, the lucide-animated mirrors, and `Icon`/`BrandIcon`.
 - Layout: `min-w-0` on truncating flex children; touch targets ≥24px.
 - Our components carry JSDoc plus `@example` per exported part; upstream-backed ones document on their page.
-- Accessibility: WCAG 2.2 AA, every applicable state implemented and shown in the preview.
+- Accessibility: WCAG 2.2 AA, every applicable state implemented and shown in the preview; accessibility
+  is checked by one sweep over every preview, not per component (`tooling/a11y-sweep.mjs`, serious and
+  critical fail; DOC-13).
 - Tests hold invariants only (DOC-13): no render, styling or per-variant tests. The Sonnet preview pass
   checks the look; a browser test exists only for a behaviour invariant the contract record declares
   in `invariants` (async once-per-press, data loss, security, keyboard and focus contracts).

@@ -35,6 +35,11 @@
 #     relationship — and `CommandEmpty` puts `role="status"` on the message itself (A11Y-3) so the
 #     empty state is still announced. Upstream's public composition is untouched: `<CommandEmpty>`
 #     still goes inside `<CommandList>`.
+#   A11Y-7: the same rule for the parts cmdk renders inside the list. `CommandSeparator` is made
+#     `role="none"` on the node (a listbox owns options and groups only: axe
+#     `aria-required-children`, critical), and the list's `aria-label` leaves with its role and
+#     comes back with it (a role-less `<div>` cannot be named: `aria-prohibited-attr`). Both found
+#     by the accessibility sweep, on the Command examples and People Picker's loading list.
 #   LAY-10: `CommandDialog` restores `DialogContent`'s centered transform, caps its block size
 #     against `100dvh`, and uses a shrinkable command row above an optional footer. The prior
 #     `top-1/3` override put the selected result below 480px-tall viewports even though the list
@@ -82,7 +87,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..e02ed19 100644
+index 5cb64c9..8ca0baf 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -460,7 +465,7 @@ index 5cb64c9..e02ed19 100644
            )}
            {...props}
          />
-@@ -86,36 +344,281 @@ function CommandInput({
+@@ -86,36 +344,293 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -520,15 +525,27 @@ index 5cb64c9..e02ed19 100644
 +  // this.
 +  // OVL-20: a `CommandActions` footer keeps its options while the search matches nothing, so the
 +  // list stays a listbox for as long as it holds ANY option, not only a filtered result.
++  // The list's `aria-label` goes with the role (a `<div>` with no role cannot be named: axe
++  // `aria-prohibited-attr`, serious) and is parked on `data-label` until the role comes back.
 +  React.useLayoutEffect(() => {
 +    const node = listRef.current;
 +    if (!node) return;
 +    if (
 +      count === 0 &&
 +      !node.querySelector("[data-slot=command-actions] [cmdk-item]")
-+    )
++    ) {
 +      node.removeAttribute("role");
-+    else node.setAttribute("role", "listbox");
++      const label = node.getAttribute("aria-label");
++      if (label !== null) {
++        node.setAttribute("data-label", label);
++        node.removeAttribute("aria-label");
++      }
++    } else {
++      node.setAttribute("role", "listbox");
++      const parked = node.getAttribute("data-label");
++      if (parked !== null && !node.hasAttribute("aria-label"))
++        node.setAttribute("aria-label", parked);
++    }
 +  });
 +
    return (
@@ -749,7 +766,7 @@ index 5cb64c9..e02ed19 100644
  }
  
  function CommandGroup({
-@@ -126,12 +629,12 @@ function CommandGroup({
+@@ -126,45 +641,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -765,7 +782,26 @@ index 5cb64c9..e02ed19 100644
  }
  
  function CommandSeparator({
-@@ -144,27 +647,49 @@ function CommandSeparator({
+   className,
++  ref,
+   ...props
+ }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
++  const nodeRef = React.useRef<HTMLDivElement | null>(null);
++  const setRef = React.useMemo(
++    () => mergeRefs<HTMLDivElement>(nodeRef, ref),
++    [ref],
++  );
++  // A11Y-7 (a role only where the context licenses it): a listbox owns options and groups only, so
++  // a `separator` inside the list is a critical axe `aria-required-children` violation. cmdk writes
++  // `role="separator"` after spreading props, so the line is made presentational on the node, every
++  // render, as `CommandList` does with its own role.
++  React.useLayoutEffect(() => {
++    nodeRef.current?.setAttribute("role", "none");
++  });
+   return (
+     <CommandPrimitive.Separator
+       data-slot="command-separator"
++      ref={setRef}
        className={cn("-mx-1 h-px bg-border", className)}
        {...props}
      />
@@ -821,7 +857,7 @@ index 5cb64c9..e02ed19 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +701,70 @@ function CommandShortcut({
+@@ -176,21 +727,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

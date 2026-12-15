@@ -75,7 +75,11 @@ Registry credentials (`CF_ACCESS_CLIENT_ID`/`_SECRET`) are needed only to consum
    and stay under 100 characters.
 
 For UI changes, the Sonnet preview pass looks at the affected previews (`pnpm check:affected` lists
-them) in light and dark, at 320px and wide, with their states. Never commit screenshots.
+them) in light and dark, at 320px and wide, with their states. Never commit screenshots. The same pass
+runs the accessibility sweep against its running docs server, `pnpm a11y:sweep --base
+http://localhost:<port> [--only <slug,…>]`: axe over every preview frame, light and dark, at rest and
+with each preview's layers opened; serious and critical findings fail (DOC-13). Without `--base` it
+serves `apps/docs/out`, building the export first if there is none.
 
 ## 4. What CI runs
 
@@ -87,7 +91,7 @@ seconds. The ruleset requires one check, `PR quality`, which passes only when al
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Static           | `verify.mjs static`: typecheck, lint (formatting, skills, changesets, upstream parity, tooling tests, package and docs lints), design invariants (`gen --check`, contracts, tokens, RSC safety, registry integrity); workflow lint, changeset, clean tree | always; `pnpm selftest` (every checker's `--self-test`) only when `tooling/`, `apps/docs/scripts/` or dependencies change                                                                          |
 | Browser tests    | `verify.mjs browser`: the declared invariant tests of the changed items and their reverse dependents                                                                                                                                                      | always                                                                                                                                                                                             |
-| Docs build       | `verify.mjs docs`: the public `next build` with its metadata, export, emitted-CSS and docs-shell contracts                                                                                                                                                | the docs, the packages or registry they render, build tooling or dependencies change                                                                                                               |
+| Docs build       | `verify.mjs docs`: the public `next build` with its metadata, export, emitted-CSS and docs-shell contracts, then the accessibility sweep over every preview (`tooling/a11y-sweep.mjs`, DOC-13)                                                            | the docs, the packages or registry they render, build tooling or dependencies change                                                                                                               |
 | Registry consume | `verify.mjs consume`: the real `shadcn add` round-trip                                                                                                                                                                                                    | the registry's shape (items, type, dependencies, registryDependencies, file targets), the CLI, the public packages, the lockfile or the consume tooling change; not titles, descriptions or `meta` |
 
 `pnpm verify` runs static, browser and (when affected) consume locally, on a runner. The nightly

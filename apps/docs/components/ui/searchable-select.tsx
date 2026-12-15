@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-KsO88aK/bzejEZoBIsYmTDpEC2gE9u7EutGhTKxcnUo=
+// @vegastack searchable-select@0.166.1 sha256-bnhgnR0tLpDhrNLwQ+S+bJ45TXhHbLoYI+ueIi9PxkA=
 
 "use client";
 
@@ -1130,7 +1130,10 @@ export function SearchableSelect<
             {loading ? loadingLabel : null}
           </ComboboxStatus>
           {loading ? null : <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>}
-          <ComboboxList>
+          {/* The listbox carries a name of its own: Base UI labels it from nothing here, and an
+              unnamed listbox is axe `aria-input-field-name` (serious). Its `aria-labelledby`,
+              when Base UI writes one, still outranks this. */}
+          <ComboboxList aria-label={ariaLabel ?? placeholder}>
             <ComboboxCollection>
               {grouped
                 ? (group: { value: string; items: (Item | ActionRow)[] }) => (

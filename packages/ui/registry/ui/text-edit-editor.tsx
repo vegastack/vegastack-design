@@ -1,8 +1,9 @@
-// @vegastack text-edit@0.170.0 sha256-Nm4idb3sd8R84t38yK6sfL2IyKUOdTuG7MICMQA1RyU=
+// @vegastack text-edit@0.170.0 sha256-/orvGZCVPpzT1kv1U7//xIkUL7gIMdG7q/DMIzktKAE=
 
 "use client";
 
 import * as React from "react";
+import { useOverflow } from "@/components/ui/use-overflow";
 import {
   inAppPath,
   isPlainClick,
@@ -1231,7 +1232,14 @@ function CodeBlockView({
   updateAttributes,
   getPos,
 }: ReactNodeViewProps) {
-  useEditorEditable(editor);
+  const editable = useEditorEditable(editor);
+  // A11Y-6: a read-only code block's long line scrolls the `<pre>` sideways, and nothing in it can
+  // take focus, so it is a tab stop while it can scroll. Editing, the caret already reaches it.
+  const [pre, setPre] = React.useState<HTMLPreElement | null>(null);
+  const scrollable = useOverflow(pre, {
+    axis: "inline",
+    paused: editable || Boolean(node.attrs.wrap),
+  });
   const language = (node.attrs.language as string | null) || undefined;
   const blockView = blockViewOf(editor, language);
   if (blockView && language)
@@ -1308,6 +1316,8 @@ function CodeBlockView({
         </BlockToolbar>
       </div>
       <pre
+        ref={setPre}
+        tabIndex={scrollable && !editable && !wrap ? 0 : undefined}
         data-slot="code-block-pre"
         data-wrap={wrap ? "" : undefined}
         style={codeBlockWrapStyle(wrap)}

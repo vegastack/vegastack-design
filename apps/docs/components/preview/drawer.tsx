@@ -97,7 +97,7 @@ function DrawerDemo(): ReactNode {
               We&apos;ll prepare your order as soon as possible.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex-1 overflow-y-auto p-4">
+          <div tabIndex={0} className="flex-1 overflow-y-auto p-4">
             <RadioGroup
               value={deliveryTime}
               onValueChange={setDeliveryTime}
@@ -177,7 +177,7 @@ export function drawerCustomSizes(): ReactNode {
               default.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex-1 overflow-y-auto p-4">
+          <div tabIndex={0} className="flex-1 overflow-y-auto p-4">
             <div className="flex flex-col gap-2">
               {Array.from({ length: 24 }, (_, index) => (
                 <div
@@ -493,7 +493,10 @@ function DrawerSnapPoints(): ReactNode {
               the full height.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <div
+            tabIndex={0}
+            className="flex flex-1 flex-col gap-3 overflow-y-auto p-4"
+          >
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Active snap point</span>
               <Badge variant="secondary">{String(snapPoint)}</Badge>

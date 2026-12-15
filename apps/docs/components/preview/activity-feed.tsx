@@ -319,6 +319,7 @@ function TaskHistory({
                   ref={setLatest}
                   tabIndex={-1}
                   className="h-px outline-none"
+                  role="group"
                   aria-label="Latest activity"
                 />
               </ActivityFeedItem>
@@ -333,6 +334,7 @@ function TaskHistory({
                   ref={setLatest}
                   tabIndex={-1}
                   className="h-px outline-none"
+                  role="group"
                   aria-label="Latest activity"
                 />
               </ActivityFeedItem>

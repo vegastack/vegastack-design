@@ -117,7 +117,10 @@ export function shimmerRtl(): ReactNode {
 export function scrollFade(): ReactNode {
   return (
     <Wrapper>
-      <div className="scroll-fade h-48 w-64 overflow-y-auto rounded-card border border-border">
+      <div
+        tabIndex={0}
+        className="scroll-fade h-48 w-64 overflow-y-auto rounded-card border border-border"
+      >
         <div className="flex flex-col gap-2 p-4">
           {Array.from({ length: 24 }, (_, i) => (
             <div
@@ -136,7 +139,10 @@ export function scrollFade(): ReactNode {
 export function scrollFadeHorizontal(): ReactNode {
   return (
     <Wrapper>
-      <div className="scroll-fade-x flex w-72 gap-2 overflow-x-auto rounded-card border border-border p-3">
+      <div
+        tabIndex={0}
+        className="scroll-fade-x flex w-72 gap-2 overflow-x-auto rounded-card border border-border p-3"
+      >
         {Array.from({ length: 16 }, (_, i) => (
           <div
             key={i}
@@ -163,6 +169,7 @@ export function scrollFadeEdge(): ReactNode {
               {edge}
             </span>
             <div
+              tabIndex={0}
               className={`${edge} h-44 w-40 overflow-y-auto rounded-card border border-border`}
             >
               <div className="flex flex-col gap-2 p-3">
@@ -194,6 +201,7 @@ export function scrollFadeSize(): ReactNode {
               {size}
             </span>
             <div
+              tabIndex={0}
               className={`scroll-fade ${size} h-44 w-40 overflow-y-auto rounded-card border border-border`}
             >
               <div className="flex flex-col gap-2 p-3">

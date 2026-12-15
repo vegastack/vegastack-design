@@ -2789,6 +2789,10 @@ is a wish.
 
 - **Contrast** — `tooling/contrast-check.mjs` computes every gated pair from OKLCH and fails closed,
   in both themes, including alpha composites.
+- **Automated checks** — accessibility is checked by one sweep over every preview, not per component
+  (`tooling/a11y-sweep.mjs`, serious and critical fail): axe in Chromium on the compiled site, each
+  preview frame in light and dark, at rest and with its dialogs, menus, listboxes and tooltips opened
+  (DOC-13). CI runs it in the docs job; the Sonnet capture pass runs `pnpm a11y:sweep --base <url>`.
 - **Look and layout** — the Sonnet preview pass captures every affected preview in light and dark, at
   320px and wide, with its states (DOC-13): reflow, containment, the 24px pointer target and the
   focus tint are judged there, not in per-component render tests.

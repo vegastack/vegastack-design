@@ -429,7 +429,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-ZX1tPwH6sBowR668mqq2m9LuDO7EPbDPHFw1CpbNmYg="
+        "integrity": "sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c="
       }
     },
     {
@@ -1656,7 +1656,8 @@
       "registryDependencies": [
         "@vegastack/copy-button",
         "@vegastack/code-highlight",
-        "@vegastack/block-toolbar"
+        "@vegastack/block-toolbar",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -1669,7 +1670,7 @@
         "whenToUse": "Fenced/source code that deserves a labelled, copyable panel.",
         "whenNotToUse": "Inline code (a mono chip) or terminal output theatre (Terminal).",
         "version": "0.166.1",
-        "integrity": "sha256-O0NE71vczKmP77HTsCh1DzvgjVqZQwsHA2KjuHgT7nc="
+        "integrity": "sha256-CaBU7hTQC8cuOQtGJDDgNdGpMU7D2zEkkbpT8gedSh8="
       }
     },
     {
@@ -1799,7 +1800,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-wU714bU1fryXAQNUVHbHV+GDJBgzN/DiVmvih2YP8yE="
+        "integrity": "sha256-StWJSks4pWkFyGa5aE577MOsbSDb9jcx/IWSYAdrRAg="
       }
     },
     {
@@ -19191,7 +19192,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.166.1",
-        "integrity": "sha256-KsO88aK/bzejEZoBIsYmTDpEC2gE9u7EutGhTKxcnUo="
+        "integrity": "sha256-bnhgnR0tLpDhrNLwQ+S+bJ45TXhHbLoYI+ueIi9PxkA="
       }
     },
     {
@@ -19601,7 +19602,7 @@
         "whenToUse": "An imprecise value over a bounded range — volume, brightness, a price filter.",
         "whenNotToUse": "Exact values or large/open ranges (number input); on/off (Switch).",
         "version": "0.166.1",
-        "integrity": "sha256-b6MnZUJadLUZmuAtD6AINMtiPuumyPZbhYL2IXv8ByI="
+        "integrity": "sha256-qLh3SFab5rytPfBH/5c0gomwpErU/3cs+NWLokJTDQU="
       }
     },
     {
@@ -19783,7 +19784,8 @@
         "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -19796,7 +19798,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-14+Wa7gT1oLXOEjl7SaafKsmkSDOax2HjmV/wFWF0GA="
+        "integrity": "sha256-847VgrmnSo02SVIDUbhsrv8/Wgv3+rUkdWCpXAy4sy4="
       }
     },
     {
@@ -20527,7 +20529,8 @@
         "@vegastack/task-inline",
         "@vegastack/block-toolbar",
         "@vegastack/use-platform",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -20545,7 +20548,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-Nm4idb3sd8R84t38yK6sfL2IyKUOdTuG7MICMQA1RyU="
+        "integrity": "sha256-/orvGZCVPpzT1kv1U7//xIkUL7gIMdG7q/DMIzktKAE="
       }
     },
     {
@@ -26788,7 +26791,7 @@
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-WoiPy+kmfVTGtT1Ig22HO0Js7lmzx44miUvkCjTzyN0="
+        "integrity": "sha256-dsm8wEgA35GLr20uT6x9I4W1h3KAk9/emdysFzZPVkc="
       }
     },
     {

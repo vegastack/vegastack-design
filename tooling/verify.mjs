@@ -149,6 +149,13 @@ const DOCS_STEPS = [
     argv: ["node", "tooling/verify-docs-shell.mjs"],
     env: { SITE_VISIBILITY: "public" },
   },
+  // DOC-13: accessibility is one axe sweep over every preview of the export just built, light and
+  // dark, at rest and with each preview's layers opened; serious and critical fail.
+  {
+    name: "accessibility sweep over every preview",
+    argv: ["node", "tooling/a11y-sweep.mjs"],
+    env: { SITE_VISIBILITY: "public" },
+  },
 ];
 
 const CONSUME_STEPS = [

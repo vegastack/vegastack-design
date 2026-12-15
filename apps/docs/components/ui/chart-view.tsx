@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.166.1 sha256-14+Wa7gT1oLXOEjl7SaafKsmkSDOax2HjmV/wFWF0GA=
+// @vegastack chart-view@0.166.1 sha256-847VgrmnSo02SVIDUbhsrv8/Wgv3+rUkdWCpXAy4sy4=
 
 "use client";
 
@@ -23,6 +23,7 @@ import {
 } from "@/lib/chart-scene";
 import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 import { Button } from "@/components/ui/button";
+import { useOverflow } from "@/components/ui/use-overflow";
 import {
   Table,
   TableBody,
@@ -318,8 +319,14 @@ export function ChartTableView({
   className?: string;
 }) {
   const data = variant === "data";
+  // A11Y-6: the table scrolls inside a 384px box; a tab stop only while it can scroll, so a keyboard
+  // reaches the rows below the fold.
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const scrollable = useOverflow(node, { axis: "either" });
   return (
     <div
+      ref={setNode}
+      tabIndex={scrollable ? 0 : undefined}
       data-slot="chart-table"
       data-variant={variant}
       className={cn(
