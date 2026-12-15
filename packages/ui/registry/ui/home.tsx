@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-OxkfW4Hr8oZ87CT9A4FlUjee/Dr47SYh/Xl6DFGvTOg=
+// @vegastack home@0.166.1 sha256-GpgV/1RtARkQ0G8832zpY/L54pk+M67D31GtMOfQzZM=
 
 "use client";
 
@@ -686,6 +686,59 @@ export function WorkCard({
   const sub = [label, meta, line].filter(Boolean).join(" · ");
   const groups = groupFacts(facts);
   const menu = onDiscuss || onNotUseful || onHideKind;
+  // Snooze and ⋯ sit beside the open title; a narrow card wraps them to their own row under it so
+  // the title keeps the row's width instead of wrapping word by word.
+  const actions =
+    snooze || menu ? (
+      <>
+        {snooze ? (
+          <SnoozeMenu
+            choices={snooze.choices}
+            maxUntil={snooze.maxUntil}
+            onSnooze={snooze.onSnooze}
+          >
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Snooze"
+              disabled={pending}
+            >
+              <Clock />
+            </Button>
+          </SnoozeMenu>
+        ) : null}
+        {menu ? (
+          <HomeMenu loading={pending}>
+            {onDiscuss ? (
+              <DropdownMenuItem onClick={onDiscuss}>
+                <MessageSquare />
+                Discuss with your Assistant
+              </DropdownMenuItem>
+            ) : null}
+            {onDiscuss && (onNotUseful || onHideKind) ? (
+              <DropdownMenuSeparator />
+            ) : null}
+            {onNotUseful ? (
+              <DropdownMenuItem onClick={onNotUseful}>
+                <ThumbsDown />
+                Not useful
+              </DropdownMenuItem>
+            ) : null}
+            {onHideKind ? (
+              <DropdownMenuItem onClick={onHideKind}>
+                <EyeOff className="self-start" />
+                <span className="flex flex-col">
+                  <span>Don’t show this kind</span>
+                  <span className="text-xs text-muted-foreground">
+                    {label} cards
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            ) : null}
+          </HomeMenu>
+        ) : null}
+      </>
+    ) : null;
   return (
     <li
       id={id}
@@ -710,7 +763,7 @@ export function WorkCard({
         <div
           data-slot="work-card-head"
           className={cn(
-            "group/work-card relative flex min-h-15 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
+            "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
             open && "items-start pt-4",
           )}
         >
@@ -775,54 +828,12 @@ export function WorkCard({
               {meta}
             </span>
           ) : null}
-          {open && (snooze || menu) ? (
-            <div className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5">
-              {snooze ? (
-                <SnoozeMenu
-                  choices={snooze.choices}
-                  maxUntil={snooze.maxUntil}
-                  onSnooze={snooze.onSnooze}
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Snooze"
-                    disabled={pending}
-                  >
-                    <Clock />
-                  </Button>
-                </SnoozeMenu>
-              ) : null}
-              {menu ? (
-                <HomeMenu loading={pending}>
-                  {onDiscuss ? (
-                    <DropdownMenuItem onClick={onDiscuss}>
-                      <MessageSquare />
-                      Discuss with your Assistant
-                    </DropdownMenuItem>
-                  ) : null}
-                  {onDiscuss && (onNotUseful || onHideKind) ? (
-                    <DropdownMenuSeparator />
-                  ) : null}
-                  {onNotUseful ? (
-                    <DropdownMenuItem onClick={onNotUseful}>
-                      <ThumbsDown />
-                      Not useful
-                    </DropdownMenuItem>
-                  ) : null}
-                  {onHideKind ? (
-                    <DropdownMenuItem onClick={onHideKind}>
-                      <EyeOff className="self-start" />
-                      <span className="flex flex-col">
-                        <span>Don’t show this kind</span>
-                        <span className="text-xs text-muted-foreground">
-                          {label} cards
-                        </span>
-                      </span>
-                    </DropdownMenuItem>
-                  ) : null}
-                </HomeMenu>
-              ) : null}
+          {open && actions ? (
+            <div
+              data-slot="work-card-actions"
+              className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5 @max-[32.5rem]/work-card:order-last @max-[32.5rem]/work-card:my-0 @max-[32.5rem]/work-card:-ms-2 @max-[32.5rem]/work-card:basis-full @max-[32.5rem]/work-card:ps-9"
+            >
+              {actions}
             </div>
           ) : null}
           <ChevronDown

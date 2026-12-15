@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.166.1 sha256-rQZ4IgAlbQcwN6mTiZV96deRQBV9ZrsZB5v+WDUYoPw=
+// @vegastack quick-actions@0.166.1 sha256-URESFxkcj9h6JAZzWyL7BZserm+OW/zOoC6AxL13N4g=
 
 "use client";
 
@@ -40,7 +40,7 @@ Closing without Done drops the draft.
 --- */
 
 const CARD =
-  "relative flex h-23 shrink-0 snap-start flex-col rounded-tile text-foreground no-underline transition-colors state-layer hover:no-underline focus-visible:no-underline data-disabled:opacity-50 aria-disabled:opacity-50";
+  "relative flex min-h-23 shrink-0 snap-start flex-col rounded-tile text-foreground no-underline transition-colors state-layer hover:no-underline focus-visible:no-underline data-disabled:opacity-50 aria-disabled:opacity-50";
 
 /** Props accepted by `QuickActionCard`. */
 export interface QuickActionCardProps {
@@ -79,7 +79,7 @@ export interface QuickActionCardProps {
 }
 
 /**
- * `QuickActionCard` — one quick action: a 104×92 muted tile with its icon top-left and its label
+ * `QuickActionCard` — one quick action: a 104px muted tile, 92px tall or as tall as its row, with its icon top-left and its label
  * (and an optional second line) at the bottom. A button with `onSelect`, a link with `href`.
  *
  * @example
@@ -108,7 +108,9 @@ export function QuickActionCard({
       <span className="mt-auto flex min-w-0 flex-col text-start">
         <span
           data-slot="quick-action-card-label"
-          className="truncate text-sm font-medium"
+          // Two lines before it truncates: a row's tiles stretch to the tallest, so "Log site visit"
+          // reads whole and every tile in the row keeps one height.
+          className="line-clamp-2 text-sm font-medium wrap-break-word"
         >
           {label}
         </span>

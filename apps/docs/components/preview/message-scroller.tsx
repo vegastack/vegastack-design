@@ -868,7 +868,7 @@ function VisibilityOutline({ ids }: { ids: string[] }) {
   const { currentAnchorId } = useMessageScrollerVisibility();
   const { scrollToMessage } = useMessageScroller();
   return (
-    <div className="flex w-28 shrink-0 flex-col gap-1 border-l border-border pl-3">
+    <div className="flex w-16 shrink-0 flex-col gap-1 border-l border-border pl-3 sm:w-28">
       {ids.map((id, i) => (
         <button
           key={id}

@@ -1,4 +1,4 @@
-// @vegastack media-card@0.166.1 sha256-EdPjVqSIbtvues8HY5bK6XsOSqqr4wnfPhtvsw0pQSw=
+// @vegastack media-card@0.166.1 sha256-krOjOsQctu0KmHk4R+sDoDsQczrcDKP2+oDwTpqjPyg=
 
 "use client";
 
@@ -122,7 +122,7 @@ function CardLink({
   const props = {
     href,
     "data-slot": "media-card-link",
-    // `min-w-6`: beside a badge the title truncates, but the link keeps a 24px pointer target.
+    // `min-w-6`: a title longer than its line truncates, but the link keeps a 24px pointer target.
     className: cn(
       RECORD_TITLE_CLASS,
       "block min-h-6 min-w-6 truncate text-sm leading-6 text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:no-underline",
@@ -190,9 +190,11 @@ export function MediaCard({
   );
   const titleLine =
     badge != null ? (
+      // The title wins the line: when the title and its badge do not fit side by side, the badge
+      // wraps under the title instead of squeezing it to a letter.
       <div
         data-slot="media-card-heading"
-        className="flex min-w-0 items-center gap-2"
+        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
       >
         {heading}
         <span

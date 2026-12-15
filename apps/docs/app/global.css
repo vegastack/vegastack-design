@@ -227,7 +227,8 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
   }
   /* a11y: the ONE focus cue (mirror of base.css — docs load theme.css, not full base.css). Keep in
      sync with base.css. No focus rings anywhere, Tabs included (FOC-13): a background tint everywhere, the
-     border tint on text entry. */
+     border tint on text entry. Programmatic focus targets (`tabindex="-1"`: Base UI popups, `<main>`)
+     take no tint, or a menu opened from the keyboard fills with it. */
   :focus-visible {
     outline: none;
   }
@@ -243,7 +244,8 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
       [type="reset"],
       [type="color"],
       [type="file"]
-    )
+    ),
+    [tabindex="-1"]:not([data-slot="combobox-chip"])
   ) {
     background-image: linear-gradient(var(--state-focus), var(--state-focus));
   }

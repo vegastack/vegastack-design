@@ -1,4 +1,4 @@
-// @vegastack input@0.166.1 sha256-4F/nzpNAKoavJrycusPYNZC9XbR6a5bb4/ITZ+SWDE8=
+// @vegastack input@0.166.1 sha256-znaefKLGWQy6//+b1pPIsHM0X4CUCnLqEfStwF/CzPI=
 
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -17,7 +17,7 @@ const inputVariants = cva(
         // it editable and the caret is the focus cue. An invalid title turns its placeholder
         // destructive.
         ghost:
-          "rounded-item border-0 bg-transparent px-0 aria-invalid:placeholder:text-destructive/70",
+          "rounded-item border-0 bg-transparent px-0 aria-invalid:placeholder:text-destructive-text",
       },
       size: {
         sm: "h-7 px-2 py-0.5 text-sm",

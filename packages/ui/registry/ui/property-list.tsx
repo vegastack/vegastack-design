@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-5BvC1UKZ+d6wq2huiFu0iVHCJ+bo3ZX6qhU9T4+6vFU=
+// @vegastack property-list@0.166.1 sha256-jpKxxmUn+mCaMfzStuHgK/VvW8uZ/zog2TYvLNHMNEs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -222,6 +222,8 @@ export function PropertyValue({
         // A 28px quiet control (picker button, select trigger) hangs 4px above and below the 20px
         // first line, so its text shares the label's centre like a plain value does.
         "[&>[data-slot=button]]:-my-1 [&>[data-slot=select-trigger]]:-my-1",
+        // A tag group's 28px tags hang the same way, so its first row centres on the label.
+        "[&>[data-slot=tag-group]]:-my-1",
         // A ghost RecordChip is a value that reads as plain text: its 24px box hangs 2px above and
         // below the line, and its 6px padding hangs past the column's start, so its text (or its
         // status icon or avatar) starts where plain values do and its tint sits in the gutter. A row

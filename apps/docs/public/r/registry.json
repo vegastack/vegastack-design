@@ -713,7 +713,7 @@
         "whenToUse": "Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid).",
         "whenNotToUse": "Charts of data (Chart), or an image someone uploaded (FileViewer).",
         "version": "0.166.1",
-        "integrity": "sha256-xU96gxvLYdCWOYYIlcYKWKRSPOcZeVh+gQCiMXozkk8="
+        "integrity": "sha256-Q2qTP6tHvYpTAk9j0IEbH+GmlVzXkI2WO/fIG50DO+0="
       }
     },
     {
@@ -2260,7 +2260,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-EdPjVqSIbtvues8HY5bK6XsOSqqr4wnfPhtvsw0pQSw="
+        "integrity": "sha256-krOjOsQctu0KmHk4R+sDoDsQczrcDKP2+oDwTpqjPyg="
       }
     },
     {
@@ -17252,7 +17252,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.166.1",
-        "integrity": "sha256-4F/nzpNAKoavJrycusPYNZC9XbR6a5bb4/ITZ+SWDE8="
+        "integrity": "sha256-znaefKLGWQy6//+b1pPIsHM0X4CUCnLqEfStwF/CzPI="
       }
     },
     {
@@ -17491,7 +17491,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.166.1",
-        "integrity": "sha256-3SHfUlfU/S/GUhnaL21XW0TxGBM8dggdoBiAWz+tnUs="
+        "integrity": "sha256-SZMdXcDsLaz56yis44UiRvHc05itSAjJiq8onAHIk64="
       }
     },
     {
@@ -18377,7 +18377,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-5BvC1UKZ+d6wq2huiFu0iVHCJ+bo3ZX6qhU9T4+6vFU="
+        "integrity": "sha256-jpKxxmUn+mCaMfzStuHgK/VvW8uZ/zog2TYvLNHMNEs="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -18848,7 +18848,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-YzbWpNqNN0gSf3xHaL890EVfSOc9jAauqLizhI5A8IQ="
+        "integrity": "sha256-5sqpUkGXlj22v70jtUNAJhKZl0fZFr30fqrdEv+99AQ="
       }
     },
     {
@@ -22378,7 +22378,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-2fiVPbjWGfi9hKsGvy63SP47ZsTe6Na/VlLmB90Lnb8="
+        "integrity": "sha256-4kzgRCa7YCMtfKEf6aS52u/zOxMcIl4hKZNTADoTn/w="
       }
     },
     {
@@ -26616,7 +26616,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-rQZ4IgAlbQcwN6mTiZV96deRQBV9ZrsZB5v+WDUYoPw="
+        "integrity": "sha256-URESFxkcj9h6JAZzWyL7BZserm+OW/zOoC6AxL13N4g="
       }
     },
     {
@@ -26839,7 +26839,7 @@
         "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
         "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
         "version": "0.166.1",
-        "integrity": "sha256-AE5Yx7dajGGuTZAepkbeGWpZjSeLMedLk9uugBP6sXE="
+        "integrity": "sha256-sxpwpyHsLY4qM9Y6NcrXjFzjZLhZuMSPyI7CDLaoVuU="
       }
     },
     {
@@ -26878,7 +26878,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-OxkfW4Hr8oZ87CT9A4FlUjee/Dr47SYh/Xl6DFGvTOg="
+        "integrity": "sha256-GpgV/1RtARkQ0G8832zpY/L54pk+M67D31GtMOfQzZM="
       }
     },
     {

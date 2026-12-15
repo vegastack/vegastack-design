@@ -14,7 +14,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -274,7 +273,7 @@ export function inputForm(): ReactNode {
               We&apos;ll never share your email with anyone.
             </FieldDescription>
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="form-phone">Phone</FieldLabel>
               <Input
@@ -423,7 +422,6 @@ export function shapeProps(): ReactNode {
             placeholder="Filter values"
             className="w-40"
           />
-          <Chip>Lighting</Chip>
           <Button variant="outline" size="sm" shape="pill">
             Add
           </Button>
