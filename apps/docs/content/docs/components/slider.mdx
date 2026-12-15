@@ -124,4 +124,6 @@ Upstream's file plus `packages/ui/upstream/patches/slider.patch`. Every hunk:
   on the root lands on a `<div>` with no role, so upstream's file ships a nameless `role="slider"`
   in every composition. A range slider gives both thumbs the group's name: upstream has no
   per-thumb label API.
+- **COL-24** — the track is `bg-state-tile`, not `bg-muted`: translucent ink stays one visible step
+  off a page, a card or a dialog, where opaque `muted` melts into a card's `surface`.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.

@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-TmXP/muffaRUm0ZAxNZ5Azry6NR2cYU6iOkYVvC2zHE=
+// @vegastack board@0.166.1 sha256-6a+D1rLAx+YaveZPtRdsns46zWdaXDcxt04NXBxtCg4=
 
 "use client";
 
@@ -1436,17 +1436,11 @@ export function Board<T>({
         : `max(20rem, calc(${fillHeight}px - ${fillOffset}))`
       : resolvedHeight;
 
-  const [fades, setFades] = React.useState({ start: false, end: false });
   const [activeLane, setActiveLane] = React.useState(0);
   const onScrollerScroll = React.useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     const scrolled = Math.abs(scroller.scrollLeft);
-    const max = scroller.scrollWidth - scroller.clientWidth;
-    const next = { start: scrolled > 1, end: scrolled < max - 1 };
-    setFades((prev) =>
-      prev.start === next.start && prev.end === next.end ? prev : next,
-    );
     if (scroller.clientWidth > 0)
       setActiveLane(Math.round(scrolled / (scroller.clientWidth + 12)));
   }, []);
@@ -2062,7 +2056,7 @@ export function Board<T>({
       {isMobile && !boardLoading && laneColumns.length > 1 ? (
         <div
           data-slot="board-lane-tabs"
-          className="relative flex shrink-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain scroll-fade-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {laneColumns.map((column, index) => (
             <Button
@@ -2097,7 +2091,9 @@ export function Board<T>({
             // touch-pan-x + touch-pan-y: a horizontal swipe that starts on a lane or card pans
             // the board; vertical stays with the lane body.
             "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "max-md:snap-x max-md:snap-mandatory",
+            // Side-by-side lanes fade at an edge only while lanes run past it (the shared scroll
+            // fade, a mask, so it matches any surface); a phone shows one whole lane, its strip is the cue.
+            "max-md:snap-x max-md:snap-mandatory md:scroll-fade-x",
             fill ? "h-full items-stretch" : "items-start",
           )}
         >
@@ -2208,20 +2204,6 @@ export function Board<T>({
             </div>
           ) : null}
         </div>
-        {/* The overflow cue: a fade over the clipped lanes and, at the very edge, a soft scroll
-            shadow, so a board wider than its box reads as one that scrolls. */}
-        <div
-          aria-hidden="true"
-          data-slot="board-fade-start"
-          data-visible={fades.start ? "" : undefined}
-          className="pointer-events-none absolute inset-y-0 start-0 w-8 bg-linear-to-r from-background to-transparent opacity-0 transition-opacity after:absolute after:inset-y-0 after:start-0 after:w-2 after:bg-linear-to-r after:from-foreground/5 after:to-transparent after:content-[''] data-visible:opacity-100 rtl:bg-linear-to-l rtl:after:bg-linear-to-l"
-        />
-        <div
-          aria-hidden="true"
-          data-slot="board-fade-end"
-          data-visible={fades.end ? "" : undefined}
-          className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-linear-to-l from-background to-transparent opacity-0 transition-opacity after:absolute after:inset-y-0 after:end-0 after:w-2 after:bg-linear-to-l after:from-foreground/5 after:to-transparent after:content-[''] data-visible:opacity-100 rtl:bg-linear-to-r rtl:after:bg-linear-to-r"
-        />
       </div>
       <Announcer />
       {/* The lifted card: fixed to the viewport from inside the board (no portal), so it keeps
