@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "56faca8e0868b2b0bd73367194074278ab45e12931283de42d65fdd4c02b3dab",
+  "contractSha256": "39480f6575d179d67e3b55b42ce2026a33984e286b0aab31c09f05ea65eafcb4",
   "expectedCounts": {
-    "totalRegistryItems": 903,
-    "components": 300,
+    "totalRegistryItems": 904,
+    "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -2371,6 +2371,18 @@
         "packages/ui/registry/ui/mini-faces.tsx"
       ],
       "docsSlug": "/docs/components/preview-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "overview-grid",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/overview-grid.tsx",
+        "packages/ui/registry/ui/join-row.tsx"
+      ],
+      "docsSlug": "/docs/components/overview-grid",
       "contractStatus": "reconciled"
     },
     {

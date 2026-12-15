@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-Lw8KbEBfE1pj4sevSaV6HsNWqJI4RKH7DG7lLHpww5w=
+// @vegastack preview-card@0.173.0 sha256-oIQJin9JzvdRmi+ywJ9DsQuLHHLtBUCt70CrbdAe4rg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -78,7 +78,7 @@ export interface PreviewCardProps extends Omit<
 }
 
 const LINK_STRETCH =
-  "outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
+  "min-w-0 outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
 
 /**
  * `PreviewCard` — title, one line, a living preview and one action, on a borderless surface that
@@ -283,17 +283,25 @@ export function PreviewCardGrid({
 export interface PreviewCardSkeletonProps extends React.ComponentProps<"div"> {
   /** The preview area's height, as the card it stands in for. @default "md" */
   size?: "md" | "lg";
+  /** The description's lines in the card it stands in for (`0` for a card without one). @default 1 */
+  lines?: 0 | 1 | 2;
+  /** The card has an `action`: hold its row. @default false */
+  action?: boolean;
 }
 
 /**
  * `PreviewCardSkeleton` — a card's shape while its data loads, the same height as the card, so
- * nothing shifts when it arrives (L18).
+ * nothing shifts when it arrives (L18, L36): each bar sits in the line box of the text it stands
+ * for (a 22px title, 20px description lines, a 28px action row), so match `lines` and `action` to
+ * the card.
  *
  * @example
  * <PreviewCardGrid>{Array.from({ length: 3 }, (_, i) => <PreviewCardSkeleton key={i} />)}</PreviewCardGrid>
  */
 export function PreviewCardSkeleton({
   size = "md",
+  lines = 1,
+  action = false,
   className,
   ref,
   ...props
@@ -313,9 +321,29 @@ export function PreviewCardSkeleton({
       <Skeleton
         className={cn("rounded-block", size === "lg" ? "h-52" : "h-36")}
       />
-      <div className="flex flex-col gap-2 px-3 pt-3 pb-3">
-        <Skeleton className="h-4 w-2/5" />
-        <Skeleton className="h-3.5 w-3/4" />
+      <div className="flex flex-col gap-1 px-3 pt-3 pb-3">
+        <div className="flex h-5.5 items-center">
+          <Skeleton className="h-4 w-2/5" />
+        </div>
+        {lines > 0 ? (
+          <div className="flex flex-col">
+            {Array.from({ length: lines }, (_, index) => (
+              <div key={index} className="flex h-5 items-center">
+                <Skeleton
+                  className={cn(
+                    "h-3.5",
+                    index === lines - 1 ? "w-3/4" : "w-11/12",
+                  )}
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {action ? (
+          <div className="pt-3">
+            <Skeleton className="h-7 w-24 rounded-control" />
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -287,6 +287,7 @@ export * from "./option-list-editor";
 export * from "./status-group-editor";
 export * from "./status-picker";
 export * from "./agent-directory-card";
+export * from "./overview-grid";
 export * from "./preview-card";
 export * from "./create-sheet";
 export * from "./ask-card";

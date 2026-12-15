@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 903,
-    "components": 300,
+    "totalRegistryItems": 904,
+    "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 81,
+    "Data display": 82,
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 65,
@@ -256,7 +256,8 @@
       "preview-card",
       "record-files",
       "empty-hero",
-      "vegastack-mark"
+      "vegastack-mark",
+      "overview-grid"
     ],
     "Content/marketing": [
       "alert",
@@ -50043,6 +50044,334 @@
                 "mini-faces-caption",
                 "mini-faces-more",
                 "mini-faces-people"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.174.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "overview-grid",
+      "title": "Overview Grid",
+      "summary": "The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and \"All …\" past six.",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/overview-grid.tsx",
+        "packages/ui/registry/ui/join-row.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "JoinRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "JoinRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "JoinRowSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OVERVIEW_WORDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewGrid",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewGridProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "kind",
+            "values": ["space", "project", "agent"]
+          },
+          {
+            "name": "layout",
+            "values": ["cards", "rows"]
+          }
+        ],
+        "rationale": "One composition per kind of place; your items as cards, the rest as rows."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "Cards follow PreviewCardGrid (1 to 3 columns by its own width); rows are 40px."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "no-access",
+            "many",
+            "joined",
+            "join-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/overview-grid.tsx + packages/ui/registry/ui/join-row.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "one-link",
+            "action-outside-link",
+            "named-join",
+            "busy-while-loading"
+          ],
+          "evidence": "packages/ui/registry/ui/overview-grid.tsx + packages/ui/registry/ui/join-row.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "rest",
+            "hover-tone",
+            "focus-tint",
+            "live",
+            "light",
+            "dark"
+          ],
+          "evidence": "packages/ui/registry/ui/overview-grid.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The card grid follows its own width; a Join row drops its line under 28rem; names truncate."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Hover is a tone step; the empty state arrives once on motion-enter-up, which reduced motion collapses."
+        }
+      },
+      "docsSlug": "/docs/components/overview-grid",
+      "previewModule": "overview-grid",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/empty-hero",
+        "@vegastack/notification-dot",
+        "@vegastack/person-avatar",
+        "@vegastack/preview-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/toast"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "OverviewMark": {
+          "attributes": [
+            {
+              "name": "data-hue",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["overview-mark"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "LivingCard": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-living",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "living-card-meta",
+                "living-card-needs",
+                "living-card-quiet",
+                "living-card-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "LivingCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["living-card-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "OverviewGrid": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-layout",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "overview-grid",
+                "overview-grid-empty",
+                "overview-grid-no-access",
+                "overview-grid-rows",
+                "overview-grid-title"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "JoinRowSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["join-row-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "JoinRow": {
+          "attributes": [
+            {
+              "name": "data-joined",
+              "values": [""]
+            },
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "join-row",
+                "join-row-description",
+                "join-row-join",
+                "join-row-joined"
               ]
             }
           ],

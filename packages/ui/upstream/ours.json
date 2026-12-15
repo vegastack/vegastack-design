@@ -1651,6 +1651,17 @@
       "family": "display",
       "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
       "rationale": "Upstream ships no product mark. The 14-11-2026 canonical V geometry (and the marketing wordmark) through BrandIcon's mono variant in currentColor; no patch."
+    },
+    "overview-grid": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program Phase A.2, amendment 4 (L32, L35, L36) \u2014 operator 15-12-2026 on Spaces: \"very boring \u2026 very old school\"",
+      "rationale": "Upstream ships no overview of places. Composes PreviewCard and the mini previews into living cards, plus a compact Join row whose optimistic join uses UndoToast; no patch."
+    },
+    "join-row": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of overview-grid (the compact Join row, the client leaf). Regent polish program Phase A.2, amendment 4 (L32, L36) \u2014 operator 15-12-2026"
     }
   }
 }

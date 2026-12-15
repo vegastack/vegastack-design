@@ -1,4 +1,4 @@
-// @vegastack image@0.166.1 sha256-InHcQiH+l7Uu0BjvcNBq1DJNlSqWYp6RAR71ZSjxEVA=
+// @vegastack image@0.166.1 sha256-JO258qhxBjRAudR9qrhpx+0kwF2qBOyJYbkdgEtUJJ0=
 
 "use client";
 
@@ -65,7 +65,8 @@ export interface ImageProps
    * as the image decodes.
    * - `square`: 1:1.
    * - `video`: 16:9.
-   * - `auto`: intrinsic size (no enforced ratio, default).
+   * - `auto`: the image's own ratio. Pass its `width` and `height` and the frame reserves that
+   *   ratio before it loads (no layout shift); without them the box grows as it decodes.
    * @default 'auto'
    */
   aspectRatio?: "square" | "video" | "auto";
@@ -194,11 +195,21 @@ export function Image({
 
   const showFallback = status === "error";
 
+  // L36: an `auto` frame given the image's `width` and `height` reserves their ratio before a
+  // byte arrives, so the image never pushes the content under it down as it decodes.
+  const width = Number(props.width);
+  const height = Number(props.height);
+  const reserved =
+    aspectRatio === "auto" && width > 0 && height > 0
+      ? { aspectRatio: `${width} / ${height}` }
+      : undefined;
+
   return (
     <span
       data-slot="image"
       data-aspect-ratio={aspectRatio}
       data-state={status}
+      style={reserved}
       className={cn(imageVariants({ aspectRatio, rounded }), className)}
     >
       {/* The blurred preview sits UNDER the image (the image is `relative`, so it paints above

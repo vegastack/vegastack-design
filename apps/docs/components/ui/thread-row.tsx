@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-A2IzqyzFxJT9abE1eMpNpTffxHG5X92+4xHO6useq58=
+// @vegastack thread-row@0.170.0 sha256-0PACyeRfMwJ2ycOOShSxzL4tsCufsvAwkeeHMzd2asc=
 
 "use client";
 
@@ -544,14 +544,18 @@ function ThreadRowSkeleton({
     <div
       data-slot="thread-row-skeleton"
       aria-hidden="true"
-      className={cn("flex flex-col gap-1.5 px-3 py-2.5", className)}
+      // The row's own boxes (L36): py-2 and two 20px lines 2px apart, each bar centred in its line,
+      // so the row that replaces it is the same height and nothing below it moves.
+      className={cn("flex flex-col gap-0.5 px-3 py-2", className)}
       {...props}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex h-5 items-center gap-2">
         <Skeleton className="h-3.5 flex-1" />
         <Skeleton className="h-3 w-8" />
       </div>
-      <Skeleton className="h-3.5 w-2/3" />
+      <div className="flex h-5 items-center">
+        <Skeleton className="h-3.5 w-2/3" />
+      </div>
     </div>
   );
 }

@@ -1,0 +1,201 @@
+---
+title: Overview Grid
+description: The overview of spaces, projects or agents — your items as living cards that show who is working and what needs you, the rest as compact rows that join at once.
+audience: public
+registry: overview-grid
+status: stable
+since: 0.174.0
+a11y: one link per card and row; Join is named for its item
+preview: overviewGrid
+---
+
+## Install
+
+<InstallSteps name="overview-grid" />
+
+## Usage
+
+```tsx
+import { LivingCard, OverviewGrid } from "@/components/ui/overview-grid";
+import { JoinRow } from "@/components/ui/join-row";
+
+<OverviewGrid kind="space" total={mine.length} allHref="/spaces/all">
+  {mine.map((space) => (
+    <LivingCard
+      key={space.id}
+      kind="space"
+      name={space.name}
+      href={`/spaces/${space.id}`}
+      icon={<SpaceIcon name={space.icon} />}
+      hue={space.hue}
+      brief={space.brief}
+      working={space.workingNow}
+      needs={space.needsYou}
+      activeAt={space.updatedAt}
+    />
+  ))}
+</OverviewGrid>
+<OverviewGrid kind="space" layout="rows" total={others.length} allHref="/spaces/all">
+  {others.map((space) => (
+    <JoinRow
+      key={space.id}
+      kind="space"
+      name={space.name}
+      href={`/spaces/${space.id}`}
+      description={space.description}
+      onJoin={() => joinSpace(space.id)}
+      onUndo={() => leaveSpace(space.id)}
+    />
+  ))}
+</OverviewGrid>;
+```
+
+An overview page answers "what needs me?" first (L20). Your spaces, projects or agents come first
+as `LivingCard`s that show life — who and which agents are working now (faces, and the presence
+dot beside the name while an agent works), what needs you (a count or one line) and one AI line
+about what is going on. Everything else follows as compact `JoinRow`s with a ghost Join. Never a
+uniform grid of identical boxes, avatar soup with "+N" on every item, or a repeated "Open" label
+(L32).
+
+<ComponentPreview
+  name="overviewGrid"
+  file="components/preview/overview-grid.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="overview-grid" />
+
+## Examples
+
+### Before and after
+
+The Spaces page the operator called "very boring … very old school", and the same spaces drawn
+with `OverviewGrid`. Access shows only when it is the exception (a lock on a private space);
+faces show only who is working now; the one line is what is going on, not a description field.
+
+<ComponentPreview
+  name="overviewGridBeforeAfter"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### Projects
+
+The preview shows who is working now; when nobody is, it shows the open work (`work`), else a
+quiet line. `needs` takes a count or the one thing to do.
+
+<ComponentPreview
+  name="overviewGridProjects"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### Agents
+
+An agent's card shows its face as the mark and its current chat (`thread`) as the preview; a
+running step lights the presence dot. Agents you don't work with yet sit in rows with Add.
+
+<ComponentPreview
+  name="overviewGridAgents"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### Loading
+
+`state="loading"` shows skeletons of the cards' and rows' exact size, so nothing moves when the
+data arrives (L36). A card's AI line always holds two lines for the same reason.
+
+<ComponentPreview
+  name="overviewGridLoading"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### Empty
+
+A quiet tier-2 empty (L27): a small dot-matrix mark of the thing, one sentence of what will show
+up here, and at most one action. The rows say it in one line.
+
+<ComponentPreview
+  name="overviewGridEmpty"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### No access
+
+One line that says why the person can't see them and what to do.
+
+<ComponentPreview
+  name="overviewGridNoAccess"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### Many
+
+Six show, then "All 14 spaces" links to the full list (`allHref`; `total` when the children are
+only the first page).
+
+<ComponentPreview
+  name="overviewGridMany"
+  file="components/preview/overview-grid.tsx"
+/>
+
+### Join with Undo
+
+Join applies at once: the row reads "Joined", an Undo toast offers ten seconds (`UNDO_MS`) to take
+it back, and `onJoin` runs behind it. A second press while it is in flight does nothing; if
+`onJoin` rejects, the row goes back and an error toast says nothing changed. Undo calls `onUndo`.
+
+## API Reference
+
+### OverviewGrid
+
+<ApiTable
+  path="../../packages/ui/registry/ui/overview-grid.tsx"
+  name="OverviewGridProps"
+/>
+
+### LivingCard
+
+<ApiTable
+  path="../../packages/ui/registry/ui/overview-grid.tsx"
+  name="LivingCardProps"
+/>
+
+### JoinRow
+
+<ApiTable
+  path="../../packages/ui/registry/ui/join-row.tsx"
+  name="JoinRowProps"
+/>
+
+### OverviewMark
+
+<ApiTable
+  path="../../packages/ui/registry/ui/overview-grid.tsx"
+  name="OverviewMarkProps"
+/>
+
+## Accessibility
+
+- Each card and row has one link, its name, stretched over it; Join and the "All …" link sit
+  beside it, never inside it.
+- Join is named for its item ("Join Marketing"); after a press the toast announces "Joined
+  Marketing" with its Undo button.
+- A private item's lock is part of its link's name ("Sales Private"); the presence dot has a
+  screen-reader label.
+- The section is a heading followed by a list; while loading it is `aria-busy` and the skeletons
+  are hidden from assistive technology.
+- Keyboard focus never draws a ring (FOC-13): the card or row takes the focus tint.
+
+| Key              | Action                                  |
+| ---------------- | --------------------------------------- |
+| <kbd>Tab</kbd>   | Move to a card or row's link, then Join |
+| <kbd>Enter</kbd> | Open it, or press Join                  |
+
+<StatesTested name="overview-grid" />
+
+## Do / Don't
+
+<DoDont
+  do="Show who is working now, what needs the person and one line about what is going on; mark private items, not open ones."
+  dont="Repeat 'Open' and four initials with '+N' on every card, or lay every place out as the same box whatever its relation to the person."
+/>

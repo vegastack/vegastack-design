@@ -15910,6 +15910,47 @@
       }
     },
     {
+      "name": "overview-grid",
+      "type": "registry:ui",
+      "title": "Overview Grid",
+      "description": "The overview of a list of spaces, projects or agents: your items first as living cards (who is working now, what needs you, one AI line), the rest as compact Join rows that join at once with Undo, and every state designed (loading, empty, no access, many).",
+      "categories": ["display"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/empty-hero",
+        "@vegastack/notification-dot",
+        "@vegastack/person-avatar",
+        "@vegastack/preview-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/toast"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/overview-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/overview-grid.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/join-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/join-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
+        "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
+        "version": "0.173.0"
+      }
+    },
+    {
       "name": "create-sheet",
       "type": "registry:ui",
       "title": "Create Sheet",

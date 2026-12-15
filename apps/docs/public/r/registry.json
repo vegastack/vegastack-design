@@ -17196,7 +17196,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.166.1",
-        "integrity": "sha256-InHcQiH+l7Uu0BjvcNBq1DJNlSqWYp6RAR71ZSjxEVA="
+        "integrity": "sha256-JO258qhxBjRAudR9qrhpx+0kwF2qBOyJYbkdgEtUJJ0="
       }
     },
     {
@@ -19414,7 +19414,51 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-Lw8KbEBfE1pj4sevSaV6HsNWqJI4RKH7DG7lLHpww5w="
+        "integrity": "sha256-oIQJin9JzvdRmi+ywJ9DsQuLHHLtBUCt70CrbdAe4rg="
+      }
+    },
+    {
+      "name": "overview-grid",
+      "type": "registry:ui",
+      "title": "Overview Grid",
+      "description": "The overview of a list of spaces, projects or agents: your items first as living cards (who is working now, what needs you, one AI line), the rest as compact Join rows that join at once with Undo, and every state designed (loading, empty, no access, many).",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/empty-hero",
+        "@vegastack/notification-dot",
+        "@vegastack/person-avatar",
+        "@vegastack/preview-card",
+        "@vegastack/relative-time",
+        "@vegastack/skeleton",
+        "@vegastack/toast"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/overview-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/overview-grid.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/join-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/join-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
+        "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
+        "version": "0.173.0",
+        "integrity": "sha256-/nzErT/9iYdhIeS6sDj7hSNCjo37vtrJZgiYwLbJTtA="
       }
     },
     {
@@ -21927,7 +21971,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-A2IzqyzFxJT9abE1eMpNpTffxHG5X92+4xHO6useq58="
+        "integrity": "sha256-0PACyeRfMwJ2ycOOShSxzL4tsCufsvAwkeeHMzd2asc="
       }
     },
     {
