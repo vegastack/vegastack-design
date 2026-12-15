@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.166.1 sha256-Q2qTP6tHvYpTAk9j0IEbH+GmlVzXkI2WO/fIG50DO+0=
+// @vegastack mermaid-block@0.166.1 sha256-XmJeABxMHUSSe+1pcM0YBMKDSXyO41Y0iDtMCr/CqKw=
 
 "use client";
 
@@ -291,6 +291,22 @@ function cacheSet(key: string, svg: string) {
     svgCache.delete(svgCache.keys().next().value as string);
 }
 
+/**
+ * Edge labels back onto the surface the diagram sits on (`--mermaid-label-surface`, which the
+ * block sets from its nearest painted ancestor), fully opaque: the label breaks its line cleanly
+ * and never reads as a box of another tone. Mermaid's own half-opaque page-colour backing stays
+ * as the fallback for an SVG used outside the block.
+ */
+function onSurfaceLabels(svg: string): string {
+  return svg.replace(
+    /(\.edgeLabel rect\{)([^}]*)\}/g,
+    (_, head: string, body: string) =>
+      `${head}${body
+        .replace(/opacity:[^;]*;/, "opacity:1;")
+        .replace(/fill:([^;}]+)/, "fill:var(--mermaid-label-surface,$1)")}}`,
+  );
+}
+
 /** The cached SVG for `source` in `theme`, without drawing anything. */
 function cachedSvg(source: string, theme: MermaidTheme): string | undefined {
   return mermaidLoaded ? cacheGet(cacheKey(source, theme)) : undefined;
@@ -460,11 +476,12 @@ async function draw(
     const box = measuringBox();
     try {
       await mermaid.parse(source);
-      const { svg } = await mermaid.render(
+      const { svg: drawn } = await mermaid.render(
         `vs-mermaid-${++renderSeq}`,
         withClasses(source, tokens),
         box,
       );
+      const svg = onSurfaceLabels(drawn);
       // A drawing whose labels could not be measured is never kept: the next render tries again.
       if (unmeasured(svg))
         return { error: { message: "The diagram couldn't be measured." } };
@@ -764,6 +781,24 @@ export function MermaidBlock({
     if (svg && !error && box && box.offsetHeight > 0)
       writeHeight(sourceHash, box.offsetHeight);
   }, [svg, error, sourceHash]);
+  // An edge label's backing is the surface the diagram sits on (a card, a panel, the page), so the
+  // label breaks its line cleanly and never reads as a box of another tone.
+  React.useLayoutEffect(() => {
+    const box = svgRef.current;
+    if (!svg || !box) return;
+    let surface = "";
+    for (let el = box.parentElement; el; el = el.parentElement) {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== "transparent" && !/\/\s*0\)$|,\s*0\)$/.test(bg)) {
+        surface = bg;
+        break;
+      }
+    }
+    box.style.setProperty(
+      "--mermaid-label-surface",
+      surface || "var(--background)",
+    );
+  }, [svg, theme]);
 
   // Theme flips and print are instant: the other scheme is drawn while the page is idle. In dark
   // mode the light drawing is kept for paper (printing forces the light palette).

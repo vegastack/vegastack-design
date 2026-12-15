@@ -64250,7 +64250,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["truncation-or-overflow"],
-        "rationale": "Each row's input shrinks; its label, badge and menu keep their width."
+        "rationale": "Each row's input shrinks and its value ends in an ellipsis; the kind stays inside the input as a compact trigger, and the menu keeps its width."
       },
       "motion": {
         "status": "not-applicable",

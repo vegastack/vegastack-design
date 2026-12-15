@@ -714,7 +714,7 @@
         "whenToUse": "Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid).",
         "whenNotToUse": "Charts of data (Chart), or an image someone uploaded (FileViewer).",
         "version": "0.166.1",
-        "integrity": "sha256-Q2qTP6tHvYpTAk9j0IEbH+GmlVzXkI2WO/fIG50DO+0="
+        "integrity": "sha256-XmJeABxMHUSSe+1pcM0YBMKDSXyO41Y0iDtMCr/CqKw="
       }
     },
     {
@@ -27151,7 +27151,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-1qb7gdk2lqFuJieVhyf8m8ZWDXvw12Tfk4F+PsABbzY="
+        "integrity": "sha256-o/J7YhvFwKf5afMz90aFV9eVML+l4EeIaVN+Fmig0p8="
       }
     },
     {
