@@ -289,6 +289,7 @@ function FeedEntries({
             viewer={ME}
             onReply={() => {}}
             now={NOW}
+            time={day === new Date(NOW).toDateString() ? "relative" : "clock"}
           />
         </ActivityFeedItem>
       ),

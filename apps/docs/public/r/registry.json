@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-2BwOZNHDEYyIcTzdhNMyrabRav3kKkcOzQ0vhQsEmgM="
+        "integrity": "sha256-3CgnIDuef5tJwin/FkOft+PKFjBFJv9jCRK1S+OYF9c="
       }
     },
     {
@@ -3567,7 +3567,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.166.1",
-        "integrity": "sha256-KSC7kPOHtZx9MBLH3o7mpkoRfY9SC9cRvlF1Yj1kj/8="
+        "integrity": "sha256-Ja6lgGQDjQ3nqqHKjmPOIG+hUeVmcxOmlkZC4l6txe8="
       }
     },
     {

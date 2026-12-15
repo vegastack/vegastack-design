@@ -54,7 +54,10 @@
 #     two-line row (`ItemContent` > `ItemTitle` + `ItemDescription`) therefore reads its second
 #     line as the row's accessible description, which is where a disabled row carries its reason.
 #     A one-line row renders no `aria-describedby`. Imports `ItemDescriptionContext` and
-#     `useItemDescriptionId` from `@/components/ui/item`.
+#     `useItemDescriptionId` from `@/components/ui/item`. The checkbox and radio items' check
+#     sits `top-1.5`, on the title's line (centred on its 20px line box), so a two-line row keeps
+#     its mark beside the title rather than centred between title and description (C1, polish
+#     round 6, 16-12-2026; as Menubar's).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
@@ -67,7 +70,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..6765849 100644
+index 13d14a6..cb38853 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,37 @@
@@ -332,7 +335,7 @@ index 13d14a6..6765849 100644
 -    </MenuPrimitive.CheckboxItem>
 -  )
 +        <span
-+          className="pointer-events-none absolute end-2 flex items-center justify-center"
++          className="pointer-events-none absolute end-2 top-1.5 flex items-center justify-center"
 +          data-slot="dropdown-menu-checkbox-item-indicator"
 +        >
 +          <MenuPrimitive.CheckboxItemIndicator>
@@ -396,7 +399,7 @@ index 13d14a6..6765849 100644
 -    </MenuPrimitive.RadioItem>
 -  )
 +        <span
-+          className="pointer-events-none absolute end-2 flex items-center justify-center"
++          className="pointer-events-none absolute end-2 top-1.5 flex items-center justify-center"
 +          data-slot="dropdown-menu-radio-item-indicator"
 +        >
 +          <MenuPrimitive.RadioItemIndicator>

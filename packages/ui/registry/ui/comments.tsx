@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-2BwOZNHDEYyIcTzdhNMyrabRav3kKkcOzQ0vhQsEmgM=
+// @vegastack comments@0.166.1 sha256-3CgnIDuef5tJwin/FkOft+PKFjBFJv9jCRK1S+OYF9c=
 
 "use client";
 
@@ -58,6 +58,7 @@ import {
   type ReactionData,
 } from "@/components/ui/reactions";
 import {
+  DateTime,
   RelativeTime,
   useDateFormat,
   useDateTimeNow,
@@ -304,6 +305,12 @@ export interface CommentItemProps {
   /** Pin the relative time's clock (docs, tests). @default undefined */
   now?: number;
   /**
+   * How the header time reads: `relative` ("2h", "Yesterday") or `clock` ("4:12 PM") under a day
+   * divider that already names its day, so the day isn't said twice (like `ActivityEvent`).
+   * @default "relative"
+   */
+  time?: "relative" | "clock";
+  /**
    * Under the body — the comment's files, e.g. an `AttachmentGroup layout="list"`.
    * @default undefined
    */
@@ -379,6 +386,7 @@ export function CommentItem({
   maxLengthMessage,
   replies,
   now,
+  time = "relative",
   attachments,
   mentions,
   mentionHref,
@@ -579,7 +587,15 @@ export function CommentItem({
               <PersonBadge badge={author.badge} />
             )}
             <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-              <RelativeTime date={comment.createdAt} now={now} />
+              {time === "clock" ? (
+                <DateTime
+                  date={comment.createdAt}
+                  variant="time"
+                  options={now !== undefined ? { now } : undefined}
+                />
+              ) : (
+                <RelativeTime date={comment.createdAt} now={now} />
+              )}
               {comment.editedAt && !comment.deleted ? (
                 <Tooltip>
                   <TooltipTrigger
@@ -2225,6 +2241,12 @@ export interface CommentThreadProps {
   working?: React.ReactNode;
   /** Pin the relative times' clock (docs, tests). @default undefined */
   now?: number;
+  /**
+   * How the first comment's time reads: `clock` under a day divider that already names its day
+   * (see `CommentItem`'s `time`). Replies, which can come on later days, stay relative.
+   * @default "relative"
+   */
+  time?: "relative" | "clock";
   /** Classes for the thread. @default undefined */
   className?: string;
 }
@@ -2282,6 +2304,7 @@ export function CommentThread({
   composer,
   working,
   now,
+  time = "relative",
   className,
 }: CommentThreadProps) {
   const editingProps = editingPropsFor(
@@ -2432,6 +2455,7 @@ export function CommentThread({
       agentMarkdown={agentMarkdown}
       editHint={editHint}
       now={now}
+      time={isRoot ? time : "relative"}
       // A reply is a row of the card, over a hairline.
       // Under the first comment the hairline spans the card; between replies it starts at the
       // text (16px padding + 20px avatar + 8px), Linear style.
@@ -3013,6 +3037,14 @@ export function CommentList({
     shown.map((c) => c.createdAt),
     now,
   );
+  // Under a divider naming an earlier day, a comment reads its clock time ("Yesterday" is said once).
+  const dayClock = useDayClock(now);
+  const timeOf = (createdAt: CommentData["createdAt"]) =>
+    dayDividers &&
+    dayClock &&
+    dayKey(createdAt, dayClock.now, dayClock.timeZone) !== 0
+      ? "clock"
+      : "relative";
 
   React.useEffect(() => {
     if (!highlightedId || loading) return;
@@ -3106,6 +3138,7 @@ export function CommentList({
                           agentMarkdown={agentMarkdown}
                           editHint={editHint}
                           now={now}
+                          time={timeOf(comment.createdAt)}
                         />
                       </React.Fragment>
                     ))}
