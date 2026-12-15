@@ -21,7 +21,7 @@
       "components": [0.178, 0, 0],
       "alpha": 1
     },
-    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
   },
   "raised": {
     "$type": "color",
