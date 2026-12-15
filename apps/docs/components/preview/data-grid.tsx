@@ -214,7 +214,7 @@ export function dataGridEditable(): ReactNode {
           }
         />
         <p className="text-xs text-muted-foreground">
-          Focus a cell, press Enter or F2 to edit; Escape restores grid
+          Focus a cell, press Enter or F2 to edit, and Escape restores grid
           navigation. Commits are async — watch the cell status.
         </p>
       </div>

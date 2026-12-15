@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-mNZtbkTaTRaqiKoc+YTiQZXQYr1xWXfVx+9mqnHixQo=
+// @vegastack data-grid@0.169.0 sha256-7+KzdsBx9p/lQBmf3cbDyqmAZeX7kBFJaHLD9UPXQHA=
 
 "use client";
 
@@ -1793,7 +1793,12 @@ function GridCellImpl<T>({
       {merged && merged.length > 0 ? (
         <span
           data-slot="data-grid-merged"
-          className="mt-0.5 flex min-w-0 flex-col gap-0.5 text-xs text-muted-foreground"
+          className={cn(
+            "mt-0.5 flex min-w-0 flex-col gap-0.5 text-xs text-muted-foreground",
+            // An editable value's display is inset by the editor's padding; the merged lines
+            // start on the same x as the value, not 10px left of it.
+            column.editable && "ps-2.5",
+          )}
         >
           {merged.map((mergedColumn) => (
             // `truncate` used to sit here, and it could not keep the promise: an auto-layout
@@ -2318,6 +2323,11 @@ function GridHeadCellImpl<T>({
           "flex min-w-0 items-center gap-1",
           align === "end" && "justify-end",
           align === "center" && "justify-center",
+          // An editable column's values sit inside the editor's 10px inset: its name takes the
+          // same inset, so it lines up with them and an end-aligned name keeps clear of the
+          // next column's.
+          column.editable && align === "end" && "pe-2.5",
+          column.editable && align === "start" && "ps-2.5",
         )}
       >
         {openSlot ? (

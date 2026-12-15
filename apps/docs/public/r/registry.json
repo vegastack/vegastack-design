@@ -1765,7 +1765,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-hr2LjFGEDYdI1Yc4EUL5t64RepY2PkzXW5K+6KqS52c="
+        "integrity": "sha256-gwO+sh9SDqIckseycMc46wNzQH+Wza7S5xDGG3BvoJI="
       }
     },
     {
@@ -1917,7 +1917,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-mNZtbkTaTRaqiKoc+YTiQZXQYr1xWXfVx+9mqnHixQo="
+        "integrity": "sha256-7+KzdsBx9p/lQBmf3cbDyqmAZeX7kBFJaHLD9UPXQHA="
       }
     },
     {

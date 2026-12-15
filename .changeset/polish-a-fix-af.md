@@ -15,6 +15,9 @@
 - **Field**: an invalid field reds only the control's border and the error. The label and typed
   value keep their ink, and several errors stack as plain lines under the one mark.
 - **InputGroup**: a button inside an invalid group (Combobox's chevron) draws no second red box.
+- **Combobox**: the chips field's clear-all × holds a trailing reserve and never wraps alone.
+- **DataGrid**: an editable column's header, and the merged lines under an editable value on a
+  phone, take the editor's inset, so they line up with the values.
 - **Calendar**: a dropdown caption sits on the nav buttons' centre line.
 - **Bubble**: ghost text no longer loses the first glyph of each line to the corner radius.
 - **DataList**: in compact density a cell under 20rem puts its merged values on a line under the

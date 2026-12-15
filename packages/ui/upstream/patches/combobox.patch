@@ -25,6 +25,7 @@
 #     28-09-2026). `ComboboxClear` takes an `aria-label` override, paints its × muted until hovered,
 #     and renders through a function so it is a keyboard stop (`tabIndex={0}`) while the list is
 #     closed and drops out of the tab order while it is open, when Base UI hides the addon (A11Y-9).
+#     The × sits in the field's trailing reserve (`pe-8`), centred, so it never wraps alone.
 #   API-19: `ComboboxItem` calls Item's `useItemDescriptionId()`, provides its `register` through
 #     `ItemDescriptionContext`, and sets `aria-describedby` on the option once an `ItemDescription`
 #     inside it registers, so a two-line option (`ItemContent` > `ItemTitle` + `ItemDescription`)
@@ -111,7 +112,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..24d0c1a 100644
+index 39e776a..52ef99a 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,22 +1,29 @@
@@ -479,7 +480,7 @@ index 39e776a..24d0c1a 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +349,41 @@ function ComboboxSeparator({
+@@ -206,27 +349,47 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -513,6 +514,9 @@ index 39e776a..24d0c1a 100644
 -        "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
 -        className
 +        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
++        // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
++        // field, so it never wraps alone onto a row of its own.
++        showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",
 +        className,
        )}
        {...props}
@@ -521,14 +525,17 @@ index 39e776a..24d0c1a 100644
 +    >
 +      {children}
 +      {showClear && (
-+        <ComboboxClear aria-label={clearLabel} className="ms-auto" />
++        <ComboboxClear
++          aria-label={clearLabel}
++          className="absolute inset-y-0 end-1.5 my-auto"
++        />
 +      )}
 +    </ComboboxPrimitive.Chips>
 +  );
  }
  
  function ComboboxChip({
-@@ -235,21 +392,28 @@ function ComboboxChip({
+@@ -235,21 +398,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -561,7 +568,7 @@ index 39e776a..24d0c1a 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,7 +421,7 @@ function ComboboxChip({
+@@ -257,7 +427,7 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -570,7 +577,7 @@ index 39e776a..24d0c1a 100644
  }
  
  function ComboboxChipsInput({
-@@ -267,14 +431,14 @@ function ComboboxChipsInput({
+@@ -267,14 +437,14 @@ function ComboboxChipsInput({
    return (
      <ComboboxPrimitive.Input
        data-slot="combobox-chip-input"
@@ -588,7 +595,7 @@ index 39e776a..24d0c1a 100644
  }
  
  export {
-@@ -287,6 +451,7 @@ export {
+@@ -287,6 +457,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -596,7 +603,7 @@ index 39e776a..24d0c1a 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +459,4 @@ export {
+@@ -294,4 +465,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,
