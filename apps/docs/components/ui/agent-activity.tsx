@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.166.1 sha256-ZDwRJ0Sc9JXo/sXw111s8aCGmNqmrEuOUv/bw8vKrh4=
+// @vegastack agent-activity@0.166.1 sha256-3e/O+UdG0IFW0rpAPDCUJ4B7xxUna1seeECSX9wv/xQ=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { cn } from "@vegastack/design";
 
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
 import { StatusGlyph } from "@/components/ui/status-glyph";
+import { faceDotAnchor } from "@/lib/agent-face-anchor";
 import { TextSpinner } from "@/components/ui/text-spinner";
 
 /**
@@ -60,71 +61,6 @@ const FACE_STATE: Record<AgentActivityState, FaceState> = {
   done: "replied",
   failed: "failed",
 };
-
-/**
- * Where the presence dot sits on a face: the point of the body's own silhouette nearest its
- * lower-right corner, so the dot overlaps the edge on a star, a drop or a cloud alike instead of
- * floating at the bounding box's corner. Found once the face has drawn, by walking the diagonal
- * from the corner toward the centre until it meets the body (the face's clip paths). `null` until
- * measured: the dot waits hidden, never jumps.
- */
-function useFaceDotAnchor(
-  root: React.RefObject<HTMLSpanElement | null>,
-  key: string,
-  enabled: boolean,
-): { x: number; y: number } | null {
-  const [anchor, setAnchor] = React.useState<{ x: number; y: number } | null>(
-    null,
-  );
-  React.useLayoutEffect(() => {
-    if (!enabled) return;
-    let frame = 0;
-    let tries = 0;
-    const measure = () => {
-      const host = root.current;
-      const svg = host?.querySelector<SVGSVGElement>("[data-slot=agent-face]");
-      if (!host || !svg) {
-        // The face loads on demand: try again on the next frames, a few times.
-        if (tries++ < 30) frame = requestAnimationFrame(measure);
-        return;
-      }
-      const bodies: { shape: SVGGeometryElement; space: SVGGraphicsElement }[] =
-        [];
-      svg.querySelectorAll<SVGGraphicsElement>("[clip-path]").forEach((g) => {
-        const id = /url\(#([^)]+)\)/.exec(
-          g.getAttribute("clip-path") ?? "",
-        )?.[1];
-        const shape = id
-          ? svg.querySelector<SVGGeometryElement>(`[id="${id}"] > path`)
-          : null;
-        if (shape) bodies.push({ shape, space: g });
-      });
-      const box = svg.getBoundingClientRect();
-      const origin = host.getBoundingClientRect();
-      const inside = (x: number, y: number) =>
-        bodies.some(({ shape, space }) => {
-          const m = space.getScreenCTM();
-          if (!m) return false;
-          const p = new DOMPoint(x, y).matrixTransform(m.inverse());
-          return shape.isPointInFill(p);
-        });
-      let found = { x: box.right, y: box.bottom };
-      const steps = Math.ceil(box.width / 2);
-      for (let i = 0; i <= steps; i++) {
-        const x = box.right - i;
-        const y = box.bottom - i * (box.height / box.width);
-        if (inside(x, y)) {
-          found = { x, y };
-          break;
-        }
-      }
-      setAnchor({ x: found.x - origin.left, y: found.y - origin.top });
-    };
-    frame = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(frame);
-  }, [root, key, enabled]);
-  return enabled ? anchor : null;
-}
 
 const isLive = (state: AgentActivityState) =>
   state === "thinking" || state === "working";
@@ -393,19 +329,15 @@ function AgentActivityFace({
 }) {
   // R15 v3 (Regent operator 2026-12-15: no ring, no background behind a face): a working or
   // thinking face breathes (its own 3% swell; 2.4s working, Pulse's 1.8s thinking) and carries
-  // one 6px presence dot where its silhouette meets its lower-right corner, cut out of the surface
+  // one 6px presence dot where its silhouette meets its lower-right corner (`faceDotAnchor`), cut out of the surface
   // by a 2px gap — the only presence colour on the face, the same at every size. Idle, done, needs
   // you and failed are still, with no dot; the face's own pose says the rest.
   const live = isLive(state);
-  const root = React.useRef<HTMLSpanElement>(null);
-  const anchor = useFaceDotAnchor(
-    root,
-    `${agent?.name}|${agent?.face?.preset}|${faceSize}`,
-    live,
-  );
+  // The dot's spot is the preset's own (a generated map), so it renders in the server HTML where
+  // it stays: no measuring, no hidden first paint.
+  const anchor = faceDotAnchor(agent?.face, agent?.name ?? "", faceSize);
   return (
     <span
-      ref={root}
       role="img"
       aria-label={agent ? `${agent.name}, ${words}` : words}
       data-slot="agent-activity"
@@ -448,15 +380,8 @@ function AgentActivityFace({
         <span
           aria-hidden="true"
           data-slot="agent-activity-face-dot"
-          className={cn(
-            "absolute flex size-2.5 -translate-1/2 items-center justify-center rounded-full",
-            !anchor && "invisible",
-          )}
-          style={{
-            background: surface,
-            left: anchor?.x ?? faceSize,
-            top: anchor?.y ?? faceSize,
-          }}
+          className="absolute flex size-2.5 -translate-1/2 items-center justify-center rounded-full"
+          style={{ background: surface, left: anchor.x, top: anchor.y }}
         >
           <span className="size-1.5 rounded-full bg-presence" />
         </span>

@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-UMFesIW+jXk5Z5eKbifyf9mR/pWgOz6HwNKpEiSeL20=
+// @vegastack agent-face@0.166.1 sha256-jM8Zch8uI5VZ1dn8UEJpUy+14xyWZK3IjM6NBQjQgYQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,6 +11,7 @@ import {
   type FacePreset,
   type FacePresetDef,
 } from "@/lib/agent-face-spec";
+import { faceNameHash } from "@/lib/agent-face-anchor";
 
 /**
  * What an agent is doing, as its face shows it. `idle` ready · `thinking` working out a plan ·
@@ -87,8 +88,7 @@ export function agentFaceFor(person: {
   face?: AgentFaceSpec | null;
 }): AgentFaceSpec {
   if (person.face) return person.face;
-  let h = 0;
-  for (const c of person.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const h = faceNameHash(person.name);
   return {
     v: 1,
     preset: FACE_PRESET_IDS[h % FACE_PRESET_IDS.length]!,

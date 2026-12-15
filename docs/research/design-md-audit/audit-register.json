@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "4243e3a8f93d66c6b4408339db7506b8e2bc89d64d49b342afb43dcd0f91be15",
+  "contractSha256": "9a5de22fee6e26cf8a11e86a5bb37b82502dd480b323c49186f3a21b45be3461",
   "expectedCounts": {
-    "totalRegistryItems": 907,
+    "totalRegistryItems": 908,
     "components": 304,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 37,
+    "libs": 38,
     "chartBlocks": 68
   },
   "records": [
@@ -9654,6 +9654,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/agent-face-spec.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-face-anchor",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/agent-face-anchor.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
