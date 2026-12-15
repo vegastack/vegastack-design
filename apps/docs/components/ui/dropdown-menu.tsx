@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.166.1 sha256-+TVb5EVTr+TOrsvhgak9jfnnF6nYC/+UrIFDe0NRuhw=
+// @vegastack dropdown-menu@0.166.1 sha256-FqMPiN9af2/v8i0zCa9+Yvy0Y4gV/urzxXBqVfzQnwo=
 
 "use client";
 
@@ -7,6 +7,8 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutKeys } from "@/components/ui/shortcuts";
 
 import {
   ItemDescriptionContext,
@@ -269,19 +271,47 @@ function DropdownMenuSeparator({
   );
 }
 
+/**
+ * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
+ * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
+ * `ShortcutKeys`), or the glyphs as text (`"⌘P"`, `"Ctrl+P"`): one chip per key.
+ */
 function DropdownMenuShortcut({
   className,
+  keys,
+  children,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & {
+  /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
+  keys?: string | readonly string[];
+}) {
+  const glyphs =
+    typeof children === "string"
+      ? children.includes("+")
+        ? children.split("+")
+        : Array.from(children)
+      : null;
   return (
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
         className,
       )}
       {...props}
-    />
+    >
+      {keys !== undefined ? (
+        <ShortcutKeys keys={keys} />
+      ) : glyphs ? (
+        <KbdGroup>
+          {glyphs.map((glyph, index) => (
+            <Kbd key={index}>{glyph}</Kbd>
+          ))}
+        </KbdGroup>
+      ) : (
+        children
+      )}
+    </span>
   );
 }
 

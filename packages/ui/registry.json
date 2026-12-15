@@ -1587,7 +1587,8 @@
         "@vegastack/item",
         "@vegastack/kbd",
         "@vegastack/use-announcer",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -1614,7 +1615,11 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/item"],
+      "registryDependencies": [
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/context-menu.tsx",
@@ -3081,7 +3086,11 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/item"],
+      "registryDependencies": [
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/dropdown-menu.tsx",

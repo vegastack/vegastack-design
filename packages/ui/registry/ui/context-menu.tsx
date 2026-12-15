@@ -1,4 +1,4 @@
-// @vegastack context-menu@0.166.1 sha256-xNNq0sJR7SwDEA8QqpSmgkZ2fJd0XKYTOM93tzyMm2Y=
+// @vegastack context-menu@0.166.1 sha256-d/WPtIbwPKmzXvcbRSMxoRUA90YohPCik0N5dHgSFmA=
 
 "use client";
 
@@ -7,6 +7,8 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 import { cn } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutKeys } from "@/components/ui/shortcuts";
 
 import {
   ItemDescriptionContext,
@@ -265,19 +267,47 @@ function ContextMenuSeparator({
   );
 }
 
+/**
+ * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
+ * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
+ * `ShortcutKeys`), or the glyphs as text (`"⌘P"`, `"Ctrl+P"`): one chip per key.
+ */
 function ContextMenuShortcut({
   className,
+  keys,
+  children,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & {
+  /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
+  keys?: string | readonly string[];
+}) {
+  const glyphs =
+    typeof children === "string"
+      ? children.includes("+")
+        ? children.split("+")
+        : Array.from(children)
+      : null;
   return (
     <span
       data-slot="context-menu-shortcut"
       className={cn(
-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/context-menu-item:text-accent-foreground",
+        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/context-menu-item:text-accent-foreground",
         className,
       )}
       {...props}
-    />
+    >
+      {keys !== undefined ? (
+        <ShortcutKeys keys={keys} />
+      ) : glyphs ? (
+        <KbdGroup>
+          {glyphs.map((glyph, index) => (
+            <Kbd key={index}>{glyph}</Kbd>
+          ))}
+        </KbdGroup>
+      ) : (
+        children
+      )}
+    </span>
   );
 }
 

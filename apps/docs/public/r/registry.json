@@ -195,7 +195,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-HSXwhKdjgtjRQL5r0TxpGI48wIQnm05zjF8+hA92NqQ="
+        "integrity": "sha256-e5bBxylTMLs+r2e45wh0qYZisVLojToQIDBWE8WSsD8="
       }
     },
     {
@@ -1785,7 +1785,8 @@
         "@vegastack/item",
         "@vegastack/kbd",
         "@vegastack/use-announcer",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -1798,7 +1799,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-Pl68ZYkZR1N938k0UVRecSQK9jMRBds1KUhp3fA9ctY="
+        "integrity": "sha256-wU714bU1fryXAQNUVHbHV+GDJBgzN/DiVmvih2YP8yE="
       }
     },
     {
@@ -1816,7 +1817,9 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/item"
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -1829,7 +1832,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.166.1",
-        "integrity": "sha256-xNNq0sJR7SwDEA8QqpSmgkZ2fJd0XKYTOM93tzyMm2Y="
+        "integrity": "sha256-d/WPtIbwPKmzXvcbRSMxoRUA90YohPCik0N5dHgSFmA="
       }
     },
     {
@@ -3493,7 +3496,9 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/item"
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -3506,7 +3511,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.166.1",
-        "integrity": "sha256-+TVb5EVTr+TOrsvhgak9jfnnF6nYC/+UrIFDe0NRuhw="
+        "integrity": "sha256-FqMPiN9af2/v8i0zCa9+Yvy0Y4gV/urzxXBqVfzQnwo="
       }
     },
     {
@@ -17553,7 +17558,7 @@
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-TeBe+bb23zP9dfZGLKwGsrxNyGJ5BOK2BfwkukxuTio="
+        "integrity": "sha256-5sN53ZiMUJWt81Ap1tzqd0EpoAkFxJo5WpofFxFz9Pk="
       }
     },
     {

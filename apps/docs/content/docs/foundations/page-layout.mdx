@@ -92,13 +92,12 @@ text column, with a 16px icon in the gutter when one is shown — never a ladder
 
 ## Densities
 
-A page picks one of two densities and never mixes them in one region. `PageLayout` takes
-`density`, written as `data-density`:
-
-| `density`     | Rhythm                                 | Use it for                                                    |
-| ------------- | -------------------------------------- | ------------------------------------------------------------- |
-| `comfortable` | 36–40px rows, 14px text                | Lists, tables, the Inbox                                      |
-| `airy`        | 24–32px section gaps, 16px body, cards | Home, overviews, empty states, onboarding, a settings landing |
+A page also picks one density (L13): `comfortable` for lists, tables and Inbox (40px rows, 14px
+text, 24px between sections) or `airy` for home, overviews, empty states, onboarding and settings
+landings (48px rows, 16px body at 1.65, 32px sections, 24px card gaps). Spread
+`pageDensityProps(density)` on the `ShellPage` (or pass `density`); parts read `--row-height`,
+`--section-gap`, `--card-gap` and `--body-text` through `min-h-row`, `gap-section`, `gap-card` and
+`text-body` — never mix the two in one region. See Utilities › Density.
 
 Settings pages are 720px wide with grouped sections (a title, one line, then rows), never a wall
 of controls.

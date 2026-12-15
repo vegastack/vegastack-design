@@ -1,4 +1,4 @@
-// @vegastack menubar@0.166.1 sha256-TeBe+bb23zP9dfZGLKwGsrxNyGJ5BOK2BfwkukxuTio=
+// @vegastack menubar@0.166.1 sha256-5sN53ZiMUJWt81Ap1tzqd0EpoAkFxJo5WpofFxFz9Pk=
 
 "use client";
 
@@ -226,7 +226,7 @@ function MenubarShortcut({
     <DropdownMenuShortcut
       data-slot="menubar-shortcut"
       className={cn(
-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/menubar-item:text-accent-foreground",
+        "group-focus/menubar-item:text-accent-foreground",
         className,
       )}
       {...props}

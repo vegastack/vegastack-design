@@ -1863,9 +1863,11 @@ only. Personality is spent in those named places: neutral ink, one warm accent f
 generous space, a signature visual per module drawn from the same parts, and cards that show a
 living preview of their content rather than a list of fields.
 
-Two densities, never mixed in one region: **comfortable** (lists, tables, the Inbox: 36–40px rows,
-14px text) and **airy** (Home, overviews, empty states, onboarding, a settings landing: 24–32px
-section gaps, 16px body, cards); `PageLayout density` writes `data-density`. **Progressive
+Two densities, never mixed in one region: **comfortable** (lists, tables, the Inbox: 40px rows,
+14px text, 24px between sections) and **airy** (Home, overviews, empty states, onboarding, a
+settings landing: 48px rows, 16px body at 1.65, 32px sections, 24px card gaps); `ShellPage density`
+or `pageDensityProps` writes `data-density`, and parts read it through `min-h-row`, `gap-section`,
+`gap-card` and `text-body`. **Progressive
 disclosure**: show the next step and reveal the rest on intent — the composer's pickers open on
 click, filters appear as chips once set, row actions on hover and focus (always visible on touch),
 advanced settings behind "More options"; a common task is three clicks from where you are.

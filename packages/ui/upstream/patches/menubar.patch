@@ -1,6 +1,8 @@
 # component: menubar
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-1, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-1, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-24
 # hunks:
+#   OVL-24 (Regent operator 2026-12-15, polish L16): `MenubarShortcut` inherits
+#     `DropdownMenuShortcut`'s `Kbd` chips and keeps only its own focus ink.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
@@ -45,7 +47,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/menubar.tsx b/menubar.tsx
-index de8698e..c0c40bf 100644
+index de8698e..bb1b0d8 100644
 --- a/menubar.tsx
 +++ b/menubar.tsx
 @@ -1,9 +1,9 @@
@@ -306,11 +308,13 @@ index de8698e..c0c40bf 100644
  }
  
  function MenubarShortcut({
-@@ -214,17 +225,17 @@ function MenubarShortcut({
+@@ -213,18 +224,18 @@ function MenubarShortcut({
+     <DropdownMenuShortcut
        data-slot="menubar-shortcut"
        className={cn(
-         "ms-auto text-xs tracking-widest text-muted-foreground group-focus/menubar-item:text-accent-foreground",
+-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/menubar-item:text-accent-foreground",
 -        className
++        "group-focus/menubar-item:text-accent-foreground",
 +        className,
        )}
        {...props}

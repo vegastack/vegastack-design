@@ -1,6 +1,11 @@
 # component: dropdown-menu
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24
 # hunks:
+#   OVL-24 (Regent operator 2026-12-15, polish L16): `DropdownMenuShortcut` draws the shortcut as
+#     `Kbd` chips, as the tooltip does: `keys` takes a registered binding (`"mod+k"`, through
+#     `ShortcutKeys`, in the reader's platform glyphs), and text children (`"⌘P"`, `"Ctrl+P"`) become
+#     one chip per key; upstream's `tracking-widest` text goes. Imports `Kbd`, `KbdGroup` and
+#     `ShortcutKeys`.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`. The sub-menu popup
@@ -55,10 +60,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..c7f5982 100644
+index 13d14a6..5dcbff5 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
-@@ -1,20 +1,35 @@
+@@ -1,20 +1,37 @@
 -"use client"
 +"use client";
  
@@ -71,6 +76,8 @@ index 13d14a6..c7f5982 100644
 +import { cn } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { ChevronRightIcon, CheckIcon } from "lucide-react";
++import { Kbd, KbdGroup } from "@/components/ui/kbd";
++import { ShortcutKeys } from "@/components/ui/shortcuts";
 +
 +import {
 +  ItemDescriptionContext,
@@ -103,7 +110,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuContent({
-@@ -23,16 +38,20 @@ function DropdownMenuContent({
+@@ -23,16 +40,20 @@ function DropdownMenuContent({
    side = "bottom",
    sideOffset = 4,
    className,
@@ -127,7 +134,7 @@ index 13d14a6..c7f5982 100644
          align={align}
          alignOffset={alignOffset}
          side={side}
-@@ -40,16 +59,19 @@ function DropdownMenuContent({
+@@ -40,16 +61,19 @@ function DropdownMenuContent({
        >
          <MenuPrimitive.Popup
            data-slot="dropdown-menu-content"
@@ -150,7 +157,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuLabel({
-@@ -57,19 +79,19 @@ function DropdownMenuLabel({
+@@ -57,19 +81,19 @@ function DropdownMenuLabel({
    inset,
    ...props
  }: MenuPrimitive.GroupLabel.Props & {
@@ -174,7 +181,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuItem({
-@@ -78,25 +100,29 @@ function DropdownMenuItem({
+@@ -78,25 +102,29 @@ function DropdownMenuItem({
    variant = "default",
    ...props
  }: MenuPrimitive.Item.Props & {
@@ -218,7 +225,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuSubTrigger({
-@@ -105,22 +131,22 @@ function DropdownMenuSubTrigger({
+@@ -105,22 +133,22 @@ function DropdownMenuSubTrigger({
    children,
    ...props
  }: MenuPrimitive.SubmenuTrigger.Props & {
@@ -245,7 +252,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuSubContent({
-@@ -134,14 +160,17 @@ function DropdownMenuSubContent({
+@@ -134,14 +162,17 @@ function DropdownMenuSubContent({
    return (
      <DropdownMenuContent
        data-slot="dropdown-menu-sub-content"
@@ -265,7 +272,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuCheckboxItem({
-@@ -151,31 +180,34 @@ function DropdownMenuCheckboxItem({
+@@ -151,31 +182,34 @@ function DropdownMenuCheckboxItem({
    inset,
    ...props
  }: MenuPrimitive.CheckboxItem.Props & {
@@ -322,7 +329,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-@@ -184,7 +216,7 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+@@ -184,7 +218,7 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
        data-slot="dropdown-menu-radio-group"
        {...props}
      />
@@ -331,7 +338,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuRadioItem({
-@@ -193,30 +225,33 @@ function DropdownMenuRadioItem({
+@@ -193,30 +227,33 @@ function DropdownMenuRadioItem({
    inset,
    ...props
  }: MenuPrimitive.RadioItem.Props & {
@@ -386,7 +393,7 @@ index 13d14a6..c7f5982 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,10 +261,10 @@ function DropdownMenuSeparator({
+@@ -226,26 +263,54 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -398,22 +405,57 @@ index 13d14a6..c7f5982 100644
 +  );
  }
  
++/**
++ * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
++ * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
++ * `ShortcutKeys`), or the glyphs as text (`"⌘P"`, `"Ctrl+P"`): one chip per key.
++ */
  function DropdownMenuShortcut({
-@@ -241,11 +276,11 @@ function DropdownMenuShortcut({
+   className,
++  keys,
++  children,
+   ...props
+-}: React.ComponentProps<"span">) {
++}: React.ComponentProps<"span"> & {
++  /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
++  keys?: string | readonly string[];
++}) {
++  const glyphs =
++    typeof children === "string"
++      ? children.includes("+")
++        ? children.split("+")
++        : Array.from(children)
++      : null;
+   return (
+     <span
        data-slot="dropdown-menu-shortcut"
        className={cn(
-         "ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
 -        className
++        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
 +        className,
        )}
        {...props}
-     />
+-    />
 -  )
++    >
++      {keys !== undefined ? (
++        <ShortcutKeys keys={keys} />
++      ) : glyphs ? (
++        <KbdGroup>
++          {glyphs.map((glyph, index) => (
++            <Kbd key={index}>{glyph}</Kbd>
++          ))}
++        </KbdGroup>
++      ) : (
++        children
++      )}
++    </span>
 +  );
  }
  
  export {
-@@ -264,4 +299,4 @@ export {
+@@ -264,4 +329,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,

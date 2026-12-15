@@ -14629,6 +14629,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommandShortcutsGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/command.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -14715,7 +14724,8 @@
         "@vegastack/item",
         "@vegastack/kbd",
         "@vegastack/use-announcer",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shortcuts"
       ],
       "npmDependencies": [
         "cmdk@^1.1.1",
@@ -14838,6 +14848,15 @@
           "cssVariables": []
         },
         "CommandShortcut": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["command-shortcut"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommandShortcutsGroup": {
           "attributes": [
             {
               "name": "data-slot",
@@ -16159,7 +16178,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/context-menu",
-      "registryDependencies": ["@vegastack/item"],
+      "registryDependencies": [
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -22753,7 +22776,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/dropdown-menu",
-      "registryDependencies": ["@vegastack/item"],
+      "registryDependencies": [
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -50552,6 +50579,10 @@
         },
         "ShellPage": {
           "attributes": [
+            {
+              "name": "data-density",
+              "values": []
+            },
             {
               "name": "data-size",
               "values": []
