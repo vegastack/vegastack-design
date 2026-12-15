@@ -1,4 +1,4 @@
-// @vegastack interaction-summary@0.166.1 sha256-P6FbqX1Uo+EyfdIiJ1Lkv1x+1R1pV+B05gx65FAto+M=
+// @vegastack interaction-summary@0.166.1 sha256-UOWOm99R2HaJm8TjYuKOFzuEyGDe22VoJ8Xi/nNANHo=
 
 "use client";
 
@@ -168,8 +168,8 @@ export interface InteractionTouch {
 export interface NextActivity {
   /** When it is due. */
   at: Date | string;
-  /** Its title. */
-  title: string;
+  /** Its title: text, or the host's link to it (a task's peek). */
+  title: React.ReactNode;
 }
 
 /** Props accepted by `InteractionTiles`. */
@@ -204,7 +204,7 @@ export function InteractionTiles({
   const tile = (
     key: string,
     label: string,
-    value: { at: Date | string; line: string } | null,
+    value: { at: Date | string; line: React.ReactNode } | null,
   ) => (
     <Stat key={key} data-slot="interaction-tile" data-tile={key}>
       <StatLabel>{label}</StatLabel>
