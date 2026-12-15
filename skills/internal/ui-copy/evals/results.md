@@ -2,7 +2,7 @@
 
 Run 15-12-2026 · model: Claude Sonnet (fresh subagent per case, loaded only this skill: SKILL.md + references/, no evals/) · graded strictly by the coordinator agent (Opus 5.5) against `expectations[]`.
 
-**Reference-adjacent (cases 1–6): 6/6. Held-out (cases 7–8): 2/2 after one skill fix (first run 1/2).**
+**Reference-adjacent (cases 1–6): 6/6. Held-out (cases 7–9): 3/3 (first runs 2/3; case 7 passed after a rule fix).**
 
 | #   | Case                            | Result | Why                                                                                              |
 | --- | ------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
@@ -23,3 +23,4 @@ Strings taken from the operator's screenshots (`inbox-confirm-empty-detail`, `ad
 | --- | ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 7   | inbox-row-copy          | **fail → pass** | Run 1 kept the agent name twice, replaced the meta with "Needs you to confirm" (restating the kind) and changed the canonical Inbox kind Approve to "Allow". Fix (general, no answer strings): rule 11 "Say each fact once" in SKILL.md, and an Inbox section in references/words.md with the canonical kinds and when Approve, Confirm · Dismiss and Allow apply. Re-run: name once, title is the ask, restating meta dropped, kinds canonical |
 | 8   | connection-form-strings | pass            | "No custom connections yet" + one line; "reads only" said once and "chat" for thread; "Keep this URL secret" says what the box does                                                                                                                                                                                                                                                                                                             |
+| 9   | model-names-in-copy     | pass            | Added with rule 12 ("Agents act, models don't") and the words.md row; strings not in the references (grep). "Summary written by Ledger"; "Thinking" under the Assistant; "Couldn't send your message" with no provider; the model picker keeps "Claude Sonnet 5.5"                                                                                                                                                                              |

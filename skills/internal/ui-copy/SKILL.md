@@ -47,6 +47,11 @@ its Never list, and a word that slips through twice becomes a guard line (L25).
     time, scope) or is dropped. A line that only restates the kind (a "Needs you to …" under a kind that already says it) or
     reports a bare event with no outcome is cut.
 
+12. **Agents act, models don't.** Copy about what was done names the workspace agent that did it
+    ("Your Assistant …", or the agent's own name), never the model or its vendor. A model's name
+    appears only where the person picks or sees a model: the model picker, usage and billing, and
+    model settings. Errors say what couldn't be done, not which provider failed.
+
 ## The templates
 
 | State                  | Shape                                                                                    |

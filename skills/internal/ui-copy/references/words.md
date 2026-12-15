@@ -40,16 +40,17 @@ in an agent's Activity ("Runs this month").
 
 ## Agents
 
-| Use                                             | Never                                         |
-| ----------------------------------------------- | --------------------------------------------- |
-| Assistant (the person's own), agents            | Chief of staff, bot, AI helper                |
-| Agents (every screen)                           | eve, engine, Debug                            |
-| Maintainer, Can use                             | Can edit (on an agent)                        |
-| Queued · Working · Needs you · Done             | any other agent state label                   |
-| Allow once · Always allow · Decline             | Don't allow, Reject (for a permission)        |
-| Agent permissions; Allowed, Blocked; Always ask | Never allow this, Revoke, the every-time list |
-| Files (an agent's tab), Analytics               | Library (for that tab), Insights              |
-| Reflections; This week's reflections            | Learn automatically, Learned this week        |
+| Use                                                 | Never                                                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Assistant (the person's own), agents                | Chief of staff, bot, AI helper                                                                                |
+| Agents (every screen)                               | eve, engine, Debug                                                                                            |
+| The agent's name, or "Your Assistant", as the actor | A model or vendor name as the actor or in errors (allowed only in the model picker, usage and model settings) |
+| Maintainer, Can use                                 | Can edit (on an agent)                                                                                        |
+| Queued · Working · Needs you · Done                 | any other agent state label                                                                                   |
+| Allow once · Always allow · Decline                 | Don't allow, Reject (for a permission)                                                                        |
+| Agent permissions; Allowed, Blocked; Always ask     | Never allow this, Revoke, the every-time list                                                                 |
+| Files (an agent's tab), Analytics                   | Library (for that tab), Insights                                                                              |
+| Reflections; This week's reflections                | Learn automatically, Learned this week                                                                        |
 
 ## Work
 
