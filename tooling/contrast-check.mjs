@@ -44,6 +44,7 @@ import { join } from "node:path";
 
 const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
+const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -765,6 +766,32 @@ export function checkTheme(css) {
           );
       }
     }
+    // 4a'. SWITCH ON vs OFF (Phase 8 T3, 2026-12-15). On is the checked fill (`primary`); off is
+    //     `control-boundary` filled in light and, in dark, the bare surface inside a
+    //     `control-boundary` outline. 1.4.11's 3:1 is not enough here: the old dark off track
+    //     (`control-boundary` filled, 4.2–4.8:1 from on) read as close in tone to on, so the two
+    //     states must differ by SWITCH_STATE_STEP (5:1; light measures 5.3–5.5:1, dark about 15:1).
+    for (const tone of ["canvas", "surface", "raised"]) {
+      const ground = need(theme, vars, tone, "the switch states");
+      const on = need(theme, vars, "primary", "the switch states");
+      const boundary = need(
+        theme,
+        vars,
+        "control-boundary",
+        "the switch states",
+      );
+      if (!ground || !on || !boundary) continue;
+      checked++;
+      const off =
+        theme === "dark"
+          ? solidLin(ground)
+          : overLin(boundary, solidLin(ground));
+      const r = ratioLin(overLin(on, solidLin(ground)), off);
+      if (r < SWITCH_STATE_STEP)
+        fail(
+          `${theme}: switch on (primary) vs off over ${tone} = ${r.toFixed(2)}:1 (needs ${SWITCH_STATE_STEP}:1)`,
+        );
+    }
     for (const part of MARKERS) {
       const ink = need(theme, vars, part, "a marker");
       if (!ink) continue;
@@ -1136,6 +1163,10 @@ function selfTest(themePath) {
     failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.3)")),
   );
   claim(
+    "a light off switch too close to its on fill is rejected",
+    failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.75)")),
+  );
+  claim(
     "a chart hue below the 1.4.11 non-text floor is rejected",
     failsWith(swap("chart-4", "oklch(0.95 0.05 41)")),
   );
@@ -1329,5 +1360,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );
