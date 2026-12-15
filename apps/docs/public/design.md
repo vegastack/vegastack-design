@@ -1886,8 +1886,8 @@ The **frontmatter is generated** from the live DTCG sources by `pnpm design:sync
 `pnpm design:sync:check` fails the build if it drifts: the resolved token values and the component
 recipes there are machine-true. The **prose below is hand-written doctrine**, and it is the weaker
 authority. When prose and an enforcing script disagree, the script wins and the prose is the bug —
-`tooling/design-lint.mjs`, `tooling/contrast-check.mjs`, `tooling/upstream/*` and the browser lanes
-under `packages/ui/test/` are what actually hold the line.
+`tooling/design-lint.mjs`, `tooling/contrast-check.mjs`, `tooling/upstream/*`, the declared
+invariant tests and the Sonnet preview pass are what actually hold the line.
 
 Three things this document deliberately does **not** contain:
 
@@ -1939,8 +1939,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 279 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 174 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 280 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 175 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2042,7 +2042,7 @@ FRM-4 · FRM-15`
 - **A11Y-5** — an `sr-only ", "` separator between sibling name parts laid out with `gap`. Its one
   live call site is a deliberate **non**-application: `ToolCallChip`'s parts are flex children, CSS
   blockifies them, and accname already inserts the spaces — adding a comma would name the control
-  `Search files , 1.2s`. `accessible-name.browser.test.tsx` measures that with the theme loaded.
+  `Search files , 1.2s`.
 - **A11Y-6** — a scroll viewport is a tab stop only while it can actually scroll; a named viewport is
   `role="region"`. Base UI's `ScrollArea.Viewport` implements this itself, so the row is a no-hunk
   with a test. **It is not implemented for tables**: upstream's `Table` wraps itself in a plain
@@ -2067,8 +2067,7 @@ FRM-4 · FRM-15`
   to generate a box for that to mean anything**: `display: contents` generates none, so it
   accepts no `opacity` and the label paints at full strength under the spinner — which is how
   Toggle shipped for a release while a unit assertion on the `opacity-0` CLASS stayed green. Live
-  at Button and Toggle, measured in `test/control-paint.browser.test.tsx` and
-  `test/button-states.browser.test.tsx`.
+  at Button and Toggle.
 - **A11Y-13** — **a soft status surface takes the family's `-text` ink, never the fill as ink.**
   `bg-<family>/10 text-<family>-text`. The row is the rule, not a roster: it reaches a tinted status
   surface whenever the pair **measures** under the AA floor A11Y-1 enforces. Upstream's
@@ -2289,7 +2288,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
 
 ### 6. Engineering conventions
 
-`API-15 · API-16 · API-25 · DOC-1 · DOC-2 · DOC-7 · DOC-9`
+`API-15 · API-16 · API-25 · DOC-1 · DOC-2 · DOC-7 · DOC-9 · DOC-13`
 
 Flat exports, React 19 ref-as-prop (never `React.forwardRef`), CVA plus `cn()`, `data-slot` on every
 part, and Base UI's `render` prop never `Omit`ed from a single-polymorphic-root component (API-15).
@@ -2302,7 +2301,10 @@ recipe (API-25). Three synced copies per component with `meta.integrity` and a S
 manifest (DOC-1); hybrid distribution — public npm for the runtime and tokens, a private registry for
 components, model "own it" with no `Vega*` prefix (DOC-2). The engine list is closed, and everything
 upstream itself depends on was pre-approved with it; anything else is a new MK decision (DOC-7).
-TypeScript is pinned (DOC-9, and the reason is in § Toolchain).
+TypeScript is pinned (DOC-9, and the reason is in § Toolchain). Tests hold invariants only (DOC-13):
+a component needs its source, docs page and preview, and the preview is what the Sonnet preview
+pass captures; a browser test exists only for a behaviour invariant its contract record declares in
+`invariants` (async once-per-press, data loss, sanitisation, keyboard and focus contracts).
 
 ## Conventions for components we own
 
@@ -2358,8 +2360,8 @@ seven `sidebar-*` tokens all carry upstream's values. On top of it:
 | `chart-muted`, `chart-unknown`, `chart-seq-1…7`, `chart-div-1…7`                                         | The comparison period (a dashed grey, never a hue), a value with no basis (never read as zero), and the sequential (heatmaps, cohort grids) and diverging (change maps) scales. Meanings and the calm order live in `chart-tones` (web app workspace-analytics plan §18.2)                                                          | 3:1 on `background`, `card` and `muted` for `chart-muted` and `chart-unknown`; scale steps carry their value in a tooltip and the table view |
 | `tag-<hue>` × 10, each `-subtle`/`-text`                                                                 | The decorative label palette behind `Chip`/`Tag` — categorical identity, never status                                                                                                                                                                                                                                               | `contrast-check.mjs`                                                                                                                         |
 | `brand`, `brand-text`                                                                                    | The phosphor-green marker accent and its page-readable ink. A marker role only — never a functional state colour, and `brand` is not a text ink                                                                                                                                                                                     | `contrast-check.mjs`                                                                                                                         |
-| `media-scrim`, `media-scrim-strong`, `media-foreground`                                                  | Chrome laid over video must not flip with the page theme. Dark scrim, light ink, identically in both themes                                                                                                                                                                                                                         | `media-chrome.browser.test.tsx` on compiled CSS                                                                                              |
-| `glass-ink`, `glass-ink-muted`, `glass-edge`, `glass-dim`                                                | Desktop only (operator 2026-11-14): text and edge for a window on native OS glass, read through `surface-glass`, which is transparent only under `data-native-glass` and opaque `popover` otherwise, under Reduce Transparency and under Increase Contrast. Never a CSS blur in a web page; the retired frosted glass stays retired | `contrast-check.mjs` (fallback + modelled worst-case backdrop), `surface-glass.browser.test.tsx`                                             |
+| `media-scrim`, `media-scrim-strong`, `media-foreground`                                                  | Chrome laid over video must not flip with the page theme. Dark scrim, light ink, identically in both themes                                                                                                                                                                                                                         | the Sonnet preview pass (DOC-13)                                                                                                             |
+| `glass-ink`, `glass-ink-muted`, `glass-edge`, `glass-dim`                                                | Desktop only (operator 2026-11-14): text and edge for a window on native OS glass, read through `surface-glass`, which is transparent only under `data-native-glass` and opaque `popover` otherwise, under Reduce Transparency and under Increase Contrast. Never a CSS blur in a web page; the retired frosted glass stays retired | `contrast-check.mjs` (fallback + modelled worst-case backdrop)                                                                               |
 | `popover-raised`, `popover-border`                                                                       | The fill and edge of an anchored popup or floating bar (read through `surface-popup` and `border-popover-border`), so a popup over a dialog reads as raised in dark: 0.225 L there; white in light. The edge is the `border` hairline in both themes (BRD-1, Regent F32; operator 2026-11-22)                                       | `contrast-check.mjs` § 4a (dark), `verify-theme-parity`                                                                                      |
 | `primary-hover/-pressed/-text`, `link`, `link-hover`, `unread`, `nav-selected*`, `check`, `mark`, `ink*` | The roles an accent theme re-points (or never does: `check`, `mark`, `ink`), so one attribute recolours the product (COL-27)                                                                                                                                                                                                        | `contrast-check.mjs` § 10 (7 × 2), `verify-theme-parity` (Black unchanged)                                                                   |
 | `duration-*`, `motion-ease-*`                                                                            | The values the `motion-*` utilities consume (MOT-6, MOT-7)                                                                                                                                                                                                                                                                          | `verify-token-references`                                                                                                                    |
@@ -2561,7 +2563,7 @@ corners (squircles) are drawn natively on mobile; on the web they wait for stabl
 
 **Enforced by:** design-lint `no-radius-ramp` (a ramp step, bare `rounded`, an arbitrary length or a
 radius variable in registry source) and `floating-capsule` (a `fixed`, `sticky` or shadowed
-`absolute` part can't wear `rounded-control` or `rounded-icon`); `packages/ui/test/geometry.browser.test.tsx`
+`absolute` part can't wear `rounded-control` or `rounded-icon`); the Sonnet preview pass
 (concentric menu, select, dialog, command palette, and the top bar's search: 3px even inset); the
 `row-fill` utility in `packages/design-tokens/src/utilities.css` (the square table band).
 
@@ -2786,21 +2788,14 @@ what follows is where each one is **proved**, because an accessibility claim wit
 is a wish.
 
 - **Contrast** — `tooling/contrast-check.mjs` computes every gated pair from OKLCH and fails closed,
-  in both themes, including alpha composites. `contrast.browser.test.tsx` measures the same claims on
-  **compiled** CSS, which is what catches a class that reads correctly and resolves to nothing.
-- **Axe** — one `expectNoA11yViolations(...)` per meaningfully different state (rest, open, disabled,
-  invalid, loading), not one smoke test at rest. **There is no suppression list in the registry
-  suites**: the two engine defects that used to need one are fixed under A11Y-9, each with a test
-  pinning the engine's shape so the fix fails as stale rather than silently rotting.
-- **Geometry** — `packages/ui/test/geometry.browser.test.tsx` is the blocking visual-surface gate:
-  320px reflow, RTL containment, the effective 24px pointer target through a real `elementFromPoint`
-  probe, and the owned focus contract, which rejects the user agent's own ring
-  (`outline-style: auto`) by name. It always runs its compiled-CSS/token sentinel, so no assertion can
-  pass vacuously over an unstyled fixture, and every exclusion is per assertion and still executed in
-  expect-failure mode, so a fixed exclusion turns red instead of rotting.
+  in both themes, including alpha composites.
+- **Look and layout** — the Sonnet preview pass captures every affected preview in light and dark, at
+  320px and wide, with its states (DOC-13): reflow, containment, the 24px pointer target and the
+  focus tint are judged there, not in per-component render tests.
 - **Keyboard** — every interactive affordance reachable and operable by keyboard alone. Base UI gives
   this for its own interaction model; anything hand-rolled (a roving-tabindex group, a hit-area
-  expansion, a grid navigation layer) carries its own keyboard test.
+  expansion, a grid navigation layer) declares that keyboard contract as an invariant and carries its
+  test (DOC-13).
 - **States** — default, hover, focus, loading, empty, error, success, disabled, wherever applicable.
 
 Two open accessibility gaps are recorded rather than hidden, each pinned by a test that fails the day

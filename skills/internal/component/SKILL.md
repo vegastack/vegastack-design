@@ -42,8 +42,8 @@ Deep reference, loaded on demand:
 
 - [references/tokens.md](references/tokens.md) — the complete token vocabulary and the
   arbitrary-value / inline-style contracts. Read before writing any class string.
-- [references/testing.md](references/testing.md) — browser-mode conventions, the style-mirror
-  technique, `elementFromPoint` probes, a11y assertions, the smoke lane.
+- [references/testing.md](references/testing.md) — what earns a test (DOC-13) and the browser-mode
+  conventions for an invariant test.
 
 ## The per-component loop (upstream-backed components)
 
@@ -55,7 +55,7 @@ N=button
 cp vendor/shadcn/4.21.0/ui/$N.tsx packages/ui/registry/ui/$N.tsx   # 1. upstream, verbatim
 #                                                                    2. apply mapped exceptions only
 pnpm upstream:diff $N                                              # 3. regenerate the patch
-#                                                                    4. tests  5. docs  6. contract
+#                                                                    4. preview  5. docs  6. contract
 pnpm registry:build && pnpm check:component $N                     # 7. build and verify
 ```
 
@@ -82,14 +82,13 @@ pnpm registry:build && pnpm check:component $N                     # 7. build an
    #   1: drop the focus-visible ring glow (FOC-1, FOC-6)
    ```
 
-   A **no-hunk** decision is legitimate and is recorded in the header with its reason plus a test
-   that pins the engine's own behaviour — that is how A11Y-6 on `scroll-area` and API-5 on `tabs` are
-   recorded. A row satisfied by an engine is still a claim, and a claim needs a test.
+   A **no-hunk** decision is legitimate and is recorded in the header with its reason — that is how
+   A11Y-6 on `scroll-area` and API-5 on `tabs` are recorded.
 
-4. **Test file**, rewritten: renders, every exported part, every variant and size data attribute, one
-   behaviour test per upstream docs section, `expectNoA11yViolations` per distinct state, and **one
-   assertion per exception the patch implements** (no `ring-3` anywhere in the tree; `aria-disabled`
-   set with pointer events alive; the `-text` ink on the tint).
+4. **Preview and tests.** The preview shows every variant, size and state; the Sonnet preview pass
+   captures it. Tests hold invariants only (DOC-13): no render, class, variant or axe tests. Write a
+   test only for a behaviour invariant (async once-per-press, data loss, security, keyboard or focus
+   contract) and declare it in the record's `invariants`.
 5. **Docs page**, mirroring upstream's own section list — see § 6.
 6. **Contract record**, then `pnpm design:derived`.
 7. **`pnpm registry:build`**, then `pnpm check:component <name>`.
@@ -297,8 +296,8 @@ decision tree in [references/conventions.md](references/conventions.md).
 
 ## 5. Accessibility checklist
 
-- **WCAG 2.2 AA**, preserving every existing 2.1 assertion. One `expectNoA11yViolations(...)` per
-  meaningfully-different UI state, not one smoke test at rest.
+- **WCAG 2.2 AA**, preserving every existing 2.1 assertion; every meaningfully-different UI state is
+  in the preview, where the Sonnet preview pass checks it.
 - **`:focus-visible` is centralized** — `base.css` provides a global background tint (`accent` at
   50%, laid as an image over the fill), text entry included. A focus cue base.css cannot reach must
   be restated as that same background tint, never a border: the OTP active slot's
@@ -346,7 +345,7 @@ decision tree in [references/conventions.md](references/conventions.md).
   `ItemGroup` is the reference case (B7-01).
 - **Keyboard** — every interactive affordance reachable and operable by keyboard alone. Base UI gives
   this for free for its own interaction model; anything hand-rolled (a custom roving-tabindex group,
-  a hit-area expansion) needs its own keyboard test.
+  a hit-area expansion) declares its keyboard contract in `invariants` and carries its test.
 - **Auto-motion never fires on mount** — a cue reacts to a live transition, never to initial
   state, so a form pre-rendered with server-side errors does not shake on first paint. Two
   mechanisms are wrong (B7-03): a ref read during render (the effect that flips it schedules no
@@ -359,7 +358,8 @@ decision tree in [references/conventions.md](references/conventions.md).
 
 ## 6. What a PR carries
 
-**Four artefacts per PR: the source, its test, its MDX page, and a changeset.** Everything else in
+**Four artefacts per PR: the source, its preview, its MDX page, and a changeset** (plus a test only
+for a declared invariant, DOC-13). Everything else in
 this list travels WITH one of those four — the preview and barrel entry belong to the page, the
 registry item and the contract record belong to the source — and none of them is a separate errand.
 When the change moves doctrine or instructions, the same PR updates `design.md`, the affected skill
@@ -369,9 +369,8 @@ When the change moves doctrine or instructions, the same PR updates `design.md`,
 2026-09-18). A block is a copy-once PAGE with no prop surface, so: its source is
 `packages/ui/registry/blocks/<name>/page.tsx` plus `components/*.tsx`, and those parts import each
 other RELATIVELY (`./components/<x>`) — never `@/components/<x>`, which upstream uses and which
-would make fifteen blocks fight over one flat `components/<x>.tsx` on install. Its test
-asserts that the composition mounts, shows its own content and is axe-clean; the behaviour of each
-part belongs to that part's suite. Its page lives under `apps/docs/content/docs/blocks/` and is NOT
+would make fifteen blocks fight over one flat `components/<x>.tsx` on install. It has no test
+unless it holds a declared invariant (DOC-13); its preview is what the Sonnet pass captures. Its page lives under `apps/docs/content/docs/blocks/` and is NOT
 under the docs canon. Its contract record goes in `contracts.blocks`, and a block whose source is
 upstream's (it is named in `vendor/shadcn/4.21.0/manifest.json`) is exempt from
 `verify-public-api-docs` for the same reason a migrated component is — adding JSDoc to upstream's
@@ -384,15 +383,14 @@ For component `<name>` (PascalCase `<Name>`), in dependency order:
    is a `registry:lib` instead: it lives in `packages/ui/registry/lib/<name>.ts`, targets
    `@lib/<name>.ts`, is imported as `@/lib/<name>`, and is modeled in the contract's `libs` bucket
    (family `lib`, wave `Libs`) with `docs: "shared-guide-only"` — no docs page, no preview, no VRT
-   route, but a test file is still required. `drag-item` is one. Reach for it
+   route, and a test only for a declared invariant. `drag-item` is one. Reach for it
    when two components would otherwise carry the same bulk data or the same class string.
    `'use client'` only if interactive. JSDoc every exported prop (`@default` where relevant) so
    `ApiTable` renders correctly; JSDoc the component with an `@example`. Export a named
    `<Name>Props` and any `<name>Variants` CVA.
-2. **`packages/ui/registry/ui/<name>.test.tsx`** — default render, every interactive behavior, every
-   variant/size data attribute, every applicable state, ref forwarding, and at least one
-   `expectNoA11yViolations` per distinct state. Conventions in
-   [references/testing.md](references/testing.md).
+2. **`packages/ui/registry/ui/<name>.test.tsx`** — only when the component holds a behaviour
+   invariant that can break silently (DOC-13); one test per invariant, listed in the record's
+   `invariants` and `testFiles`. See [references/testing.md](references/testing.md).
 3. **`apps/docs/components/preview/<name>.tsx`** — starts with `'use client';` (RSC-safety for
    compound sub-part access, not just interactivity). Named example functions each wrapped in
    `<Wrapper>`, importing from `@/components/ui/<name>`. Export `<name>()` plus
@@ -452,7 +450,7 @@ target: "@ui/<name>.tsx" }]` — the `@ui/` placeholder, never a hard-coded path
    `apps/docs/content/docs/components/meta.json` (pick the right group heading; see the file for the
    convention).
 8. **The contract record** — add (for a new component) or UPDATE (for a change to variants, sizes,
-   states, motion, engines, or test files) the component's record in
+   states, motion, engines, invariants or test files) the component's record in
    [`packages/ui/component-contracts.json`](../../../packages/ui/component-contracts.json), then run
    `pnpm design:derived`. It refreshes the committed prose surfaces (the component matrix, the
    public skill roster, the audit register, README § Inventory) — commit those
@@ -461,16 +459,15 @@ target: "@ui/<name>.tsx" }]` — the `@ui/` placeholder, never a hard-coded path
    `apps/docs/components/animated-icon-gallery.generated.tsx` (`tooling/lib/derived-build-outputs.mjs`
    is the list). `prepare:content` writes those, `.gitignore` excludes them, and there is nothing to
    stage — the authority you commit is the contract record. No lane consumes a generated route list
-   any more: the contract and pixel suites that did were deleted, and the blocking visual gate
-   (`packages/ui/test/geometry.browser.test.tsx`) reads the preview barrel directly. Never
-   hand-edit a generated file, and never leave a skipped visual test (rejected by
+   any more: the visual check is the Sonnet preview pass over the preview barrel (DOC-13). Never
+   hand-edit a generated file, and never leave a skipped test (rejected by
    `tooling/content-lint.mjs`).
 
 ## 7. Verify
 
 Local tests are optional feedback. `check:component` delegates to the affected planner: it runs the
-component, its transitive reverse dependents, their owned cross-cutting suites, and only their preview
-geometry fixtures. `check:affected` derives the same scope from the working tree. Both use an
+invariant tests of the component and its transitive reverse dependents plus their owned cross-cutting
+suites, and lists the affected preview modules for the Sonnet preview pass. `check:affected` derives the same scope from the working tree. Both use an
 incremental UI typecheck.
 
 ```bash
@@ -485,14 +482,9 @@ pnpm -F @vegastack/docs dev                    # targeted light/dark + narrow/wi
 PR CI runs the static proof, the affected Chromium tests, the docs build and (on a registry-shape change)
 the consume proof as parallel jobs behind the required `PR quality` check (`docs/RUNBOOK.md` § 4). `component-contracts.json` supplies source, test, preview and dependency ownership;
 `verify-registry-deps` reconciles dependency declarations against real imports. An unknown path,
-stale owner, empty fixture selection, or generated-file drift fails rather than selecting nothing.
+stale owner or generated-file drift fails rather than selecting nothing.
 
-1. The geometry contracts are the blocking visual-surface gate, in
-   `packages/ui/test/geometry.browser.test.tsx`. Affected CI mounts only fixtures exported by the
-   changed component and its dependents, while always running the CSS/token sentinels and metadata
-   guards. Reproduce one fixture with
-   `pnpm --filter @vegastack/ui exec vitest run test/geometry.browser.test.tsx -t <fixture>`.
-2. Agent visual review is targeted and temporary: inspect the affected previews in light/dark and
-   narrow/wide, exercising applicable states. Never commit captures.
-3. The complete suite runs nightly on `main` (`full-suite.yml`) and on demand with
+1. The Sonnet preview pass is the visual check (DOC-13): it captures the affected previews in
+   light/dark and narrow/wide, exercising applicable states. Never commit captures.
+2. The complete suite runs nightly on `main` (`full-suite.yml`) and on demand with
    `pnpm test:full --engines chromium|all`. It is not a PR or release requirement.

@@ -55,7 +55,7 @@ Claude subagent review instead; never skip the review.
 2. **Semantic tokens only.** No hex, no px, no numbered Tailwind palette in component source.
 3. **Server-safe by default.** `'use client'` only at the lowest interactive leaf.
 4. **Never hand-edit a generated file.** Change its authority and rerun the generator (table below).
-5. **One edit point per change.** Source, its test, its MDX page and a changeset travel together; doctrine
+5. **One edit point per change.** Source, its preview, its MDX page and a changeset travel together; doctrine
    (`design.md`), skills and docs move in the same PR as the behaviour they describe.
 
 ## Build rules (one line each; detail and rationale in `docs/decisions.md` § Build rules)
@@ -77,7 +77,10 @@ Claude subagent review instead; never skip the review.
   `render`; icons via `lucide-react`, the lucide-animated mirrors, and `Icon`/`BrandIcon`.
 - Layout: `min-w-0` on truncating flex children; touch targets ≥24px.
 - Our components carry JSDoc plus `@example` per exported part; upstream-backed ones document on their page.
-- Accessibility: WCAG 2.2 AA, axe-clean, every applicable state implemented.
+- Accessibility: WCAG 2.2 AA, every applicable state implemented and shown in the preview.
+- Tests hold invariants only (DOC-13): no render, styling or per-variant tests. The Sonnet preview pass
+  checks the look; a browser test exists only for a behaviour invariant the contract record declares
+  in `invariants` (async once-per-press, data loss, security, keyboard and focus contracts).
 - Dependencies: only the sanctioned engines in `docs/decisions.md` § Sanctioned dependency exceptions,
   each imported by exactly one registry file. A new one is an MK decision.
 
