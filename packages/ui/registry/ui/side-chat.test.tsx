@@ -227,6 +227,7 @@ test("a message's content draws under its text; a wide card stays inside a 320px
   const reply = panel.querySelector('[data-slot="side-chat-reply"]')!;
   expect(reply.querySelector('[data-slot="markdown-view"]')).toBeNull();
   expect(reply.querySelector('button[aria-label="Add to thread"]')).toBeNull();
+  expect(reply.querySelector('[data-slot="side-chat-reply-menu"]')).toBeNull();
   await expect.element(screen.getByText("Draft the reply")).toBeVisible();
   await expect.element(screen.getByTestId("user-file")).toBeVisible();
   await expectNoA11yViolations(screen.container);
