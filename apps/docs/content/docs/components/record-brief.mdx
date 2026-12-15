@@ -1,0 +1,125 @@
+---
+title: Record Brief
+description: A record's AI brief — two serif sentences on where things stand and what is next, with sources, two suggested actions and Undo for an agent's change.
+audience: public
+registry: record-brief
+status: stable
+since: 0.174.0
+a11y: a named region; busy while it reads or writes; sources and actions are named buttons
+preview: recordBrief
+---
+
+## Install
+
+<InstallSteps name="record-brief" />
+
+## Usage
+
+```tsx
+import { RecordBrief } from "@/components/ui/record-brief";
+
+<RecordBrief
+  state={brief.state}
+  text={brief.text}
+  updatedAt={brief.at}
+  onRegenerate={regenerate}
+  sources={brief.sources}
+  actions={[
+    { id: "quote", label: "Draft revised quote", onSelect: draftQuote },
+  ]}
+  changes={
+    run && {
+      agent: run.agent,
+      summary: `${run.agent.name} filled in ${run.fields} fields`,
+      undone: run.undone,
+      onUndo: run.undo,
+      onRedo: run.redo,
+      runHref: run.href,
+      onDismiss: run.dismiss,
+    }
+  }
+/>;
+```
+
+Every record answers one question first: where do we stand and what next (L20). The brief is that
+answer: two calm sentences in Geist Serif, written by the record's agent from its activity, at the
+top of the Overview. It streams in word by word on its first generation and is still on every
+revisit. Under it sit "Updated 2h ago" with regenerate, at most two suggested next actions, and,
+when an agent has just changed the record, one quiet line with Undo. Its sources wait behind the
+text as numbered pills that show on hover or focus; the brief never states a fact without one.
+
+<ComponentPreview
+  name="recordBrief"
+  file="components/preview/record-brief.tsx"
+/>
+
+## Examples
+
+### Streaming
+
+While `state` is `generating`, pass the text as it arrives. Each new word fades in on
+`duration-stream-word`; the words already shown keep their place, and a bolt marks the end.
+
+<ComponentPreview
+  name="recordBriefStreaming"
+  file="components/preview/record-brief.tsx"
+/>
+
+### States
+
+`loading` holds two lines' room with the bolt, so nothing moves when the words arrive. `stale` keeps
+the text in a softer ink and says there is new activity since. `failed` is one quiet line with Try
+again. `none` renders nothing.
+
+<ComponentPreview
+  name="recordBriefStates"
+  file="components/preview/record-brief.tsx"
+/>
+
+### An agent's change
+
+`changes` is the one place an agent's edit to the record is reported: the agent's face, what it did,
+Undo (then Redo), a link to its run and ×. No banner, no strip, no tint.
+
+<ComponentPreview
+  name="recordBriefChanges"
+  file="components/preview/record-brief.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-brief.tsx"
+  name="RecordBriefProps"
+/>
+
+### RecordBriefChanges
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-brief.tsx"
+  name="RecordBriefChanges"
+/>
+
+## Accessibility
+
+- The brief is a `section` named by a visually hidden "Brief" heading, so heading navigation
+  finds it. It is `aria-busy` while it reads or writes, so a screen reader waits for the whole text.
+- The sources are buttons ("Source 1"); they show when the brief is hovered or holds focus, so a
+  keyboard reaches them by tabbing into the brief. On touch they always show.
+- Regenerate and × are named icon buttons with tooltips. The change line's summary is a polite
+  status, so Undo and Redo announce what happened.
+- The streamed words fade on `duration-stream-word`, which reduced motion sets to 0ms.
+
+| Key              | Action                                               |
+| ---------------- | ---------------------------------------------------- |
+| <kbd>Tab</kbd>   | Move through the sources, regenerate and the actions |
+| <kbd>Enter</kbd> | Open a source's card, regenerate or run an action    |
+
+<StatesTested name="record-brief" />
+
+## Do / Don't
+
+<DoDont
+  do="Answer the record's one question in two sentences, each fact backed by a source, with at most two next actions."
+  dont="Paste a chatbot on the page, write a paragraph, or show an agent's change as a tinted banner above the header."
+/>

@@ -190,6 +190,8 @@
     "stat",
     "kpi-card",
     "preview-card",
+    "record-brief",
+    "record-overview",
     "heatmap",
     "chart-view",
     "basis-badge",

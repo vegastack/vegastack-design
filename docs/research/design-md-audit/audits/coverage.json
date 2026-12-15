@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "56faca8e0868b2b0bd73367194074278ab45e12931283de42d65fdd4c02b3dab",
+  "contractSha256": "52e19f9e641abf106c628566e74c8a51f3e9183baea49cd4fa3e9ac688ff679c",
   "inventory": {
-    "expected": 903,
-    "actual": 903,
-    "unique": 903
+    "expected": 905,
+    "actual": 905,
+    "unique": 905
   },
   "classes": {
-    "components": 300,
+    "components": 302,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -174,8 +174,8 @@
       ]
     },
     "Data display": {
-      "expected": 81,
-      "actual": 81,
+      "expected": 82,
+      "actual": 82,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -244,6 +244,7 @@
         "record-files",
         "record-header",
         "record-list",
+        "record-overview",
         "sort-menu",
         "source-mark",
         "stack-bar",
@@ -294,8 +295,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 65,
-      "actual": 65,
+      "expected": 66,
+      "actual": 66,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -341,6 +342,7 @@
         "model-effort-menu",
         "plan-card",
         "questionnaire",
+        "record-brief",
         "record-card",
         "request-status-chip",
         "resource-pill",
@@ -949,7 +951,7 @@
       ]
     }
   },
-  "componentRoutes": 293,
+  "componentRoutes": 295,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }
