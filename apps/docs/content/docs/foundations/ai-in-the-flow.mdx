@@ -66,7 +66,13 @@ The limits hold everywhere:
   that ended is still.
 - **Presence stays small**: the mark only. The words are in the body or muted ink; rows, titles,
   buttons and backgrounds never take the presence colour.
-- **Reduced motion** shows a still mark with the same words.
+- **The live words sweep (MOT-19).** While a state is live its words carry `shimmer-live`: one soft
+  band of a slightly stronger ink through the muted words every 2.1s (the live line's "Thinking"
+  and step verbs, a row's step, a running Subagent, the Assistant's "Reading…", a composer notice
+  while sending). It stops the moment the state ends and the words settle to plain muted ink. Never
+  on headings, titles or body text, never periwinkle, one per row; every point of the sweep holds
+  AA (contrast-check). Skeletons sweep too, with `skeleton-sweep`, all together.
+- **Reduced motion** shows a still mark with the same words, in plain muted ink.
 - **The composer's Send** shows the bolt in the button's own ink while the message goes: it is the
   person's action, not the agent's, so it is not an `AgentActivity`.
 

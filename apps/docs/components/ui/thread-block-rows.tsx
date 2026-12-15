@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.166.1 sha256-IMMV25icrzd15NNe6OLWQJVoh2E6w8tt5brZQ7dAJFw=
+// @vegastack thread-block@0.166.1 sha256-N4MJ7M7LS65hwb4nsLWR68OB4kVPoivisBIS7IV+Tm0=
 
 "use client";
 
@@ -246,7 +246,11 @@ function ChatGroup({
         className="group/chat-group state-layer -mx-2 flex min-h-7 w-fit max-w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground"
       >
         {live ? <AgentActivityMark state="working" /> : null}
-        <span data-slot="chat-group-summary" className="min-w-0 truncate">
+        <span
+          data-slot="chat-group-summary"
+          // MOT-19: the group's summary carries the live sweep while its work runs.
+          className={cn("min-w-0 truncate", live && "shimmer-live")}
+        >
           {summary}
         </span>
         <ChevronRight

@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-v01z/LsbbQK+2zPejtx6q4YQkLnstDTMO2xn1ZWRdbk=
+// @vegastack for-you-card@0.166.1 sha256-3pYvVGauF25il9B8/QYP/GSVixpEQsSKPv13y2j3Fc4=
 
 "use client";
 
@@ -777,7 +777,9 @@ export function ForYouCard({
         ) : null}
         {sending && sendingOptionId === "body" ? (
           <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-            <TextSpinner variant="waiting" label="" /> Sending
+            <TextSpinner variant="waiting" label="" />{" "}
+            {/* MOT-19: the words of a send in flight carry the live sweep. */}
+            <span className="shimmer-live">Sending</span>
           </p>
         ) : null}
       </div>

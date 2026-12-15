@@ -277,6 +277,8 @@ const STATE_FILLS = [
 const SURFACE_TEXT_INKS = [
   "foreground",
   "muted-foreground",
+  // MOT-19: the brightest point of the live-words sweep is read as text, so it is gated as one.
+  "shimmer-highlight",
   "destructive-text",
   "success-text",
   "warning-text",
@@ -634,6 +636,32 @@ export function checkTheme(css) {
       }
     }
 
+    // 2b. MOT-19: the live-words sweep (`shimmer-live`) mixes `muted-foreground` and
+    //     `shimmer-highlight` in OKLCH. Every point of the sweep — both ends and nine steps between —
+    //     holds AA on every neutral surface, so the words never dip below the floor mid-pass.
+    {
+      const base = need(theme, vars, "muted-foreground", "the MOT-19 sweep");
+      const peak = need(theme, vars, "shimmer-highlight", "the MOT-19 sweep");
+      if (base && peak)
+        for (let step = 0; step <= 10; step++) {
+          const t = step / 10;
+          const ink = base.map((v, i) =>
+            i === 2 ? v : v + ((peak[i] ?? 1) - v) * t,
+          );
+          for (const name of NEUTRAL_SURFACES) {
+            const surface = need(theme, vars, name, "the MOT-19 sweep");
+            if (surface)
+              gate(
+                theme,
+                ink,
+                surface,
+                AA_NORMAL,
+                `shimmer-live sweep at ${Math.round(t * 100)}% on ${name}`,
+              );
+          }
+        }
+    }
+
     // 3. Status families: fill as page text, foreground on the fill.
     for (const family of STATUS_FAMILIES) {
       const fill = need(theme, vars, family, "a status family fill");
@@ -691,7 +719,11 @@ export function checkTheme(css) {
           continue;
         const surface = need(theme, vars, name, layer);
         if (!surface) continue;
-        for (const inkName of ["foreground", "muted-foreground"]) {
+        for (const inkName of [
+          "foreground",
+          "muted-foreground",
+          "shimmer-highlight",
+        ]) {
           const ink = need(theme, vars, inkName, layer);
           if (!ink) continue;
           checked++;
@@ -1101,6 +1133,9 @@ export function checkTheme(css) {
         gate(theme, vars.primary, surface, AA_NONTEXT, `primary on ${name}`);
         gate(theme, vars.unread, surface, AA_NONTEXT, `unread on ${name}`);
         gate(theme, vars.presence, surface, AA_NONTEXT, `presence on ${name}`);
+        // MOT-19: the live words' sweep, both ends, under every accent.
+        for (const ink of ["muted-foreground", "shimmer-highlight"])
+          gate(theme, vars[ink], surface, AA_NORMAL, `${ink} on ${name}`);
         checked++;
         const hovered = relLum(over(vars["link-hover"], surface)) + 0.05;
         const ground = relLum(oklchToLinearSrgb(...surface)) + 0.05;
@@ -1190,6 +1225,10 @@ function selfTest(themePath) {
   claim(
     "secondary ink lightened past AA on `muted` is rejected",
     failsWith(swap("muted-foreground", "oklch(0.62 0 0)")),
+  );
+  claim(
+    "a live-words sweep that lightens past AA on `muted` is rejected (MOT-19)",
+    failsWith(swap("shimmer-highlight", "oklch(0.62 0 0)")),
   );
   claim(
     "body ink dimmed past AA on the page is rejected",

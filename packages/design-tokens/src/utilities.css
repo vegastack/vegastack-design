@@ -1444,6 +1444,87 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * MOT-19 — the live sweep (operator 16-12-2026: "add shimmer also on words in a clean way. even
+ * for skeleton loaders a subtle shimmer will look elegant"). Two utilities, one light:
+ *
+ *   shimmer-live    the words of a live agent state (the live line, a row's step, a running
+ *                   subagent, a composer sending). Muted ink with a soft band of
+ *                   `shimmer-highlight` passing through it, 2.1s a pass (seven loader-dot frames).
+ *                   Both ends are gated AA on every tone (contrast-check 2b), so the words stay
+ *                   readable at every point. Remove the class the moment the state ends: the
+ *                   words settle to plain muted ink. Never on headings or body text, one per row.
+ *   skeleton-sweep  a loading skeleton: the `state-tile` fill with a barely-there
+ *                   `skeleton-highlight` band. The band is laid in viewport space
+ *                   (`background-attachment: fixed`), so every skeleton on the page shows one light
+ *                   crossing the page together; blocks mounted in the same frame share one start.
+ *
+ * Paint-only: `background-position` on the element's own background, no layout, no JS. Reduced
+ * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
+ * and the band is dropped outright).
+ * ------------------------------------------------------------------------- */
+@keyframes vs-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@utility shimmer-live {
+  --_spread: calc(3ch + 32px);
+  color: var(--muted-foreground);
+  background-image: linear-gradient(
+    90deg,
+    var(--muted-foreground) calc(50% - var(--_spread)),
+    var(--shimmer-highlight) 50%,
+    var(--muted-foreground) calc(50% + var(--_spread))
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: vs-sweep calc(var(--duration-loader-dots) * 7) linear infinite;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+}
+
+@utility skeleton-sweep {
+  background-color: var(--state-tile);
+  background-image: linear-gradient(
+    100deg,
+    var(--state-tile) 40%,
+    var(--skeleton-highlight) 50%,
+    var(--state-tile) 60%
+  );
+  background-repeat: no-repeat;
+  background-size: 300vw 100%;
+  background-attachment: fixed;
+  background-position: 100% 0;
+  animation: vs-sweep calc(var(--duration-loader-dots) * 8) linear infinite;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .shimmer-live {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .skeleton-sweep {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * scrollbar-* — minimal native scrollbar helpers (VegaStack addition; not in
  * upstream shadcn tailwind.css). Used by message-scroller's viewport.
  * ------------------------------------------------------------------------- */

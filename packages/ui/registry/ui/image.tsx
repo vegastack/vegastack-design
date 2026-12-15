@@ -1,4 +1,4 @@
-// @vegastack image@0.166.1 sha256-hnZhirtiPehM09j/Qdg/9gtZkmGaOzmZrQ97UeiMZr4=
+// @vegastack image@0.166.1 sha256-PUq9vZVkAmGoOCuH1Eyi552k0ahFrCdmEee113soWr0=
 
 "use client";
 
@@ -243,8 +243,8 @@ export function Image({
         />
       ) : null}
 
-      {/* Skeleton placeholder — pulses under the image until it has decoded.
-          It spells `Skeleton`'s recipe (`animate-pulse bg-state-tile`) rather than composing
+      {/* Skeleton placeholder — sweeps under the image until it has decoded (MOT-19).
+          It spells `Skeleton`'s recipe (`skeleton-sweep bg-state-tile`) rather than composing
           `Skeleton` itself, and the reason is the root element: `Image`'s frame is a `<span>`
           so a framed image stays phrasing content and is legal inside a paragraph or a label,
           while `skeleton.tsx` renders a hard-coded `<div>`. A `<div>` inside a `<span>` is
@@ -255,7 +255,7 @@ export function Image({
         <span
           aria-hidden="true"
           data-slot="image-skeleton"
-          className="absolute inset-0 animate-pulse bg-state-tile"
+          className="absolute inset-0 skeleton-sweep bg-state-tile"
         />
       ) : null}
 

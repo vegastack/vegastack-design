@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-jfQuIKDxQuJNwUbGsP8SiCBdirkqWIQDqCu0rDLiVAA=
+// @vegastack preview-card@0.173.0 sha256-5LM2r3UCjNl3olLxPgKZOmI8cJAo9xp+S71NGTs58Zk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -121,7 +121,17 @@ export function MiniThread({
                 // R15: a running step is the presence dot, Strike's beat (still under reduced motion).
                 <AgentActivityMark state="working" size="dot" />
               )}
-              <span className="truncate">{turn.text}</span>
+              <span
+                // MOT-19: a running step's words carry the live sweep.
+                className={cn(
+                  "truncate",
+                  stepState !== "done" &&
+                    stepState !== "failed" &&
+                    "shimmer-live",
+                )}
+              >
+                {turn.text}
+              </span>
             </div>
           );
         }

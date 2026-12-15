@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-VM4gk0X2Gr/ExBIeHYftZZIf/n/dCkkWvfxydXwV6IM=
+// @vegastack chat-work-log@0.166.1 sha256-NaNS3ZDEMTns0KNw+o2VdQ+cLm1r2cnAnAs5f6UhQyw=
 
 "use client";
 
@@ -366,7 +366,10 @@ function LiveLine({
           wordsBump > 0 && "animate-in duration-quick ease-enter fade-in-0",
         )}
       >
-        {words}
+        {/* MOT-19: the live words ("Thinking", the step's verb) carry the one sweep, on their own
+            span so a new step's fade-in never replaces it; a paused turn waits, so its words hold
+            still. */}
+        {paused ? words : <span className="shimmer-live">{words}</span>}
       </span>
       {steps ? (
         <>
