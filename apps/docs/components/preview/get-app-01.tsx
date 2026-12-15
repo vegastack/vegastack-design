@@ -17,7 +17,7 @@ export function getApp01Demo(): ReactNode {
   return (
     <Wrapper className="block bg-background px-4 py-10">
       <GetApp
-        webAddress="app.vegastack.com"
+        webAddress="vegastack.com"
         qrValue="https://vegastack.com/get"
         links={{ web: "#web", mac: "#mac", ios: "#ios", android: "#android" }}
         icons={{

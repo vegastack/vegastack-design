@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.173.2 sha256-rWiv+12RHPpcipQPixwbspTtnGn/xMx9zUMjVVK01Tc=
+// @vegastack get-app-01@0.173.2 sha256-jlle4PPO5ugR3aZAK/edNCs9eD+hOTu833CPDHIhCXM=
 
 "use client";
 
@@ -24,7 +24,7 @@ export interface GetAppProps {
   links: GetAppLinks;
   /** What the phone card's QR code opens (a page that sends each phone to its store). */
   qrValue: string;
-  /** The web app's address, shown in the web card's URL bar ("app.vegastack.com"). */
+  /** The web app's address, shown in the web card's URL bar ("vegastack.com"); keep it short so it fits the narrowest card. */
   webAddress: string;
   /**
    * The store marks on the iOS and Android buttons (`<BrandIcon icon={apple} />` from
@@ -96,7 +96,7 @@ function PlatformCard({
  * button for the device this page is open on is the primary one.
  *
  * @example
- * <GetApp webAddress="app.vegastack.com" qrValue="https://vegastack.com/get" links={links} />
+ * <GetApp webAddress="vegastack.com" qrValue="https://vegastack.com/get" links={links} />
  */
 export function GetApp({
   links,

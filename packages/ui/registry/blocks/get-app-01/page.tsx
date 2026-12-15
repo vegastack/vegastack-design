@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.173.2 sha256-rWiv+12RHPpcipQPixwbspTtnGn/xMx9zUMjVVK01Tc=
+// @vegastack get-app-01@0.173.2 sha256-jlle4PPO5ugR3aZAK/edNCs9eD+hOTu833CPDHIhCXM=
 
 import { GetApp } from "./components/get-app";
 
@@ -19,7 +19,7 @@ export default function Page() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <GetApp
-        webAddress="app.vegastack.com"
+        webAddress="vegastack.com"
         qrValue="https://vegastack.com/get"
         links={{
           web: "/",

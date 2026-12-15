@@ -1,6 +1,6 @@
-// @vegastack get-app-01@0.173.2 sha256-rWiv+12RHPpcipQPixwbspTtnGn/xMx9zUMjVVK01Tc=
+// @vegastack get-app-01@0.173.2 sha256-jlle4PPO5ugR3aZAK/edNCs9eD+hOTu833CPDHIhCXM=
 
-import { ArrowUp, Plus, Search } from "lucide-react";
+import { ArrowUp, Search } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { QrCode } from "@/components/ui/qr-code";
@@ -16,8 +16,7 @@ const FRAGMENT =
 /** The composer as it appears in the product, small. */
 function Composer({ text }: { text: string }) {
   return (
-    <div className="flex h-9 items-center gap-2 rounded-capsule border border-border bg-background ps-2.5 pe-1">
-      <Plus aria-hidden className="size-3.5 text-muted-foreground" />
+    <div className="flex h-9 items-center gap-2 rounded-capsule border border-border bg-background ps-3 pe-1">
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
         {text}
       </span>
@@ -32,16 +31,16 @@ function Composer({ text }: { text: string }) {
  * The web app: the URL bar over Home's greeting and prompt.
  *
  * @example
- * <WebFragment url="app.vegastack.com" />
+ * <WebFragment url="vegastack.com" />
  */
 export function WebFragment({ url }: { url: string }) {
   return (
-    <div className={cn("w-[86%] overflow-hidden rounded-t-card", FRAGMENT)}>
+    <div className={cn("w-[92%] overflow-hidden rounded-t-card", FRAGMENT)}>
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <span className="flex gap-1">
-          <span className="size-2 rounded-capsule bg-state-tile" />
-          <span className="size-2 rounded-capsule bg-state-tile" />
-          <span className="size-2 rounded-capsule bg-state-tile" />
+        <span className="flex shrink-0 gap-1">
+          <span className="size-1.5 rounded-capsule bg-state-tile" />
+          <span className="size-1.5 rounded-capsule bg-state-tile" />
+          <span className="size-1.5 rounded-capsule bg-state-tile" />
         </span>
         <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-capsule bg-state-tile px-2.5 py-1 text-xs text-muted-foreground">
           <Search aria-hidden className="size-3" />
@@ -64,7 +63,7 @@ export function WebFragment({ url }: { url: string }) {
  */
 export function MacFragment() {
   return (
-    <div className="relative w-[86%]">
+    <div className="relative w-[92%]">
       <span className="absolute -top-3 end-3 z-10 flex items-center gap-1.5 rounded-capsule bg-raised px-2.5 py-1 text-xs font-medium text-foreground tabular-nums shadow-md transition-[translate] duration-state ease-standard group-hover/get-app:-translate-y-2.5">
         <span className="size-1.5 rounded-capsule bg-destructive" />
         Recording · 02:14
