@@ -86,8 +86,9 @@ that control — here a footer button — while keeping the close behaviour.
 ### No Close Button
 
 `showCloseButton={false}` on `DialogContent` removes the corner close control. `DialogFooter` has
-its own `showCloseButton`, off by default, which appends a secondary **Close** button to the footer —
-so a dialog without the corner control still offers a visible way out.
+its own `showCloseButton`, off by default, which puts a secondary **Close** button first in the
+footer — so a dialog without the corner control still offers a visible way out. Every footer reads
+Cancel (or Close) first and the action last; stacked on a phone, the action sits on top.
 
 <ComponentPreview
   name="dialogNoCloseButton"

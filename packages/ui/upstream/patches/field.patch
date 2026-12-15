@@ -1,6 +1,9 @@
 # component: field
-# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-1, FOC-12, FOC-3, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17
+# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-1, FOC-12, FOC-3, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18
 # hunks:
+#   FRM-18 (Regent operator 16-12-2026, Round 2, via coordinator: "8px, like labels (Recommended)"): `FieldLegend variant="label"`
+#     sits 8px over its group (`data-[variant=label]:mb-2`), the gap `FieldLabel` keeps to its control;
+#     the `legend` variant keeps upstream's `mb-1.5`.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): an unselected choice card's
 #     edge is the standard `border` (its label and its mark identify it); the mark inside keeps
 #     `control-boundary`, 3:1 on every neutral surface, because its edge is the sole cue.
@@ -48,7 +51,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..a7b3c0a 100644
+index 8bb6199..bcd64d8 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,11 +1,46 @@
@@ -118,11 +121,13 @@ index 8bb6199..a7b3c0a 100644
  }
  
  function FieldLegend({
-@@ -31,11 +66,11 @@ function FieldLegend({
+@@ -30,12 +65,12 @@ function FieldLegend({
+       data-slot="field-legend"
        data-variant={variant}
        className={cn(
-         "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
 -        className
++        "mb-1.5 font-medium data-[variant=label]:mb-2 data-[variant=label]:text-sm data-[variant=legend]:text-base",
 +        className,
        )}
        {...props}

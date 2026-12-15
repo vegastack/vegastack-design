@@ -1,4 +1,4 @@
-// @vegastack input@0.166.1 sha256-znaefKLGWQy6//+b1pPIsHM0X4CUCnLqEfStwF/CzPI=
+// @vegastack input@0.166.1 sha256-9nQTzpizpgXcITznjHNDL39hReSja3bbUc44J0T87c8=
 
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -6,12 +6,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
 const inputVariants = cva(
-  "w-full min-w-0 transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+  [
+    "w-full min-w-0 transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+    // FRM-19: a file input is one of our fields. A browser treats it as `:read-only`, so the
+    // read-only styles above skip it, and its hover (the border, its one hover cue: the chooser
+    // is a pseudo-element and takes no state layer) is restated here. The chooser is a small
+    // secondary button inset in the box (a control in a control: `segment`); the browser's
+    // file-name text beside it is muted, like a placeholder.
+    "[&[type=file]]:ps-1 [&[type=file]]:text-muted-foreground [&[type=file]]:hover:not-aria-invalid:not-disabled:border-input-hover file:me-2 file:rounded-segment file:bg-secondary file:px-2 file:text-secondary-foreground",
+  ].join(" "),
   {
     variants: {
       variant: {
         default:
-          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
+          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus not-[[type=file]]:read-only:border-transparent not-[[type=file]]:read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:not-[[type=file]]:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
         // A borderless, transparent field for a big title (Linear's issue title). No box and no fill
         // in any state — rest, hover, focus (text entry takes no tint, FOC-3): the text cursor marks
         // it editable and the caret is the focus cue. An invalid title turns its placeholder

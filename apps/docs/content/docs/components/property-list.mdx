@@ -77,7 +77,10 @@ decorative (`aria-hidden`); keep the text label present — never an icon-only `
 
 ## Examples
 
-Compose plain values, links, empty values, and tag groups in the same aligned definition list.
+Compose plain values, links, editable values, and tag groups in the same aligned definition list. A
+property with no value is not drawn — there is no "—" row; keep rarely used fields under
+`MoreDetails` ([Record overview](/docs/components/record-overview)), and an editable empty value shows its editor's muted
+prompt ("Add a group").
 Long values wrap onto as many lines as they need; the label track sizes itself to the longest label
 above its 80px floor. Rows are top-aligned: the label sits on the value's first line, so a
 value that wraps keeps its label beside its opening line, and a quiet picker or select trigger
@@ -91,9 +94,7 @@ shares the label's centre like plain text does.
 ### Narrow panes
 
 In a narrow record pane the value wraps rather than clipping, and below `@xs` the row stacks so the
-value gets the full width. An unset
-property renders a muted placeholder — an honest "nothing here yet" affordance instead of a blank row
-a reader has to interpret.
+value gets the full width.
 
 <ComponentPreview
   name="propertyListNarrow"
@@ -176,13 +177,6 @@ rail, back to one column.
 <ApiTable
   path="../../packages/ui/registry/ui/property-list.tsx"
   name="PropertyValueProps"
-/>
-
-### PropertyEmpty
-
-<ApiTable
-  path="../../packages/ui/registry/ui/property-list.tsx"
-  name="PropertyEmptyProps"
 />
 
 ### PropertySection

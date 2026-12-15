@@ -23565,6 +23565,10 @@
         "EditableCell": {
           "attributes": [
             {
+              "name": "data-align",
+              "values": ["end"]
+            },
+            {
               "name": "data-flush",
               "values": [""]
             },
@@ -42671,25 +42675,6 @@
       "sourceFiles": ["packages/ui/registry/ui/property-list.tsx"],
       "publicSymbols": [
         {
-          "name": "PropertyEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/property-list.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "span",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/property-list.tsx."
-          }
-        },
-        {
-          "name": "PropertyEmptyProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/property-list.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "PropertyLabel",
           "kind": "component",
           "source": "packages/ui/registry/ui/property-list.tsx",
@@ -42898,15 +42883,6 @@
                 "property-value-copy",
                 "property-value-text"
               ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PropertyEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["property-empty"]
             }
           ],
           "cssVariables": []

@@ -1,6 +1,8 @@
 # component: select
-# decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-4, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17
+# decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-4, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31
 # hunks:
+#   LAY-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Centre them (Recommended)"): `SelectItem`'s `ItemText` is
+#     `items-center`, so a leading glyph (a status icon) centres on its label, not the row's top.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
@@ -72,7 +74,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..bfff53a 100644
+index e8a22e1..61cfa72 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,20 +1,52 @@
@@ -344,7 +346,7 @@ index e8a22e1..bfff53a 100644
 -      </SelectPrimitive.ItemIndicator>
 -    </SelectPrimitive.Item>
 -  )
-+        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
++        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
 +          {children}
 +        </SelectPrimitive.ItemText>
 +        <SelectPrimitive.ItemIndicator

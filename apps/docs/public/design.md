@@ -1913,8 +1913,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 283 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 178 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 287 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 182 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2269,7 +2269,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (OVL-14). `DialogContent` takes a `size` prop — `sm`, `default` (upstream's `sm:max-w-sm`), `md`, `lg`,
   `xl`, `page` (a large sheet at most 1200px wide, the viewport less a 32px inset, fullscreen on a
   phone), `fullscreen` — reflected as `data-size`, the axis `AlertDialogContent` already carries; `CommandDialog`
-  and a side `SheetContent` take the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"`; a Sheet's Cancel may take the start edge with `data-slot="sheet-cancel"` (OVL-18). A panel's search is a sticky header row with no nested bordered
+  and a side `SheetContent` take the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned, Cancel first and the action last (stacked on a phone, the action on top; OVL-31), and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"`; a Sheet's Cancel may take the start edge with `data-slot="sheet-cancel"` (OVL-18). A panel's search is a sticky header row with no nested bordered
   input, and it has exactly one owner, the `panel-search` shared-internal item (OVL-11). A searchable
   list's static actions ("Assign to me", "Unassign", "Clear") are a sticky footer of real options
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a

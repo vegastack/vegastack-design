@@ -128,12 +128,12 @@ function DrawerDemo(): ReactNode {
               </RadioGroup>
             </div>
             <DrawerFooter>
-              <Button onClick={() => setOpen(false)}>
-                Confirm Delivery Time
-              </Button>
               <DrawerClose render={<Button variant="secondary" />}>
                 Cancel
               </DrawerClose>
+              <Button onClick={() => setOpen(false)}>
+                Confirm Delivery Time
+              </Button>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
@@ -158,10 +158,10 @@ export function drawerComposition(): ReactNode {
             Deleting the project removes its history and its deploy hooks.
           </div>
           <DrawerFooter>
-            <Button>Submit</Button>
             <DrawerClose render={<Button variant="secondary" />}>
               Cancel
             </DrawerClose>
+            <Button>Submit</Button>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
