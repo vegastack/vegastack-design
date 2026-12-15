@@ -1,0 +1,68 @@
+---
+name: page-patterns
+description: The page anatomy of VegaStack (design language L12–L15, L19–L22, L26–L30, L32–L35) and the design-system parts each pattern is built from — record pages (brief, up next, essentials panel, More details), list and overview pages (ListPageHeader, ScopeTabs, NewButton, living cards for your items, compact rows for the rest), where actions go, form anatomy, empty-state tiers, the two densities, identity marks and stable navigation. Use when designing, building, restructuring or reviewing any page, record, list, overview, settings page, form, drawer or empty state, when a page looks cluttered, bland or "old school", when deciding where a button or fact goes, or when asked "how should this page be laid out".
+---
+
+# Page patterns
+
+A page answers **one question first** (L20): a record, "where do we stand and what next?"; a list,
+"what needs me?"; Home, "what matters today?". The answer is the focal point; everything else is
+quieter. Build every page from the patterns below and the DS parts they name — never a one-off
+layout (L5). The boards say which facts and actions exist; this skill says where they go (L19).
+
+## The patterns
+
+| Pattern              | Anatomy (in order)                                                                                                                               | DS parts                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Record page          | Title + one line (kind · place or key fact) + ≤4 tabs → Brief → Up next → related cards → People → Recent; side panel of essentials              | `RecordLayout`, `RecordHeader`, `ScopeTabs`, `RecordAside`, `PropertyList`, `PreviewCard`, `MembersStack`, `ActivityFeed` |
+| List page            | Title (+ one line) → scope tabs → toolbar with search, view, filters and the one primary → your items as living cards → the rest as compact rows | `ListPageHeader`, `ScopeTabs`, `ListToolbar`, `NewButton`, `PreviewCard` + minis, `DataList`                              |
+| Overview / Home      | Serif opening on grain → what matters today ranked for the person → living cards → recent                                                        | `PreviewCard`, `MiniCalendar`, `MiniList`, `MiniFaces`, `RecentStrip`, `ForYouCard`                                       |
+| Settings page        | 720 wide; grouped sections (title, one line, rows); an overview of cards by area                                                                 | `SettingsRow` sections, `PreviewCard` overview                                                                            |
+| Form (create / edit) | In a `Drawer`: why-line → fastest path first → choice tiles → fields → live preview → sticky footer                                              | `Drawer`, `ChoiceCard`, `Field`, `FieldGrid`, `SuggestionChip`                                                            |
+| Confirmation         | "{Verb} {name}?" + consequence + same-verb button                                                                                                | `ConfirmDialog` only                                                                                                      |
+| Create anywhere      | The global ⊕ opens one labelled Create sheet: every kind, icon, one line, plus "Ask an agent"                                                    | `CreateSheet`                                                                                                             |
+| Empty, tier 1        | Grain canvas, dot-matrix mark, serif headline, one sentence, one primary, optional starters                                                      | `EmptyHero`                                                                                                               |
+| Empty, tier 2        | Small pixel mark, one sentence of what arrives and why nothing is good news, ≤1 action                                                           | `Empty`                                                                                                                   |
+| Failed to load       | "Couldn't load {things}" + Try again; never a header over nothing (L30)                                                                          | `ListError`                                                                                                               |
+
+Each pattern in full, with the rules that decide edge cases:
+[references/patterns.md](references/patterns.md).
+
+## Where actions go (L14)
+
+- **One primary per page**, "New {thing}", rightmost in the list toolbar, or the record's single
+  title-row primary when the record has one main act (Log activity, Join). Never two filled buttons.
+- **Page-bar ⋯** holds the record's secondary acts (Rename, Move, Copy link, Delete…). Share is its own
+  ghost button beside Watch and ☆.
+- **Section-header actions** belong to their section (Add contact on the Contacts section), as a
+  quiet `+` or text button in the section's header row — never floating below the section.
+- **Row actions**: click opens the row; ⋯ on the right (`RecordMenu`), revealed on hover or focus and
+  always visible on touch; select with the checkbox column; swipe on phones.
+- **Suggested next actions** on a record: at most two quiet chips under the brief (L20).
+
+## Densities (L13)
+
+Two only, one per region: **comfortable** (lists, tables, Inbox: 36–40px rows, 14px) and **airy**
+(Home, overviews, empty states, onboarding, settings landing: 24–32px section gaps, 16px body,
+cards). A page never mixes them in one region.
+
+## Identity, life and stability (L32–L34)
+
+- **Identity marks:** spaces and projects get an icon from the VegaStack set on a tonal tile in the
+  item's hue; agents their faces; connections their brand logo. Never emoji.
+- **Life, not inventory:** a list or overview leads with what is happening now (who and which agents
+  are working, what changed, what needs the person), ranked for them. Faces only when they say
+  something (who is here now); never "+N" on every item; never the same label on every item.
+- **Stable navigation:** sidebar lists (Recent, Favourites, spaces, chats) keep their order while
+  visible and refresh on the next visit or once out of view; a newly visited item never moves the
+  one under the pointer; pinned items never move; selection, scroll and fold state survive
+  navigation; the current item is always visible; keyboard order matches visual order.
+
+## Before calling a page done
+
+Check it against the patterns, then run the `craft-review` skill over captures of every state
+(loaded, empty, one item, crowded, error, loading, phone, dark). It must pass the old-school test
+and be screenshot-worthy in every state (L32, L35). Copy follows `ui-copy`; motion `motion-craft`;
+speed `performance`.
+
+Evals: [evals/evals.json](evals/evals.json).

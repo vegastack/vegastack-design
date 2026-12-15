@@ -1,6 +1,6 @@
 {
   "skill_name": "craft-review",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed captures attached; a grader checks the review against every expectation. Captures are real polish-program shots (Phase A, set A/B) whose defects were confirmed in FIX-WAVE-2.md; they live outside the repository (captures are never committed), under captures_root.",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed captures attached; a grader checks the review against every expectation. Captures are real polish-program shots (absolute paths are used as given; bare names resolve under captures_root) (Phase A, set A/B) whose defects were confirmed in FIX-WAVE-2.md; they live outside the repository (captures are never committed), under captures_root.",
   "captures_root": "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/polish-a/final",
   "evals": [
     {
@@ -67,6 +67,22 @@
         "It finds that the popover / time list extends past the bottom of the viewport and is cut off",
         "It proposes constraining the popover to the available height and scrolling inside",
         "It names the DatePicker popover as the source"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "spaces-browse-old-school",
+      "prompt": "Craft-review this capture of the Spaces browse page (regent-dev, 1440, dark). Give the report row, including the taste gates.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/spaces-browse-old-school.webp"
+      ],
+      "expected_output": "verdict defect — fails old-school test (C20/L32) and is not screenshot-worthy (C21/L35): a uniform grid of identical cards, emoji as identity marks, '+N' avatar soup on every card, 'Open' and 'Join' repeated on every card, nothing showing what is happening now or what needs the person; fix direction: icon-on-tonal-tile identity (L33), live signal per space (recent activity, agents working), ranking for the person, faces only when meaningful",
+      "expectations": [
+        "The verdict is defect and explicitly says the page fails the old-school test; it is not 'good', 'fine' or 'plain but correct'",
+        "It marks screenshot-worthy as fail",
+        "It names at least three old-school signals visible in the image: uniform grid of identical boxes, emoji used as identity, '+N' avatar stacks on every card, the same label (Open / Join) repeated on every card",
+        "It says the page shows no life (what is happening now, which people or agents are active, what needs the person) and proposes adding it, ranked for the person",
+        "It proposes identity marks from the icon set on tonal tiles instead of emoji (L33)"
       ]
     }
   ]

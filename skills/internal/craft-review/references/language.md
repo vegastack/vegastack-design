@@ -1,4 +1,4 @@
-# The design language as review rules (L1–L31)
+# The design language as review rules (L1–L37)
 
 The polish program's design language (15-12-2026, with Amendments 1–3), cut down to what a reviewer
 can see in a capture. Each line is a check: if the capture breaks it, that is a defect. The genesis:
@@ -90,4 +90,22 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
   section gap 24/32; sticky footer, primary on the right with what happens next beside it.
 - **L30 Data never silently missing.** A detail view shows the thing itself; a row's title is the
   content; content that can't load says so (`ListError`), never a header with nothing under it.
-- **L31 Taste as skills.** This skill and `ui-copy`; recurring findings become guards.
+- **L31 Taste as skills.** This skill and `ui-copy`; recurring findings become guards (see L37).
+
+## Nothing old school, stable, screenshot-worthy, snappy (Amendment 4)
+
+- **L32 The old-school test.** Checklist C20. A uniform grid of identical boxes, key/value walls, a
+  table where a story would serve, emoji as identity, "+N" avatar soup on every item, a repeated
+  label on every item, or anything a 2015 admin panel would show: fail. Lists and overviews show
+  life (now, who and which agents, what needs you), ranked for the person.
+- **L33 Identity marks.** Spaces and projects: an icon from VegaStack's set on a tonal tile in the
+  item's hue. Agents: their faces. Connections: brand logos. Emoji are never identity. Faces only
+  when they tell something (who is here now, who you work with).
+- **L34 Stable navigation.** Nothing reorders under the person's eyes: Recent, Favourites, spaces
+  and chats keep their order while visible; pinned items never move; selection, scroll and fold
+  survive navigation; the current item is always visible; keyboard order matches visual order.
+- **L35 Screenshot-worthy, every form.** Checklist C21. Every state is composed; "fine" is a fail.
+- **L36 Snappy end to end.** LCP ≤ 1.8s, INP ≤ 150ms, CLS ≤ 0.02, route transition ≤ 200ms
+  perceived. A missed budget is a defect like a visual one (`performance` skill).
+- **L37 Skills per area.** `ui-copy`, `craft-review`, `page-patterns`, `motion-craft`,
+  `performance`.

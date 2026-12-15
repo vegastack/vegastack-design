@@ -1,6 +1,6 @@
 ---
 name: craft-review
-description: Judge VegaStack UI from screenshots against the design language L1–L31 and the 19-point micro-craft checklist — capture headless with Playwright (2× element crops per preview or region, open states verified to show their layer, 1440 and 390, light and dark), read every image, run the accessibility sweep alongside, and report one row per part with verdict, checks and defects (what · capture · source). Use for any screenshot or capture pass, a "Sonnet pass", a visual review of docs previews or app pages, a release gate on UI work, "check how this looks", "judge these captures" or "craft review", and before calling any UI change done.
+description: Judge VegaStack UI from screenshots against the design language L1–L37, the micro-craft checklist and the two taste gates (the old-school test and screenshot-worthy in every state) — capture headless with Playwright (2× element crops per preview or region, open states verified to show their layer, 1440 and 390, light and dark), read every image, run the accessibility sweep alongside, and report one row per part with verdict, checks and defects (what · capture · source). Use for any screenshot or capture pass, a "Sonnet pass", a visual review of docs previews or app pages, a release gate on UI work, "check how this looks", "judge these captures" or "craft review", and before calling any UI change done.
 ---
 
 # Craft review
@@ -35,7 +35,8 @@ How to capture (Playwright setup, theme switching, element crops, open states, h
   (L1–L31: tone not lines, grain, type roles, layout, one component per job, motion, agents, empty
   states, copy, personality, designed cards, density, muscle memory, scroll, records, drawers,
   alerts, forms, honest data).
-- **The micro-craft checklist** (19 checks on alignment, structure, honesty, type and shape, data):
+- **The micro-craft checklist** (C1–C19 on alignment, structure, honesty, type and shape, data, and
+  the taste gates C20 old-school test and C21 screenshot-worthy in every state):
   [references/checklist.md](references/checklist.md). Apply it to every crop, not just every page.
 - **Copy** in any capture follows the `ui-copy` skill; a copy defect is a craft defect.
 
@@ -51,18 +52,26 @@ How to capture (Playwright setup, theme switching, element crops, open states, h
 | Scrolled sticky sidebar shifted full pages | 1440 full pages showed "egaStack" cut on the left                                                                        | Treat as a capture artifact; verify with a fresh viewport shot before filing                          |
 | 1× crops                                   | Element crops at device scale 1 blurred hairlines, 1px rings and icon alignment                                          | `deviceScaleFactor: 2` on every context                                                               |
 
+## The taste gates
+
+Every part is judged twice: is it **correct** (C1–C19, the L rules), and is it **good** (C20, C21)?
+A part that is correct but plain, uniform or forgettable **fails**. "Fine", "plain but correct" and
+"nothing broken" are not passing verdicts; write `defect` with "fails old-school test" or "not
+screenshot-worthy" and say what would give it life.
+
 ## The report
 
 One row per part, written as you go (append after each part, so a crash loses nothing):
 
 ```
-| part | verdict | images read | checks | defects (what · capture · source) |
-| tabs | defect | 16/16 | L1, L17, C3, C16 | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
+| part | verdict | images read | checks | taste | defects (what · capture · source) |
+| tabs | defect | 16/16 | L1, L17, C3, C16 | old-school: pass · screenshot-worthy: pass | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
 ```
 
-- **verdict:** `good` (every capture read, nothing found), `defect`, or `retake` (the capture cannot
+- **verdict:** `good` (every capture read, nothing found, both taste gates pass), `defect`, or `retake` (the capture cannot
   be judged: layer missing, covered, cropped wrong). A retake is never "good".
-- **checks:** the L rules and checklist numbers (C1–C19) you applied.
+- **checks:** the L rules and checklist numbers (C1–C21) you applied. C20 and C21 are recorded on
+  every row as `old-school: pass|fail` and `screenshot-worthy: pass|fail`.
 - **defects:** each is _what_ (the visible problem in plain words) · _capture_ (file name) · _source_
   (the DS part or app file most likely responsible). Most severe first in the summary.
 - End with: captures taken, images read, a11y sweep result, defects by severity, retakes needed.

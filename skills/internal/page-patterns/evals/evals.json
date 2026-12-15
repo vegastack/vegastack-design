@@ -1,0 +1,81 @@
+{
+  "skill_name": "page-patterns",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots from the polish program (local, never committed).",
+  "evals": [
+    {
+      "id": 1,
+      "name": "company-record-cluttered",
+      "prompt": "The operator called this company record page cluttered. Redesign its layout using VegaStack's page patterns: say what goes where, what is cut or moved, and which DS parts you use.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/c3-company-frame-cluttered.png"
+      ],
+      "expected_output": "Record anatomy: title + one line + ≤4 tabs; overview Brief (serif, two sentences, ≤2 next-action chips) → Up next timeline → related deals as PreviewCards → People faces with one meter → Recent 3; side panel essentials + More details, '—' fields hidden; cut the duplicate last/next boxes and the counter strip; tabs reduced",
+      "expectations": [
+        "It leads the overview with an AI brief (two sentences) as the focal point, with at most two suggested next actions",
+        "It removes the repetition: the Last interaction / Next activity boxes, the counter strip (12 · 9 · 8 · 5) and Recent touchpoints are merged or cut so each fact appears once",
+        "It reduces the tabs to at most four (folding the rest into Overview, More, or the Activity tab)",
+        "It trims the side panel to essentials, puts the rest under More details, and hides empty fields such as Parent company '—'",
+        "It replaces the Team bars-plus-words with faces and one subtle strength meter, and shows open deals as PreviewCards or compact rows, not a field list",
+        "It names DS parts (RecordLayout or RecordHeader, RecordAside or PropertyList, PreviewCard, ScopeTabs)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "add-connection-form",
+      "prompt": "Restructure this Add connection form to VegaStack's form anatomy. List the sections in order and the DS parts.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/add-connection-api.webp"
+      ],
+      "expected_output": "Drawer (inset); why-line; fastest path first: paste a URL or OpenAPI spec, auto-detect MCP vs API and fill the rest; type choice as two ChoiceCard tiles; fields with examples; operations as compact cards; live preview of tools agents get; sticky footer with Connect on the right and what happens next",
+      "expectations": [
+        "It opens the form in a Drawer (inset, sticky header and footer), not an edge-to-edge sheet",
+        "It moves 'Import from OpenAPI' / paste-a-spec to the top as the fastest path, with auto-detection of MCP vs API",
+        "It presents the MCP/API type choice as choice tiles (icon, title, one line) using ChoiceCard",
+        "It adds a live preview of what the connection will give agents (its tools or operations)",
+        "It describes a sticky footer with the primary on the right and muted text saying what happens next"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "inbox-empty-and-detail",
+      "prompt": "Two problems on this Inbox screen: the Updates tab and the Confirm detail on the right. Say which patterns apply and what each should show.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/inbox-updates-empty.webp"
+      ],
+      "expected_output": "Updates: tier-2 empty (Empty with a small pixel mark, one sentence of what arrives and why nothing is good news, ≤1 action), not a bare 'No updates'. Confirm detail: L30 — show the thing itself (the suggested task to confirm, with its fields and Confirm/Dismiss), not a header with nothing under it; ListError if it can't load",
+      "expectations": [
+        "It classifies the Updates tab as a tier-2 empty and replaces 'No updates' with one sentence of what arrives there and why nothing is good news, with at most one action",
+        "It names the DS Empty part (not EmptyHero) for the tab",
+        "It identifies that the Confirm detail shows a header and count but not the task to confirm, and requires the detail to show the item itself (L30)",
+        "It says that if the content cannot load the detail shows ListError rather than an empty body",
+        "It uses canonical actions for a proposed change (Confirm and Dismiss)"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "project-actions-placement",
+      "prompt": "A project record page needs these actions: Share, Rename, Move, Delete, Copy link, Add milestone, New task, Watch, Favourite, Post an update (the project's main act). Place each one.",
+      "expected_output": "Post an update = the one title-row primary; Share ghost button beside Watch and ☆ in the page bar; Rename, Move, Copy link, Delete… in the page-bar ⋯; Add milestone as a section-header action on Milestones; New task as a section-header action on Tasks (or the list toolbar on the Tasks tab)",
+      "files": [],
+      "expectations": [
+        "Exactly one filled primary on the page, and it is the project's main act (Post an update)",
+        "Rename, Move, Copy link and Delete go in the page-bar ⋯ menu",
+        "Share is a separate ghost button next to Watch and Favourite (☆), not hidden in ⋯",
+        "Add milestone and New task are section-header actions in their own sections (or the toolbar of their tab), not extra buttons in the title row"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "recent-list-reorders",
+      "prompt": "In the sidebar, the Recent list moves the item I just opened to the top while I'm looking at it, so I lose my place. What should it do instead?",
+      "expected_output": "L34: keep order while visible; apply the new order on the next visit or once the list has been out of view; never move the item under the pointer; pinned never move; current item visible; selection/scroll/fold persist; keyboard order = visual order",
+      "files": [],
+      "expectations": [
+        "The list keeps its order while it is visible",
+        "The new order is applied on the next visit or after the list has been out of view",
+        "A newly visited item never moves the item under the pointer, and pinned items never move",
+        "The current item stays visible (scrolled into view, not hidden in a fold) and selection, scroll and fold state survive navigation"
+      ]
+    }
+  ]
+}

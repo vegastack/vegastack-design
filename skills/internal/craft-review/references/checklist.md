@@ -1,4 +1,4 @@
-# Micro-craft checklist (C1–C19)
+# Micro-craft checklist (C1–C21)
 
 Every crop, every element. These came from defects the operator found that rule-list passes missed:
 icons centred on multi-line rows, meta wrapping under the icon column, an orphan "|" in the page bar,
@@ -49,6 +49,22 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
 
 19. **C19** Judged with realistic seeded data (long names, many items, empty, one item, overflow),
     not a near-empty workspace.
+
+## Taste gates (Amendment 4; a part must pass both)
+
+20. **C20 The old-school test (L32).** Fail the part if it is a uniform grid of identical boxes, a
+    wall of key/value rows, a table where a story would serve, decorative emoji used as identity,
+    avatar soup with "+N" on every item, the same label repeated on every item, or anything that
+    would look the same in a 2015 admin panel. A list or overview page must show _life_: what is
+    happening now, who and which agents are working, what needs the person, ranked for them.
+21. **C21 Screenshot-worthy in every state (L35).** Loaded, empty, one item, crowded, error,
+    loading, phone and dark: each capture has a clear focal point, one accent, generous space and
+    real-looking content, so any screenshot of it could go in a launch post.
+
+**"Fine", "plain but correct", "acceptable" and "nothing broken" are FAILS on C20 and C21.**
+Correctness is the floor, not the verdict. A part that is clean but forgettable gets `defect` with
+the reason "fails old-school test" or "not screenshot-worthy", and names what would give it life
+(the focal point, the live signal, the identity mark, the ranking).
 
 ## Visual defects the checklist implies (seen in this program)
 
