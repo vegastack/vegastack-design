@@ -76,8 +76,6 @@ describe("affected component closure", () => {
       "message-parts",
       // page-editor-01 composes comments and TextEdit (2026-09-29).
       "page-editor-01",
-      // property-list copies a code value with CopyButton (polish Phase A, Sales feedback).
-      "property-list",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
       // side-chat reads through MarkdownView and ThreadMessage (DS-7).
@@ -218,6 +216,8 @@ describe("affected component closure", () => {
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",
+      // property-list copies a code value with CopyButton (polish Phase A, Sales feedback).
+      "property-list",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
