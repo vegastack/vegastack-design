@@ -70,8 +70,10 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
 - **C30 One initials rule.** Initials are always two letters, everywhere (avatars, chips, faces
   without photos). One, three or mixed-case initials are a defect.
 - **C31 Inline glyph alignment.** A glyph beside text inline (avatar, face, favicon, tile, icon,
-  dot) sits in one box centred on the label's x-height (±0.5px), same box size per text size, same
-  gap; tiles never larger than outline icons.
+  dot) sits in one box centred on the label's cap height (±0.5px), same box size per text size
+  (14px at 12–13px text, 16px at 14–15px, 18px at 16px), same 4px gap; avatars, faces, tiles and
+  favicons fill 87.5% of it, outline icons all of it, dots 37.5%, so tiles are never larger than
+  outline icons.
 
 ## Surfaces and layers
 
