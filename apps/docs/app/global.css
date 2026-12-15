@@ -147,6 +147,11 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* A prop or attribute name never breaks mid-word: the first column takes its name's width. */
+.vs-api-table td:first-child code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 
 /* Under 640px the four columns crush to a few characters each, so each prop becomes a stacked
    block: its name, then each cell under a small label. */
