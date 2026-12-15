@@ -126,6 +126,75 @@ export function chatWorkLogVerbose(): ReactNode {
   );
 }
 
+const ONE_STEP = [
+  {
+    type: "dynamic-tool",
+    toolName: "web_search",
+    toolCallId: "q1",
+    state: "output-available" as const,
+    output: {},
+    resultProviderMetadata: {
+      vegastack: {
+        verb: "Searched the web",
+        subject: "“Regent Lighting dealers in Pune”",
+        meta: "8 results",
+        durationMs: 1200,
+      },
+    },
+  },
+];
+
+/** One quick step: its own row stands in for the summary line, its result under it. */
+export function chatWorkLogSingleStep(): ReactNode {
+  return (
+    <Wrapper className="items-start justify-start bg-background ps-10">
+      <div className="flex w-full max-w-180 flex-col">
+        <WorkSummary
+          summary="Worked for 1s · searched once"
+          parts={ONE_STEP}
+          open={false}
+          renderResult={() => (
+            <div className="flex flex-wrap gap-1.5">
+              {["regent-lighting.in", "justdial.com", "indiamart.com"].map(
+                (site) => (
+                  <span
+                    key={site}
+                    className="rounded-chip bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                  >
+                    {site}
+                  </span>
+                ),
+              )}
+            </div>
+          )}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** A step's result under its row, on the message's text column. */
+export function chatWorkLogResult(): ReactNode {
+  return (
+    <Wrapper className="items-start justify-start bg-background ps-10">
+      <div className="flex w-full max-w-180 flex-col">
+        <WorkLog
+          parts={PARTS.slice(0, 2)}
+          renderResult={(step) =>
+            step.toolCallId === "c1" ? (
+              <div className="grid max-w-80 grid-cols-3 gap-1.5">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="aspect-video rounded-tile bg-muted" />
+                ))}
+              </div>
+            ) : null
+          }
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 export function chatWorkLogStuck(): ReactNode {
   return (
     <Wrapper className="items-start justify-start bg-background">
