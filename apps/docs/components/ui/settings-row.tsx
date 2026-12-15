@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.166.1 sha256-gdvFzvMBxPd1Cs7FudmqoE1FHIehIFc2jIjBbwiJH8U=
+// @vegastack settings-row@0.166.1 sha256-a3xno5eeB84cU53FOUvpaIXmWHgjwfyRMqwOfHu7QCk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -329,7 +329,13 @@ export function SettingsRow({
       )}
       {...props}
     >
-      <div className="flex flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4">
+      <div
+        className={cn(
+          "flex flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
+          // A switch is narrow: its row stays side by side at every width, a phone's included.
+          "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+        )}
+      >
         <div
           data-slot="settings-row-label"
           className="flex min-w-0 flex-1 flex-col gap-0.5"
