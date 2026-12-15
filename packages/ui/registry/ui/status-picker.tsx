@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-N10G5WQhYw1dlzIMxLqvcplwNgOkfQFl10iUyUrPwm4=
+// @vegastack status-picker@0.173.0 sha256-Q56Pc/1NzKydKg/MuFRAChfu87acnapX76UQfTeFuPw=
 
 "use client";
 
@@ -154,7 +154,10 @@ function Glyph({
 }
 
 export const statusChipVariants = cva(
-  "inline-flex max-w-full min-w-0 items-center text-foreground [&>span]:min-w-0 [&>span]:truncate",
+  // Baseline, with the glyph centred on its own (C31's box, unchanged): the chip's baseline is
+  // its label's, not the glyph box's bottom edge, so in a table cell or a line of text the label
+  // sits on the neighbours' baseline.
+  "inline-flex max-w-full min-w-0 items-baseline text-foreground [&>span]:min-w-0 [&>span]:truncate",
   {
     variants: {
       variant: {
@@ -167,8 +170,14 @@ export const statusChipVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "chip", size: "sm", className: "h-5 ps-1 pe-2" },
-      { variant: "chip", size: "default", className: "h-6 ps-1.5 pe-2.5" },
+      // The 2px block padding centres the label's line in the capsule (items align to the start
+      // under baseline alignment).
+      { variant: "chip", size: "sm", className: "h-5 py-0.5 ps-1 pe-2" },
+      {
+        variant: "chip",
+        size: "default",
+        className: "h-6 py-0.5 ps-1.5 pe-2.5",
+      },
     ],
     defaultVariants: { variant: "plain", size: "default" },
   },
@@ -227,7 +236,7 @@ export function StatusChip({
       {...props}
     >
       {/* The one glyph box (`glyph-box`): 14px at 12px text, 16px at 14px. */}
-      <span data-slot="status-chip-glyph" className="glyph-box">
+      <span data-slot="status-chip-glyph" className="glyph-box self-center">
         <Glyph
           status={status}
           size={size === "sm" ? "xs" : "sm"}

@@ -19042,7 +19042,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-N10G5WQhYw1dlzIMxLqvcplwNgOkfQFl10iUyUrPwm4="
+        "integrity": "sha256-Q56Pc/1NzKydKg/MuFRAChfu87acnapX76UQfTeFuPw="
       }
     },
     {
@@ -19662,7 +19662,7 @@
         "whenToUse": "Secondary content beside the page — filters, details, a settings panel, a long record form — that should not take the centre of the screen. Side sheets take size sm/default/lg/xl (Dialog's width scale); put long content in SheetBody so the footer stays on screen.",
         "whenNotToUse": "A decision (AlertDialog), a centred form (Dialog), or a touch-first panel with snap points (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-9NJOpOlqJgUzpesMOOhJibtT9JIozSaK+LLDKFSFTfY="
+        "integrity": "sha256-0gWY95G2JU4uKb3FBNCsyNizO/mwKEQJnA3wGFfyEsE="
       }
     },
     {
@@ -22099,7 +22099,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-2ZWT4r5fF6uHB5A+FbuSCed6TR2O79nIxGwPRTKVxfY="
+        "integrity": "sha256-dpEkZS21HBiF/T1vgeMYOsQP1m7N8z+WkUzqS00euwU="
       }
     },
     {

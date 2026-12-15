@@ -19,5 +19,10 @@
 - **ThreadRequestCard**: the Running spinner hangs in the status glyph's column, so "Running" lines
   up with the words above it.
 - **ThreadRow**: a paused automation reads "Paused · Last run …", so a narrow row keeps the state.
+- **StatusChip**: the chip's baseline is its label's, so in a table cell or a line of text it sits
+  on the neighbours' baseline (was 1.5px high); the glyph stays centred.
+- **SheetBody**: fades at the edge it scrolls past, as `DialogBody` does.
+- **ChatRow** (thread-block): a short outcome ("12 results") keeps its width and the subject
+  truncates instead.
 - **Timeline**: the label column's header cell fades at its end like the rows, so a scrolled
   calendar heading eases out instead of being cut.
