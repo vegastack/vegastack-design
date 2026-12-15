@@ -26898,7 +26898,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.166.1",
-        "integrity": "sha256-P6FbqX1Uo+EyfdIiJ1Lkv1x+1R1pV+B05gx65FAto+M="
+        "integrity": "sha256-UOWOm99R2HaJm8TjYuKOFzuEyGDe22VoJ8Xi/nNANHo="
       }
     },
     {
