@@ -1,9 +1,8 @@
-// @vegastack create-sheet@0.173.0 sha256-mOJnQMLSkhtXu1KL+tCQhVNotqVa4wlWxJ7/s3lvb/8=
+// @vegastack create-sheet@0.173.0 sha256-TBiCkzoJave4sEF0nI7IQ3cjBTU2zCrrZDxiMc5kC3w=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
 import { SparklesIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -25,15 +24,19 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
+  useResponsiveMobile,
 } from "@/components/ui/responsive-dialog";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 
 /* ------------------------------------------------------------------------------------------------
  * CreateSheet — "Create anywhere" (L14, API-50): the global ⊕ and ⌘N open one labelled list of
  * every kind of thing a person can make, each with its icon and one line, plus "Ask an agent".
  * On a phone it is a bottom sheet with the phone-sheet anatomy (title, icon lines, a full-width
- * pill primary, the close in the corner) and replaces the bare "+"; from 768px it is a dialog with
- * type-to-filter and ↑/↓/Enter, the typed words carried into the ask when nothing matches.
- * Composes ResponsiveDialog and Command; no motion of its own.
+ * pill primary, the close in the corner) and replaces the bare "+"; its kinds are native buttons
+ * with one tab stop and ↑/↓ between them. From 640px it is a dialog with type-to-filter and
+ * ↑/↓/Enter, the typed words carried into the ask when nothing matches. Each form renders only its
+ * own controls, so focus never lands on a hidden one. Composes ResponsiveDialog, Command and
+ * useRovingFocus; no motion of its own.
  * ----------------------------------------------------------------------------------------------*/
 
 /** One kind of thing `CreateSheet` can make. */
@@ -96,6 +99,73 @@ function KindTile({ children }: { children?: React.ReactNode }) {
     >
       {children}
     </span>
+  );
+}
+
+/** Renders by the dialog's current form: read inside `ResponsiveDialog`, so it is the locked one. */
+function ByForm({
+  children,
+}: {
+  children: (mobile: boolean) => React.ReactNode;
+}) {
+  return children(useResponsiveMobile());
+}
+
+function KindLines({ kind }: { kind: CreateSheetKind }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="truncate font-medium text-foreground">{kind.label}</span>
+      {kind.description ? (
+        <span className="line-clamp-1 text-xs text-muted-foreground">
+          {kind.description}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * The phone form's kinds: buttons, one tab stop, ↑/↓ (and Home/End) between them, disabled
+ * kinds stepped over. The sheet's first-control focus lands on the first available kind.
+ */
+function PhoneKinds({
+  kinds,
+  label,
+  onPick,
+}: {
+  kinds: readonly CreateSheetKind[];
+  label: string;
+  onPick: (kind: CreateSheetKind) => void;
+}) {
+  const nav = useRovingFocus({
+    count: kinds.length,
+    orientation: "vertical",
+    loop: true,
+    skip: (index) => kinds[index]?.disabled === true,
+  });
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      data-slot="create-sheet-kinds"
+      onKeyDown={nav.handleKeyDown}
+      className="flex flex-col px-3 pb-2"
+    >
+      {kinds.map((kind, index) => (
+        <Button
+          key={kind.id}
+          variant="ghost"
+          data-slot="create-sheet-kind"
+          disabled={kind.disabled}
+          onClick={() => onPick(kind)}
+          {...nav.getItemProps(index)}
+          className="h-auto justify-start gap-3 rounded-item px-2.5 py-2.5 text-start font-normal whitespace-normal"
+        >
+          <KindTile>{kind.icon}</KindTile>
+          <KindLines kind={kind} />
+        </Button>
+      ))}
+    </div>
   );
 }
 
@@ -166,113 +236,113 @@ export function CreateSheet({
             {description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
-        <Command
-          data-slot="create-sheet-command"
-          className="bg-transparent p-0"
-          loop
-        >
-          <div className="px-3.5 in-data-[slot=sheet-content]:hidden">
-            <CommandInput
-              value={query}
-              onValueChange={setQuery}
-              placeholder={placeholder}
-              aria-label={placeholder}
-            />
-          </div>
-          <CommandList className="max-h-[min(26rem,60dvh)] px-2 pb-2 in-data-[slot=sheet-content]:max-h-none in-data-[slot=sheet-content]:px-3">
-            <CommandEmpty className="px-4 py-6 text-muted-foreground">
-              Nothing matches “{query.trim()}”.
-              {onAsk ? " Ask an agent to make it." : null}
-            </CommandEmpty>
-            <CommandGroup
-              heading={kindsLabel}
-              className="**:[[cmdk-group-heading]]:sr-only"
-            >
-              {kinds.map((kind) => (
-                <CommandItem
-                  key={kind.id}
-                  value={kind.id}
-                  keywords={[
-                    kind.label,
-                    ...(kind.description ? [kind.description] : []),
-                    ...(kind.keywords ?? []),
-                  ]}
-                  disabled={kind.disabled}
-                  onSelect={() => pick(kind)}
-                  data-slot="create-sheet-kind"
-                  className="gap-3 px-2.5 py-2 in-data-[slot=sheet-content]:py-2.5"
+        <ByForm>
+          {(mobile) => (
+            <>
+              {mobile ? (
+                <PhoneKinds kinds={kinds} label={kindsLabel} onPick={pick} />
+              ) : (
+                <Command
+                  data-slot="create-sheet-command"
+                  className="bg-transparent p-0"
+                  loop
                 >
-                  <KindTile>{kind.icon}</KindTile>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate font-medium text-foreground">
-                      {kind.label}
-                    </span>
-                    {kind.description ? (
-                      <span className="line-clamp-1 text-xs text-muted-foreground">
-                        {kind.description}
-                      </span>
-                    ) : null}
-                  </span>
-                  {kind.shortcut?.length ? (
-                    <KbdGroup className="ms-auto in-data-[slot=sheet-content]:hidden">
-                      {kind.shortcut.map((key) => (
-                        <Kbd key={key}>{key}</Kbd>
+                  <div className="px-3.5">
+                    <CommandInput
+                      value={query}
+                      onValueChange={setQuery}
+                      placeholder={placeholder}
+                      aria-label={placeholder}
+                    />
+                  </div>
+                  <CommandList className="max-h-[min(26rem,60dvh)] px-2 pb-2">
+                    <CommandEmpty className="px-4 py-6 text-muted-foreground">
+                      Nothing matches “{query.trim()}”.
+                      {onAsk ? " Ask an agent to make it." : null}
+                    </CommandEmpty>
+                    <CommandGroup
+                      heading={kindsLabel}
+                      className="**:[[cmdk-group-heading]]:sr-only"
+                    >
+                      {kinds.map((kind) => (
+                        <CommandItem
+                          key={kind.id}
+                          value={kind.id}
+                          keywords={[
+                            kind.label,
+                            ...(kind.description ? [kind.description] : []),
+                            ...(kind.keywords ?? []),
+                          ]}
+                          disabled={kind.disabled}
+                          onSelect={() => pick(kind)}
+                          data-slot="create-sheet-kind"
+                          className="gap-3 px-2.5 py-2"
+                        >
+                          <KindLines kind={kind} />
+                          {kind.shortcut?.length ? (
+                            <KbdGroup className="ms-auto">
+                              {kind.shortcut.map((key) => (
+                                <Kbd key={key}>{key}</Kbd>
+                              ))}
+                            </KbdGroup>
+                          ) : null}
+                        </CommandItem>
                       ))}
-                    </KbdGroup>
-                  ) : null}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-            {onAsk ? (
-              <div className="in-data-[slot=sheet-content]:hidden">
-                <CommandGroup
-                  forceMount
-                  heading={askLabel}
-                  className="**:[[cmdk-group-heading]]:sr-only"
+                    </CommandGroup>
+                    {onAsk ? (
+                      <div>
+                        <CommandGroup
+                          forceMount
+                          heading={askLabel}
+                          className="**:[[cmdk-group-heading]]:sr-only"
+                        >
+                          <CommandItem
+                            value="__create-sheet-ask"
+                            forceMount
+                            onSelect={ask}
+                            data-slot="create-sheet-ask"
+                            className="gap-3 px-2.5 py-2"
+                          >
+                            <KindTile>
+                              <SparklesIcon
+                                className="text-primary-text"
+                                data-icon-tone=""
+                              />
+                            </KindTile>
+                            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                              <span className="truncate font-medium text-foreground">
+                                {askWords}
+                              </span>
+                              <span className="line-clamp-1 text-xs text-muted-foreground">
+                                Say what you need; an agent drafts it for you.
+                              </span>
+                            </span>
+                          </CommandItem>
+                        </CommandGroup>
+                      </div>
+                    ) : null}
+                  </CommandList>
+                </Command>
+              )}
+              {onAsk && mobile ? (
+                <ResponsiveDialogFooter
+                  data-slot="create-sheet-footer"
+                  className="px-6"
                 >
-                  <CommandItem
-                    value="__create-sheet-ask"
-                    forceMount
-                    onSelect={ask}
-                    data-slot="create-sheet-ask"
-                    className="gap-3 px-2.5 py-2"
+                  <Button
+                    shape="pill"
+                    size="lg"
+                    className="h-11 w-full text-base"
+                    onClick={ask}
                   >
-                    <KindTile>
-                      <SparklesIcon
-                        className="text-primary-text"
-                        data-icon-tone=""
-                      />
-                    </KindTile>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate font-medium text-foreground">
-                        {askWords}
-                      </span>
-                      <span className="line-clamp-1 text-xs text-muted-foreground">
-                        Say what you need; an agent drafts it for you.
-                      </span>
-                    </span>
-                  </CommandItem>
-                </CommandGroup>
-              </div>
-            ) : null}
-          </CommandList>
-        </Command>
-        {onAsk ? (
-          <ResponsiveDialogFooter
-            data-slot="create-sheet-footer"
-            className={cn("px-6 in-data-[slot=dialog-content]:hidden")}
-          >
-            <Button
-              shape="pill"
-              size="lg"
-              className="h-11 w-full text-base"
-              onClick={ask}
-            >
-              <SparklesIcon data-icon="inline-start" />
-              {askLabel}
-            </Button>
-          </ResponsiveDialogFooter>
-        ) : null}
+                    <SparklesIcon data-icon="inline-start" />
+                    {askLabel}
+                  </Button>
+                </ResponsiveDialogFooter>
+              ) : null}
+            </>
+          )}
+        </ByForm>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

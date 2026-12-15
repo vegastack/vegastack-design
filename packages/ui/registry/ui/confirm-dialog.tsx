@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.166.1 sha256-LywrTdmDvUuRPb13o+YWP8FhbB3cS8fbKQ4xXedeCdo=
+// @vegastack confirm-dialog@0.166.1 sha256-cRGPVYr/oWrWFTEMGywapsnjiD4GLhKVbqAt1Z608o0=
 
 "use client";
 
@@ -261,6 +261,22 @@ export interface UseConfirmResult {
   dialog: React.ReactNode;
 }
 
+interface ConfirmRequest {
+  id: number;
+  options: ConfirmOptions;
+  resolve: (confirmed: boolean) => void;
+  /** `onConfirm` succeeded for this request. */
+  confirmed: boolean;
+  /** Its promise has resolved: it never resolves twice. */
+  settled: boolean;
+}
+
+function settle(request: ConfirmRequest | null, confirmed: boolean) {
+  if (!request || request.settled) return;
+  request.settled = true;
+  request.resolve(confirmed);
+}
+
 /**
  * `useConfirm` — the imperative `ConfirmDialog`, for a handler that needs a yes before it acts.
  * Render `dialog` once; `await confirm({ … })`.
@@ -274,34 +290,54 @@ export interface UseConfirmResult {
  * return <>{dialog}<Button onClick={remove}>Remove</Button></>;
  */
 export function useConfirm(): UseConfirmResult {
-  const [request, setRequest] = React.useState<{
-    options: ConfirmOptions;
-    resolve: (confirmed: boolean) => void;
-  } | null>(null);
+  const [request, setRequest] = React.useState<ConfirmRequest | null>(null);
   const [open, setOpen] = React.useState(false);
-  const confirmed = React.useRef(false);
+  // The live request, read by a later `confirm()` and the unmount cleanup.
+  const current = React.useRef<ConfirmRequest | null>(null);
+  const nextId = React.useRef(0);
 
   const confirm = React.useCallback(
     (options: ConfirmOptions) =>
       new Promise<boolean>((resolve) => {
-        confirmed.current = false;
-        setRequest({ options, resolve });
+        // A new ask replaces one still open: the displaced caller hears "no", never silence.
+        settle(current.current, false);
+        nextId.current += 1;
+        const next: ConfirmRequest = {
+          id: nextId.current,
+          options,
+          resolve,
+          confirmed: false,
+          settled: false,
+        };
+        current.current = next;
+        setRequest(next);
         setOpen(true);
       }),
     [],
   );
 
+  // An owner that unmounts mid-ask resolves its caller with `false`.
+  React.useEffect(
+    () => () => {
+      settle(current.current, false);
+      current.current = null;
+    },
+    [],
+  );
+
   const dialog = request ? (
     <ConfirmDialog
+      key={request.id}
       {...request.options}
       open={open}
       onConfirm={async () => {
         await request.options.onConfirm?.();
-        confirmed.current = true;
+        request.confirmed = true;
       }}
       onOpenChange={(next) => {
+        if (current.current !== request) return;
         setOpen(next);
-        if (!next) request.resolve(confirmed.current);
+        if (!next) settle(request, request.confirmed);
       }}
     />
   ) : null;

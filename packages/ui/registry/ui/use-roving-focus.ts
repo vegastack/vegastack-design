@@ -1,4 +1,4 @@
-// @vegastack use-roving-focus@0.1.0 sha256-0MS0I/FjgrI31guGbpVM/6haLgXx9j7T6cBAK9rMOgA=
+// @vegastack use-roving-focus@0.1.0 sha256-2sQs3Ev0zYKbXXfbdj4menS5Q7FUrGGQ2KTc36ci+hI=
 
 "use client";
 
@@ -165,31 +165,44 @@ export function useRovingFocus({
     : 1;
   const grid = columnCount > 1 || rowLengths !== undefined;
   const axis: RovingOrientation = grid ? "both" : orientation;
-  const [activeIndex, setActiveIndex] = React.useState(() =>
-    Math.max(0, Math.min(defaultActiveIndex, Math.max(count - 1, 0))),
-  );
+  const [storedIndex, setActiveIndex] = React.useState(defaultActiveIndex);
   // `HTMLElement`: items are often Base UI `render`-polymorphic, so the ref target varies.
   const itemRefs = React.useRef<(HTMLElement | null)[]>([]);
   const typed = React.useRef({ text: "", at: 0 });
 
-  // Keep the active index in range if the collection shrinks.
-  React.useEffect(() => {
-    setActiveIndex((i) => Math.min(i, Math.max(count - 1, 0)));
-  }, [count]);
+  /**
+   * The kept item nearest `index`: clamped into range, then the first kept item after it, then
+   * before it. `-1` when every item is skipped (or there are none): no item is a tab stop then.
+   */
+  const resolve = React.useCallback(
+    (index: number) => {
+      if (count === 0) return -1;
+      const clamped = Math.max(0, Math.min(index, count - 1));
+      if (skip?.(clamped) !== true) return clamped;
+      for (let i = clamped + 1; i < count; i += 1)
+        if (skip(i) !== true) return i;
+      for (let i = clamped - 1; i >= 0; i -= 1) if (skip(i) !== true) return i;
+      return -1;
+    },
+    [count, skip],
+  );
+  // Normalised on every render, so initialisation, a shrinking collection and an item that turns
+  // disabled all leave the one tab stop on an item a keyboard can use.
+  const activeIndex = resolve(storedIndex);
 
   const focusIndex = React.useCallback(
     (index: number) => {
-      if (count === 0) return;
-      const clamped = Math.max(0, Math.min(index, count - 1));
-      setActiveIndex(clamped);
-      itemRefs.current[clamped]?.focus();
+      const next = resolve(index);
+      if (next === -1) return;
+      setActiveIndex(next);
+      itemRefs.current[next]?.focus();
     },
-    [count],
+    [resolve],
   );
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
-      if (disabled || count === 0) return;
+      if (disabled || activeIndex === -1) return;
       if (event.defaultPrevented) return;
       if (shouldHandle && !shouldHandle()) return;
       const skipped = (i: number) => skip?.(i) === true;
@@ -241,18 +254,35 @@ export function useRovingFocus({
       const rowEnd = rowLengths
         ? starts[row + 1]! - 1
         : Math.min(rowStart + columnCount - 1, count - 1);
+      /** The same column a row away, row after row past skipped items; stays put if none. */
       const vertical = (direction: 1 | -1) => {
         if (!grid) return step(activeIndex, direction);
         if (!rowLengths) {
-          const next = activeIndex + direction * columnCount;
-          return Math.max(0, Math.min(next, count - 1));
+          const first = activeIndex + direction * columnCount;
+          // Past an edge it clamps to the nearest kept end, as it always has.
+          if (first < 0) return nearest(0, 1);
+          if (first >= count) return nearest(count - 1, -1);
+          for (
+            let next = first;
+            next >= 0 && next < count;
+            next += direction * columnCount
+          )
+            if (!skipped(next)) return next;
+          return activeIndex;
         }
-        const nextRow = row + direction;
-        if (nextRow < 0 || nextRow >= rowLengths.length) return activeIndex;
-        return Math.min(
-          starts[nextRow]! + activeIndex - rowStart,
-          starts[nextRow + 1]! - 1,
-        );
+        const column = activeIndex - rowStart;
+        for (
+          let nextRow = row + direction;
+          nextRow >= 0 && nextRow < rowLengths.length;
+          nextRow += direction
+        ) {
+          const next = Math.min(
+            starts[nextRow]! + column,
+            starts[nextRow + 1]! - 1,
+          );
+          if (next >= starts[nextRow]! && !skipped(next)) return next;
+        }
+        return activeIndex;
       };
 
       const plain = !event.metaKey && !event.ctrlKey && !event.altKey;
@@ -336,9 +366,11 @@ export function useRovingFocus({
       ref: (node: HTMLElement | null) => {
         itemRefs.current[index] = node;
       },
-      onFocus: () => setActiveIndex(index),
+      onFocus: () => {
+        if (skip?.(index) !== true) setActiveIndex(index);
+      },
     }),
-    [activeIndex],
+    [activeIndex, skip],
   );
 
   return {

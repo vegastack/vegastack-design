@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-yWS/BxHJ8TuPrP9UW+cv0yiBXsgEq0mRK8ZvAuSQt5Q=
+// @vegastack share-dialog@0.168.0 sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k=
 
 "use client";
 
@@ -214,6 +214,11 @@ export interface ShareDialogLabels {
   publishTab: string;
   /** The invite row's button. */
   invite: string;
+  /**
+   * Why Give access is off while the chosen people share no access level (`levelsFor` keeps them
+   * apart). @default "These people can't share one access level. Give access to them separately."
+   */
+  inviteLevelConflict?: string;
   /** The hint beside the footer's Copy link. */
   copyLinkHint: string;
   /** The footer hint while everyone in a named space can open it. */
@@ -298,6 +303,8 @@ const defaultLabels: ShareDialogLabels = {
   shareTab: "Share",
   publishTab: "Publish",
   invite: "Give access",
+  inviteLevelConflict:
+    "These people can't share one access level. Give access to them separately.",
   copyLinkHint: "Only people with access can open it",
   copyLinkHintSpace: (space) =>
     `Members of ${space} and people with access can open it`,
@@ -668,21 +675,28 @@ export function ShareDialog({
   const inviteMode = canManage && invitees.length > 0;
   // The batch's level menu: only what every invitee may hold (an agent never gets Full access),
   // and a chosen level outside it steps down to the most it allows.
+  // A disabled option is shown, never choosable, so it never counts as a level the batch may hold.
+  // An empty result is a batch no single level fits: Give access is off, and `sendInvite` refuses.
   const inviteLevels = React.useMemo(() => {
-    if (!levelsFor) return levels;
+    const choosable = levels.filter((level) => !level.disabled);
+    if (!levelsFor) return choosable;
     const allowed = invitees
       .map((option) => levelsFor(option))
       .filter(
         (options): options is readonly PermissionMenuOption[] => !!options,
       );
-    if (allowed.length === 0) return levels;
-    return levels.filter((level) =>
-      allowed.every((options) => options.some((o) => o.value === level.value)),
+    return choosable.filter((level) =>
+      allowed.every((options) =>
+        options.some((o) => o.value === level.value && !o.disabled),
+      ),
     );
   }, [levels, levelsFor, invitees]);
-  const batchLevel = inviteLevels.some((o) => o.value === inviteLevel)
+  const batchLevel: string | undefined = inviteLevels.some(
+    (o) => o.value === inviteLevel,
+  )
     ? inviteLevel
-    : (inviteLevels[0]?.value ?? inviteLevel);
+    : inviteLevels[0]?.value;
+  const levelConflict = invitees.length > 0 && batchLevel === undefined;
 
   const resetInvite = () => {
     setInvitees([]);
@@ -703,6 +717,7 @@ export function ShareDialog({
 
   const sendInvite = async () => {
     if (!onInvite || invitees.length === 0 || messageOver) return;
+    if (batchLevel === undefined) return;
     setInviting(true);
     try {
       const saved = await onInvite({
@@ -742,16 +757,25 @@ export function ShareDialog({
             disabled={inviting}
           />
         }
-        roles={inviteLevels}
+        roles={levelConflict ? undefined : inviteLevels}
         role={batchLevel}
         onRoleChange={setInviteLevel}
         roleLabel={(label) => labels.inviteLevel(label)}
         onAdd={sendInvite}
         adding={inviting}
-        disabled={invitees.length === 0 || messageOver}
+        disabled={invitees.length === 0 || messageOver || levelConflict}
         addLabel={labels.invite}
       />
     ) : null;
+  const inviteConflict = levelConflict ? (
+    <p
+      data-slot="share-invite-level-conflict"
+      role="status"
+      className="text-xs text-destructive-text"
+    >
+      {labels.inviteLevelConflict ?? defaultLabels.inviteLevelConflict}
+    </p>
+  ) : null;
 
   const inviteSection = (
     <div data-slot="share-invite" className="flex flex-col gap-3">
@@ -1045,6 +1069,7 @@ export function ShareDialog({
     <div data-slot="share-dialog-body" className="flex flex-col gap-4 pb-1">
       {audienceSection}
       {inviteRow}
+      {inviteConflict}
       {inviteMode ? (
         inviteSection
       ) : (

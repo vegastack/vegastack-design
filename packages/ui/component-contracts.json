@@ -47272,6 +47272,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "useResponsiveMobile",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -49985,7 +49994,8 @@
         "@vegastack/command",
         "@vegastack/kbd",
         "@vegastack/link-provider",
-        "@vegastack/responsive-dialog"
+        "@vegastack/responsive-dialog",
+        "@vegastack/use-roving-focus"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50231,6 +50241,7 @@
                 "share-dialog-body",
                 "share-general",
                 "share-invite",
+                "share-invite-level-conflict",
                 "share-invite-message-counter",
                 "share-invite-message-error",
                 "share-invite-row",
