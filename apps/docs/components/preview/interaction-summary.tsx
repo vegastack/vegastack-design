@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
+import { ACTIVITY_TYPE_ICONS } from "@/components/ui/activity-type-chips";
 import {
   ConnectionsList,
   InteractionCounts,
@@ -39,13 +40,20 @@ const CONNECTIONS: Connection[] = [
   },
 ];
 
+const icon = (key: keyof typeof ACTIVITY_TYPE_ICONS) => {
+  const Icon = ACTIVITY_TYPE_ICONS[key];
+  return <Icon />;
+};
+
+// The seeded types by their icons; "Demo" is a workspace's own type, so it reads by its name.
 const BY_TYPE = [
-  { id: "c", name: "Call", count: 9 },
-  { id: "w", name: "WhatsApp", count: 6 },
-  { id: "e", name: "Email", count: 4 },
-  { id: "m", name: "Meeting", count: 2 },
-  { id: "s", name: "Site visit", count: 0 },
-  { id: "n", name: "Note", count: 3 },
+  { id: "c", name: "Call", count: 9, icon: icon("call") },
+  { id: "w", name: "WhatsApp", count: 6, icon: icon("whatsapp") },
+  { id: "e", name: "Email", count: 4, icon: icon("email") },
+  { id: "m", name: "Meeting", count: 2, icon: icon("meeting") },
+  { id: "s", name: "Site visit", count: 0, icon: icon("site_visit") },
+  { id: "n", name: "Note", count: 3, icon: icon("note") },
+  { id: "d", name: "Demo", count: 1 },
 ];
 
 /** A company's summary: the tiles, the 90-day counts and Connections. */

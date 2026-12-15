@@ -210,7 +210,7 @@
       "components": [0.985, 0, 0],
       "alpha": 0.37
     },
-    "$description": "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) \u2014 at least 3:1 on canvas, surface, raised and muted."
+    "$description": "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) \u2014 at least 3:1 on canvas, surface, raised and muted. The off switch wears it as an outline on a bare track, not a fill, so it stands 5:1 from on's light fill."
   },
   "ring": {
     "$type": "color",

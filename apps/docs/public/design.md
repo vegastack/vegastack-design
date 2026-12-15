@@ -26,8 +26,8 @@ generated:
       sha256: "3e3cc7baa8af7de0b09aa384fd0295b0c4180b7513677face251df8089f5f38a"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36083
-      sha256: "3bd506fbc3ad7ccf5a870d4eb976d2b56ce338c1ce41dca6e7c455737178476b"
+      bytes: 36189
+      sha256: "dd58e89f0fd5f2396e74b29277761bb0203bc2088f47d2a687cf7dc06154e4d6"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -1096,7 +1096,7 @@ themes:
     control-boundary:
       type: "color"
       value: "oklch(0.985 0 0 / 0.37)"
-      description: "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) — at least 3:1 on canvas, surface, raised and muted."
+      description: "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) — at least 3:1 on canvas, surface, raised and muted. The off switch wears it as an outline on a bare track, not a fill, so it stands 5:1 from on's light fill."
     corner-block:
       type: "dimension"
       value: "0.75rem"

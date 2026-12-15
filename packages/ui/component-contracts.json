@@ -15040,6 +15040,7 @@
       ],
       "invariants": [
         "Visible chips and the More menu report the picked scope and Include archived",
+        "A scope picked from More closes the menu and returns focus to the search field, caret at the end",
         "Enter on the Ask chip presses it, not the highlighted result"
       ],
       "testFiles": ["packages/ui/registry/ui/command-search.test.tsx"],

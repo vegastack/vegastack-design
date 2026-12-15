@@ -20456,7 +20456,7 @@
         "whenToUse": "Settings that apply instantly — notifications, dark mode, feature flags.",
         "whenNotToUse": "Inside a form needing a Submit step — use a Checkbox.",
         "version": "0.166.1",
-        "integrity": "sha256-zOgVhET0wbwSuq29S+cHLk+6GlvHevUoavSEIUvWVWs="
+        "integrity": "sha256-QaViFkcFhjZaY/NRLlUZbaJWBDthNvH1lsmr7Oj/jz4="
       }
     },
     {
@@ -26540,7 +26540,7 @@
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
         "version": "0.166.1",
-        "integrity": "sha256-VvherFwdXwxSa1AHY2xjfGG06IdQitnKlwDk1u8nfZA="
+        "integrity": "sha256-8rVzwLFTVtWpcw09WeX4rO2bmPnqnVlNxFHTU2N4Px4="
       }
     },
     {
@@ -27289,7 +27289,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-YDxE2tt+b5mRuCYjD21lYMWDZgYqpY88lOkHjW4K3pc="
+        "integrity": "sha256-wCfT7+tmEn0THcN8W8Qqcx6bx1K+9xPRwsa40vUxWMA="
       }
     },
     {
@@ -27357,7 +27357,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.173.1",
-        "integrity": "sha256-SZHzhv841M2+9lazJH0i0GXOuAZIGMyH4Mowc91WTTc="
+        "integrity": "sha256-aIc0bwlUO021G2oCcAJAnRmLNGhmyfCGH1OQQ3DsXDA="
       }
     },
     {
