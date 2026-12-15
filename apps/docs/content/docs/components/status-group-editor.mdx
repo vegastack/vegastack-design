@@ -33,14 +33,18 @@ import {
 />;
 ```
 
-Each group is a box: its name, **Add status**, and its statuses as an `OptionListEditor` page list
-(grip, glyph, name, semantic-key badge, usage, ⋯). The grip shows on hover or focus; a row that
-cannot move (a `single` group's, or a group's only status) keeps the grip's column empty, so every
-group's glyphs line up. Statuses are renamed, recoloured, moved within
-their group and deleted — never deactivated or merged. A group keeps at least one status: its last
-one's Delete is disabled. A `single` group (Triage) holds exactly one: no Add, no Delete. A `locked`
-(built-in) status has no Delete. Under the groups, **Defaults** binds each moment of the list to a
-status.
+Each group is a box: its name, **Add status**, and its statuses as an `OptionListEditor` page list (grip, glyph, name, semantic-key badge,
+tag, usage, ⋯). The grip shows on hover or focus; a row that cannot move (a `single` group's, or a
+group's only status) keeps the grip's column empty, so every group's glyphs line up. A row's tag says
+what it is for: **Default on create** (one per binding that points at it), **Reserved** in a
+`single` group, then the host's own `note` ("Offers Open project"). Statuses are renamed,
+recoloured, moved within their group and deleted — never deactivated or merged. A group keeps at
+least one status: its last one's Delete is disabled. A `single` group (Triage) holds exactly one: no
+Add, no Delete. A `locked` (built-in) status has no Delete.
+
+**Defaults** binds each moment of the list to a status, each picker showing the status's
+glyph. The editor is a container: from 48rem wide the bindings are a panel beside the groups; below
+that (a phone, a narrow pane) they follow the groups.
 
 Delete hands the status to the host, which opens `StatusDeleteDialog`: where its records move (the
 same group) and, for each binding that points at it, the status that takes its place.
@@ -60,7 +64,8 @@ same group) and, for each binding that points at it, the status that takes its p
 
 ### Deal stages
 
-With `hues`, each colour button is the stage's `StageDot` and a chevron.
+With `hues`, each row keeps its group glyph (the group says what the stage means) and its colour is
+an outlined swatch with a chevron before the usage.
 
 <ComponentPreview
   name="statusGroupEditorStages"

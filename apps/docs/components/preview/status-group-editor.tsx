@@ -112,7 +112,7 @@ function Demo({ hues = false, initial = TASK_GROUPS, withBindings = true }) {
   );
   return (
     <Wrapper className="block">
-      <div className="mx-auto w-full max-w-xl">
+      <div className="mx-auto w-full max-w-4xl">
         <StatusGroupEditor
           groups={groups}
           bindings={withBindings ? bindings : undefined}
@@ -201,6 +201,7 @@ const DEAL_GROUPS: StatusGroupEditorGroup[] = [
         hue: "green",
         semanticKey: "won",
         locked: true,
+        note: "Offers Open project",
         usage: "28",
       },
     ],

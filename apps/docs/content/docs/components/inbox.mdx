@@ -75,8 +75,8 @@ with inline actions, is documented below until the web Inbox moves to `InboxRow`
   (16px above, except on the first group; 6px below), over a list it names. `InboxList` is the ungrouped list.
 - `InboxRow` — the calm row (`data-unread`, `data-done`, `data-snoozed`): a 28px tile (the agent's
   face, else the actor's avatar, else the label's icon from `INBOX_LABEL_ICONS`); a 12px line
-  (`data-slot="inbox-row-kind"`) with `kindLine` as served, then the due text, the connected app's
-  logo and the unread dot (`inbox-item-unread`); the 14px medium title, up to three lines; one muted
+  (`data-slot="inbox-row-kind"`) with `kindLine` as served, then the due text (or, without one, when it
+  arrived: `at`, "10 min"), the connected app's logo and the unread dot (`inbox-item-unread`); the 14px medium title, up to three lines; one muted
   `why` line. No button at rest: the row menu shows on hover or focus, Unsnooze on a snoozed row.
   The whole row is one open control (`inbox-item-link`).
 - `InboxUpdateGroup` — one record's row on the Updates tab: a 28px tile with the record's icon, the

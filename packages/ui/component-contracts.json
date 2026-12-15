@@ -38755,7 +38755,9 @@
                 "option-list-editor-loading",
                 "option-list-editor-marker",
                 "option-list-editor-name",
+                "option-list-editor-note",
                 "option-list-editor-row",
+                "option-list-editor-swatch",
                 "option-list-editor-usage",
                 "sortable-list-handle-spacer"
               ]
@@ -59431,7 +59433,6 @@
         "@vegastack/responsive-dialog",
         "@vegastack/select",
         "@vegastack/skeleton",
-        "@vegastack/stage-dot",
         "@vegastack/status-icon"
       ],
       "npmDependencies": [

@@ -1804,7 +1804,6 @@
         "@vegastack/responsive-dialog",
         "@vegastack/select",
         "@vegastack/skeleton",
-        "@vegastack/stage-dot",
         "@vegastack/status-icon"
       ],
       "files": [

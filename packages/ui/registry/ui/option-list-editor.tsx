@@ -1,9 +1,9 @@
-// @vegastack option-list-editor@0.169.0 sha256-hW0zBWXM2OCtobnf1luZ2nobOgyZ4wVsLHMCZ1+cCTE=
+// @vegastack option-list-editor@0.169.0 sha256-8uFMWTVOTiOpHTmqtYEfaAtEJzzpzt/mW5Xik+9Xadk=
 
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,8 @@ Two layouts of the same part:
 - `compact` (the default) — a field panel's list: rows of hue swatch, name field and the usage
   text, with a trash button, or the ⋯ menu when the host handles option actions.
 - `page` — a full settings page: 44px rows of colour dot, name (Rename turns it into a field),
-  semantic-key badge, usage and the ⋯ menu.
+  semantic-key badge, note, usage and the ⋯ menu. With `colourAt="end"` the row starts with its
+  `marker` (a status glyph) and the colour button is a small outlined swatch before the usage.
 
 An option is `selectable` (the default), `inactive` (kept on records, not offered) or `retired`
 (history only). Inactive options sit after the selectable ones under "Inactive"; retired ones are
@@ -96,6 +97,12 @@ export interface OptionListOption {
    * @default undefined
    */
   semanticKey?: string;
+  /**
+   * A short muted tag the host words ("Default on create", "Reserved", "Offers Open project"),
+   * shown after the name and badge, before the usage.
+   * @default undefined
+   */
+  note?: React.ReactNode;
   /**
    * A built-in option: it can be renamed and recoloured, never deleted.
    * @default false
@@ -228,6 +235,13 @@ export interface OptionListEditorProps {
    */
   marker?: (option: OptionListOption) => React.ReactNode;
   /**
+   * `page` only: where the colour button sits. `marker`: the row's leading marker is the colour
+   * button. `end`: the leading marker is static and the colour button is an outlined swatch with a
+   * chevron before the usage (deal stages: the glyph says the group, the swatch the stage's hue).
+   * @default "marker"
+   */
+  colourAt?: "marker" | "end";
+  /**
    * Show the Add button (and the empty state's action). A host that adds from its own control
    * turns it off.
    * @default true
@@ -303,6 +317,7 @@ export function OptionListEditor({
   minOne = false,
   semanticKeyLabels,
   marker,
+  colourAt = "marker",
   addable = true,
   loading = false,
   disabled = false,
@@ -483,6 +498,16 @@ export function OptionListEditor({
       </span>
     );
 
+  const noteOf = (option: OptionListOption) =>
+    option.note == null ? null : (
+      <span
+        data-slot="option-list-editor-note"
+        className="min-w-0 shrink truncate text-xs whitespace-nowrap text-muted-foreground"
+      >
+        {option.note}
+      </span>
+    );
+
   const badgeOf = (option: OptionListOption) => {
     const word = option.semanticKey
       ? semanticKeyLabels?.[option.semanticKey]
@@ -554,6 +579,55 @@ export function OptionListEditor({
         {option.error}
       </p>
     ) : null;
+
+  const colourAtEnd = page && colourAt === "end";
+
+  /** `colourAt="end"`: the row's leading marker, static. */
+  const leadingMarker = (option: OptionListOption) => (
+    <span
+      data-slot="option-list-editor-marker"
+      className="flex size-7 shrink-0 items-center justify-center"
+    >
+      {marker ? marker(option) : <StageDot hue={option.hue ?? "neutral"} />}
+    </span>
+  );
+
+  /** `colourAt="end"`: the outlined swatch before the usage. */
+  const endSwatch = (option: OptionListOption, readOnly: boolean) => {
+    const swatch = <StageDot hue={option.hue ?? "neutral"} />;
+    if (readOnly || disabled)
+      return (
+        <span
+          data-slot="option-list-editor-swatch"
+          className="flex h-6 shrink-0 items-center px-1.5"
+        >
+          {swatch}
+        </span>
+      );
+    return (
+      <ColorPicker
+        colors={HUE_COLORS}
+        value={option.hue ?? ""}
+        open={colourOpen === option.id}
+        onOpenChange={(open) => setColourOpen(open ? option.id : null)}
+        closeOnSelect
+        onValueChange={(hue) => set(option.id, { hue: hue as ChipHue }, true)}
+        trigger={
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            aria-label={labels.hue(nameOf(option))}
+            data-slot="option-list-editor-swatch"
+            className="shrink-0 gap-1 px-1.5"
+          >
+            {swatch}
+            <ChevronDown aria-hidden className="size-3 text-muted-foreground" />
+          </Button>
+        }
+      />
+    );
+  };
 
   const colourControl = (option: OptionListOption, readOnly: boolean) => {
     const name = nameOf(option);
@@ -637,6 +711,7 @@ export function OptionListEditor({
               nameField(option, index)
             )}
             {badgeOf(option)}
+            {noteOf(option)}
             {usageOf(option)}
           </div>
           {errorOf(option)}
@@ -650,7 +725,7 @@ export function OptionListEditor({
         drafts.has(option.id));
     return (
       <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
-        {colourControl(option, readOnly)}
+        {colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {editing ? (
             nameField(option, index)
@@ -668,6 +743,8 @@ export function OptionListEditor({
           {errorOf(option)}
         </div>
         {badgeOf(option)}
+        {noteOf(option)}
+        {colourAtEnd ? endSwatch(option, readOnly) : null}
         {usageOf(option)}
       </div>
     );

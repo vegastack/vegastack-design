@@ -1,9 +1,10 @@
-// @vegastack status-group-editor@0.169.0 sha256-ldj2NUoJZnQTVJBig07lVta8Vm6xtl8Yev3Jelb/EXI=
+// @vegastack status-group-editor@0.169.0 sha256-3Exq6QdgANNiG7WmZzqEXmy0LL3M/gvsVZzIp/Yh0G4=
 
 "use client";
 
 import * as React from "react";
-import { ChevronDown, Plus } from "lucide-react";
+import { cn } from "@vegastack/design";
+import { Plus } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ChipHue } from "@/components/ui/chip";
@@ -30,7 +31,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StageDot } from "@/components/ui/stage-dot";
 import {
   StatusIcon,
   type StatusGroup,
@@ -40,12 +40,14 @@ import {
 /* ---
 `StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a bordered
 box: its name, "Add status", and its statuses as an `OptionListEditor` page list (grip, glyph,
-name, semantic-key badge, usage, ⋯). The grip shows on hover or focus; a row that cannot move
-keeps its column empty, so every group's glyphs line up. Statuses are renamed, recoloured, moved within their group
-and deleted; they are never deactivated or merged. A group keeps at least one status (its last
-one's Delete is disabled); a `single` group (Triage) holds exactly one: no Add, no Delete. Under
-the groups, "Defaults" binds the list's moments (create, start, review, complete, cancel) to a
-status.
+name, semantic-key badge, tag, usage, ⋯). The grip shows on hover or focus; a row that cannot move
+keeps its column empty, so every group's glyphs line up. A row's tag says what it is for: "Default
+on create" for each binding that points at it, "Reserved" in a `single` group, then the host's own
+`note`. Statuses are renamed, recoloured, moved within their group and deleted; they are never
+deactivated or merged. A group keeps at least one status (its last one's Delete is disabled); a
+`single` group (Triage) holds exactly one: no Add, no Delete. "Defaults" binds the list's moments
+(create, start, review, complete, cancel) to a status: a panel beside the groups when the editor is
+48rem wide or more, under them when it is narrower.
 
 `StatusDeleteDialog` is the delete step: where the status's records move (same group) and, for each
 binding that points at it, the status that takes its place.
@@ -67,7 +69,7 @@ export interface StatusGroupEditorGroup {
   /** Its statuses, in order. `semanticKey` refines the glyph (`in_review`, `duplicate`, `paused`). */
   statuses: readonly OptionListOption[];
   /**
-   * The group holds exactly one status (Triage): no Add, no Delete.
+   * The group holds exactly one status (Triage): no Add, no Delete; its row is tagged "Reserved".
    * @default false
    */
   single?: boolean;
@@ -89,16 +91,22 @@ export interface StatusGroupEditorBinding {
 export interface StatusGroupEditorLabels {
   /** A group's add button. @default "Add status" */
   add: string;
-  /** The defaults heading. @default "Defaults" */
+  /** The bindings heading. @default "Defaults" */
   defaults: string;
   /** A binding picker's placeholder. @default "None" */
   none: string;
+  /** A bound status's tag, by its moment. @default (key) => `Default on ${key}` */
+  boundTag: (key: StatusBindingKey) => string;
+  /** A `single` group's status's tag. @default "Reserved" */
+  reserved: string;
 }
 
 const DEFAULT_LABELS: StatusGroupEditorLabels = {
   add: "Add status",
   defaults: "Defaults",
   none: "None",
+  boundTag: (key) => `Default on ${key}`,
+  reserved: "Reserved",
 };
 
 /** Props accepted by `StatusGroupEditor`. */
@@ -106,7 +114,7 @@ export interface StatusGroupEditorProps {
   /** The groups, in order, each with its statuses. */
   groups: readonly StatusGroupEditorGroup[];
   /**
-   * The list's default bindings, shown under the groups.
+   * The list's default bindings: beside the groups when there is room, else under them.
    * @default undefined
    */
   bindings?: readonly StatusGroupEditorBinding[];
@@ -124,7 +132,8 @@ export interface StatusGroupEditorProps {
   /** Delete a status: the host opens `StatusDeleteDialog`. */
   onStatusDelete: (id: string) => void;
   /**
-   * Stages: each status's colour button is its `StageDot` and a chevron, not its glyph.
+   * Stages: each row keeps its group glyph and shows its colour as an outlined swatch with a
+   * chevron before the usage.
    * @default false
    */
   hues?: boolean;
@@ -196,6 +205,45 @@ export function StatusGroupEditor({
 }: StatusGroupEditorProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const uid = React.useId();
+  // Each status's group, so a binding picker can draw its glyph.
+  const statusById = new Map(
+    groups.flatMap((group) =>
+      group.statuses.map(
+        (status) => [status.id, { group: group.key, status }] as const,
+      ),
+    ),
+  );
+  const glyphOf = (id: string | null) => {
+    const found = id ? statusById.get(id) : undefined;
+    return found ? (
+      <StatusIcon
+        group={found.group}
+        semanticKey={found.status.semanticKey as StatusSemanticKey}
+        hue={hues ? undefined : found.status.hue}
+        size="sm"
+        label=""
+      />
+    ) : null;
+  };
+  const tagsOf = (
+    group: StatusGroupEditorGroup,
+    status: OptionListOption,
+  ): React.ReactNode => {
+    const tags = [
+      ...(bindings ?? [])
+        .filter((binding) => binding.value === status.id)
+        .map((binding) => labels.boundTag(binding.key)),
+      ...(group.single ? [labels.reserved] : []),
+    ];
+    if (tags.length === 0) return status.note;
+    if (status.note == null) return tags.join(" · ");
+    return (
+      <>
+        {tags.join(" · ")} · {status.note}
+      </>
+    );
+  };
+  const hasBindings = Boolean(bindings && bindings.length > 0);
   if (loading && groups.length === 0)
     return (
       <div
@@ -212,123 +260,154 @@ export function StatusGroupEditor({
     <div
       data-slot="status-group-editor"
       data-disabled={disabled ? "" : undefined}
-      className="flex flex-col gap-4"
+      className="@container/status-group-editor"
     >
-      {groups.map((group) => {
-        const headingId = `${uid}-${group.key}`;
-        return (
-          <section
-            key={group.key}
-            aria-labelledby={headingId}
-            data-slot="status-group-editor-group"
-            data-group={group.key}
-            className="flex flex-col gap-1 rounded-card border border-border p-2"
-          >
-            <div className="flex min-h-8 items-center justify-between gap-2 px-1">
-              <h3 id={headingId} className="text-sm font-semibold">
-                {group.label}
-              </h3>
-              {group.single || disabled ? null : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`${labels.add} · ${group.label}`}
-                  onClick={() => onAdd(group.key)}
-                >
-                  <Plus aria-hidden />
-                  {labels.add}
-                </Button>
-              )}
-            </div>
-            <OptionListEditor
-              variant="page"
-              reorderable={!group.single}
-              // Every group keeps the grip's column, so a single status's glyph lines up with
-              // the rows of the groups around it.
-              handle="hover"
-              minOne
-              addable={false}
-              loading={loading}
-              disabled={disabled}
-              options={group.statuses}
-              menuItems={group.single ? SINGLE_MENU : STATUS_MENU}
-              semanticKeyLabels={semanticKeyLabels}
-              labels={{ ...rowLabels, list: group.label }}
-              marker={(status) =>
-                hues ? (
-                  <>
-                    <StageDot hue={status.hue ?? "neutral"} />
-                    <ChevronDown aria-hidden className="size-3" />
-                  </>
-                ) : (
-                  <StatusIcon
-                    group={group.key}
-                    semanticKey={status.semanticKey as StatusSemanticKey}
-                    hue={status.hue}
-                    size="sm"
-                    label=""
-                  />
-                )
-              }
-              onChange={(statuses) => onChange(group.key, statuses)}
-              onCommit={(statuses) => onCommit(group.key, statuses)}
-              onOptionAction={(id, action) => {
-                if (action === "delete") onStatusDelete(id);
-              }}
-            />
-          </section>
-        );
-      })}
-      {bindings && bindings.length > 0 ? (
-        <section
-          aria-labelledby={`${uid}-defaults`}
-          data-slot="status-group-editor-defaults"
-          className="flex flex-col gap-1"
-        >
-          <h3 id={`${uid}-defaults`} className="px-1 text-sm font-semibold">
-            {labels.defaults}
-          </h3>
-          {bindings.map((binding) => {
-            const id = `${uid}-binding-${binding.key}`;
+      <div
+        className={cn(
+          "flex flex-col gap-6",
+          hasBindings &&
+            "@3xl/status-group-editor:grid @3xl/status-group-editor:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] @3xl/status-group-editor:items-start",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-3">
+          {groups.map((group) => {
+            const headingId = `${uid}-${group.key}`;
             return (
-              <div
-                key={binding.key}
-                data-slot="status-group-editor-binding"
-                className="flex min-h-11 items-center justify-between gap-4 px-1"
+              <section
+                key={group.key}
+                aria-labelledby={headingId}
+                data-slot="status-group-editor-group"
+                data-group={group.key}
+                className="flex flex-col gap-1 rounded-card border border-border p-2"
               >
-                <span id={id} className="text-sm">
-                  {binding.label}
-                </span>
-                <Select
-                  items={binding.options.map((o) => ({
-                    value: o.id,
-                    label: o.label,
-                  }))}
-                  value={binding.value}
+                <div className="flex min-h-8 items-center justify-between gap-2 px-1">
+                  <h3 id={headingId} className="text-sm font-semibold">
+                    {group.label}
+                  </h3>
+                  {group.single || disabled ? null : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`${labels.add} · ${group.label}`}
+                      onClick={() => onAdd(group.key)}
+                    >
+                      <Plus aria-hidden />
+                      {labels.add}
+                    </Button>
+                  )}
+                </div>
+                <OptionListEditor
+                  variant="page"
+                  reorderable={!group.single}
+                  // Every group keeps the grip's column, so a single status's glyph lines up with
+                  // the rows of the groups around it.
+                  handle="hover"
+                  minOne
+                  addable={false}
+                  loading={loading}
                   disabled={disabled}
-                  onValueChange={(value) => {
-                    if (value) onBindingChange?.(binding.key, value as string);
+                  options={group.statuses.map((status) => ({
+                    ...status,
+                    note: tagsOf(group, status),
+                  }))}
+                  menuItems={group.single ? SINGLE_MENU : STATUS_MENU}
+                  semanticKeyLabels={semanticKeyLabels}
+                  labels={{ ...rowLabels, list: group.label }}
+                  colourAt={hues ? "end" : "marker"}
+                  marker={(status) => (
+                    <StatusIcon
+                      group={group.key}
+                      semanticKey={status.semanticKey as StatusSemanticKey}
+                      // Stages: the glyph says the group; the swatch carries the stage's hue.
+                      hue={hues ? undefined : status.hue}
+                      size="sm"
+                      label=""
+                    />
+                  )}
+                  // The tags are drawn here; the host's statuses keep their own `note`.
+                  onChange={(statuses) =>
+                    onChange(group.key, restoreNotes(statuses, group.statuses))
+                  }
+                  onCommit={(statuses) =>
+                    onCommit(group.key, restoreNotes(statuses, group.statuses))
+                  }
+                  onOptionAction={(id, action) => {
+                    if (action === "delete") onStatusDelete(id);
                   }}
-                >
-                  <SelectTrigger aria-labelledby={id} className="w-48">
-                    <SelectValue placeholder={labels.none} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {binding.options.map((o) => (
-                      <SelectItem key={o.id} value={o.id}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                />
+              </section>
             );
           })}
-        </section>
-      ) : null}
+        </div>
+        {hasBindings ? (
+          <section
+            aria-labelledby={`${uid}-defaults`}
+            data-slot="status-group-editor-defaults"
+            className="flex flex-col @3xl/status-group-editor:sticky @3xl/status-group-editor:top-4"
+          >
+            <h3
+              id={`${uid}-defaults`}
+              className="flex min-h-8 items-center text-sm font-semibold"
+            >
+              {labels.defaults}
+            </h3>
+            {bindings!.map((binding) => {
+              const id = `${uid}-binding-${binding.key}`;
+              return (
+                <div
+                  key={binding.key}
+                  data-slot="status-group-editor-binding"
+                  className="flex min-h-11 items-center justify-between gap-4 border-b border-border py-1"
+                >
+                  <span id={id} className="min-w-0 truncate text-sm">
+                    {binding.label}
+                  </span>
+                  <Select
+                    items={binding.options.map((o) => ({
+                      value: o.id,
+                      label: o.label,
+                    }))}
+                    value={binding.value}
+                    disabled={disabled}
+                    onValueChange={(value) => {
+                      if (value)
+                        onBindingChange?.(binding.key, value as string);
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-labelledby={id}
+                      className="w-44 shrink-0"
+                    >
+                      {glyphOf(binding.value)}
+                      <SelectValue placeholder={labels.none} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {binding.options.map((o) => (
+                        <SelectItem key={o.id} value={o.id}>
+                          {glyphOf(o.id)}
+                          <span className="min-w-0 truncate">{o.label}</span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              );
+            })}
+          </section>
+        ) : null}
+      </div>
     </div>
   );
+}
+
+/** Puts back the host's own `note` on each status (the editor drew its tags in its place). */
+function restoreNotes(
+  statuses: OptionListOption[],
+  original: readonly OptionListOption[],
+): OptionListOption[] {
+  const notes = new Map(original.map((status) => [status.id, status.note]));
+  return statuses.map((status) => ({ ...status, note: notes.get(status.id) }));
 }
 
 /** A status a delete can move records to, or rebind to. */
