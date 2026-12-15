@@ -10275,6 +10275,105 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ThreadAgent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadApproval",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadChoice",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadStateLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadStateLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "threadStateWords",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -10333,7 +10432,9 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/agent-face",
+        "@vegastack/link-provider"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10420,6 +10521,71 @@
                 "chat-group-summary",
                 "chat-group-trigger"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadMark": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-mark"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadStateLine": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "thread-state-actions",
+                "thread-state-choices",
+                "thread-state-details",
+                "thread-state-line",
+                "thread-state-words"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadLine": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "thread-line",
+                "thread-line-artifacts",
+                "thread-line-forward",
+                "thread-line-meta",
+                "thread-line-summary",
+                "thread-line-time",
+                "thread-line-title"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -10595,7 +10761,9 @@
         "@vegastack/date-time",
         "@vegastack/members-stack",
         "@vegastack/agent-activity",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/thread-block",
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10635,12 +10803,17 @@
               "values": [
                 "thread-row",
                 "thread-row-by",
+                "thread-row-hover-actions",
                 "thread-row-link",
                 "thread-row-menu",
                 "thread-row-produced",
                 "thread-row-summary",
                 "thread-row-time"
               ]
+            },
+            {
+              "name": "data-state",
+              "values": []
             },
             {
               "name": "data-status",
@@ -15864,6 +16037,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "pastedSize",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/composer-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -15945,7 +16127,7 @@
           "attributes": [
             {
               "name": "data-kind",
-              "values": ["button", "menu", "toggle"]
+              "values": ["button", "menu", "pasted", "toggle"]
             },
             {
               "name": "data-read-only",
@@ -15953,7 +16135,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["composer-chip", "composer-chip-glyph"]
+              "values": [
+                "composer-chip",
+                "composer-chip-glyph",
+                "composer-chip-preview",
+                "composer-chip-remove"
+              ]
             }
           ],
           "cssVariables": []
@@ -63155,6 +63342,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ConversationOpening",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConversationOpeningProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConversationStarter",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63284,6 +63498,23 @@
                 "home-opening-skeleton",
                 "home-opening-status",
                 "home-opening-text"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ConversationOpening": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "conversation-opening",
+                "conversation-opening-date",
+                "conversation-opening-skeleton",
+                "conversation-opening-starters",
+                "conversation-opening-text",
+                "conversation-opening-title",
+                "conversation-opening-typing"
               ]
             }
           ],

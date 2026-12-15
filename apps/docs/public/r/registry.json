@@ -21501,7 +21501,7 @@
         "whenToUse": "A mode or a choice in ChatComposer: Plan after ChatComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.166.1",
-        "integrity": "sha256-S+9195usAFiuGaKgZoEXky2n+F2BM9pD48VQafZmNaU="
+        "integrity": "sha256-wUnCABMRTj1X0ze7q1j0/XIXNXrUQKDyrfj8fs07l5Y="
       }
     },
     {
@@ -22141,7 +22141,9 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/agent-face",
+        "@vegastack/link-provider"
       ],
       "files": [
         {
@@ -22159,7 +22161,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-ltQSzoTOY0izmLSWTE9vWnuqnKkpwvuAuctobAVdipM="
+        "integrity": "sha256-I0AfKkpY7VTNMVGebTRNEkzOcSU+cjExyBL5iw26r+A="
       }
     },
     {
@@ -22189,7 +22191,9 @@
         "@vegastack/skeleton",
         "@vegastack/date-time",
         "@vegastack/agent-activity",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/thread-block",
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -22202,7 +22206,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-TYz5sJDToZLKfiL0XeNq+G3b7sZkKV47Q3ebSv/zhwk="
+        "integrity": "sha256-UyU8SbVMOuYlsZ5eaZ3xhD0dgko1O1euLyrA0cDSsoA="
       }
     },
     {
@@ -26995,7 +26999,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-xyKfuvgpGFRH+/cNj4A/G/DRMjN74C7YDQWtw253ybQ="
+        "integrity": "sha256-dQ3XO+pzeSyqfMiDq+KmLQF2H4816LC6iD/yidCiurQ="
       }
     },
     {

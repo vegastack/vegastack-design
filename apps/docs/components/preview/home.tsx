@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { FileText, Zap } from "lucide-react";
+import { CalendarDays, FileText, FolderOpen, Mail, Zap } from "lucide-react";
+import { AgentActivity } from "@/components/ui/agent-activity";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { StatusIcon } from "@/components/ui/status-icon";
@@ -11,6 +12,7 @@ import { TimeZoneProvider } from "@/components/ui/relative-time";
 import type { SnoozeChoice } from "@/components/ui/snooze-menu";
 import {
   CheckInCard,
+  ConversationOpening,
   ForYouTodayCard,
   ForYouTodayCardSkeleton,
   ForYouTodayList,
@@ -568,6 +570,80 @@ export function homeForYouToday(): ReactNode {
         </ForYouTodayCard>
         <ForYouTodayCardSkeleton />
       </div>
+    </Wrapper>
+  );
+}
+
+const STARTERS = [
+  {
+    id: "week",
+    title: "Plan my week",
+    description: "From your calendar, tasks and open quotes",
+    icon: <CalendarDays />,
+    onSelect: () => {},
+  },
+  {
+    id: "marina",
+    title: "Catch me up on Marina Bay Tower",
+    description: "What changed and what needs you",
+    icon: <FolderOpen />,
+    onSelect: () => {},
+  },
+  {
+    id: "email",
+    title: "Connect my email",
+    description: "So I can draft replies and spot what's waiting",
+    icon: <Mail />,
+    href: "#",
+  },
+];
+
+/** A new conversation: the date, the one serif line, the paragraph and three starters. */
+export function conversationOpening(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch justify-start bg-background p-6 sm:p-10">
+      <ConversationOpening
+        className="mx-auto w-full max-w-2xl"
+        date="Today at 9:41 AM"
+        title="Hi Priya, let me show you around."
+        starters={STARTERS}
+      >
+        This is your conversation with me. Ask anything here. When something
+        takes longer, I start a thread for it, and you'll see it on the right
+        while it works and here when it's done.
+      </ConversationOpening>
+    </Wrapper>
+  );
+}
+
+/** The agent's first turn arriving in the typing slot, and the opening while it loads. */
+export function conversationOpeningStates(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch justify-start bg-background gap-12 p-6 sm:p-10">
+      <ConversationOpening
+        data-demo="typing"
+        className="mx-auto w-full max-w-2xl"
+        date="Today at 9:41 AM"
+        title="Scout is ready for the Marina Bay Tower project."
+        starters={STARTERS.slice(0, 2)}
+        typing={
+          <AgentActivity
+            state="thinking"
+            label="Scout is writing"
+            className="text-sm"
+          />
+        }
+      >
+        Scout reads this project's tasks, files and chat. Ask it to plan, chase
+        or summarise anything here.
+      </ConversationOpening>
+      <ConversationOpening
+        data-demo="loading"
+        className="mx-auto w-full max-w-2xl"
+        date="Today at 9:41 AM"
+        title=""
+        loading
+      />
     </Wrapper>
   );
 }

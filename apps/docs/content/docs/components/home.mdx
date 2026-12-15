@@ -114,6 +114,25 @@ greeting as the page's heading; loading shows three lines at the opening's line 
 
 <ComponentPreview name="homeOpening" file="components/preview/home.tsx" />
 
+### A conversation's opening
+
+`ConversationOpening` is the top of a conversation that has just been created, on HomeOpening's
+skeleton: a divider with the date, **one** line the app writes in Geist Serif (the only serif on
+the screen; everything an agent writes stays Geist Sans), a sans paragraph, up to three starters
+and a `typing` slot for the agent's first turn while it is written. Starters sit borderless on the
+surface tone and widen 4px each side on hover or focus, on the inline axis only: the card never
+grows taller and its neighbours never move, and it stays still under reduced motion.
+
+<ComponentPreview
+  name="conversationOpening"
+  file="components/preview/home.tsx"
+/>
+
+<ComponentPreview
+  name="conversationOpeningStates"
+  file="components/preview/home.tsx"
+/>
+
 ### Your work
 
 One card open, one closed with its line, one without, and "3 more after these" under the list.
@@ -200,6 +219,16 @@ narrow frame (a `large` card spans both); a row that scrolls sideways at 520px a
 />
 
 <ApiTable path="../../packages/ui/registry/ui/home.tsx" name="WorkListProps" />
+
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="ConversationOpeningProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="ConversationStarter"
+/>
 
 <ApiTable
   path="../../packages/ui/registry/ui/home.tsx"

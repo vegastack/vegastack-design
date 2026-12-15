@@ -570,6 +570,22 @@ function namedByHost(button, sf) {
 // `resizableNested` exclusion).
 const RAW_INTERACTIVE_EXEMPTIONS = new Map([
   [
+    "registry/ui/home.tsx",
+    {
+      counts: { button: 1 },
+      rationale:
+        "ConversationOpening's starter card: the whole card is the control and its tone lives on ::before so hover widens it on the inline axis only (operator UI-character idea 1); Button's box, height and fill would fight that",
+    },
+  ],
+  [
+    "registry/ui/thread-block-rows.tsx",
+    {
+      counts: { button: 1 },
+      rationale:
+        "ThreadLine's title when the host opens the thread by callback: a title in the body ink that underlines on hover, with no control box, matching the AppLink title it stands in for",
+    },
+  ],
+  [
     "registry/ui/comments.tsx",
     {
       counts: { input: 1 },

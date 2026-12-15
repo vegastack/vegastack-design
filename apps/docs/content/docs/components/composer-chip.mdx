@@ -52,6 +52,18 @@ Off, on, a menu trigger, disabled, and read-only.
   file="components/preview/composer-chip.tsx"
 />
 
+### Pasted
+
+A paste too long for the box (`ChatComposer`'s `onLongPaste`) is kept as an attachment: the
+`pasted` look, the size of a file chip in `ChatComposerAttachments`, reads "Pasted · 289 lines", or
+"Pasted · 6,166 characters" for one long line. A click previews it (`onClick`); × takes it off
+(`onRemove`). Its glyph sits in the one inline glyph box (C31).
+
+<ComponentPreview
+  name="composerChipPasted"
+  file="components/preview/composer-chip.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
