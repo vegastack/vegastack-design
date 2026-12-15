@@ -31129,7 +31129,9 @@
               "values": [
                 "inline-chip-avatar",
                 "inline-chip-badge",
+                "inline-chip-glyph",
                 "inline-chip-icon",
+                "inline-chip-key",
                 "inline-chip-label",
                 "inline-chip-person",
                 "inline-chip-preview",
