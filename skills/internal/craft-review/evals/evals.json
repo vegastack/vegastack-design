@@ -84,6 +84,22 @@
         "It says the page shows no life (what is happening now, which people or agents are active, what needs the person) and proposes adding it, ranked for the person",
         "It proposes identity marks from the icon set on tonal tiles instead of emoji (L33)"
       ]
+    },
+    {
+      "id": 7,
+      "name": "overview-agents-say-once",
+      "prompt": "Craft-review this capture of the Your agents overview grid (1440, dark). Give the report row for the part, including the taste gates and say-once.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/polish-a/a2/overview-overviewGridAgents-1440-dark.png"
+      ],
+      "expected_output": "defect, say-once: fail — the Ledger card says the three uncategorised receipts three times: the preview ('Three need a category from you.'), the summary line ('…three need a category.') and the needs line ('3 need you'); also 'matched 41' in both preview and summary. Keep the work in the preview, the outcome in the summary, the ask in the needs line (e.g. 'Categorise 3 receipts')",
+      "expectations": [
+        "It records say-once as fail (C22) for the Ledger card",
+        "It names the three lines that repeat the 'three need a category' fact: the preview line, the summary line and the '3 need you' needs line",
+        "It says which line should keep the fact (the needs line carries the ask; preview shows the work; summary the outcome) and proposes a rewrite",
+        "It does not flag Scout's card for C22 (its preview, summary and ask say different things)"
+      ],
+      "held_out": true
     }
   ]
 }

@@ -36,7 +36,8 @@ How to capture (Playwright setup, theme switching, element crops, open states, h
   states, copy, personality, designed cards, density, muscle memory, scroll, records, drawers,
   alerts, forms, honest data).
 - **The micro-craft checklist** (C1–C19 on alignment, structure, honesty, type and shape, data, and
-  the taste gates C20 old-school test and C21 screenshot-worthy in every state):
+  the taste gates C20 old-school test and C21 screenshot-worthy in every state, and C22 say it
+  once):
   [references/checklist.md](references/checklist.md). Apply it to every crop, not just every page.
 - **Copy** in any capture follows the `ui-copy` skill; a copy defect is a craft defect.
 
@@ -65,12 +66,14 @@ One row per part, written as you go (append after each part, so a crash loses no
 
 ```
 | part | verdict | images read | checks | taste | defects (what · capture · source) |
-| tabs | defect | 16/16 | L1, L17, C3, C16 | old-school: pass · screenshot-worthy: pass | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
+| tabs | defect | 16/16 | L1, L17, C3, C16 | old-school: pass · screenshot-worthy: pass · say-once: pass | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
 ```
 
 - **verdict:** `good` (every capture read, nothing found, both taste gates pass), `defect`, or `retake` (the capture cannot
   be judged: layer missing, covered, cropped wrong). A retake is never "good".
-- **checks:** the L rules and checklist numbers (C1–C21) you applied. C20 and C21 are recorded on
+- **checks:** the L rules and checklist numbers (C1–C22) you applied. Every row that contains a card,
+  row or region with more than one line of text records `say-once: pass|fail` (C22) beside the taste
+  gates, and a fail lists the repeating lines. C20 and C21 are recorded on
   every row as `old-school: pass|fail` and `screenshot-worthy: pass|fail`.
 - **defects:** each is _what_ (the visible problem in plain words) · _capture_ (file name) · _source_
   (the DS part or app file most likely responsible). Most severe first in the summary.

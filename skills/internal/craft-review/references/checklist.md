@@ -1,4 +1,4 @@
-# Micro-craft checklist (C1–C21)
+# Micro-craft checklist (C1–C22)
 
 Every crop, every element. These came from defects the operator found that rule-list passes missed:
 icons centred on multi-line rows, meta wrapping under the icon column, an orphan "|" in the page bar,
@@ -49,6 +49,15 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
 
 19. **C19** Judged with realistic seeded data (long names, many items, empty, one item, overflow),
     not a near-empty workspace.
+
+## Say it once
+
+22. **C22 Each fact appears once per card, row or region.** Every line has one job: the preview
+    shows the work, the title or AI line states the outcome, the meta or needs line carries the ask.
+    The same fact (a count, a status, an ask, a name) said in two or more lines of one card, row or
+    region is a defect, even when the wording differs ("N waiting" in a preview, a summary and a
+    badge). Name the lines that repeat and which one keeps the fact. (C9 covers a caption repeated
+    across many items; C22 covers one fact repeated inside one item.)
 
 ## Taste gates (Amendment 4; a part must pass both)
 
