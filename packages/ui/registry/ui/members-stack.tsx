@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-Koea2VsQhsqn8Psw4c9cbQb4D6oTyZjehYm2OteGEQI=
+// @vegastack members-stack@0.168.0 sha256-/2DE2Sq+I77g8ig50zEgW+j/h+VFRw998Q2yBrK6T2E=
 
 "use client";
 
@@ -48,6 +48,14 @@ import {
  * ring in their own hue instead of a dot. Its popover groups them — "Viewing now", then "Viewed"
  * with when each last looked — and ends in the `footer` (Manage access).
  * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * Whether a face shows that its person is here now (the green dot, or the viewer's hue ring).
+ * People only: an agent's presence is its face's own working dot, never a person's green (R14).
+ */
+function here(person: Pick<MembersStackPerson, "active" | "kind">): boolean {
+  return Boolean(person.active) && person.kind !== "agent";
+}
 
 /** The most faces a stack shows before "+N" (M2). */
 const MAX_FACES = 3;
@@ -280,10 +288,13 @@ export function MembersStack({
       {shown.map((person, i) => (
         <span
           key={`${person.id ?? person.name}-${i}`}
-          data-active={viewers && person.active ? "" : undefined}
+          data-active={viewers && here(person) ? "" : undefined}
           className={cn(
             "inline-flex",
             PERSON_AVATAR_STACK_ITEM,
+            // The next face overlaps this one's end side: the here-now dot sits at the bottom-start
+            // corner, so it never lands on the next face's initials.
+            "[&_[data-slot=person-avatar-indicator]]:start-0 [&_[data-slot=person-avatar-indicator]]:end-auto",
             person.kind === "team" ||
               person.kind === "workspace" ||
               person.kind === "project"
@@ -298,7 +309,7 @@ export function MembersStack({
             size="sm"
             className={
               viewers
-                ? person.active
+                ? here(person)
                   ? cn(
                       "ring-[1.5px]",
                       person.hue
@@ -309,7 +320,7 @@ export function MembersStack({
                 : PERSON_AVATAR_STACK_RING
             }
             indicator={
-              person.active && !viewers ? (
+              here(person) && !viewers ? (
                 <span
                   data-slot="members-stack-active"
                   className="size-full rounded-full bg-success"
@@ -364,7 +375,9 @@ export function MembersStack({
         ) : null}
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        // Opens from the stack's start edge, over the column it sits in (a side panel, a row); at
+        // the page bar's end there is no room, and it flips to end-aligned.
+        align="start"
         aria-label={label}
         data-slot="members-stack-popover"
         className="w-64 p-2"

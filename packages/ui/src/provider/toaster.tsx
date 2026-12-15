@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Button } from "@/components/ui/button";
@@ -228,6 +228,7 @@ function ToastPositioner({
     <ToastAnchoredContext.Provider value={true}>
       <ToastPrimitive.Positioner
         data-slot="toast-positioner"
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("z-60", className)}
         {...props}
       />

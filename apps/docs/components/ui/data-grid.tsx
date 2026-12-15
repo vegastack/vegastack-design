@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-mr8hfX3reAPKs8F1NXZ9DHTr3PBSWNXvO2Nadu3i1ds=
+// @vegastack data-grid@0.169.0 sha256-TcK54vZNKRVGt9v1sWFqReQjUl1MIEzracw5H13VUAM=
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { cn, mergeRefs } from "@vegastack/design";
+import { addRowButtonProps } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -346,6 +347,12 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    * @default false
    */
   group?: boolean;
+  /**
+   * What a `group` column's group header shows for a value: a deal stage leads with its
+   * `StageDot` (R17). The header keeps the plain value as the group's id and accessible text.
+   * @default the value as text
+   */
+  groupLabel?: (value: string) => React.ReactNode;
   /**
    * Width in pixels. Declaring it switches the grid to the fixed layout.
    * @default 240 for the primary (first) column, 160 for the others
@@ -1280,7 +1287,7 @@ const ROW_FILL_SLICE_CLASS =
 // hue the neutral hover and selected-row washes never have. (`data-current-cell`, not
 // `data-active-cell`: the tokens' `data-active` custom variant would swallow the latter.)
 const CELL_BASE_CLASS =
-  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--background))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--background))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info";
+  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info";
 /**
  * The header's and the summary row's rules, drawn inside their own cells (an inset shadow).
  * A row border would not
@@ -1305,7 +1312,7 @@ const HEAD_BASE_CLASS =
  * stacking context — the same rounded shape as the rest of the row (POL-13: the pinned column
  * never stays white in a ticked row).
  */
-const FROZEN_CELL_CLASS = "sticky z-10 bg-background";
+const FROZEN_CELL_CLASS = "sticky z-10 bg-(--data-grid-bg)";
 /**
  * The frozen edge's cells while the viewport is scrolled sideways (`data-scrolled-x`): in dark,
  * where a shadow does not read, the edge's divider (`columnLines`) is brighter than the rest.
@@ -1680,6 +1687,9 @@ function GridCellImpl<T>({
       value={persisted}
       label={placed.label}
       editor={shownEditor ?? editor}
+      // A select fills its cell, so every row's chevron sits at the column's end whatever the
+      // value's width ("Won" and "Qualified" share one edge).
+      variant={(shownEditor ?? editor).type === "select" ? "cell" : undefined}
       renderValue={renderValue}
       readOnlyHint={hinted}
       emptyText={untitledLabel ?? ""}
@@ -1792,7 +1802,12 @@ function GridCellImpl<T>({
       {merged && merged.length > 0 ? (
         <span
           data-slot="data-grid-merged"
-          className="mt-0.5 flex min-w-0 flex-col gap-0.5 text-xs text-muted-foreground"
+          className={cn(
+            "mt-0.5 flex min-w-0 flex-col gap-0.5 text-xs text-muted-foreground",
+            // An editable value's display is inset by the editor's padding; the merged lines
+            // start on the same x as the value, not 10px left of it.
+            column.editable && "ps-2.5",
+          )}
         >
           {merged.map((mergedColumn) => (
             // `truncate` used to sit here, and it could not keep the promise: an auto-layout
@@ -2299,7 +2314,7 @@ function GridHeadCellImpl<T>({
               alignClass(align),
               "relative",
               (sortable || column.headerMenu) && "group/sort-head px-0.5",
-              p.offset != null && "sticky z-30 bg-background",
+              p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
             )
           : cn(
@@ -2317,6 +2332,11 @@ function GridHeadCellImpl<T>({
           "flex min-w-0 items-center gap-1",
           align === "end" && "justify-end",
           align === "center" && "justify-center",
+          // An editable column's values sit inside the editor's 10px inset: its name takes the
+          // same inset, so it lines up with them and an end-aligned name keeps clear of the
+          // next column's.
+          column.editable && align === "end" && "pe-2.5",
+          column.editable && align === "start" && "ps-2.5",
         )}
       >
         {openSlot ? (
@@ -2375,7 +2395,7 @@ function GridFooterCellImpl<T>({
     // Every footer cell paints its own background: rows scrolling under the sticky summary
     // row showed through the row group's. Its cells wash on hover, so the row itself stays plain.
     className: cn(
-      "bg-background",
+      "bg-(--data-grid-bg)",
       alignClass(p.column.align),
       p.offset != null && "sticky z-30",
       p.edge && FROZEN_EDGE_CLASS,
@@ -3173,10 +3193,8 @@ function GridBlockFooter({
     >
       {canAdd ? (
         <Button
-          variant="ghost"
-          size="sm"
+          {...addRowButtonProps}
           data-slot="data-grid-new-row"
-          className="text-muted-foreground"
           onClick={onNewRow}
         >
           <Plus aria-hidden />
@@ -3747,7 +3765,12 @@ export function DataGrid<T>({
         const id = String(readValue(groupColumn, row.original) ?? "—");
         const bucket = map.get(id);
         if (bucket) bucket.rows.push(row);
-        else map.set(id, { id, label: id, rows: [row] });
+        else
+          map.set(id, {
+            id,
+            label: groupColumn.groupLabel?.(id) ?? id,
+            rows: [row],
+          });
       }
       sectionList = [...map.values()];
     }
@@ -5101,55 +5124,27 @@ export function DataGrid<T>({
     };
   }, [viewport, frozenPlaced.length, columnVirtualizer]);
 
-  // More columns past the end: a quiet trailing edge shadow on the frame while the viewport can
-  // still scroll sideways (an embedded block's wide table on a phone). The extent is read when the
-  // viewport or its content resizes, the offset once a frame from the column virtualiser — the
-  // scroll handler itself reads no layout, as above.
+  // The frozen edge's strip is exactly as tall as the table, so it ends at the summary row. More
+  // columns past the end are the viewport's own `scroll-fade-e` (LAY-29), so nothing here reads
+  // the scroll offset.
   const [frame, setFrame] = React.useState<HTMLDivElement | null>(null);
   const frozenEdgeRef = React.useRef<HTMLSpanElement>(null);
   const hasFrozen = frozenPlaced.length > 0;
   React.useEffect(() => {
-    if (!viewport || !frame) return;
-    let extent = 0;
-    let more: boolean | null = null;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const offset = Math.abs(
-        columnVirtualizer.scrollOffset ?? viewport.scrollLeft,
-      );
-      const next = extent - offset > 1;
-      if (next !== more) {
-        more = next;
-        frame.toggleAttribute("data-more-x", next);
-      }
-    };
+    if (!viewport || !frame || !hasFrozen) return;
     const measure = () => {
-      extent = viewport.scrollWidth - viewport.clientWidth;
-      // The frozen edge's strip is exactly as tall as the table, so it ends at the summary row.
       const table = viewport.querySelector<HTMLElement>(":scope > table");
       if (table && frozenEdgeRef.current)
         frozenEdgeRef.current.style.height = `${table.getBoundingClientRect().height}px`;
-      update();
-    };
-    const onScroll = () => {
-      if (raf === 0) raf = requestAnimationFrame(update);
     };
     measure();
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measure);
-    observer?.observe(viewport);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
     const observed = viewport.querySelector(":scope > table");
-    if (observed) observer?.observe(observed);
-    viewport.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      observer?.disconnect();
-      viewport.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [viewport, frame, columnVirtualizer, hasFrozen]);
+    if (observed) observer.observe(observed);
+    return () => observer.disconnect();
+  }, [viewport, frame, hasFrozen]);
 
   // ---- render --------------------------------------------------------------
   /** A closed function picker hands focus back to its cell, which roves. */
@@ -5239,7 +5234,9 @@ export function DataGrid<T>({
             api.register(HEADER, SELECT, node)
           }
           onFocus={() => api.focused(HEADER, SELECT)}
-          className={cn(selectOffset != null && "sticky z-30 bg-background")}
+          className={cn(
+            selectOffset != null && "sticky z-30 bg-(--data-grid-bg)",
+          )}
           style={stickyStyle(selectOffset)}
           checked={allSelected}
           indeterminate={indeterminate}
@@ -5286,7 +5283,7 @@ export function DataGrid<T>({
   const summary = summaryRow ? (
     <tfoot
       data-slot="data-grid-summary"
-      className="sticky bottom-0 z-20 bg-background"
+      className="sticky bottom-0 z-20 bg-(--data-grid-bg)"
     >
       <TableRow
         aria-rowindex={footerRowIndex}
@@ -5304,20 +5301,26 @@ export function DataGrid<T>({
             tabIndex={resolved.rowId === FOOTER && tabKey === SELECT ? 0 : -1}
             onFocus={() => api.focused(FOOTER, SELECT)}
             className={cn(
-              "bg-background",
+              "bg-(--data-grid-bg)",
               selectOffset != null && "sticky z-30",
             )}
             style={stickyStyle(selectOffset)}
           />
         ) : null}
         {w.frozen.map(footerCell)}
-        {fixed ? <td aria-hidden="true" className="bg-background p-0" /> : null}
-        {w.center.map(footerCell)}
-        {fixed ? <td aria-hidden="true" className="bg-background p-0" /> : null}
-        {headerTrailing ? (
-          <td aria-hidden="true" className="bg-background p-0" />
+        {fixed ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
         ) : null}
-        {fixed ? <td aria-hidden="true" className="bg-background p-0" /> : null}
+        {w.center.map(footerCell)}
+        {fixed ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
+        ) : null}
+        {headerTrailing ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
+        ) : null}
+        {fixed ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
+        ) : null}
       </TableRow>
     </tfoot>
   ) : null;
@@ -5394,7 +5397,7 @@ export function DataGrid<T>({
           <thead
             data-slot="table-header"
             className={cn(
-              (bounded || fixed) && "sticky top-0 z-20 bg-background",
+              (bounded || fixed) && "sticky top-0 z-20 bg-(--data-grid-bg)",
             )}
           >
             {headerRow}
@@ -5534,8 +5537,9 @@ export function DataGrid<T>({
     "data-slot": "grid-viewport",
     className: cn(
       // `overscroll-x-contain`: a sideways pan that reaches the end stops there instead of moving
-      // the page (vertical pans still reach it).
-      "relative overflow-auto overscroll-x-contain",
+      // the page (vertical pans still reach it). LAY-29: columns past the end fade at that edge,
+      // the summary row's values included, only while more is past it.
+      "relative overflow-auto overscroll-x-contain scroll-fade-e",
       maxHeight != null && "max-h-[calc(var(--data-grid-max-height))]",
       // Filling: as tall as the room, however few the rows.
       fill && maxHeight != null && "min-h-[calc(var(--data-grid-max-height))]",
@@ -5569,7 +5573,11 @@ export function DataGrid<T>({
         // (an ActionBar at z-10) and must paint over every grid layer. The isolation lives on
         // the viewport frame, round the layers it contains (P-71 #1).
         className={cn(
-          "flex w-full min-w-0 flex-col",
+          // `--data-grid-bg`: the opaque fill of every sticky layer (frozen columns, header, footer,
+          // gutters) and of the cells a range tints. It is the page by default; a grid set on a
+          // card passes the card (`[--data-grid-bg:var(--card)]`), so the frozen parts never read
+          // as a second tone over the rows (C23).
+          "flex w-full min-w-0 flex-col [--data-grid-bg:var(--background)]",
           // Filling by layout: the grid takes what its flex-column parent leaves.
           flexFill && !cardMode && "flex-1",
           // Embedded: one framed block — header, rows and footer ruled from each other.
@@ -5735,12 +5743,6 @@ export function DataGrid<T>({
             ) : (
               <div {...viewportProps}>{viewportInner}</div>
             )}
-            {/* More columns past the end: a quiet edge shadow, like the frozen edge's. */}
-            <span
-              aria-hidden
-              data-slot="data-grid-more-x"
-              className="pointer-events-none absolute inset-y-0 end-0 z-30 w-3 bg-linear-to-l from-foreground/10 to-transparent opacity-0 transition-opacity duration-fast in-data-more-x:opacity-100 rtl:bg-linear-to-r"
-            />
           </div>
         )}
 

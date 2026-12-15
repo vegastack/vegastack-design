@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.166.1 sha256-geiHyI6MpVPFPQFGX9E1Ui4FOq8EEuY0nDDrHGYevYk=
+// @vegastack recent-strip@0.166.1 sha256-TgFJtdpi/LuyQoxq1J1TRqd1FAWT+pE2Lt94s3SUsd4=
 
 "use client";
 
@@ -424,7 +424,7 @@ function RecentStripSkeleton({ count }: { count: number }) {
     <div
       data-slot="recent-strip-skeleton"
       aria-hidden="true"
-      className="flex min-w-0 shrink-0 gap-2 overflow-hidden"
+      className="relative flex min-w-0 shrink-0 scroll-fade-x gap-2 overflow-hidden"
     >
       {Array.from({ length: count }, (_, index) => (
         <div

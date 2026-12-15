@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE=
+// @vegastack comments@0.166.1 sha256-2BwOZNHDEYyIcTzdhNMyrabRav3kKkcOzQ0vhQsEmgM=
 
 "use client";
 
@@ -33,6 +33,7 @@ import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +46,7 @@ import {
   type MarkdownViewProps,
 } from "@/components/ui/markdown-view";
 import {
+  AgentFaceStateProvider,
   PersonAvatar,
   PersonBadge,
   type Person,
@@ -123,8 +125,9 @@ export interface CommentData {
    */
   agentWritten?: boolean;
   /**
-   * `question` — an agent's question waiting on the viewer: an amber bar at the row's start and a
-   * "Needs your reply" label after the name, with the `choices` under the body. Set it back to
+   * `question` — an agent's question waiting on the viewer: a ✋ and "Needs your reply" in the
+   * body ink after the name (the person's turn, never amber: COL-25), with the `choices` under
+   * the body. Set it back to
    * `default` once answered. @default "default"
    */
   tone?: "default" | "question";
@@ -337,6 +340,13 @@ export interface CommentItemProps {
 }
 
 /**
+ * True inside a thread card or a replies list: there a comment is a row of that card, not a
+ * resting surface of its own, so it draws no surface edge (BRD-14) — the edge would read as a
+ * second box inside the card and double every hairline between rows.
+ */
+const CommentRowContext = React.createContext(false);
+
+/**
  * `CommentItem` — one comment: a header row (avatar, name and badge, relative time, "(edited)")
  * with hover actions at its end (✓ Resolve with `onResolve`, add reaction, and a ⋯ menu — Reply on
  * a touch screen, Copy link, Copy text, Edit, Delete — for what the viewer may do), then the
@@ -382,6 +392,7 @@ export function CommentItem({
   const [editingState, setEditingState] = React.useState(editingProp ?? false);
   // A visitor's comment (guest mode) is never edited, replied to or copied as Markdown.
   const guest = comment.guest === true;
+  const asRow = React.useContext(CommentRowContext);
   const canEditThis =
     !!onEdit && !!comment.canEdit && !comment.deleted && !guest;
   const editingRequested = onEditingChange ? !!editingProp : editingState;
@@ -511,10 +522,10 @@ export function CommentItem({
       data-agent={agent ? "" : undefined}
       data-tone={question ? "question" : undefined}
       data-guest={guest ? "" : undefined}
-      data-surface=""
+      data-surface={asRow ? undefined : ""}
       className={cn(
-        // On its own (a `CommentList`), a comment is a resting card: one tone off the page, no
-        // border (BRD-14; `data-surface` draws its edge in forced colours). Inside a thread or a
+        // On its own (a `CommentList`), a comment is a resting card: one tone off the page and its
+        // surface edge (BRD-14). Inside a thread or a
         // replies list it is a row of that card, split from the row above by a hairline
         // (`comment-replies` / `CommentThread`). Only a `#comment-<id>` highlight tints a row.
         "flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface",
@@ -525,31 +536,38 @@ export function CommentItem({
       <div
         data-slot="comment-card"
         data-highlighted={highlighted ? "" : undefined}
-        // 16px in from the card's sides, 12px above and below. An agent's comment has a violet
-        // bar at its start, a question an amber one — on this row only, never on its replies.
-        className={cn(
-          "group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover",
-          (agent || question) &&
-            "relative before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full",
-          question ? "before:bg-warning" : agent && "before:bg-tag-purple",
-        )}
+        // 16px in from the card's sides, 12px above and below. An agent's comment is marked by its
+        // face and "for Manoj" alone: no bar or stripe (R14), and a question's ✋ and words are its
+        // one mark (C28).
+        className="group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover"
       >
         <div
           data-slot="comment-header"
-          className="flex min-h-6 min-w-0 items-center gap-2"
+          // Pinned to the first line: when the badge and time wrap under the name, the avatar and
+          // the actions stay level with the name (C1), not centred on the two-line block. The avatar
+          // (20px, an agent's face 24px) is centred in a box the height of the name's 24px line.
+          className="flex min-h-6 min-w-0 items-start gap-2"
         >
-          <PersonAvatar person={author} className={AVATAR} />
-          <span className="flex min-w-0 flex-1 items-center gap-x-2">
+          <span
+            data-slot="comment-avatar"
+            className="flex h-6 shrink-0 items-center"
+          >
+            <PersonAvatar person={author} className={AVATAR} />
+          </span>
+          {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
+              don't fit beside it; the name ends in an ellipsis only when it alone is wider than the row. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <PersonName
               person={author}
-              className="-my-0.5 truncate py-1 text-sm font-medium text-foreground"
+              className="-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
             {question ? (
               <span
                 data-slot="comment-question"
-                className="shrink-0 rounded-chip bg-warning/10 px-1.5 text-xs font-medium whitespace-nowrap text-warning-text"
+                className="flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-foreground"
               >
+                <StatusGlyph status="needs-you" size={14} label={null} />
                 Needs your reply
               </span>
             ) : null}
@@ -876,7 +894,9 @@ export function CommentItem({
           className="flex flex-col divide-y divide-border/50 border-t border-border/50"
           aria-label="Replies"
         >
-          {replies}
+          <CommentRowContext.Provider value>
+            {replies}
+          </CommentRowContext.Provider>
         </ul>
       ) : null}
     </li>
@@ -1863,7 +1883,11 @@ export function CommentComposer({
 
 /** Props for `CommentWorkingRow`. */
 export interface CommentWorkingRowProps extends React.ComponentPropsWithRef<"div"> {
-  /** Who is answering: their avatar, `size="xs"` so the text lines up with the comments'. @default undefined */
+  /**
+   * Who is answering: their avatar, `size="xs"` so the text lines up with the comments'. An agent's
+   * face shows the row's state (working: its presence dot; error: couldn't finish) unless the
+   * avatar passes its own `faceState`. @default undefined
+   */
   avatar?: React.ReactNode;
   /**
    * `working` — a spinner after the text. `error` — it couldn't finish: an alert icon, and the text
@@ -1927,7 +1951,13 @@ export function CommentWorkingRow({
       {...props}
     >
       {avatar ? (
-        <span className="inline-flex h-6 shrink-0 items-center">{avatar}</span>
+        <span className="inline-flex h-6 shrink-0 items-center">
+          <AgentFaceStateProvider
+            state={status === "error" ? "failed" : "working"}
+          >
+            {avatar}
+          </AgentFaceStateProvider>
+        </span>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-2 gap-y-1">
         <span className="min-h-6 min-w-0 flex-1 basis-40 py-0.5 wrap-anywhere">
@@ -2535,19 +2565,29 @@ export function CommentThread({
             {resolved && resolvedLine ? (
               <p
                 data-slot="comment-thread-resolved"
-                className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
+                className="mt-1 text-xs text-muted-foreground"
               >
-                <Check aria-hidden className="size-3.5" />
-                {resolved.by ? (
-                  <>
-                    Resolved by {resolved.by.name}
-                    <PersonBadge badge={resolved.by.badge} />
-                  </>
-                ) : (
-                  "Resolved"
-                )}
-                <span aria-hidden>·</span>
-                <RelativeTime date={resolved.at} now={now} />
+                {/* One sentence that wraps at its words; the badge, dot and time travel with the
+                    name, so a wrap never strands "Inactive ·" or the time on a line of its own. */}
+                <Check
+                  aria-hidden
+                  className="me-1 inline-block size-3.5 align-middle"
+                />
+                {resolved.by ? `Resolved by ${resolved.by.name}` : "Resolved"}
+                {"\u00a0"}
+                <span className="whitespace-nowrap">
+                  {resolved.by?.badge ? (
+                    <>
+                      <PersonBadge badge={resolved.by.badge} />{" "}
+                    </>
+                  ) : null}
+                  <span aria-hidden>·</span>{" "}
+                  <RelativeTime
+                    date={resolved.at}
+                    now={now}
+                    className="justify-start"
+                  />
+                </span>
               </p>
             ) : null}
           </div>
@@ -2565,31 +2605,33 @@ export function CommentThread({
       ) : null}
       {folded ? null : (
         <ul data-slot="comment-thread-comments" className="flex flex-col">
-          {item(root, true)}
-          {hiddenCount > 0 || (collapsed && thread.replies.length > 0) ? (
-            <RepliesToggle onClick={collapsed ? onExpand : onShowReplies}>
-              {collapsed
-                ? replyCount(thread.replies.length + hiddenReplies)
-                : `Show ${hiddenCount} more ${hiddenCount === 1 ? "reply" : "replies"}`}
-            </RepliesToggle>
-          ) : !collapsed && onHideReplies ? (
-            <RepliesToggle expanded onClick={onHideReplies}>
-              Show less
-            </RepliesToggle>
-          ) : null}
-          {shown.map((comment, i) => item(comment, false, i > 0))}
-          {working ? (
-            <li
-              data-slot="comment-thread-working"
-              className={
-                shown.length > 0
-                  ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
-                  : "border-t border-border/50"
-              }
-            >
-              {working}
-            </li>
-          ) : null}
+          <CommentRowContext.Provider value>
+            {item(root, true)}
+            {hiddenCount > 0 || (collapsed && thread.replies.length > 0) ? (
+              <RepliesToggle onClick={collapsed ? onExpand : onShowReplies}>
+                {collapsed
+                  ? replyCount(thread.replies.length + hiddenReplies)
+                  : `Show ${hiddenCount} more ${hiddenCount === 1 ? "reply" : "replies"}`}
+              </RepliesToggle>
+            ) : !collapsed && onHideReplies ? (
+              <RepliesToggle expanded onClick={onHideReplies}>
+                Show less
+              </RepliesToggle>
+            ) : null}
+            {shown.map((comment, i) => item(comment, false, i > 0))}
+            {working ? (
+              <li
+                data-slot="comment-thread-working"
+                className={
+                  shown.length > 0
+                    ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
+                    : "border-t border-border/50"
+                }
+              >
+                {working}
+              </li>
+            ) : null}
+          </CommentRowContext.Provider>
         </ul>
       )}
       {showReplyRow ? (

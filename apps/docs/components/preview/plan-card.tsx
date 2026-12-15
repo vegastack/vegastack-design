@@ -79,6 +79,12 @@ const LONG: PlanSpec = {
     { text: "Renew the dashboard seat", effect: "spend", touches: "$12" },
     { text: "Post the wrap-up in #launch", effect: "send", touches: "#launch" },
   ],
+  assumptions: ["Done means closed on the launch board, not just merged."],
+  outOfScope: [
+    "Touch tasks outside the launch board",
+    "Change the launch date",
+  ],
+  willAsk: "The email to 8 people, the post to #launch and the $12 seat",
   risk: "high",
   riskReason: "removes files, emails 8 people and spends money",
 };

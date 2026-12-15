@@ -210,7 +210,7 @@
       "components": [0.985, 0, 0],
       "alpha": 0.37
     },
-    "$description": "FOC-17: the dark half of the control boundary — at least 3:1 on canvas, surface, raised and muted."
+    "$description": "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) \u2014 at least 3:1 on canvas, surface, raised and muted. The off switch wears it as an outline on a bare track, not a fill, so it stands 5:1 from on's light fill."
   },
   "ring": {
     "$type": "color",
@@ -346,6 +346,14 @@
       "alpha": 0.07
     }
   },
+  "strength-track": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.985, 0, 0],
+      "alpha": 0.22
+    }
+  },
   "chat-card": {
     "$type": "color",
     "$value": {
@@ -391,18 +399,18 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.985, 0, 0],
-      "alpha": 0.44
+      "alpha": 0.25
     },
-    "$description": "FOC-16: the dark half of text entry's hover border (4.00\u20134.25:1 on the page; FOC-17 raised the rest step to 3:1)."
+    "$description": "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
   },
   "input-focus": {
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
       "components": [0.985, 0, 0],
-      "alpha": 0.52
+      "alpha": 0.37
     },
-    "$description": "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): the dark half of text entry's focus border \u2014 the same three steps as light (rest `control-boundary`, hover 4.00\u20134.25:1, focus 5.00\u20135.50:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
+    "$description": "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): the dark half of text entry's focus border \u2014 the same three steps as light (rest `border`, hover 2.10:1, focus 3.16\u20133.36:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
   },
   "readonly": {
     "$type": "color",
@@ -424,7 +432,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.696, 0.17, 162.48],
+      "components": [0.74, 0.13, 185],
       "alpha": 1
     }
   },
@@ -432,7 +440,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.769, 0.188, 70.08],
+      "components": [0.82, 0.12, 220],
       "alpha": 1
     }
   },
@@ -456,7 +464,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.69, 0.21, 25],
+      "components": [0.58, 0.19, 27],
       "alpha": 1
     }
   },
@@ -464,7 +472,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.72, 0.15, 103.9],
+      "components": [0.72, 0.17, 315],
       "alpha": 1
     }
   },
@@ -472,7 +480,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.72, 0.13, 256],
+      "components": [0.66, 0.2, 350],
       "alpha": 1
     }
   },
@@ -719,7 +727,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.72, 0.15, 117],
+      "components": [0.78, 0.19, 128],
       "alpha": 1
     }
   },
@@ -727,7 +735,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.275, 0.05, 117],
+      "components": [0.275, 0.05, 128],
       "alpha": 1
     }
   },
@@ -735,7 +743,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.75, 0.13, 117],
+      "components": [0.8, 0.17, 128],
       "alpha": 1
     }
   },
@@ -966,54 +974,6 @@
       "colorSpace": "oklch",
       "components": [0.165, 0, 0],
       "alpha": 1
-    }
-  },
-  "check-in-from": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.252, 0.05, 292.6],
-      "alpha": 1
-    }
-  },
-  "check-in-via": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.301, 0.079, 291.1],
-      "alpha": 1
-    }
-  },
-  "check-in-to": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.376, 0.126, 290.2],
-      "alpha": 1
-    }
-  },
-  "check-in-foreground": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [1, 0, 0],
-      "alpha": 1
-    }
-  },
-  "check-in-muted-foreground": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.906, 0.049, 295.6],
-      "alpha": 1
-    }
-  },
-  "check-in-border": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.7, 0.15, 293],
-      "alpha": 0.26
     }
   },
   "face-blue-a": {

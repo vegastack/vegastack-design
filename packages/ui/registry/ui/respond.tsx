@@ -1,4 +1,4 @@
-// @vegastack respond@0.166.1 sha256-dsm8wEgA35GLr20uT6x9I4W1h3KAk9/emdysFzZPVkc=
+// @vegastack respond@0.166.1 sha256-ToBsNV8QadDYW7GJYUhJsd6l3EdFAJpEDOBYHA6jcT4=
 
 "use client";
 
@@ -751,9 +751,13 @@ export function RespondMenu({
 
   const errorLine =
     !step && answering.message ? (
+      // Starts where the answers' words do: a menu item's 8px, a sheet row's 12px.
       <p
         role="alert"
-        className="px-2 pt-1 pb-1.5 text-xs text-destructive-text"
+        className={cn(
+          "pt-1 pb-1.5 text-xs text-destructive-text",
+          phone ? "px-3" : "px-2",
+        )}
       >
         {answering.message}
       </p>

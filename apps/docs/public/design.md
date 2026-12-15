@@ -14,20 +14,20 @@ generated:
       sha256: "6ecea2bf4a2bf6783d1f53da37057218b37d209be9d7aa6d69b569c813fd24d8"
     config:
       path: "tooling/design-md.config.mjs"
-      bytes: 3340
-      sha256: "c2b4f3eb8e64d0dc95cba9e6275edcf81233dfd94fd99428108978a9fe186431"
+      bytes: 3330
+      sha256: "c46b2b0291b87e18f0a06e1297be7dc8c66b71718a8cbe5e6a3f8d29a4742b34"
     primitives:
       path: "packages/design-tokens/tokens/primitives.tokens.json"
       bytes: 3105
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71302
-      sha256: "7b549568569ee79c6a4d075b418aeac0868067d0d74e527e45c00bd3833387a0"
+      bytes: 70200
+      sha256: "7eede196ad9fea6392d60e7b2a0138f423403e2c7b6d842211a95949789a1027"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36051
-      sha256: "94d9282928de1346d743e80724ec72622822e6a525ea39225e87f7521e0d3e48"
+      bytes: 35388
+      sha256: "13fecf7d1562363989c5e03e0453cd9b0767967d8192aebf4442cce8492d16c5"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -75,7 +75,7 @@ themes:
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-3:
       type: "color"
-      value: "oklch(0.398 0.07 227.39)"
+      value: "oklch(0.62 0.13 235)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-4:
       type: "color"
@@ -91,11 +91,11 @@ themes:
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-7:
       type: "color"
-      value: "oklch(0.598 0.127 104.2)"
+      value: "oklch(0.56 0.2 315)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-8:
       type: "color"
-      value: "oklch(0.531 0.182 256)"
+      value: "oklch(0.5 0.19 350)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-div-1:
       type: "color"
@@ -177,34 +177,10 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: a done or success check. The ink `primary` had before accents; no accent ever changes it."
-    check-in-border:
-      type: "color"
-      value: "oklch(0.53 0.21 293 / 0.18)"
-      description: "COL-28: the Check-in card's edge."
-    check-in-foreground:
-      type: "color"
-      value: "oklch(0.252 0.05 292.6)"
-      description: "COL-28: text on the Check-in gradient."
-    check-in-from:
-      type: "color"
-      value: "oklch(0.96 0.022 297.4)"
-      description: "COL-28 (ours): the first stop of the Check-in card's gradient (about #f3efff in light, #231d38 in dark). Read the gradient as `bg-check-in`, never a stop on its own; only the Check-in card on Home uses it."
-    check-in-muted-foreground:
-      type: "color"
-      value: "oklch(0.408 0.094 291.4)"
-      description: "COL-28: secondary text on the Check-in gradient."
-    check-in-to:
-      type: "color"
-      value: "oklch(0.843 0.084 295.2)"
-      description: "COL-28: the gradient's last stop."
-    check-in-via:
-      type: "color"
-      value: "oklch(0.906 0.049 295.6)"
-      description: "COL-28: the gradient's middle stop, at 58%."
     control-boundary:
       type: "color"
       value: "oklch(0.145 0 0 / 0.46)"
-      description: "FOC-17 (ours, Regent coordinator 2026-12-15, WCAG 1.4.11): the resting boundary of every control whose edge identifies it or its state — text entry and its field groups, select and combobox triggers, the unchecked checkbox and radio, the off switch track, an unselected choice card. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1)."
+      description: "FOC-17 (ours, Regent coordinator 2026-12-15, amended the same day; WCAG 1.4.11): the boundary of a control whose edge is its sole cue — the unchecked checkbox and radio (and the checkbox look in searchable-select and questionnaire), the off switch track. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1). Fields rest on `border`: their fill, content and chevron identify them."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -556,15 +532,15 @@ themes:
     input:
       type: "color"
       value: "oklch(0.88 0 0)"
-      description: "FOC-14 (ours, 2026-11-17): a text field's resting border, the first of three even steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page), so focus reads as the next step rather than a jump from a pale field. Was `neutral.200` (1.26:1). Also the unchecked Switch track and ButtonGroup separators."
+      description: "The fill of `bg-input/*` washes (a disabled field, dark mode's field tint) and ButtonGroup separators. A field's resting edge is `border` (FOC-17 amended 2026-12-15), stepping to `input-hover` and `input-focus`."
     input-focus:
       type: "color"
-      value: "oklch(0.145 0 0 / 0.58)"
-      description: "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): text entry's focus border, the top of its three steps (rest `control-boundary` 3.21–3.26:1, hover 3.89–3.97:1, focus 4.76–4.89:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
+      value: "oklch(0.145 0 0 / 0.46)"
+      description: "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): text entry's focus border, the top of its three steps (rest `border`, hover 2.10:1, focus 3.21–3.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
     input-hover:
       type: "color"
-      value: "oklch(0.145 0 0 / 0.52)"
-      description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `control-boundary` at rest and `input-focus` (3.89–3.97:1 on the page; FOC-17 raised the rest step to 3:1)."
+      value: "oklch(0.145 0 0 / 0.31)"
+      description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -809,7 +785,11 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.145 0 0 / 0.06)"
-      description: "COL-24: inner tiles (an icon tile in a row, a count chip) — translucent, so a tile stays one step above its row in every row state and never inverts on hover."
+      description: "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) — translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
+    strength-track:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.22)"
+      description: "R16 (operator 15-12-2026): the empty bars of StrengthBars — the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
     success:
       type: "color"
       value: "oklch(0.53 0.15 150)"
@@ -867,13 +847,13 @@ themes:
       value: "oklch(0.51 0.14 150)"
     tag-lime:
       type: "color"
-      value: "oklch(0.6 0.13 117)"
+      value: "oklch(0.63 0.16 128)"
     tag-lime-subtle:
       type: "color"
-      value: "oklch(0.955 0.028 117)"
+      value: "oklch(0.955 0.035 128)"
     tag-lime-text:
       type: "color"
-      value: "oklch(0.51 0.11 117)"
+      value: "oklch(0.51 0.13 128)"
     tag-magenta:
       type: "color"
       value: "oklch(0.6 0.16 323)"
@@ -979,10 +959,10 @@ themes:
       value: "oklch(0.623 0.214 259.81)"
     chart-2:
       type: "color"
-      value: "oklch(0.696 0.17 162.48)"
+      value: "oklch(0.74 0.13 185)"
     chart-3:
       type: "color"
-      value: "oklch(0.769 0.188 70.08)"
+      value: "oklch(0.82 0.12 220)"
     chart-4:
       type: "color"
       value: "oklch(0.75 0.183 55.93)"
@@ -991,13 +971,13 @@ themes:
       value: "oklch(0.645 0.246 16.44)"
     chart-6:
       type: "color"
-      value: "oklch(0.69 0.21 25)"
+      value: "oklch(0.58 0.19 27)"
     chart-7:
       type: "color"
-      value: "oklch(0.72 0.15 103.9)"
+      value: "oklch(0.72 0.17 315)"
     chart-8:
       type: "color"
-      value: "oklch(0.72 0.13 256)"
+      value: "oklch(0.66 0.2 350)"
     chart-div-1:
       type: "color"
       value: "oklch(0.622 0.161 255.05)"
@@ -1075,28 +1055,10 @@ themes:
     check:
       type: "color"
       value: "oklch(0.922 0 0)"
-    check-in-border:
-      type: "color"
-      value: "oklch(0.7 0.15 293 / 0.26)"
-    check-in-foreground:
-      type: "color"
-      value: "oklch(1 0 0)"
-    check-in-from:
-      type: "color"
-      value: "oklch(0.252 0.05 292.6)"
-    check-in-muted-foreground:
-      type: "color"
-      value: "oklch(0.906 0.049 295.6)"
-    check-in-to:
-      type: "color"
-      value: "oklch(0.376 0.126 290.2)"
-    check-in-via:
-      type: "color"
-      value: "oklch(0.301 0.079 291.1)"
     control-boundary:
       type: "color"
       value: "oklch(0.985 0 0 / 0.37)"
-      description: "FOC-17: the dark half of the control boundary — at least 3:1 on canvas, surface, raised and muted."
+      description: "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) — at least 3:1 on canvas, surface, raised and muted. The off switch wears it as an outline on a bare track, not a fill, so it stands 5:1 from on's light fill."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -1441,12 +1403,12 @@ themes:
       value: "oklch(1 0 0 / 0.15)"
     input-focus:
       type: "color"
-      value: "oklch(0.985 0 0 / 0.52)"
-      description: "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): the dark half of text entry's focus border — the same three steps as light (rest `control-boundary`, hover 4.00–4.25:1, focus 5.00–5.50:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
+      value: "oklch(0.985 0 0 / 0.37)"
+      description: "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): the dark half of text entry's focus border — the same three steps as light (rest `border`, hover 2.10:1, focus 3.16–3.36:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
     input-hover:
       type: "color"
-      value: "oklch(0.985 0 0 / 0.44)"
-      description: "FOC-16: the dark half of text entry's hover border (4.00–4.25:1 on the page; FOC-17 raised the rest step to 3:1)."
+      value: "oklch(0.985 0 0 / 0.25)"
+      description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"
@@ -1670,6 +1632,9 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.985 0 0 / 0.07)"
+    strength-track:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.22)"
     success:
       type: "color"
       value: "oklch(0.72 0.17 150)"
@@ -1724,13 +1689,13 @@ themes:
       value: "oklch(0.75 0.13 150)"
     tag-lime:
       type: "color"
-      value: "oklch(0.72 0.15 117)"
+      value: "oklch(0.78 0.19 128)"
     tag-lime-subtle:
       type: "color"
-      value: "oklch(0.275 0.05 117)"
+      value: "oklch(0.275 0.05 128)"
     tag-lime-text:
       type: "color"
-      value: "oklch(0.75 0.13 117)"
+      value: "oklch(0.8 0.17 128)"
     tag-magenta:
       type: "color"
       value: "oklch(0.72 0.15 323)"
@@ -1822,7 +1787,7 @@ recipes:
   input:
     background: "transparent"
     foreground: "{foreground}"
-    border: "{control-boundary}"
+    border: "{border}"
     hoverBorder: "{input-hover}"
     focusBorder: "{input-focus}"
     readOnly: "{readonly}, transparent border"
@@ -1948,8 +1913,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 283 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 178 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 296 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 191 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2160,7 +2125,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
 - **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — no serif since R3 (2026-12-15):
-  the AI-written opening reads in body text (16/24), a thought a step up; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
+  the AI-written opening reads in body text (16/24), a thought a step up; the Check-in card is a tile on the normal surface tone with ink text, no gradient and no agent violet (R14, 2026-12-15); Your work is one
   list with one card open, so Your work shows one filled answer button at a time. The frame reads its own width (a container
   query): two columns with a right column that stays over 860px, one column below.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant
@@ -2184,6 +2149,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   stock (TYP-1): 15px would be a new size, an MK decision. A citation is a numbered pill on the
   text's middle line, never a superscript; adjacent markers group into one pill ("1 +2"), and a
   click opens its card, never the page.
+- **Who is speaking** (API-52, operator 16-12-2026: "Clearly distinct") — in a conversation the
+  person's own message is a filled bubble (`MessageBubble`), the agent's reply is plain text with no
+  bubble, and a system note is one small muted centred line (`MessageSystemNote`). `Bubble` has no
+  `secondary` or `tinted` variant.
 - **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
   `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
   `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
@@ -2379,7 +2348,7 @@ line when its file is next touched, never in a drive-by rename.
 | Default copy            | Every rendered string is an overridable `<action>Label` (or `…Message`) prop with a sentence-case default; a `labels` object only past about six strings. Progress text and search placeholders end with the ellipsis character; a one-line state has no full stop.                                                                                                                                                      |
 | Settled value           | `onValueCommitted` — Base UI's word.                                                                                                                                                                                                                                                                                                                                                                                     |
 | Counts in controls      | The visible count plus an `sr-only` suffix inside the control's accessible name; the visual badge is `aria-hidden`. A new prop that supplies the host noun is `countLabel?: (n) => string` (or `badgeLabel` for a fixed string). A `Badge` shows a count only for unread or attention.                                                                                                                                   |
-| Headings                | Page: `font-heading text-page-title font-semibold` (26/600, TYP-21), through `PageHeader`. Section `h2`: `font-heading text-base font-medium` (a plain `h2` with those utilities, or `CardTitle`; the `SettingsSection` title is the same size and weight). Group label: `text-xs font-medium text-muted-foreground` (table section rows, Board lanes).                                                                  |
+| Headings                | Page: `font-heading text-page-title` (26/600, TYP-21), through `PageHeader`. Section `h2`: `font-heading text-base font-medium` (a plain `h2` with those utilities, or `CardTitle`; the `SettingsSection` title is the same size and weight). Group label: `text-xs font-medium text-muted-foreground` (table section rows, Board lanes).                                                                                |
 | Numbers                 | Counts, dates, amounts and quantities are the regular font with `tabular-nums`; `font-mono` is for code and identifiers only (TYP-10).                                                                                                                                                                                                                                                                                   |
 | Announcements           | `useAnnouncer` for events; the engine's own region where it ships one (Base UI's `Combobox.Status`, the toast viewport); a persistent status that is the component's own content may be `role="status"`.                                                                                                                                                                                                                 |
 | Slots                   | `data-slot` on every part, prefixed with the exported component's kebab-case name; a container-query name is the slot name.                                                                                                                                                                                                                                                                                              |
@@ -2450,15 +2419,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                              | token (light / dark)                                                                                                                                                               | how a part gets it                                                                           |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| hover                              | `--state-hover` (5% / 4% foreground)                                                                                                                                               | `state-layer` (a background image over any rest fill)                                        |
-| pressed                            | `--state-pressed` (10% / 9%)                                                                                                                                                       | `state-layer`, on `:active`                                                                  |
-| selected · current · open          | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                       | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)   | `--state-hover`                                                                                                                                                                    | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                     | `--state-focus` (info hue, 18% / 24%)                                                                                                                                              | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip) | `--state-tile` (6% / 7%)                                                                                                                                                           | `bg-state-tile` — it composes with the row, so it stays one step above it in every state     |
-| text entry                         | `--control-boundary` (3:1, FOC-17) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                                                                  | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
+| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
+| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
+| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
@@ -2470,7 +2439,9 @@ amended 2026-12-01).
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
 Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
 (`text-check`: a near-black circle-check in light, a near-white one in dark) and never green; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
-always with words; ⚠ (needs you, partial, a cost warning) is `warning-text` as a glyph only.
+always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
+person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
+(COL-25, amended 2026-12-15).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
 and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
@@ -2669,8 +2640,9 @@ message lifts with `motion-send`; route changes use React's `<ViewTransition>` w
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
 properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —
 `text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. One named step
-sits on top of it (TYP-21): `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a
-page's title (`PageHeader` wears it) and of nothing else (Regent UI ground rules T1, 2026-11-18).
+sits on top of it (TYP-21): `text-page-title`, 26/32/600 at the heading tier's −0.04em, the size and weight of a
+page's title (`PageHeader` and `RecordHeader` wear it) and of nothing else (Regent UI ground rules T1, 2026-11-18;
+the role carries its weight since polish Phase A, so no title needs `font-semibold` beside it).
 TYP-22 (2026-12-15) adds the voices: `text-reading-title` (Geist Serif 32/40) for a Library page's
 title in its reading view and a generated report; `prose-reading` (16/1.65 in the 720px measure)
 for long-form reading; and `font-pixel` (Geist Pixel) for agents working and thinking, dot-matrix

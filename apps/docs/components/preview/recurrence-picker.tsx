@@ -248,7 +248,7 @@ function RepeatPopover({
           <Button
             variant="ghost"
             size="sm"
-            className="-ms-2 font-normal data-[empty]:text-muted-foreground"
+            className="-my-1 -ms-2.5 text-sm font-normal data-[empty]:text-muted-foreground"
             data-empty={value ? undefined : ""}
           >
             {summary}
@@ -329,51 +329,58 @@ function CreateFields() {
     { value: "1w", label: "1 week before" },
   ];
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3">
-      <Label id="create-each" className="h-8 text-muted-foreground">
-        Create each task
-      </Label>
-      <Select
-        items={leads}
-        value={lead}
-        onValueChange={(next) => setLead(next as string)}
-      >
-        <SelectTrigger aria-labelledby="create-each" className="w-fit min-w-0">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {leads.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <span
-        id="create-next"
-        className="flex h-8 items-center text-sm leading-none font-medium text-muted-foreground"
-      >
-        Create the next one
-      </span>
-      <RadioGroup
-        aria-labelledby="create-next"
-        value={mode}
-        onValueChange={(next) => setMode(next as string)}
-        className="gap-2"
-      >
-        <div className="flex min-h-8 items-center gap-2.5">
-          <RadioGroupItem id="create-schedule" value="schedule" />
-          <Label htmlFor="create-schedule" className="font-normal">
-            On schedule
-          </Label>
-        </div>
-        <div className="flex min-h-8 items-center gap-2.5">
-          <RadioGroupItem id="create-done" value="done" />
-          <Label htmlFor="create-done" className="font-normal">
-            When this one is done
-          </Label>
-        </div>
-      </RadioGroup>
+    // Label beside its field where the panel has room; above it in a phone-width panel, like
+    // Every / On / Ends above — so the select keeps its whole value instead of running past the card.
+    <div className="@container">
+      <div className="grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @xs:grid-cols-[auto_minmax(0,1fr)] @xs:gap-y-3">
+        <Label id="create-each" className="text-muted-foreground @xs:h-8">
+          Create each task
+        </Label>
+        <Select
+          items={leads}
+          value={lead}
+          onValueChange={(next) => setLead(next as string)}
+        >
+          <SelectTrigger
+            aria-labelledby="create-each"
+            className="w-fit max-w-full"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {leads.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span
+          id="create-next"
+          className="mt-1.5 flex items-center text-sm leading-none font-medium text-muted-foreground @xs:mt-0 @xs:h-8"
+        >
+          Create the next one
+        </span>
+        <RadioGroup
+          aria-labelledby="create-next"
+          value={mode}
+          onValueChange={(next) => setMode(next as string)}
+          className="gap-2"
+        >
+          <div className="flex min-h-8 items-center gap-2.5">
+            <RadioGroupItem id="create-schedule" value="schedule" />
+            <Label htmlFor="create-schedule" className="font-normal">
+              On schedule
+            </Label>
+          </div>
+          <div className="flex min-h-8 items-center gap-2.5">
+            <RadioGroupItem id="create-done" value="done" />
+            <Label htmlFor="create-done" className="font-normal">
+              When this one is done
+            </Label>
+          </div>
+        </RadioGroup>
+      </div>
     </div>
   );
 }

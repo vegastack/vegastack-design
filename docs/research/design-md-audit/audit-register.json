@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "cb0465b6455ddb7688c4336ddfc97e8042b939e344b5e5556999d9b93af41619",
+  "contractSha256": "3c6a8a4a505ce95cd3d5cee7f8fe3744eba9cad9f5fb4c7eefd0f487874e2028",
   "expectedCounts": {
-    "totalRegistryItems": 908,
-    "components": 304,
+    "totalRegistryItems": 911,
+    "components": 305,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 38,
+    "libs": 40,
     "chartBlocks": 68
   },
   "records": [
@@ -3018,6 +3018,17 @@
         "packages/ui/registry/ui/stage-dot.tsx"
       ],
       "docsSlug": "/docs/components/stage-dot",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "strength-bars",
+      "inventoryClass": "component",
+      "wave": "Core controls",
+      "family": "data-display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/strength-bars.tsx"
+      ],
+      "docsSlug": "/docs/components/strength-bars",
       "contractStatus": "reconciled"
     },
     {
@@ -9714,6 +9725,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "stage-color",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/stage-color.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "chart-format",
       "inventoryClass": "lib",
       "wave": "Libs",
@@ -9776,6 +9798,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/disclosure-trigger.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "add-row",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/add-row.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

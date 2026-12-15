@@ -423,6 +423,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query"
@@ -1180,7 +1181,7 @@
       "name": "bubble",
       "type": "registry:ui",
       "title": "Bubble",
-      "description": "A chat speech bubble - 7 token-driven variants (incl. brand-tinted), start/end alignment, interactive content, and a floating reactions chip.",
+      "description": "A chat speech bubble - 5 token-driven variants (filled for a person, ghost for an agent's plain reply), start/end alignment, interactive content, and a floating reactions chip.",
       "categories": ["communication"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -1675,13 +1676,18 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/action-bar",
+        "@vegastack/add-row",
         "@vegastack/auto-save-input",
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/context-menu",
         "@vegastack/cursor-pager",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/editable-cell",
+        "@vegastack/empty",
+        "@vegastack/floating-cell-editor",
         "@vegastack/grid-clipboard",
         "@vegastack/load-more",
         "@vegastack/skeleton",
@@ -1689,11 +1695,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection",
-        "@vegastack/checkbox",
-        "@vegastack/empty",
-        "@vegastack/action-bar",
-        "@vegastack/floating-cell-editor"
+        "@vegastack/use-grid-selection"
       ],
       "files": [
         {
@@ -1772,7 +1774,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -1809,6 +1811,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -2700,6 +2703,27 @@
       }
     },
     {
+      "name": "stage-color",
+      "type": "registry:lib",
+      "title": "Stage Color",
+      "description": "A pipeline stage's one colour (R17): stageColor(stage, { stages, index }) gives won the check ink, lost muted, a configured tag hue itself, and anything else the calm categorical chart palette by the stage's place, as a hue for StageDot and StatusIcon, a fill class for a track, a glyph ink and a CSS colour for a chart series.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": ["@vegastack/chip"],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/stage-color.ts",
+          "type": "registry:lib",
+          "target": "@lib/stage-color.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.173.2",
+        "whenToUse": "Colouring a deal or pipeline stage anywhere: track, dot, chip, board column, list cell, picker, header or chart series.",
+        "whenNotToUse": "A status with no pipeline (StatusIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone)."
+      }
+    },
+    {
       "name": "chart-format",
       "type": "registry:lib",
       "title": "Chart Format",
@@ -3053,6 +3077,27 @@
       }
     },
     {
+      "name": "add-row",
+      "type": "registry:lib",
+      "title": "Add Row",
+      "description": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/add-row.ts",
+          "type": "registry:lib",
+          "target": "@lib/add-row.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A \"+ Add {thing}\" action that ends a list or a repeating group of fields — spread addRowButtonProps on the Button and, under a column, add addRowHangClasses.",
+        "whenNotToUse": "A page or toolbar primary (\"New {thing}\") — that is a default Button; an empty state's action — that follows Empty.",
+        "version": "0.148.1"
+      }
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
@@ -3170,7 +3215,7 @@
       "name": "editable-cell",
       "type": "registry:ui",
       "title": "Editable Cell",
-      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry.",
+      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
       "categories": ["form"],
       "dependencies": [
         "@vegastack/design@^0.41.0",
@@ -15203,6 +15248,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dialog",
@@ -15529,12 +15575,12 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chip",
         "@vegastack/command",
         "@vegastack/editable-cell",
         "@vegastack/popover",
         "@vegastack/record-chip",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -15914,7 +15960,8 @@
         "@vegastack/skeleton",
         "@vegastack/status-icon",
         "@vegastack/agent-activity",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -16005,7 +16052,7 @@
       "name": "record-overview",
       "type": "registry:ui",
       "title": "Record Overview",
-      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with their StrengthBars) and MoreDetails (the side panel's essentials and its fold).",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -16017,7 +16064,8 @@
         "@vegastack/person-avatar",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/section-header"
+        "@vegastack/section-header",
+        "@vegastack/strength-bars"
       ],
       "files": [
         {
@@ -16332,7 +16380,8 @@
         "@vegastack/info-hint",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/truncated-text"
       ]
     },
     {
@@ -16711,7 +16760,7 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "files": [
         {
           "path": "packages/ui/registry/ui/status-icon.tsx",
@@ -16735,7 +16784,7 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "files": [
         {
           "path": "packages/ui/registry/ui/stage-dot.tsx",
@@ -16747,6 +16796,31 @@
         "whenToUse": "Marking a deal stage or an option's colour beside its name.",
         "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
         "version": "0.166.1"
+      }
+    },
+    {
+      "name": "strength-bars",
+      "type": "registry:ui",
+      "title": "Strength Bars",
+      "description": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover (\"Strong · last touch 1d ago\"); strengthLevelFromBand maps the app's bands.",
+      "categories": ["data-display"],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/strength-bars.tsx",
+          "type": "registry:ui",
+          "target": "@ui/strength-bars.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers.",
+        "whenNotToUse": "A value against a limit (Meter), progress (Progress), or a score that is not a relationship.",
+        "version": "0.173.2"
       }
     },
     {
@@ -17617,6 +17691,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/data-table-parts",
@@ -17778,7 +17853,7 @@
       "name": "status-glyph",
       "type": "registry:ui",
       "title": "Status Glyph",
-      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ⚠ needs you — never green, never a fill.",
+      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink — never green, never a fill.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18603,7 +18678,6 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
@@ -22555,10 +22629,11 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select",
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/select"
       ],
       "files": [
         {
@@ -22733,7 +22808,7 @@
       "name": "interaction-summary",
       "type": "registry:ui",
       "title": "Interaction Summary",
-      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
+      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and their StrengthBars.",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -22746,7 +22821,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/tooltip"
+        "@vegastack/strength-bars"
       ],
       "files": [
         {

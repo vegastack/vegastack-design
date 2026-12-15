@@ -97,7 +97,8 @@ technology; name the loading region around it.
   or a live region for a longer wait — rather than on each placeholder.
 - The pulse is `animate-pulse`, and the global reduced-motion reset in `base.css` stops it for
   anyone who asks for less motion. The placeholder stays visible.
-- The fill is `bg-muted`, which is a surface rather than text, so it carries no contrast obligation
+- The fill is `bg-state-tile`, translucent ink, so a placeholder stays one visible step off a page,
+  a card or a dialog alike. It is a surface rather than text, so it carries no contrast obligation
   of its own.
 
 <StatesTested name="skeleton" />
@@ -113,7 +114,9 @@ technology; name the loading region around it.
 
 Upstream's file plus `packages/ui/upstream/patches/skeleton.patch`. Every hunk:
 
-- **DOC-2** — `cn` is imported from `@vegastack/design`. Nothing else differs: the element, the
-  `data-slot` and the `animate-pulse bg-muted` recipe are upstream's. The default corner is
-  `rounded-inline` (BRD-12): a skeleton copies the radius of what it stands in for, so pass the
+- **DOC-2** — `cn` is imported from `@vegastack/design`. The element, the `data-slot` and
+  `animate-pulse` are upstream's.
+- **COL-24** — the fill is `bg-state-tile`, not upstream's `bg-muted`: opaque `muted` melts into the
+  `surface` a card is, while the translucent tile stays one step off any ground.
+- **BRD-12** — the default corner is `rounded-inline`: a skeleton copies the radius of what it stands in for, so pass the
   real element's role (`rounded-control`, `rounded-item`, `rounded-card`, `rounded-full` for an avatar).

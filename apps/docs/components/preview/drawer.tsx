@@ -116,7 +116,9 @@ function DrawerDemo(): ReactNode {
                         <FieldTitle className="flex items-center gap-2">
                           {time.label}
                           {time.badge ? (
-                            <Badge variant="secondary">{time.badge}</Badge>
+                            // Outline, not secondary: a secondary fill matches the chosen
+                            // card's own selected fill in dark and the chip disappears.
+                            <Badge variant="outline">{time.badge}</Badge>
                           ) : null}
                         </FieldTitle>
                         <FieldDescription>{time.description}</FieldDescription>
@@ -128,12 +130,12 @@ function DrawerDemo(): ReactNode {
               </RadioGroup>
             </div>
             <DrawerFooter>
-              <Button onClick={() => setOpen(false)}>
-                Confirm Delivery Time
-              </Button>
               <DrawerClose render={<Button variant="secondary" />}>
                 Cancel
               </DrawerClose>
+              <Button onClick={() => setOpen(false)}>
+                Confirm Delivery Time
+              </Button>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
@@ -158,10 +160,10 @@ export function drawerComposition(): ReactNode {
             Deleting the project removes its history and its deploy hooks.
           </div>
           <DrawerFooter>
-            <Button>Submit</Button>
             <DrawerClose render={<Button variant="secondary" />}>
               Cancel
             </DrawerClose>
+            <Button>Submit</Button>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
@@ -379,6 +381,9 @@ function DrawerNested(): ReactNode {
             <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
           </div>
           <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Close
+            </DrawerClose>
             <Drawer showSwipeHandle={isMobile} swipeDirection={swipeDirection}>
               <DrawerTrigger render={<Button variant="outline" />}>
                 Open Nested Drawer
@@ -394,6 +399,9 @@ function DrawerNested(): ReactNode {
                   <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
                 </div>
                 <DrawerFooter>
+                  <DrawerClose render={<Button variant="secondary" />}>
+                    Close
+                  </DrawerClose>
                   <Drawer
                     showSwipeHandle={isMobile}
                     swipeDirection={swipeDirection}
@@ -418,15 +426,9 @@ function DrawerNested(): ReactNode {
                       </DrawerFooter>
                     </DrawerContent>
                   </Drawer>
-                  <DrawerClose render={<Button variant="secondary" />}>
-                    Close
-                  </DrawerClose>
                 </DrawerFooter>
               </DrawerContent>
             </Drawer>
-            <DrawerClose render={<Button variant="secondary" />}>
-              Close
-            </DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

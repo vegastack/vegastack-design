@@ -1,4 +1,4 @@
-// @vegastack chat-chip@0.166.1 sha256-B6MPuBh7k2pfSZzdQ+OB/FFuT5V7pwOwtVxdMgcTG94=
+// @vegastack chat-chip@0.166.1 sha256-B9j23EOXH2ZrmE+l9Ch0uKSSzG49BdTXNvHJDlgyjuY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -55,7 +55,12 @@ function ChatChip({
   const interactive = Boolean(onClick || href);
   const content = (
     <>
-      {icon}
+      {icon ? (
+        // The one glyph box (`glyph-box`): its size steps with the text, an icon fills it.
+        <span aria-hidden data-slot="chat-chip-glyph" className="glyph-box">
+          {icon}
+        </span>
+      ) : null}
       <span
         data-slot="chat-chip-label"
         className={cn(

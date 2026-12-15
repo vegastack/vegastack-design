@@ -1,4 +1,4 @@
-// @vegastack attachment@0.166.1 sha256-BYOlThNxEarpkzppVfnRxb9YSb90MESQhpADtDm/ys0=
+// @vegastack attachment@0.166.1 sha256-lDdeKvk8JoJngYsKZqqvyDV4L/MWHcec8RwhKbYvgTM=
 
 "use client";
 
@@ -323,18 +323,31 @@ function AttachmentTitle({
   title,
   ...props
 }: React.ComponentProps<"span">) {
+  // A file name truncates in its middle: the extension stays ("portrait-ada….png").
+  const parts =
+    typeof children === "string"
+      ? /^(.+?)(\.[A-Za-z0-9]{1,8})$/.exec(children)
+      : null;
   return (
     <span
       // A long name truncates; the whole of it is still one hover away.
       title={title ?? (typeof children === "string" ? children : undefined)}
       data-slot="attachment-title"
       className={cn(
-        "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        parts ? "flex" : "block truncate",
         className,
       )}
       {...props}
     >
-      {children}
+      {parts ? (
+        <>
+          <span className="min-w-0 truncate">{parts[1]}</span>
+          <span className="shrink-0">{parts[2]}</span>
+        </>
+      ) : (
+        children
+      )}
     </span>
   );
 }

@@ -49,7 +49,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export function inputGroup(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper>
       <InputGroup className="mx-auto max-w-sm">
         <InputGroupInput placeholder="Search..." aria-label="Search" />
         <InputGroupAddon>
@@ -81,7 +81,7 @@ export function inputGroupAlign(): ReactNode {
     <Wrapper className="items-stretch">
       <FieldGroup className="mx-auto max-w-sm">
         <Field>
-          <FieldLabel htmlFor="inline-start-input">inline-start</FieldLabel>
+          <FieldLabel htmlFor="inline-start-input">Search</FieldLabel>
           <InputGroup>
             <InputGroupInput id="inline-start-input" placeholder="Search..." />
             <InputGroupAddon align="inline-start">
@@ -93,7 +93,7 @@ export function inputGroupAlign(): ReactNode {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="inline-end-input">inline-end</FieldLabel>
+          <FieldLabel htmlFor="inline-end-input">Password</FieldLabel>
           <InputGroup>
             <InputGroupInput
               id="inline-end-input"
@@ -107,7 +107,7 @@ export function inputGroupAlign(): ReactNode {
           <FieldDescription>The addon sits after the control.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="block-start-textarea">block-start</FieldLabel>
+          <FieldLabel htmlFor="block-start-textarea">Script</FieldLabel>
           <InputGroup>
             <InputGroupTextarea
               id="block-start-textarea"
@@ -126,7 +126,7 @@ export function inputGroupAlign(): ReactNode {
           <FieldDescription>A header above the control.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="block-end-textarea">block-end</FieldLabel>
+          <FieldLabel htmlFor="block-end-textarea">Comment</FieldLabel>
           <InputGroup>
             <InputGroupTextarea
               id="block-end-textarea"
@@ -167,7 +167,10 @@ export function inputGroupIcon(): ReactNode {
           </InputGroupAddon>
         </InputGroup>
         <InputGroup>
-          <InputGroupInput placeholder="Card number" aria-label="Card number" />
+          <InputGroupInput
+            defaultValue="4242 4242 4242 4242"
+            aria-label="Card number"
+          />
           <InputGroupAddon>
             <CreditCardIcon />
           </InputGroupAddon>
@@ -279,7 +282,7 @@ export function inputGroupButton(): ReactNode {
 
 export function inputGroupKbd(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper>
       <InputGroup className="mx-auto max-w-sm">
         <InputGroupInput placeholder="Search..." aria-label="Search" />
         <InputGroupAddon>
@@ -337,12 +340,12 @@ export function inputGroupDropdown(): ReactNode {
                   <InputGroupButton variant="ghost" className="text-xs" />
                 }
               >
-                Search In… <ChevronDownIcon className="size-3" />
+                In docs <ChevronDownIcon className="size-3" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={8}>
                 <DropdownMenuGroup>
                   <DropdownMenuItem>Documentation</DropdownMenuItem>
-                  <DropdownMenuItem>Blog Posts</DropdownMenuItem>
+                  <DropdownMenuItem>Blog posts</DropdownMenuItem>
                   <DropdownMenuItem>Changelog</DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -359,19 +362,22 @@ export function inputGroupSpinner(): ReactNode {
     <Wrapper className="items-stretch">
       <div className="mx-auto grid w-full max-w-sm gap-4">
         <InputGroup>
-          <InputGroupInput placeholder="Searching..." aria-label="Search" />
+          <InputGroupInput placeholder="Searching…" aria-label="Search" />
           <InputGroupAddon align="inline-end">
             <Spinner />
           </InputGroupAddon>
         </InputGroup>
         <InputGroup>
-          <InputGroupInput placeholder="Processing..." aria-label="Process" />
+          <InputGroupInput placeholder="Processing…" aria-label="Process" />
           <InputGroupAddon>
             <Spinner />
           </InputGroupAddon>
         </InputGroup>
         <InputGroup>
-          <InputGroupInput placeholder="Saving changes..." aria-label="Save" />
+          <InputGroupInput
+            defaultValue="Q3 launch plan"
+            aria-label="Plan name"
+          />
           <InputGroupAddon align="inline-end">
             <InputGroupText>Saving…</InputGroupText>
             <Spinner />
@@ -570,13 +576,13 @@ export function shapeInputGroup(): ReactNode {
       <InputGroup className="w-full max-w-80">
         <InputGroupInput aria-label="In the page" placeholder="In the page" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton variant="secondary">Find</InputGroupButton>
+          <InputGroupButton variant="outline">Find</InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <InputGroup shape="pill" className="w-full max-w-80">
         <InputGroupInput aria-label="In the frame" placeholder="In the frame" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton variant="secondary">Find</InputGroupButton>
+          <InputGroupButton variant="outline">Find</InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
     </Wrapper>

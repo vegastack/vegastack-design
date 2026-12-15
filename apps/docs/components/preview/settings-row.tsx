@@ -207,8 +207,8 @@ export function settingsRowControlTypes(): ReactNode {
         </SettingsRow>
         {/* Label-only row — no children, so no control slot renders. */}
         <SettingsRow
-          label="Danger zone"
-          description="Deleting the workspace is permanent and cannot be undone."
+          label="Data region"
+          description="India (Mumbai). Contact support to move your workspace."
         />
       </SettingsCard>
     </Wrapper>

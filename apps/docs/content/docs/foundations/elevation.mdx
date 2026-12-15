@@ -112,6 +112,17 @@ Rules that hold whichever you pick:
 - **Judge it in context.** If, in either theme or any accent, you cannot see where a surface ends,
   it fails (craft-review C23), whatever the design intended.
 
+**The docked record panel takes a border, on one side** (BRD-14 amended 15-12-2026, Regent
+coordinator, polish Phase A in-app gate). R2 keeps it flush to the top bar and the frame's edge with
+no line between them, so tone alone was tried first: light's surface step (ΔL 0.018) melts into the
+page, and a tone large enough to read alone fails AA. At ΔL 0.032 (`oklch(0.968 0 0)`) 27 ink gates
+fail in light (`muted-foreground`, `primary-text` and `link` on a pressed row, `destructive` and
+`success` as text, every status `-text` on its 30% tint); at 0.979 (ΔL 0.021) 9 still do. So the
+panel keeps the surface tone and draws one `border-border` hairline on its inner side only
+(`border-s`, facing the work), per R1: "a grey surface on a white page may carry a border".
+Floating below its dock width, it is a raised layer instead: `bg-raised`, its hairline and the
+overlay shadow (`shadow-lg`), so the work it covers reads as beneath it.
+
 <DoDont
   do="Pick tone, edge or border per surface: a card grid on its edge, a grey actions box on white with a border, a dark panel by tone alone."
   dont="Strip every border for the look, leaving a grey surface that melts into the page, or draw a border and an edge on the same box."

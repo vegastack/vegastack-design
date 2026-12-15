@@ -1,4 +1,4 @@
-// @vegastack media-card@0.166.1 sha256-EdPjVqSIbtvues8HY5bK6XsOSqqr4wnfPhtvsw0pQSw=
+// @vegastack media-card@0.166.1 sha256-Y7Ej0LQaioiGjcqIzasJBfpfwQz51N+OOK6hwmjgDbA=
 
 "use client";
 
@@ -122,7 +122,7 @@ function CardLink({
   const props = {
     href,
     "data-slot": "media-card-link",
-    // `min-w-6`: beside a badge the title truncates, but the link keeps a 24px pointer target.
+    // `min-w-6`: a title longer than its line truncates, but the link keeps a 24px pointer target.
     className: cn(
       RECORD_TITLE_CLASS,
       "block min-h-6 min-w-6 truncate text-sm leading-6 text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:no-underline",
@@ -190,9 +190,11 @@ export function MediaCard({
   );
   const titleLine =
     badge != null ? (
+      // The title wins the line: when the title and its badge do not fit side by side, the badge
+      // wraps under the title instead of squeezing it to a letter.
       <div
         data-slot="media-card-heading"
-        className="flex min-w-0 items-center gap-2"
+        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
       >
         {heading}
         <span
@@ -218,18 +220,17 @@ export function MediaCard({
       )}
     />
   ) : null;
+  // One muted line, "·" between its parts ("8 products · 3 sub-families · 2h ago"). It wraps at a
+  // word, never cutting a phrase, and a meta longer than two lines ends in an ellipsis.
   const metaLine =
     meta != null || timestamp != null ? (
       <div
         data-slot="media-card-meta"
-        className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+        className="line-clamp-2 min-w-0 text-xs text-muted-foreground tabular-nums"
       >
-        {meta != null ? (
-          <span className="min-w-0 truncate tabular-nums">{meta}</span>
-        ) : null}
-        {timestamp != null ? (
-          <span className="shrink-0">{timestamp}</span>
-        ) : null}
+        {meta}
+        {meta != null && timestamp != null ? " · " : null}
+        {timestamp}
       </div>
     ) : null;
   return (
@@ -278,18 +279,23 @@ export function MediaCard({
         )}
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {titleLine}
+          {/* The ⋯ shares the title's line only: the meta line below keeps the card's full width. */}
+          <div className="flex min-w-0 items-start">
+            <div className="min-w-0 flex-1">{titleLine}</div>
+            {actions != null ? (
+              <div
+                data-slot="media-card-actions"
+                // Centred on the title's first line. On a fine pointer it takes no width until it
+                // shows (hover, keyboard focus, its menu open), so the title keeps the line at rest;
+                // on touch it is always there.
+                className="relative z-10 -my-1.5 w-0 shrink-0 overflow-hidden opacity-0 transition-opacity group-hover/media-card:ms-2 group-hover/media-card:w-auto group-hover/media-card:opacity-100 focus-within:ms-2 focus-within:w-auto focus-within:opacity-100 has-data-popup-open:ms-2 has-data-popup-open:w-auto has-data-popup-open:opacity-100 pointer-coarse:ms-2 pointer-coarse:w-auto pointer-coarse:opacity-100"
+              >
+                {actions}
+              </div>
+            ) : null}
+          </div>
           {metaLine}
         </div>
-        {actions != null ? (
-          <div
-            data-slot="media-card-actions"
-            // Top-aligned: the ⋯ centres on the title's first line, never on the whole text block.
-            className="relative z-10 -mt-1.5 shrink-0 self-start opacity-0 transition-opacity group-hover/media-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
-          >
-            {actions}
-          </div>
-        ) : null}
       </div>
     </div>
   );

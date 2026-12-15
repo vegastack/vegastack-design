@@ -275,7 +275,7 @@
       "disposition": "keep",
       "family": "data-display",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-6 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no Home. Home's parts over upstream button, collapsible, dropdown-menu and skeleton with our respond, snooze-menu, list-error, link-chip and record-chip pill: a frame on a container query with a column that stays, the opening in body text (R3), Your work's cards that open in place, the one Check-in card on bg-check-in, the plain live lists and For you today's cards; no patch."
+      "rationale": "Upstream ships no Home. Home's parts over upstream button, collapsible, dropdown-menu and skeleton with our respond, snooze-menu, list-error, link-chip and record-chip pill: a frame on a container query with a column that stays, the opening in body text (R3), Your work's cards that open in place, the Check-in card on the normal surface tone with ink text (R14), the plain live lists and For you today's cards; no patch."
     },
     "info-hint": {
       "disposition": "keep",
@@ -1377,6 +1377,12 @@
       "family": "data-display",
       "source": "VegaStack web app work-structure plan SDS-1 (boards F6, D1) — operator 12-12-2026, \"Approve, go dark to end\"",
       "rationale": "Upstream has no stage marker. A server-safe 8px dot on the tag hues; no patch."
+    },
+    "strength-bars": {
+      "disposition": "keep",
+      "family": "data-display",
+      "source": "Polish Phase A, design language R16 — operator 15-12-2026, \"signals for people can be shown in mobile network signal bars kind of type … that's more evident\"",
+      "rationale": "Upstream has no relationship-strength mark. Four server-safe signal bars in the ink on a faint track, replacing the dot meter and the five-bar meter; no patch."
     },
     "option-merge-dialog": {
       "disposition": "keep",

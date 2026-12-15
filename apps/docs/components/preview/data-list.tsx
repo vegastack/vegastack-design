@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { DOCKED_BAR_FRAME, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-list` (dogfoods the registry) → auto-scanned.
 import {
   Building2,
@@ -50,6 +50,7 @@ import {
 import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
+import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -77,13 +78,11 @@ interface Person {
   amount: number;
 }
 
-const STATUS: Record<
-  Status,
-  { label: string; color: "success" | "info" | "destructive" }
-> = {
-  active: { label: "Active", color: "success" },
-  invited: { label: "Invited", color: "info" },
-  suspended: { label: "Suspended", color: "destructive" },
+// One hue per status (R17): the glyph carries it, the name stays in ink.
+const STATUS: Record<Status, Pick<StatusOption, "group" | "hue" | "label">> = {
+  active: { group: "active", hue: "green", label: "Active" },
+  invited: { group: "new", hue: "blue", label: "Invited" },
+  suspended: { group: "inactive", hue: "red", label: "Suspended" },
 };
 
 const people: Person[] = [
@@ -145,7 +144,7 @@ const columns: DataListColumn<Person>[] = [
   {
     key: "status",
     header: "Status",
-    render: (p) => <Badge variant="secondary">{STATUS[p.status].label}</Badge>,
+    render: (p) => <StatusChip status={STATUS[p.status]} />,
   },
   {
     key: "amount",
@@ -434,9 +433,7 @@ export function dataListMonoFirst(): ReactNode {
     {
       key: "status",
       header: "Status",
-      render: (i) => (
-        <Badge variant="secondary">{STATUS[i.status].label}</Badge>
-      ),
+      render: (i) => <StatusChip status={STATUS[i.status]} />,
     },
     {
       key: "amount",
@@ -623,8 +620,10 @@ export function dataListRowActions(): ReactNode {
               {
                 label: "Remove",
                 destructive: true,
-                disabled: p.status === "active",
-                disabledReason: "Active members can't be removed",
+                // The signed-in member (Cole) can't remove themself; every other row's Remove is
+                // live, so the menu the docs open shows the one destructive treatment.
+                disabled: p.id === "3",
+                disabledReason: "You can't remove yourself",
                 onSelect: () => {},
               },
             ],
@@ -817,9 +816,9 @@ export function dataListCustomEmpty(): ReactNode {
         data={[]}
         getRowId={(p) => p.id}
         emptyState={
-          <Empty className="border bg-card">
+          <Empty>
             <EmptyHeader>
-              <EmptyMedia>
+              <EmptyMedia variant="icon">
                 <Search />
               </EmptyMedia>
               <EmptyTitle>No people match your filters</EmptyTitle>
@@ -934,8 +933,9 @@ const COLUMNS: DataListColumn<Family>[] = [
     minWidth: 200,
     thumbnail: (f) => f.image,
     render: (f) => (
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate">{f.name}</span>
+      // The name keeps its width; on a narrow row the pill wraps under it rather than squeezing it.
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="max-w-full truncate">{f.name}</span>
         <MissingPill n={f.missing} />
       </span>
     ),
@@ -1699,7 +1699,7 @@ export function dataListSelectionBar(): ReactNode {
     new Set(["notes", "budget"]),
   );
   return (
-    <Wrapper className="block">
+    <Wrapper className={`block ${DOCKED_BAR_FRAME}`}>
       <DataList<LibraryRow>
         {...libraryCommon}
         data={rows}

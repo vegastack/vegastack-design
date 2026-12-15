@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.166.1 sha256-KmUzUYlGa7gRkKajy/YN6KpchRUuPZLR7/uF1CRxitE=
+// @vegastack record-chip@0.166.1 sha256-X9a1vu4LDTF2m8taQgQx6tCQRqV/+UNHlWNEjdICbDg=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -209,6 +209,18 @@ export function SplitChipSeparator({
   );
 }
 
+/** An agent's face draws at its own pixel size: it is told the glyph box's solid size. */
+const GLYPH_SOLID: React.CSSProperties = {
+  width: "var(--inline-glyph-solid)",
+  height: "var(--inline-glyph-solid)",
+};
+
+/**
+ * Ghost rows start at the top (the value wraps), so the glyph box is centred on the first line
+ * itself.
+ */
+const GHOST_GLYPH = "mt-[calc((1lh-var(--inline-glyph-box))/2)]";
+
 /**
  * `RecordChip` — a chip that shows which record something belongs to and picks another: an icon,
  * the record's name and a ▾, plus a ↗ link to the record. Every other prop — and the ref — goes to
@@ -258,19 +270,27 @@ export function RecordChip({
         }
       : undefined;
   const ghost = variant === "ghost";
+  // The one glyph box (`glyph-box`): a face is a solid mark at 87.5%, an icon fills it, so a
+  // person's face is never larger than a record's icon beside it.
   const lead = person ? (
-    <PersonAvatar
-      person={person}
-      size="default"
-      data-slot="record-chip-avatar"
-      className="size-5"
-    />
+    <span
+      data-slot="record-chip-glyph"
+      className={cn("glyph-box", ghost && GHOST_GLYPH)}
+    >
+      <PersonAvatar
+        person={person}
+        size="xs"
+        data-slot="record-chip-avatar"
+        style={GLYPH_SOLID}
+      />
+    </span>
   ) : icon ? (
     <span
       aria-hidden
       data-slot="record-chip-icon"
       className={cn(
-        "inline-flex",
+        "glyph-box",
+        ghost && GHOST_GLYPH,
         ghost
           ? // Ghost keeps only a semantic icon — a status circle or a priority flag, in its own
             // colour; any other record-type icon is dropped.
@@ -321,7 +341,10 @@ export function RecordChip({
                 // do and the row keeps its height. The ▾ is always laid out (only its opacity
                 // changes), so nothing moves on hover or open. Empty is the muted placeholder in
                 // the same box — no border, no pill (polish Sales feedback, 2026-12-15).
-                "h-6 gap-2 rounded-segment px-1.5 text-sm font-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+                // Like every other property value it wraps rather than truncate in a narrow
+                // column ("Manoj / Kumar", not "Manoj …"): the box grows from 24px, the face and
+                // the ▾ stay on the first line.
+                "h-auto min-h-6 items-start gap-2 rounded-segment px-1.5 py-0.5 text-start text-sm font-normal whitespace-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:mt-0.75",
               )
             : undefined
         }
@@ -345,7 +368,8 @@ export function RecordChip({
             ) : (
               <span
                 className={cn(
-                  "min-w-0 truncate",
+                  "min-w-0",
+                  ghost ? "wrap-break-word" : "truncate",
                   restricted && "text-muted-foreground",
                 )}
               >

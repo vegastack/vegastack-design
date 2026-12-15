@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.166.1 sha256-u6QkwY+9JpePGfcoVPZFD0/yQVpCqOAFH/kxzCHfFPc=
+// @vegastack composer-chip@0.166.1 sha256-S+9195usAFiuGaKgZoEXky2n+F2BM9pD48VQafZmNaU=
 
 "use client";
 
@@ -76,7 +76,8 @@ export function ComposerChip({
   const words = (
     <>
       {icon ? (
-        <span aria-hidden className="inline-flex shrink-0">
+        // The one glyph box (`glyph-box`): its size steps with the text, an icon fills it.
+        <span aria-hidden data-slot="composer-chip-glyph" className="glyph-box">
           {icon}
         </span>
       ) : null}

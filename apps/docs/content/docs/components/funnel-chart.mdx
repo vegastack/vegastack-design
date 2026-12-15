@@ -41,6 +41,17 @@ re-counted. Put it in a [ChartCard](/docs/components/chart-card) for the title, 
 
 Invited, joined, active in the first week and active in the fourth: each share is of the step before, so the drop between any two steps reads directly.
 
+### A deal pipeline
+
+A funnel of deal stages passes each step's `color` from `stageColor(stage, { stages }).color`
+(R17), so every stage reads in the same colour as its board lane, its chips and the deal card's
+track. Won is the `check` ink.
+
+<ComponentPreview
+  name="funnelChartStages"
+  file="components/preview/funnel-chart.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

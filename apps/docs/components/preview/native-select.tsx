@@ -152,18 +152,27 @@ export function nativeSelectVsSelect(): ReactNode {
 export function nativeSelectRtl(): ReactNode {
   return (
     <Wrapper className="flex-col items-center gap-4">
-      <NativeSelect dir="ltr" aria-label="Status">
-        <NativeSelectOption value="">Select status</NativeSelectOption>
-        <NativeSelectOption value="todo">Todo</NativeSelectOption>
-        <NativeSelectOption value="in-progress">In Progress</NativeSelectOption>
-        <NativeSelectOption value="done">Done</NativeSelectOption>
-      </NativeSelect>
-      <NativeSelect dir="rtl" aria-label="الحالة">
-        <NativeSelectOption value="">اختر الحالة</NativeSelectOption>
-        <NativeSelectOption value="todo">مهام</NativeSelectOption>
-        <NativeSelectOption value="in-progress">قيد التنفيذ</NativeSelectOption>
-        <NativeSelectOption value="done">منجز</NativeSelectOption>
-      </NativeSelect>
+      {/* The direction is the page's (or a wrapper's), so the chevron follows the text to its end. */}
+      <div dir="ltr">
+        <NativeSelect aria-label="Status">
+          <NativeSelectOption value="">Select status</NativeSelectOption>
+          <NativeSelectOption value="todo">Todo</NativeSelectOption>
+          <NativeSelectOption value="in-progress">
+            In Progress
+          </NativeSelectOption>
+          <NativeSelectOption value="done">Done</NativeSelectOption>
+        </NativeSelect>
+      </div>
+      <div dir="rtl" lang="ar">
+        <NativeSelect aria-label="الحالة">
+          <NativeSelectOption value="">اختر الحالة</NativeSelectOption>
+          <NativeSelectOption value="todo">مهام</NativeSelectOption>
+          <NativeSelectOption value="in-progress">
+            قيد التنفيذ
+          </NativeSelectOption>
+          <NativeSelectOption value="done">منجز</NativeSelectOption>
+        </NativeSelect>
+      </div>
     </Wrapper>
   );
 }

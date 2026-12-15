@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-YzbWpNqNN0gSf3xHaL890EVfSOc9jAauqLizhI5A8IQ=
+// @vegastack person-avatar@0.168.0 sha256-fFDr4+KizuCFWWMuwJDg9ZOlfct33oLP+KwsEmoH3No=
 
 "use client";
 
@@ -348,7 +348,10 @@ export interface PersonAvatarProps extends Omit<
   "children" | "size"
 > {
   /** The person. */
-  person: Pick<Person, "name" | "email" | "image" | "hue" | "kind" | "face">;
+  person: Pick<
+    Person,
+    "name" | "email" | "image" | "hue" | "kind" | "face" | "status"
+  >;
   /**
    * The size step: `2xs` 16px, `xs` 20px, `sm` 24px, `default` 32px, `lg` 40px, `xl` 64px.
    * Initials, icons and faces scale with it — never resize an avatar with a `className`.
@@ -371,7 +374,9 @@ export interface PersonAvatarProps extends Omit<
   /**
    * A small indicator at the bottom-end corner — a presence dot or a state icon — sized to the
    * step, with a background-coloured gap. Decorative: say what it means in text too. With
-   * `actingFor` shown it moves to the top-end corner.
+   * `actingFor` shown it moves to the top-end corner. People only: an agent's face carries its
+   * own state (`faceState`; working and thinking draw the one presence dot), so an agent never
+   * shows a person's online or viewing mark (R14) and ignores this.
    * @default undefined
    */
   indicator?: React.ReactNode;
@@ -533,7 +538,6 @@ export function PersonAvatar({
           />
         </React.Suspense>
         {actingForNode}
-        {indicatorNode}
       </span>
     );
   }
@@ -547,7 +551,10 @@ export function PersonAvatar({
     >
       {imageLoaded ? null : (
         <AvatarFallback
-          hue={person.hue ?? undefined}
+          // Someone who left reads muted, like their name: their initials lose their colour.
+          hue={
+            person.status === "inactive" ? undefined : (person.hue ?? undefined)
+          }
           // The fallback is the size container, so the initials fit whatever size the avatar is
           // drawn at, even when a caller still shrinks it with a class.
           className={cn(
@@ -584,8 +591,9 @@ export function PersonAvatar({
 }
 
 /**
- * `PersonAgentLabel` — the small purple "Agent" label, for a surface that names an agent without
- * its face and must say what it is.
+ * `PersonAgentLabel` — the small "Agent" label, for a surface that names an agent without its face
+ * and must say what it is. A neutral chip like `PersonBadge`: presence colour is never text or a
+ * fill (R14).
  *
  * @example <AgentName agent={agent} /> <PersonAgentLabel />
  */
@@ -595,16 +603,17 @@ export function PersonAgentLabel({
   ...props
 }: React.ComponentPropsWithRef<"span">) {
   return (
-    <span
+    <Badge
+      variant="outline"
       data-slot="person-agent-label"
       className={cn(
-        "shrink-0 rounded-inline bg-tag-purple-subtle px-1 text-xs font-medium whitespace-nowrap text-tag-purple-text",
+        "shrink-0 text-xs font-normal text-muted-foreground",
         className,
       )}
       {...props}
     >
       {children}
-    </span>
+    </Badge>
   );
 }
 

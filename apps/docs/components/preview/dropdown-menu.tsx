@@ -564,7 +564,7 @@ export function dropdownMenuComplex(): ReactNode {
         <DropdownMenuTrigger render={<Button variant="outline" />}>
           Complex Menu
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-44">
+        <DropdownMenuContent className="min-w-56">
           <DropdownMenuGroup>
             <DropdownMenuLabel>File</DropdownMenuLabel>
             <DropdownMenuItem>

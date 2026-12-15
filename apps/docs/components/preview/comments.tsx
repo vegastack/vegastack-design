@@ -630,20 +630,19 @@ export function commentsMentions(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col gap-8">
       <CommentList
-        title="With mentionHref"
+        title="Mentions as links"
         comments={MENTIONED}
         now={NOW}
         mentionHref={(kind, id) => `#${kind}-${id}`}
       />
-      <CommentList title="Without" comments={MENTIONED} now={NOW} />
+      <CommentList title="Mentions as labels" comments={MENTIONED} now={NOW} />
     </Demo>
   );
 }
 
 /**
- * An agent's comment beside a person's: a violet bar at the row's start, the agent's face and
- * "Claude Code, for Arjun" — two names, each with its own card. Its question to Arjun has an amber
- * bar, "Needs your reply" and suggested answers. Every author's name opens their card.
+ * An agent's comment beside a person's: the agent's face and "Claude Code, for Arjun" — two names, each with its own card. Its question to Arjun has a ✋ and
+ * "Needs your reply" in ink, and suggested answers. Every author's name opens their card.
  */
 const CLAUDE = {
   name: "Claude Code",
@@ -794,7 +793,7 @@ const GUEST_COMMENTS: CommentData[] = [
   {
     id: "g2",
     author: { name: "Rahul" },
-    body: "Can you share the price list *before* Friday?",
+    body: "Can you share the price list before Friday?",
     createdAt: NOW - 1000 * 60 * 8,
     guest: true,
     reactions: [

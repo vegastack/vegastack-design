@@ -64,7 +64,7 @@ export function confirmDialogError(): ReactNode {
           }
           verb="Remove"
           name="Asha Rao"
-          description="She loses access to this space and its pages."
+          description="Asha loses access to this space and its pages."
           destructive
           onConfirm={async () => {
             await wait(800);

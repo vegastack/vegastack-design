@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-cUt5wiKu/+dKxnZ6Qv+uto3+dKQpvZ5GlrJnxT9em0M=
+// @vegastack for-you-card@0.166.1 sha256-P9g1ETGCBWdNezDbxVXgmpdJ5yOsBlWdpeAJSHDQlGM=
 
 "use client";
 
@@ -118,7 +118,7 @@ export interface ForYouCardProps {
   facts?: ForYouFact[];
   /** The source's evidence: a diff, a quote, a link. @default undefined */
   evidence?: React.ReactNode;
-  /** When it's due; `urgent` marks it. @default undefined */
+  /** When it's due; `urgent` sets the words in the body ink and weight (never amber). @default undefined */
   deadline?: { label: string; urgent?: boolean };
   /** What happens if nobody answers. Every card says it. */
   ifNobodyAnswers: string;
@@ -542,6 +542,21 @@ export function ForYouCard({
     row.setMenuOpen(false);
     if (!menuOpenProp) onMenuOpenChange?.(true);
   }, [pressed, menuOpenProp, onMenuOpenChange, row]);
+  // The menu opens beside the row; where neither side has its 18rem (a phone, a narrow Inbox
+  // pane) it opens below the title instead of running off the screen.
+  const [menuSide, setMenuSide] = React.useState<"inline-end" | "bottom">(
+    "inline-end",
+  );
+  React.useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    if (!menuOpen || !trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const room = trigger.ownerDocument.documentElement.clientWidth;
+    const need = 18 * 16 + 16;
+    setMenuSide(
+      room - rect.right >= need || rect.left >= need ? "inline-end" : "bottom",
+    );
+  }, [menuOpen]);
   const setMenuOpen = (next: boolean) => {
     if (menuOpenProp === undefined) setMenuOwn(next);
     if (!next) row.setMenuOpen(false);
@@ -715,9 +730,22 @@ export function ForYouCard({
       </div>
     ) : null;
 
+  // One question that only repeats the card's title: the card's title already asks it, so the
+  // form drops its chip and keeps the question for screen readers only (it names the options).
+  const echoesTitle =
+    sourceBody?.kind === "question_form" &&
+    sourceBody.questions.length === 1 &&
+    sourceBody.questions[0]!.question.trim() === title.trim();
   const body =
     sourceBody && live ? (
-      <div data-slot="for-you-card-body" className="min-w-0">
+      <div
+        data-slot="for-you-card-body"
+        className={cn(
+          "min-w-0",
+          echoesTitle &&
+            "[&_[data-slot=agent-question-form-header]]:hidden [&_[data-slot=agent-question-form-question]]:sr-only",
+        )}
+      >
         {sourceBody.kind === "question_form" ? (
           <AgentQuestionForm
             questions={sourceBody.questions}
@@ -879,15 +907,10 @@ export function ForYouCard({
               <span
                 data-slot="for-you-card-deadline"
                 data-urgent={deadline.urgent ? "" : undefined}
-                className="flex shrink-0 items-center gap-1 tabular-nums"
+                // An urgent deadline on a card that already needs you is its words in the body
+                // ink and weight: never amber, never a second mark on the row (COL-25).
+                className="flex shrink-0 items-center gap-1 tabular-nums data-urgent:font-medium data-urgent:text-foreground"
               >
-                {deadline.urgent ? (
-                  <TriangleAlert
-                    role="img"
-                    aria-label="Urgent"
-                    className="size-3.5 text-warning-text"
-                  />
-                ) : null}
                 {deadline.label}
               </span>
             ) : time ? (
@@ -919,8 +942,8 @@ export function ForYouCard({
                       row.inInbox && row.active ? "true" : undefined
                     }
                     // The whole row is the trigger: its hit area covers the row (the row's own tint
-                    // is the cue, so the button draws none).
-                    className="static inline-flex min-h-6 h-auto items-center rounded-none border-0 p-0 text-start text-sm font-medium whitespace-normal text-inherit after:absolute after:inset-0 after:rounded-item hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100"
+                    // is the cue, so the button draws none — open included: the row shows its menu is open).
+                    className="static inline-flex min-h-6 h-auto items-center rounded-none border-0 p-0 text-start text-sm font-medium whitespace-normal text-inherit after:absolute after:inset-0 after:rounded-item hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 [&&[aria-expanded=true]]:bg-transparent"
                   />
                 }
               >
@@ -929,7 +952,7 @@ export function ForYouCard({
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                side="inline-end"
+                side={menuSide}
                 sideOffset={8}
                 data-slot="for-you-card-menu"
                 className="w-72"
@@ -1088,7 +1111,9 @@ export function ForYouCard({
     >
       <header
         data-slot="for-you-card-header"
-        className="flex min-w-0 items-center gap-2"
+        // Who it is from keeps at least 6rem; on a narrow card the deadline wraps under it
+        // rather than squeezing the agent's name to "Exp…".
+        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
       >
         <span
           data-slot="for-you-card-verb"
@@ -1097,7 +1122,7 @@ export function ForYouCard({
           <Verb.icon aria-hidden className="size-3.5 text-muted-foreground" />
           {Verb.label}
         </span>
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="flex min-w-24 flex-1 basis-24 items-center gap-1.5 text-xs text-muted-foreground">
           <span aria-hidden className="text-muted-foreground/60">
             ·
           </span>
@@ -1107,34 +1132,31 @@ export function ForYouCard({
             {from.onBehalfOf ? ` · ${from.onBehalfOf}` : null}
           </span>
         </span>
-        {deadline && live ? (
-          <span
-            data-slot="for-you-card-deadline"
-            data-urgent={deadline.urgent ? "" : undefined}
-            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums"
-          >
-            {deadline.urgent ? (
-              <TriangleAlert
-                role="img"
-                aria-label="Urgent"
-                className="size-3.5 text-warning-text"
-              />
-            ) : null}
-            {deadline.label}
-          </span>
-        ) : time ? (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-            {time}
-          </span>
-        ) : null}
-        {unread ? (
-          <span
-            data-slot="for-you-card-unread"
-            aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-unread"
-          />
-        ) : null}
-        {more}
+        {/* The deadline, the unread dot and the ⋯ wrap as one, so the ⋯ never drops alone. */}
+        <span className="ms-auto flex shrink-0 items-center gap-2">
+          {deadline && live ? (
+            <span
+              data-slot="for-you-card-deadline"
+              data-urgent={deadline.urgent ? "" : undefined}
+              // Urgent: the words in the body ink and weight, never amber (COL-25).
+              className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums data-urgent:font-medium data-urgent:text-foreground"
+            >
+              {deadline.label}
+            </span>
+          ) : time ? (
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              {time}
+            </span>
+          ) : null}
+          {unread ? (
+            <span
+              data-slot="for-you-card-unread"
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full bg-unread"
+            />
+          ) : null}
+          {more}
+        </span>
       </header>
 
       <div className="flex min-w-0 flex-col gap-1">

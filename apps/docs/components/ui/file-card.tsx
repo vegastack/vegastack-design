@@ -1,4 +1,4 @@
-// @vegastack file-card@0.166.1 sha256-odGEYJ72V8gvFykZgEf3xpI1+HM3EkQcYZb8kLC1Qw0=
+// @vegastack file-card@0.166.1 sha256-bYqvZQYrmMnsfjuFfmvAkwf5rnvukKxUnkB0jqK9nPI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -34,6 +34,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FileTypeIcon } from "@/lib/file-kind";
+
+/** An error says what to do next, so its line wraps instead of ending in an ellipsis. */
+const ERROR_WRAPS = "group-data-[state=error]/attachment:whitespace-normal";
 
 /** A file's small preview image: structurally the same as a `FileViewerItem`'s `thumb`. */
 export type FileCardThumb = {
@@ -143,7 +146,7 @@ export interface FileCardProps {
   /**
    * `card` — a bordered tile for a grid or list of files; `row` — a side panel's file row: 44px,
    * borderless, a 20px type icon or thumbnail, the name, one muted meta line (`descriptions`
-   * joined with " · "), an optional `source` icon just before the name, and its actions only on
+   * joined with " · "), an optional `source` icon just after the name, and its actions only on
    * hover or focus (always on touch), taking no room until then. A row renders its own `<li>`: put rows in a `RecordPanelList`, so they share the
    * other rows' left edge.
    * @default "card"
@@ -151,7 +154,7 @@ export interface FileCardProps {
   variant?: "card" | "row";
   /**
    * `row`: where the file came from — a comment, the Library — as a 14px icon on the name's line,
-   * just before the name, named by its tooltip.
+   * just after the name, named by its tooltip.
    * @default undefined
    */
   source?: FileCardSource | null;
@@ -290,6 +293,9 @@ export function FileCard({
               }
               loading="eager"
               alt=""
+              // The media box clips to its own corner role (a 20px row tile is 25%, not a
+              // reading image's 12px, which turned a row's thumb into a circle).
+              rounded="none"
             />
           ) : (
             <FileTypeIcon contentType={contentType} name={name} />
@@ -297,9 +303,11 @@ export function FileCard({
       </AttachmentMedia>
       <AttachmentContent>
         {row && source ? (
-          // The source rides the name's line, a 14px mark just before the name: no column of its
-          // own, and never at the row's centre, where the row's open button must own the pointer.
+          // The source rides the name's line, a 14px mark just after the name, so every row's name
+          // starts at one x: no column of its own, and never at the row's centre, where the row's
+          // open button must own the pointer.
           <span className="flex min-w-0 items-center gap-1">
+            <AttachmentTitle className="font-normal">{name}</AttachmentTitle>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -317,7 +325,6 @@ export function FileCard({
               </TooltipTrigger>
               <TooltipContent>{source.label}</TooltipContent>
             </Tooltip>
-            <AttachmentTitle className="font-normal">{name}</AttachmentTitle>
           </span>
         ) : (
           <AttachmentTitle className={row ? "font-normal" : undefined}>
@@ -326,7 +333,7 @@ export function FileCard({
         )}
         {row ? (
           lines.length > 0 ? (
-            <AttachmentDescription className="mt-0">
+            <AttachmentDescription className={cn("mt-0", ERROR_WRAPS)}>
               {lines.map((line, i) => (
                 <React.Fragment key={i}>
                   {i > 0 ? " · " : null}
@@ -338,7 +345,9 @@ export function FileCard({
         ) : (
           lines.map((line, i) => (
             // Every line reads in tabular figures (AttachmentDescription's own, API-36).
-            <AttachmentDescription key={i}>{line}</AttachmentDescription>
+            <AttachmentDescription key={i} className={ERROR_WRAPS}>
+              {line}
+            </AttachmentDescription>
           ))
         )}
       </AttachmentContent>
@@ -500,7 +509,7 @@ export function UploadCard({
     <Attachment state={state} role="listitem" size={size}>
       <AttachmentMedia variant={preview && !error ? "image" : "icon"}>
         {preview && !error ? (
-          <Image src={preview} loading="eager" alt="" />
+          <Image src={preview} loading="eager" alt="" rounded="none" />
         ) : (
           <FileTypeIcon
             contentType={type}
@@ -512,7 +521,9 @@ export function UploadCard({
       <AttachmentContent>
         <AttachmentTitle>{name}</AttachmentTitle>
         {error ? (
-          <AttachmentDescription>{error}</AttachmentDescription>
+          <AttachmentDescription className={ERROR_WRAPS}>
+            {error}
+          </AttachmentDescription>
         ) : finishing ? (
           <AttachmentDescription>
             {labels?.finishing ?? "Finishing upload"}

@@ -12,16 +12,16 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 908,
-    "components": 304,
+    "totalRegistryItems": 911,
+    "components": 305,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 38,
+    "libs": 40,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 25,
+    "Core controls": 26,
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
@@ -59,7 +59,8 @@
       "toggle",
       "toggle-group",
       "stage-dot",
-      "new-button"
+      "new-button",
+      "strength-bars"
     ],
     "Forms/editing": [
       "auto-save-input",
@@ -6120,10 +6121,10 @@
                 "board-column-skeleton-lane",
                 "board-column-title",
                 "board-drag-overlay",
-                "board-fade-end",
-                "board-fade-start",
                 "board-hidden-column",
                 "board-hidden-columns",
+                "board-lane-tab-hidden",
+                "board-lane-tab-icon",
                 "board-lane-tabs",
                 "board-scroller",
                 "board-trailing"
@@ -6135,10 +6136,6 @@
             },
             {
               "name": "data-tabbed",
-              "values": [""]
-            },
-            {
-              "name": "data-visible",
               "values": [""]
             }
           ],
@@ -6918,6 +6915,10 @@
         "BreadcrumbTrail": {
           "attributes": [
             {
+              "name": "data-bare",
+              "values": [""]
+            },
+            {
               "name": "data-compact",
               "values": [""]
             },
@@ -6958,7 +6959,7 @@
       "name": "bubble",
       "registryType": "registry:ui",
       "title": "Bubble",
-      "summary": "A chat speech bubble - 7 token-driven variants (incl. brand-tinted), start/end alignment, interactive content, and a floating reactions chip.",
+      "summary": "A chat speech bubble - 5 token-driven variants (filled for a person, ghost for an agent's plain reply), start/end alignment, interactive content, and a floating reactions chip.",
       "status": "stable",
       "since": "0.1.0",
       "family": "communication",
@@ -8528,7 +8529,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["chat-chip-label", "chat-chip-meta"]
+              "values": ["chat-chip-glyph", "chat-chip-label", "chat-chip-meta"]
             }
           ],
           "cssVariables": []
@@ -15051,6 +15052,7 @@
       ],
       "invariants": [
         "Visible chips and the More menu report the picked scope and Include archived",
+        "A scope picked from More closes the menu and returns focus to the search field, caret at the end",
         "Enter on the Ask chip presses it, not the highlighted result"
       ],
       "testFiles": ["packages/ui/registry/ui/command-search.test.tsx"],
@@ -15612,7 +15614,8 @@
         "@vegastack/agent-face",
         "@vegastack/badge",
         "@vegastack/chat-composer",
-        "@vegastack/input"
+        "@vegastack/input",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -15661,6 +15664,7 @@
                 "comment-actions",
                 "comment-actions-content",
                 "comment-attachments",
+                "comment-avatar",
                 "comment-body",
                 "comment-card",
                 "comment-choices",
@@ -15949,7 +15953,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["composer-chip"]
+              "values": ["composer-chip", "composer-chip-glyph"]
             }
           ],
           "cssVariables": []
@@ -16242,7 +16246,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["context-menu-content"]
+              "values": ["context-menu-content", "context-menu-scroller"]
             }
           ],
           "cssVariables": []
@@ -17340,7 +17344,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection"
+        "@vegastack/use-grid-selection",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "@tanstack/react-table@^9.2.4",
@@ -17415,7 +17420,6 @@
                 "data-grid-head-trailing",
                 "data-grid-hidden-hint",
                 "data-grid-more",
-                "data-grid-more-x",
                 "data-grid-sort-hint",
                 "data-grid-summary",
                 "data-grid-toolbar",
@@ -22850,7 +22854,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["dropdown-menu-content"]
+              "values": ["dropdown-menu-content", "dropdown-menu-scroller"]
             }
           ],
           "cssVariables": []
@@ -23367,7 +23371,7 @@
       "name": "editable-cell",
       "registryType": "registry:ui",
       "title": "Editable Cell",
-      "summary": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry.",
+      "summary": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
       "status": "stable",
       "since": "0.4.0",
       "family": "form",
@@ -23570,6 +23574,10 @@
         },
         "EditableCell": {
           "attributes": [
+            {
+              "name": "data-align",
+              "values": ["end"]
+            },
             {
               "name": "data-flush",
               "values": [""]
@@ -28673,7 +28681,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["funnel-chart", "funnel-step"]
+              "values": ["funnel-bar", "funnel-chart", "funnel-step"]
             }
           ],
           "cssVariables": []
@@ -31132,7 +31140,9 @@
               "values": [
                 "inline-chip-avatar",
                 "inline-chip-badge",
+                "inline-chip-glyph",
                 "inline-chip-icon",
+                "inline-chip-key",
                 "inline-chip-label",
                 "inline-chip-person",
                 "inline-chip-preview",
@@ -32225,7 +32235,8 @@
         "@vegastack/info-hint",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -32265,6 +32276,7 @@
                 "kpi-card-note",
                 "kpi-card-notice",
                 "kpi-card-range",
+                "kpi-card-status",
                 "kpi-card-swatch",
                 "kpi-card-unit"
               ]
@@ -32284,7 +32296,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["kpi-grid", "kpi-grid-frame"]
+              "values": ["kpi-grid", "kpi-grid-frame", "kpi-grid-note"]
             }
           ],
           "cssVariables": []
@@ -36461,6 +36473,25 @@
           }
         },
         {
+          "name": "MessageSystemNote",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "p",
+            "rationale": "Props, including ref, spread onto the line's p."
+          }
+        },
+        {
+          "name": "MessageSystemNoteProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "MessageSource",
           "kind": "interface",
           "source": "packages/ui/registry/ui/message-parts.tsx",
@@ -36796,6 +36827,15 @@
             {
               "name": "data-message-bubble",
               "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MessageSystemNote": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["message-system-note"]
             }
           ],
           "cssVariables": []
@@ -37522,7 +37562,8 @@
         "@vegastack/sortable-list",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -39101,7 +39142,6 @@
       "engines": [],
       "docsSlug": "/docs/components/option-list-editor",
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -39111,7 +39151,8 @@
         "@vegastack/input",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
-        "@vegastack/stage-dot"
+        "@vegastack/stage-dot",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -39148,15 +39189,13 @@
                 "option-list-editor-empty",
                 "option-list-editor-error",
                 "option-list-editor-heading",
-                "option-list-editor-key",
                 "option-list-editor-loading",
                 "option-list-editor-marker",
                 "option-list-editor-name",
                 "option-list-editor-note",
                 "option-list-editor-row",
                 "option-list-editor-swatch",
-                "option-list-editor-usage",
-                "sortable-list-handle-spacer"
+                "option-list-editor-usage"
               ]
             },
             {
@@ -42676,25 +42715,6 @@
       "sourceFiles": ["packages/ui/registry/ui/property-list.tsx"],
       "publicSymbols": [
         {
-          "name": "PropertyEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/property-list.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "span",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/property-list.tsx."
-          }
-        },
-        {
-          "name": "PropertyEmptyProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/property-list.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "PropertyLabel",
           "kind": "component",
           "source": "packages/ui/registry/ui/property-list.tsx",
@@ -42903,15 +42923,6 @@
                 "property-value-copy",
                 "property-value-text"
               ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PropertyEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["property-empty"]
             }
           ],
           "cssVariables": []
@@ -43964,6 +43975,10 @@
             {
               "name": "data-slot",
               "values": ["rail-badge"]
+            },
+            {
+              "name": "data-wide",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -45108,6 +45123,7 @@
                 "record-chip-avatar",
                 "record-chip-badge",
                 "record-chip-chevron",
+                "record-chip-glyph",
                 "record-chip-icon",
                 "record-chip-skeleton",
                 "record-chip-trigger"
@@ -47708,7 +47724,8 @@
         "@vegastack/sheet",
         "@vegastack/use-mobile",
         "@vegastack/button",
-        "@vegastack/collapsible"
+        "@vegastack/collapsible",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -49344,7 +49361,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["select-content", "select-status"]
+              "values": ["select-content", "select-list", "select-status"]
             },
             {
               "name": "data-state",
@@ -50107,13 +50124,14 @@
       "docsSlug": "/docs/components/preview-card",
       "previewModule": "preview-card",
       "registryDependencies": [
+        "@vegastack/agent-activity",
         "@vegastack/agent-face",
+        "@vegastack/chart-tones",
         "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/status-icon",
-        "@vegastack/agent-activity",
-        "@vegastack/chart-tones"
+        "@vegastack/stage-color",
+        "@vegastack/status-icon"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50335,6 +50353,10 @@
             {
               "name": "data-done",
               "values": [""]
+            },
+            {
+              "name": "data-hue",
+              "values": []
             },
             {
               "name": "data-slot",
@@ -50667,24 +50689,6 @@
           }
         },
         {
-          "name": "PeopleStripStrength",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "PeopleStripMeter",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "PeopleStripMeter forwards its ref to its root element."
-          }
-        },
-        {
           "name": "MoreDetails",
           "kind": "component",
           "source": "packages/ui/registry/ui/more-details.tsx",
@@ -50790,7 +50794,8 @@
         "@vegastack/person-avatar",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/section-header"
+        "@vegastack/section-header",
+        "@vegastack/strength-bars"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50832,23 +50837,6 @@
             {
               "name": "data-slot",
               "values": ["up-next", "up-next-empty", "up-next-see-all"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PeopleStripMeter": {
-          "attributes": [
-            {
-              "name": "data-lit",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["people-strip-meter"]
-            },
-            {
-              "name": "data-strength",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -54441,7 +54429,7 @@
       "name": "status-glyph",
       "registryType": "registry:ui",
       "title": "Status Glyph",
-      "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ⚠ needs you.",
+      "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",
@@ -54714,7 +54702,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/status-icon",
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.41.0",
@@ -56630,7 +56618,6 @@
       "engines": [],
       "docsSlug": "/docs/components/task-list",
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/date-time",
@@ -56693,10 +56680,6 @@
         },
         "TaskListProgress": {
           "attributes": [
-            {
-              "name": "data-icon-tone",
-              "values": [""]
-            },
             {
               "name": "data-slot",
               "values": ["task-list-progress", "task-list-progress-track"]
@@ -59378,7 +59361,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["tool-call-chip", "tool-call-chip-meta"]
+              "values": [
+                "tool-call-chip",
+                "tool-call-chip-glyph",
+                "tool-call-chip-meta"
+              ]
             }
           ],
           "cssVariables": []
@@ -61684,7 +61671,11 @@
             },
             {
               "name": "data-slot",
-              "values": ["file-chip-icon", "file-chip-thumbnail"]
+              "values": [
+                "file-chip-glyph",
+                "file-chip-icon",
+                "file-chip-thumbnail"
+              ]
             }
           ],
           "cssVariables": []
@@ -61877,7 +61868,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/stage-dot",
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
@@ -61901,6 +61892,158 @@
             {
               "name": "data-slot",
               "values": ["stage-dot"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "strength-bars",
+      "registryType": "registry:ui",
+      "title": "Strength Bars",
+      "summary": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover; strengthLevelFromBand maps the app's bands.",
+      "status": "stable",
+      "since": "0.173.2",
+      "family": "data-display",
+      "wave": "Core controls",
+      "sourceFiles": ["packages/ui/registry/ui/strength-bars.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StrengthBars",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "supported",
+            "rationale": "Props spread onto the host span; React 19 ref-as-prop."
+          }
+        },
+        {
+          "name": "StrengthBarsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "strengthBarsVariants",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "strengthLevelFromBand",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StrengthBand",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StrengthLevel",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local variant axis."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "default"],
+            "default": "default"
+          }
+        ]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "empty"],
+          "evidence": "packages/ui/registry/ui/strength-bars.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "packages/ui/registry/ui/strength-bars.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/strength-bars.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Shrinks with its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/strength-bars",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "class-variance-authority@^0.7.1",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "strength-bars",
+      "dataAttributes": {
+        "StrengthBars": {
+          "attributes": [
+            {
+              "name": "data-filled",
+              "values": [""]
+            },
+            {
+              "name": "data-level",
+              "values": []
+            },
+            {
+              "name": "data-size",
+              "values": ["default"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["strength-bars"]
             }
           ],
           "cssVariables": []
@@ -62202,7 +62345,8 @@
         "@vegastack/responsive-dialog",
         "@vegastack/select",
         "@vegastack/skeleton",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63412,6 +63556,7 @@
               "name": "data-slot",
               "values": [
                 "work-card",
+                "work-card-actions",
                 "work-card-answers",
                 "work-card-body",
                 "work-card-chevron",
@@ -64473,7 +64618,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["truncation-or-overflow"],
-        "rationale": "Each row's input shrinks; its label, badge and menu keep their width."
+        "rationale": "Each row's input shrinks and its value ends in an ellipsis; the kind stays inside the input as a compact trigger, and the menu keeps its width."
       },
       "motion": {
         "status": "not-applicable",
@@ -64489,7 +64634,8 @@
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/select",
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/add-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -64982,7 +65128,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["source-mark", "source-mark-popover"]
+              "values": [
+                "source-mark",
+                "source-mark-glyph",
+                "source-mark-popover"
+              ]
             }
           ],
           "cssVariables": []
@@ -65433,33 +65583,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "StrengthLevel",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/interaction-summary.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "StrengthMeter",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/interaction-summary.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "StrengthMeterProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/interaction-summary.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -65528,7 +65651,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/tooltip"
+        "@vegastack/strength-bars"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -65545,23 +65668,6 @@
       },
       "previewModule": "interaction-summary",
       "dataAttributes": {
-        "StrengthMeter": {
-          "attributes": [
-            {
-              "name": "data-filled",
-              "values": [""]
-            },
-            {
-              "name": "data-level",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["strength-meter"]
-            }
-          ],
-          "cssVariables": []
-        },
         "InteractionTiles": {
           "attributes": [
             {
@@ -65874,6 +65980,7 @@
                 "confirm-row-changes",
                 "confirm-row-content",
                 "confirm-row-icon",
+                "confirm-row-main",
                 "confirm-row-meta",
                 "confirm-row-note",
                 "confirm-row-quote",
@@ -65901,7 +66008,7 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["", "nested"]
             }
           ],
           "cssVariables": []
@@ -66365,11 +66472,11 @@
       "docsSlug": "/docs/components/status-picker",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chip",
         "@vegastack/command",
         "@vegastack/editable-cell",
         "@vegastack/popover",
         "@vegastack/record-chip",
+        "@vegastack/stage-color",
         "@vegastack/status-icon"
       ],
       "npmDependencies": [
@@ -66402,7 +66509,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["status-chip"]
+              "values": ["status-chip", "status-chip-glyph"]
             },
             {
               "name": "data-variant",
@@ -76100,6 +76207,160 @@
       }
     },
     {
+      "name": "stage-color",
+      "registryType": "registry:lib",
+      "title": "Stage Color",
+      "summary": "A pipeline stage's one colour (R17): won the check ink, lost muted, a configured tag hue itself, else the calm categorical chart palette by the stage's place.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/stage-color.ts"],
+      "publicSymbols": [
+        {
+          "name": "STAGE_FILL",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "STAGE_INK",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "STAGE_PALETTE",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "stageColor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "stageHueColor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageColor",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageHue",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageInput",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageOutcome",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StagePaletteHue",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/chip"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions and constants; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM. Colour is never the only signal: charts keep labels, legends and the table view."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns token references; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "since": "0.173.2"
+    },
+    {
       "name": "chart-format",
       "registryType": "registry:lib",
       "title": "Chart Format",
@@ -77428,6 +77689,94 @@
           "name": "disclosureTriggerClasses",
           "kind": "component-constant",
           "source": "packages/ui/registry/lib/disclosure-trigger.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Class strings: consumers own the DOM and state; this recipe styles it."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM — the disclosure Button's aria-expanded comes from Collapsible or the caller."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["expanded", "hover"],
+          "evidence": "aria-expanded clears the ghost bg-muted while not hovered; hover keeps the variant's fill."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "invariants": [
+        "cycleSort runs asc, desc, cleared, appends only when additive and drops the oldest key past the cap",
+        "Selection keeps rows outside the view and selecting never activates the row",
+        "Controlled state defers to a controlled value; uncontrolled keeps its own",
+        "Column resize steps and clamps by keyboard and commits once on drag release; summary picker reports changes"
+      ],
+      "testFiles": ["packages/ui/registry/ui/data-table-parts.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "add-row",
+      "registryType": "registry:lib",
+      "title": "Add Row",
+      "summary": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/add-row.ts"],
+      "publicSymbols": [
+        {
+          "name": "addRowButtonProps",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/add-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "addRowHangClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/add-row.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
@@ -81502,6 +81851,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "phoneExample",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/contact-values.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

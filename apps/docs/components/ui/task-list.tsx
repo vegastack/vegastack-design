@@ -1,4 +1,4 @@
-// @vegastack task-list@0.166.1 sha256-7NhOmM7/aoA45cdC0hx4BVCzOtnMGCYT7G2GcMYXE7A=
+// @vegastack task-list@0.166.1 sha256-BB86AbiQ0zE/8HPPKjFwKwDmILRL621TXs0rvHRyLcE=
 
 "use client";
 
@@ -6,14 +6,13 @@ import * as React from "react";
 import {
   ChevronRight,
   Circle,
-  CircleAlert,
   CircleCheck,
   CircleDashed,
-  CirclePause,
+  CircleStop,
+  Hand,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -77,9 +76,9 @@ export interface TaskListItem {
   progress?: React.ReactNode;
   /** Opens the item's own detail (its Subagents' steps); with it, `progress` is a button. @default undefined */
   onOpenProgress?: () => void;
-  /** The item waits on a person: a "Waiting for you" badge and this action ("Answer"). @default undefined */
+  /** The item waits on a person: a still hand, the header's "Waiting for you · …" and this action ("Answer"). @default undefined */
   waiting?: boolean;
-  /** The action beside the waiting badge, e.g. a `Button` that opens the request. @default undefined */
+  /** The action on the waiting row, e.g. a `Button` that opens the request. @default undefined */
   waitingAction?: React.ReactNode;
   /** A finished group: the items it stands for, shown nested under it and counted one by one. @default undefined */
   members?: readonly TaskListMember[];
@@ -101,7 +100,7 @@ export interface TaskListLabels {
   stopped: (done: number, total: number) => string;
   /** The waiting header: @default (text) => `Waiting for you · ${text}` */
   waitingHeader: (text: string) => string;
-  /** The badge on a waiting item. @default "Waiting for you" */
+  /** Read before a waiting item, since the hand is what shows its state. @default "Waiting for you" */
   waiting: string;
   /** The fold of finished items, counted one by one (a group's members each count): @default (done, skipped) => `${done} done · ${skipped} skipped`, each part only when non-zero */
   doneFold: (done: number, skipped: number) => string;
@@ -109,7 +108,7 @@ export interface TaskListLabels {
   moreFold: (count: number) => string;
   /** After a live item when the list stopped. @default "didn't finish" */
   didntFinish: string;
-  /** After a pending item when the list stopped. @default "not done" */
+  /** Read (not shown) after a pending item when the list stopped. @default "not done" */
   notDone: string;
   /** Read before each item, since the icon is what shows its state. @default { pending: "To do", in_progress: "In progress", completed: "Done", skipped: "Skipped" } */
   status: Record<TaskListItemStatus, string>;
@@ -152,7 +151,7 @@ export interface TaskListProps extends Omit<
 > {
   /** The whole list, in order; pass the latest version each time. */
   items: readonly TaskListItem[];
-  /** Where the list stands. `stopped` keeps it open and turns unfinished rows amber. @default "working" */
+  /** Where the list stands. `stopped` keeps it open and marks the unfinished row "didn't finish". @default "working" */
   state?: TaskListState;
   /** Why it stopped, after the stopped header: "ran out of steps". @default undefined */
   reason?: React.ReactNode;
@@ -432,22 +431,12 @@ function RowIcon({ tone, ticked }: { tone: RowTone; ticked: boolean }) {
       );
     case "skipped":
       return <CircleDashed aria-hidden className="text-muted-foreground" />;
+    // Stopped is not a warning (R15): a still, neutral mark; the words say what happened.
     case "unfinished":
-      return (
-        <CircleAlert
-          aria-hidden
-          data-icon-tone=""
-          className="text-warning-text"
-        />
-      );
+      return <CircleStop aria-hidden className="text-muted-foreground" />;
+    // The person's turn, not an error (COL-25): a still hand in the body ink.
     case "waiting":
-      return (
-        <CirclePause
-          aria-hidden
-          data-icon-tone=""
-          className="text-warning-text"
-        />
-      );
+      return <Hand aria-hidden className="text-foreground" />;
     default:
       return <Circle aria-hidden className="text-muted-foreground" />;
   }
@@ -457,8 +446,8 @@ function RowIcon({ tone, ticked }: { tone: RowTone; ticked: boolean }) {
  * `TaskList` — the agent's live checklist for a longer job, above its answer: one disclosure whose
  * header names the live item and the count ("Creating the PDF… · 2 of 4 · 18s"), and whose rows
  * tick as the work moves. A long list keeps the live item on top: "✓ 6 done", the live item, the
- * next two, "+4 more". A finished list closes to "Done · 4 of 4 steps"; a stopped one stays open
- * with its unfinished rows in amber.
+ * next two, "+4 more". A finished list closes to "Done · 4 of 4 steps"; a stopped one stays open,
+ * its unfinished row marked with a still, neutral stop and the words "didn't finish".
  *
  * Uncontrolled, it is open while working and closes once, a second after it finishes; once the
  * reader closes it, it stays closed. Control it with `open` and `onOpenChange`.
@@ -688,23 +677,11 @@ export function TaskList({
     headerText = labels.done(total);
     headerCount = null;
   } else if (state === "stopped") {
-    headerIcon = (
-      <CircleAlert
-        aria-hidden
-        data-icon-tone=""
-        className="text-warning-text"
-      />
-    );
+    headerIcon = <CircleStop aria-hidden className="text-muted-foreground" />;
     headerText = labels.stopped(doneCount, total);
     headerCount = null;
   } else if (liveRow?.tone === "waiting") {
-    headerIcon = (
-      <CirclePause
-        aria-hidden
-        data-icon-tone=""
-        className="text-warning-text"
-      />
-    );
+    headerIcon = <Hand aria-hidden className="text-foreground" />;
     headerText = labels.waitingHeader(liveRow.item.text);
   } else if (liveRow) {
     headerIcon = (
@@ -760,33 +737,42 @@ export function TaskList({
             size="sm"
             className={cn(
               disclosureTriggerClasses,
-              "group/task-list -ms-2 max-w-full min-w-0 gap-1.5 self-start text-sm font-normal text-foreground",
+              // The header wraps rather than cut the live item mid-phrase on a narrow column: the
+              // summary and its count are one run of text, the icon and chevron stay on line one.
+              "group/task-list -ms-2 h-auto min-h-7 max-w-[calc(100%+--spacing(2))] min-w-0 items-start gap-1.5 self-start py-1 text-start text-sm font-normal whitespace-normal text-foreground",
             )}
           />
         }
       >
         <span
           aria-hidden
-          className="inline-flex shrink-0 [&_svg:not([class*='size-'])]:size-3.5"
+          className="inline-flex h-5 shrink-0 items-center [&_svg:not([class*='size-'])]:size-3.5"
         >
           {headerIcon}
         </span>
-        <span data-slot="task-list-summary" className={cn("min-w-0 truncate")}>
-          {headerText}
-          {state === "stopped" && reason != null ? <> · {reason}</> : null}
-        </span>
-        {headerCount || time ? (
-          <span
-            data-slot="task-list-meta"
-            aria-hidden={state === "working" ? true : undefined}
-            className="shrink-0 text-muted-foreground tabular-nums"
-          >
-            {`· ${[headerCount, time].filter(Boolean).join(" · ")}`}
+        <span className="min-w-0 line-clamp-3">
+          <span data-slot="task-list-summary">
+            {headerText}
+            {state === "stopped" && reason != null ? <> · {reason}</> : null}
           </span>
-        ) : null}
+          {headerCount || time ? (
+            <span
+              data-slot="task-list-meta"
+              aria-hidden={state === "working" ? true : undefined}
+              className="text-muted-foreground tabular-nums"
+            >
+              {/* One unbreakable run, so a wrap never splits "4 of 20", tied to the summary's last
+                  word, so a wrapped line never starts with "·". */}
+              {`\u00a0·\u00a0${[headerCount, time]
+                .filter(Boolean)
+                .join(" · ")
+                .replace(/ /g, "\u00a0")}`}
+            </span>
+          ) : null}
+        </span>
         <ChevronRight
           aria-hidden
-          className="text-muted-foreground transition-transform group-aria-expanded/task-list:rotate-90"
+          className="mt-0.75 text-muted-foreground transition-transform group-aria-expanded/task-list:rotate-90"
         />
       </CollapsibleTrigger>
       <CollapsibleContent
@@ -1000,8 +986,10 @@ function TaskListRow({
                 · {labels.didntFinish}
               </span>
             ) : null}
+            {/* The header already says the list stopped, so the rows after it don't each repeat
+                "not done" on screen; a screen reader, moving row by row, still hears it. */}
             {stoppedPending ? (
-              <span className="text-muted-foreground"> · {labels.notDone}</span>
+              <span className="sr-only"> · {labels.notDone}</span>
             ) : null}
           </span>
           {item.progress != null ? (
@@ -1025,12 +1013,12 @@ function TaskListRow({
               </span>
             )
           ) : null}
-          {tone === "waiting" ? (
+          {/* One mark per row: the hand and the header's "Waiting for you" say it; the row adds only its action. */}
+          {tone === "waiting" && item.waitingAction ? (
             <span
               data-slot="task-list-item-waiting"
-              className="inline-flex items-center gap-2"
+              className="inline-flex items-center"
             >
-              <Badge variant="outline">{labels.waiting}</Badge>
               {item.waitingAction}
             </span>
           ) : null}
@@ -1141,7 +1129,7 @@ export function TaskListProgress({
           className="inline-flex shrink-0 [&_svg:not([class*='size-'])]:size-3.5"
         >
           {waiting ? (
-            <CirclePause data-icon-tone="" className="text-warning-text" />
+            <Hand className="text-foreground" />
           ) : (
             <Spinner
               role={undefined}

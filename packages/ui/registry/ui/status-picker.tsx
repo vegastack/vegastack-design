@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-ULuhb1eiE0WMrnqzLqW2x7eQXeScPTy0A0lc8p6MMm8=
+// @vegastack status-picker@0.173.0 sha256-Q56Pc/1NzKydKg/MuFRAChfu87acnapX76UQfTeFuPw=
 
 "use client";
 
@@ -8,7 +8,7 @@ import { Check } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import type { ChipHue } from "@/components/ui/chip";
+import type { StageHue } from "@/lib/stage-color";
 import {
   Command,
   CommandEmpty,
@@ -61,10 +61,12 @@ export interface StatusOption {
    */
   semanticKey?: StatusSemanticKey | (string & {}) | null;
   /**
-   * Its workspace colour. Without it, the group's default ink.
+   * Its workspace colour. A deal stage passes `stageColor(stage, { stages }).hue` (R17), so the
+   * picker, its trigger and the chip show the stage's one colour. Without it, the group's default
+   * ink.
    * @default undefined
    */
-  hue?: ChipHue | null;
+  hue?: StageHue | null;
   /**
    * It cannot be picked here: `true`, or the reason shown muted at the row's end ("Needs Full
    * access").
@@ -152,7 +154,10 @@ function Glyph({
 }
 
 export const statusChipVariants = cva(
-  "inline-flex max-w-full min-w-0 items-center text-foreground [&>span]:min-w-0 [&>span]:truncate",
+  // Baseline, with the glyph centred on its own (C31's box, unchanged): the chip's baseline is
+  // its label's, not the glyph box's bottom edge, so in a table cell or a line of text the label
+  // sits on the neighbours' baseline.
+  "inline-flex max-w-full min-w-0 items-baseline text-foreground [&>span]:min-w-0 [&>span]:truncate",
   {
     variants: {
       variant: {
@@ -165,8 +170,14 @@ export const statusChipVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "chip", size: "sm", className: "h-5 ps-1 pe-2" },
-      { variant: "chip", size: "default", className: "h-6 ps-1.5 pe-2.5" },
+      // The 2px block padding centres the label's line in the capsule (items align to the start
+      // under baseline alignment).
+      { variant: "chip", size: "sm", className: "h-5 py-0.5 ps-1 pe-2" },
+      {
+        variant: "chip",
+        size: "default",
+        className: "h-6 py-0.5 ps-1.5 pe-2.5",
+      },
     ],
     defaultVariants: { variant: "plain", size: "default" },
   },
@@ -204,7 +215,7 @@ export interface StatusChipProps extends Omit<
  * no filled pills.
  *
  * @example
- * <StatusChip status={{ group: "started", semanticKey: "in_review", hue: "purple", label: "In review" }} />
+ * <StatusChip status={{ group: "started", semanticKey: "in_review", label: "In review" }} />
  * <StatusChip variant="chip" size="sm" status={{ group: "won", label: "Won" }} />
  */
 export function StatusChip({
@@ -224,11 +235,14 @@ export function StatusChip({
       className={cn(statusChipVariants({ variant, size }), className)}
       {...props}
     >
-      <Glyph
-        status={status}
-        size={size === "sm" ? "xs" : "sm"}
-        animated={animated}
-      />
+      {/* The one glyph box (`glyph-box`): 14px at 12px text, 16px at 14px. */}
+      <span data-slot="status-chip-glyph" className="glyph-box self-center">
+        <Glyph
+          status={status}
+          size={size === "sm" ? "xs" : "sm"}
+          animated={animated}
+        />
+      </span>
       <span>{status.label}</span>
     </span>
   );

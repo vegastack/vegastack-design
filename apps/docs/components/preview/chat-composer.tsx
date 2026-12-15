@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Asterisk,
   AtSign,
   Clock,
   FolderOpen,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/chat-composer` (dogfoods the registry) → auto-scanned.
+import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
 import {
   ChatComposer,
@@ -230,7 +230,7 @@ function Agent({ name = "William" }: { name?: string }): ReactNode {
     <ChatMenu
       trigger={
         <ChatComposerAgent
-          media={<Asterisk className="text-primary-text" />}
+          media={<AgentFace name={name} size={20} label="" />}
           description="Chief of staff"
         >
           {name}
@@ -399,6 +399,14 @@ export function chatComposerQuickAsk(): ReactNode {
   );
 }
 
+// What a person would see in each state, never the prop value (C18).
+const STATE_PLACEHOLDER = {
+  idle: "Ask anything…",
+  sending: "Sending…",
+  running: "Type to steer, or wait…",
+  stopping: "Ask a follow-up…",
+} as const;
+
 export function chatComposerStates(): ReactNode {
   return (
     <Wrapper className="flex-col items-center justify-start gap-4">
@@ -406,7 +414,7 @@ export function chatComposerStates(): ReactNode {
         <div key={state} className="w-full max-w-xl">
           <Composer
             agent={false}
-            placeholder={`state="${state}"`}
+            placeholder={STATE_PLACEHOLDER[state]}
             defaultValue={state === "idle" ? "Plan my day" : undefined}
             state={state}
             notice={
@@ -732,21 +740,21 @@ export function chatComposerDictation(): ReactNode {
             variant="outline"
             onClick={() => box.current?.setInterim(DICTATED)}
           >
-            setInterim
+            Hear a phrase
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => box.current?.commitInterim(DICTATED)}
           >
-            commitInterim
+            Finish dictation
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => box.current?.clearInterim()}
           >
-            clearInterim
+            Discard dictation
           </Button>
         </div>
         <p className="text-xs text-muted-foreground" aria-live="polite">
@@ -765,34 +773,40 @@ export function chatComposerDictation(): ReactNode {
 /** The small mic in each state: idle, connecting, listening at a steady level, stopping, turned off. */
 export function chatComposerMicStates(): ReactNode {
   const states: {
+    caption: string;
     state: ComposerMicProps["state"];
     level?: number;
     disabled?: boolean;
   }[] = [
-    { state: "idle" },
-    { state: "connecting" },
-    { state: "listening", level: 0.7 },
-    { state: "listening", level: 0 },
-    { state: "stopping" },
-    { state: "idle", disabled: true },
+    { caption: "Ready", state: "idle" },
+    { caption: "Connecting", state: "connecting" },
+    { caption: "Listening, someone speaking", state: "listening", level: 0.7 },
+    { caption: "Listening, silence", state: "listening", level: 0 },
+    { caption: "Stopping", state: "stopping" },
+    { caption: "Turned off", state: "idle", disabled: true },
   ];
   return (
     <Column>
-      <div className="flex flex-col gap-3">
-        {states.map(({ state, level, disabled }, index) => (
-          <Composer
-            key={index}
-            placeholder="Ask William anything…"
-            agent={false}
-            mic={
-              <ComposerMic
-                state={state}
-                level={level}
-                disabled={disabled}
-                onToggle={() => {}}
-              />
-            }
-          />
+      <div className="flex flex-col gap-4">
+        {states.map(({ caption, state, level, disabled }, index) => (
+          <div key={index} className="flex flex-col gap-1.5">
+            <p className="text-xs text-muted-foreground">{caption}</p>
+            {/* Awake, so the idle, connecting and turned-off mics show too (at rest only a
+                listening one stays in reach). */}
+            <Composer
+              rest={false}
+              placeholder="Ask William anything…"
+              agent={false}
+              mic={
+                <ComposerMic
+                  state={state}
+                  level={level}
+                  disabled={disabled}
+                  onToggle={() => {}}
+                />
+              }
+            />
+          </div>
         ))}
       </div>
     </Column>

@@ -198,7 +198,9 @@ Ask [@Asha Rao](mention://user/u1) before changing [@Breaker sizing](mention://p
 
 </details>
 
-## Kitchen circuit
+## Sign-off
+
+Asha signs the circuit off once the breaker is fitted.
 `;
 
 /**
@@ -360,18 +362,19 @@ Seats are capped at 500 per workspace.`;
 /**
  * Read mode: comment highlights (one active, with count pills), heading copy links, a toggle each
  * reader opens for themself, and find — the matches highlighted without touching the DOM, with a
- * match bar. No editor is loaded.
+ * match bar. No editor is loaded. Find starts empty: its bar docks at the window's bottom end, so a
+ * query set on load would float over every other example on the page.
  */
 export function markdownViewReadMode(): ReactNode {
   const [active, setActive] = React.useState<string | null>("t1");
-  const [query, setQuery] = React.useState("price");
+  const [query, setQuery] = React.useState("");
   const [open, setOpen] = React.useState<Set<string>>(new Set());
   return (
     <Wrapper className="block">
       <div className="mx-auto flex max-w-[47ch] flex-col gap-4">
         <Input
           aria-label="Find in page"
-          placeholder="Find in page"
+          placeholder="Find in page, try “price”"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />

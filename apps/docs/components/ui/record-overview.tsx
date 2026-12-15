@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q=
+// @vegastack record-overview@0.173.0 sha256-i6sfiyo6L81aCEM7N236dDF+1+BpBm4hHY7ziPhrIHE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -128,7 +128,11 @@ export function RecordOverviewSection({
         data-empty=""
         aria-label={typeof title === "string" ? title : undefined}
         className={cn(
-          "flex min-h-8 min-w-0 flex-wrap items-center gap-x-1 text-sm text-muted-foreground",
+          "flex min-h-8 min-w-0 flex-wrap items-center gap-x-3 text-sm text-muted-foreground",
+          // The starter (a ghost button) reads at the label's size, and its padding hangs before
+          // it: inline it sits 2px after the label's words, and when a narrow column wraps it under
+          // them its icon starts where the label does, never indented on a row of its own.
+          "[&>[data-slot=button]]:-ms-2.5 [&>[data-slot=button]]:text-sm",
           className,
         )}
         {...props}

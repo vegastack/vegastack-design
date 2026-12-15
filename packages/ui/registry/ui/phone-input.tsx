@@ -1,4 +1,4 @@
-// @vegastack phone-input@0.166.1 sha256-vFV+JX1zjJqFTC7EelaQrqA9yTfN2uujw0CKwXCv1k0=
+// @vegastack phone-input@0.166.1 sha256-2Gh0MXqdPR/O2c5nUgDte02ZSx55AQPN3EhyhWvs/68=
 
 "use client";
 
@@ -32,6 +32,7 @@ import {
   countryName,
   formatPhone,
   parsePhone,
+  phoneExample,
   typedCountry,
   type Country,
   type CountryCode,
@@ -115,7 +116,10 @@ export interface PhoneInputProps {
   "aria-invalid"?: boolean;
   /** @default false */
   autoFocus?: boolean;
-  /** @default undefined */
+  /**
+   * The number's placeholder.
+   * @default the selected country's example number, as typed after its code ("98765 43210" for IN)
+   */
   placeholder?: string;
   /**
    * Content inside the field at its end, as an `InputGroupAddon align="inline-end"` (a
@@ -283,7 +287,7 @@ export function PhoneInput({
               .join(" ") || undefined
           }
           autoFocus={autoFocus}
-          placeholder={placeholder}
+          placeholder={placeholder ?? phoneExample(country)}
           disabled={disabled}
           value={value.text}
           onChange={(event) => {

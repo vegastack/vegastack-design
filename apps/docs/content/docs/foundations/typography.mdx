@@ -43,7 +43,7 @@ metrics declared as per-size `--text-*--line-height` and `--text-*--letter-spaci
 | `text-lg`         | 18px | 26px        | −0.012em       |
 | `text-xl`         | 20px | 26px        | −0.02em        |
 | `text-2xl`        | 24px | 32px        | −0.04em        |
-| `text-page-title` | 26px | 32px        | −0.04em        |
+| `text-page-title` | 26px | 32px        | −0.04em, 600   |
 | `text-3xl`        | 30px | 38px        | −0.04em        |
 | `text-4xl`        | 36px | 44px        | −0.05em        |
 | `text-5xl`        | 48px | 56px        | −0.06em        |
@@ -52,7 +52,8 @@ metrics declared as per-size `--text-*--line-height` and `--text-*--letter-spaci
 
 Sizes never move, so a pasted shadcn snippet still renders at the size shadcn drew it.
 `text-page-title` is the one named size step (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
-only by `PageHeader`'s title. Two of the
+only by a page's title (`PageHeader`'s and `RecordHeader`'s). It is the one step that carries its
+weight, 600, so a title needs no `font-semibold` beside it. Two of the
 line-heights get **looser**, not tighter: Tailwind's stock ratios collapse toward 1.0 at display
 sizes, which clips Geist's descenders once negative tracking pulls the glyphs together.
 
@@ -108,7 +109,7 @@ does the rest of the hierarchy work.
 
 | Role                | Utilities                                                                    |
 | ------------------- | ---------------------------------------------------------------------------- |
-| Page heading        | `font-heading text-page-title font-semibold` (26/600), through `PageHeader`  |
+| Page heading        | `font-heading text-page-title` (26/600), through `PageHeader`                |
 | Section heading     | `font-heading text-base font-medium` (an `h2`)                               |
 | Card / dialog title | `font-heading text-base font-medium`                                         |
 | Group label         | `text-xs font-medium text-muted-foreground`                                  |
@@ -119,7 +120,7 @@ does the rest of the hierarchy work.
 | Numbers             | `tabular-nums` in the regular font — counts, dates, amounts, quantities      |
 | Identifiers         | `font-mono` — references and keys such as `SYS-1042`, never a count or a sum |
 
-**One page heading.** A page's title goes through `PageHeader`, at `font-heading text-page-title font-semibold` (26/600);
+**One page heading.** A page's title goes through `PageHeader`, at `font-heading text-page-title` (26/600);
 never hand-size an `h1`. Below it, every section title is `SectionHeader`, on the stock scale (there is no
 15px step):
 

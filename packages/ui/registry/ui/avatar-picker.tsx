@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.166.1 sha256-OxAYqY1cdhN1/WB5e519sKXn4hrm7oj36rPYXz3wtqE=
+// @vegastack avatar-picker@0.166.1 sha256-pxPNppqf+c/wvoFJSjFQDHyl0l+eFcvPPbSseheYbLI=
 
 "use client";
 
@@ -212,14 +212,16 @@ function CircleFace({
         data-slot="avatar-picker-overlay"
         className={cn(
           "absolute inset-0 flex items-center justify-center rounded-full transition-opacity duration-quick ease-standard",
-          scrimClasses,
+          // Over a photo the shared scrim; over initials a neutral fill, so the person's hue never
+          // tints the hover (a purple hue under a black wash read as presence violet, R14).
+          person.image ? scrimClasses : "bg-muted text-foreground",
           shown
             ? "opacity-100"
             : "opacity-0 group-hover/button:opacity-100 group-focus-visible/button:opacity-100 [@media(hover:none)]:hidden",
         )}
       >
         {/* `data-icon-tone` stands the pencil down from the ghost Button's svg ink, so it keeps
-            the scrim's white. */}
+            the overlay's own ink. */}
         <Pencil data-icon-tone="" className={icon} />
       </span>
       {shown ? null : (

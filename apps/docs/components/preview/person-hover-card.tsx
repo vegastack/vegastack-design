@@ -207,6 +207,7 @@ export function personHoverCardCardProp(): ReactNode {
               canOpen: true,
             }}
             onOpenAgent={close}
+            faceState="working"
           >
             <p className="text-xs text-muted-foreground">
               Working on this task since 10:40
@@ -214,7 +215,7 @@ export function personHoverCardCardProp(): ReactNode {
           </AgentCard>
         )}
       >
-        <PersonAvatar person={scout} />
+        <PersonAvatar person={scout} faceState="working" />
       </PersonHoverCard>
     </Wrapper>
   );
@@ -446,7 +447,9 @@ export function personHoverCardMixed(): ReactNode {
 }
 
 /**
- * `indicator` puts a presence dot or a state icon at the corner, sized to the step; an
+ * `indicator` puts a presence dot or a state icon at a person's corner, sized to the step; an
+ * agent never takes it — its face draws its own state, the one presence dot only while working
+ * or thinking (R14); an
  * `AgentStateRing` follows the hexagon. In a dense row, `AgentStateBadge iconOnly` keeps the state
  * as an icon with its word in a tooltip, and a long state word truncates.
  */
@@ -462,7 +465,7 @@ export function personHoverCardIndicators(): ReactNode {
               person={{ name: "Asha Rao", hue: "blue" }}
               indicator={dot}
             />
-            <PersonAvatar size={size} person={AGENTS[1]!} indicator={dot} />
+            <PersonAvatar size={size} person={AGENTS[1]!} faceState="working" />
           </span>
         ))}
       </div>
@@ -481,13 +484,13 @@ export function personHoverCardIndicators(): ReactNode {
         </AgentStateRing>
       </div>
       <div className="flex w-full max-w-sm flex-col gap-1 text-xs">
-        <div className="flex h-5 min-w-0 items-center gap-1.5">
-          <PersonAvatar size="2xs" person={AGENTS[1]!} />
+        <div className="flex h-6 min-w-0 items-center gap-1.5">
+          <PersonAvatar size="xs" person={AGENTS[1]!} />
           <PersonName person={AGENTS[1]!} className="min-w-0 truncate" />
           <AgentStateBadge state="working" iconOnly />
         </div>
-        <div className="flex h-5 min-w-0 items-center gap-1.5">
-          <PersonAvatar size="2xs" person={AGENTS[0]!} />
+        <div className="flex h-6 min-w-0 items-center gap-1.5">
+          <PersonAvatar size="xs" person={AGENTS[0]!} />
           <PersonName person={AGENTS[0]!} className="min-w-0 truncate" />
           <AgentStateBadge state="needs-you" iconOnly />
         </div>

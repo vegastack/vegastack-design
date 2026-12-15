@@ -209,7 +209,7 @@ function DatePickerFormattingDemo(): ReactNode {
     label: string;
     props: Partial<React.ComponentProps<typeof DatePicker>>;
   }[] = [
-    { label: "Default — Jun 24, 2026", props: {} },
+    { label: "Default", props: {} },
     {
       label: "With weekday",
       props: {
@@ -229,7 +229,7 @@ function DatePickerFormattingDemo(): ReactNode {
     },
     { label: "Numeric", props: { formatOptions: { dateStyle: "short" } } },
     {
-      label: "Locale — de-DE",
+      label: "German locale",
       props: {
         locale: "de-DE",
         formatOptions: {
@@ -242,16 +242,18 @@ function DatePickerFormattingDemo(): ReactNode {
     },
   ];
   return (
-    <Wrapper className="flex-col items-stretch gap-3">
+    <Wrapper className="@container flex-col items-stretch gap-3">
       {rows.map((row) => (
+        // Narrow, each label sits over its picker; from 28rem, one label column and one
+        // picker column, so every trigger starts at one x and keeps one width.
         <div
           key={row.label}
-          className="flex items-center justify-between gap-4"
+          className="grid gap-1.5 @md:grid-cols-[7rem_minmax(0,16rem)] @md:items-center @md:justify-center @md:gap-x-4"
         >
           <span className="text-xs font-medium text-muted-foreground">
             {row.label}
           </span>
-          <div className="w-full max-w-56 shrink-0">
+          <div className="w-full min-w-0">
             <DatePicker
               value={date}
               onValueChange={setDate}
@@ -273,7 +275,7 @@ function DatePickerFormattingDemo(): ReactNode {
 export function datePickerInsideField(): ReactNode {
   const [due, setDue] = useState<Date | undefined>();
   return (
-    <Wrapper className="grid gap-4 sm:grid-cols-2">
+    <Wrapper className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>Due date</FieldLabel>
         <DatePicker
@@ -323,7 +325,8 @@ export function datePickerInline(): ReactNode {
   return (
     <Wrapper className="items-stretch">
       <div className="flex w-full max-w-md min-w-0 items-center justify-between gap-3 rounded-card border px-3 py-2">
-        <span className="min-w-0 truncate text-sm">
+        {/* A phone row has no room for the whole title beside the picker: it wraps, not "Renew the S…". */}
+        <span className="line-clamp-2 min-w-0 text-sm">
           Renew the SSL certificate
         </span>
         <DatePicker
@@ -410,10 +413,13 @@ export function datePickerDateTimeInline(): ReactNode {
         <span className="min-w-0 flex-1 basis-32 truncate">
           Quarterly review
         </span>
+        {/* The ghost trigger hangs its padding and border before its slot, so when the row wraps
+            on a phone its icon starts on the title's edge, not one padding in. */}
         <DateTimePicker
           aria-label="Meeting time"
           size="sm"
           variant="ghost"
+          className="-ms-[calc(var(--spacing)*2.5+1px)]"
           hourCycle="h23"
           step={30}
           locale={DOCS_LOCALE}

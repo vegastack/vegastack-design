@@ -93,7 +93,7 @@ export function optionListEditorCompact(): ReactNode {
   );
 }
 
-/** The page layout: 44px rows, Rename in place, semantic-key badges, Inactive and Retired. */
+/** The page layout: 44px rows, Rename in place, a semantic-key hint, Inactive and Retired. */
 export function optionListEditorPage(): ReactNode {
   return (
     <Wrapper className="block">

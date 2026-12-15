@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-GcvC/J35nThttR9P2hPAwwZ4O1AyMiblb1kKKri7bzc=
+// @vegastack document-layout@0.166.1 sha256-F6g3mcqUPvxyYJwenpfDSFYQ7HevADunLo8Q3RjQ+0g=
 
 "use client";
 
@@ -114,8 +114,10 @@ export function DocumentLayoutSectionButton({
       data-look={look}
       className={cn(
         "text-muted-foreground",
+        // `more` hangs 4px of its padding, so its words start where the page rows' icons do
+        // (the link's 4px inset), not one button padding in.
         look === "more"
-          ? "self-start"
+          ? "-ms-1 self-start"
           : "h-8 justify-start px-0 hover:not-focus-visible:bg-none hover:text-foreground",
         className,
       )}
@@ -458,6 +460,8 @@ export function DocumentLayoutBlockRow({
       data-slot="document-layout-block-row"
       className={cn(
         "flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0.5 px-2 py-1.5 sm:flex-nowrap",
+        // Without a leading control the text starts on the block header's 12px, not 8px in.
+        "has-[>[data-slot=document-layout-block-row-main]:first-child]:ps-3",
         className,
       )}
       {...props}
@@ -540,7 +544,7 @@ export interface DocumentLayoutBlockTableProps extends React.ComponentPropsWithR
  * `DocumentLayoutBlockTable` — a block's rows as a quiet read-only table (a live view of a table's
  * records): a `role="table"` with a `DocumentLayoutBlockTableHead` and a
  * `DocumentLayoutBlockTableBody`. The first of its `columns` is the rows' name column, twice as
- * wide as the others and at least 10rem; the others are at least 7rem, and the table scrolls
+ * wide as the others and at least 8rem; the others are at least 5rem, and the table scrolls
  * sideways when they don't fit. Not a `table` element, so a host editor's table styles never
  * reach it. Nothing in it is editable.
  *
@@ -585,8 +589,9 @@ export function DocumentLayoutBlockTable({
       className={cn("relative grid w-full overflow-x-auto text-sm", className)}
       style={{
         gridTemplateColumns: [
-          "minmax(10rem, 2fr)",
-          ...Array.from({ length: rest }, () => "minmax(7rem, 1fr)"),
+          // Narrow enough that a three-column block fits a phone (18rem) before it scrolls.
+          "minmax(8rem, 2fr)",
+          ...Array.from({ length: rest }, () => "minmax(5rem, 1fr)"),
         ].join(" "),
         ...style,
       }}

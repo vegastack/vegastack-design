@@ -48,6 +48,7 @@ import {
   MessageTime,
   MessageStep,
   MessageSteps,
+  MessageSystemNote,
   MessageVersionSwitch,
 } from "@/components/ui/message-parts";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -240,6 +241,33 @@ export function messagePartsBubble(): ReactNode {
             <MessageTime date={NOW - 3 * 86_400_000} now={NOW} />
           </MessageContent>
         </Message>
+      </MessageGroup>
+    </Wrapper>
+  );
+}
+
+export function messagePartsWhoSpeaks(): ReactNode {
+  // Who is speaking, at a glance: a system note is a small muted centred line, the person's own
+  // message a filled bubble, the agent's reply plain text with no bubble.
+  return (
+    <Wrapper className="items-start justify-start">
+      <MessageGroup className="w-full max-w-md gap-6">
+        <MessageSystemNote>Asha added Ravi to this chat</MessageSystemNote>
+        <Message align="end">
+          <MessageContent className="gap-1">
+            <MessageBubble>Which site is the BOQ for?</MessageBubble>
+            <MessageTime date={TEN_MINUTES_AGO} now={NOW} />
+          </MessageContent>
+        </Message>
+        <Message>
+          <MessageContent>
+            <AgentHeader />
+            <MarkdownView typeScale="reading">
+              {"The **Pune** site. Mumbai's plan isn't in the thread yet."}
+            </MarkdownView>
+          </MessageContent>
+        </Message>
+        <MessageSystemNote>Ravi renamed the chat to Pune BOQ</MessageSystemNote>
       </MessageGroup>
     </Wrapper>
   );

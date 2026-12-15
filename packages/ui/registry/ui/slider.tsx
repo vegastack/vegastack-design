@@ -1,5 +1,6 @@
-// @vegastack slider@0.166.1 sha256-qLh3SFab5rytPfBH/5c0gomwpErU/3cs+NWLokJTDQU=
+// @vegastack slider@0.166.1 sha256-8by0/AV4kDbGB7ppdyYKLRc/mLWIrzjIUMkzYzstaEw=
 
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "@vegastack/design";
 
@@ -30,7 +31,7 @@ function Slider({
       ? defaultValue
       : [min, max];
 
-  return (
+  const slider = (
     <SliderPrimitive.Root
       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
       data-slot="slider"
@@ -44,7 +45,7 @@ function Slider({
       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
+          className="relative grow overflow-hidden rounded-full bg-state-tile select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-range"
@@ -62,6 +63,18 @@ function Slider({
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>
+  );
+
+  /*
+   * LAY-30 — Base UI positions an edge-aligned thumb from the direction in its own context, not the
+   * DOM's: a `dir="rtl"` slider with no `DirectionProvider` above it laid its thumb out as LTR
+   * (`translate: -50%` from the inline start), one thumb-width (12px) off its fill, and its arrow
+   * keys ran backwards. A slider that states its own `dir` tells Base UI too.
+   */
+  return props.dir === "rtl" || props.dir === "ltr" ? (
+    <DirectionProvider direction={props.dir}>{slider}</DirectionProvider>
+  ) : (
+    slider
   );
 }
 

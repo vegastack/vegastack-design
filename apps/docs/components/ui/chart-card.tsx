@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.166.1 sha256-GWYRfzFbWizxsa8/FOu2bFJA1nS3fwmhWC0ttjOvZnU=
+// @vegastack chart-card@0.166.1 sha256-MfV1IREppuF0p+APt14m0O8zVmUzy7mRojFIU3IyQS4=
 
 "use client";
 
@@ -646,7 +646,7 @@ export function ChartFullScreen({
             <div className="flex shrink-0 items-center gap-1 max-sm:-ms-2.5 max-sm:basis-full">
               {askAi ? (
                 <Button variant="ghost" size="sm" onClick={askAi}>
-                  <Sparkles aria-hidden className="text-info" />
+                  <Sparkles aria-hidden />
                   Ask AI
                 </Button>
               ) : null}
@@ -960,7 +960,7 @@ export function ChartCard({
                 attached && "bg-state-selected",
               )}
             >
-              <Sparkles aria-hidden className="text-info" />
+              <Sparkles aria-hidden />
               <span className="@max-[28rem]/chart-card-header:sr-only">
                 Ask AI
               </span>

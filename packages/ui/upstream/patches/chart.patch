@@ -5,7 +5,8 @@
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-43: typed `tone` in `ChartConfig` (+ `CHART_TONE_COLORS`, `ChartStyle` resolves it); the tooltip row is a
 #     grid with a gap, the label truncates, the value is right-aligned `tabular-nums`; `valueFormatter`;
-#     `max-w-80`; the legend wraps and truncates.
+#     `max-w-80`; the legend wraps and truncates. Amended 16-12-2026 (operator, Round 1 D20): the value
+#     drops upstream's `font-mono` and reads in Geist with `tabular-nums` — normal type, even digits.
 #   FOC-1: `[&_.recharts-surface]:outline-hidden` becomes
 #     `[&_.recharts-surface:not(:focus-visible)]:outline-hidden`. MEASURED, not assumed:
 #     recharts' `accessibilityLayer` (default `true` since 3.9.2) renders the ROOT `<svg>` — the
@@ -33,7 +34,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/chart.tsx b/chart.tsx
-index 09c6329..9ccc4f1 100644
+index 09c6329..4728002 100644
 --- a/chart.tsx
 +++ b/chart.tsx
 @@ -1,41 +1,86 @@
@@ -392,7 +393,7 @@ index 09c6329..9ccc4f1 100644
                            )}
                            style={
                              {
-@@ -241,35 +321,43 @@ function ChartTooltipContent({
+@@ -241,35 +321,45 @@ function ChartTooltipContent({
                      )}
                      <div
                        className={cn(
@@ -418,9 +419,11 @@ index 09c6329..9ccc4f1 100644
 -                          {typeof item.value === "number"
 -                            ? item.value.toLocaleString()
 -                            : String(item.value)}
++                        // API-43: the value is Geist with even digits (`tabular-nums`), never
++                        // upstream's `font-mono` — monospace is for code.
 +                        <span
 +                          data-slot="chart-tooltip-value"
-+                          className="text-end font-mono font-medium whitespace-nowrap text-foreground tabular-nums"
++                          className="text-end font-medium whitespace-nowrap text-foreground tabular-nums"
 +                        >
 +                          {valueFormatter
 +                            ? valueFormatter(item.value, item.name ?? key, item)
@@ -447,7 +450,7 @@ index 09c6329..9ccc4f1 100644
  
  function ChartLegendContent({
    className,
-@@ -278,61 +366,62 @@ function ChartLegendContent({
+@@ -278,61 +368,62 @@ function ChartLegendContent({
    verticalAlign = "bottom",
    nameKey,
  }: React.ComponentProps<"div"> & {
@@ -503,7 +506,7 @@ index 09c6329..9ccc4f1 100644
                  />
                )}
 -              {itemConfig?.label}
-+              <span className="max-w-40 truncate">{itemConfig?.label}</span>
++              <span className="max-w-64 truncate">{itemConfig?.label}</span>
              </div>
 -          )
 +          );
@@ -525,7 +528,7 @@ index 09c6329..9ccc4f1 100644
    }
  
    const payloadPayload =
-@@ -340,15 +429,15 @@ function getPayloadConfigFromPayload(
+@@ -340,15 +431,15 @@ function getPayloadConfigFromPayload(
      typeof payload.payload === "object" &&
      payload.payload !== null
        ? payload.payload
@@ -544,7 +547,7 @@ index 09c6329..9ccc4f1 100644
    } else if (
      payloadPayload &&
      key in payloadPayload &&
-@@ -356,10 +445,10 @@ function getPayloadConfigFromPayload(
+@@ -356,10 +447,10 @@ function getPayloadConfigFromPayload(
    ) {
      configLabelKey = payloadPayload[
        key as keyof typeof payloadPayload
@@ -557,7 +560,7 @@ index 09c6329..9ccc4f1 100644
  }
  
  export {
-@@ -369,4 +458,4 @@ export {
+@@ -369,4 +460,4 @@ export {
    ChartLegend,
    ChartLegendContent,
    ChartStyle,

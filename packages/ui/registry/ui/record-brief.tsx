@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-69FTM6S6+VFqY6oGwSsY+yf+tpOH8cky144QW2PGyjs=
+// @vegastack record-brief@0.173.0 sha256-nA3BlxajDURHwcpFQFdPFwTK6yXTfyM+VwkMYlwDi2Q=
 
 "use client";
 
@@ -417,15 +417,15 @@ function RecordBriefChangeLine({
         <span role="status" className="min-w-0 py-1">
           {undone ? undoneSummary : summary}
         </span>
-        {/* Pulled back by the buttons' own padding, so "Undo" starts where the words do when it
-            wraps under them, and sits 8px after them when it doesn't. */}
-        <span className="-ms-2 flex items-center">
+        {/* The buttons keep 4px of padding and the row pulls back by it, so "Undo" starts where
+            the words do when it wraps under them, and every word sits 8px from the next. */}
+        <span className="-ms-1 flex items-center">
           {reverse ? (
             <Button
               variant="ghost"
               size="xs"
               data-slot="record-brief-undo"
-              className="text-foreground"
+              className="px-1 text-foreground"
               onClick={reverse}
             >
               {undone ? labels.redo : labels.undo}
@@ -438,6 +438,7 @@ function RecordBriefChangeLine({
               nativeButton={false}
               render={<a href={changesHref} />}
               data-slot="record-brief-see-changes"
+              className="px-1"
             >
               {labels.seeChanges}
             </Button>

@@ -543,11 +543,13 @@ export function commandServerResults(): ReactNode {
         {loading ? <CommandLoading>Searching meetings…</CommandLoading> : null}
         <CommandList>
           {loading ? null : <CommandEmpty>No meetings found.</CommandEmpty>}
-          {results.map((meeting) => (
-            <CommandItem key={meeting.id} value={meeting.id}>
-              {meeting.title}
-            </CommandItem>
-          ))}
+          <CommandGroup>
+            {results.map((meeting) => (
+              <CommandItem key={meeting.id} value={meeting.id}>
+                {meeting.title}
+              </CommandItem>
+            ))}
+          </CommandGroup>
         </CommandList>
       </Command>
     </Wrapper>
@@ -603,7 +605,9 @@ export function commandFooterHints(): ReactNode {
           <span className="flex items-center gap-1">
             <Kbd>↵</Kbd> to select
           </span>
-          <span className="ms-auto flex items-center gap-1">
+          {/* A phone-width palette keeps the hints to one line: Esc, the one a touch keyboard
+              lacks, goes first. */}
+          <span className="ms-auto flex items-center gap-1 max-sm:hidden">
             <Kbd>Esc</Kbd> to close
           </span>
         </CommandFooter>

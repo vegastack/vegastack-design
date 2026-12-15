@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-2E5EFECJHz2kiz9dRsvuM1GpsylzNlFbnNLH7lzfpJs=
+// @vegastack chat-composer@0.166.1 sha256-w9gCyitrrIB9MDwMnGZZ9r2/cSUsmO3jUmMMcePI9P0=
 
 "use client";
 
@@ -280,16 +280,16 @@ export interface ChatComposerSent {
 }
 
 /**
- * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside a
- * `control-boundary` edge (FOC-17: a text-entry boundary meets 3:1 on every surface and accent),
- * which steps up on hover and again while the text has focus; while anything in it has focus it
+ * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard
+ * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which
+ * steps up on hover and again while the text has focus; while anything in it has focus it
  * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
  */
 export const composerSurfaceVariants = cva(
-  "border border-control-boundary bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
+  "border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
 );
 
 /** Props accepted by `ChatComposer`, the root: the card, and the turn it owns. */
@@ -400,7 +400,7 @@ export interface ChatComposerProps extends Omit<
  *   <ChatComposerActions>
  *     <ChatComposerActionsStart>
  *       <ChatComposerAddButton menu={add} />
- *       <ChatComposerAgent media={<Sparkle />} description="Chief of staff">William</ChatComposerAgent>
+ *       <ChatComposerAgent media={<AgentFace name="William" size={20} label="" />} description="Chief of staff">William</ChatComposerAgent>
  *     </ChatComposerActionsStart>
  *     <ChatComposerActionsEnd>
  *       <ModelEffortMenu {...model} />
@@ -980,7 +980,7 @@ export interface ChatComposerAgentProps extends Omit<
  * @example
  * <ChatComposerActionsStart>
  *   <ChatComposerAddButton menu={add} />
- *   <ChatMenu trigger={<ChatComposerAgent media={<Avatar … />} description="Chief of staff">William</ChatComposerAgent>}>
+ *   <ChatMenu trigger={<ChatComposerAgent media={<AgentFace face={face} size={20} label="" />} description="Chief of staff">William</ChatComposerAgent>}>
  *     {agents}
  *   </ChatMenu>
  * </ChatComposerActionsStart>
@@ -1019,18 +1019,19 @@ export function ChatComposerAgent({
       >
         {media}
       </span>
-      {/* Under 384px the face stands for the agent: its name is already the placeholder's
-          ("Ask William anything…") and the button's label, and a half name ("Wil…") said less. */}
+      {/* The face and the name together say who the message goes to, on a phone too; a long
+          name truncates, never below a few letters, and the whole name stays in the label. */}
       <span
         data-slot="chat-composer-agent-name"
-        className="max-w-40 min-w-6 truncate @max-sm/composer:hidden"
+        className="max-w-40 min-w-12 truncate @max-sm/composer:max-w-16"
       >
         {children}
       </span>
+      {/* On a phone the face and name are the button: the ▾ gives its 18px to the name. */}
       {chevron ? (
         <ChevronDown
           aria-hidden
-          className="-ms-0.5 size-3.5 shrink-0 text-muted-foreground"
+          className="-ms-0.5 size-3.5 shrink-0 text-muted-foreground @max-sm/composer:hidden"
         />
       ) : null}
     </Button>
@@ -1429,6 +1430,9 @@ export function ChatComposerInput({
             // At rest (always empty): 4px + the 24px field (a 20px line, 2px above and below) + 4px
             // matches the 32px controls, so the placeholder sits on their centre line.
             "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
+            // Turned off, its words say why ("William is paused"): the box's muted wash carries the
+            // state, and the words stay in the muted ink at full strength, never faded (C24).
+            composer.disabled && "opacity-100",
             className,
           )}
         />

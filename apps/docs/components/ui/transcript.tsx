@@ -1,4 +1,4 @@
-// @vegastack transcript@0.166.1 sha256-79BY92amNyZOftAvdvfWSqZluVkjS6Eyb3rAAZBO9d8=
+// @vegastack transcript@0.166.1 sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0=
 
 "use client";
 
@@ -1077,7 +1077,7 @@ const TranscriptRow = React.memo(function TranscriptRow({
               variant="ghost"
               size="xs"
               aria-label={seekName}
-              className="-ms-1.5 text-muted-foreground tabular-nums"
+              className="-mx-1.5 text-muted-foreground tabular-nums"
               onClick={() => seek(segment.start)}
             >
               {time}
@@ -1588,10 +1588,7 @@ export function TranscriptSearch({
   return (
     <PanelSearch
       data-slot="transcript-search"
-      className={cn(
-        "static z-auto h-9 w-full max-w-sm bg-transparent pe-1",
-        className,
-      )}
+      className={cn("static z-auto h-9 w-full bg-transparent pe-1", className)}
     >
       <PanelSearchField
         aria-label={label}

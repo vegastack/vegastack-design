@@ -24,12 +24,10 @@ export function sectionHeader(): ReactNode {
             }
           />
           <ul className="flex flex-col text-sm">
-            <li className="border-b border-border py-2">
+            <li className="py-2">
               Send the revised quote for the lobby fixtures
             </li>
-            <li className="py-2 text-muted-foreground">
-              Book a site visit for the Pune branch
-            </li>
+            <li className="py-2">Book a site visit for the Pune branch</li>
           </ul>
         </section>
         <section aria-labelledby="sh-activity" className="flex flex-col gap-2">
@@ -66,12 +64,11 @@ export function sectionHeader(): ReactNode {
 export function sectionHeaderSmall(): ReactNode {
   return (
     <Wrapper className="block">
-      <div className="w-80 rounded-card border border-border p-4">
+      <div className="mx-auto w-full max-w-80 rounded-card border border-border p-4">
         <SectionHeader
           size="sm"
           headingLevel="h3"
           title="Files"
-          count={0}
           action={
             <Button variant="ghost" size="icon-sm" aria-label="Add file">
               <Plus aria-hidden />

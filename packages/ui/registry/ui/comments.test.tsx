@@ -784,7 +784,7 @@ test("a deleted first comment keeps the reply row; a collapsed thread with one r
     .toBeVisible();
 });
 
-test("a question has an amber bar, Needs your reply, and choices that answer it", async () => {
+test("a question says Needs your reply, and choices that answer it", async () => {
   let resolve!: () => void;
   const onChoose = vi.fn(() => new Promise<void>((done) => (resolve = done)));
   const question = {
@@ -811,9 +811,6 @@ test("a question has an amber bar, Needs your reply, and choices that answer it"
     "[data-slot=comment-item]",
   )!;
   expect(item.dataset.tone).toBe("question");
-  expect(item.querySelector("[data-slot=comment-card]")!.className).toContain(
-    "before:bg-warning",
-  );
   await expect.element(screen.getByText("Needs your reply")).toBeVisible();
   await screen.getByRole("button", { name: "Invoice-date rate" }).click();
   expect(onChoose).toHaveBeenCalledWith("q", question.choices[1]);

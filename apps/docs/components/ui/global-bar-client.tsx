@@ -1,4 +1,4 @@
-// @vegastack global-bar@0.166.1 sha256-Fcu29KK2pp+iurG6mkl+acDenqAcSLr9HeCybSEBtlQ=
+// @vegastack global-bar@0.166.1 sha256-XAU0Vdz1EGd8oKLx4JjFFLQxWKCTRf9pG7a+BTl5+FM=
 
 "use client";
 
@@ -67,12 +67,13 @@ export function GlobalBarSearch({
       data-slot="global-bar-search"
       data-ask={ask ? "" : undefined}
       className={cn(
-        // 580px at most (the bar's own width decides under that); a field on the canvas, so its
+        // 580px at most (the bar's own width decides under that: 48% of it, so an 800px bar keeps
+        // "Search or ask anything…" whole beside Ask); a field on the canvas, so its
         // ground is the card's. The pill's ring darkens on hover like a text field's border.
         // A capsule (the top bar is the app's frame, BRD-12): the search and Ask sit 3px in on
         // every side (1px border + `p-0.5`), so their hover fills are concentric pills with an even
         // gap all round (operator, 2026-11-19).
-        "flex h-8 w-[min(36.25rem,42cqw)] min-w-0 items-center gap-0.5 rounded-capsule border border-input bg-shell-card p-0.5 text-sm text-muted-foreground transition-colors duration-instant hover:border-input-hover @max-2xl/global-bar:w-auto",
+        "flex h-8 w-[min(36.25rem,48cqw)] min-w-0 items-center gap-0.5 rounded-capsule border border-input bg-shell-card p-0.5 text-sm text-muted-foreground transition-colors duration-instant hover:border-input-hover @max-2xl/global-bar:w-auto",
         className,
       )}
     >
@@ -105,7 +106,9 @@ export function GlobalBarSearch({
             aria-controls={ask.controls}
             aria-expanded={ask.expanded}
             onClick={ask.onClick}
-            className="h-6.5 flex-none gap-1.5 rounded-capsule bg-info/10 px-2.5 text-xs font-semibold text-info-text hover:bg-info/15 hover:text-info-text aria-expanded:bg-info/15"
+            // A button in the body ink (R14): the agent's colour marks presence only, never a
+            // control, its fill or its sparkle.
+            className="h-6.5 flex-none gap-1.5 rounded-capsule px-2.5 text-xs font-medium text-foreground"
           >
             <Sparkles aria-hidden="true" />
             <span className="@max-2xl/global-bar:sr-only">{ask.label}</span>

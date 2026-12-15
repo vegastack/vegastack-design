@@ -1,10 +1,12 @@
-// @vegastack kpi-card@0.166.1 sha256-tPZTivWtU1H61+Zq2lcDUTQ+oAblLVskYEY9wVSrQs8=
+// @vegastack kpi-card@0.166.1 sha256-xl0e680kMmtG9x4x3OAzV2Dyu651yi4mxuRsr1qKwM0=
 
 import * as React from "react";
+import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Card } from "@/components/ui/card";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TruncatedText } from "@/components/ui/truncated-text";
 import { BasisBadge } from "@/components/ui/basis-badge";
 import type { ChartBasis } from "@/lib/chart-spec";
 import { BASIS_LABELS } from "@/lib/chart-format";
@@ -43,7 +45,11 @@ export interface KpiCardDelta {
    * @default undefined
    */
   vs?: string;
-  /** Which way the number moved. Sets `data-intent` on the delta line. */
+  /**
+   * Which way the number moved. Sets `data-intent` on the delta line. A change below the display
+   * precision (an amount that reads "< $0.01" or "0") shows "No change", neutral, whatever this
+   * says; `chartChange` already returns it so.
+   */
   direction: "up" | "down" | "flat";
   /**
    * Which way is better for this metric: `up` (people, tasks done), `down` (failures, cost,
@@ -56,9 +62,10 @@ export interface KpiCardDelta {
 }
 
 /**
- * What a KPI's number means, by a threshold the caller states once: `success` healthy, `warning`
- * attention, `danger` failing, `neutral` (the default) just a number. It inks the value and the
- * sparkline; it is never the only signal — the delta and the hint carry the words.
+ * What a KPI's number means now, by a threshold the caller states once: `success` healthy,
+ * `warning` needs attention, `danger` failing, `neutral` (the default) just a number. It draws a
+ * status glyph in the family's ink beside the label (before the notice when there is one) and puts
+ * its word in the tile's name; the value stays ink and the metric hue stays the metric's.
  */
 export type KpiCardTone = "neutral" | "success" | "warning" | "danger";
 
@@ -70,17 +77,20 @@ export interface KpiCardProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** What the number counts ("Runs", "Cost", "p95 latency"). */
+  /**
+   * What the number counts ("Runs", "Cost", "p95 latency"). It keeps one line: a label longer than
+   * the tile ends in an ellipsis and shows in full in a tooltip.
+   */
   label: string;
   /**
-   * The value, already formatted — a number or a short figure ("1,284", "92%", "$4.10"). Put a
-   * unit in `unit`, so the number keeps the large size alone. `null` when there is none yet: the
+   * The value, already formatted — a number or a short figure ("1,284", "92%", "$4.10", "< $0.01").
+   * Put a unit or a qualifier in `unit` ("a month"), so the number keeps the large size alone. `null` when there is none yet: the
    * tile shows a muted "—" and the `empty` chip, never prose in the value's place.
    */
   value: React.ReactNode | null;
   /**
-   * The unit or qualifier after the value, smaller and muted, on its baseline ("h", "GB",
-   * "of 22", "a day").
+   * The unit or qualifier after the value, smaller and muted, on its baseline and always on the
+   * value's line ("h", "GB", "of 22", "a day", "a month").
    * @default undefined
    */
   unit?: React.ReactNode;
@@ -91,15 +101,19 @@ export interface KpiCardProps extends Omit<
    */
   empty?: string;
   /**
-   * What the number means: inks the value and the sparkline with the status family.
+   * What the number means now, by a threshold: a status glyph beside the label (before the
+   * notice when there is one), and its word in the tile's name ("Error rate, Failing: 12%"). The
+   * value stays ink; the change's colour comes from the delta's `goodDirection`.
    * @default "neutral"
    */
   tone?: KpiCardTone;
   /**
    * The metric's stable key ("revenue", "runs", "open-deals"): its identity hue (R8, `metricTone`,
-   * the same in every tile and chart across the app) inks the sparkline and a swatch before the
-   * label. Give every analytics tile one; the label may change, the key does not. A `tone` other
-   * than `neutral` wins for the sparkline (a status), the swatch still names the metric.
+   * the same in every tile and chart across the app). Every tile carries it once: a tile with a
+   * sparkline draws the line and its soft fill in it; a tile without one shows an 8px swatch
+   * before the label instead; never both. Text stays ink, and a `tone` never changes the hue.
+   * Give every analytics tile one; the label may change, the key does not. Without `metric` or
+   * `series`, a tile in a `KpiGrid` takes the palette by its place in the grid.
    * @default undefined
    */
   metric?: string;
@@ -111,7 +125,7 @@ export interface KpiCardProps extends Omit<
   series?: KpiCardSeries;
   /**
    * The range the number counts, when it is not the page's filter range ("Last 7 days"): muted,
-   * after the label. Leave it out when the tile counts the filter's range, which the page states
+   * after the label, on the label's one line. Leave it out when the tile counts the filter's range, which the page states
    * once.
    * @default undefined
    */
@@ -168,50 +182,59 @@ export interface KpiCardProps extends Omit<
   asOf?: string;
 }
 
-/** The value's ink per tone: the family's `-text` ink, which holds AA on the card (A11Y-13). */
-const VALUE_TONE: Record<KpiCardTone, string | undefined> = {
-  neutral: undefined,
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-destructive-text",
+type KpiStatusTone = Exclude<KpiCardTone, "neutral">;
+
+/**
+ * A tone's glyph and its ink: warning and danger take the family's `-text` ink, which holds AA on
+ * the card (A11Y-13); a healthy number is a circled check in the `check` ink, never green (COL-25).
+ */
+const TONE_GLYPH: Record<
+  KpiStatusTone,
+  { icon: typeof CircleAlert; ink: string }
+> = {
+  success: { icon: CircleCheck, ink: "text-check" },
+  warning: { icon: TriangleAlert, ink: "text-warning-text" },
+  danger: { icon: CircleAlert, ink: "text-destructive-text" },
 };
 
-/** The sparkline's ink (`currentColor`): the tone's fill, else the metric's hue, else one ink. */
-const SPARK_TONE: Record<Exclude<KpiCardTone, "neutral">, string> = {
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-destructive",
+/** A tone's word, in the tile's name. */
+const TONE_WORD: Record<KpiStatusTone, string> = {
+  success: "Healthy",
+  warning: "Needs attention",
+  danger: "Failing",
 };
-const SWATCH_SERIES: Record<KpiCardSeries, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-  6: "bg-chart-6",
-  7: "bg-chart-7",
-  8: "bg-chart-8",
+/** A tile's own hue, as `--kpi-hue`: its swatch or its sparkline reads it (static classes). */
+const HUE_SERIES: Record<KpiCardSeries, string> = {
+  1: "[--kpi-hue:var(--chart-1)]",
+  2: "[--kpi-hue:var(--chart-2)]",
+  3: "[--kpi-hue:var(--chart-3)]",
+  4: "[--kpi-hue:var(--chart-4)]",
+  5: "[--kpi-hue:var(--chart-5)]",
+  6: "[--kpi-hue:var(--chart-6)]",
+  7: "[--kpi-hue:var(--chart-7)]",
+  8: "[--kpi-hue:var(--chart-8)]",
 };
-const SPARK_SERIES: Record<KpiCardSeries, string> = {
-  1: "text-chart-1",
-  2: "text-chart-2",
-  3: "text-chart-3",
-  4: "text-chart-4",
-  5: "text-chart-5",
-  6: "text-chart-6",
-  7: "text-chart-7",
-  8: "text-chart-8",
-};
+
+/** The tile's hue: its own, else the one its grid lends it by place, else the one ink. */
+const HUE_INK =
+  "text-[color:var(--kpi-hue,var(--kpi-auto-hue,var(--chart-single)))]";
+const HUE_FILL = "bg-[color:var(--kpi-hue,var(--kpi-auto-hue))]";
+
+/** A change whose amount is below the display precision ("↑ < $0.01", "↓ 0"): no change. */
+const BELOW_PRECISION = /^[↑↓]\s*(?:[<>]|0(?![.,\d]))/;
 
 /**
  * A tile is four lines with 6px between them and 16px around: the label, the value (with its unit
  * and, beside it, the sparkline), the change (or, with no value, the reason chip), and the basis
- * with the notice and the freshness. In a `KpiGrid` a
- * tile lends those lines to the row's shared tracks (`grid-rows-subgrid`), so every value in a row
- * sits on one line whichever lines a neighbour leaves out.
+ * with the notice and the freshness. In a `KpiGrid` a tile lends those lines to its row's shared
+ * tracks (`grid-rows-subgrid`), so every value in a row sits on one line whichever lines a
+ * neighbour leaves out. Each row of tiles has tracks of its own, so a tall row never stretches the
+ * next, and the label and the value keep one line each, so a row is only as tall as its content.
+ * A value never wraps: the tile is at least as wide as its value line (`min-w-min`), while the
+ * label line adds nothing to that width (`contain-inline-size`) and ends in an ellipsis instead.
  */
 const TILE_GRID =
-  "grid content-start gap-1.5 px-4 [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
+  "grid min-w-min content-start gap-1.5 px-4 [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
 
 /**
  * In a compact `KpiGrid` (`density="compact"`, a chart's stat cards) a tile has a 20px value, no
@@ -334,7 +357,7 @@ export function KpiCard({
   series,
   metric,
   range,
-  delta,
+  delta: deltaProp,
   notice,
   spark,
   linkRender,
@@ -368,6 +391,11 @@ export function KpiCard({
     );
   }
 
+  // A change below the display precision is no change: neutral, with no arrow.
+  const delta: KpiCardDelta | undefined =
+    deltaProp && BELOW_PRECISION.test(deltaProp.text)
+      ? { ...deltaProp, text: "No change", direction: "flat" }
+      : deltaProp;
   const text = valueText(value);
   const unitText =
     typeof unit === "string" || typeof unit === "number" ? String(unit) : null;
@@ -383,10 +411,14 @@ export function KpiCard({
   // Measured is the default: only another basis (Estimated, Sampled…) earns a badge.
   const shownBasis = basis === "measured" ? undefined : basis;
   const note = asOf ? `As of ${asOf}` : null;
+  const status = tone === "neutral" ? null : tone;
+  const title = [label, range, status ? TONE_WORD[status] : null]
+    .filter(Boolean)
+    .join(", ");
   const name = [
     text === null
-      ? [label, range].filter(Boolean).join(", ")
-      : `${[label, range].filter(Boolean).join(", ")}: ${text}${unitText && value !== null ? ` ${unitText}` : ""}`,
+      ? title
+      : `${title}: ${text}${unitText && value !== null ? ` ${unitText}` : ""}`,
     delta ? [delta.text, delta.vs].filter(Boolean).join(" ") : null,
     typeof shownNotice === "string" ? shownNotice : null,
     shownBasis ? BASIS_LABELS[shownBasis] : null,
@@ -402,6 +434,7 @@ export function KpiCard({
       ? {
           "aria-labelledby": [
             `${id}-label`,
+            status ? `${id}-status` : null,
             `${id}-value`,
             delta || shownNotice ? `${id}-change` : null,
           ]
@@ -425,15 +458,38 @@ export function KpiCard({
       } as object)
     : null;
 
-  // R8: a metric carries its identity hue; a status tone wins; nothing named falls back to one ink.
+  // R8: every tile carries its metric's hue once — the sparkline when one is drawn, else a
+  // swatch before the label. The hue names the metric only; a tone never changes it.
   const slot =
     series ?? (metric ? (metricSlot(metric) as KpiCardSeries) : undefined);
-  const sparkInk =
-    tone !== "neutral"
-      ? SPARK_TONE[tone]
-      : slot
-        ? SPARK_SERIES[slot]
-        : "text-chart-single";
+  const drawsSpark =
+    spark !== undefined && value !== null && sparkPaths(spark) !== null;
+  // Without its own hue, a tile has one only in a grid, which lends it one by place.
+  const swatchShown = drawsSpark
+    ? // The compact grid drops the sparkline, so the swatch carries the hue there.
+      "hidden in-data-[density=compact]:inline-block"
+    : slot
+      ? "inline-block"
+      : "hidden in-data-[slot=kpi-grid]:inline-block";
+  // The tone's glyph: before the notice when the tile has one, else after the label.
+  const StatusMark = status ? TONE_GLYPH[status].icon : null;
+  const statusMark = (place: "label" | "notice") =>
+    StatusMark &&
+    status &&
+    (place === "notice") === (lastLineNotice != null) ? (
+      <StatusMark
+        id={`${id}-status`}
+        role="img"
+        aria-label={TONE_WORD[status]}
+        data-slot="kpi-card-status"
+        data-tone={status}
+        className={cn(
+          "size-3.5 shrink-0 self-center",
+          place === "label" && "ms-1.5",
+          TONE_GLYPH[status].ink,
+        )}
+      />
+    ) : null;
 
   return (
     <Card
@@ -444,52 +500,62 @@ export function KpiCard({
       // would only announce the same name twice.
       role={link ? undefined : "group"}
       {...(link ? {} : naming)}
-      className={cn(TILE_GRID, "relative", TILE_COMPACT, className)}
+      className={cn(
+        TILE_GRID,
+        "relative",
+        TILE_COMPACT,
+        slot && HUE_SERIES[slot],
+        className,
+      )}
       {...props}
     >
       {link}
       {/* The wrappers lend their children to the tile's grid (`contents`), each on its own line. */}
       <div data-slot="kpi-card-content" className="contents">
         <Stat size="lg" className="contents">
-          {/* The label keeps its words. The hint flows inline after its last word, so it never
-              takes a line's width of its own, and its hit area hangs into the margins so a label
-              that fits keeps one line. In a KpiGrid a label that wraps grows the row's shared
-              first line, so every value in the row stays on one line. */}
+          {/* The label keeps one line: a long one ends in an ellipsis with the full label in a
+              tooltip, so one long label never makes its row taller. The hint follows the label's
+              last visible word, and its hit area hangs into the margins. */}
           <div
             className={cn(
-              "row-start-1 min-w-0 text-sm text-pretty wrap-break-word",
+              "row-start-1 flex min-w-0 items-baseline text-sm contain-inline-size",
               part,
             )}
           >
-            {slot ? (
-              <span
-                aria-hidden="true"
-                data-slot="kpi-card-swatch"
-                className={cn(
-                  "me-1.5 inline-block size-2 rounded-full align-middle",
-                  SWATCH_SERIES[slot],
-                )}
-              />
-            ) : null}
+            {/* An 8px squircle on the label's baseline, in the tile's hue. */}
+            <span
+              aria-hidden="true"
+              data-slot="kpi-card-swatch"
+              className={cn(
+                "me-1.5 size-2 shrink-0 rounded-tile",
+                HUE_FILL,
+                swatchShown,
+              )}
+            />
             <StatLabel
               id={`${id}-label`}
-              className="inline text-sm font-normal"
+              className="min-w-0 text-sm font-normal"
             >
-              {label}
+              {/* The truncation's 24px target floor hangs into the line gaps, so the line stays
+                  the label's own height. */}
+              <TruncatedText className="-my-0.5">
+                {label}
+                {range ? (
+                  <span
+                    data-slot="kpi-card-range"
+                    className="text-xs text-muted-foreground"
+                  >
+                    {"\u00a0· "}
+                    {range}
+                  </span>
+                ) : null}
+              </TruncatedText>
             </StatLabel>
-            {range ? (
-              <span
-                data-slot="kpi-card-range"
-                className="text-xs text-muted-foreground"
-              >
-                {"\u00a0· "}
-                {range}
-              </span>
-            ) : null}
+            {statusMark("label")}
             {hint ? (
               <InfoHint
                 label={`About ${label}`}
-                className="pointer-events-auto -my-1 ms-0.5 -me-1 inline-flex align-middle"
+                className="pointer-events-auto -my-1 ms-0.5 -me-1 inline-flex shrink-0 self-center"
               >
                 {hint}
               </InfoHint>
@@ -497,9 +563,7 @@ export function KpiCard({
           </div>
           <div
             className={cn(
-              // The value line is the sparkline's container (never the tile: a container on a
-              // subgrid tile breaks the row's shared tracks).
-              "@container/kpi-value row-start-2 flex min-h-9.5 min-w-0 items-end justify-between gap-3 in-data-[density=compact]:min-h-7",
+              "row-start-2 flex min-h-9.5 items-end justify-between gap-3 in-data-[density=compact]:min-h-7",
               part,
             )}
           >
@@ -515,37 +579,37 @@ export function KpiCard({
                 <span className="sr-only">No value</span>
               </StatValue>
             ) : (
-              // A value never truncates: a long text value wraps; a number stays on its one line.
+              // A value never truncates or wraps, and its unit stays on its line: the tile grows
+              // to hold it, and the sparkline gives way first.
               <StatValue
                 id={`${id}-value`}
-                data-tone={tone}
                 className={cn(
                   VALUE_CLASS,
-                  "flex min-w-0 flex-wrap items-baseline gap-x-1 wrap-break-word",
-                  // Beside a sparkline the figure keeps its line; the spark gives way first.
-                  spark && "shrink-0 flex-nowrap whitespace-nowrap",
-                  VALUE_TONE[tone],
+                  "flex shrink-0 items-baseline gap-x-1 whitespace-nowrap",
                 )}
               >
-                <span className="min-w-0">{value}</span>
+                <span>{value}</span>
                 {unit != null ? (
                   <span
                     data-slot="kpi-card-unit"
-                    className="text-sm font-normal whitespace-nowrap text-muted-foreground"
+                    className="shrink-0 text-sm font-normal whitespace-nowrap text-muted-foreground"
                   >
                     {unit}
                   </span>
                 ) : null}
               </StatValue>
             )}
-            {spark && value !== null ? (
-              <KpiSpark
-                // Beside the value only where both fit: a narrow tile keeps the number whole.
-                // It shrinks to make room and is gone in a tile too narrow for both.
-                className="ms-auto mb-1 hidden min-w-0 flex-1 @[7rem]/kpi-value:block in-data-[density=compact]:hidden"
-                values={spark}
-                ink={sparkInk}
-              />
+            {drawsSpark ? (
+              // The room beside the value is the sparkline's container (never the tile: a
+              // container on a subgrid tile breaks the row's shared tracks). The spark shrinks to
+              // make room and is gone where less than 3rem is left.
+              <div className="@container/kpi-spark mb-1 flex min-w-0 flex-1 justify-end in-data-[density=compact]:hidden">
+                <KpiSpark
+                  className="hidden @[3rem]/kpi-spark:block"
+                  values={spark as readonly number[]}
+                  ink={HUE_INK}
+                />
+              </div>
             ) : null}
           </div>
           {delta || chip ? (
@@ -563,7 +627,8 @@ export function KpiCard({
                     id={`${id}-delta`}
                     intent={delta.direction}
                     goodDirection={delta.goodDirection}
-                    className="min-w-0 wrap-break-word"
+                    // The change is short ("↑ < $0.01"): it never breaks inside itself.
+                    className="min-w-0 whitespace-nowrap"
                   >
                     {delta.text}
                   </StatDelta>
@@ -595,6 +660,7 @@ export function KpiCard({
               )}
             >
               {shownBasis ? <BasisBadge basis={shownBasis} size="sm" /> : null}
+              {statusMark("notice")}
               {lastLineNotice ? (
                 <span
                   id={`${id}-change`}
@@ -629,24 +695,57 @@ export function KpiCard({
 /** Props for `KpiGrid`. */
 export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
   /**
-   * `compact` (a chart's stat cards): from 17rem two tiles a row for two to six tiles, an odd last
-   * tile spanning the row until a column count that fills every row fits, and three-line tiles
-   * without a sparkline row.
+   * `compact` (a chart's stat cards): 8.5rem tiles, from 17rem two tiles a row for two to six
+   * tiles, an odd last tile spanning the row until a column count that fills every row fits, and
+   * three-line tiles without a sparkline row.
    * @default "default"
    */
   density?: "default" | "compact";
+  /**
+   * What every tile in the grid shares, said once in a muted line above the tiles ("Estimated · as
+   * of 7:00 AM"). Tiles then leave out the `basis` and `asOf` it states; a tile keeps its own only
+   * where it differs.
+   * @default undefined
+   */
+  note?: React.ReactNode;
 }
 
 /**
+ * The hue a grid lends a tile with no `metric` or `series`, by its place: the palette's calm order
+ * (1, 2, 7, 3, 8, 4, as `seriesTone`), never a red. Static classes, so Tailwind generates each.
+ */
+const KPI_AUTO_HUE = [
+  "[&>:nth-child(6n+1)]:[--kpi-auto-hue:var(--chart-1)]",
+  "[&>:nth-child(6n+2)]:[--kpi-auto-hue:var(--chart-2)]",
+  "[&>:nth-child(6n+3)]:[--kpi-auto-hue:var(--chart-7)]",
+  "[&>:nth-child(6n+4)]:[--kpi-auto-hue:var(--chart-3)]",
+  "[&>:nth-child(6n+5)]:[--kpi-auto-hue:var(--chart-8)]",
+  "[&>:nth-child(6n)]:[--kpi-auto-hue:var(--chart-4)]",
+];
+
+/**
  * Columns a grid of `n` tiles may take, as container-query classes: only counts that fill every
- * row (the divisors of `n`), so a row never ends in a gap. Literal strings, so Tailwind generates each. A tile is at least 8.5rem; the gap 1rem.
+ * row (the divisors of `n`), so a row never ends in a gap. A tile is at least 13.75rem (220px,
+ * `--spacing(55)`), wide enough for a label, a value with its unit ("< $0.01 a month") and a
+ * change ("↑ < $0.01 vs previous") on one line each; each threshold is `c` tiles and `c − 1`
+ * 1rem gaps. A column is never narrower than its widest value (`min-content`), so a long number
+ * widens its column rather than spilling into the next tile. Literal strings, so Tailwind
+ * generates each.
  */
 const KPI_COLUMNS: Record<number, string> = {
-  2: "@min-[18rem]/kpi-grid:grid-cols-2",
-  3: "@min-[27.5rem]/kpi-grid:grid-cols-3",
-  4: "@min-[37rem]/kpi-grid:grid-cols-4",
-  5: "@min-[46.5rem]/kpi-grid:grid-cols-5",
-  6: "@min-[56rem]/kpi-grid:grid-cols-6",
+  2: "@min-[28.5rem]/kpi-grid:grid-cols-[repeat(2,minmax(min-content,1fr))]",
+  3: "@min-[43.25rem]/kpi-grid:grid-cols-[repeat(3,minmax(min-content,1fr))]",
+  4: "@min-[58rem]/kpi-grid:grid-cols-[repeat(4,minmax(min-content,1fr))]",
+  5: "@min-[72.75rem]/kpi-grid:grid-cols-[repeat(5,minmax(min-content,1fr))]",
+  6: "@min-[87.5rem]/kpi-grid:grid-cols-[repeat(6,minmax(min-content,1fr))]",
+};
+
+/** The same for a compact grid, whose tiles are at least 8.5rem. */
+const KPI_COMPACT_COLUMNS: Record<number, string> = {
+  3: "@min-[27.5rem]/kpi-grid:grid-cols-[repeat(3,minmax(min-content,1fr))]",
+  4: "@min-[37rem]/kpi-grid:grid-cols-[repeat(4,minmax(min-content,1fr))]",
+  5: "@min-[46.5rem]/kpi-grid:grid-cols-[repeat(5,minmax(min-content,1fr))]",
+  6: "@min-[56rem]/kpi-grid:grid-cols-[repeat(6,minmax(min-content,1fr))]",
 };
 
 /** Where a compact grid's odd last tile stops spanning: the first count past two that fills every row. */
@@ -663,7 +762,7 @@ export function kpiGridCompactColumns(n: number): string[] | null {
   if (n > 6) return null;
   if (n < 2) return [];
   return [
-    "@min-[17rem]/kpi-grid:grid-cols-2",
+    "@min-[17rem]/kpi-grid:grid-cols-[repeat(2,minmax(min-content,1fr))]",
     ...(n % 2
       ? [
           "@min-[17rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-2",
@@ -672,11 +771,11 @@ export function kpiGridCompactColumns(n: number): string[] | null {
       : []),
     ...[3, 4, 5, 6]
       .filter((c) => c <= n && n % c === 0)
-      .map((c) => KPI_COLUMNS[c] as string),
+      .map((c) => KPI_COMPACT_COLUMNS[c] as string),
   ];
 }
 
-/** The balanced column classes for `n` tiles, or `null` past six (then the grid auto-fills). */
+/** The balanced column classes for `n` tiles, or `null` past six (then the grid auto-fits). */
 export function kpiGridColumns(n: number): string[] | null {
   if (n > 6) return null;
   return [2, 3, 4, 5, 6]
@@ -699,11 +798,12 @@ function tileCount(children: React.ReactNode): number {
 
 /**
  * `KpiGrid` — a row of `KpiCard`s, sized by its own width rather than the viewport, and balanced:
- * up to six tiles take only column counts that fill every row (four tiles: 4, then 2 × 2, then
- * one per row; three: 3, then 1), so a row never ends in an empty slot. The columns and the gap
- * are the grid's own: `className` and `style` size the grid's box (its width is what the columns
- * measure), and nothing reaches inside to change the columns. Past six it fits as many
- * 8.5rem tiles as there is room for. Group tiles into rows of related numbers — key numbers in one
+ * a tile is never narrower than 13.75rem (220px), and up to six tiles take only column counts
+ * that fill every row (six: 6, then 3 × 2, then 2 × 3, then one per row; four: 4, then 2 × 2,
+ * then one per row), so a row never ends in an empty slot. The columns and the gap are the grid's
+ * own: `className` and `style` size the grid's box (its width is what the columns measure), and
+ * nothing reaches inside to change the columns. Past six it fits as many 13.75rem tiles as
+ * there is room for. Group tiles into rows of related numbers — key numbers in one
  * grid, secondary ones in another — rather than one long grid.
  *
  * @example
@@ -711,9 +811,15 @@ function tileCount(children: React.ReactNode): number {
  *   <KpiCard label="Runs" value="1,284" />
  *   <KpiCard label="Failures" value="12" />
  * </KpiGrid>
+ * @example
+ * <KpiGrid note="Estimated · as of 7:00 AM">
+ *   <KpiCard label="Files and recordings" metric="storage-total" value="12.4" unit="MB" />
+ *   <KpiCard label="Storage cost" metric="storage-cost" value="< $0.01" unit="a month" />
+ * </KpiGrid>
  */
 export function KpiGrid({
   density = "default",
+  note,
   className,
   style,
   children,
@@ -731,15 +837,26 @@ export function KpiGrid({
       className={cn("@container/kpi-grid min-w-0", className)}
       style={style}
     >
+      {note != null ? (
+        <p
+          data-slot="kpi-grid-note"
+          className="mb-3 text-sm text-pretty text-muted-foreground"
+        >
+          {note}
+        </p>
+      ) : null}
       <div
         ref={ref}
         data-slot="kpi-grid"
         data-density={density === "compact" ? "compact" : undefined}
         className={cn(
           "grid gap-4",
+          KPI_AUTO_HUE,
           columns
             ? ["grid-cols-1", ...columns]
-            : "grid-cols-[repeat(auto-fill,minmax(min(100%,--spacing(34)),1fr))]",
+            : density === "compact"
+              ? "grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(34)),1fr))]"
+              : "grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(55)),1fr))]",
         )}
         {...props}
       >

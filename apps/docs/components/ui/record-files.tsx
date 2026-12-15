@@ -1,4 +1,4 @@
-// @vegastack record-files@0.173.0 sha256-u4//hY5w9vs7uS5567bJ5i3fxh940iP+bhkdr2L8G6M=
+// @vegastack record-files@0.173.0 sha256-Vs14BRwqV7cWZcKXWSApvx/QjFzoYJsP9up9FaOZ0Zs=
 
 "use client";
 
@@ -433,7 +433,14 @@ export function RecordFiles({
     file.descriptions ?? [
       file.size != null ? formatBytes(file.size) : null,
       file.addedAt != null ? (
-        <RelativeTime key="at" date={file.addedAt} focusable={false} />
+        // Inline after the size: no 24px minimum width, so a short "8h" sits right after the
+        // " · " instead of at the end of an empty box (its 24px height keeps the spacing exception).
+        <RelativeTime
+          key="at"
+          date={file.addedAt}
+          focusable={false}
+          className="min-w-0"
+        />
       ) : null,
     ];
   const card = (file: RecordFile, variant: "row" | "card") => (
@@ -536,7 +543,8 @@ export function RecordFiles({
             <AttachmentPreview>
               <ul
                 data-slot="record-files-list"
-                className="flex min-w-0 flex-col"
+                // Two-line rows need air between them (C29).
+                className="flex min-w-0 flex-col gap-1"
               >
                 {shown.map((file) => card(file, "row"))}
               </ul>
@@ -552,7 +560,7 @@ export function RecordFiles({
       data-slot="record-files"
       data-view={view}
       data-dragging={drop.isDragging ? "" : undefined}
-      className={cn("relative flex min-w-0 flex-col gap-1", className)}
+      className={cn("relative flex min-w-0 flex-col gap-2", className)}
     >
       {toolbar && count > 0 ? (
         <div

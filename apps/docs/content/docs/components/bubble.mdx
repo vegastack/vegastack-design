@@ -1,6 +1,6 @@
 ---
 title: Bubble
-description: Displays conversational content in a message bubble — seven variants, start/end alignment, grouping, edge-anchored reactions, and collapsible content.
+description: Displays conversational content in a message bubble — five variants, start/end alignment, grouping, edge-anchored reactions, and collapsible content.
 audience: public
 registry: bubble
 status: stable
@@ -70,7 +70,7 @@ BubbleGroup
 
 ### Features
 
-- Seven visual variants, from a strong primary bubble to unframed ghost content
+- Five visual variants, from a strong primary bubble to unframed ghost content
 - Start and end alignment for sender and receiver bubbles
 - Reactions that anchor to the bubble edge with configurable side and alignment
 - Bubbles size to their content, up to 80% of the container width
@@ -81,16 +81,17 @@ BubbleGroup
 
 ### Variants
 
-Use `variant` to change the visual treatment of the bubble.
+Use `variant` to change the visual treatment of the bubble. Who is speaking reads at a glance: a
+person's own message is a filled bubble, an agent's reply is plain text with `ghost`, and a system
+note is a small muted centred line ([`MessageSystemNote`](/docs/components/message-parts)), not a
+bubble.
 
 | Variant       | Description                                            |
 | ------------- | ------------------------------------------------------ |
 | `default`     | A strong primary bubble, usually for the current user. |
-| `secondary`   | The standard neutral bubble for conversation content.  |
-| `muted`       | A lower-emphasis bubble for quiet supporting content.  |
-| `tinted`      | A subtle primary-tinted bubble.                        |
-| `outline`     | A bordered bubble for secondary or rich content.       |
-| `ghost`       | Unframed content for assistant text or rich content.   |
+| `muted`       | The quiet filled bubble for a person's message.        |
+| `outline`     | A bordered bubble for a choice or rich content.        |
+| `ghost`       | Plain text with no bubble, for an agent's reply.       |
 | `destructive` | A destructive bubble for error or failed actions.      |
 
 A bubble sizes to its content, up to 80% of the container width. The `ghost` variant removes the
@@ -175,11 +176,11 @@ such as the full error message behind a failed action.
 
 The root bubble wrapper. A `<div>`; every other `div` prop passes through.
 
-| Prop        | Type                                                                                       | Default     | Description                                      |
-| ----------- | ------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------ |
-| `variant`   | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `"default"` | The bubble visual treatment.                     |
-| `align`     | `"start" \| "end"`                                                                         | `"start"`   | The inline alignment of the bubble.              |
-| `className` | `string`                                                                                   | —           | Additional classes to apply to the root element. |
+| Prop        | Type                                                            | Default     | Description                                      |
+| ----------- | --------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| `variant`   | `"default" \| "muted" \| "outline" \| "ghost" \| "destructive"` | `"default"` | The bubble visual treatment.                     |
+| `align`     | `"start" \| "end"`                                              | `"start"`   | The inline alignment of the bubble.              |
+| `className` | `string`                                                        | —           | Additional classes to apply to the root element. |
 
 ### BubbleContent
 
@@ -266,3 +267,6 @@ Upstream's file plus `packages/ui/upstream/patches/bubble.patch`. Every hunk:
   needs; no decision of its own.
 - **COL-24**, **INT-4** — an interactive bubble takes the shared `state-layer` hover and press
   instead of an opaque `hover:bg-muted` or `color-mix` fill. Operator, Regent, 2026-10-31.
+- **API-52** — upstream's `secondary` and `tinted` variants are removed, with no alias: on these
+  tokens both drew the same grey as `muted`. A person's own message is a filled bubble and an
+  agent's reply is `ghost` (operator, 16-12-2026).

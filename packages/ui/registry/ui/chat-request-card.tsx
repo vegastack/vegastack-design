@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.166.1 sha256-8vgS7RWBiMOH4paSKREC+Ru/li7DKqHBNby30CFPKIw=
+// @vegastack chat-request-card@0.166.1 sha256-M2Uu4peQNbgxEP9uo3Dqdy7Tq5wi0tCp4o8ql5dpla4=
 
 "use client";
 
@@ -317,7 +317,9 @@ function RequestChoices({
             variant="ghost"
             disabled={busy}
             data-choice="decline"
-            className="text-muted-foreground"
+            // Quiet split: the word and its arrow read as one control, so the gap between them
+            // is the word's own end padding, not two button paddings.
+            className="pe-1 text-muted-foreground"
             onClick={() => void onAnswer("decline")}
           >
             {declineLabel ?? decline.label}
@@ -332,7 +334,7 @@ function RequestChoices({
                 disabled={busy}
                 data-choice="decline-more"
                 aria-label={MORE_DECLINE}
-                className="text-muted-foreground"
+                className="w-6 text-muted-foreground"
               >
                 <ChevronDown aria-hidden="true" strokeWidth={1.5} />
               </Button>
@@ -404,6 +406,16 @@ function useAnswer(onAnswer: Answer) {
 const FAILED = "Couldn't send your answer. Try again.";
 const SETTLE = "animate-in fade-in-0 duration-state ease-enter";
 
+/** A card title that asks for the person: the still ✋ in the body ink before the words (COL-25). */
+function NeedsYouTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1">
+      <StatusGlyph status="needs-you" label={null} />
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}
+
 /** Props accepted by `RequestLine`. */
 export interface RequestLineProps extends Omit<
   React.ComponentProps<"div">,
@@ -436,7 +448,15 @@ function settledWords(data: RequestData): {
     return { status: "skipped", words: `Never allowed · ${data.title}` };
   if (choiceId?.startsWith("always:")) {
     const choice = data.offer.choices.find((c) => c.id === choiceId);
-    const scope = choice && "scope" in choice ? ` ${choice.scope.label}` : "";
+    // The scope is said once (C22): a title that already names it ("Email sm@vegastack.com")
+    // reads "Always allowed · Email sm@vegastack.com"; a scope the title doesn't name stays.
+    const scope =
+      choice &&
+      "scope" in choice &&
+      choice.scope.label &&
+      !(choice.scope.value && data.title.includes(choice.scope.value))
+        ? ` ${choice.scope.label}`
+        : "";
     return { status: "done", words: `Always allowed${scope} · ${data.title}` };
   }
   return { status: "done", words: `Allowed once · ${data.title}` };
@@ -466,9 +486,13 @@ function RequestLine({ data, onUndo, className, ...props }: RequestLineProps) {
       )}
       {...props}
     >
+      {/* A line with no glyph keeps the glyph's column, so every settled line starts its words
+          on one edge (C2). */}
       {status ? (
         <StatusGlyph status={status} label={null} className="mt-0.5" />
-      ) : null}
+      ) : (
+        <span aria-hidden className="size-4 shrink-0" />
+      )}
       <span className="min-w-0 flex-1">
         <span data-slot="request-line-words">
           {words}
@@ -491,7 +515,8 @@ function RequestLine({ data, onUndo, className, ...props }: RequestLineProps) {
         <Button
           size="xs"
           variant="ghost"
-          className="shrink-0 text-muted-foreground"
+          // 24px on a 20px line: centred on the words' first line, not 2px under it (C3).
+          className="-my-0.5 shrink-0 text-muted-foreground"
           onClick={onUndo}
         >
           Undo ›
@@ -583,7 +608,7 @@ function OpenRequestCard({
       {...props}
     >
       <ChatCard
-        title={`${agent.name} needs your OK`}
+        title={<NeedsYouTitle>{`${agent.name} needs your OK`}</NeedsYouTitle>}
         actions={
           <RequestChoices
             choices={data.offer.choices}
@@ -704,9 +729,11 @@ function RequestBundleCard({
       {open.length > 0 ? (
         <ChatCard
           title={
-            open.length === 1
-              ? `${agent.name} needs your OK`
-              : `${agent.name} needs ${open.length} answers`
+            <NeedsYouTitle>
+              {open.length === 1
+                ? `${agent.name} needs your OK`
+                : `${agent.name} needs ${open.length} answers`}
+            </NeedsYouTitle>
           }
           footnote={all.failed ? FAILED : undefined}
           actions={
@@ -821,7 +848,12 @@ function RequestBundleCard({
         >
           <ul
             data-slot="request-bundle-items"
-            className="flex min-w-0 flex-col divide-y divide-chat-hairline"
+            // One-line rows separate by their spacing (C8); a hairline only once each row carries
+            // its own answer buttons ("Choose each").
+            className={cn(
+              "flex min-w-0 flex-col",
+              each && "divide-y divide-chat-hairline",
+            )}
           >
             {open.map((item) => (
               <BundleRow

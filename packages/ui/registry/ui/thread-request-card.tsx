@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-XbmR5SspvHPKUvG8nSqZmf0WcmwMVZPSEt/XsE67UcE=
+// @vegastack thread-request-card@0.166.1 sha256-JVo/ldOtZKJXISlLnr8sQUDw5j5VChTwqikyj3yjDP0=
 
 "use client";
 
@@ -136,7 +136,12 @@ function RequestLine({
       {result ? (
         <p
           data-slot="request-line-result"
-          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ps-6 text-xs"
+          className={cn(
+            "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs",
+            // The spinner hangs in the status glyph's 16px column, so "Running" starts on the
+            // words' edge like every other line of the request.
+            result === "running" ? "ps-0" : "ps-6",
+          )}
         >
           {result === "running" ? (
             <>
@@ -417,7 +422,8 @@ function ThreadRequestCard({
               data-answer="decline"
               variant="ghost"
               disabled={busy}
-              className="text-muted-foreground"
+              // The word and its arrow read as one "Decline ▾": no end padding between them.
+              className="pe-1 text-muted-foreground"
               onClick={() => void answer("decline")}
             >
               {decline.label}
@@ -433,7 +439,7 @@ function ThreadRequestCard({
                 variant="ghost"
                 disabled={busy}
                 aria-label="More ways to decline"
-                className="text-muted-foreground"
+                className="w-6 text-muted-foreground"
               >
                 <ChevronDown aria-hidden="true" strokeWidth={1.5} />
               </Button>

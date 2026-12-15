@@ -4,27 +4,12 @@ import type { ReactNode } from "react";
 import { Copy, FileText, Link2, Pencil, Star, Trash2 } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 import { RecordMenu, type RecordMenuProps } from "@/components/ui/record-menu";
-import { cn } from "@/lib/cn";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function Row({
-  title,
-  hovered,
-  children,
-}: {
-  title: string;
-  /** Painted in its hover state, so a still shot shows where the ⋯ lives. */
-  hovered?: boolean;
-  children: ReactNode;
-}) {
+function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div
-      className={cn(
-        "group/record-row flex w-full max-w-md items-center gap-2 rounded-item px-2 py-1.5 state-layer",
-        hovered && "layer-hover",
-      )}
-    >
+    <div className="group/record-row flex w-full max-w-md items-center gap-2 rounded-item px-2 py-1.5 state-layer">
       <FileText aria-hidden className="size-4 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate text-sm">{title}</span>
       {children}
@@ -65,13 +50,14 @@ const PAGE_ITEMS = [
 
 /**
  * A row's ⋯: hidden on a fine pointer until the row is hovered or focused; Delete asks first. The
- * middle row is drawn hovered so the still picture shows the trigger in place.
+ * middle row keeps its ⋯ shown so the still picture has the trigger in place, without a painted
+ * hover that would sit beside a real one.
  */
 export function recordMenu(): ReactNode {
   return (
     <Wrapper className="flex-col gap-0.5">
       {["Q3 plan", "Onboarding guide", "Pricing deck"].map((title, index) => (
-        <Row key={title} title={title} hovered={index === 1}>
+        <Row key={title} title={title}>
           <RecordMenu
             name={title}
             reveal={index === 1 ? "always" : "hover"}

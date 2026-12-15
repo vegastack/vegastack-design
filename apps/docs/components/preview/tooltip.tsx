@@ -158,7 +158,7 @@ export function tooltipDisabledButton(): ReactNode {
 
 export function tooltipRtl(): ReactNode {
   return (
-    <Wrapper className="min-h-52 flex-col items-stretch gap-10">
+    <Wrapper className="min-h-52 flex-col flex-nowrap items-stretch gap-10 pt-16">
       <TooltipProvider>
         {/* One popup open per direction. Four open at once overlapped their neighbours' pointer
             targets, which the geometry lane reads — correctly — as an obstructed control. */}

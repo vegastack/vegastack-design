@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-zkWFmJ9ZGxAGfdDTGq0L/FyFLZf8hQeFt0pCPqEH5dU=
+// @vegastack searchable-select@0.166.1 sha256-8VFWggpKsdzrw8q1++6Ez2uPKwYhKFchc1m0j6Q3y70=
 
 "use client";
 
@@ -409,6 +409,19 @@ export interface SearchableSelectProps<
    * @default undefined
    */
   rootRef?: React.Ref<HTMLDivElement>;
+}
+
+/**
+ * A plain-text face inside the trigger's flex value row gets its own box: a bare text node is an
+ * anonymous flex item, which clips without an ellipsis (LAY-11).
+ */
+function textFace(node: React.ReactNode, wrap = false): React.ReactNode {
+  return typeof node === "string" || typeof node === "number" ? (
+    // With `wrap` the whole value shows on as many lines as it needs (never cut).
+    <span className={wrap ? "min-w-0" : "min-w-0 truncate"}>{node}</span>
+  ) : (
+    node
+  );
 }
 
 /** The add row's stand-in item (`onCreateOption`): never an `Item`, never selected. */
@@ -1042,7 +1055,7 @@ export function SearchableSelect<
                   "w-full justify-start pe-9 font-normal",
                   size === "sm" && "text-sm",
                   ghost &&
-                    "border-transparent bg-transparent shadow-none hover:border-input dark:bg-transparent",
+                    "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input",
                   flat &&
                     "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent",
                   // `wrap`: the trigger's fixed height becomes its minimum, and the value runs onto
@@ -1092,8 +1105,20 @@ export function SearchableSelect<
                         className="data-[size=sm]:size-5"
                       />
                     ) : null}
-                    <span className={valueClass}>
-                      {isMultiple ? valueText(list) : face(list[0]!)}
+                    <span
+                      className={cn(
+                        valueClass,
+                        // A rendered face (icon + name) lays out on one line: svg is a block
+                        // box, so inline flow would stack it above the name.
+                        !isMultiple &&
+                          !isPerson &&
+                          (renderValue ?? renderItem) &&
+                          "flex items-center gap-2",
+                      )}
+                    >
+                      {isMultiple
+                        ? valueText(list)
+                        : textFace(face(list[0]!), wrap)}
                     </span>
                   </>
                 );

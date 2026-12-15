@@ -1,8 +1,15 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28
 # hunks:
-#   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
-#     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
+#     `scroll-fade-y`, so no call site adds it.
+#   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
+#     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
+#     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
+#     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`. The chips box's colour
@@ -12,7 +19,8 @@
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #     Amended 2026-12-15 (polish Sales feedback): a chip is a 6px rounded rectangle (`rounded-chip`), and
-#     its remove × takes the chip's corner, not a circle.
+#     its remove × takes the chip's corner, not a circle. The chips field is a combobox field, so it
+#     takes `control` like the single-line input beside it (Round 5: `card` read as a capsule at 32px).
 #   API-38 (MK 2026-10-26, Regent product-cohesion W1-DS2): `ComboboxContent` takes `loading`, `error`,
 #     `onRetry` and their labels: a `combobox-status` row (`role="status"`) after the list — a spinner
 #     while loading, the error with a Try again button — so an async list never shows an empty popup.
@@ -23,6 +31,7 @@
 #     28-09-2026). `ComboboxClear` takes an `aria-label` override, paints its × muted until hovered,
 #     and renders through a function so it is a keyboard stop (`tabIndex={0}`) while the list is
 #     closed and drops out of the tab order while it is open, when Base UI hides the addon (A11Y-9).
+#     The × sits in the field's trailing reserve (`pe-8`), centred, so it never wraps alone.
 #   API-19: `ComboboxItem` calls Item's `useItemDescriptionId()`, provides its `register` through
 #     `ItemDescriptionContext`, and sets `aria-describedby` on the option once an `ItemDescription`
 #     inside it registers, so a two-line option (`ItemContent` > `ItemTitle` + `ItemDescription`)
@@ -109,7 +118,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..92aadea 100644
+index 39e776a..fdefe2d 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,22 +1,29 @@
@@ -121,7 +130,7 @@ index 39e776a..92aadea 100644
 -import { cn } from "cn"
 +import * as React from "react";
 +import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
 -import { Button } from "@/components/ui/button"
@@ -294,11 +303,12 @@ index 39e776a..92aadea 100644
    return (
      <ComboboxPrimitive.Portal>
        <ComboboxPrimitive.Positioner
-@@ -105,17 +187,54 @@ function ComboboxContent({
+@@ -105,17 +187,55 @@ function ComboboxContent({
          align={align}
          alignOffset={alignOffset}
          anchor={anchor}
 -        className="isolate z-50"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
          <ComboboxPrimitive.Popup
@@ -353,13 +363,13 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
-@@ -123,12 +242,12 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+@@ -123,12 +243,12 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
      <ComboboxPrimitive.List
        data-slot="combobox-list"
        className={cn(
 -        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
 -        className
-+        "relative no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
++        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
 +        className,
        )}
        {...props}
@@ -369,7 +379,7 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxItem({
-@@ -136,25 +255,29 @@ function ComboboxItem({
+@@ -136,25 +256,29 @@ function ComboboxItem({
    children,
    ...props
  }: ComboboxPrimitive.Item.Props) {
@@ -416,7 +426,7 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
-@@ -164,7 +287,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
+@@ -164,7 +288,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
        className={cn(className)}
        {...props}
      />
@@ -425,7 +435,7 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxLabel({
-@@ -177,13 +300,13 @@ function ComboboxLabel({
+@@ -177,13 +301,13 @@ function ComboboxLabel({
        className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
        {...props}
      />
@@ -441,7 +451,7 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-@@ -191,12 +314,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+@@ -191,12 +315,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
      <ComboboxPrimitive.Empty
        data-slot="combobox-empty"
        className={cn(
@@ -477,7 +487,7 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +349,41 @@ function ComboboxSeparator({
+@@ -206,27 +350,47 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -510,7 +520,10 @@ index 39e776a..92aadea 100644
        className={cn(
 -        "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
 -        className
-+        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-control-boundary bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
++        "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
++        // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
++        // field, so it never wraps alone onto a row of its own.
++        showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",
 +        className,
        )}
        {...props}
@@ -519,14 +532,17 @@ index 39e776a..92aadea 100644
 +    >
 +      {children}
 +      {showClear && (
-+        <ComboboxClear aria-label={clearLabel} className="ms-auto" />
++        <ComboboxClear
++          aria-label={clearLabel}
++          className="absolute inset-y-0 end-1.5 my-auto"
++        />
 +      )}
 +    </ComboboxPrimitive.Chips>
 +  );
  }
  
  function ComboboxChip({
-@@ -235,21 +392,28 @@ function ComboboxChip({
+@@ -235,21 +399,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -559,7 +575,7 @@ index 39e776a..92aadea 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,7 +421,7 @@ function ComboboxChip({
+@@ -257,7 +428,7 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -568,7 +584,7 @@ index 39e776a..92aadea 100644
  }
  
  function ComboboxChipsInput({
-@@ -267,14 +431,14 @@ function ComboboxChipsInput({
+@@ -267,14 +438,14 @@ function ComboboxChipsInput({
    return (
      <ComboboxPrimitive.Input
        data-slot="combobox-chip-input"
@@ -586,7 +602,7 @@ index 39e776a..92aadea 100644
  }
  
  export {
-@@ -287,6 +451,7 @@ export {
+@@ -287,6 +458,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -594,7 +610,7 @@ index 39e776a..92aadea 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +459,4 @@ export {
+@@ -294,4 +466,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,

@@ -15,6 +15,7 @@ import { ContactMenu } from "@/components/ui/contact-menu";
 import { ContactValue } from "@/components/ui/contact-value";
 import { MembersStack } from "@/components/ui/members-stack";
 import { MiniStages } from "@/components/ui/mini-stages";
+import type { StageInput } from "@/lib/stage-color";
 import {
   MoreDetails,
   type MoreDetailsField,
@@ -103,7 +104,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: PRIYA,
     role: "Purchase head",
     lastTouch: at(-2, 16),
-    strength: 4,
+    strength: "Very strong",
     href: "#priya",
   },
   {
@@ -111,7 +112,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: RAVI,
     role: "Site engineer",
     lastTouch: at(-4, 12),
-    strength: 3,
+    strength: "Strong",
     href: "#ravi",
   },
   {
@@ -119,7 +120,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: { name: "Kiran Patil", hue: "orange" },
     role: "Architect",
     lastTouch: at(-12, 15),
-    strength: 2,
+    strength: "Medium",
     href: "#kiran",
   },
   {
@@ -127,7 +128,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: { name: "Nitin Shah", hue: "purple" },
     role: "Director",
     lastTouch: at(-41, 11),
-    strength: 1,
+    strength: "Weak",
     href: "#nitin",
   },
 ];
@@ -143,9 +144,9 @@ const FIELDS: MoreDetailsField[] = [
     label: "Owner",
     essential: true,
     value: (
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 items-start gap-2">
         <PersonAvatar person={PRIYA} size="xs" aria-hidden />
-        <span className="truncate">Priya Deshpande</span>
+        <span className="min-w-0">Priya Deshpande</span>
       </span>
     ),
   },
@@ -160,6 +161,7 @@ const FIELDS: MoreDetailsField[] = [
       </span>
     ),
   },
+  { id: "types", label: "Types", essential: true, value: "Contractor" },
   { id: "tier", label: "Tier", essential: true, value: "A" },
   {
     id: "phone",
@@ -281,7 +283,14 @@ function CompanyBrief() {
   );
 }
 
-const STAGES = ["Lead", "Qualified", "Quote", "Negotiation", "Won"];
+/** The deal pipeline: each stage in its one colour (R17) — Quote configured purple, Won the check ink. */
+const STAGES = [
+  { name: "Lead" },
+  { name: "Qualified" },
+  { name: "Quote", hue: "purple" },
+  { name: "Negotiation" },
+  { name: "Won", outcome: "won" },
+] satisfies StageInput[];
 
 function DealCard({
   title,
@@ -307,7 +316,7 @@ function DealCard({
           className="px-0"
           stages={STAGES}
           current={current}
-          label={`${STAGES[current]}, stage ${current + 1} of ${STAGES.length}`}
+          label={`${STAGES[current]!.name}, stage ${current + 1} of ${STAGES.length}`}
         />
       }
     />
@@ -512,7 +521,6 @@ export function CompanyRecord({
               <div className="mx-auto flex w-full max-w-reading flex-col gap-8">
                 <RecordHeader
                   title={empty ? "Shree Ganesh Electricals" : "ABC Contractors"}
-                  description={empty ? "Dealer · Nashik" : "Contractor · Pune"}
                   actions={
                     <ContactMenu
                       phones={empty ? EMPTY_PHONES : PHONES}
@@ -565,6 +573,8 @@ const EMPTY_PHONES = [
 const EMPTY_FIELDS: MoreDetailsField[] = [
   FIELDS[0]!,
   FIELDS[1]!,
+  { id: "types", label: "Types", essential: true, value: "Dealer" },
+  { id: "address", label: "Address", essential: true, value: "Nashik" },
   {
     id: "mobile",
     label: "Mobile",
@@ -583,6 +593,8 @@ const EMPTY_FIELDS: MoreDetailsField[] = [
  * Lays a 1280px page out at its real width and scales it to the room it has, so the side panel
  * docks as it would on a laptop. Under 640px of room it is the phone layout, unscaled, unless
  * `alwaysScale` (a side-by-side comparison, where both pages must be drawn at the same width).
+ * A scaled page is a picture: inert, because its menus and popovers portal out at full size over
+ * a miniature. At phone width it is the real layout and stays live.
  */
 export function FitFrame({
   children,
@@ -610,6 +622,7 @@ export function FitFrame({
     <div ref={ref} className="w-full min-w-0">
       {room === null ? null : (
         <div
+          inert={zoom < 1}
           style={phone ? undefined : ({ width, zoom } as React.CSSProperties)}
         >
           {children}
@@ -731,14 +744,14 @@ export function peopleStrip(): ReactNode {
       person: { name: "Deepak Kulkarni", hue: "cyan" },
       role: "Director",
       lastTouch: at(-20, 12),
-      strength: 2,
+      strength: "Medium",
     },
     {
       id: "kunal",
       person: { name: "Kunal Pawar" },
       role: "Accounts",
       lastTouch: at(-60, 10),
-      strength: 1,
+      strength: "Weak",
     },
     {
       id: "meera",
@@ -764,8 +777,8 @@ export function peopleStrip(): ReactNode {
 /** The side panel's Details: the everyday facts up front, the rare ones under More details, empties left out. */
 export function moreDetails(): ReactNode {
   return (
-    <Wrapper className="block p-6">
-      <div className="mx-auto w-panel rounded-card bg-surface p-4">
+    <Wrapper className="block p-4">
+      <div className="mx-auto w-full max-w-panel rounded-card bg-surface p-4">
         <MoreDetails fields={FIELDS} />
       </div>
     </Wrapper>

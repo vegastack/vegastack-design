@@ -103,7 +103,7 @@ export function textEditMarkdown(): ReactNode {
         onValueChange={setMarkdown}
         aria-label="Release notes"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -125,12 +125,9 @@ export function textEditInvalid(): ReactNode {
           aria-invalid
           aria-describedby="text-edit-invalid-error"
         />
-        <p
-          id="text-edit-invalid-error"
-          className="text-sm text-destructive-text"
-        >
+        <FieldError id="text-edit-invalid-error">
           A comment is required before you can post.
-        </p>
+        </FieldError>
       </div>
     </Wrapper>
   );
@@ -195,12 +192,9 @@ export function textEditBoxedInvalid(): ReactNode {
           aria-invalid
           aria-describedby="text-edit-boxed-invalid-error"
         />
-        <p
-          id="text-edit-boxed-invalid-error"
-          className="text-sm text-destructive-text"
-        >
+        <FieldError id="text-edit-boxed-invalid-error">
           A comment is required before you can post.
-        </p>
+        </FieldError>
       </div>
     </Wrapper>
   );
@@ -309,7 +303,7 @@ const answer = 42;
 | Ada | Engineer |
 | Grace | Admiral |
 
-![VegaStack mark](/brand/vegastack-mark.svg)`;
+![A landscape at dusk|320](/preview/landscape.svg)`;
 
 const SHORT_SAMPLE = `## Weekly sync
 
@@ -367,7 +361,7 @@ export function markdownSlashMenu(): ReactNode {
 /** `slashCommands` limits the menu — a comment composer offers a smaller set. */
 export function markdownSlashCommandsLimited(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper className="flex-col items-stretch">
       <TextEdit
         format="markdown"
         slashCommands={[
@@ -607,7 +601,7 @@ export function textEditMentions(): ReactNode {
           aria-label="Notes with mentions"
         />
       </InlineChipProvider>
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -684,7 +678,7 @@ export function textEditCallouts(): ReactNode {
         onValueChange={setMarkdown}
         aria-label="Notes with callouts"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -732,7 +726,7 @@ export function textEditBlocks(): ReactNode {
         onValueChange={setMarkdown}
         aria-label="Notes with blocks"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -771,7 +765,7 @@ export function textEditEmbeds(): ReactNode {
         }
         aria-label="Notes with embeds"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -783,10 +777,10 @@ export function textEditOutline(): ReactNode {
   const handle = useRef<TextEditHandle>(null);
   const [outline, setOutline] = useState<TextEditOutlineItem[]>([]);
   return (
-    <Wrapper className="flex-row items-start gap-6">
+    <Wrapper className="flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:gap-6">
       <nav
         aria-label="On this page"
-        className="flex w-40 shrink-0 flex-col gap-1 text-sm"
+        className="flex shrink-0 flex-col gap-1 text-sm sm:w-40"
       >
         {outline.map((heading) => (
           <Button
@@ -835,8 +829,9 @@ export function textEditAnnotations(): ReactNode {
   ]);
   const [active, setActive] = useState<string | null>(null);
   const [layout, setLayout] = useState<TextEditAnnotationLayout[]>([]);
+  // On a phone the comment list goes under the text, so the text keeps the width.
   return (
-    <Wrapper className="flex-row items-start gap-6">
+    <Wrapper className="flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:gap-6">
       <TextEdit
         format="markdown"
         defaultValue="Use a 25 A breaker for the kitchen circuit. Keep the panel labelled."
@@ -854,7 +849,7 @@ export function textEditAnnotations(): ReactNode {
         aria-label="Commented text"
         className="min-w-0 flex-1"
       />
-      <ul className="flex w-48 shrink-0 flex-col gap-1 text-sm">
+      <ul className="flex shrink-0 flex-col gap-1 text-sm sm:w-48">
         {layout.map((item) => (
           <li key={item.id}>
             <Button
@@ -1421,7 +1416,7 @@ export function textEditTasks(): ReactNode {
     { key: "pricing", tone: "warning", label: "May be out of date" },
   ]);
   return (
-    <Wrapper className="flex-col items-stretch ps-12 pointer-coarse:ps-16">
+    <Wrapper className="flex-col items-stretch gap-4 ps-12 pointer-coarse:ps-16">
       <div className="flex justify-end">
         <Button
           variant="outline"

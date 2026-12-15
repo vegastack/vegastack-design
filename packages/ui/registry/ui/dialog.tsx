@@ -1,4 +1,4 @@
-// @vegastack dialog@0.166.1 sha256-d3+yXOZxfFVxcgc+7y8EHEVI7ByPZOj6k5RcNoCddlU=
+// @vegastack dialog@0.166.1 sha256-MbBySOkG1m8SJrxUYs9wVj/EyJMh4Evo8Lfo9iod9OU=
 
 "use client";
 
@@ -154,7 +154,9 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "relative -mx-4 min-h-0 flex-1 overflow-y-auto px-4",
+        // It fades at the edge it runs past (the global `scroll-fade-y`), so the field cut by the
+        // footer band reads as "more", not a hard cut.
+        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
         className,
       )}
       {...props}
@@ -176,17 +178,17 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col gap-2 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="secondary" />}>
           {closeLabel}
         </DialogPrimitive.Close>
       )}
+      {children}
     </div>
   );
 }

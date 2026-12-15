@@ -103,7 +103,7 @@ scroll inside each lane and the page never scrolls (one scroller per axis,
 [Scrolling](/docs/foundations/scrolling)) — down to a 20rem floor: with less room left, the lanes
 keep 20rem and the page scrolls to reach them. `fillOffset` (default `0px`) is only extra room on top of
 that. Lanes are 320px (`columnWidth`) with a 12px gap; the board scrolls
-sideways with a hidden scrollbar and fades at the edges that have more. A sideways pan — a
+sideways with a hidden scrollbar and fades only at an edge with lanes past it; on a phone, where one lane fills the width, the lane strip is the cue instead. A sideways pan — a
 trackpad swipe, <kbd>Shift</kbd>+wheel or a touch swipe — scrolls the board wherever it starts,
 over a lane or a card included; a lane body scrolls only vertically. Pass `height="auto"` to size lanes to their cards, or any CSS length.
 
@@ -149,7 +149,7 @@ the others and lets it collapse even when the board is not `collapsible`.
 A board loading its first data shows one skeleton for the whole load: with `loading`, lane shells
 (`loadingLanes`, 4 by default) with skeleton titles stand in for the lanes — no skeleton cards and
 no counts. A single lane still fetching its first cards shows no count until they arrive, never a
-"0" over skeletons. When lanes overflow sideways, both edges fade and carry a soft scroll shadow.
+"0" over skeletons. When lanes overflow sideways, an edge fades only while lanes run past it.
 
 <ComponentPreview name="boardLoading" file="components/preview/board.tsx" />
 

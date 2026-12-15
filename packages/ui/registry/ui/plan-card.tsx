@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.166.1 sha256-2fiVPbjWGfi9hKsGvy63SP47ZsTe6Na/VlLmB90Lnb8=
+// @vegastack plan-card@0.166.1 sha256-1P2yQOmLR9iO37SSjEn32ZKv/U5au7LDKYvY5E2rDXY=
 
 "use client";
 
@@ -61,7 +61,7 @@ export interface PlanStep {
   effect: PlanEffect;
   /** What it touches: "12 tasks", "#ops". @default undefined */
   touches?: string | null;
-  /** Since the previous version: a dot for new or changed, struck through when removed. @default undefined */
+  /** Since the previous version: "New" or "Changed" after the step, struck through when removed. @default undefined */
   change?: PlanStepChange | null;
 }
 
@@ -188,7 +188,7 @@ const LABELS: PlanCardLabels = {
   acceptedAllowed: (by, n) =>
     `Plan accepted${by} · ${n} ${n === 1 ? "step" : "steps"} · these actions are allowed in this chat`,
   changesRequested: (by) =>
-    by ? `Changes asked for · by ${by.trim()}` : "Changes asked for",
+    by.trim() ? `${by.trim()} asked for changes` : "Changes asked for",
   rejected: (by) => `Plan rejected${by}`,
   replaced: (v) => (v ? `Plan replaced by v${v}` : "Plan replaced"),
   expired: "Plan expired · nobody answered, so nothing was done",
@@ -308,7 +308,7 @@ function NoteLine({
  * assumes and won't do, what it will still ask, the risk, and Accept · Accept and allow these in
  * this chat · Request changes · Reject. Accept is the one primary answer: the card shows the whole
  * plan, so the click is informed. Request changes opens a note in place, and each step can take
- * its own. A revised plan marks new and changed steps with a dot and strikes removed ones. Answered,
+ * its own. A revised plan marks new and changed steps with the word and strikes removed ones. Answered,
  * the card closes to one line, which is announced when it changes on screen.
  *
  * @example
@@ -501,12 +501,14 @@ export function PlanCard({
                     {step.text}
                   </span>
                   {step.change === "new" || step.change === "changed" ? (
+                    // The word, not a bare dot (C28): "New" or "Changed", muted, on the title's line.
                     <span
                       aria-hidden
                       data-slot="plan-card-step-change"
-                      title={words.changes[step.change]}
-                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-ink"
-                    />
+                      className="shrink-0 pt-0.5 text-xs text-muted-foreground"
+                    >
+                      {words.changes[step.change]}
+                    </span>
                   ) : null}
                 </p>
                 <div className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -620,24 +622,23 @@ export function PlanCard({
           {plan.willAsk}
         </p>
       ) : null}
+      {/* One line of text that wraps as a sentence: the reason never drops to a line of its own. */}
       <p
         data-slot="plan-card-risk"
         data-risk={plan.risk}
-        className="flex min-w-0 flex-wrap items-center gap-x-1.5"
+        className="min-w-0 wrap-break-word"
       >
-        <span className="text-muted-foreground">{words.risk}</span>
+        <span className="text-muted-foreground">{words.risk}</span>{" "}
         {plan.risk === "low" ? null : (
           <TriangleAlert
             aria-hidden
             data-icon-tone=""
-            className="size-3.5 shrink-0 text-warning-text"
+            className="me-1 inline size-3.5 shrink-0 align-[-0.125em] text-warning-text"
           />
         )}
         <span className={RISK_TEXT[plan.risk]}>{words.risks[plan.risk]}</span>
         {plan.riskReason ? (
-          <span className="min-w-0 text-muted-foreground wrap-anywhere">
-            — {plan.riskReason}
-          </span>
+          <span className="text-muted-foreground"> — {plan.riskReason}</span>
         ) : null}
       </p>
     </div>
@@ -753,9 +754,10 @@ export function PlanCard({
   ) : (
     <p
       data-slot="plan-card-status"
-      className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
+      // The icon holds the first line (a 20px box); a long status wraps beside it, never under it.
+      className="flex min-w-0 items-start gap-1.5"
     >
-      {line.icon}
+      <span className="flex h-5 shrink-0 items-center">{line.icon}</span>
       <span className="min-w-0 wrap-anywhere">{statusText ?? line.text}</span>
     </p>
   );

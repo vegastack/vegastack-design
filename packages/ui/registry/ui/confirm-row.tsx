@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-obgBjN5noDuYem3z0lpdgcOuTifdjVcOL2exWqQrz9E=
+// @vegastack confirm-row@0.170.0 sha256-agHHtNIk0pOMWp7CjJ6Ir05qD3ObY1nFPRY036Bsn7Q=
 
 "use client";
 
@@ -138,6 +138,9 @@ const ConfirmBoxContext = React.createContext<{ readOnly: boolean } | null>(
 );
 
 /** A box's header row takes the id the box's group is named by. */
+/** A `ConfirmStrip` is itself a surface: a box inside it is the nested level (BRD-14, C25). */
+const ConfirmStripNestContext = React.createContext(false);
+
 const ConfirmBoxTitleContext = React.createContext<string | undefined>(
   undefined,
 );
@@ -236,7 +239,7 @@ export interface ConfirmRowProps {
  *
  * @example
  * <ConfirmRow
- *   icon={<StageDot hue="green" />}
+ *   icon={<StageDot hue={stageColor("Won", { stages: pipeline }).hue} />}
  *   title="ABC Lighting"
  *   change={{ field: "Stage", before: "Proposal", after: "Won" }}
  *   source={{ label: "Call with Vikram", quote: "We're going ahead with the order." }}
@@ -288,6 +291,7 @@ export function ConfirmRow({
   const titleId = boxTitleId ?? (selectable ? ownTitleId : undefined);
   const metaNode = typeof meta === "function" ? meta({ readOnly }) : meta;
   const hasChanges = changes != null && changes.length > 0;
+  const nested = hasChanges || metaNode != null;
   const body = (
     <div
       data-slot="confirm-row-body"
@@ -305,7 +309,9 @@ export function ConfirmRow({
             },
           }
         : {})}
-      className="flex min-h-7 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-block py-1"
+      className={cn(
+        "flex min-h-7 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-block py-1",
+      )}
     >
       <p className="min-w-0 text-sm">
         <span
@@ -319,7 +325,16 @@ export function ConfirmRow({
           <>
             {" "}
             <span className="text-muted-foreground">{change.field}</span>{" "}
-            <ValueChange before={change.before} after={change.after} />
+            {/* The change is an inline box, which a line may break after whatever follows it, so
+                the source's dot rides in one unbreakable span with it. */}
+            <span className="whitespace-nowrap">
+              <ValueChange before={change.before} after={change.after} />
+              {source ? (
+                <span aria-hidden className="text-muted-foreground">
+                  {"\u00a0·"}
+                </span>
+              ) : null}
+            </span>
           </>
         ) : null}
         {source ? (
@@ -327,7 +342,8 @@ export function ConfirmRow({
             data-slot="confirm-row-source"
             className="text-muted-foreground"
           >
-            {" · "}
+            {/* The dot binds to the word before it, so a wrap never starts a line with "·". */}
+            {change ? " " : "\u00a0· "}
             {source.label}
           </span>
         ) : null}
@@ -358,11 +374,16 @@ export function ConfirmRow({
       data-actions={actionsOnHover ? "hover" : undefined}
       data-depth={depth > 0 ? depth : undefined}
       className={cn(
-        "flex min-h-10 min-w-0 items-start gap-2 rounded-item px-2 py-1.5",
+        // The text keeps at least 15rem; below that the actions wrap under it, at the trailing edge, so a
+        // phone row never squeezes its text around a status word (the states stack alike).
+        "flex min-h-10 min-w-0 flex-wrap items-start gap-x-2 rounded-item px-2 py-1.5",
         depth > 0 && "ms-7",
         onOpen && "state-layer",
-        SETTLED.has(state) &&
-          "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground",
+        // The proposed value is a value, not an outcome: it stays in the ink (a stage's one hue is
+        // its icon's, R17), so "Won" is never green text beside a check-ink dot.
+        SETTLED.has(state)
+          ? "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground"
+          : "[&_[data-slot=value-change-after]]:text-foreground",
         className,
       )}
       onClick={
@@ -378,87 +399,98 @@ export function ConfirmRow({
           : undefined
       }
     >
-      {selectable ? (
-        <span
-          data-slot="confirm-row-select"
-          className="flex h-7 shrink-0 items-center"
-        >
-          <Checkbox
-            checked={checked ?? false}
-            disabled={busy}
-            onCheckedChange={(next) => onCheckedChange(next)}
-            aria-labelledby={titleId}
-          />
-        </span>
-      ) : null}
-      {icon != null ? (
-        <span
-          aria-hidden
-          data-slot="confirm-row-icon"
-          className="flex h-7 w-5 shrink-0 items-center justify-center text-muted-foreground"
-        >
-          {icon}
-        </span>
-      ) : null}
-      {hasChanges || metaNode != null ? (
-        <div
-          data-slot="confirm-row-content"
-          className="flex min-w-0 flex-1 flex-col gap-0.5"
-        >
-          {body}
-          {hasChanges ? (
-            <ul data-slot="confirm-row-changes" className="flex flex-col">
-              {changes.map((line) => (
-                <li
-                  key={line.id ?? line.field}
-                  data-slot="confirm-row-change"
-                  className="flex min-h-6 min-w-0 items-center gap-1 text-xs"
-                >
-                  <span className="min-w-0">
-                    <span className="text-muted-foreground">{line.field}</span>{" "}
-                    <ValueChange
-                      before={line.before}
-                      after={
-                        absent(line.after) && !absent(line.before) ? (
-                          <span className="text-muted-foreground">
-                            {labels.none}
-                          </span>
-                        ) : (
-                          line.after
-                        )
-                      }
-                    />
-                  </span>
-                  {line.onRemove && !readOnly ? (
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={labels.removeChange(line.field)}
-                      onClick={line.onRemove}
-                    >
-                      <XIcon />
-                    </Button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {metaNode != null ? (
-            <div
-              data-slot="confirm-row-meta"
-              className="flex min-h-6 min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 pb-1 text-xs text-muted-foreground"
-            >
-              {metaNode}
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        body
-      )}
+      {/* The checkbox and icon stay on the text's first line: only the actions wrap (C1, C2). */}
+      <div
+        data-slot="confirm-row-main"
+        className="flex min-w-0 flex-1 basis-60 items-start gap-x-2"
+      >
+        {selectable ? (
+          <span
+            data-slot="confirm-row-select"
+            className="flex h-7 shrink-0 items-center"
+          >
+            <Checkbox
+              checked={checked ?? false}
+              disabled={busy}
+              onCheckedChange={(next) => onCheckedChange(next)}
+              aria-labelledby={titleId}
+            />
+          </span>
+        ) : null}
+        {icon != null ? (
+          <span
+            aria-hidden
+            data-slot="confirm-row-icon"
+            className="flex h-7 w-5 shrink-0 items-center justify-center text-muted-foreground"
+          >
+            {icon}
+          </span>
+        ) : null}
+        {nested ? (
+          <div
+            data-slot="confirm-row-content"
+            className="flex min-w-0 flex-1 flex-col gap-0.5"
+          >
+            {body}
+            {hasChanges ? (
+              <ul data-slot="confirm-row-changes" className="flex flex-col">
+                {changes.map((line) => (
+                  <li
+                    key={line.id ?? line.field}
+                    data-slot="confirm-row-change"
+                    className="flex min-h-6 min-w-0 items-center gap-1 text-xs"
+                  >
+                    <span className="min-w-0">
+                      <span className="text-muted-foreground">
+                        {line.field}
+                      </span>{" "}
+                      <ValueChange
+                        before={line.before}
+                        after={
+                          absent(line.after) && !absent(line.before) ? (
+                            <span className="text-muted-foreground">
+                              {labels.none}
+                            </span>
+                          ) : (
+                            line.after
+                          )
+                        }
+                      />
+                    </span>
+                    {line.onRemove && !readOnly ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={labels.removeChange(line.field)}
+                        onClick={line.onRemove}
+                      >
+                        <XIcon />
+                      </Button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {metaNode != null ? (
+              <div
+                data-slot="confirm-row-meta"
+                className="flex min-h-6 min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 pb-1 text-xs text-muted-foreground"
+              >
+                {metaNode}
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          body
+        )}
+      </div>
       <div
         data-slot="confirm-row-actions"
         className={cn(
-          "flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground",
+          "ms-auto flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground",
+          // A borderless last action hangs its padding past the edge, so its words end where a
+          // status word or an outlined Confirm ends (C3): one trailing edge down the list.
+          "*:last:data-[variant=ghost]:-me-2 *:last:data-[variant=link]:-me-1",
           buttons && actionsOnHover && HOVER_ACTIONS,
         )}
       >
@@ -553,15 +585,18 @@ export function ConfirmBox({
 }: ConfirmBoxProps) {
   const titleId = React.useId();
   const context = React.useMemo(() => ({ readOnly }), [readOnly]);
+  const nested = React.useContext(ConfirmStripNestContext);
   return (
     <div
       role="group"
       aria-labelledby={titleId}
       data-slot="confirm-box"
-      data-surface=""
+      // Inside a strip it is one step on (`bg-raised`), never the strip's own tone twice.
+      data-surface={nested ? "nested" : ""}
       data-state={state}
       className={cn(
-        "flex min-w-0 flex-col rounded-block bg-card p-1",
+        "flex min-w-0 flex-col rounded-block p-1",
+        nested ? "bg-raised" : "bg-card",
         className,
       )}
     >
@@ -730,28 +765,30 @@ export function ConfirmStrip({
             </h3>
           )}
           <div className="flex flex-col">
-            {rows.map(({ id, rows: inside, ...row }) =>
-              inside ? (
-                <ConfirmBox
-                  key={id}
-                  {...row}
-                  readOnly={readOnly || row.readOnly}
-                  labels={labels}
-                  className={cn("my-1", row.className)}
-                >
-                  {inside.map(({ id: insideId, ...child }) => (
-                    <ConfirmRow key={insideId} {...child} labels={labels} />
-                  ))}
-                </ConfirmBox>
-              ) : (
-                <ConfirmRow
-                  key={id}
-                  {...row}
-                  readOnly={readOnly || row.readOnly}
-                  labels={labels}
-                />
-              ),
-            )}
+            <ConfirmStripNestContext.Provider value>
+              {rows.map(({ id, rows: inside, ...row }) =>
+                inside ? (
+                  <ConfirmBox
+                    key={id}
+                    {...row}
+                    readOnly={readOnly || row.readOnly}
+                    labels={labels}
+                    className={cn("my-1", row.className)}
+                  >
+                    {inside.map(({ id: insideId, ...child }) => (
+                      <ConfirmRow key={insideId} {...child} labels={labels} />
+                    ))}
+                  </ConfirmBox>
+                ) : (
+                  <ConfirmRow
+                    key={id}
+                    {...row}
+                    readOnly={readOnly || row.readOnly}
+                    labels={labels}
+                  />
+                ),
+              )}
+            </ConfirmStripNestContext.Provider>
           </div>
         </>
       )}

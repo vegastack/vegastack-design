@@ -161,7 +161,8 @@ export function cardSpacing(): ReactNode {
               <CardTitle>{label}</CardTitle>
               <CardDescription>Section gap and part inset.</CardDescription>
             </CardHeader>
-            <CardFooter>
+            {/* The row shares one height (R7): the footer band sits on the card's bottom edge. */}
+            <CardFooter className="mt-auto">
               <p className="text-muted-foreground">Footer</p>
             </CardFooter>
           </Card>
@@ -177,7 +178,7 @@ export function cardSpacing(): ReactNode {
         <CardContent className="-mb-(--card-spacing)">
           <div
             tabIndex={0}
-            className="-mx-(--card-spacing) max-h-40 space-y-4 overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed"
+            className="relative -mx-(--card-spacing) max-h-40 scroll-fade-y space-y-4 overflow-y-auto border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed"
           >
             <p>
               These terms govern your use of the workspace, including access to

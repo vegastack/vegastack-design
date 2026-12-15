@@ -185,22 +185,22 @@ at 14px — is real and is kept; its `sm` half-step resolves down onto the ramp.
 `body` and never on `html`: `rem` resolves against the root, so an `html` size would rescale every
 token and override the reader's browser preference.
 
-There is one role utility (TYP-21): `text-page-title` (26/32), the size of a page's title
-(`PageHeader`'s) and of nothing else. The serif's one step is `text-reading-title`, for Library
+There is one role utility (TYP-21): `text-page-title` (26/32/600, its weight included), the size of a page's title
+(`PageHeader`'s and `RecordHeader`'s) and of nothing else. The serif's one step is `text-reading-title`, for Library
 documents only (TYP-22 as amended by R3); `text-opening`, `text-quote` and `text-hero` are retired. For the rest, write the two or three stock utilities each one stood for:
 
-| was               | write                                                                      |
-| ----------------- | -------------------------------------------------------------------------- |
-| `text-h1`         | `font-heading text-page-title font-semibold` (a page title — `PageHeader`) |
-| `text-h2`         | `font-heading text-base font-medium` (a section heading)                   |
-| `text-h3`         | `text-lg font-semibold`                                                    |
-| `text-h4`         | `text-base font-medium`                                                    |
-| `text-label`      | `text-sm font-medium`                                                      |
-| `text-label-sm`   | `text-xs font-medium`                                                      |
-| `text-code`       | `font-mono text-sm`                                                        |
-| `text-code-sm`    | `font-mono text-xs`                                                        |
-| `text-mono-label` | `text-xs font-medium` (a label is sans)                                    |
-| `text-display-*`  | `text-4xl` … `text-7xl`                                                    |
+| was               | write                                                        |
+| ----------------- | ------------------------------------------------------------ |
+| `text-h1`         | `font-heading text-page-title` (a page title — `PageHeader`) |
+| `text-h2`         | `font-heading text-base font-medium` (a section heading)     |
+| `text-h3`         | `text-lg font-semibold`                                      |
+| `text-h4`         | `text-base font-medium`                                      |
+| `text-label`      | `text-sm font-medium`                                        |
+| `text-label-sm`   | `text-xs font-medium`                                        |
+| `text-code`       | `font-mono text-sm`                                          |
+| `text-code-sm`    | `font-mono text-xs`                                          |
+| `text-mono-label` | `text-xs font-medium` (a label is sans)                      |
+| `text-display-*`  | `text-4xl` … `text-7xl`                                      |
 
 `font-semibold`, `font-bold` and `text-4xl`+ are ordinary utilities: TYP-4 and TYP-8 are decided as
 shadcn. `tracking-*` is NOT — TYP-6's "tracking is owned by roles" is gone, but TYP-15 puts tracking
