@@ -1,4 +1,4 @@
-// @vegastack list-error@0.166.1 sha256-Gth7hPAtCjz3bwTt3T8M7tTzb26wcH5DlSZS/WREXPM=
+// @vegastack list-error@0.166.1 sha256-AE5Yx7dajGGuTZAepkbeGWpZjSeLMedLk9uugBP6sXE=
 
 import * as React from "react";
 import { cva } from "class-variance-authority";
@@ -105,7 +105,11 @@ export function ListError({
       <Title
         className={cn(
           "font-medium",
-          inline ? "min-w-0 text-sm" : size === "page" ? "text-base" : "text-sm",
+          inline
+            ? "min-w-0 text-sm"
+            : size === "page"
+              ? "text-base"
+              : "text-sm",
         )}
       >
         {heading}

@@ -8865,6 +8865,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ChatComposerSent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChatComposerVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "composerSurfaceVariants",
+          "kind": "variant-builder",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -9020,6 +9047,10 @@
             },
             {
               "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-variant",
               "values": []
             }
           ],
@@ -12705,6 +12736,15 @@
             "status": "not-applicable",
             "rationale": "Function exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "isTrivialWork",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/chat-work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -12807,6 +12847,10 @@
           "attributes": [
             {
               "name": "data-disclosure",
+              "values": [""]
+            },
+            {
+              "name": "data-single-step",
               "values": [""]
             },
             {
@@ -15431,6 +15475,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommentGuest",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -15517,7 +15570,10 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/badge",
+        "@vegastack/chat-composer",
+        "@vegastack/input"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -15546,6 +15602,10 @@
               "values": [""]
             },
             {
+              "name": "data-guest",
+              "values": [""]
+            },
+            {
               "name": "data-highlighted",
               "values": [""]
             },
@@ -15561,13 +15621,20 @@
                 "comment-edit-actions",
                 "comment-edit-hint",
                 "comment-edited",
+                "comment-guest",
+                "comment-guest-body",
                 "comment-header",
                 "comment-item",
+                "comment-meta",
                 "comment-question",
                 "comment-replies",
                 "comment-reply",
                 "comment-resolve"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             },
             {
               "name": "data-tone",
@@ -15599,8 +15666,10 @@
               "name": "data-slot",
               "values": [
                 "comment-composer",
+                "comment-composer-guest",
                 "comment-composer-hint",
                 "comment-composer-line",
+                "comment-composer-name",
                 "comment-composer-replying"
               ]
             }
@@ -15676,6 +15745,10 @@
         },
         "CommentList": {
           "attributes": [
+            {
+              "name": "data-guest",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["comment-list", "comment-list-empty"]
@@ -18583,6 +18656,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "columnAlignOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -60052,6 +60134,15 @@
             "status": "not-applicable",
             "rationale": "ListError does not forward a stable public ref; its root node is incidental."
           }
+        },
+        {
+          "name": "ListErrorSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/list-error.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -60115,6 +60206,10 @@
       "dataAttributes": {
         "ListError": {
           "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
             {
               "name": "data-slot",
               "values": ["list-error"]

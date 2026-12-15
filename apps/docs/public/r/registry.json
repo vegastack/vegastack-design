@@ -446,11 +446,14 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/attachment",
+        "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/chat-composer",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
         "@vegastack/file-viewer",
+        "@vegastack/input",
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
@@ -474,7 +477,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-ckL802LORDOANv7AxxPUIo/P3rAcc1iUsmYfeZFR4xc="
+        "integrity": "sha256-9XsxJ4AftGdyni0acazaOGwPFD+rlrsJqBfjf1haqJU="
       }
     },
     {
@@ -1905,7 +1908,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-6g/6Y9FNRknlyFzFVs/iEYFvtuUxY8+irO9/M4OWM1M="
+        "integrity": "sha256-XTO0CugTR7huAcXQ0V6tO3O1pb0cPqIPtbYP/ruGDhE="
       }
     },
     {
@@ -2123,7 +2126,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-OSOQxd0KB2crsBYHGZqKdPLicuvg3MnSjy6Q7QTQROw="
+        "integrity": "sha256-iyK//PzGVrZ8QZ1l+Pxy0Oy9ZFWg5WAkcP0uYQ5yhlo="
       }
     },
     {
@@ -2554,7 +2557,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.169.0",
-        "integrity": "sha256-eLbR/XYTVFQ3qR0fmI/zuzLTJ89c5dJrhPnPYOffvM8="
+        "integrity": "sha256-Hk6MTqWUqTbhuqm0y3LDeiwF4xi0xzpGLZbjyMQLBLg="
       }
     },
     {
@@ -18594,7 +18597,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-OYEzlZ86HRVhk1OBZrq9Edmo+AWkCPGwOlSoLMj0yao="
+        "integrity": "sha256-hA3pZCh7GWCL/dbGtND5moliSc5xLwWuuCaTwcDLUmk="
       }
     },
     {
@@ -21383,7 +21386,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-1q2nSeT5JVQwap2us2Zka0WFnhVua5E5cjylvXsxFjU="
+        "integrity": "sha256-bmZ3fG8Qybqd9LhRmgegdE43Bsni/OSiR2sf5xpZ07A="
       }
     },
     {
@@ -22027,7 +22030,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-apz4bKnhAczGb8JuhHCHYBHzwo67T6jwYSCBQ5jGTHE="
+        "integrity": "sha256-Z6ccKWVDMF7ek+not/LS+8a4c+jmX9V9wM6F4lxgSYQ="
       }
     },
     {
@@ -26384,7 +26387,7 @@
         "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
         "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
         "version": "0.166.1",
-        "integrity": "sha256-Gth7hPAtCjz3bwTt3T8M7tTzb26wcH5DlSZS/WREXPM="
+        "integrity": "sha256-AE5Yx7dajGGuTZAepkbeGWpZjSeLMedLk9uugBP6sXE="
       }
     },
     {

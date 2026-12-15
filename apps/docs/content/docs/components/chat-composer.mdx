@@ -89,6 +89,33 @@ conversation, where Enter sends.
 
 ## Examples
 
+### One composer, three places
+
+`ChatComposer` is the one composer (API-50): a thread, an agent's page, the desktop's quick ask
+(`variant="chat"`), the point of the screen — Home's ask, a new chat (`hero`: three lines, never at
+rest) — and a task's or record's comments (`comment`: it rests at one line and opens to the same
+card on focus). At rest the card is `bg-surface` with its input hairline; while anything in it has
+focus it rises to `bg-raised` with the grain (`surface-grain`) and the agent presence glow
+(`glow-presence`), on `duration-quick`. The same surface is exported as `composerSurfaceVariants`,
+which `CommentComposer` uses too.
+
+<ComponentPreview
+  name="chatComposerVariants"
+  file="components/preview/chat-composer.tsx"
+/>
+
+### Send hand-off
+
+`onSent({ text, rect })` fires once per send, as the box empties, with the card's rect. Render the
+new bubble with `motion-send` (an 8px rise with opacity on `duration-state`, `ease-enter`) so the
+message reads as lifting out of the composer into the thread; under reduced motion it simply
+appears. Never animate bubbles loaded from history.
+
+<ComponentPreview
+  name="chatComposerSendMotion"
+  file="components/preview/chat-composer.tsx"
+/>
+
 ### At rest
 
 With `rest`, a card that nothing in it has focus and that holds nothing to keep in view rests at

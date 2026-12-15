@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-1q2nSeT5JVQwap2us2Zka0WFnhVua5E5cjylvXsxFjU=
+// @vegastack chat-work-log@0.166.1 sha256-bmZ3fG8Qybqd9LhRmgegdE43Bsni/OSiR2sf5xpZ07A=
 
 "use client";
 
@@ -337,8 +337,16 @@ function LiveLine({
     now >= quietUntil;
   const content = (
     <>
-      <TextSpinner variant={waiting ? "waiting" : "working"} label="" />
-      <span data-slot="live-line-words" className="min-w-0 truncate font-pixel">
+      {/* Agent presence (COL-32): the working state is the one warm note in the turn. */}
+      <TextSpinner
+        variant={waiting ? "waiting" : "working"}
+        label=""
+        className="text-presence"
+      />
+      <span
+        data-slot="live-line-words"
+        className="min-w-0 truncate font-pixel text-presence"
+      >
         {words}
       </span>
       {startedAt || (workedMs != null && countedAt) ? (
@@ -462,10 +470,7 @@ const TRIVIAL_STEP_MS = 3000;
  * @example
  * isTrivialWork(message.parts, turn.workedMs) // one 1.2s search → true
  */
-function isTrivialWork(
-  parts: readonly ChatPart[],
-  workedMs?: number,
-): boolean {
+function isTrivialWork(parts: readonly ChatPart[], workedMs?: number): boolean {
   const work = parts.filter(isWorkPart);
   if (work.length !== 1 || !isToolPart(work[0]!)) return false;
   const step = work[0] as ChatToolPart;

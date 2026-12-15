@@ -2,12 +2,7 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
-import {
-  ChatClock,
-  LiveLine,
-  WorkLog,
-  formatClock,
-} from "./chat-work-log";
+import { ChatClock, LiveLine, WorkLog, formatClock } from "./chat-work-log";
 
 const slot = (root: ParentNode, name: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${name}"]`);

@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-apz4bKnhAczGb8JuhHCHYBHzwo67T6jwYSCBQ5jGTHE=
+// @vegastack chat-composer@0.166.1 sha256-Z6ccKWVDMF7ek+not/LS+8a4c+jmX9V9wM6F4lxgSYQ=
 
 "use client";
 
@@ -20,6 +20,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import { cva } from "class-variance-authority";
 import { cn, mergeRefs } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,7 @@ export interface ChatComposerLabels {
 
 interface ComposerContextValue {
   state: ComposerState;
+  variant: ChatComposerVariant;
   /** The card rests at one line now. */
   resting: boolean;
   disabled: boolean;
@@ -259,6 +261,37 @@ const CHROME_SLOTS = new Set([
  * Root
  * ----------------------------------------------------------------------------------------------*/
 
+/**
+ * Where the composer stands (API-50: the one composer). `chat` — a thread, an agent's page, the
+ * desktop's quick ask; `hero` — the point of the screen (Home's ask, a new chat): three lines at
+ * rest and never resting to a line; `comment` — a task's or record's comments: it rests at one line
+ * until focused, then opens to the same card.
+ */
+export type ChatComposerVariant = "chat" | "hero" | "comment";
+
+/** What `onSent` receives: the words that left and where the card stood as they left it. */
+export interface ChatComposerSent {
+  /** The message as it was sent (Markdown). */
+  text: string;
+  /**
+   * The card's box in the viewport at the moment of sending, for the thread's hand-off: the new
+   * bubble rises from it on `motion-send`.
+   */
+  rect: DOMRect;
+}
+
+/**
+ * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest with its input
+ * hairline; while anything in it has focus it rises to `bg-raised` with the grain and the agent
+ * presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
+ *
+ * @example
+ * <div className={composerSurfaceVariants()}>…</div>
+ */
+export const composerSurfaceVariants = cva(
+  "border border-chat-hairline bg-surface transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
+);
+
 /** Props accepted by `ChatComposer`, the root: the card, and the turn it owns. */
 export interface ChatComposerProps extends Omit<
   React.ComponentPropsWithRef<"div">,
@@ -330,11 +363,24 @@ export interface ChatComposerProps extends Omit<
    * in view (files, a notice, steers, an error, an open menu, `holdOpen`): the agent's avatar, the
    * first line of the text (a draft leads with a dot) and Send or Stop. Focus, a click on it or a
    * key that the host sends to the box opens it. Leave it off where the box is the point of the
-   * screen (a new chat, Home) or autofocuses. @default false
+   * screen (a new chat, Home) or autofocuses. The `comment` composer rests unless told not to;
+   * the `hero` one never does. @default false (true for `variant="comment"`)
    */
   rest?: boolean;
   /** Keep a resting card open for the host's own reason. @default false */
   holdOpen?: boolean;
+  /**
+   * Which composer this is: `chat` (a thread, an agent page, quick ask), `hero` (Home's ask, a
+   * new chat: three lines, never at rest) or `comment` (a record's comments: rests at one line
+   * until focused). @default "chat"
+   */
+  variant?: ChatComposerVariant;
+  /**
+   * The message just left the box: its words and the card's rect as it left. The thread renders
+   * the new bubble with `motion-send` (an 8px rise on `state`), so the message reads as lifting
+   * out of the composer. Called once per send, before `onSubmit` settles. @default undefined
+   */
+  onSent?: (sent: ChatComposerSent) => void;
 }
 
 /**
@@ -387,11 +433,15 @@ export function ChatComposer({
   autoFocus = false,
   handleRef,
   labels,
-  rest = false,
+  rest: restProp,
   holdOpen = false,
+  variant = "chat",
+  onSent,
   className,
   ...props
 }: ChatComposerProps) {
+  // A comment box rests by default; the hero never does.
+  const rest = variant === "hero" ? false : (restProp ?? variant === "comment");
   const [body, setBody] = React.useState(defaultValue ?? "");
   const [pending, setPending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
@@ -473,6 +523,9 @@ export function ChatComposer({
       replace(since.trim() ? `${value}\n\n${since}` : value, true);
     };
     if (!working) sentAt.current = Date.now();
+    // The hand-off: where the words left from, before the box empties.
+    if (onSent && card.current)
+      onSent({ text: value, rect: card.current.getBoundingClientRect() });
     // Sent from the resting line (its Send), the card stays at rest; otherwise the caret stays.
     replace("", !resting);
     latest.current = "";
@@ -618,6 +671,7 @@ export function ChatComposer({
 
   const context: ComposerContextValue = {
     state,
+    variant,
     resting,
     disabled,
     labels,
@@ -649,6 +703,7 @@ export function ChatComposer({
       <div
         data-slot="chat-composer"
         data-state={state}
+        data-variant={variant}
         className={cn("flex min-w-0 flex-col gap-1", className)}
         {...props}
       >
@@ -680,11 +735,14 @@ export function ChatComposer({
           data-dragging={dragging ? "" : undefined}
           className={cn(
             // One radius; the hairline darkens a little while the text has focus (FOC-14's
-            // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
-            "group/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay capsule-scope border border-chat-hairline bg-background transition-[border-color] duration-quick ease-standard has-[[contenteditable=true]:focus]:border-input-focus",
+            // text-entry cue), and the card rises a tone with the grain and the presence glow
+            // while anything in it has focus (`composerSurfaceVariants`). Nothing on it ever
+            // turns red: a failed send says so under it.
+            "group/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay capsule-scope",
+            composerSurfaceVariants(),
             // At rest: one row, 7px in, so its 32px controls make it 48px tall.
             "data-rest:flex-row data-rest:items-center data-rest:p-[7px]",
-            disabled && "bg-muted/40",
+            disabled && "bg-muted/40 focus-within:bg-muted/40",
           )}
           onFocus={rest ? () => evaluateLatest.current() : undefined}
           onBlur={
@@ -1360,7 +1418,7 @@ export interface ChatComposerInputProps {
   placeholder?: string;
   /** Shown instead while the card rests: "Reply to William…". @default placeholder */
   restPlaceholder?: string;
-  /** Lines tall at rest. @default 2 */
+  /** Lines tall at rest. @default 2 (3 in the `hero` composer) */
   minRows?: number;
   /** Lines it grows to before it scrolls inside. @default 8 */
   maxRows?: number;
@@ -1388,7 +1446,7 @@ export interface ChatComposerInputProps {
 export function ChatComposerInput({
   placeholder,
   restPlaceholder,
-  minRows = 2,
+  minRows: minRowsProp,
   maxRows = 8,
   mentions,
   mentionHref,
@@ -1397,6 +1455,7 @@ export function ChatComposerInput({
   className,
 }: ChatComposerInputProps) {
   const composer = useComposer("ChatComposerInput");
+  const minRows = minRowsProp ?? (composer.variant === "hero" ? 3 : 2);
   return (
     <div
       data-slot="chat-composer-input"

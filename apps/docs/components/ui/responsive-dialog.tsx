@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-OYEzlZ86HRVhk1OBZrq9Edmo+AWkCPGwOlSoLMj0yao=
+// @vegastack responsive-dialog@0.166.1 sha256-hA3pZCh7GWCL/dbGtND5moliSc5xLwWuuCaTwcDLUmk=
 
 "use client";
 
@@ -29,12 +29,24 @@ import {
 import { useIsMobile } from "@/components/ui/use-mobile";
 
 /* ------------------------------------------------------------------------------------------------
- * ResponsiveDialog — one overlay API that is a centred `Dialog` from 768px up and a bottom `Sheet`
- * below it: the same header, body and footer, a drag handle, a footer that stays at the bottom and
+ * ResponsiveDialog — THE dialog (API-50: one component per job): a centred `Dialog` from `sm`
+ * (640px) up and a bottom `Sheet` below it: the same header, body and footer, a drag handle, a footer that stays at the bottom and
  * clears the home indicator (safe-area inset). The consumer writes no layout code and no
  * `useIsMobile` branch. The form follows the viewport while closed and is locked while open. Both are Base UI Dialog, so
- * the focus trap, Escape and focus return are the same in either.
+ * the focus trap, Escape and focus return are the same in either. Reach for a plain `Dialog` only
+ * where a phone must never get a sheet (there is no such case in the apps today).
+ *
+ * Motion (MOT-16): the dialog scales in on `quick` with `ease-enter` and leaves on `quick-exit`
+ * with `ease-exit`; the sheet rises on `layout` and drops on `state-exit`. Exits are faster than
+ * entries; reduced motion zeroes the durations (base.css).
  * ----------------------------------------------------------------------------------------------*/
+
+/** MOT-16: the dialog form arrives on `quick` and leaves faster, on `quick-exit`. */
+const DIALOG_MOTION =
+  "duration-quick ease-enter data-closed:duration-quick-exit data-closed:ease-exit";
+/** MOT-16: the sheet form rises on `layout` and drops on `state-exit`. */
+const SHEET_MOTION =
+  "duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit";
 
 const ResponsiveDialogContext = React.createContext(false);
 
@@ -46,8 +58,9 @@ function useResponsiveMobile(): boolean {
 /** Props for `ResponsiveDialog` — `Dialog`'s own. */
 export type ResponsiveDialogProps = React.ComponentProps<typeof Dialog> & {
   /**
-   * Viewport width (px) at and above which it is a Dialog; below it, a bottom Sheet.
-   * @default 768
+   * Viewport width (px) at and above which it is a Dialog; below it, a bottom Sheet. The default
+   * is Tailwind's `sm`, so a phone in either orientation gets the sheet and a tablet the dialog.
+   * @default 640
    */
   breakpoint?: number;
 };
@@ -70,7 +83,7 @@ export type ResponsiveDialogProps = React.ComponentProps<typeof Dialog> & {
  * </ResponsiveDialog>
  */
 export function ResponsiveDialog({
-  breakpoint = 768,
+  breakpoint = 640,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -145,7 +158,7 @@ export type ResponsiveDialogContentProps = React.ComponentProps<
 >;
 
 /**
- * `ResponsiveDialogContent` — the popup. `size` sizes the Dialog (`sm` … `xl`, see Dialog); the
+ * `ResponsiveDialogContent` — the popup, on MOT-16's motion. `size` sizes the Dialog (`sm` … `xl`, see Dialog); the
  * phone sheet is always full width, as tall as its content up to 85% of the viewport, with a drag
  * handle at the top.
  *
@@ -163,7 +176,7 @@ export function ResponsiveDialogContent({
       <SheetContent
         side="bottom"
         data-responsive-dialog=""
-        className={cn("rounded-t-overlay", className)}
+        className={cn(SHEET_MOTION, "rounded-t-overlay", className)}
         {...props}
       >
         <div
@@ -179,7 +192,7 @@ export function ResponsiveDialogContent({
     <DialogContent
       size={size}
       data-responsive-dialog=""
-      className={className}
+      className={cn(DIALOG_MOTION, className)}
       {...props}
     >
       {children}

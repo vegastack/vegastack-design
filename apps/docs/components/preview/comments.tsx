@@ -773,3 +773,94 @@ export function commentsAgentThread(): ReactNode {
     </Demo>
   );
 }
+
+/** The compact composer: the same card at one line, opening on a click. */
+export function commentsCompactComposer(): ReactNode {
+  return (
+    <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
+      <CommentComposer compact onSubmit={() => {}} />
+    </Demo>
+  );
+}
+
+const GUEST_COMMENTS: CommentData[] = [
+  {
+    id: "g1",
+    author: { name: "Priya Nair" },
+    body: "The demo at 0:16 is exactly what we need for the Pune showroom.",
+    createdAt: Date.now() - 1000 * 60 * 42,
+    guest: true,
+  },
+  {
+    id: "g2",
+    author: { name: "Rahul" },
+    body: "Can you share the price list *before* Friday?",
+    createdAt: Date.now() - 1000 * 60 * 8,
+    guest: true,
+    reactions: [
+      {
+        emoji: "👍",
+        count: 2,
+        reacted: false,
+        users: [
+          { id: "a", name: "Asha Rao" },
+          { id: "d", name: "Dev Mehta" },
+        ],
+      },
+    ],
+  },
+];
+
+/** Guest mode: a public link's comments — read-only list, plain text, name asked inline. */
+export function commentsGuest(): ReactNode {
+  function GuestDemo(): ReactNode {
+    const [list, setList] = React.useState(GUEST_COMMENTS);
+    const [name, setName] = React.useState<string | null>(null);
+    return (
+      <CommentList
+        guest
+        order="newest"
+        comments={list}
+        renderMeta={(comment) =>
+          comment.id === "g1" ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground tabular-nums"
+              aria-label="Play from 0:16"
+            >
+              0:16
+            </Button>
+          ) : null
+        }
+        composer={
+          <CommentComposer
+            compact
+            guest={{
+              name,
+              onNameChange: (next) => setName(next || null),
+              signInHref: "#",
+            }}
+            onSubmit={(body) =>
+              setList((all) => [
+                ...all,
+                {
+                  id: String(Date.now()),
+                  author: { name: name ?? "Guest" },
+                  body,
+                  createdAt: Date.now(),
+                  guest: true,
+                },
+              ])
+            }
+          />
+        }
+      />
+    );
+  }
+  return (
+    <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
+      <GuestDemo />
+    </Demo>
+  );
+}
