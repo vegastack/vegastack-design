@@ -403,7 +403,7 @@ export function chatComposerQuickAsk(): ReactNode {
 }
 
 /**
- * MOT-17: the hero prompt types its placeholder once, on the surface's first view, then holds it
+ * MOT-18: the hero prompt types its placeholder once, on the surface's first view, then holds it
  * still. "Show it again" mounts the prompt as a new surface, the only way it ever types twice.
  */
 export function chatComposerTypedPlaceholder(): ReactNode {

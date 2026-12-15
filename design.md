@@ -2637,7 +2637,7 @@ on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one slid
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
 message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
-surface's first view, then hold it still and never loop (MOT-17, `ChatComposerInput typePlaceholder`);
+surface's first view, then hold it still and never loop (MOT-18, `ChatComposerInput typePlaceholder`);
 route changes use React's `<ViewTransition>` with Link
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
