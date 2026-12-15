@@ -21,7 +21,7 @@
       "components": [0.178, 0, 0],
       "alpha": 1
     },
-    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
   },
   "raised": {
     "$type": "color",
@@ -108,6 +108,24 @@
       "components": [0.76, 0.124, 256],
       "alpha": 0.88
     }
+  },
+  "presence": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.78, 0.13, 70],
+      "alpha": 1
+    },
+    "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+  },
+  "presence-glow": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.78, 0.13, 70],
+      "alpha": 0.18
+    },
+    "$description": "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
   },
   "unread": {
     "$type": "color",

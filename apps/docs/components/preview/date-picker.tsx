@@ -341,6 +341,39 @@ export function datePickerInline(): ReactNode {
   );
 }
 
+/**
+ * `variant="chip"`: a record property's chip — "Today", "15 Dec", "No date" — clearable, its ×
+ * keeping its place so nothing moves.
+ */
+export function datePickerChip(): ReactNode {
+  const [due, setDue] = useState<Date | undefined>(() => new Date());
+  const [start, setStart] = useState<Date | undefined>();
+  return (
+    <Wrapper>
+      <div className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-sm">
+        <span className="text-muted-foreground">Due</span>
+        <DatePicker
+          aria-label="Due date"
+          variant="chip"
+          clearable
+          value={due}
+          onValueChange={setDue}
+          locale={DOCS_LOCALE}
+        />
+        <span className="text-muted-foreground">Start</span>
+        <DatePicker
+          aria-label="Start date"
+          variant="chip"
+          clearable
+          value={start}
+          onValueChange={setStart}
+          locale={DOCS_LOCALE}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** 3 November 2026, 09:00 in Kolkata — the date-and-time fixtures pin their zone, like their locale. */
 const DOCS_ZONE = "Asia/Kolkata";
 const SEEDED_MOMENT = new Date("2026-11-03T03:30:00Z");

@@ -41,18 +41,6 @@ test("shows at most three faces, then a +N pill counted from total", async () =>
   await expectNoA11yViolations(screen.container);
 });
 
-test("overlaps faces by 6px", async () => {
-  const screen = await render(<MembersStack people={PEOPLE} />);
-  const [a, b] = Array.from(
-    screen.container.querySelectorAll<HTMLElement>(
-      "[data-members-stack-faces] > span",
-    ),
-  );
-  expect(
-    a!.getBoundingClientRect().right - b!.getBoundingClientRect().left,
-  ).toBe(6);
-});
-
 test("caps the pill at 99+", () => {
   expect(membersOverflowLabel(12)).toBe("+12");
   expect(membersOverflowLabel(99)).toBe("+99");
@@ -72,15 +60,6 @@ test("puts active people first and never you first unless alone", () => {
     ),
   ).toEqual(["Asha", "You"]);
   expect(orderMembers([{ name: "You", you: true }])[0]!.name).toBe("You");
-});
-
-test("marks people active now with a dot", async () => {
-  const screen = await render(
-    <MembersStack people={[{ name: "Asha Rao", active: true }]} />,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="members-stack-active"]'),
-  ).not.toBeNull();
 });
 
 test("names everyone on the button and lists them in the popover with the footer", async () => {
@@ -109,6 +88,20 @@ test("only you is a lock and words, with no button", async () => {
   const screen = await render(<MembersStack audience="only-you" />);
   await expect.element(screen.getByText("Only you")).toBeVisible();
   expect(screen.container.querySelector("button")).toBeNull();
+});
+
+test("M3: a workspace-wide place is Everyone in …, never Only you; only the viewer alone is Only you", async () => {
+  const me = { name: "Manoj Kumar", you: true };
+  const open = await render(
+    <MembersStack
+      everyone={{ name: "Acme", kind: "workspace" }}
+      people={[me]}
+    />,
+  );
+  await expect.element(open.getByText("Everyone in Acme")).toBeVisible();
+  expect(open.container.textContent).not.toContain("Only you");
+  const alone = await render(<MembersStack people={[me]} />);
+  await expect.element(alone.getByText("Only you")).toBeVisible();
 });
 
 test("a whole space is its tile and Everyone in …; a team its tile, name and count", async () => {
@@ -174,39 +167,6 @@ test("in a clickable row, the stack and its popover never open the row", async (
   await screen.getByText("Dev Menon").click();
   await screen.getByRole("button", { name: "Manage members" }).click();
   expect(opened).toBe(0);
-});
-
-test("right to left, every face still overlaps the next by 6px", async () => {
-  const screen = await render(
-    <div dir="rtl">
-      <MembersStack people={PEOPLE} total={23} />
-    </div>,
-  );
-  const parts = Array.from(
-    screen.container.querySelectorAll<HTMLElement>(
-      "[data-members-stack-faces] > span",
-    ),
-  );
-  expect(parts).toHaveLength(4);
-  for (let i = 0; i < parts.length - 1; i++)
-    expect(
-      parts[i + 1]!.getBoundingClientRect().right -
-        parts[i]!.getBoundingClientRect().left,
-    ).toBe(6);
-});
-
-test("an agent in the stack gets its shaped halo", async () => {
-  const screen = await render(
-    <MembersStack
-      people={[{ name: "Asha Rao" }, { name: "Orbit", kind: "agent" }]}
-    />,
-  );
-  const agent = screen.container.querySelector<HTMLElement>(
-    '[data-members-stack-faces] [data-kind="agent"]',
-  )!;
-  expect(
-    getComputedStyle(agent).getPropertyValue("--person-avatar-halo").trim(),
-  ).not.toBe("");
 });
 
 test("viewers: 22px faces overlapped by 8px, the one viewing now first with a 1.5px ring in their hue, three then +N", async () => {

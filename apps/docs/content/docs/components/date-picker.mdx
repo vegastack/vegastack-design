@@ -210,6 +210,20 @@ keeps the global cue. It is off by default, so every other picker keeps its chro
 <DatePicker size="sm" variant="ghost" flat value={due} onValueChange={setDue} />
 ```
 
+### Chip
+
+`variant="chip"` is a record property's compact trigger — a side panel row, a list cell, a peek:
+28px, content width, a hover fill and no border, the date in the `RelativeTime` ladder's words
+("Today", "Tomorrow", "Yesterday", "15 Dec", "15 Dec 2025") and "No date" while empty. With
+`clearable` the × keeps its place whether a date is set or not, so nothing moves; the popover is
+the same calendar. It replaces hand-made day popovers and native `datetime-local` fields.
+`formatChipDate(date, today)` writes the same words for a read-only cell.
+
+<ComponentPreview
+  name="datePickerChip"
+  file="components/preview/date-picker.tsx"
+/>
+
 ### Dropdown caption
 
 Forward `Calendar`'s own `DayPicker` knobs through `calendarProps`. Here `captionLayout="dropdown"` (bounded by `startMonth` / `endMonth`) swaps the static month/year heading for navigable dropdowns — handy for jumping across years.

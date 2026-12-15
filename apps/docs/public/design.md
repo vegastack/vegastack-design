@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 67909
-      sha256: "d8ebc9d319e8ea7c4fe0847831057753880c3a94f454f90cb8237f3762b1be86"
+      bytes: 68768
+      sha256: "73522abf3801076c4e444893e02acec0ddce635975d4e4f6bb45abbaa43da4c7"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 34658
-      sha256: "5ff2e5e42f72ad384b13d9d207fccd7ed8142b966bbd5119766350a7c1c00eeb"
+      bytes: 35518
+      sha256: "8b99e487ce2adeaa800a960eb98a86d273259beed8565994f18abd3ccc6b149f"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -634,6 +634,14 @@ themes:
       type: "color"
       value: "oklch(1 0 0)"
       description: "BRD-1 (ours, amended for Regent F32, 2026-11-20): the fill of an anchored popup or floating bar, one step above the surface it opens over. Never read directly: the `surface-popup` utility sets `--popover` to it on the popup, so the popup's own `bg-popover` and everything inside it that paints the popover surface follow, while a Dialog, Sheet or Drawer keeps `popover`. White in light (no change); 0.225 in dark over `popover`/`card` 0.205, because dark elevation is lightness. The lift is held to 0.02 L so every status `-text` stays at AA on its own 30% tint over it (4.53:1 at worst); with the shadow, the lift carries the boundary; the edge stays the hairline."
+    presence:
+      type: "color"
+      value: "oklch(0.6 0.15 52)"
+      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+    presence-glow:
+      type: "color"
+      value: "oklch(0.72 0.14 62 / 0.16)"
+      description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -811,7 +819,7 @@ themes:
     surface:
       type: "color"
       value: "oklch(0.982 0 0)"
-      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
     tag-blue:
       type: "color"
       value: "oklch(0.6 0.16 256)"
@@ -1492,6 +1500,14 @@ themes:
     popover-raised:
       type: "color"
       value: "oklch(0.225 0 0)"
+    presence:
+      type: "color"
+      value: "oklch(0.78 0.13 70)"
+      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+    presence-glow:
+      type: "color"
+      value: "oklch(0.78 0.13 70 / 0.18)"
+      description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.922 0 0)"
@@ -1654,7 +1670,7 @@ themes:
     surface:
       type: "color"
       value: "oklch(0.178 0 0)"
-      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
     tag-blue:
       type: "color"
       value: "oklch(0.72 0.14 256)"
@@ -1913,8 +1929,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 278 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 173 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 279 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 174 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.

@@ -973,6 +973,92 @@ export function Good({ done }: { done: boolean }) {
     );
   }
 
+  // Polish guards (Phase A step 3): warned, not failed, until Phase B sets DESIGN_LINT_POLISH=fail.
+  // Each guard is observed reporting its specimen, the canonical homes and the motion tokens pass,
+  // and the switch turns every warning into a violation.
+  const polishDir = groupDir("polish");
+  mkdirSync(polishDir, { recursive: true });
+  writeFileSync(
+    join(polishDir, "polish-forks.tsx"),
+    `export function Forks() {
+  return (
+    <div className="transition-all duration-150 ease-out">
+      <span className="ease-[cubic-bezier(0.2,0,0,1)]" style={{ transitionTimingFunction: "cubic-bezier(0.2, 0, 0, 1)" }} />
+      <AvatarGroup />
+      <AlertDialog />
+      <Dialog>
+        <PeoplePicker />
+        <PermissionMenu />
+      </Dialog>
+    </div>
+  );
+}
+`,
+  );
+  writeFileSync(
+    join(polishDir, "avatar.tsx"),
+    `export function Avatars() {
+  return <AvatarGroup className="transition-[opacity] duration-quick ease-standard delay-0 duration-0" />;
+}
+`,
+  );
+  writeFileSync(
+    join(polishDir, "alert-dialog.tsx"),
+    `export function Confirm() {
+  return <AlertDialog className="duration-state-exit ease-exit" />;
+}
+`,
+  );
+  const polishLines = [
+    ["polish-raw-motion", '"transition-all"'],
+    ["polish-raw-motion", '"duration-150"'],
+    ["polish-raw-motion", '"ease-out"'],
+    ["polish-raw-motion", '"ease-[cubic-bezier(0.2,0,0,1)]"'],
+    ["polish-raw-motion", "a literal cubic-bezier("],
+    ["polish-avatar-group", "polish-forks.tsx"],
+    ["polish-confirm-fork", "polish-forks.tsx"],
+    ["polish-share-fork", "polish-forks.tsx"],
+  ];
+  const polishWarn = run(polishDir);
+  const polishFound = polishWarn.output
+    .split("\n")
+    .filter((l) => l.includes("[polish-"));
+  const polishMissing = polishLines.filter(
+    ([id, needle]) =>
+      !polishFound.some((l) => l.includes(`[${id}]`) && l.includes(needle)),
+  );
+  if (
+    polishWarn.status !== 0 ||
+    polishMissing.length > 0 ||
+    polishFound.length !== polishLines.length ||
+    polishFound.some(
+      (l) => !l.startsWith("⚠ ") || !l.includes("polish-forks.tsx"),
+    )
+  ) {
+    fail(
+      `design-lint polish guards: expected exactly ${polishLines.length} warnings on polish-forks.tsx, exit 0, and none on the canonical homes or the motion tokens (missing: ${polishMissing.map(([id, n]) => `${id} ${n}`).join("; ") || "none"})`,
+      polishWarn.output,
+    );
+  }
+  const polishFail = spawnSync(
+    process.execPath,
+    ["tooling/design-lint.mjs", polishDir],
+    {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { ...process.env, DESIGN_LINT_POLISH: "fail" },
+    },
+  );
+  if (
+    polishFail.status !== 1 ||
+    !polishFail.stderr.includes(`${polishLines.length} violation(s)`)
+  ) {
+    fail(
+      "design-lint polish guards: DESIGN_LINT_POLISH=fail must turn every polish warning into a violation",
+      `${polishFail.stdout}\n${polishFail.stderr}`,
+    );
+  }
+
   console.log(
     `✓ design-lint structural specimens: ${requiredIds.length} structural + ${vocabularyIds.length} ` +
       `token-vocabulary rules fail closed, all 5 focus-ring-glow forms and all 5 loader-circle ` +
@@ -988,7 +1074,9 @@ export function Good({ done }: { done: boolean }) {
       `colour module alone may carry hex and \`!important\`; and in agent UI a green check (7 spellings, ` +
       `shadowing resolved lexically), a status fill (5, variants included) and hand-set motion (4) are ` +
       `rejected while the primary check, a comparison operand, a keyed map entry, the chat card surface ` +
-      `and the chat motion set pass (COL-25, MOT-14)`,
+      `and the chat motion set pass (COL-25, MOT-14); the polish guards warn on raw motion (5 forms), ` +
+      `AvatarGroup, a hand-made confirm and a share fork outside their canonical homes, and fail under ` +
+      `DESIGN_LINT_POLISH=fail`,
   );
 } finally {
   rmSync(scratch, { recursive: true, force: true });

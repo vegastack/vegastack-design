@@ -14,6 +14,8 @@
 //   - structure: no Omit<…,'render'> (§7.6), no React.forwardRef, no hand-rolled ref merge, native
 //     controls only under a counted exemption, no presentational `'use client'`
 //   - hygiene: class-glue, class-whitespace, descendant-override density, flex+truncate
+//   - polish guards (warn until Phase B sets DESIGN_LINT_POLISH=fail): raw motion (MOT-16),
+//     AvatarGroup outside MembersStack, hand-made confirm and share dialogs (API-50)
 //
 // Arbitrary values (`h-[18.4px]`) and inline `style={…}` are NOT banned any more (DOC-10 = shadcn):
 // upstream ships both in its own source. What is still banned inside them is a hex colour, a raw
@@ -705,6 +707,37 @@ const STATUS_FILL = /^bg-(?:success|warning|destructive)(?:\/\d+)?$/;
 const RAW_CHAT_MOTION =
   /^(?:duration-(?:\d+|_)|ease-(?:_|linear|in-out|in|out))$/;
 const VENDOR_UI = "vendor/shadcn/4.21.0/ui";
+
+// Polish guards (Phase A step 3): reported in "warn" mode; Phase B sets "fail" (or
+// `DESIGN_LINT_POLISH=fail` for one run) and they count as violations.
+const POLISH_MODE = process.env.DESIGN_LINT_POLISH ?? "warn";
+let polishWarnings = 0;
+const polish = (line) => {
+  if (POLISH_MODE === "fail") {
+    console.log(line);
+    violations++;
+  } else {
+    console.log(`⚠ ${line}`);
+    polishWarnings++;
+  }
+};
+const POLISH_RAW_MOTION =
+  /^(?:duration-(?:[1-9]\d*|_)|ease-(?:_|linear|in-out|in|out)|transition-all|delay-_)$/;
+/** Where each canonical part lives (path tail after `registry/`): its own internals may compose. */
+const POLISH_AVATAR_GROUP_HOME = new Set([
+  "ui/avatar.tsx",
+  "ui/members-stack.tsx",
+]);
+const POLISH_CONFIRM_HOME = new Set([
+  "ui/alert-dialog.tsx",
+  "ui/confirm-dialog.tsx",
+]);
+const POLISH_SHARE_HOME = new Set([
+  "ui/share-dialog.tsx",
+  "ui/member-list.tsx",
+  "ui/people-picker.tsx",
+  "ui/permission-menu.tsx",
+]);
 
 // §7.6 Base UI render contract — a wrapper over a SINGLE Base UI root MUST keep Base UI's
 // polymorphic `render` prop in its public API.
@@ -1996,6 +2029,104 @@ for (const root of tokenCssRoots) {
           };
           visitLiterals(sf);
         }
+
+        // ── Polish guards (polish plan 07-component-map.md, Phase A step 3) ──────────────────────
+        //
+        // Warn mode in Phase A (reported, no failure); Phase B flips `POLISH_MODE` to "fail" once
+        // the motion agent and the canonical parts have cleared them. Over every registry file:
+        //
+        //   polish-raw-motion  — MOT-16: a numeric or arbitrary duration, an arbitrary, stock or
+        //                        linear ease, `transition-all`, an arbitrary delay, or a literal
+        //                        `cubic-bezier(`; use `duration-instant|quick|…` and
+        //                        `ease-standard|enter|exit|emphasized|spring`. (`duration-0` is
+        //                        "no motion" and passes.) Agent files that are ours already fail
+        //                        `chat-motion-tokens` for the same token, so they aren't counted twice.
+        //   polish-avatar-group — M1/API-50: `AvatarGroup` only inside the avatar itself and
+        //                        `MembersStack`; a stack of faces anywhere else is a MembersStack.
+        //   polish-confirm-fork — API-50: an `AlertDialog` composed outside alert-dialog.tsx and
+        //                        ConfirmDialog is a hand-made confirm.
+        //   polish-share-fork  — API-50: a dialog with a people picker and an access level or
+        //                        member list, outside the ShareDialog family, is a share fork.
+        {
+          const polishTag = (node) =>
+            (ts.isJsxElement(node)
+              ? node.openingElement.tagName
+              : ts.isJsxSelfClosingElement(node)
+                ? node.tagName
+                : null
+            )?.getText(sf) ?? null;
+          const tags = new Map();
+          const visitPolish = (node) => {
+            const tag = polishTag(node);
+            if (tag && !tags.has(tag)) tags.set(tag, node);
+            const texts = ts.isStringLiteralLike(node)
+              ? [node.text]
+              : ts.isTemplateExpression(node)
+                ? [
+                    node.head.text,
+                    ...node.templateSpans.map((span) => span.literal.text),
+                  ]
+                : [];
+            for (const text of texts) {
+              for (const token of text.split(/\s+/)) {
+                if (!token) continue;
+                const utility = utilityOf(token);
+                if (!POLISH_RAW_MOTION.test(utility)) continue;
+                if (
+                  agentFile &&
+                  !upstreamBacked &&
+                  RAW_CHAT_MOTION.test(utility)
+                )
+                  continue;
+                polish(
+                  `${file}:${lineOf(node)} [polish-raw-motion] "${token}" (MOT-16): motion comes from the tokens — \`duration-instant|quick|quick-exit|state|state-exit|layout\`, \`ease-standard|enter|exit|emphasized|spring\`, and a named \`transition-*\` property list`,
+                );
+              }
+              // A literal `cubic-bezier(` outside an `ease-[…]` class (already reported above).
+              if (
+                /cubic-bezier\(/.test(text) &&
+                !text
+                  .split(/\s+/)
+                  .some(
+                    (token) =>
+                      token.includes("cubic-bezier(") &&
+                      POLISH_RAW_MOTION.test(utilityOf(token)),
+                  )
+              )
+                polish(
+                  `${file}:${lineOf(node)} [polish-raw-motion] a literal cubic-bezier( (MOT-16): use an \`ease-standard|enter|exit|emphasized|spring\` token or var(--ease-…)`,
+                );
+            }
+            ts.forEachChild(node, visitPolish);
+          };
+          visitPolish(sf);
+          const tail = file
+            .replaceAll("\\", "/")
+            .replace(/^.*\/registry\//, "");
+          if (tags.has("AvatarGroup") && !POLISH_AVATAR_GROUP_HOME.has(tail))
+            polish(
+              `${file}:${lineOf(tags.get("AvatarGroup"))} [polish-avatar-group] AvatarGroup outside the avatar and MembersStack (M1, API-50): a stack of faces is the one MembersStack`,
+            );
+          if (tags.has("AlertDialog") && !POLISH_CONFIRM_HOME.has(tail))
+            polish(
+              `${file}:${lineOf(tags.get("AlertDialog"))} [polish-confirm-fork] an AlertDialog composed by hand (API-50): a confirmation is ConfirmDialog`,
+            );
+          const dialog = [
+            "Dialog",
+            "ResponsiveDialog",
+            "Sheet",
+            "Popover",
+          ].find((t) => tags.has(t));
+          if (
+            dialog &&
+            !POLISH_SHARE_HOME.has(tail) &&
+            ["PeoplePicker", "MemberListAdd"].some((t) => tags.has(t)) &&
+            ["PermissionMenu", "MemberList"].some((t) => tags.has(t))
+          )
+            polish(
+              `${file}:${lineOf(tags.get(dialog))} [polish-share-fork] a dialog with a people picker and access levels (API-50): sharing is the one ShareDialog + MemberList`,
+            );
+        }
       }
 
       // (i) hand-rolled ref merge. `mergeRefs` (`@vegastack/design`) is the ONE implementation of
@@ -2173,6 +2304,10 @@ for (const root of tokenCssRoots) {
  * has nothing to police in a system rebuilt on it, and the one place it still could fire — our own
  * extras — is a Batch 7 judgement, not a lint. */
 
+if (polishWarnings)
+  console.log(
+    `\n⚠ design-lint: ${polishWarnings} polish warning(s) (warn mode; Phase B sets DESIGN_LINT_POLISH=fail)`,
+  );
 if (violations) {
   console.error(`\n✗ design-lint: ${violations} violation(s)`);
   process.exit(1);

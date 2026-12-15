@@ -717,6 +717,7 @@ export function checkTheme(css) {
         );
         gate(theme, vars.primary, surface, AA_NONTEXT, `primary on ${name}`);
         gate(theme, vars.unread, surface, AA_NONTEXT, `unread on ${name}`);
+        gate(theme, vars.presence, surface, AA_NONTEXT, `presence on ${name}`);
         checked++;
         const hovered = relLum(over(vars["link-hover"], surface)) + 0.05;
         const ground = relLum(oklchToLinearSrgb(...surface)) + 0.05;

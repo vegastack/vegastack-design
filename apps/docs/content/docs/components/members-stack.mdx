@@ -41,18 +41,22 @@ than a face. Past 99 it reads "99+".
 
 ### Every combination
 
-| Who               | Drawn as                                   |
-| ----------------- | ------------------------------------------ |
-| Only you          | A lock and "Only you", with no button      |
-| You and one other | Both faces                                 |
-| Two or three      | Every face                                 |
-| Four or more      | Three faces and "+N"                       |
-| A whole space     | The space's tile and "Everyone in General" |
-| A team            | The team's tile and "Sales · 8"            |
-| Nobody (a draft)  | Nothing                                    |
+| Who               | Drawn as                                    |
+| ----------------- | ------------------------------------------- |
+| Only you          | A lock and "Only you", with no button       |
+| You and one other | Both faces                                  |
+| Two or three      | Every face                                  |
+| Four or more      | Three faces and "+N"                        |
+| A whole space     | The space's tile and "Everyone in General"  |
+| Open to everyone  | The workspace's tile and "Everyone in Acme" |
+| A team            | The team's tile and "Sales · 8"             |
+| Nobody (a draft)  | Nothing                                     |
 
-`audience` picks the form (`people`, `only-you`, `everyone`, `team`); `group` is the space,
-workspace or team drawn as its tile.
+The stack derives the form from its props (M3): pass `everyone` (the space or workspace) for a
+place everyone in it can open — an Open project, a workspace-wide space — and it is that tile and
+"Everyone in …", never "Only you", however few explicit members there are; the popover still lists
+`people`. A list holding only the viewer (`you: true`) is the lock and "Only you". `audience`
+names a form outright (`people`, `only-you`, `everyone`, `team`), with `group` the tile.
 
 <ComponentPreview
   name="membersStackCases"

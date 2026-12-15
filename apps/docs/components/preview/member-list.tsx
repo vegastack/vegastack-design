@@ -167,3 +167,42 @@ export function memberListScrolling(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * A space's members, standalone: an agent held to two roles (`roles` per row), a "Lead" tag, and
+ * Leave space on your own row (`onLeave`) for a viewer who doesn't manage it.
+ */
+export function memberListLeave(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <MemberList
+        className="w-full max-w-md"
+        canManage={false}
+        roles={ROLES}
+        onLeave={() => {}}
+        labels={{ leave: "Leave space" }}
+        members={[
+          {
+            id: "u2",
+            person: { name: "Sanjay Desai", hue: "green" },
+            role: "full",
+            tag: "Lead",
+          },
+          {
+            id: "a1",
+            person: { id: "a1", name: "Scout", kind: "agent" },
+            description: "Agent",
+            role: "edit",
+            roles: ROLES.slice(1),
+          },
+          {
+            id: "u1",
+            person: { name: "Manoj Kumar", hue: "blue" },
+            role: "view",
+            you: true,
+          },
+        ]}
+      />
+    </Wrapper>
+  );
+}

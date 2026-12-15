@@ -1,6 +1,6 @@
 ---
 title: Record Header
-description: One head for every record, on its page and in a peek — key, title renamed in place, status, meta, chips and actions.
+description: One title block for every record, on its page and in a peek — id chip, title renamed in place, one description line and the tabs.
 audience: public
 registry: record-header
 status: preview
@@ -19,15 +19,11 @@ preview: recordHeader
 import { RecordHeader } from "@/components/ui/record-header";
 
 <RecordHeader
-  eyebrow={<SpaceChip space={space} />}
-  keyBadge={task.ref}
-  title={task.title}
-  onRename={(title) => updateTask({ title })}
-  status={<StatusBadge status={task.status} />}
-  presence={<MembersStack people={here} />}
-  actions={<TaskActionsMenu task={task} />}
-  meta={<MetaLine>…</MetaLine>}
-  chips={<TaskChips task={task} />}
+  keyBadge={project.ref}
+  title={project.title}
+  onRename={(title) => rename({ title })}
+  description={project.brief}
+  tabs={<ScopeTabs … />}
 />;
 ```
 
@@ -35,12 +31,13 @@ Pass `titleMaxLength` (with `titleMaxLengthMessage`) with the limit the server h
 
 ## Scope
 
-One anatomy for every record kind and both places a record opens. An eyebrow line holds where the
-record lives and its key, with presence and the actions at its end; then a `leading` control, the
-icon and the title — renamed in place with `onRename` — with the status beside it; then the meta line and the chip
-row. Every slot but the title is optional and leaves no gap when empty. On a full page the
-breadcrumb and the actions live in the shell's top bar (`ShellTopBarTitle`, `ShellTopBarShare`, `ShellTopBarMore`);
-inside a peek they belong here, with `level={2}`.
+The title block, one anatomy for every record kind (L4, R5): where it lives and its id chip, an
+optional `leading` control and `icon`, the title (26/600, renamed in place with `onRename`), one
+`description` line and the record's `tabs` (`ScopeTabs`). That is all: there are no status, owner,
+meta, chip or action slots. A record's facts live in its side panel's Details (`RecordPanelDetails`),
+and its actions in the page bar (`PageActions`), so nothing in the main column repeats either.
+`variant="reading"` sets a Library page's title in Geist Serif 32/40 (`text-reading-title`,
+TYP-22). Inside a peek, `level={2}` and `eyebrow` carry where the record lives.
 
 ## Anatomy
 
@@ -55,14 +52,12 @@ inside a peek they belong here, with `level={2}`.
   file="components/preview/record-header.tsx"
 />
 
-### A Sales record
+### A Library page
 
-A company, contact, lead or deal: Log activity is the one primary button, Contact ▾
-(`ContactMenu`) the one menu, and everything else sits under ⋯. Log activity lives only here, never
-on each Activity entry.
+`variant="reading"` is the reading view's serif title, the one place a record title is serif.
 
 <ComponentPreview
-  name="recordHeaderSales"
+  name="recordHeaderReading"
   file="components/preview/record-header.tsx"
 />
 
@@ -114,8 +109,7 @@ order and is centred on the title's first line.
 - The title is the record's one heading (`h1` on its page, `h2` in a peek). Renamed in place it
   is an `EditableCell` labelled by `titleLabel`: Enter or blur saves, Esc reverts, a failed save
   rolls back and is announced.
-- The key chip, status and meta are text; icons beside them are decorative (`icon` is
-  `aria-hidden`). A control before the title goes in `leading`, which is not hidden and comes
+- The id chip and description are text; the icon is decorative (`icon` is `aria-hidden`). A control before the title goes in `leading`, which is not hidden and comes
   before the title in focus order.
 
 <StatesTested name="record-header" />
@@ -123,11 +117,11 @@ order and is centred on the title's first line.
 ## Do / Don't
 
 <DoDont
-  do="Give the header one primary button and one menu (Log activity · Contact ▾); everything else goes under ⋯."
-  dont="Line up several outlined buttons (Call, Email, WhatsApp, Edit) beside the primary."
+  do="Keep the header to the title, one description line and the tabs; put status, owner and dates in the side panel's Details."
+  dont="Add a meta line or chips under the title that repeat the panel (R5)."
 />
 
 <DoDont
-  do="Head every record — task, meeting, row, page, Company — with RecordHeader, on its page and in its peek."
-  dont="Compose a record title, key and status by hand per module, or put a second heading above the title."
+  do="Put Share, Watch, ☆ and ⋯ in the page bar through PageActions."
+  dont="Put a record's actions or its primary button beside the title."
 />

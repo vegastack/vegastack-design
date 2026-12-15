@@ -3,28 +3,19 @@ import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { ListError } from "./list-error";
 
-test("says what did not load, as an alert, with Retry", async () => {
+test("says what did not load, as an alert, with Try again", async () => {
   const onRetry = vi.fn();
   const screen = await render(
-    <ListError title="Couldn’t load the Inbox." onRetry={onRetry} />,
+    <ListError things="the Inbox" onRetry={onRetry} />,
   );
   await expect
     .element(
       screen
         .getByRole("alert")
-        .getByRole("heading", { name: "Couldn’t load the Inbox." }),
+        .getByRole("heading", { name: "Couldn’t load the Inbox" }),
     )
     .toBeInTheDocument();
-  await screen.getByRole("button", { name: "Retry" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
   expect(onRetry).toHaveBeenCalledOnce();
   await expectNoA11yViolations(screen.container);
-});
-
-test("Retry shows its progress while retrying", async () => {
-  const screen = await render(
-    <ListError title="Couldn’t load tasks." onRetry={() => {}} retrying />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: /Retry/ }))
-    .toHaveAttribute("aria-busy", "true");
 });

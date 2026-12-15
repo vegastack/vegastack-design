@@ -354,7 +354,7 @@
       "name": "record-layout",
       "type": "registry:ui",
       "title": "Record Layout",
-      "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone.",
+      "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone — and the page bar's typed actions (members · Share · Watch · ☆ · ⋯ · ▥).",
       "categories": ["layout"],
       "dependencies": [
         "@vegastack/design@^0.41.0",
@@ -366,7 +366,9 @@
         "@vegastack/collapsible",
         "@vegastack/kbd",
         "@vegastack/peek",
+        "@vegastack/shell",
         "@vegastack/skeleton",
+        "@vegastack/toggle",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/use-platform"
@@ -403,11 +405,14 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/attachment",
+        "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/chat-composer",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
         "@vegastack/file-viewer",
+        "@vegastack/input",
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",

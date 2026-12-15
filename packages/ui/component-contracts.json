@@ -1367,7 +1367,7 @@
           "source": "packages/ui/registry/ui/activity-feed.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -8885,6 +8885,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ChatComposerSent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChatComposerVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "composerSurfaceVariants",
+          "kind": "variant-builder",
+          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -9040,6 +9067,10 @@
             },
             {
               "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-variant",
               "values": []
             }
           ],
@@ -12725,6 +12756,15 @@
             "status": "not-applicable",
             "rationale": "Function exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "isTrivialWork",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/chat-work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -12827,6 +12867,10 @@
           "attributes": [
             {
               "name": "data-disclosure",
+              "values": [""]
+            },
+            {
+              "name": "data-single-step",
               "values": [""]
             },
             {
@@ -15451,6 +15495,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommentGuest",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -15537,7 +15590,10 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/badge",
+        "@vegastack/chat-composer",
+        "@vegastack/input"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -15566,6 +15622,10 @@
               "values": [""]
             },
             {
+              "name": "data-guest",
+              "values": [""]
+            },
+            {
               "name": "data-highlighted",
               "values": [""]
             },
@@ -15581,13 +15641,20 @@
                 "comment-edit-actions",
                 "comment-edit-hint",
                 "comment-edited",
+                "comment-guest",
+                "comment-guest-body",
                 "comment-header",
                 "comment-item",
+                "comment-meta",
                 "comment-question",
                 "comment-replies",
                 "comment-reply",
                 "comment-resolve"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             },
             {
               "name": "data-tone",
@@ -15619,8 +15686,10 @@
               "name": "data-slot",
               "values": [
                 "comment-composer",
+                "comment-composer-guest",
                 "comment-composer-hint",
                 "comment-composer-line",
+                "comment-composer-name",
                 "comment-composer-replying"
               ]
             }
@@ -15696,6 +15765,10 @@
         },
         "CommentList": {
           "attributes": [
+            {
+              "name": "data-guest",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["comment-list", "comment-list-empty"]
@@ -18604,6 +18677,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "columnAlignOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -19105,6 +19187,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "formatChipDate",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/date-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A plain function; renders nothing."
+          }
         }
       ],
       "variants": {
@@ -19318,7 +19409,7 @@
           "source": "packages/ui/registry/ui/range-picker.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -19327,7 +19418,7 @@
           "source": "packages/ui/registry/ui/range-picker.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -19336,7 +19427,7 @@
           "source": "packages/ui/registry/ui/range-picker.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -27860,7 +27951,7 @@
           "source": "packages/ui/registry/ui/chart-view.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -27869,7 +27960,7 @@
           "source": "packages/ui/registry/ui/chart-view.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -27878,7 +27969,7 @@
           "source": "packages/ui/registry/ui/chart-view.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -27887,7 +27978,7 @@
           "source": "packages/ui/registry/ui/chart-view.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28050,7 +28141,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28059,7 +28150,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28068,7 +28159,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28077,7 +28168,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28086,7 +28177,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28095,7 +28186,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28104,7 +28195,7 @@
           "source": "packages/ui/registry/ui/chart-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28266,7 +28357,7 @@
           "source": "packages/ui/registry/ui/meter.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28275,7 +28366,7 @@
           "source": "packages/ui/registry/ui/meter.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28284,7 +28375,7 @@
           "source": "packages/ui/registry/ui/meter.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28385,7 +28476,7 @@
           "source": "packages/ui/registry/ui/funnel-chart.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28394,7 +28485,7 @@
           "source": "packages/ui/registry/ui/funnel-chart.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28403,7 +28494,7 @@
           "source": "packages/ui/registry/ui/funnel-chart.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28496,7 +28587,7 @@
           "source": "packages/ui/registry/ui/stack-bar.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28505,7 +28596,7 @@
           "source": "packages/ui/registry/ui/stack-bar.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28514,7 +28605,7 @@
           "source": "packages/ui/registry/ui/stack-bar.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28523,7 +28614,7 @@
           "source": "packages/ui/registry/ui/stack-bar.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28628,7 +28719,7 @@
           "source": "packages/ui/registry/ui/change-line.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28637,7 +28728,7 @@
           "source": "packages/ui/registry/ui/change-line.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28646,7 +28737,7 @@
           "source": "packages/ui/registry/ui/change-line.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28747,7 +28838,7 @@
           "source": "packages/ui/registry/ui/cohort-grid.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28756,7 +28847,7 @@
           "source": "packages/ui/registry/ui/cohort-grid.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28765,7 +28856,7 @@
           "source": "packages/ui/registry/ui/cohort-grid.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -28866,7 +28957,7 @@
           "source": "packages/ui/registry/ui/data-cells.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28875,7 +28966,7 @@
           "source": "packages/ui/registry/ui/data-cells.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28884,7 +28975,7 @@
           "source": "packages/ui/registry/ui/data-cells.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -28893,7 +28984,7 @@
           "source": "packages/ui/registry/ui/data-cells.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -29001,7 +29092,7 @@
           "source": "packages/ui/registry/ui/basis-badge.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -29010,7 +29101,7 @@
           "source": "packages/ui/registry/ui/basis-badge.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -31972,7 +32063,7 @@
           "source": "packages/ui/registry/ui/kpi-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -34251,7 +34342,7 @@
           "source": "packages/ui/registry/ui/media-player-controls.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -34260,7 +34351,7 @@
           "source": "packages/ui/registry/ui/media-player-controls.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -34269,7 +34360,7 @@
           "source": "packages/ui/registry/ui/media-player-controls.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -34801,7 +34892,8 @@
                 "member-list-role",
                 "member-list-row",
                 "member-list-rows",
-                "member-list-scroll"
+                "member-list-scroll",
+                "member-list-tag"
               ]
             }
           ],
@@ -34894,6 +34986,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "deriveAudience",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/members-stack.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A plain function; renders nothing."
           }
         }
       ],
@@ -38676,7 +38777,7 @@
           "source": "packages/ui/registry/ui/option-list-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -38685,7 +38786,7 @@
           "source": "packages/ui/registry/ui/option-list-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -38694,7 +38795,7 @@
           "source": "packages/ui/registry/ui/option-list-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -38703,7 +38804,7 @@
           "source": "packages/ui/registry/ui/option-list-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -41099,7 +41200,7 @@
           "source": "packages/ui/registry/ui/person-hover-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -41108,7 +41209,7 @@
           "source": "packages/ui/registry/ui/person-hover-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -41117,7 +41218,7 @@
           "source": "packages/ui/registry/ui/person-hover-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -41220,7 +41321,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["name-card-trigger"]
+              "values": ["name-card-deferred"]
             }
           ],
           "cssVariables": []
@@ -44355,6 +44456,10 @@
             {
               "name": "data-slot",
               "values": ["record-aside-card"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -44775,6 +44880,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "RecordHeaderVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/record-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -44850,18 +44964,20 @@
               "name": "data-slot",
               "values": [
                 "record-header",
-                "record-header-actions",
-                "record-header-chips",
+                "record-header-description",
                 "record-header-eyebrow",
                 "record-header-icon",
                 "record-header-key",
                 "record-header-leading",
                 "record-header-location",
-                "record-header-meta",
-                "record-header-status",
+                "record-header-tabs",
                 "record-header-title",
                 "record-header-title-row"
               ]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -45192,6 +45308,105 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "PageActions",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders the shell's top-bar slots as a fragment; takes no ref."
+          }
+        },
+        {
+          "name": "PageActionsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PageFavoriteToggle",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Spreads its props, ref included, onto the Toggle inside a tooltip trigger."
+          }
+        },
+        {
+          "name": "PageShareButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Spreads its props, ref included, onto the ghost Button."
+          }
+        },
+        {
+          "name": "PageShareButtonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PageToggleProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PageWatchToggle",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Spreads its props, ref included, onto the Toggle inside a tooltip trigger."
+          }
+        },
+        {
+          "name": "RECORD_PANEL_DEFAULT_OPEN",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "RecordPanelDetails",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A RecordPanelSection with its value and title fixed; spreads its props onto it."
+          }
+        },
+        {
+          "name": "RecordPanelDetailsProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "recordPanelStorageKey",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A plain function; renders nothing."
+          }
         }
       ],
       "variants": {
@@ -45259,7 +45474,9 @@
         "@vegastack/skeleton",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shell",
+        "@vegastack/toggle"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -45392,6 +45609,37 @@
             {
               "name": "data-slot",
               "values": ["record-panel-empty"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PageShareButton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["page-share-button"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PageWatchToggle": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["page-watch"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PageFavoriteToggle": {
+          "attributes": [
+            {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["page-favorite"]
             }
           ],
           "cssVariables": []
@@ -49069,6 +49317,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ShareAccessScope",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/share-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -52264,7 +52521,7 @@
           "source": "packages/ui/registry/ui/status-icon.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -52273,7 +52530,7 @@
           "source": "packages/ui/registry/ui/status-icon.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -58364,7 +58621,7 @@
           "source": "packages/ui/registry/ui/video-player.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -59412,7 +59669,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59421,7 +59678,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59430,7 +59687,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59439,7 +59696,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59448,7 +59705,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59457,7 +59714,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59466,7 +59723,7 @@
           "source": "packages/ui/registry/ui/status-group-editor.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -59593,7 +59850,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59602,7 +59859,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59611,7 +59868,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59620,7 +59877,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59629,7 +59886,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59638,7 +59895,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59647,7 +59904,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59656,7 +59913,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59665,7 +59922,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59674,7 +59931,7 @@
           "source": "packages/ui/registry/ui/quick-actions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -59825,7 +60082,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59834,7 +60091,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59843,7 +60100,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59852,7 +60109,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59861,7 +60118,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59870,7 +60127,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -59879,7 +60136,7 @@
           "source": "packages/ui/registry/ui/streak-count.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -60004,7 +60261,7 @@
           "source": "packages/ui/registry/ui/activity-type-chips.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -60013,7 +60270,7 @@
           "source": "packages/ui/registry/ui/activity-type-chips.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -60022,7 +60279,7 @@
           "source": "packages/ui/registry/ui/activity-type-chips.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -60031,7 +60288,7 @@
           "source": "packages/ui/registry/ui/activity-type-chips.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -60144,6 +60401,15 @@
             "status": "not-applicable",
             "rationale": "ListError does not forward a stable public ref; its root node is incidental."
           }
+        },
+        {
+          "name": "ListErrorSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/list-error.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -60207,6 +60473,10 @@
       "dataAttributes": {
         "ListError": {
           "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
             {
               "name": "data-slot",
               "values": ["list-error"]
@@ -61253,7 +61523,7 @@
           "source": "packages/ui/registry/ui/country-flag.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61262,7 +61532,7 @@
           "source": "packages/ui/registry/ui/country-flag.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -61357,7 +61627,7 @@
           "source": "packages/ui/registry/ui/phone-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61366,7 +61636,7 @@
           "source": "packages/ui/registry/ui/phone-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61375,7 +61645,7 @@
           "source": "packages/ui/registry/ui/phone-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61384,7 +61654,7 @@
           "source": "packages/ui/registry/ui/phone-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -61499,7 +61769,7 @@
           "source": "packages/ui/registry/ui/email-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61508,7 +61778,7 @@
           "source": "packages/ui/registry/ui/email-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -61598,7 +61868,7 @@
           "source": "packages/ui/registry/ui/domain-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61607,7 +61877,7 @@
           "source": "packages/ui/registry/ui/domain-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -61697,7 +61967,7 @@
           "source": "packages/ui/registry/ui/multi-value-field.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61706,7 +61976,7 @@
           "source": "packages/ui/registry/ui/multi-value-field.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61715,7 +61985,7 @@
           "source": "packages/ui/registry/ui/multi-value-field.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61724,7 +61994,7 @@
           "source": "packages/ui/registry/ui/multi-value-field.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -61844,7 +62114,7 @@
           "source": "packages/ui/registry/ui/address-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61853,7 +62123,7 @@
           "source": "packages/ui/registry/ui/address-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61862,7 +62132,7 @@
           "source": "packages/ui/registry/ui/address-input.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -61967,7 +62237,7 @@
           "source": "packages/ui/registry/ui/contact-value.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61976,7 +62246,7 @@
           "source": "packages/ui/registry/ui/contact-value.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -61985,7 +62255,7 @@
           "source": "packages/ui/registry/ui/contact-value.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -62109,7 +62379,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62118,7 +62388,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62127,7 +62397,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62136,7 +62406,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62145,7 +62415,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62154,7 +62424,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62163,7 +62433,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62172,7 +62442,7 @@
           "source": "packages/ui/registry/ui/source-mark.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -62300,7 +62570,7 @@
           "source": "packages/ui/registry/ui/touchpoint-item.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62309,7 +62579,7 @@
           "source": "packages/ui/registry/ui/touchpoint-item.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62318,7 +62588,7 @@
           "source": "packages/ui/registry/ui/touchpoint-item.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62327,7 +62597,7 @@
           "source": "packages/ui/registry/ui/touchpoint-item.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62336,7 +62606,7 @@
           "source": "packages/ui/registry/ui/touchpoint-item.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -62475,7 +62745,7 @@
           "source": "packages/ui/registry/ui/activity-filters.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62484,7 +62754,7 @@
           "source": "packages/ui/registry/ui/activity-filters.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62493,7 +62763,7 @@
           "source": "packages/ui/registry/ui/activity-filters.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62502,7 +62772,7 @@
           "source": "packages/ui/registry/ui/activity-filters.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62511,7 +62781,7 @@
           "source": "packages/ui/registry/ui/activity-filters.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -62623,7 +62893,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62632,7 +62902,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62641,7 +62911,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62650,7 +62920,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62659,7 +62929,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62668,7 +62938,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62677,7 +62947,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62686,7 +62956,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62695,7 +62965,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62704,7 +62974,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62713,7 +62983,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62722,7 +62992,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62731,7 +63001,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62740,7 +63010,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62749,7 +63019,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62758,7 +63028,7 @@
           "source": "packages/ui/registry/ui/interaction-summary.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -62932,7 +63202,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62941,7 +63211,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62950,7 +63220,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62959,7 +63229,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62968,7 +63238,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62977,7 +63247,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62986,7 +63256,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -62995,7 +63265,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63004,7 +63274,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63013,7 +63283,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63022,7 +63292,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63031,7 +63301,7 @@
           "source": "packages/ui/registry/ui/confirm-row.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -63240,7 +63510,7 @@
           "source": "packages/ui/registry/ui/contact-menu.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63249,7 +63519,7 @@
           "source": "packages/ui/registry/ui/contact-menu.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63258,7 +63528,7 @@
           "source": "packages/ui/registry/ui/contact-menu.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63267,7 +63537,7 @@
           "source": "packages/ui/registry/ui/contact-menu.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63276,7 +63546,7 @@
           "source": "packages/ui/registry/ui/contact-menu.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -63410,6 +63680,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "LazyPersonName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-name-lazy.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Plain text until intent, then PersonName; takes no ref."
+          }
+        },
+        {
+          "name": "LazyPersonNameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-name-lazy.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -63474,6 +63762,15 @@
             {
               "name": "data-slot",
               "values": ["agent-name-lazy", "agent-name-lazy-box"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "LazyPersonName": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["person-name-lazy", "person-name-lazy-box"]
             }
           ],
           "cssVariables": []
@@ -70491,7 +70788,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70500,7 +70797,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70509,7 +70806,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70518,7 +70815,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70527,7 +70824,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70536,7 +70833,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70545,7 +70842,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70554,7 +70851,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70563,7 +70860,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70572,7 +70869,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70581,7 +70878,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70590,7 +70887,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70599,7 +70896,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70608,7 +70905,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70617,7 +70914,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70626,7 +70923,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70635,7 +70932,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70644,7 +70941,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70653,7 +70950,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70662,7 +70959,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70671,7 +70968,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70680,7 +70977,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70689,7 +70986,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70698,7 +70995,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70707,7 +71004,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70716,7 +71013,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70725,7 +71022,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70734,7 +71031,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70743,7 +71040,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70752,7 +71049,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70761,7 +71058,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70770,7 +71067,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70779,7 +71076,7 @@
           "source": "packages/ui/registry/lib/chart-check.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -70852,7 +71149,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70861,7 +71158,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70870,7 +71167,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70879,7 +71176,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70888,7 +71185,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70897,7 +71194,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70906,7 +71203,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70915,7 +71212,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70924,7 +71221,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70933,7 +71230,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70942,7 +71239,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70951,7 +71248,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70960,7 +71257,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70969,7 +71266,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70978,7 +71275,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70987,7 +71284,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -70996,7 +71293,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71005,7 +71302,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71014,7 +71311,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71023,7 +71320,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71032,7 +71329,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71041,7 +71338,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71050,7 +71347,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71059,7 +71356,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71068,7 +71365,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71077,7 +71374,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71086,7 +71383,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71095,7 +71392,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71104,7 +71401,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71113,7 +71410,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71122,7 +71419,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71131,7 +71428,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71140,7 +71437,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71149,7 +71446,7 @@
           "source": "packages/ui/registry/lib/chart-spec.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -71222,7 +71519,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71231,7 +71528,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71240,7 +71537,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71249,7 +71546,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71258,7 +71555,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71267,7 +71564,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71276,7 +71573,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71285,7 +71582,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71294,7 +71591,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71303,7 +71600,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71312,7 +71609,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71321,7 +71618,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71330,7 +71627,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71339,7 +71636,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71348,7 +71645,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71357,7 +71654,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71366,7 +71663,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71375,7 +71672,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71384,7 +71681,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71393,7 +71690,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71402,7 +71699,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71411,7 +71708,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71420,7 +71717,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71429,7 +71726,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71438,7 +71735,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71447,7 +71744,7 @@
           "source": "packages/ui/registry/lib/chart-tones.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -71520,7 +71817,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71529,7 +71826,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71538,7 +71835,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71547,7 +71844,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71556,7 +71853,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71565,7 +71862,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71574,7 +71871,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71583,7 +71880,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71592,7 +71889,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71601,7 +71898,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71610,7 +71907,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71619,7 +71916,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71628,7 +71925,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71637,7 +71934,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71646,7 +71943,7 @@
           "source": "packages/ui/registry/lib/chart-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -71719,7 +72016,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71728,7 +72025,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71737,7 +72034,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71746,7 +72043,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71755,7 +72052,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71764,7 +72061,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71773,7 +72070,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71782,7 +72079,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71791,7 +72088,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71800,7 +72097,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71809,7 +72106,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71818,7 +72115,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71827,7 +72124,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71836,7 +72133,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71845,7 +72142,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71854,7 +72151,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71863,7 +72160,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71872,7 +72169,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71881,7 +72178,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71890,7 +72187,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71899,7 +72196,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71908,7 +72205,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71917,7 +72214,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71926,7 +72223,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -71935,7 +72232,7 @@
           "source": "packages/ui/registry/lib/chart-scene.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -72014,7 +72311,7 @@
           "source": "packages/ui/registry/lib/chart-csv.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72023,7 +72320,7 @@
           "source": "packages/ui/registry/lib/chart-csv.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72032,7 +72329,7 @@
           "source": "packages/ui/registry/lib/chart-csv.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72041,7 +72338,7 @@
           "source": "packages/ui/registry/lib/chart-csv.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72050,7 +72347,7 @@
           "source": "packages/ui/registry/lib/chart-csv.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -72126,7 +72423,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72135,7 +72432,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72144,7 +72441,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72153,7 +72450,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72162,7 +72459,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72171,7 +72468,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72180,7 +72477,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72189,7 +72486,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72198,7 +72495,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72207,7 +72504,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72216,7 +72513,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72225,7 +72522,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72234,7 +72531,7 @@
           "source": "packages/ui/registry/lib/analytics-range.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -76261,7 +76558,7 @@
           "source": "packages/ui/registry/lib/number-format.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -76522,7 +76819,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76531,7 +76828,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76540,7 +76837,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76549,7 +76846,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76558,7 +76855,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76567,7 +76864,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76576,7 +76873,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76585,7 +76882,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76594,7 +76891,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76603,7 +76900,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76612,7 +76909,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76621,7 +76918,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76630,7 +76927,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76639,7 +76936,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76648,7 +76945,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76657,7 +76954,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76666,7 +76963,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76675,7 +76972,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76684,7 +76981,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76693,7 +76990,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76702,7 +76999,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76711,7 +77008,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76720,7 +77017,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76729,7 +77026,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76738,7 +77035,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -76747,7 +77044,7 @@
           "source": "packages/ui/registry/lib/contact-values.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],

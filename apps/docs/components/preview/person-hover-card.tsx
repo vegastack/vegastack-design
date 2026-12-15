@@ -143,6 +143,44 @@ export function personHoverCardInactive(): ReactNode {
 }
 
 /**
+ * `lazy`: names are plain text until hovered or focused; then the card resolves. With the inactive
+ * forms: a person who left (Inactive), a removed agent (Removed) and an archived one (Archived).
+ */
+export function personHoverCardLazy(): ReactNode {
+  const names: { person?: Person; agent?: Agent }[] = [
+    {
+      person: {
+        id: "u1",
+        name: "Asha Rao",
+        email: "asha@acme.com",
+        hue: "blue",
+      },
+    },
+    {
+      person: { id: "u4", name: "Ravi Kumar", hue: "red", status: "inactive" },
+    },
+    { agent: { id: "a1", name: "Scout", face: null, status: "active" } },
+    { agent: { id: "a2", name: "Ledger", face: null, status: "archived" } },
+    { agent: { id: "a3", name: "Courier", face: null, status: "removed" } },
+  ];
+  return (
+    <Wrapper>
+      <ul className="flex flex-col gap-2 text-sm">
+        {names.map((row, i) => (
+          <li key={i}>
+            {row.person ? (
+              <PersonName person={row.person} variant="compact" lazy />
+            ) : (
+              <AgentName agent={row.agent!} variant="compact" lazy />
+            )}
+          </li>
+        ))}
+      </ul>
+    </Wrapper>
+  );
+}
+
+/**
  * `card` draws a body of the caller's own behind this trigger: here an agent's `AgentCard` with
  * what this record knows about its work.
  */

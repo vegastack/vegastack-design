@@ -1,95 +1,50 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  Bell,
-  Calendar,
-  Circle,
-  CircleCheck,
-  Clock,
-  Ellipsis,
-  FileText,
-  Plus,
-  Share2,
-} from "lucide-react";
+import { Circle, CircleCheck } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
   RecordHeader,
   RecordHeaderSkeleton,
 } from "@/components/ui/record-header";
-import { MetaLine, MetaLineItem } from "@/components/ui/meta-line";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MembersStack } from "@/components/ui/members-stack";
-import { ContactMenu } from "@/components/ui/contact-menu";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const PEOPLE = [
-  { name: "Asha Kumar", hue: "blue" as const },
-  { name: "Ravi Menon", hue: "green" as const },
-];
+/** A stand-in for the record's `ScopeTabs`. */
+function Views() {
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="tasks">Tasks</TabsTrigger>
+        <TabsTrigger value="files">Files</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}
 
-/** A record's full-page head: where it lives, its key, the title renamed in place, status, meta. */
+/** A record's title block: id chip, the title renamed in place, one description line, the tabs. */
 export function recordHeader(): ReactNode {
-  const [title, setTitle] = useState("Pricing note for the Q4 range");
+  const [title, setTitle] = useState("Q4 range launch");
   return (
     <Wrapper className="block">
       <RecordHeader
-        eyebrow={<span className="truncate">Sales · Pricing</span>}
-        keyBadge="DOC-31"
-        icon={<FileText />}
+        keyBadge="J-4"
         title={title}
         onRename={setTitle}
-        status={<Badge variant="secondary">In review</Badge>}
-        presence={<MembersStack people={PEOPLE} label="Viewing now" />}
-        actions={
-          <>
-            <Button variant="outline" size="sm">
-              <Share2 />
-              Share
-            </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Watch">
-              <Bell />
-            </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Page actions">
-              <Ellipsis />
-            </Button>
-          </>
-        }
-        meta={
-          <MetaLine>
-            <MetaLineItem icon={<Calendar />}>Created 12 Oct</MetaLineItem>
-            <MetaLineItem icon={<Clock />}>Updated 2h ago</MetaLineItem>
-          </MetaLine>
-        }
+        description="Launch the Strada and Linea ranges with pricing, samples and the dealer kit."
+        tabs={<Views />}
       />
     </Wrapper>
   );
 }
 
-/** A Sales record's head: Log activity (the one primary), Contact ▾ (the one menu), then ⋯. */
-export function recordHeaderSales(): ReactNode {
+/** A Library page in its reading view: the title in Geist Serif. */
+export function recordHeaderReading(): ReactNode {
+  const [title, setTitle] = useState("Pricing note for the Q4 range");
   return (
     <Wrapper className="block">
-      <RecordHeader
-        eyebrow={<span className="truncate">Sales · Companies</span>}
-        title="ABC Lighting"
-        actions={
-          <>
-            <Button size="sm">
-              <Plus />
-              Log activity
-            </Button>
-            <ContactMenu
-              className="h-7 px-2.5 text-xs"
-              phones={[{ e164: "+919876543210", homeCountry: "IN" }]}
-              emails={[{ address: "purchase@abclighting.in" }]}
-            />
-            <Button variant="ghost" size="icon-sm" aria-label="More actions">
-              <Ellipsis />
-            </Button>
-          </>
-        }
-      />
+      <RecordHeader variant="reading" title={title} onRename={setTitle} />
     </Wrapper>
   );
 }
@@ -135,7 +90,7 @@ export function recordHeaderLeading(): ReactNode {
 export function recordHeaderSkeleton(): ReactNode {
   return (
     <Wrapper className="block max-w-md">
-      <RecordHeaderSkeleton level={2} />
+      <RecordHeaderSkeleton tabs />
     </Wrapper>
   );
 }

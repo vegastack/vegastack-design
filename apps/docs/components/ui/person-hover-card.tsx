@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.168.0 sha256-w5eOaifRnSCUlBRuCuflbYYYdJg4jTIWG4QoBqlJXw4=
+// @vegastack person-hover-card@0.168.0 sha256-yu+xMam/yFcQsBsKLfjR2QX1Yuq20R9C4bqWvB5WmXs=
 
 "use client";
 
@@ -127,8 +127,8 @@ export function useNameCards(): boolean {
  * Enter on the focused trigger steps into the card, so its link is reachable by keyboard; when the
  * card closes with focus inside it (Escape), focus goes back to the trigger.
  */
-function useCardOpen() {
-  const [open, setOpen] = React.useState(false);
+function useCardOpen(initialOpen = false) {
+  const [open, setOpen] = React.useState(initialOpen);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const onOpenChange = React.useCallback((next: boolean) => {
@@ -158,6 +158,12 @@ export interface NameCardProps {
   width?: string;
   /** Classes for the trigger. @default undefined */
   className?: string;
+  /**
+   * Resolve the card only on intent: the name is plain, focusable text until it is hovered or
+   * focused, then the card's trigger takes its place, open, keeping focus — for long lists of
+   * names that should cost nothing until someone points at one. @default false
+   */
+  lazy?: boolean;
 }
 
 /**
@@ -168,14 +174,49 @@ export interface NameCardProps {
  *
  * @example <NameCard card={<PersonCard person={p} />}>{p.name}</NameCard>
  */
-export function NameCard({
+export function NameCard({ lazy = false, ...props }: NameCardProps) {
+  const [wanted, setWanted] = React.useState(!lazy);
+  const focused = React.useRef(false);
+  if (wanted)
+    return <NameCardTrigger {...props} initialOpen={lazy} focus={focused} />;
+  return (
+    <span
+      data-slot="name-card-deferred"
+      tabIndex={0}
+      className={cn(
+        "rounded-inline decoration-muted-foreground underline-offset-2 outline-none hover:underline focus-visible:underline",
+        props.className,
+      )}
+      onPointerEnter={() => setWanted(true)}
+      onFocus={() => {
+        focused.current = true;
+        setWanted(true);
+      }}
+    >
+      <NoNameCards>{props.children}</NoNameCards>
+    </span>
+  );
+}
+
+function NameCardTrigger({
   card,
   children,
   width = "w-72",
   className,
-}: NameCardProps) {
+  initialOpen,
+  focus,
+}: Omit<NameCardProps, "lazy"> & {
+  initialOpen: boolean;
+  focus: React.RefObject<boolean>;
+}) {
   const { open, onOpenChange, close, press, contentRef, triggerRef } =
-    useCardOpen();
+    useCardOpen(initialOpen);
+  // A lazy name that was focused hands its focus to the trigger that replaced it.
+  React.useEffect(() => {
+    if (!focus.current) return;
+    focus.current = false;
+    triggerRef.current?.focus();
+  }, [focus, triggerRef]);
   return (
     <HoverCard open={open} onOpenChange={onOpenChange}>
       <HoverCardTrigger
@@ -222,8 +263,11 @@ export interface Agent {
   name: string;
   /** Its face; without one it gets a face picked from its name. */
   face: AgentFaceSpec | null;
-  /** `removed` — the agent was removed: "Removed" after its name, and its card says so. */
-  status: "active" | "removed";
+  /**
+   * `removed` — the agent was removed: "Removed" after its name, and its card says so;
+   * `archived` — archived by its maintainers: "Archived" after its name.
+   */
+  status: "active" | "removed" | "archived";
   /** What it does, on one line of its card. Filled when the card opens. @default undefined */
   description?: string | null;
   /** Who looks after it, as names on its card (a built-in agent has none). @default undefined */
@@ -260,7 +304,7 @@ export function agentPerson(agent: Agent, forPerson?: Person | null): Person {
     name: agent.name,
     face: agent.face,
     kind: "agent",
-    status: agent.status === "removed" ? "inactive" : "active",
+    status: agent.status === "active" ? "active" : "inactive",
     forPerson: forPerson ?? null,
   };
 }
@@ -329,6 +373,11 @@ export interface PersonNameProps extends Omit<
   showAvatar?: boolean;
   /** Draw a placeholder the width of a name while the person loads. @default false */
   loading?: boolean;
+  /**
+   * Resolve the card only on hover or focus (`NameCard`'s `lazy`): plain text until then. For a
+   * list or a feed with many names. @default false
+   */
+  lazy?: boolean;
 }
 
 /**
@@ -348,6 +397,7 @@ export function PersonName({
   variant = "sentence",
   showAvatar = false,
   loading = false,
+  lazy = false,
   className,
   ...props
 }: PersonNameProps) {
@@ -377,6 +427,7 @@ export function PersonName({
         forPerson={person.forPerson}
         variant={variant}
         showAvatar={showAvatar}
+        lazy={lazy}
         className={className}
         {...props}
       />
@@ -409,6 +460,7 @@ export function PersonName({
     >
       {cards && (person.kind ?? "person") === "person" ? (
         <NameCard
+          lazy={lazy}
           card={(close) =>
             resolver?.card(person, close) ?? <LazyPersonCard person={person} />
           }
@@ -464,6 +516,8 @@ export interface AgentNameProps extends Omit<
   loading?: boolean;
   /** Replace any of its card's strings (`AgentCardLabels`). @default undefined */
   labels?: Partial<AgentCardLabels>;
+  /** Resolve the card only on hover or focus: plain text until then. @default false */
+  lazy?: boolean;
 }
 
 /**
@@ -482,6 +536,7 @@ export function AgentName({
   showAvatar = false,
   loading = false,
   labels,
+  lazy = false,
   className,
   ...props
 }: AgentNameProps) {
@@ -504,7 +559,12 @@ export function AgentName({
         Someone
       </span>
     );
-  const removed = agent.status === "removed";
+  // Removed or archived: muted, with its badge (the inactive state, API-49).
+  const removed = agent.status !== "active";
+  const badge =
+    agent.status === "archived"
+      ? "Archived"
+      : (labels?.removedBadge ?? "Removed");
   const person = agentPerson(agent, forPerson);
   const label = (
     <>
@@ -535,6 +595,7 @@ export function AgentName({
     >
       {cards && agent.id ? (
         <NameCard
+          lazy={lazy}
           card={(close) =>
             resolver?.card(person, close) ?? (
               <LazyAgentCard
@@ -552,7 +613,7 @@ export function AgentName({
       )}
       {removed ? (
         variant === "sentence" ? (
-          <span className="text-muted-foreground"> (Removed)</span>
+          <span className="text-muted-foreground"> ({badge})</span>
         ) : (
           <>
             {" "}
@@ -561,7 +622,7 @@ export function AgentName({
               data-slot="agent-name-removed"
               className="text-xs font-normal text-muted-foreground"
             >
-              {labels?.removedBadge ?? "Removed"}
+              {badge}
             </Badge>
           </>
         )
@@ -575,6 +636,7 @@ export function AgentName({
           <PersonName
             person={forPerson}
             variant={variant === "row" ? "compact" : variant}
+            lazy={lazy}
           />
         </span>
       ) : null}

@@ -2460,3 +2460,20 @@
 @utility motion-send {
   animation: vs-send var(--duration-state) var(--motion-ease-enter);
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * COL-32 (ours, Regent operator 2026-12-15, polish amendment 1 L11): agent presence, the one warm
+ * note. `glow-presence` is a soft halo in `--presence-glow` (the accent's, or Black's warm amber)
+ * for the composer while it is focused and an agent's face while it works. It is not a focus cue
+ * (FOC-13 still has none) and it never sits on chrome, lists or controls. Forced colours drop it.
+ * ------------------------------------------------------------------------------------------- */
+@utility glow-presence {
+  box-shadow:
+    0 0 0 1px var(--presence-glow),
+    0 calc(var(--spacing) * 2) calc(var(--spacing) * 8)
+      calc(var(--spacing) * -2) var(--presence-glow);
+
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
+}

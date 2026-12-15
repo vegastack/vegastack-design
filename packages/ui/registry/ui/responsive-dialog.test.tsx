@@ -46,7 +46,7 @@ function Example() {
   );
 }
 
-test("from 768px it is a Dialog of the requested size; Escape closes it", async () => {
+test("from 640px (sm) it is a Dialog of the requested size; Escape closes it", async () => {
   await page.viewport(1280, 900);
   const screen = await render(<Example />);
   await screen.getByRole("button", { name: "Members" }).click();
@@ -64,7 +64,7 @@ test("from 768px it is a Dialog of the requested size; Escape closes it", async 
     .not.toBeInTheDocument();
 });
 
-test("below 768px it is a bottom sheet with a handle, and Close closes it", async () => {
+test("below 640px it is a bottom sheet with a handle, and Close closes it", async () => {
   await page.viewport(390, 844);
   const screen = await render(<Example />);
   await screen.getByRole("button", { name: "Members" }).click();
@@ -86,7 +86,7 @@ test("below 768px it is a bottom sheet with a handle, and Close closes it", asyn
     .not.toBeInTheDocument();
 });
 
-test("the form is locked while open: crossing 768px keeps it open with its typed text", async () => {
+test("the form is locked while open: crossing 640px keeps it open with its typed text", async () => {
   await page.viewport(1280, 900);
   const screen = await render(<Example />);
   await screen.getByRole("button", { name: "Members" }).click();

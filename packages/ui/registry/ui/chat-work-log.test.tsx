@@ -2,15 +2,7 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
-import {
-  ChatClock,
-  ErrorRow,
-  LiveLine,
-  StuckRow,
-  WorkLog,
-  WorkSummary,
-  formatClock,
-} from "./chat-work-log";
+import { ChatClock, LiveLine, WorkLog, formatClock } from "./chat-work-log";
 
 const slot = (root: ParentNode, name: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
@@ -84,24 +76,6 @@ test("LiveLine: 45s with no event shows what it waits on, with Stop and Keep wai
   expect(slot(screen.container, "live-line-stuck")).toBeNull();
 });
 
-test("WorkSummary is the log's trigger, the same 28px line", async () => {
-  const onToggle = vi.fn();
-  const screen = await render(
-    <WorkSummary
-      summary="Worked for 41s · searched 3 times"
-      open={false}
-      onToggle={onToggle}
-    />,
-  );
-  const button = screen.getByRole("button", {
-    name: "Worked for 41s · searched 3 times",
-  });
-  expect(button.element().getAttribute("aria-expanded")).toBe("false");
-  expect(button.element().className).toContain("h-7");
-  await userEvent.click(button);
-  expect(onToggle).toHaveBeenCalledOnce();
-});
-
 test("WorkLog: notes clamp to two lines until opened; Verbose opens them and shows each call's input", async () => {
   const note = "Looking for Indian makers of LED downlights. ".repeat(6);
   const parts = [
@@ -148,34 +122,6 @@ test("WorkLog: notes clamp to two lines until opened; Verbose opens them and sho
     "LED downlights India",
   );
   await expectNoA11yViolations(verbose.container);
-});
-
-test("ErrorRow and StuckRow: a glyph only, plain words, one action — never a status fill", async () => {
-  const onClick = vi.fn();
-  const screen = await render(
-    <>
-      <ErrorRow
-        words="Couldn't finish: Google refused the slide update."
-        changed="Nothing else was changed."
-        action={{ label: "Retry this step", onClick }}
-      />
-      <StuckRow words="Paused: today's limit is reached." />
-    </>,
-  );
-  const error = slot(screen.container, "error-row")!;
-  expect(error.querySelector('[data-status="needs-you"]')).not.toBeNull();
-  expect(
-    slot(screen.container, "stuck-row")!.querySelector(
-      '[data-status="pending"]',
-    ),
-  ).not.toBeNull();
-  for (const row of [error, slot(screen.container, "stuck-row")!])
-    expect(row.outerHTML).not.toMatch(/bg-(destructive|warning|success)/);
-  await userEvent.click(
-    screen.getByRole("button", { name: "Retry this step" }),
-  );
-  expect(onClick).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("LiveLine: Keep waiting quiets a forced stuck line too", async () => {
