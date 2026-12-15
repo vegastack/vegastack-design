@@ -1,7 +1,11 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
+import * as React from "react";
 import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
+import { ConfirmDialog } from "./confirm-dialog";
+import { Dialog, DialogContent, DialogTitle } from "./dialog";
+import { Sheet, SheetContent, SheetTitle } from "./sheet";
 import {
   ShortcutKeys,
   ShortcutLayer,
@@ -87,4 +91,70 @@ test("sequences and display tokens", async () => {
   expect(shortcutTokens("mod+enter", "mac")).toEqual(["⌘", "↵"]);
   expect(shortcutTokens("g d", "other")).toEqual(["G", "D"]);
   await expectNoA11yViolations(document.body);
+});
+
+// Invariant: a page's bindings stand down behind any open modal, with no ShortcutLayer — Dialog,
+// Sheet and a ConfirmDialog nested over them.
+test("root bindings stand down behind an open Dialog, Sheet or nested ConfirmDialog", async () => {
+  const page = vi.fn();
+  function Page({ modal }: { modal: "none" | "dialog" | "sheet" | "nested" }) {
+    return (
+      <ShortcutProvider>
+        <Binding keys="e" label="Edit" handler={page} />
+        <Dialog open={modal === "dialog" || modal === "nested"}>
+          <DialogContent>
+            <DialogTitle>Details</DialogTitle>
+          </DialogContent>
+        </Dialog>
+        <Sheet open={modal === "sheet"}>
+          <SheetContent>
+            <SheetTitle>Panel</SheetTitle>
+          </SheetContent>
+        </Sheet>
+        <ConfirmDialog open={modal === "nested"} verb="Delete" name="Plan" />
+      </ShortcutProvider>
+    );
+  }
+  const screen = await render(<Page modal="none" />);
+  await userEvent.keyboard("e");
+  expect(page).toHaveBeenCalledTimes(1);
+  for (const modal of ["dialog", "sheet", "nested"] as const) {
+    await screen.rerender(<Page modal={modal} />);
+    await expect
+      .poll(() => document.querySelector('[aria-modal="true"]'))
+      .not.toBeNull();
+    await userEvent.keyboard("e");
+    expect(page).toHaveBeenCalledTimes(1);
+  }
+  await screen.rerender(<Page modal="none" />);
+  await expect
+    .poll(() => document.querySelector('[aria-modal="true"]'))
+    .toBeNull();
+  (document.activeElement as HTMLElement | null)?.blur();
+  await userEvent.keyboard("e");
+  expect(page).toHaveBeenCalledTimes(2);
+});
+
+// Invariant: a binding that changes mid-sequence never advances (or crashes) on the old one.
+test("a sequence begun under old keys is dropped when the binding changes", async () => {
+  const handler = vi.fn();
+  function Changing({ keys }: { keys: string }) {
+    useShortcut({ keys, label: "Go", handler });
+    return null;
+  }
+  const screen = await render(
+    <ShortcutProvider>
+      <Changing keys="g d" />
+    </ShortcutProvider>,
+  );
+  await userEvent.keyboard("g");
+  await screen.rerender(
+    <ShortcutProvider>
+      <Changing keys="j" />
+    </ShortcutProvider>,
+  );
+  await userEvent.keyboard("d");
+  expect(handler).not.toHaveBeenCalled();
+  await userEvent.keyboard("j");
+  expect(handler).toHaveBeenCalledTimes(1);
 });

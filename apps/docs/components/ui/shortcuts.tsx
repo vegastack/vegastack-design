@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.1.0 sha256-bxeDqbb0JGzR2jCE+3jpdY3LnS6Gf0LGIlBn5J0oikM=
+// @vegastack shortcuts@0.1.0 sha256-dWubk2v1I53qjKoF/JfWYHK0lO/rRPiqH9u+nFqm5IM=
 
 "use client";
 
@@ -182,8 +182,11 @@ function matches(chord: Chord, event: KeyboardEvent, mac: boolean): boolean {
   return false;
 }
 
+// The DS's modal popups (Dialog, Sheet, Drawer, AlertDialog, ConfirmDialog, FileViewer) carry
+// `aria-modal="true"` while open (`useModalInert`); a native `<dialog>` opened with `showModal()`
+// matches `:modal`.
 const MODAL_SELECTOR =
-  '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
+  '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"], dialog:modal';
 const COLLECTION_SELECTOR =
   '[role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"], [role="treegrid"]';
 const SEQUENCE_MS = 1000;
@@ -195,7 +198,7 @@ class ShortcutStore {
   private listeners = new Set<() => void>();
   private snapshot: RegisteredShortcut[] = [];
   private pending: {
-    registrationId: string;
+    registration: Registration;
     binding: number;
     step: number;
     at: number;
@@ -232,7 +235,13 @@ class ShortcutStore {
     this.registrations.set(registration.id, registration);
     this.emit();
     return () => {
-      this.registrations.delete(registration.id);
+      // A re-registration reuses the React id with new bindings: a sequence begun under the old
+      // ones must not advance against the new.
+      if (this.registrations.get(registration.id) === registration)
+        this.registrations.delete(registration.id);
+      this.pending = this.pending.filter(
+        (p) => p.registration !== registration,
+      );
       this.emit();
     };
   }
@@ -308,10 +317,11 @@ class ShortcutStore {
     // A sequence already under way takes the key first.
     const advanced: typeof this.pending = [];
     for (const p of this.pending) {
-      const r = this.registrations.get(p.registrationId);
-      if (!r || !eligible(r)) continue;
-      const binding = r.bindings[p.binding]!;
-      if (!matches(binding[p.step]!, event, mac)) continue;
+      const r = p.registration;
+      if (this.registrations.get(r.id) !== r || !eligible(r)) continue;
+      const binding = r.bindings[p.binding];
+      const chord = binding?.[p.step];
+      if (!binding || !chord || !matches(chord, event, mac)) continue;
       if (p.step + 1 === binding.length) return fire(r);
       advanced.push({ ...p, step: p.step + 1, at: now });
     }
@@ -327,10 +337,11 @@ class ShortcutStore {
     for (const r of candidates) {
       if (!eligible(r)) continue;
       for (const [index, binding] of r.bindings.entries()) {
-        if (!matches(binding[0]!, event, mac)) continue;
+        const first = binding[0];
+        if (!first || !matches(first, event, mac)) continue;
         if (binding.length === 1) return fire(r);
         this.pending.push({
-          registrationId: r.id,
+          registration: r,
           binding: index,
           step: 1,
           at: now,

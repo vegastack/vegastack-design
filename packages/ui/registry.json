@@ -15924,7 +15924,8 @@
         "@vegastack/command",
         "@vegastack/kbd",
         "@vegastack/link-provider",
-        "@vegastack/responsive-dialog"
+        "@vegastack/responsive-dialog",
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {

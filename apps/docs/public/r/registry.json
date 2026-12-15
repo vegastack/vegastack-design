@@ -479,7 +479,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-Sb52URERt9bykckS8c8Kn7mwk/DsnDnV8jF5foX7MbE="
+        "integrity": "sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE="
       }
     },
     {
@@ -17799,7 +17799,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-urb53fLa2rxxFrvUYn9pxOyiKvpfslU2wMKIfvs9KBU="
+        "integrity": "sha256-l5dQ93o3KP/h5T1M3TmpKi5143/fNMzMzQSimC++hio="
       }
     },
     {
@@ -18604,7 +18604,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-hA3pZCh7GWCL/dbGtND5moliSc5xLwWuuCaTwcDLUmk="
+        "integrity": "sha256-PUoH3VZq8+DtERHfWJWxpFylRmK2DvQHWLbKXaHhalc="
       }
     },
     {
@@ -18953,7 +18953,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-jE8LuMgcP0Qa5cXX89rVlZTji16e1nYcrzlb/unNH2o="
+        "integrity": "sha256-bWiAfHuje2tkv7/hLPYEnI4e/17+o8w9PI9h2Tpc3E8="
       }
     },
     {
@@ -18995,7 +18995,7 @@
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.173.0",
-        "integrity": "sha256-GYUXmBIzsQivNRYkH0cMCzKQHQksrfHDoQpskC2xf9c="
+        "integrity": "sha256-u4//hY5w9vs7uS5567bJ5i3fxh940iP+bhkdr2L8G6M="
       }
     },
     {
@@ -19096,7 +19096,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.1",
-        "integrity": "sha256-0R9W9xNr6oFKFG5xyny1ld/ESTlkbRzqtCOiLV38Obs="
+        "integrity": "sha256-HAYYCbZdrDd6GU9WvpC6WYw/uUjJAvLOZ6r3bP9Zr2M="
       }
     },
     {
@@ -19434,7 +19434,8 @@
         "@vegastack/command",
         "@vegastack/kbd",
         "@vegastack/link-provider",
-        "@vegastack/responsive-dialog"
+        "@vegastack/responsive-dialog",
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -19447,7 +19448,7 @@
         "whenToUse": "The global ⊕ and ⌘N: making any kind of thing from anywhere, and the phone's create button.",
         "whenNotToUse": "A New {thing} button on a list (NewButton), or a menu of actions on one record (RecordMenu).",
         "version": "0.173.0",
-        "integrity": "sha256-mOJnQMLSkhtXu1KL+tCQhVNotqVa4wlWxJ7/s3lvb/8="
+        "integrity": "sha256-TBiCkzoJave4sEF0nI7IQ3cjBTU2zCrrZDxiMc5kC3w="
       }
     },
     {
@@ -19545,7 +19546,7 @@
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.1.0",
-        "integrity": "sha256-bxeDqbb0JGzR2jCE+3jpdY3LnS6Gf0LGIlBn5J0oikM="
+        "integrity": "sha256-dWubk2v1I53qjKoF/JfWYHK0lO/rRPiqH9u+nFqm5IM="
       }
     },
     {
@@ -22701,7 +22702,7 @@
         "whenToUse": "A hand-drawn collection of focusable items that should be one Tab stop with arrow-key movement — record lists (J/K), our own tab strips (horizontal), long lists (typeahead), card grids.",
         "whenNotToUse": "Base UI collections (Menu, Select, Combobox, Tabs, Toolbar) — their primitives already rove; a single control.",
         "version": "0.1.0",
-        "integrity": "sha256-0MS0I/FjgrI31guGbpVM/6haLgXx9j7T6cBAK9rMOgA="
+        "integrity": "sha256-2sQs3Ev0zYKbXXfbdj4menS5Q7FUrGGQ2KTc36ci+hI="
       }
     },
     {
@@ -22802,7 +22803,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.166.1",
-        "integrity": "sha256-cVUPUN1J3zVUlCuAtcilEx5QX8Np3Xk2E/w4gL1J//c="
+        "integrity": "sha256-OYcJcTI8D3SLaDCPOIRS9MRGy29KQ+6rG3YXzyoVvLg="
       }
     },
     {
@@ -23162,7 +23163,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-yWS/BxHJ8TuPrP9UW+cv0yiBXsgEq0mRK8ZvAuSQt5Q="
+        "integrity": "sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k="
       }
     },
     {
@@ -27407,7 +27408,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-LywrTdmDvUuRPb13o+YWP8FhbB3cS8fbKQ4xXedeCdo="
+        "integrity": "sha256-cRGPVYr/oWrWFTEMGywapsnjiD4GLhKVbqAt1Z608o0="
       }
     },
     {
@@ -27441,7 +27442,7 @@
         "whenToUse": "The ⋯ at the end of a list row, a card or a record's page bar.",
         "whenNotToUse": "A list's ⋯ on the view (ListToolbarMenu), a chat composer's pickers (ChatMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-r8V9urLnXQzuaivIW9mkP3Jt0w7b/NBZmBVk30G1ETM="
+        "integrity": "sha256-iZ8qGSuNVYGugTt7m2KrFIVyIEKxh9LmdsJA1wd3zcY="
       }
     },
     {

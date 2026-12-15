@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.166.1 sha256-0R9W9xNr6oFKFG5xyny1ld/ESTlkbRzqtCOiLV38Obs=
+// @vegastack relative-time@0.166.1 sha256-HAYYCbZdrDd6GU9WvpC6WYw/uUjJAvLOZ6r3bP9Zr2M=
 
 "use client";
 
@@ -389,9 +389,11 @@ export function formatRelativeLadder(
   const diff = at - now;
   const distance = Math.abs(diff);
   const ahead = diff > 0;
-  if (distance < 45_000) return "now";
+  // Whole units, always rounded down: "now" until a full minute has passed, "59m" until a full
+  // hour has (never "60m"), then whole hours.
+  if (distance < MINUTE) return "now";
   if (distance < HOUR) {
-    const minutes = Math.max(1, Math.round(distance / MINUTE));
+    const minutes = Math.floor(distance / MINUTE);
     return ahead ? `in ${minutes}m` : `${minutes}m`;
   }
   const days = dayDelta(target, { now, timeZone });

@@ -1,4 +1,4 @@
-// @vegastack file-card@0.166.1 sha256-urb53fLa2rxxFrvUYn9pxOyiKvpfslU2wMKIfvs9KBU=
+// @vegastack file-card@0.166.1 sha256-l5dQ93o3KP/h5T1M3TmpKi5143/fNMzMzQSimC++hio=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -428,7 +428,7 @@ export interface UploadCardProps {
   size?: React.ComponentProps<typeof Attachment>["size"];
   /** Upload progress, 0–100; `null` while preparing (fingerprint, ticket). */
   progress: number | null;
-  /** The failure reason; shows the error state with Retry. `null` for none. */
+  /** The failure reason; shows the error state (with Try again, given `onRetry`). `null` for none. */
   error: string | null;
   /**
    * The bytes are up and the upload is being completed: the bar becomes "Finishing upload" and
@@ -443,8 +443,8 @@ export interface UploadCardProps {
   cancellable?: boolean;
   /** Cancel the upload. */
   onCancel: () => void;
-  /** Retry after an error. */
-  onRetry: () => void;
+  /** Try the upload again after an error. Without it, the error shows no Try again. @default undefined */
+  onRetry?: () => void;
   /**
    * Override the built-in text and names (for another language or wording).
    * @default undefined
@@ -460,7 +460,7 @@ export interface UploadCardLabels {
   uploading?: (name: string) => string;
   /** The progress bar while preparing. Default: "Preparing {name}". */
   preparing?: (name: string) => string;
-  /** The Retry button. Default: "Retry {name}". */
+  /** The Try again button. Default: "Try again: {name}". */
   retry?: (name: string) => string;
   /** The Cancel button. Default: "Cancel {name}". */
   cancel?: (name: string) => string;
@@ -468,7 +468,7 @@ export interface UploadCardLabels {
 
 /**
  * `UploadCard` — a file uploading into a list: its progress (or "preparing"), or its error with
- * Retry, and Cancel. Lays out like a `FileCard`, so a list can swap one for the other.
+ * Try again (given `onRetry`), and Cancel. Lays out like a `FileCard`, so a list can swap one for the other.
  *
  * @example
  * <UploadCard
@@ -530,11 +530,11 @@ export function UploadCard({
           />
         )}
       </AttachmentContent>
-      {/* Retry and Cancel are two 24px targets: a gap keeps each one's centred square its own. */}
+      {/* Try again and Cancel are two 24px targets: a gap keeps each one's centred square its own. */}
       <AttachmentActions className="gap-1">
-        {error ? (
+        {error && onRetry ? (
           <AttachmentAction
-            aria-label={labels?.retry?.(name) ?? `Retry ${name}`}
+            aria-label={labels?.retry?.(name) ?? `Try again: ${name}`}
             onClick={onRetry}
           >
             <RefreshCwIcon />

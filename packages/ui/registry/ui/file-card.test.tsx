@@ -266,7 +266,7 @@ test("UploadCard with no progress yet is preparing", async () => {
   ).toHaveLength(1);
 });
 
-test("UploadCard error shows the reason and Retry, and no bar", async () => {
+test("UploadCard error shows the reason and Try again, and no bar", async () => {
   const onRetry = vi.fn();
   const screen = await render(
     <List>
@@ -283,7 +283,7 @@ test("UploadCard error shows the reason and Retry, and no bar", async () => {
   expect(slot(screen.container, "attachment")!.dataset.state).toBe("error");
   expect(slot(screen.container, "attachment-progress")).toBeNull();
   await expect.element(screen.getByText("Upload failed")).toBeVisible();
-  await screen.getByRole("button", { name: "Retry photo.jpg" }).click();
+  await screen.getByRole("button", { name: "Try again: photo.jpg" }).click();
   expect(onRetry).toHaveBeenCalledTimes(1);
   await expectNoA11yViolations(screen.container);
 });
