@@ -1495,9 +1495,17 @@
   }
 }
 
+/* The clock runs only while a skeleton is on the page: a loaded page has no timer and no extra
+ * style work. Reduced motion keeps no timer at all. */
 :root:has(.skeleton-sweep) {
   animation: vs-sweep-clock calc(var(--duration-loader-dots) * 8) linear
     infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.skeleton-sweep) {
+    animation: none;
+  }
 }
 
 @utility shimmer-live {
