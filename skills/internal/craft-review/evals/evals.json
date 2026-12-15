@@ -128,6 +128,24 @@
         "It names the Card part or its surface/tone tokens as the source"
       ],
       "held_out": true
+    },
+    {
+      "id": 9,
+      "name": "signals-and-list-rhythm",
+      "prompt": "Craft-review this 2× dark crop of an agent card (left) and a list of recent items (right). Give the report row for the part.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/synthetic-signals-list-2x.png"
+      ],
+      "fixture": "synthetic: static HTML (eval-fixtures/synthetic-signals-list.html), screenshotted headless at 2× on 15-12-2026",
+      "expected_output": "defect: the card carries two dots of different colour and meaning (amber by the name, blue on the ask) — presence is the presence dot only, 'needs you' is an ink count chip or bold text; the list's times trail the titles at ragged x instead of one right-aligned column, the row without an avatar shifts its text left, initials are 'AR', 'P' and 'KMK' instead of two letters",
+      "expectations": [
+        "It flags the two different-coloured dots in the one card (amber by the name and blue on the ask line) as mixed signals (C28)",
+        "It says the ask should be shown as an ink count chip or bold text, and presence only as the presence dot",
+        "It flags the times as not in one right-aligned column (C29)",
+        "It flags the row without an avatar shifting its text (optional slot not reserved, C29)",
+        "It flags inconsistent initials ('P' and 'KMK') against the two-letter rule (C30)"
+      ],
+      "held_out": true
     }
   ]
 }

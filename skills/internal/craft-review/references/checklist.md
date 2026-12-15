@@ -1,4 +1,4 @@
-# Micro-craft checklist (C1–C27, R1–R14)
+# Micro-craft checklist (C1–C30, R1–R14)
 
 Every crop, every element. These came from defects the operator found that rule-list passes missed:
 icons centred on multi-line rows, meta wrapping under the icon column, an orphan "|" in the page bar,
@@ -51,6 +51,19 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
 
 19. **C19** Judged with realistic seeded data (long names, many items, empty, one item, overflow),
     not a near-empty workspace.
+
+## Signals and list rhythm
+
+- **C28 One form per signal; never two different marks in one card or row.** Presence (an agent
+  working) is only the presence dot. "Needs you" is a count chip in ink, or bold text. Unread is the
+  accent dot, and only in lists. Two marks of different colour and meaning in one card or row (a
+  presence dot by the name plus a coloured dot on the ask line) is a defect: keep the one that
+  matches the signal and render the other in its own form.
+- **C29 Time and optional slots.** Dates and times in a list sit in one right-aligned column
+  (tabular figures, same baseline rule on every row). Rows reserve optional slots (avatar, mark,
+  trailing action) so a row without one does not shift its text.
+- **C30 One initials rule.** Initials are always two letters, everywhere (avatars, chips, faces
+  without photos). One, three or mixed-case initials are a defect.
 
 ## Surfaces and layers
 

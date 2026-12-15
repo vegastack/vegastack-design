@@ -58,6 +58,14 @@ cards may carry a cover band generated from the mark's hue and icon (or an uploa
 space, project, agent or list gets an AI-suggested icon and colour from its name, shown as
 "Suggested" until kept or changed (R13).
 
+**Signals in cards and rows**: each signal has one form — an agent working is the presence dot;
+"needs you" is a count chip in ink or bold text; unread is the accent dot, in lists only. Never two
+marks of different colour and meaning in one card or row.
+
+**List rhythm**: dates and times sit in one right-aligned column with tabular figures; rows reserve
+their optional slots (avatar, mark, trailing action) so a row without one doesn't shift; initials are
+always two letters.
+
 **Inbox and request lists** (For you, approvals, mentions): one row per ask — the identity mark
 (agent face, person, record icon), the **title as the ask itself**, one meta line of new
 information (source · time), the kind said once (a small label or the mark, not a line of its own
