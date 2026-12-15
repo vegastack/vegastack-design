@@ -148,6 +148,35 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
   overflow-wrap: anywhere;
 }
 
+/* Under 640px the four columns crush to a few characters each, so each prop becomes a stacked
+   block: its name, then each cell under a small label. */
+@media (max-width: 40rem) {
+  .vs-api-table,
+  .vs-api-table tbody,
+  .vs-api-table tr,
+  .vs-api-table td {
+    display: block;
+    width: 100%;
+  }
+  .vs-api-table thead {
+    display: none;
+  }
+  .vs-api-table tr {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .vs-api-table td {
+    padding: 0.125rem 0;
+    border: 0;
+  }
+  .vs-api-table td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+}
+
 /* Scroll progress is written once on the sentence and distributed across its
    words. The readable opacity floor is the named hint token; no decorative blur or
    colour interpolation is involved. */

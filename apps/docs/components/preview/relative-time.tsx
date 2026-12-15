@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/relative-time` (dogfoods the registry) → auto-scanned.
 import {
@@ -10,6 +10,18 @@ import {
   RelativeTime,
   TimeZoneProvider,
 } from "@/components/ui/relative-time";
+
+/**
+ * The live examples read the clock, which differs between the server render and hydration (a
+ * mismatched `dateTime` attribute). They render against a fixed instant first, then the real clock
+ * once mounted, so hydration always matches.
+ */
+const DEMO_NOW = Date.UTC(2026, 11, 15, 9, 0, 0);
+function useDemoNow(): number {
+  const [now, setNow] = useState(DEMO_NOW);
+  useEffect(() => setNow(Date.now()), []);
+  return now;
+}
 import {
   formatCalendarDate,
   formatDate,
@@ -179,10 +191,11 @@ export function relativeTimeTooltipDelay(): ReactNode {
 // can't be shown with a frozen clock). Seeded 30s in the past so it starts at "now"
 // and climbs through "1 minute ago", "2 minutes ago", … as you watch.
 export function relativeTimeLive(): ReactNode {
+  const now = useDemoNow();
   return (
     <Wrapper className="gap-2 text-sm">
       <span className="text-muted-foreground">Updated</span>
-      <RelativeTime date={Date.now() - 30_000} className="text-foreground" />
+      <RelativeTime date={now - 30_000} className="text-foreground" />
     </Wrapper>
   );
 }
@@ -384,12 +397,13 @@ export function dateTimeDue(): ReactNode {
     const { label, tone } = formatDueLabel(offset(d * DAY), O);
     return [`${d > 0 ? "+" : ""}${d} days`, `${label} (${tone})`] as const;
   });
+  const now = useDemoNow();
   return (
     <Wrapper className="flex-col items-start gap-4">
       <Rows rows={rows} />
       <div className="flex flex-wrap gap-4 text-sm">
         {[-2, 0, 3].map((d) => (
-          <DueLabel key={d} date={new Date(Date.now() + d * DAY)} />
+          <DueLabel key={d} date={new Date(now + d * DAY)} />
         ))}
       </div>
     </Wrapper>
@@ -444,7 +458,7 @@ export function dateTimeGroupsMonths(): ReactNode {
 }
 
 export function dateTimeComponents(): ReactNode {
-  const now = Date.now();
+  const now = useDemoNow();
   return (
     <Wrapper className="flex-wrap gap-6 text-sm">
       <RelativeTime date={new Date(now - 2 * MIN)} format="minimal" />
