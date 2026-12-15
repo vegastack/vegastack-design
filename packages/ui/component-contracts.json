@@ -34840,7 +34840,7 @@
       "name": "member-list",
       "registryType": "registry:ui",
       "title": "Member List",
-      "summary": "The people in a team, a space or a share list — an add row (picker · optional role · Add) and 36px rows (avatar · name over a muted sub line · role chip menu or text · ⋯ with Remove) that scroll after eight.",
+      "summary": "The people in a team, a space or a share list — an add row (picker · optional role · Add) and 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯ with Remove) that scroll after eight.",
       "status": "stable",
       "since": "0.25.87",
       "family": "display",
