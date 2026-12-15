@@ -1,4 +1,4 @@
-// @vegastack chart-tones@0.158.2 sha256-P53bR9kWI/kQ1BElBjMk0q3HLVVP+A86nAP+2m4+GOg=
+// @vegastack chart-tones@0.158.2 sha256-X5L3hQeLLQrph6K7sXTVAhYppwLRWyKltznZOxF3w4Q=
 
 import type { ChartSeriesTone } from "@/lib/chart-spec";
 import type { ChartTone } from "@/components/ui/chart";
@@ -92,13 +92,19 @@ export function metricTone(metric: string): CalmTone {
   const key = metric.trim().toLowerCase();
   if (key in MEASURE_TONES)
     return MEASURE_TONES[key as keyof typeof MEASURE_TONES];
-  // FNV-1a, 32-bit: stable across runtimes (the Flutter app ports the same eight lines).
+  // FNV-1a over the UTF-16 units, then murmur3's finaliser so short keys spread evenly over the
+  // six hues. Stable across runtimes: the Flutter app ports the same lines.
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) {
     hash ^= key.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return seriesTone(hash % SERIES_ORDER.length);
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  return seriesTone((hash >>> 0) % SERIES_ORDER.length);
 }
 
 /** A metric's palette slot (1–8), for a `text-chart-N`/`bg-chart-N` utility. */

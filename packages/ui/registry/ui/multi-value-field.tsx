@@ -1,10 +1,10 @@
-// @vegastack multi-value-field@0.166.1 sha256-n63CnZpKadypzGQnaUpQWNQFrPWIO68q8vywaFb4rcE=
+// @vegastack multi-value-field@0.166.1 sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { Ellipsis, Plus } from "lucide-react";
+import { Ellipsis, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -143,9 +143,16 @@ export function MultiValueField<T extends MultiValueItem>({
       several && item.primary ? (
         <span
           data-slot="multi-value-field-primary"
-          className="text-muted-foreground"
+          className="inline-flex items-center gap-1 text-muted-foreground"
         >
-          {labelOptions ? `· ${labels.primary}` : labels.primary}
+          {/* In a narrow field the word gives way to a star, so the value keeps its room. */}
+          <span className="@max-sm/multi-value-field:sr-only">
+            {labelOptions ? `· ${labels.primary}` : labels.primary}
+          </span>
+          <Star
+            aria-hidden
+            className="hidden size-3 fill-current @max-sm/multi-value-field:inline"
+          />
         </span>
       ) : null;
     if (!labelOptions)
@@ -194,7 +201,10 @@ export function MultiValueField<T extends MultiValueItem>({
     <div
       data-slot="multi-value-field"
       data-disabled={disabled || undefined}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/multi-value-field flex min-w-0 flex-col gap-2",
+        className,
+      )}
     >
       {rows.map((item) => (
         <div

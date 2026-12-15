@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.173.0 sha256-q1IcHg8UCfaQ/qKpAZna5bZATzSYIC9lGtv/tlKmuYI=
+// @vegastack status-group-editor@0.173.0 sha256-J+ojxisb06EM7UttvGdpJqaZ/qhjop6p8II7f5g+yGw=
 
 "use client";
 
@@ -296,7 +296,7 @@ export function StatusGroupEditor({
                 // (shown on hover or focus), so the glyph lines up under the group's name.
                 className="flex flex-col gap-1 rounded-card bg-card py-2 ps-7 pe-2 [&_[data-slot=sortable-list-handle]]:absolute [&_[data-slot=sortable-list-handle]]:-start-6 [&_[data-slot=sortable-list-handle]]:size-6 [&_[data-slot=sortable-list-handle-spacer]]:hidden [&_[data-slot=sortable-list-item]]:relative"
               >
-                <div className="flex min-h-8 items-center justify-between gap-2 ps-1.5">
+                <div className="flex min-h-8 items-center justify-between gap-2 ps-2.5">
                   <h3 id={headingId} className="text-sm font-semibold">
                     {group.label}
                   </h3>
@@ -366,12 +366,12 @@ export function StatusGroupEditor({
             aria-labelledby={`${uid}-defaults`}
             data-slot="status-group-editor-defaults"
             data-surface=""
-            // The same card as a group, so the two columns read as one settings page.
-            className="flex flex-col gap-1 rounded-card bg-card p-2 @2xl/status-group-editor:sticky @2xl/status-group-editor:top-4"
+            // The same card as a group (its padding too), so the headings share one column.
+            className="flex flex-col gap-1 rounded-card bg-card py-2 ps-7 pe-2 @2xl/status-group-editor:sticky @2xl/status-group-editor:top-4"
           >
             <h3
               id={`${uid}-defaults`}
-              className="flex min-h-8 items-center px-1 text-sm font-semibold"
+              className="flex min-h-8 items-center ps-2.5 text-sm font-semibold"
             >
               {labels.defaults}
             </h3>
@@ -381,11 +381,12 @@ export function StatusGroupEditor({
                 <div
                   key={binding.key}
                   data-slot="status-group-editor-binding"
-                  className="flex min-h-10 items-center justify-between gap-3 px-1"
+                  // A label never truncates: in a narrow card it takes a second line beside its picker.
+                  className="flex min-h-10 items-center justify-between gap-3 py-1 ps-2.5 pe-1"
                 >
                   <span
                     id={id}
-                    className="min-w-0 truncate text-sm text-muted-foreground"
+                    className="min-w-0 flex-1 text-sm text-pretty text-muted-foreground"
                   >
                     {binding.label}
                   </span>

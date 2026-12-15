@@ -2054,7 +2054,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-q1IcHg8UCfaQ/qKpAZna5bZATzSYIC9lGtv/tlKmuYI="
+        "integrity": "sha256-J+ojxisb06EM7UttvGdpJqaZ/qhjop6p8II7f5g+yGw="
       }
     },
     {
@@ -3041,7 +3041,7 @@
         "version": "0.158.2",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-P53bR9kWI/kQ1BElBjMk0q3HLVVP+A86nAP+2m4+GOg="
+        "integrity": "sha256-X5L3hQeLLQrph6K7sXTVAhYppwLRWyKltznZOxF3w4Q="
       }
     },
     {
@@ -27120,7 +27120,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-n63CnZpKadypzGQnaUpQWNQFrPWIO68q8vywaFb4rcE="
+        "integrity": "sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk="
       }
     },
     {

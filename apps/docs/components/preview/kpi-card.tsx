@@ -46,7 +46,7 @@ export function kpiCardChange(): ReactNode {
           }}
           basis="measured"
           asOf="02:10"
-          metric="new-companies"
+          metric="hours-recorded"
           spark={[2, 7, 5, 10, 7]}
         />
         <KpiCard
@@ -116,7 +116,7 @@ export function kpiCardGrid(): ReactNode {
         />
         <KpiCard
           label="Success"
-          metric="success-rate"
+          metric="successful-runs"
           value="97.8%"
           tone="success"
           delta={{ text: "No change", direction: "flat" }}
@@ -129,7 +129,7 @@ export function kpiCardGrid(): ReactNode {
           delta={{ text: "↓ 8%", direction: "down", goodDirection: "down" }}
           spark={[52, 49, 47, 46, 44, 43, 41]}
         />
-        <KpiCard label="Median run" metric="median-run" value="4.2 s" />
+        <KpiCard label="Median run" metric="run-time" value="4.2 s" />
       </KpiGrid>
       <KpiGrid className="w-full">
         <KpiCard label="Slowest runs (p95)" value="12 s" />
