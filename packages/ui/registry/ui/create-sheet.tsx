@@ -1,4 +1,4 @@
-// @vegastack create-sheet@0.173.0 sha256-TBiCkzoJave4sEF0nI7IQ3cjBTU2zCrrZDxiMc5kC3w=
+// @vegastack create-sheet@0.173.0 sha256-Czz5kdbreFGHDybepOSSGWZjkEd/CGbAh3vsqhi1Nfs=
 
 "use client";
 
@@ -47,9 +47,14 @@ export interface CreateSheetKind {
   label: string;
   /** One line on what it is ("Something to do, with an owner and a date"). @default undefined */
   description?: string;
-  /** A lucide icon, drawn in a tile. @default undefined */
-  icon?: React.ReactNode;
-  /** The keys that make it from anywhere, shown as `Kbd`s (`["C"]`, `["⌘", "⇧", "M"]`). @default undefined */
+  /** A lucide icon, drawn in a tile: every kind has one (icon + one line, L14). */
+  icon: React.ReactNode;
+  /**
+   * The keys that make it from anywhere, as the display tokens of the binding the app registers
+   * with `useShortcut` (`shortcutTokens(binding, os)`: `["C"]`, `["⌘", "⇧", "M"]`). Shown only when
+   * every kind has one — all or none, so a row never looks like it is missing its key.
+   * @default undefined
+   */
   shortcut?: readonly string[];
   /** More words it is found by ("todo" for Task). @default undefined */
   keywords?: readonly string[];
@@ -201,6 +206,8 @@ export function CreateSheet({
   const open = openProp ?? openState;
   const [query, setQuery] = React.useState("");
   const openLink = useOpenLink();
+  // Keys on every kind or on none.
+  const showShortcuts = kinds.every((kind) => kind.shortcut?.length);
 
   const setOpen = (next: boolean) => {
     setOpenState(next);
@@ -278,8 +285,9 @@ export function CreateSheet({
                           data-slot="create-sheet-kind"
                           className="gap-3 px-2.5 py-2"
                         >
+                          <KindTile>{kind.icon}</KindTile>
                           <KindLines kind={kind} />
-                          {kind.shortcut?.length ? (
+                          {showShortcuts && kind.shortcut?.length ? (
                             <KbdGroup className="ms-auto">
                               {kind.shortcut.map((key) => (
                                 <Kbd key={key}>{key}</Kbd>

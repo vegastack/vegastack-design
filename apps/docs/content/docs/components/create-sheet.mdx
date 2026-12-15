@@ -32,7 +32,6 @@ import { CreateSheet } from "@/components/ui/create-sheet";
       label: "Task",
       description: "Something to do, with an owner and a date",
       icon: <CircleCheckIcon />,
-      shortcut: ["C"],
       onSelect: newTask,
     },
     {
@@ -50,7 +49,9 @@ import { CreateSheet } from "@/components/ui/create-sheet";
 The one place to make anything (L14). The global ⊕ and ⌘N open it, and on a phone it replaces the
 bare "+": every kind with its icon and one line, so nobody guesses what a "+" makes, plus "Ask an
 agent" for anything that is easier said than filled in. The host binds the key (⌘N, through its
-shortcut registry) and controls `open`.
+shortcut registry) and controls `open`. Every kind carries its `icon`. A kind's `shortcut` shows only
+when every kind has one, as the tokens of the binding the app registers with `useShortcut` — all or
+none, never a few rows with keys.
 
 <ComponentPreview
   name="createSheet"
@@ -66,7 +67,8 @@ shortcut registry) and controls `open`.
 ### Two forms
 
 From 768px it is a dialog: a filter at the top (type to narrow the kinds; the words carry into the
-ask when nothing matches), the kinds with their shortcuts, then "Ask an agent". Below 768px it is
+ask when nothing matches), the kinds as icon lines (with their shortcuts when every kind has one),
+then "Ask an agent". Below 768px it is
 a bottom sheet with the phone-sheet anatomy — title, the kinds as icon lines, a full-width pill
 "Ask an agent" at the bottom, the close in the corner. Resize the window with it closed to see the
 other form.
@@ -96,7 +98,7 @@ pickable — where the person cannot make it here.
 - Both forms are Base UI Dialog, named by the title; focus moves in on open and returns to the
   trigger on close.
 - The kinds are a listbox (Command): ↑/↓ move, Enter picks, and the filter announces how many
-  match. The shortcut keys show as `Kbd`s on each row.
+  match. When every kind has a shortcut, its keys show as `Kbd`s on each row.
 - The kind icons and the ask's sparkle are decorative; each row's name is its label and line.
 
 | Key                       | Action                               |

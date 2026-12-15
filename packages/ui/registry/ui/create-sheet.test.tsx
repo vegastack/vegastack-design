@@ -22,9 +22,10 @@ test("filters the kinds, picks with the keyboard, and carries the typed words in
           id: "task",
           label: "Task",
           description: "Something to do",
+          icon: <svg />,
           onSelect: onTask,
         },
-        { id: "page", label: "Page", description: "A document" },
+        { id: "page", label: "Page", description: "A document", icon: <svg /> },
       ]}
     />,
   );
@@ -49,7 +50,7 @@ test("the ask gets what was typed", async () => {
     <CreateSheet
       defaultOpen
       onAsk={onAsk}
-      kinds={[{ id: "task", label: "Task" }]}
+      kinds={[{ id: "task", label: "Task", icon: <svg /> }]}
     />,
   );
   await expect.element(page.getByRole("combobox")).toHaveFocus();

@@ -410,9 +410,11 @@ test("toolIcon reaches the work log: a connected app's step leads with its logo,
       }
     />,
   );
-  const icons = screen.container.querySelectorAll(
-    '[data-slot="work-log"] [data-slot="chat-row-icon"]',
+  // The logo hangs in its row's gutter; VegaStack's own step keeps its state glyph.
+  const rows = screen.container.querySelectorAll(
+    '[data-slot="work-log"] [data-slot="work-row"]',
   );
-  expect(icons).toHaveLength(1);
-  expect(icons[0]!.querySelector('[data-testid="gmail-logo"]')).not.toBeNull();
+  expect(rows).toHaveLength(2);
+  expect(rows[0]!.querySelector('[data-testid="gmail-logo"]')).not.toBeNull();
+  expect(rows[1]!.querySelector('[data-testid="gmail-logo"]')).toBeNull();
 });

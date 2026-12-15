@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-brHg8UyzdiSsD9J8Td0nE9X7eXX1msSPS7861MWO9aM=
+// @vegastack chat-work-log@0.166.1 sha256-WptIz9/flPYZLlZxAobdhCPlKBjyqEcYzWBAP/sXEvA=
 
 "use client";
 
@@ -301,8 +301,8 @@ function Chevron({ open }: { open?: boolean }) {
 }
 
 /**
- * The turn's one moving thing: the bolt spinner, the current step in words and a live timer, in
- * one 28px line. After 45 seconds with no event a second line says what the turn waits on, with Stop
+ * The turn's one moving thing: the bolt spinner (hung in the 24px gutter, on the steps' icon column),
+ * the current step in words and a live timer, in one 28px line. After 45 seconds with no event a second line says what the turn waits on, with Stop
  * and Keep waiting. When the answer starts, swap it for `WorkSummary`: same height, no reflow.
  *
  * @example
@@ -337,12 +337,6 @@ function LiveLine({
     now >= quietUntil;
   const content = (
     <>
-      {/* Agent presence (COL-32): the working state is the one warm note in the turn. */}
-      <TextSpinner
-        variant={waiting ? "waiting" : "working"}
-        label=""
-        className="text-presence"
-      />
       <span
         data-slot="live-line-words"
         className="min-w-0 truncate font-pixel text-presence-text"
@@ -368,8 +362,22 @@ function LiveLine({
     <div
       data-slot="live-line"
       data-stuck={isStuck ? "" : undefined}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn("relative flex min-w-0 flex-col", className)}
     >
+      {/* Agent presence (COL-32): the working state is the one warm note in the turn. The bolt
+          hangs in the 16px icon column of the gutter, the same column as the steps' glyphs below
+          (polish L4), so the words start on the text column. */}
+      <span
+        aria-hidden="true"
+        data-slot="live-line-gutter"
+        className="absolute -start-6 top-1.5 flex size-4 items-center justify-center"
+      >
+        <TextSpinner
+          variant={waiting ? "waiting" : "working"}
+          label=""
+          className="text-presence"
+        />
+      </span>
       {onToggle ? (
         <Button
           variant="ghost"
@@ -627,7 +635,7 @@ function stepStatus(part: ChatToolPart): ChatStatus {
 
 /**
  * A step's 16px glyph, hung in the 24px gutter before the text column: the connected app's logo
- * when it has one, else its state. A step that settles while on screen plays `motion-check` once;
+ * when it has one, else its state (a still bolt while it runs). A step that settles while on screen plays `motion-check` once;
  * one loaded from history is still.
  */
 function StepGlyph({
@@ -647,10 +655,18 @@ function StepGlyph({
     <span
       aria-hidden="true"
       data-slot="work-row-gutter"
-      className="absolute -start-6 top-1.5 flex size-4 items-center justify-center [&_svg]:size-4"
+      className="absolute -start-6 top-1.5 flex size-4 items-center justify-center [&_svg:not([data-slot=text-spinner-bolt])]:size-4"
     >
       {icon != null ? (
         icon
+      ) : status === "running" ? (
+        // A running step is the bolt (ICO-8), never a circled glyph — held still: the live line
+        // above is the turn's one moving thing (one Strike per turn), so this bolt doesn't spin.
+        <TextSpinner
+          label=""
+          data-slot="work-row-bolt"
+          className="text-presence [&_circle]:animate-none"
+        />
       ) : (
         <StatusGlyph
           status={status}

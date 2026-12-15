@@ -1,20 +1,17 @@
-// @vegastack preview-card@0.173.0 sha256-f3lgl+poWDvSwFK0DsjlbyGMah7VgAMsKZNSYwPoH08=
+// @vegastack preview-card@0.173.0 sha256-tnbnXrP23o9H//LmYfl++LytTVh+s71bYe7VaTt7XKM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import type { FaceState } from "@/components/ui/agent-face";
-import {
-  PersonAvatar,
-  type Person,
-  type PersonAvatarSize,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 
 /* ------------------------------------------------------------------------------------------------
- * MiniFaces — agents and people in a loose cluster, drawn small for a PreviewCard (L12): a space's
- * members, the agents at work on something, who a template is for. The first leads, larger, in
- * the middle; the rest sit around it at set places and sizes, never overlapping its face. Agents
- * draw their faces (holding their still pose), people their photo or initials. Static.
+ * MiniFaces — agents and people as one ordered cluster, drawn small for a PreviewCard (L12): a
+ * space's members, the agents at work on something, who a template is for. Two sizes only: agents
+ * first, side by side at 40px (their faces, holding their still pose), then people as an
+ * overlapping 32px stack (photo or initials, each ringed in the preview's canvas), then "+n" —
+ * centred on one line, never scattered. Static.
  * ----------------------------------------------------------------------------------------------*/
 
 /** One face in a `MiniFaces` cluster. */
@@ -33,7 +30,7 @@ export interface MiniFacesProps extends Omit<
   React.ComponentProps<"div">,
   "children"
 > {
-  /** Who to draw; the first leads. Six show, then "+n". */
+  /** Who to draw, in order; agents draw first. Six show, then "+n". */
   people: readonly MiniFacesPerson[];
   /** A muted line under the cluster ("4 agents working"). @default undefined */
   caption?: React.ReactNode;
@@ -41,19 +38,11 @@ export interface MiniFacesProps extends Omit<
   label?: string;
 }
 
-// Where each face sits (centre, as a share of the frame) and its size step; the lead first.
-const SEATS: readonly { x: number; y: number; size: PersonAvatarSize }[] = [
-  { x: 50, y: 48, size: "xl" },
-  { x: 24, y: 26, size: "default" },
-  { x: 76, y: 24, size: "default" },
-  { x: 78, y: 72, size: "lg" },
-  { x: 25, y: 74, size: "lg" },
-  { x: 7, y: 50, size: "sm" },
-];
+/** How many faces show before "+n". */
+const SHOWN = 6;
 
 /**
- * `MiniFaces` — a cluster of agent faces and person avatars, the first larger in the middle, then
- * "+n". Fits a PreviewCard's preview area; light and dark; static.
+ * `MiniFaces` — agent faces side by side, then a stack of person avatars, then "+n", centred. Fits a PreviewCard's preview area; light and dark; static.
  *
  * @example
  * <MiniFaces
@@ -73,8 +62,10 @@ export function MiniFaces({
   ref,
   ...props
 }: MiniFacesProps) {
-  const shown = people.slice(0, SEATS.length);
+  const shown = people.slice(0, SHOWN);
   const more = people.length - shown.length;
+  const agents = shown.filter((person) => person.kind === "agent");
+  const humans = shown.filter((person) => person.kind !== "agent");
   return (
     <div
       ref={ref}
@@ -83,36 +74,46 @@ export function MiniFaces({
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
       className={cn(
-        "flex size-full min-w-0 flex-col p-3 select-none",
+        "flex size-full min-w-0 flex-col justify-center gap-3 p-3 select-none",
         className,
       )}
       {...props}
     >
-      <div className="relative min-h-0 flex-1">
-        {shown.map((person, index) => {
-          const seat = SEATS[index]!;
-          return (
-            <span
-              key={person.id ?? index}
-              data-slot="mini-faces-seat"
-              className="absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${seat.x}%`, top: `${seat.y}%` }}
-            >
+      <div className="flex min-w-0 items-center justify-center gap-3">
+        {agents.length ? (
+          <span
+            data-slot="mini-faces-agents"
+            className="flex items-center gap-1"
+          >
+            {agents.map((person, index) => (
               <PersonAvatar
+                key={person.id ?? `agent-${index}`}
                 person={person}
-                size={seat.size}
+                size="lg"
                 faceState={person.state}
                 aria-hidden
               />
-            </span>
-          );
-        })}
-        {more > 0 ? (
-          <span
-            data-slot="mini-faces-more"
-            className="absolute top-1/2 right-1 grid h-6 min-w-6 -translate-y-1/2 place-items-center rounded-chip bg-muted px-1.5 text-xs text-muted-foreground tabular-nums"
-          >
-            +{more}
+            ))}
+          </span>
+        ) : null}
+        {humans.length || more > 0 ? (
+          <span data-slot="mini-faces-people" className="flex items-center">
+            {humans.map((person, index) => (
+              <span
+                key={person.id ?? `person-${index}`}
+                className="rounded-full ring-2 ring-canvas not-first:-ms-2"
+              >
+                <PersonAvatar person={person} size="default" aria-hidden />
+              </span>
+            ))}
+            {more > 0 ? (
+              <span
+                data-slot="mini-faces-more"
+                className="grid size-8 place-items-center rounded-full bg-muted text-xs text-muted-foreground tabular-nums ring-2 ring-canvas not-first:-ms-2"
+              >
+                +{more}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </div>

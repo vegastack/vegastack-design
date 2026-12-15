@@ -50,7 +50,7 @@ type FullProps = Omit<ChatComposerProps, "children"> &
     mention?: boolean;
   };
 
-/** The composer laid out as a chat lays it out; each test varies the root's props. */
+/** The composer laid out as a chat lays it out, open (`rest` off unless a test turns it on). */
 function Full({
   placeholder,
   mentions,
@@ -61,10 +61,11 @@ function Full({
   notice,
   agent,
   mention = false,
+  rest = false,
   ...props
 }: FullProps) {
   return (
-    <ChatComposer {...props}>
+    <ChatComposer rest={rest} {...props}>
       {notice}
       <ChatComposerAttachments>{chips}</ChatComposerAttachments>
       <ChatComposerInput
@@ -808,7 +809,7 @@ test("who it goes to is one named button after +, its long name truncated inside
   await expectNoA11yViolations(screen.container);
 });
 
-test("at rest the card is one 48px line: the agent's avatar, the text, Send", async () => {
+test("at rest the card is one 48px line: the text and Send; focus reveals the pickers", async () => {
   const screen = await mount({
     rest: true,
     agent: (
@@ -822,62 +823,19 @@ test("at rest the card is one 48px line: the agent's avatar, the text, Send", as
   )!;
   expect(card.getAttribute("data-rest")).toBe("empty");
   expect(card.getBoundingClientRect().height).toBe(48);
-  const agentRect = page
-    .getByRole("button", { name: "Talking to William" })
-    .element()
-    .getBoundingClientRect();
-  const sendRect = send().element().getBoundingClientRect();
-  expect(agentRect.width).toBe(32);
-  expect(Math.round(agentRect.top)).toBe(Math.round(sendRect.top));
-  // + leaves the row (and the Tab order) while it rests.
-  await expect
-    .element(page.getByRole("button", { name: "Add" }))
-    .not.toBeInTheDocument();
+  // + and the agent leave the row (and the Tab order) while it rests.
+  for (const name of ["Add", "Talking to William"])
+    await expect
+      .element(page.getByRole("button", { name }))
+      .not.toBeInTheDocument();
   await userEvent.click(box());
   await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
   await expect.element(page.getByRole("button", { name: "Add" })).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Talking to William" }))
+    .toBeVisible();
   await expectNoA11yViolations(screen.container);
 });
-
-test("Send on the resting line sends without opening the card", async () => {
-  const onSubmit = vi.fn();
-  const screen = await mount({ rest: true, defaultValue: "Ship it", onSubmit });
-  const card = screen.container.querySelector<HTMLElement>(
-    "[data-slot=chat-composer-box]",
-  )!;
-  expect(card.getAttribute("data-rest")).toBe("draft");
-  await userEvent.click(send());
-  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("Ship it"));
-  expect(card.getAttribute("data-rest")).toBe("empty");
-  expect(card.getBoundingClientRect().height).toBe(48);
-});
-
-test.each([
-  ["~~~ts\nconst total_value = a * b;\n~~~", "const total_value = a * b;"],
-  [
-    "- [ ] **Call** [Simran](https://x.test) about `Q3`",
-    "Call Simran about Q3",
-  ],
-  ["\\*literal\\* and snake_case_name", "*literal* and snake_case_name"],
-])(
-  "a resting draft shows its first line as written: %j",
-  async (draft, line) => {
-    const screen = await mount({
-      rest: true,
-      defaultValue: draft,
-      onSubmit: () => {},
-    });
-    const preview = screen.container.querySelector(
-      "[data-slot=chat-composer-draft-preview]",
-    )!;
-    expect(preview.textContent).toBe(line);
-    // Nothing under the line takes Tab or a press but the text itself.
-    for (const button of screen.container.querySelectorAll<HTMLElement>(
-      "[data-slot=chat-composer-input] button",
-    ))
-      expect(getComputedStyle(button).display).toBe("none");
-  },
-);
 
 test("an empty attachments row leaves the card free to rest", async () => {
   const screen = await mount({
@@ -892,7 +850,7 @@ test("an empty attachments row leaves the card free to rest", async () => {
   ).toBe("empty");
 });
 
-test("a draft rests with its first line; files and a held mode keep the card open", async () => {
+test("a draft, files and a held mode keep the card open", async () => {
   const screen = await mount({
     rest: true,
     defaultValue: "First line of the draft\n\nSecond paragraph",
@@ -901,11 +859,7 @@ test("a draft rests with its first line; files and a held mode keep the card ope
   const card = screen.container.querySelector<HTMLElement>(
     "[data-slot=chat-composer-box]",
   )!;
-  expect(card.getAttribute("data-rest")).toBe("draft");
-  expect(card.getBoundingClientRect().height).toBe(48);
-  await expect
-    .element(page.getByText("First line of the draft", { exact: true }).first())
-    .toBeVisible();
+  expect(card.hasAttribute("data-rest")).toBe(false);
   await expect.element(send()).toBeEnabled();
   await screen.rerender(
     <Full

@@ -24,7 +24,6 @@ const KINDS: CreateSheetKind[] = [
     label: "Task",
     description: "Something to do, with an owner and a date",
     icon: <CircleCheck />,
-    shortcut: ["C"],
     keywords: ["todo"],
   },
   {
@@ -32,14 +31,12 @@ const KINDS: CreateSheetKind[] = [
     label: "Meeting",
     description: "A call or a visit, recorded and summarised",
     icon: <CalendarPlus />,
-    shortcut: ["M"],
   },
   {
     id: "page",
     label: "Page",
     description: "A document in the Library",
     icon: <FileText />,
-    shortcut: ["P"],
     keywords: ["doc", "note"],
   },
   {

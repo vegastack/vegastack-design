@@ -174,8 +174,7 @@ export function previewCard(): ReactNode {
           title="Scout"
           description="Finds what is overdue and chases it"
           href="#scout"
-          accent="pixel"
-          eyebrow="Agent · working"
+          live
           preview={
             <MiniThread
               agent={{ name: "Scout" }}
@@ -261,7 +260,7 @@ export function previewCardFeatured(): ReactNode {
   );
 }
 
-/** Personality accents: serif for a human moment, pixel for the machine. */
+/** Personality: serif for a human moment; presence beside the title for agents at work. */
 export function previewCardAccents(): ReactNode {
   return (
     <Wrapper className="block bg-background p-4 sm:p-6">
@@ -279,8 +278,8 @@ export function previewCardAccents(): ReactNode {
           }
         />
         <PreviewCard
-          accent="pixel"
-          eyebrow="3 agents running"
+          live
+          liveLabel="3 agents working"
           title="Agents at work"
           description="Ledger, Scout and Pixel"
           href="#agents"
