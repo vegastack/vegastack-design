@@ -68,7 +68,7 @@ function Phones({ disabled = false }: { disabled?: boolean }) {
         id: "p1",
         primary: true,
         label: "mobile",
-        value: { text: "098220 41234", country: "IN" },
+        value: { text: "98220 41234", country: "IN" },
       },
       {
         id: "p2",

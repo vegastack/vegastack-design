@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   FREE_MAIL_DOMAINS,
   formatAddress,
+  formatPhone,
   normaliseDomain,
   normaliseEmail,
   parsePhone,
@@ -134,4 +135,22 @@ test("a typed dial code names its country", () => {
   expect(typedCountry("+971 50")).toBe("AE");
   expect(typedCountry("+1 415")).toBe("US");
   expect(typedCountry("98765")).toBeUndefined();
+});
+
+test("a home-country number reads nationally; an Indian mobile has no trunk 0", () => {
+  expect(formatPhone("+919822041234", { homeCountry: "IN" })).toBe(
+    "98220 41234",
+  );
+  expect(formatPhone("+912026123456", { homeCountry: "IN" })).toBe(
+    "020 2612 3456",
+  );
+  expect(formatPhone("+14155550123", { homeCountry: "US" })).toBe(
+    "(415) 555-0123",
+  );
+  expect(formatPhone("+442079460018", { homeCountry: "GB" })).toBe(
+    "020 7946 0018",
+  );
+  expect(formatPhone("+919822041234", { homeCountry: "US" })).toBe(
+    "+91 98220 41234",
+  );
 });
