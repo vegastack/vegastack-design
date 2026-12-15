@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "715f965d419a2434631c0ffd099aa477781d345be2655562b463b89d218c4198",
+  "contractSha256": "0f83fe6ebcc8d698f7f0991a96121c7aa82f3fccf9c3d87de05b13e764e600dd",
   "inventory": {
-    "expected": 907,
-    "actual": 907,
-    "unique": 907
+    "expected": 908,
+    "actual": 909,
+    "unique": 909
   },
   "classes": {
-    "components": 303,
+    "components": 304,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 38
+    "libs": 39
   },
   "waves": {
     "Core controls": {
-      "expected": 25,
-      "actual": 25,
+      "expected": 26,
+      "actual": 26,
       "members": [
         "avatar",
         "badge",
@@ -41,6 +41,7 @@
         "spinner",
         "stage-dot",
         "status-icon",
+        "strength-bars",
         "switch",
         "textarea",
         "toggle",
@@ -952,7 +953,7 @@
       ]
     }
   },
-  "componentRoutes": 296,
+  "componentRoutes": 297,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -5,7 +5,7 @@ audience: public
 registry: record-overview
 status: stable
 since: 0.174.0
-a11y: named sections; the strength meter is named in words
+a11y: named sections; the strength bars are named in words
 preview: recordOverviewCompany
 ---
 
@@ -123,8 +123,9 @@ an `emptyStarter`.
 ### People
 
 People are a team (R6): small cards in a grid that wraps, each with the face, the name, the role,
-the last touch on the name's line (`lastTouch`, relative) and one quiet strength meter — four dots
-in the ink, never bars plus a word and never a traffic-light colour. The section is titled by whose
+the last touch on the name's line (`lastTouch`, relative) and the strength as `StrengthBars`
+(R16) — four signal bars in the ink from the person's band (`strength: "Strong"`), never a printed
+word and never a traffic-light colour. The section is titled by whose
 people they are ("People at ABC Contractors"). The cards sit on the surface step with its edge, as
 the record's other cards do. Past `max`, a "+n more" card.
 Related deals are compact `PreviewCard`s with no cover: title and amount on one line (`meta`), the
@@ -201,7 +202,7 @@ left out everywhere, never drawn as "—".
   in the tooltip and the `time` element.
 - An empty section is a `section` named by its title, holding its line and starter.
 - A person's last touch reads "Last touch" before the time for a screen reader.
-- The strength meter is one `img` named in words ("Strong connection"); its dots are decorative.
+- The strength bars are one `img` named by the band ("Strong"); the bars are decorative.
 - "More details" is a disclosure button; its rows are a second definition list named
   "More details".
 - The settle-in is a stagger of fades; reduced motion shows the column at rest.

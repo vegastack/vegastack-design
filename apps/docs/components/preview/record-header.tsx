@@ -11,6 +11,25 @@ import {
 import { Button } from "@/components/ui/button";
 import { ContactMenu } from "@/components/ui/contact-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StatusPicker, type StatusOption } from "@/components/ui/status-picker";
+import { stageColor, type StageInput } from "@/lib/stage-color";
+
+/** A deal pipeline; every stage in its one colour (R17). */
+const PIPELINE = [
+  { id: "lead", name: "Lead" },
+  { id: "qualified", name: "Qualified" },
+  { id: "quote", name: "Quote", hue: "purple" },
+  { id: "negotiation", name: "Negotiation" },
+  { id: "won", name: "Won", outcome: "won" },
+  { id: "lost", name: "Lost", outcome: "lost" },
+] satisfies StageInput[];
+
+const DEAL_STAGES: StatusOption[] = PIPELINE.map((stage) => ({
+  id: stage.id,
+  label: stage.name,
+  group: ("outcome" in stage && stage.outcome) || "open",
+  hue: stageColor(stage, { stages: PIPELINE }).hue,
+}));
 
 /** A stand-in for the record's `ScopeTabs`. */
 function Views() {
@@ -71,6 +90,36 @@ export function recordHeaderActions(): ReactNode {
               { e164: "+919822041234", label: "Mobile", homeCountry: "IN" },
             ]}
             emails={[{ address: "purchase@abc.in" }]}
+          />
+        }
+        primary={
+          <Button>
+            <Plus />
+            Log activity
+          </Button>
+        }
+        tabs={<Views />}
+      />
+    </Wrapper>
+  );
+}
+
+/** A deal's header: the stage picker on the title row, its glyph in the stage's one colour (R17). */
+export function recordHeaderDeal(): ReactNode {
+  const [stage, setStage] = useState<string | null>("negotiation");
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        keyBadge="DEAL-MHF"
+        title="ABC – Metro Depot"
+        description="₹8,40,000 · closes 30 Dec"
+        actions={
+          <StatusPicker
+            options={DEAL_STAGES}
+            value={stage}
+            onValueChange={setStage}
+            recordLabel="ABC – Metro Depot"
+            variant="outline"
           />
         }
         primary={

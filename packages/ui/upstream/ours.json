@@ -1378,6 +1378,12 @@
       "source": "VegaStack web app work-structure plan SDS-1 (boards F6, D1) — operator 12-12-2026, \"Approve, go dark to end\"",
       "rationale": "Upstream has no stage marker. A server-safe 8px dot on the tag hues; no patch."
     },
+    "strength-bars": {
+      "disposition": "keep",
+      "family": "data-display",
+      "source": "Polish Phase A, design language R16 — operator 15-12-2026, \"signals for people can be shown in mobile network signal bars kind of type … that's more evident\"",
+      "rationale": "Upstream has no relationship-strength mark. Four server-safe signal bars in the ink on a faint track, replacing the dot meter and the five-bar meter; no patch."
+    },
     "option-merge-dialog": {
       "disposition": "keep",
       "family": "overlay",

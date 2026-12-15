@@ -1,0 +1,100 @@
+---
+title: Strength Bars
+description: Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover.
+audience: public
+registry: strength-bars
+status: stable
+since: 0.173.2
+a11y: one image named by the band and the last touch
+preview: strengthBars
+---
+
+## Install
+
+<InstallSteps name="strength-bars" />
+
+## Usage
+
+```tsx
+import {
+  StrengthBars,
+  strengthLevelFromBand,
+} from "@/components/ui/strength-bars";
+
+<StrengthBars
+  level={strengthLevelFromBand(person.strengthBand)}
+  band={person.strengthBand}
+  lastTouch="1d ago"
+/>;
+```
+
+How strong a relationship is, drawn like a phone's signal bars (R16, operator 15-12-2026: "signals
+for people can be shown in mobile network signal bars kind of type … that's more evident"). Four
+ascending bars; `level` of them fill in the ink and the rest are the `strength-track` (the foreground at 22%, at least 1.5:1 on every surface, so the scale reads as n of 4). It is
+the one strength mark: people cards (`PeopleStrip`), contact rows, connections
+(`ConnectionsList`), deal contacts and pickers. The band's words are for a screen reader and the
+hover, never printed beside the bars, and the bars are never a traffic-light colour.
+
+### From a band
+
+The app stores strength as one of five bands, or none when nobody has been in touch.
+`strengthLevelFromBand` is the one mapping, shared by web and phone:
+
+| Band              | Level |
+| ----------------- | ----- |
+| `none` (no touch) | 0     |
+| Very weak         | 1     |
+| Weak              | 2     |
+| Moderate          | 3     |
+| Strong            | 4     |
+| Very strong       | 4     |
+
+### Phone and desktop
+
+The phone and the desktop app draw the same mark: four bars rising left to right, 3 by 4, 7, 10 and
+13 points (`sm`: 3, 5, 7 and 9) with a 2-point gap (`sm` 1), capsule ends, filled bars in the
+foreground ink and the rest in the `strength-track` colour (the foreground at 22%), both themes. The level comes from the same
+`strengthLevelFromBand` table above (none 0, Very weak 1, Weak 2, Moderate 3, Strong and Very
+strong 4), and the accessibility label reads the band then the last touch ("Very strong · last
+touch 1d ago"). It replaces every dot or five-bar meter.
+
+## Examples
+
+### In a contact row
+
+<ComponentPreview
+  name="strengthBars"
+  file="components/preview/strength-bars.tsx"
+/>
+
+### Every band, both sizes
+
+`default` (13px tall) in rows and lists; `sm` (9px) inside a small card beside a role line.
+
+<ComponentPreview
+  name="strengthBarsBands"
+  file="components/preview/strength-bars.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/strength-bars.tsx"
+  name="StrengthBarsProps"
+/>
+
+## Accessibility
+
+- One `img` named by the band and, with `lastTouch`, the last touch ("Strong · last touch 1d ago");
+  the same words are its hover title. The bars are decorative.
+- `label` replaces the band's words in the reader's language; `lastTouchLabel` the "last touch".
+- Strength is in the count of bars, not their colour.
+
+<StatesTested name="strength-bars" />
+
+## Do / Don't
+
+<DoDont
+  do="Put the bars at the end of a person's row or card, after the name and role."
+  dont="Print the band beside the bars, colour them by strength, or use them for a value against a limit (Meter)."
+/>

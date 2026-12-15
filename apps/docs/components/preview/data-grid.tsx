@@ -31,6 +31,26 @@ import {
 } from "@/components/ui/block-header";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { StageDot } from "@/components/ui/stage-dot";
+import { stageColor, type StageInput } from "@/lib/stage-color";
+
+/** The deal pipeline: a stage cell is an outline chip with the stage's one colour (R17). */
+const PIPELINE: StageInput[] = [
+  { name: "Lead" },
+  { name: "Qualified" },
+  { name: "Proposal", hue: "purple" },
+  { name: "Won", outcome: "won" },
+];
+
+/** A stage as a list cell: the outline chip with its `StageDot`; the name stays ink. */
+function StageCell({ stage }: { stage: string }) {
+  return (
+    <Badge variant="outline">
+      <StageDot hue={stageColor(stage, { stages: PIPELINE }).hue} />
+      {stage}
+    </Badge>
+  );
+}
 
 interface Deal {
   id: string;
@@ -103,7 +123,7 @@ export function dataGrid(): ReactNode {
       header: "Stage",
       sortable: true,
       minWidth: 110,
-      render: (deal) => <Badge variant="secondary">{deal.stage}</Badge>,
+      render: (deal) => <StageCell stage={deal.stage} />,
     },
     {
       key: "owner",

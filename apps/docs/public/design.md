@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71336
-      sha256: "3e3cc7baa8af7de0b09aa384fd0295b0c4180b7513677face251df8089f5f38a"
+      bytes: 71712
+      sha256: "8cee4b3630c0983a1f0647472c35acac7d9c4f1be9511cc69ac0baef763f2048"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36189
-      sha256: "dd58e89f0fd5f2396e74b29277761bb0203bc2088f47d2a687cf7dc06154e4d6"
+      bytes: 36344
+      sha256: "3cf845a8c61f048bf6d9df45849b7cc1d594fea13d17f09661571d26d24e5bc1"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -810,6 +810,10 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.06)"
       description: "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) — translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
+    strength-track:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.22)"
+      description: "R16 (operator 15-12-2026): the empty bars of StrengthBars — the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
     success:
       type: "color"
       value: "oklch(0.53 0.15 150)"
@@ -1670,6 +1674,9 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.985 0 0 / 0.07)"
+    strength-track:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.22)"
     success:
       type: "color"
       value: "oklch(0.72 0.17 150)"

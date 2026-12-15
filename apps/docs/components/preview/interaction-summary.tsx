@@ -9,7 +9,6 @@ import {
   InteractionSummary,
   InteractionSummarySkeleton,
   InteractionTiles,
-  StrengthMeter,
   type Connection,
 } from "@/components/ui/interaction-summary";
 
@@ -22,21 +21,21 @@ const CONNECTIONS: Connection[] = [
     person: { name: "Priya Shah", hue: "blue" },
     count: 14,
     lastAt: daysAgo(2),
-    strength: 5,
+    strength: "Very strong",
   },
   {
     id: "m",
     person: { name: "Manoj K", hue: "green" },
     count: 6,
     lastAt: daysAgo(9),
-    strength: 3,
+    strength: "Moderate",
   },
   {
     id: "a",
     person: { name: "Asha Rao", hue: "purple" },
     count: 1,
     lastAt: daysAgo(60),
-    strength: 1,
+    strength: "Very weak",
   },
 ];
 
@@ -93,17 +92,6 @@ export function interactionSummaryEmpty(): ReactNode {
         />
         <ConnectionsList connections={[]} />
       </div>
-    </Wrapper>
-  );
-}
-
-/** The five strength bands, Very weak to Very strong; hover one for its word. */
-export function interactionSummaryStrength(): ReactNode {
-  return (
-    <Wrapper>
-      {([1, 2, 3, 4, 5] as const).map((level) => (
-        <StrengthMeter key={level} level={level} />
-      ))}
     </Wrapper>
   );
 }

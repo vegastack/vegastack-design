@@ -1,13 +1,15 @@
-// @vegastack preview-card@0.173.0 sha256-aCzFpeQ2VfMcNDhCGZgusaSFEY278YXALiCi3TnnL2M=
+// @vegastack preview-card@0.173.0 sha256-KUR3SB5h+jR6WJFMg2naXqTjKNcCSpek7OIPpjGEGws=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { stageColor, type StageInput } from "@/lib/stage-color";
 
 /* ------------------------------------------------------------------------------------------------
- * MiniStages — a pipeline drawn small for a PreviewCard (L12): one segment per stage, filled in the
- * ink up to the current one, with the current stage's name under the track in small text. A deal
- * between Lead and Won, a hire, an order. Quiet ink; `accent` gives the current segment the accent
- * ink, the one accent the card may carry. Real data in, static. `MiniRoute` stays for routes.
+ * MiniStages — a pipeline drawn small for a PreviewCard (L12): the deal's stage track. One segment
+ * per stage in that stage's one colour (R17, `stageColor`): the stages it has passed in their
+ * colours, the current one strongest, the stages ahead a faint track. The current stage's name sits
+ * under the track in the ink, the last stage's muted at the end. Real data in, static. `MiniRoute`
+ * stays for routes.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `MiniStages`. */
@@ -15,34 +17,42 @@ export interface MiniStagesProps extends Omit<
   React.ComponentProps<"div">,
   "children"
 > {
-  /** The stages in order ("Lead", "Qualified", "Quote", "Negotiation", "Won"). */
-  stages: readonly string[];
-  /** The index of the current stage in `stages`; every stage up to it is filled. */
+  /**
+   * The pipeline in order: each stage's name, configured `hue` and won or lost `outcome`, or just
+   * its name. Each segment takes `stageColor(stage, { stages })`.
+   */
+  stages: readonly StageInput[];
+  /** The index of the current stage in `stages`; every stage before it is passed. */
   current: number;
-  /** The current segment in the accent ink. @default false */
-  accent?: boolean;
   /** What a screen reader hears ("Negotiation, stage 4 of 5"). Without it the preview is decorative. @default undefined */
   label?: string;
 }
 
+const nameOf = (stage: StageInput) =>
+  typeof stage === "string" ? stage : stage.name;
+
 /**
- * `MiniStages` — a compact stage track: one segment per stage, filled up to the current one, its
- * name in small text under the track, the next stage's name muted at the end. Static; light and
- * dark.
+ * `MiniStages` — a compact stage track: one segment per stage in its colour, the passed ones
+ * softer, the current one strongest, the ones ahead a faint track; the current stage's name under
+ * it and the last stage's muted at the end. Static; light and dark.
  *
  * @example
- * <MiniStages stages={["Lead", "Qualified", "Quote", "Negotiation", "Won"]} current={3} label="Negotiation, stage 4 of 5" />
+ * <MiniStages
+ *   stages={[{ name: "Lead" }, { name: "Qualified" }, { name: "Quote", hue: "purple" }, { name: "Won", outcome: "won" }]}
+ *   current={2}
+ *   label="Quote, stage 3 of 4"
+ * />
  */
 export function MiniStages({
   stages,
   current,
-  accent = false,
   label,
   className,
   ref,
   ...props
 }: MiniStagesProps) {
   const at = Math.min(Math.max(current, 0), stages.length - 1);
+  const last = stages[stages.length - 1];
   return (
     <div
       ref={ref}
@@ -57,29 +67,35 @@ export function MiniStages({
       {...props}
     >
       <div data-slot="mini-stages-track" className="flex gap-1">
-        {stages.map((stage, index) => (
-          <span
-            key={`${stage}-${index}`}
-            data-slot="mini-stages-segment"
-            data-done={index < at ? "" : undefined}
-            data-current={index === at ? "" : undefined}
-            className={cn(
-              "h-1.5 min-w-0 flex-1 rounded-full bg-foreground/10 data-done:bg-foreground/60",
-              accent ? "data-current:bg-chart-1" : "data-current:bg-foreground",
-            )}
-          />
-        ))}
+        {stages.map((stage, index) => {
+          const colour = stageColor(stage, { stages, index });
+          return (
+            <span
+              key={`${nameOf(stage)}-${index}`}
+              data-slot="mini-stages-segment"
+              data-done={index < at ? "" : undefined}
+              data-current={index === at ? "" : undefined}
+              data-hue={colour.hue}
+              className={cn(
+                "h-1.5 min-w-0 flex-1 rounded-full",
+                index > at
+                  ? "bg-state-tile"
+                  : cn(colour.fill, index < at && "opacity-55"),
+              )}
+            />
+          );
+        })}
       </div>
       <div className="flex min-w-0 items-baseline justify-between gap-3 text-xs">
         <span
           data-slot="mini-stages-current"
           className="min-w-0 truncate font-medium text-foreground"
         >
-          {stages[at]}
+          {stages[at] !== undefined ? nameOf(stages[at]) : null}
         </span>
-        {at < stages.length - 1 ? (
+        {at < stages.length - 1 && last !== undefined ? (
           <span className="min-w-0 truncate text-muted-foreground">
-            {stages[stages.length - 1]}
+            {nameOf(last)}
           </span>
         ) : null}
       </div>

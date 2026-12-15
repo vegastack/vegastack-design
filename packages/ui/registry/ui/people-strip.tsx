@@ -1,25 +1,27 @@
-// @vegastack record-overview@0.173.0 sha256-Sf49HoXg7cX/RWe1VvGaebL2Xt53Tg2lSOyBbAtxdhU=
+// @vegastack record-overview@0.173.0 sha256-i6sfiyo6L81aCEM7N236dDF+1+BpBm4hHY7ziPhrIHE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
+import {
+  StrengthBars,
+  strengthLevelFromBand,
+  type StrengthBand,
+} from "@/components/ui/strength-bars";
 
 /* ------------------------------------------------------------------------------------------------
  * PeopleStrip — a record's people as a team (L21, R6, API-51): small cards in a grid that wraps,
  * each with the face, the name, one muted role line, when you last touched base (`RelativeTime`)
- * and one quiet relationship-strength meter — four dots in the ink, lit by strength, drawn like
- * Geist Pixel. Never bars plus a word, never a traffic-light colour (L22): the meter's words are
- * for a screen reader and the tooltip. The section that holds it is titled by whose people they
+ * and the relationship's strength as `StrengthBars` (R16): four signal bars in the ink. Never bars
+ * plus a printed word, never a traffic-light colour (L22): the band's words are for a screen reader
+ * and the hover. The section that holds it is titled by whose people they
  * are ("People at ABC Contractors"). Cards sit on the surface step with its edge (BRD-14, R1), the
  * same separation as the record's other cards. Strongest connection first is the host's order.
  * With nobody, it is one quiet line and a starter (R4), or nothing. Server-safe; a card is a link
  * when it has an `href`.
  * ----------------------------------------------------------------------------------------------*/
-
-/** How strong the connection is: 1 very weak · 2 weak · 3 strong · 4 very strong. */
-export type PeopleStripStrength = 1 | 2 | 3 | 4;
 
 /** One person in `PeopleStrip`. */
 export interface PeopleStripPerson {
@@ -31,8 +33,8 @@ export interface PeopleStripPerson {
   role?: React.ReactNode;
   /** When you last touched base (a call, an email, a visit), on the name's line. @default undefined */
   lastTouch?: Date | string | number;
-  /** The connection's strength; no meter without it. @default undefined */
-  strength?: PeopleStripStrength;
+  /** The connection's strength band (`StrengthBars` via `strengthLevelFromBand`); no bars without it. @default undefined */
+  strength?: StrengthBand;
   /** Their page. @default undefined */
   href?: string;
 }
@@ -51,8 +53,6 @@ export interface PeopleStripProps extends Omit<
   max?: number;
   /** Where "+n more" goes. @default undefined */
   moreHref?: string;
-  /** The strength words, very weak to very strong. @default ["Very weak connection", "Weak connection", "Strong connection", "Very strong connection"] */
-  strengthLabels?: readonly [string, string, string, string];
   /** What a screen reader hears before the last-touch time. @default "Last touch" */
   lastTouchLabel?: string;
   /** The line shown when there is nobody (R4). Without it and `emptyStarter`, nothing renders. @default undefined */
@@ -65,66 +65,20 @@ export interface PeopleStripProps extends Omit<
   now?: number;
 }
 
-const STRENGTH_LABELS = [
-  "Very weak connection",
-  "Weak connection",
-  "Strong connection",
-  "Very strong connection",
-] as const;
-
 /** A person's card: the surface step and its edge (BRD-14), the face top-aligned to the name. */
 const CARD =
   "flex h-full min-w-0 items-start gap-3 rounded-card bg-surface p-3 text-start no-underline";
 
 /**
- * `PeopleStripMeter` — the four-dot strength meter on its own: lit dots in the ink, the rest a
- * faint grid. Name it with `label`.
- *
- * @example
- * <PeopleStripMeter strength={3} label="Strong connection" />
- */
-export function PeopleStripMeter({
-  strength,
-  label,
-  className,
-  ...props
-}: Omit<React.ComponentPropsWithRef<"span">, "children"> & {
-  /** Lit dots, 1–4. */
-  strength: PeopleStripStrength;
-  /** What it means, for a screen reader and the tooltip. */
-  label: string;
-}) {
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      data-slot="people-strip-meter"
-      data-strength={strength}
-      className={cn("inline-flex items-center gap-0.5", className)}
-      {...props}
-    >
-      {[1, 2, 3, 4].map((dot) => (
-        <span
-          key={dot}
-          data-lit={dot <= strength ? "" : undefined}
-          className="size-1 rounded-full bg-foreground/15 data-lit:bg-foreground/70"
-        />
-      ))}
-    </span>
-  );
-}
-
-/**
- * `PeopleStrip` — a record's people as small cards: face, name, role, last touch and one quiet
- * strength meter each, in a grid that wraps.
+ * `PeopleStrip` — a record's people as small cards: face, name, role, last touch and the
+ * strength bars each, in a grid that wraps.
  *
  * @example
  * <RecordOverviewSection title={`People at ${company.name}`} count={people.length}>
  *   <PeopleStrip
  *     people={[
- *       { id: "p", person: { name: "Priya Deshpande", hue: "blue" }, role: "Purchase head", lastTouch: callAt, strength: 4 },
- *       { id: "r", person: { name: "Ravi Joshi", hue: "green" }, role: "Site engineer", strength: 3 },
+ *       { id: "p", person: { name: "Priya Deshpande", hue: "blue" }, role: "Purchase head", lastTouch: callAt, strength: "Very strong" },
+ *       { id: "r", person: { name: "Ravi Joshi", hue: "green" }, role: "Site engineer", strength: "Strong" },
  *     ]}
  *   />
  * </RecordOverviewSection>
@@ -133,7 +87,6 @@ export function PeopleStrip({
   people,
   max = 6,
   moreHref,
-  strengthLabels = STRENGTH_LABELS,
   lastTouchLabel = "Last touch",
   emptyLabel,
   emptyStarter,
@@ -213,10 +166,9 @@ export function PeopleStrip({
                     {entry.role}
                   </span>
                   {entry.strength ? (
-                    <PeopleStripMeter
-                      strength={entry.strength}
-                      label={strengthLabels[entry.strength - 1] ?? ""}
-                      className="shrink-0"
+                    <StrengthBars
+                      level={strengthLevelFromBand(entry.strength)}
+                      band={entry.strength}
                     />
                   ) : null}
                 </span>

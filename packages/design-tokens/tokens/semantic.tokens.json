@@ -407,6 +407,15 @@
     },
     "$description": "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) \u2014 translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
   },
+  "strength-track": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.22
+    },
+    "$description": "R16 (operator 15-12-2026): the empty bars of StrengthBars \u2014 the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
+  },
   "chat-card": {
     "$type": "color",
     "$value": {

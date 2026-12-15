@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "715f965d419a2434631c0ffd099aa477781d345be2655562b463b89d218c4198",
+  "contractSha256": "0f83fe6ebcc8d698f7f0991a96121c7aa82f3fccf9c3d87de05b13e764e600dd",
   "expectedCounts": {
-    "totalRegistryItems": 907,
-    "components": 303,
+    "totalRegistryItems": 908,
+    "components": 304,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -3007,6 +3007,17 @@
         "packages/ui/registry/ui/stage-dot.tsx"
       ],
       "docsSlug": "/docs/components/stage-dot",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "strength-bars",
+      "inventoryClass": "component",
+      "wave": "Core controls",
+      "family": "data-display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/strength-bars.tsx"
+      ],
+      "docsSlug": "/docs/components/strength-bars",
       "contractStatus": "reconciled"
     },
     {
@@ -9687,6 +9698,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/chart-tones.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "stage-color",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/stage-color.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
