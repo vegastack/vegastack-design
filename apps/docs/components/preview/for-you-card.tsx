@@ -245,7 +245,7 @@ function RowMenu({ unread }: { unread: boolean }): ReactNode {
 
 export function forYouCardInbox(): ReactNode {
   return (
-    <Wrapper className="items-stretch justify-start">
+    <Wrapper className="items-stretch justify-start bg-background">
       <div className="h-[34rem] w-full max-w-[26rem] overflow-hidden rounded-card border border-border">
         <Inbox title="Inbox">
           <InboxGroup label="For you">
@@ -313,7 +313,7 @@ function CompactRow({
 
 export function forYouCardCompact(): ReactNode {
   return (
-    <Wrapper className="items-stretch justify-start">
+    <Wrapper className="items-stretch justify-start bg-background">
       <div className="w-full max-w-[26rem] overflow-hidden rounded-card border border-border">
         <Inbox title="Inbox">
           <InboxGroup label="Needs you">
