@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.172.1 sha256-eBOB/rbByBoKawcJBZx/vzLvLfFPK4DyhEW2GhZyWx0=
+// @vegastack route-tabs@0.172.1 sha256-LsYiqwtEbAhVtymqRDzogg+josxmBiAObaHxdHIw4I8=
 
 "use client";
 
@@ -73,6 +73,15 @@ function useCurrentLinkBox(
     return () => observer.disconnect();
   }, [strip, key]);
   return box;
+}
+
+/** The words a node reads as: its text, with icons (elements without text) contributing nothing. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("").trim();
+  if (React.isValidElement<{ children?: React.ReactNode }>(node))
+    return textOf(node.props.children).trim();
+  return "";
 }
 
 /** One tab: a page and how its link reads. */
@@ -419,7 +428,7 @@ export function RouteTabs({
                 variant="ghost"
                 data-slot="route-tabs-fold-trigger"
                 data-fold-trigger=""
-                aria-label={`${label}: ${typeof currentTab.label === "string" ? currentTab.label : ""}`}
+                aria-label={`${label}: ${currentTab["aria-label"] ?? textOf(currentTab.label)}`}
                 className="h-8 max-w-full min-w-0 gap-1 px-2 text-sm font-medium"
               >
                 <span className="min-w-0 truncate">{currentTab.label}</span>
