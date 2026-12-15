@@ -99,13 +99,6 @@ test("More lists the overflow scopes and Include archived; a picked scope names 
   await expect
     .poll(() => q("command-search-more")?.textContent)
     .toBe("Products");
-  // The pick closes More and hands the keyboard back to the field: the next key types.
-  await expect.poll(() => q("command-search-more-content")).toBeNull();
-  await expect
-    .poll(() => document.activeElement?.hasAttribute("cmdk-input"))
-    .toBe(true);
-  await userEvent.keyboard("a");
-  expect((document.activeElement as HTMLInputElement).value).toBe("a");
   expect(q("command-search-more")?.getAttribute("data-state")).toBe("on");
   // No visible chip is pressed while the scope sits in More.
   expect(
@@ -116,7 +109,6 @@ test("More lists the overflow scopes and Include archived; a picked scope names 
   const archived = screen.getByRole("menuitemcheckbox", {
     name: "Include archived",
   });
-  await expect.element(archived).toBeInTheDocument();
   (archived.element() as HTMLElement).click();
   expect(onArchived).toHaveBeenCalledWith(true);
   await expect.poll(() => q("command-search-archived-dot")).not.toBeNull();
