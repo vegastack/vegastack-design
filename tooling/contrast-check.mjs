@@ -158,7 +158,9 @@ const CHART_TOKENS = [
   "chart-muted",
   "chart-unknown",
 ];
-const CATEGORICAL_SURFACES = ["background", "card", "muted"];
+// `surface` too (R17, 15-12-2026): a deal card's stage track and a person card sit on the surface
+// step, and a stage's colour there is a chart or tag hue (`stageColor`).
+const CATEGORICAL_SURFACES = ["background", "card", "muted", "surface"];
 const TAG_HUES = [
   "blue",
   "cyan",

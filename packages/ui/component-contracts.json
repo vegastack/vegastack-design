@@ -12,16 +12,16 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 906,
-    "components": 303,
+    "totalRegistryItems": 908,
+    "components": 304,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 37,
+    "libs": 38,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 25,
+    "Core controls": 26,
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
@@ -59,7 +59,8 @@
       "toggle",
       "toggle-group",
       "stage-dot",
-      "new-button"
+      "new-button",
+      "strength-bars"
     ],
     "Forms/editing": [
       "auto-save-input",
@@ -28664,7 +28665,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["funnel-chart", "funnel-step"]
+              "values": ["funnel-bar", "funnel-chart", "funnel-step"]
             }
           ],
           "cssVariables": []
@@ -50099,11 +50100,12 @@
       "previewModule": "preview-card",
       "registryDependencies": [
         "@vegastack/agent-face",
+        "@vegastack/chart-tones",
         "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/status-icon",
-        "@vegastack/chart-tones"
+        "@vegastack/stage-color",
+        "@vegastack/status-icon"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50325,6 +50327,10 @@
             {
               "name": "data-done",
               "values": [""]
+            },
+            {
+              "name": "data-hue",
+              "values": []
             },
             {
               "name": "data-slot",
@@ -50657,24 +50663,6 @@
           }
         },
         {
-          "name": "PeopleStripStrength",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "PeopleStripMeter",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "PeopleStripMeter forwards its ref to its root element."
-          }
-        },
-        {
           "name": "MoreDetails",
           "kind": "component",
           "source": "packages/ui/registry/ui/more-details.tsx",
@@ -50780,7 +50768,8 @@
         "@vegastack/person-avatar",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/section-header"
+        "@vegastack/section-header",
+        "@vegastack/strength-bars"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50822,23 +50811,6 @@
             {
               "name": "data-slot",
               "values": ["up-next", "up-next-empty", "up-next-see-all"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PeopleStripMeter": {
-          "attributes": [
-            {
-              "name": "data-lit",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["people-strip-meter"]
-            },
-            {
-              "name": "data-strength",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -54704,7 +54676,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/status-icon",
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.41.0",
@@ -61645,7 +61617,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/stage-dot",
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
@@ -61669,6 +61641,158 @@
             {
               "name": "data-slot",
               "values": ["stage-dot"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "strength-bars",
+      "registryType": "registry:ui",
+      "title": "Strength Bars",
+      "summary": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover; strengthLevelFromBand maps the app's bands.",
+      "status": "stable",
+      "since": "0.173.2",
+      "family": "data-display",
+      "wave": "Core controls",
+      "sourceFiles": ["packages/ui/registry/ui/strength-bars.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StrengthBars",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "supported",
+            "rationale": "Props spread onto the host span; React 19 ref-as-prop."
+          }
+        },
+        {
+          "name": "StrengthBarsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "strengthBarsVariants",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "strengthLevelFromBand",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StrengthBand",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StrengthLevel",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/strength-bars.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local variant axis."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "default"],
+            "default": "default"
+          }
+        ]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "empty"],
+          "evidence": "packages/ui/registry/ui/strength-bars.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "packages/ui/registry/ui/strength-bars.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/strength-bars.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Shrinks with its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/strength-bars",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "class-variance-authority@^0.7.1",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "strength-bars",
+      "dataAttributes": {
+        "StrengthBars": {
+          "attributes": [
+            {
+              "name": "data-filled",
+              "values": [""]
+            },
+            {
+              "name": "data-level",
+              "values": []
+            },
+            {
+              "name": "data-size",
+              "values": ["default"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["strength-bars"]
             }
           ],
           "cssVariables": []
@@ -65201,33 +65325,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "StrengthLevel",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/interaction-summary.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "StrengthMeter",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/interaction-summary.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "StrengthMeterProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/interaction-summary.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -65296,7 +65393,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/tooltip"
+        "@vegastack/strength-bars"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -65313,23 +65410,6 @@
       },
       "previewModule": "interaction-summary",
       "dataAttributes": {
-        "StrengthMeter": {
-          "attributes": [
-            {
-              "name": "data-filled",
-              "values": [""]
-            },
-            {
-              "name": "data-level",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["strength-meter"]
-            }
-          ],
-          "cssVariables": []
-        },
         "InteractionTiles": {
           "attributes": [
             {
@@ -66133,11 +66213,11 @@
       "docsSlug": "/docs/components/status-picker",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chip",
         "@vegastack/command",
         "@vegastack/editable-cell",
         "@vegastack/popover",
         "@vegastack/record-chip",
+        "@vegastack/stage-color",
         "@vegastack/status-icon"
       ],
       "npmDependencies": [
@@ -75752,6 +75832,160 @@
         "preview": "exempt",
         "vrt": "exempt"
       }
+    },
+    {
+      "name": "stage-color",
+      "registryType": "registry:lib",
+      "title": "Stage Color",
+      "summary": "A pipeline stage's one colour (R17): won the check ink, lost muted, a configured tag hue itself, else the calm categorical chart palette by the stage's place.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/stage-color.ts"],
+      "publicSymbols": [
+        {
+          "name": "STAGE_FILL",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "STAGE_INK",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "STAGE_PALETTE",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "stageColor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "stageHueColor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageColor",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageHue",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageInput",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StageOutcome",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StagePaletteHue",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/stage-color.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A pure module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/chip"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure functions and constants; no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM. Colour is never the only signal: charts keep labels, legends and the table view."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns token references; renders nothing."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "since": "0.173.2"
     },
     {
       "name": "chart-format",

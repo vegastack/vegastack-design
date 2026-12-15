@@ -2482,6 +2482,24 @@ title, an outlined kind badge and "Made by" the agent in the header, the actions
 right, and once answered one muted settled line with a check or a cross. Work, memory saves,
 answered asks and errors are flat lines in the column.
 
+**A pipeline stage keeps one colour everywhere (COL-30 amended, R17; operator 15-12-2026: "see that
+consistent deal stage colour is being used and shown everywhere throughout without missing").**
+`stageColor(stage, { stages, index })` (`@/lib/stage-color`) is the one source: a won stage is the
+`check` ink, a lost one muted, a configured tag hue itself, and anything else the calm categorical
+chart palette by the stage's place (chart 1, 2, 7, 3, 8, 4). The same colour marks the stage on the
+deal card's track (`MiniStages`: passed stages softer, the current one strongest, the ones ahead a
+faint `state-tile` track), on its `StageDot` in chips, board lanes and list cells, on its glyph in
+the stage picker and the deal header (`StatusIcon` `hue`) and on its Analytics series. Never neutral
+for a stage; the stage's name stays in the ink. The categorical hues are gated at 3:1 on the page,
+card, muted and surface steps.
+
+**Relationship strength is signal bars (R16; operator 15-12-2026: "signals for people can be shown in
+mobile network signal bars kind of type … that's more evident").** One `StrengthBars` mark: four
+ascending bars, `level` 0–4 filled in the ink and the rest a faint `state-tile` track, named in words
+for a screen reader and the hover ("Strong · last touch 1d ago"), never a printed word and never a
+traffic-light colour. `strengthLevelFromBand` maps the app's bands once for web and phone (none 0,
+Very weak 1, Weak 2, Moderate 3, Strong and Very strong 4). It is the only strength display.
+
 **Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
 cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
 `ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the

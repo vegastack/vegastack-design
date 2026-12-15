@@ -9,6 +9,7 @@ import {
   type StatusOption,
   type StatusPickerGroup,
 } from "@/components/ui/status-picker";
+import { stageColor, type StageInput } from "@/lib/stage-color";
 
 const GROUPS: StatusPickerGroup[] = [
   { key: "triage", label: "Triage" },
@@ -41,6 +42,46 @@ const STATUSES: StatusOption[] = [
     disabled: "Needs an existing task",
   },
 ];
+
+/** A deal pipeline: Proposal configured purple, the open stages by place, Won check, Lost muted. */
+const PIPELINE = [
+  { id: "lead", name: "Lead" },
+  { id: "qualified", name: "Qualified" },
+  { id: "proposal", name: "Proposal", hue: "purple" },
+  { id: "negotiation", name: "Negotiation" },
+  { id: "won", name: "Won", outcome: "won" },
+  { id: "lost", name: "Lost", outcome: "lost" },
+] satisfies StageInput[];
+
+/** Every deal stage as a status option, each in its one colour (R17) through `stageColor`. */
+const DEAL_STAGES: StatusOption[] = PIPELINE.map((stage) => ({
+  id: stage.id,
+  label: stage.name,
+  group: ("outcome" in stage && stage.outcome) || "open",
+  hue: stageColor(stage, { stages: PIPELINE }).hue,
+}));
+
+const DEAL_GROUPS: StatusPickerGroup[] = [
+  { key: "open", label: "Open" },
+  { key: "won", label: "Won" },
+  { key: "lost", label: "Lost" },
+];
+
+/** The deal stage picker: each stage's glyph in the stage's colour, the same as its board lane. */
+export function statusPickerDeal(): ReactNode {
+  const [value, setValue] = React.useState<string | null>("proposal");
+  return (
+    <Wrapper>
+      <StatusPicker
+        options={DEAL_STAGES}
+        groups={DEAL_GROUPS}
+        value={value}
+        onValueChange={setValue}
+        recordLabel="ABC – Metro Depot"
+      />
+    </Wrapper>
+  );
+}
 
 /** The property chip: the status's glyph and name, a grouped, searchable list on click. */
 export function statusPicker(): ReactNode {
@@ -141,16 +182,8 @@ export function statusChip(): ReactNode {
       <div className="flex flex-wrap items-center gap-2">
         <StatusChip variant="chip" status={STATUSES[3]!} />
         <StatusChip variant="chip" size="sm" status={STATUSES[4]!} />
-        <StatusChip
-          variant="chip"
-          size="sm"
-          status={{ group: "won", label: "Won", hue: "green" }}
-        />
-        <StatusChip
-          variant="chip"
-          size="sm"
-          status={{ group: "lost", label: "Lost" }}
-        />
+        <StatusChip variant="chip" size="sm" status={DEAL_STAGES[4]!} />
+        <StatusChip variant="chip" size="sm" status={DEAL_STAGES[5]!} />
       </div>
     </Wrapper>
   );

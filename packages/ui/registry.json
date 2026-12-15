@@ -2700,6 +2700,27 @@
       }
     },
     {
+      "name": "stage-color",
+      "type": "registry:lib",
+      "title": "Stage Color",
+      "description": "A pipeline stage's one colour (R17): stageColor(stage, { stages, index }) gives won the check ink, lost muted, a configured tag hue itself, and anything else the calm categorical chart palette by the stage's place, as a hue for StageDot and StatusIcon, a fill class for a track, a glyph ink and a CSS colour for a chart series.",
+      "categories": ["data"],
+      "dependencies": [],
+      "registryDependencies": ["@vegastack/chip"],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/stage-color.ts",
+          "type": "registry:lib",
+          "target": "@lib/stage-color.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.173.2",
+        "whenToUse": "Colouring a deal or pipeline stage anywhere: track, dot, chip, board column, list cell, picker, header or chart series.",
+        "whenNotToUse": "A status with no pipeline (StatusIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone)."
+      }
+    },
+    {
       "name": "chart-format",
       "type": "registry:lib",
       "title": "Chart Format",
@@ -15505,12 +15526,12 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chip",
         "@vegastack/command",
         "@vegastack/editable-cell",
         "@vegastack/popover",
         "@vegastack/record-chip",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -15889,7 +15910,8 @@
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/status-icon",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -15980,7 +16002,7 @@
       "name": "record-overview",
       "type": "registry:ui",
       "title": "Record Overview",
-      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with their StrengthBars) and MoreDetails (the side panel's essentials and its fold).",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -15992,7 +16014,8 @@
         "@vegastack/person-avatar",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/section-header"
+        "@vegastack/section-header",
+        "@vegastack/strength-bars"
       ],
       "files": [
         {
@@ -16686,7 +16709,7 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "files": [
         {
           "path": "packages/ui/registry/ui/status-icon.tsx",
@@ -16710,7 +16733,7 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/chip"],
+      "registryDependencies": ["@vegastack/stage-color"],
       "files": [
         {
           "path": "packages/ui/registry/ui/stage-dot.tsx",
@@ -16722,6 +16745,31 @@
         "whenToUse": "Marking a deal stage or an option's colour beside its name.",
         "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
         "version": "0.166.1"
+      }
+    },
+    {
+      "name": "strength-bars",
+      "type": "registry:ui",
+      "title": "Strength Bars",
+      "description": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover (\"Strong · last touch 1d ago\"); strengthLevelFromBand maps the app's bands.",
+      "categories": ["data-display"],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/strength-bars.tsx",
+          "type": "registry:ui",
+          "target": "@ui/strength-bars.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers.",
+        "whenNotToUse": "A value against a limit (Meter), progress (Progress), or a score that is not a relationship.",
+        "version": "0.173.2"
       }
     },
     {
@@ -22676,7 +22724,7 @@
       "name": "interaction-summary",
       "type": "registry:ui",
       "title": "Interaction Summary",
-      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
+      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and their StrengthBars.",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -22689,7 +22737,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/tooltip"
+        "@vegastack/strength-bars"
       ],
       "files": [
         {

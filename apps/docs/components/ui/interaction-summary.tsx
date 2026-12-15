@@ -1,4 +1,4 @@
-// @vegastack interaction-summary@0.173.1 sha256-SZHzhv841M2+9lazJH0i0GXOuAZIGMyH4Mowc91WTTc=
+// @vegastack interaction-summary@0.173.1 sha256-VGHkhep1ECcfhf/WPqT6fj99wYFLXb9zRKj0tAWESSk=
 
 "use client";
 
@@ -17,21 +17,18 @@ import {
   StatValue,
 } from "@/components/ui/stat";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  StrengthBars,
+  strengthLevelFromBand,
+  type StrengthBand,
+} from "@/components/ui/strength-bars";
 
 /* ---
 `InteractionSummary` is how a company, contact, lead or deal has been in touch, from what the
 reader can open: `InteractionTiles` (First interaction, Last interaction, Next activity),
 `InteractionCounts` (Interactions (90 days), then a count per activity type), `ConnectionsList` (the
-teammates, the strongest first, each with a `StrengthMeter`). The parts draw what they are given;
+teammates, the strongest first, each with its `StrengthBars`). The parts draw what they are given;
 the host counts. Opening a page is not an interaction.
 --- */
-
-/** A strength band, 1 (Very weak) to 5 (Very strong). */
-export type StrengthLevel = 1 | 2 | 3 | 4 | 5;
 
 /** The words of the summary's parts. */
 export interface InteractionSummaryLabels {
@@ -53,10 +50,6 @@ export interface InteractionSummaryLabels {
   interactions: (count: number) => string;
   /** No connections yet. @default "No interactions yet" */
   empty: string;
-  /** The meter's name. @default "Strength" */
-  strength: string;
-  /** The five bands, weakest first. @default Very weak · Weak · Medium · Strong · Very strong */
-  levels: readonly [string, string, string, string, string];
 }
 
 const DEFAULT_LABELS: InteractionSummaryLabels = {
@@ -69,86 +62,12 @@ const DEFAULT_LABELS: InteractionSummaryLabels = {
   strongest: "Strongest connection",
   interactions: (n) => `${n} ${n === 1 ? "interaction" : "interactions"}`,
   empty: "No interactions yet",
-  strength: "Strength",
-  levels: ["Very weak", "Weak", "Medium", "Strong", "Very strong"],
 };
 
 const labelsOf = (labels?: Partial<InteractionSummaryLabels>) => ({
   ...DEFAULT_LABELS,
   ...labels,
 });
-
-/* ------------------------------------------------------------------------------------------------
- * StrengthMeter
- * ----------------------------------------------------------------------------------------------*/
-
-/** Props accepted by `StrengthMeter`. */
-export interface StrengthMeterProps {
-  /** The band, 1 (Very weak) to 5 (Very strong). */
-  level: StrengthLevel;
-  /** The component's words (`strength`, `levels`). @default English */
-  labels?: Partial<Pick<InteractionSummaryLabels, "strength" | "levels">>;
-  /** Classes for the meter. @default undefined */
-  className?: string;
-}
-
-/**
- * `StrengthMeter` — five rising 3px bars, `level` of them filled; a `meter` whose value reads
- * Very weak → Very strong, the word in a tooltip on hover, keyboard focus or a tap.
- *
- * @example
- * <StrengthMeter level={4} />
- */
-export function StrengthMeter({
-  level,
-  labels: labelsProp,
-  className,
-}: StrengthMeterProps) {
-  const labels = labelsOf(labelsProp);
-  const word = labels.levels[level - 1] ?? labels.levels[0];
-  const [open, setOpen] = React.useState(false);
-  return (
-    <Tooltip open={open} onOpenChange={setOpen}>
-      <TooltipTrigger
-        render={
-          <span
-            // A tab stop so the word is reachable by keyboard; a tap shows it on touch.
-            tabIndex={0}
-            onClick={() => setOpen((was) => !was)}
-            role="meter"
-            aria-label={labels.strength}
-            aria-valuemin={1}
-            aria-valuemax={5}
-            aria-valuenow={level}
-            aria-valuetext={word}
-            data-slot="strength-meter"
-            data-level={level}
-            className={cn(
-              "relative inline-flex h-3 shrink-0 items-end gap-0.5 rounded-mark before:absolute before:-inset-x-2 before:-inset-y-1.5 before:content-['']",
-              className,
-            )}
-          />
-        }
-      >
-        {BAR_HEIGHTS.map((height, index) => (
-          <span
-            key={index}
-            aria-hidden
-            data-filled={index < level ? "" : undefined}
-            className={cn(
-              "w-0.75 rounded-full",
-              height,
-              index < level ? "bg-foreground" : "bg-muted",
-            )}
-          />
-        ))}
-      </TooltipTrigger>
-      <TooltipContent>{word}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-const BAR_HEIGHTS = ["h-1", "h-1.5", "h-2", "h-2.5", "h-3"] as const;
 
 /* ------------------------------------------------------------------------------------------------
  * InteractionTiles
@@ -316,8 +235,8 @@ export interface Connection {
   count: number;
   /** Their last touch. */
   lastAt: Date | string;
-  /** Their strength band. */
-  strength: StrengthLevel;
+  /** Their strength band, drawn as `StrengthBars` (`strengthLevelFromBand`). */
+  strength: StrengthBand;
 }
 
 /** Props accepted by `ConnectionsList`. */
@@ -335,7 +254,7 @@ export interface ConnectionsListProps {
 /**
  * `ConnectionsList` — "Connections": one row per teammate, the strongest first — avatar, name,
  * "12 interactions · 3d ago" (the first leads with "Strongest connection · ") and a
- * `StrengthMeter`. With none, "No interactions yet".
+ * `StrengthBars`. With none, "No interactions yet".
  *
  * @example
  * <ConnectionsList connections={connections} />
@@ -386,7 +305,10 @@ export function ConnectionsList({
                   />
                 </span>
               </span>
-              <StrengthMeter level={connection.strength} labels={labels} />
+              <StrengthBars
+                level={strengthLevelFromBand(connection.strength)}
+                band={connection.strength}
+              />
             </li>
           ))}
         </ul>

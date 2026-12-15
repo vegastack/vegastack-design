@@ -106,6 +106,7 @@ export * from "./table";
 export * from "./priority-icon";
 export * from "./status-icon";
 export * from "./stage-dot";
+export * from "./strength-bars";
 export * from "./truncated-text";
 export * from "./copy-button";
 export * from "./shell-assistant";

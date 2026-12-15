@@ -5,38 +5,40 @@ import { Wrapper } from "./wrapper";
 import { Badge } from "@/components/ui/badge";
 import type { ChipHue } from "@/components/ui/chip";
 import { StageDot } from "@/components/ui/stage-dot";
+import { stageColor, type StageInput } from "@/lib/stage-color";
 
-const STAGES: { label: string; hue: ChipHue }[] = [
-  { label: "Enquiry", hue: "gray" },
-  { label: "Qualified", hue: "blue" },
-  { label: "Proposal", hue: "purple" },
-  { label: "Negotiation", hue: "orange" },
-  { label: "Won", hue: "green" },
-  { label: "No decision", hue: "gray" },
-];
+/** A deal pipeline: Enquiry configured gray, Proposal purple; the rest take the palette by place. */
+const STAGES = [
+  { name: "Enquiry", hue: "gray" },
+  { name: "Qualified" },
+  { name: "Proposal", hue: "purple" },
+  { name: "Negotiation" },
+  { name: "Won", outcome: "won" },
+  { name: "Lost", outcome: "lost" },
+] satisfies StageInput[];
 
-/** A stage in a list: the dot beside its name. */
+/** A stage in a list: the dot in `stageColor`'s colour beside its name, which stays ink. */
 export function stageDot(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-2">
       {STAGES.map((stage) => (
-        <span key={stage.label} className="flex items-center gap-2 text-sm">
-          <StageDot hue={stage.hue} />
-          {stage.label}
+        <span key={stage.name} className="flex items-center gap-2 text-sm">
+          <StageDot hue={stageColor(stage, { stages: STAGES }).hue} />
+          {stage.name}
         </span>
       ))}
     </Wrapper>
   );
 }
 
-/** The outlined stage badge: `Badge variant="outline"` with a `StageDot` inside. */
+/** The outlined stage chip: `Badge variant="outline"` with the stage's `StageDot` inside. */
 export function stageDotBadge(): ReactNode {
   return (
     <Wrapper>
-      {STAGES.slice(0, 4).map((stage) => (
-        <Badge key={stage.label} variant="outline">
-          <StageDot hue={stage.hue} />
-          {stage.label}
+      {STAGES.map((stage) => (
+        <Badge key={stage.name} variant="outline">
+          <StageDot hue={stageColor(stage, { stages: STAGES }).hue} />
+          {stage.name}
         </Badge>
       ))}
     </Wrapper>

@@ -15,6 +15,7 @@ import { ContactMenu } from "@/components/ui/contact-menu";
 import { ContactValue } from "@/components/ui/contact-value";
 import { MembersStack } from "@/components/ui/members-stack";
 import { MiniStages } from "@/components/ui/mini-stages";
+import type { StageInput } from "@/lib/stage-color";
 import {
   MoreDetails,
   type MoreDetailsField,
@@ -103,7 +104,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: PRIYA,
     role: "Purchase head",
     lastTouch: at(-2, 16),
-    strength: 4,
+    strength: "Very strong",
     href: "#priya",
   },
   {
@@ -111,7 +112,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: RAVI,
     role: "Site engineer",
     lastTouch: at(-4, 12),
-    strength: 3,
+    strength: "Strong",
     href: "#ravi",
   },
   {
@@ -119,7 +120,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: { name: "Kiran Patil", hue: "orange" },
     role: "Architect",
     lastTouch: at(-12, 15),
-    strength: 2,
+    strength: "Moderate",
     href: "#kiran",
   },
   {
@@ -127,7 +128,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: { name: "Nitin Shah", hue: "purple" },
     role: "Director",
     lastTouch: at(-41, 11),
-    strength: 1,
+    strength: "Weak",
     href: "#nitin",
   },
 ];
@@ -281,7 +282,14 @@ function CompanyBrief() {
   );
 }
 
-const STAGES = ["Lead", "Qualified", "Quote", "Negotiation", "Won"];
+/** The deal pipeline: each stage in its one colour (R17) — Quote configured purple, Won the check ink. */
+const STAGES = [
+  { name: "Lead" },
+  { name: "Qualified" },
+  { name: "Quote", hue: "purple" },
+  { name: "Negotiation" },
+  { name: "Won", outcome: "won" },
+] satisfies StageInput[];
 
 function DealCard({
   title,
@@ -307,7 +315,7 @@ function DealCard({
           className="px-0"
           stages={STAGES}
           current={current}
-          label={`${STAGES[current]}, stage ${current + 1} of ${STAGES.length}`}
+          label={`${STAGES[current]!.name}, stage ${current + 1} of ${STAGES.length}`}
         />
       }
     />
@@ -731,14 +739,14 @@ export function peopleStrip(): ReactNode {
       person: { name: "Deepak Kulkarni", hue: "cyan" },
       role: "Director",
       lastTouch: at(-20, 12),
-      strength: 2,
+      strength: "Moderate",
     },
     {
       id: "kunal",
       person: { name: "Kunal Pawar" },
       role: "Accounts",
       lastTouch: at(-60, 10),
-      strength: 1,
+      strength: "Weak",
     },
     {
       id: "meera",

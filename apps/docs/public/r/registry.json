@@ -3045,6 +3045,32 @@
       }
     },
     {
+      "name": "stage-color",
+      "type": "registry:lib",
+      "title": "Stage Color",
+      "description": "A pipeline stage's one colour (R17): stageColor(stage, { stages, index }) gives won the check ink, lost muted, a configured tag hue itself, and anything else the calm categorical chart palette by the stage's place, as a hue for StageDot and StatusIcon, a fill class for a track, a glyph ink and a CSS colour for a chart series.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/chip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/stage-color.ts",
+          "type": "registry:lib",
+          "target": "@lib/stage-color.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.173.2",
+        "whenToUse": "Colouring a deal or pipeline stage anywhere: track, dot, chip, board column, list cell, picker, header or chart series.",
+        "whenNotToUse": "A status with no pipeline (StatusIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone).",
+        "integrity": "sha256-v38T+3nUiOirQJqV01LoawYJfP3kVLL/HjK9sGMO+L4="
+      }
+    },
+    {
       "name": "chart-format",
       "type": "registry:lib",
       "title": "Chart Format",
@@ -18970,12 +18996,12 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chip",
         "@vegastack/command",
         "@vegastack/editable-cell",
         "@vegastack/popover",
         "@vegastack/record-chip",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -18988,7 +19014,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-ULuhb1eiE0WMrnqzLqW2x7eQXeScPTy0A0lc8p6MMm8="
+        "integrity": "sha256-s4pRBp+nwNQnuBOxRffPX5fg2FHdqnfqpjkH9AE3v0Y="
       }
     },
     {
@@ -19401,7 +19427,8 @@
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/status-icon",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -19454,7 +19481,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-aCzFpeQ2VfMcNDhCGZgusaSFEY278YXALiCi3TnnL2M="
+        "integrity": "sha256-KUR3SB5h+jR6WJFMg2naXqTjKNcCSpek7OIPpjGEGws="
       }
     },
     {
@@ -19496,7 +19523,7 @@
       "name": "record-overview",
       "type": "registry:ui",
       "title": "Record Overview",
-      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with their StrengthBars) and MoreDetails (the side panel's essentials and its fold).",
       "categories": [
         "display"
       ],
@@ -19510,7 +19537,8 @@
         "@vegastack/person-avatar",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/section-header"
+        "@vegastack/section-header",
+        "@vegastack/strength-bars"
       ],
       "files": [
         {
@@ -19538,7 +19566,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q="
+        "integrity": "sha256-ZIPQkAELnLCHcPNWXRtKxdLd+KVsw39S+u6tROc6QK0="
       }
     },
     {
@@ -20028,7 +20056,7 @@
         "version": "0.166.1",
         "whenToUse": "Steps people pass through: invited, joined, active.",
         "whenNotToUse": "Parts of one whole (a donut or stacked bar).",
-        "integrity": "sha256-1KXehZiOP3k0vZ9GnnBOrd2pf5ITF/S84tiUvNLGsfI="
+        "integrity": "sha256-Qzk3xhk2PwKtjLJCeN6N/2UhU1grElSnuQ91LJkhCWo="
       }
     },
     {
@@ -20290,7 +20318,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/chip"
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -20303,7 +20331,7 @@
         "whenToUse": "Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour.",
         "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).",
         "version": "0.166.1",
-        "integrity": "sha256-QzRa2yPR8MIF5TVvtDIDlZg9Wa/JMmsm54McClA+TwI="
+        "integrity": "sha256-arK9IrokIgUzi9li9YZQwcwZMK7ru55TC6Jks9KxMHI="
       }
     },
     {
@@ -20319,7 +20347,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/chip"
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -20332,7 +20360,35 @@
         "whenToUse": "Marking a deal stage or an option's colour beside its name.",
         "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
         "version": "0.166.1",
-        "integrity": "sha256-p9WGI3Qm9Klf+gOO7kIxRBq9OKayLOQhDsQUzc2hHB0="
+        "integrity": "sha256-PRdQ4nY5omO/iGvSBRXAC/isX876wjcyybxFSkP6njs="
+      }
+    },
+    {
+      "name": "strength-bars",
+      "type": "registry:ui",
+      "title": "Strength Bars",
+      "description": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover (\"Strong · last touch 1d ago\"); strengthLevelFromBand maps the app's bands.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/strength-bars.tsx",
+          "type": "registry:ui",
+          "target": "@ui/strength-bars.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers.",
+        "whenNotToUse": "A value against a limit (Meter), progress (Progress), or a score that is not a relationship.",
+        "version": "0.173.2",
+        "integrity": "sha256-P1LDrT820VPQ6ww153s46dNvb4A+8uRyPTYVIWPT12I="
       }
     },
     {
@@ -27298,7 +27354,7 @@
       "name": "interaction-summary",
       "type": "registry:ui",
       "title": "Interaction Summary",
-      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
+      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and their StrengthBars.",
       "categories": [
         "display"
       ],
@@ -27313,7 +27369,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/tooltip"
+        "@vegastack/strength-bars"
       ],
       "files": [
         {
@@ -27326,7 +27382,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.173.1",
-        "integrity": "sha256-SZHzhv841M2+9lazJH0i0GXOuAZIGMyH4Mowc91WTTc="
+        "integrity": "sha256-VGHkhep1ECcfhf/WPqT6fj99wYFLXb9zRKj0tAWESSk="
       }
     },
     {
