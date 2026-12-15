@@ -1,0 +1,104 @@
+---
+title: Record Files
+description: One files section for any record — list or grid, upload by drop, paste or button, Remove with Undo, open in the viewer.
+audience: public
+registry: record-files
+status: stable
+since: 0.174.0
+a11y: named upload button; drop and paste announced; Undo in a toast
+preview: recordFiles
+---
+
+## Install
+
+<InstallSteps name="record-files" />
+
+## Usage
+
+```tsx
+import { RecordFiles } from "@/components/ui/record-files";
+
+<RecordFiles
+  files={files}
+  uploads={uploads}
+  onUpload={startUploads}
+  onCancelUpload={cancelUpload}
+  onRetryUpload={retryUpload}
+  onRemove={(file) => removeAttachment(file.id)}
+  canEdit={canEdit}
+/>;
+```
+
+A task's attachments, a company's or deal's files, a table row's, a page's, a product's and a
+project's Files tab are one part. It draws the files you pass — 44px rows in the list view, record
+cards in the grid view — with the uploads in flight above them, skeleton rows while `files` is
+`null` and the failed load with Try again. Files come in by drop, by paste while focus is inside, or
+by Upload; they leave by Remove, which hides the row at once and offers Undo for ten seconds before
+`onRemove` runs. A file with `file` opens the viewer, paging through the section; one with `href`
+opens where it points. Download is offered for every file with a `downloadHref`.
+
+<ComponentPreview
+  name="recordFiles"
+  file="components/preview/record-files.tsx"
+/>
+
+## Scope
+
+- Owns: the list and grid, the upload surface (drop, paste, picker), progress rows, Remove with
+  Undo, opening the viewer, the empty, loading and failed states.
+- Does not own: uploading, storage or permissions — `onUpload` hands you the files, `uploads`
+  feeds progress back, `canEdit` says what the person may do.
+- Compose with: a `RecordAside` section or a record tab around it (`toolbar={false}` and
+  `uploadRef` when the section header carries its own +), your own `actions` beside Upload ("Add
+  from Library").
+
+## Examples
+
+### States
+
+<ComponentPreview
+  name="recordFilesStates"
+  file="components/preview/record-files.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-files.tsx"
+  name="RecordFilesProps"
+/>
+
+### RecordFile
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-files.tsx"
+  name="RecordFile"
+/>
+
+### RecordFileUpload
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-files.tsx"
+  name="RecordFileUpload"
+/>
+
+## Accessibility
+
+- Upload is a named button; a drop or paste is announced through the section's polite region,
+  with the reason for any file refused.
+- Each file opens through one button named "Open {name}"; its ⋯ menu is "Actions for {name}".
+- Remove's Undo is a toast button; the removal commits only when the toast closes.
+
+| Key                                         | Action                            |
+| ------------------------------------------- | --------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd>         | Open a file; choose an action     |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>V</kbd> | Paste files while focus is inside |
+
+<StatesTested name="record-files" />
+
+## Do / Don't
+
+<DoDont
+  do="Use RecordFiles for every record's files, with the host's own actions in each file's menu."
+  dont="Build another files section with its own rows, empty state and remove flow."
+/>

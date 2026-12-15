@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "fa7c751806d9b78e4e0aaf6c822784669faf8985255baede539790f7ab953f57",
+  "contractSha256": "f3cf4313504f0d8b07c2d93008bb33e47a8d9368dfeb51603346193466975931",
   "inventory": {
-    "expected": 891,
-    "actual": 893,
-    "unique": 893
+    "expected": 895,
+    "actual": 897,
+    "unique": 897
   },
   "classes": {
-    "components": 289,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -47,8 +47,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 48,
-      "actual": 48,
+      "expected": 49,
+      "actual": 49,
       "members": [
         "accent",
         "activity-type-chips",
@@ -91,6 +91,7 @@
         "sortable-list",
         "space-picker",
         "status-group-editor",
+        "status-picker",
         "suggestion-chip",
         "tag-group",
         "task-inline",
@@ -168,8 +169,8 @@
       ]
     },
     "Data display": {
-      "expected": 78,
-      "actual": 78,
+      "expected": 79,
+      "actual": 79,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -234,6 +235,7 @@
         "reactions",
         "recent-strip",
         "record-aside",
+        "record-files",
         "record-header",
         "record-list",
         "sort-menu",
@@ -285,8 +287,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 63,
-      "actual": 63,
+      "expected": 65,
+      "actual": 65,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -326,11 +328,13 @@
         "marker",
         "memory-group",
         "message",
+        "message-media",
         "message-parts",
         "message-scroller",
         "model-effort-menu",
         "plan-card",
         "questionnaire",
+        "record-card",
         "request-status-chip",
         "resource-pill",
         "review-block",
@@ -939,7 +943,7 @@
       ]
     }
   },
-  "componentRoutes": 282,
+  "componentRoutes": 286,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

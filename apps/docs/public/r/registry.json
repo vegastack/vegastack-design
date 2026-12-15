@@ -18915,6 +18915,155 @@
       }
     },
     {
+      "name": "status-picker",
+      "type": "registry:ui",
+      "title": "Status Picker",
+      "description": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/command",
+        "@vegastack/editable-cell",
+        "@vegastack/popover",
+        "@vegastack/record-chip",
+        "@vegastack/status-icon"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/status-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/status-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
+        "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
+        "version": "0.173.0",
+        "integrity": "sha256-jE8LuMgcP0Qa5cXX89rVlZTji16e1nYcrzlb/unNH2o="
+      }
+    },
+    {
+      "name": "record-files",
+      "type": "registry:ui",
+      "title": "Record Files",
+      "description": "One files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the file viewer, and the quiet No files yet line.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/data-table-parts",
+        "@vegastack/dropzone",
+        "@vegastack/file-card",
+        "@vegastack/file-kind",
+        "@vegastack/file-viewer",
+        "@vegastack/list-error",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/toast",
+        "@vegastack/toggle-group",
+        "@vegastack/use-file-drop"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-files.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-files.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
+        "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
+        "version": "0.173.0",
+        "integrity": "sha256-GYUXmBIzsQivNRYkH0cMCzKQHQksrfHDoQpskC2xf9c="
+      }
+    },
+    {
+      "name": "message-media",
+      "type": "registry:ui",
+      "title": "Message Media",
+      "description": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/file-kind",
+        "@vegastack/file-preview",
+        "@vegastack/file-viewer",
+        "@vegastack/image",
+        "@vegastack/skeleton",
+        "@vegastack/tile-overlay",
+        "@vegastack/video-player"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/message-media.tsx",
+          "type": "registry:ui",
+          "target": "@ui/message-media.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Images, videos, recording frames and files an agent made or looked at, drawn in the message from its AI SDK file parts.",
+        "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (ChatComposer), a link to a record (RecordCard).",
+        "version": "0.173.0",
+        "integrity": "sha256-eKes7K1ZR3WTYVfYA/umnfJj2Pum4uRFgqtTGpEVCsc="
+      }
+    },
+    {
+      "name": "record-card",
+      "type": "registry:ui",
+      "title": "Record Card",
+      "description": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/skeleton",
+        "@vegastack/status-picker"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
+        "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
+        "version": "0.173.0",
+        "integrity": "sha256-kWNvNuvzEj8ji1TiGRs3krZ6483Q1CinyeDExHa8d90="
+      }
+    },
+    {
       "name": "relative-time",
       "type": "registry:ui",
       "title": "Dates & Times",
@@ -18942,7 +19091,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.1",
-        "integrity": "sha256-1R244bZHU+Bi6Ch0wvRXyHAhDjHhpqtMSCoUNX5ksaM="
+        "integrity": "sha256-0R9W9xNr6oFKFG5xyny1ld/ESTlkbRzqtCOiLV38Obs="
       }
     },
     {

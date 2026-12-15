@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 891,
-    "components": 289,
+    "totalRegistryItems": 895,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -22,13 +22,13 @@
   },
   "expectedWaveCounts": {
     "Core controls": 24,
-    "Forms/editing": 48,
+    "Forms/editing": 49,
     "Navigation/layout": 27,
     "Overlays": 28,
-    "Data display": 78,
+    "Data display": 79,
     "Content/marketing": 14,
     "Shared internals": 7,
-    "AI/chat": 63,
+    "AI/chat": 65,
     "Hooks": 17,
     "Block": 15,
     "Animated icons": 467
@@ -108,7 +108,8 @@
       "email-input",
       "domain-input",
       "multi-value-field",
-      "address-input"
+      "address-input",
+      "status-picker"
     ],
     "Navigation/layout": [
       "accordion",
@@ -247,7 +248,8 @@
       "interaction-summary",
       "confirm-row",
       "contact-menu",
-      "preview-card"
+      "preview-card",
+      "record-files"
     ],
     "Content/marketing": [
       "alert",
@@ -337,7 +339,9 @@
       "draft-block",
       "review-block",
       "svg-block",
-      "side-chat"
+      "side-chat",
+      "message-media",
+      "record-card"
     ],
     "Hooks": [
       "use-announcer",
@@ -46513,6 +46517,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "formatRelativeLadder",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FormatRelativeLadderOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -64616,6 +64638,727 @@
             {
               "name": "data-slot",
               "values": ["person-name-lazy", "person-name-lazy-box"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "status-picker",
+      "registryType": "registry:ui",
+      "title": "Status Picker",
+      "summary": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/status-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StatusChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "StatusChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "statusChipVariants",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusPicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "StatusPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusPickerGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusPickerLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "trigger",
+            "values": ["chip", "inline", "icon"]
+          },
+          {
+            "name": "variant",
+            "values": ["plain", "chip"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "default"]
+          }
+        ],
+        "rationale": "The part's own size axis, in upstream's names."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "closed",
+            "open",
+            "checked",
+            "disabled-reason",
+            "filtered",
+            "empty",
+            "read-only",
+            "unset",
+            "shortcut",
+            "quick-pick"
+          ],
+          "evidence": "packages/ui/registry/ui/status-picker.tsx + packages/ui/registry/ui/status-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/status-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/status-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/status-picker",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/command",
+        "@vegastack/editable-cell",
+        "@vegastack/popover",
+        "@vegastack/record-chip",
+        "@vegastack/status-icon"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/status-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "status-picker",
+      "dataAttributes": {
+        "StatusChip": {
+          "attributes": [
+            {
+              "name": "data-group",
+              "values": []
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["status-chip"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "StatusPicker": {
+          "attributes": [
+            {
+              "name": "data-readonly",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "status-picker",
+                "status-picker-check",
+                "status-picker-item",
+                "status-picker-trigger"
+              ]
+            },
+            {
+              "name": "data-trigger",
+              "values": ["custom"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "record-files",
+      "registryType": "registry:ui",
+      "title": "Record Files",
+      "summary": "One files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the file viewer, and the quiet No files yet line.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "media",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/record-files.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordFiles",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "RecordFilesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFile",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFileUpload",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFilesLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFilesHandle",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "view",
+            "values": ["list", "grid"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "No size axis of its own."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "loading",
+            "failed",
+            "empty",
+            "uploading",
+            "upload-error",
+            "dragging",
+            "removed-undo",
+            "read-only",
+            "list",
+            "grid"
+          ],
+          "evidence": "packages/ui/registry/ui/record-files.tsx + packages/ui/registry/ui/record-files.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/record-files.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/record-files.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/record-files",
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/data-table-parts",
+        "@vegastack/dropzone",
+        "@vegastack/file-card",
+        "@vegastack/file-kind",
+        "@vegastack/file-viewer",
+        "@vegastack/list-error",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/toast",
+        "@vegastack/toggle-group",
+        "@vegastack/use-file-drop"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-files.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "record-files",
+      "dataAttributes": {
+        "RecordFiles": {
+          "attributes": [
+            {
+              "name": "data-dragging",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "record-files",
+                "record-files-drop",
+                "record-files-empty",
+                "record-files-grid",
+                "record-files-list",
+                "record-files-toolbar",
+                "record-files-uploads"
+              ]
+            },
+            {
+              "name": "data-view",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "message-media",
+      "registryType": "registry:ui",
+      "title": "Message Media",
+      "summary": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/message-media.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MessageMedia",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "MessageMediaProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageMediaItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageMediaFrame",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageMediaLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatMediaMoment",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "kind",
+            "values": ["image", "video", "frames", "file"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "No size axis of its own."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "one-image",
+            "two-images",
+            "three-images",
+            "four-images",
+            "more-images",
+            "frames",
+            "video",
+            "file",
+            "pending",
+            "lightbox"
+          ],
+          "evidence": "packages/ui/registry/ui/message-media.tsx + packages/ui/registry/ui/message-media.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/message-media.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/message-media.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/message-media",
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/file-kind",
+        "@vegastack/file-preview",
+        "@vegastack/file-viewer",
+        "@vegastack/image",
+        "@vegastack/skeleton",
+        "@vegastack/tile-overlay",
+        "@vegastack/video-player"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/message-media.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "message-media",
+      "dataAttributes": {
+        "MessageMedia": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["message-media", "message-media-video"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "record-card",
+      "registryType": "registry:ui",
+      "title": "Record Card",
+      "summary": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/record-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "RecordCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "recordCardVariants",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "state",
+            "values": ["ready", "loading", "unavailable"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["default", "compact"]
+          }
+        ],
+        "rationale": "The part's own size axis, in upstream's names."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "ready",
+            "link",
+            "button",
+            "loading",
+            "unavailable",
+            "status"
+          ],
+          "evidence": "packages/ui/registry/ui/record-card.tsx + packages/ui/registry/ui/record-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "link-named-by-title",
+            "keyboard",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/record-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/record-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/record-card",
+      "registryDependencies": [
+        "@vegastack/skeleton",
+        "@vegastack/status-picker"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "record-card",
+      "dataAttributes": {
+        "RecordCard": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["record-card", "record-card-icon", "record-card-meta"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []

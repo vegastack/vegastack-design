@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "fa7c751806d9b78e4e0aaf6c822784669faf8985255baede539790f7ab953f57",
+  "contractSha256": "f3cf4313504f0d8b07c2d93008bb33e47a8d9368dfeb51603346193466975931",
   "expectedCounts": {
-    "totalRegistryItems": 891,
-    "components": 289,
+    "totalRegistryItems": 895,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -3223,6 +3223,50 @@
         "packages/ui/registry/ui/agent-name-lazy.tsx"
       ],
       "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "status-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/status-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/status-picker",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-files",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-files.tsx"
+      ],
+      "docsSlug": "/docs/components/record-files",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "message-media",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/message-media.tsx"
+      ],
+      "docsSlug": "/docs/components/message-media",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-card.tsx"
+      ],
+      "docsSlug": "/docs/components/record-card",
       "contractStatus": "reconciled"
     },
     {

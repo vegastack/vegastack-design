@@ -9,6 +9,7 @@ import {
   DateTime,
   DueLabel,
   RelativeTime,
+  formatRelativeLadder,
   TimeZoneProvider,
   useDateTimeNow,
 } from "./relative-time";
@@ -41,7 +42,7 @@ const ms = (n: number) => NOW + n;
 test("request reference clock server-renders relative content without an absolute fallback", () => {
   const markup = renderToString(
     <TimeZoneProvider timeZone="UTC" referenceNow={NOW}>
-      <RelativeTime date="2026-01-15T10:00:00.000Z" title={false} />
+      <RelativeTime mode="ago" date="2026-01-15T10:00:00.000Z" title={false} />
     </TimeZoneProvider>,
   );
   expect(markup).toContain("2h ago");
@@ -51,7 +52,7 @@ test("request reference clock server-renders relative content without an absolut
 test("without a request clock the server renders a clock-free absolute date, never a placeholder", () => {
   const markup = renderToString(
     <>
-      <RelativeTime date={ms(-1000)} title={false} timeZone="UTC" />
+      <RelativeTime mode="ago" date={ms(-1000)} title={false} timeZone="UTC" />
       <DateTime date={ms(-1000)} title={false} timeZone="UTC" />
       <DateTime
         date={ms(-1000)}
@@ -74,7 +75,12 @@ test("refresh={false} freezes at mount time, not at an old request reference", a
   const stale = Date.now() - 3 * 3_600_000;
   const screen = await render(
     <TimeZoneProvider timeZone="UTC" referenceNow={stale}>
-      <RelativeTime date={Date.now() - 60_000} refresh={false} title={false} />
+      <RelativeTime
+        mode="ago"
+        date={Date.now() - 60_000}
+        refresh={false}
+        title={false}
+      />
     </TimeZoneProvider>,
   );
   await expect.element(screen.getByText("1m ago")).toBeInTheDocument();
@@ -83,6 +89,7 @@ test("refresh={false} freezes at mount time, not at an old request reference", a
 test("a controlled `now` server-renders the relative label with no swap", () => {
   const markup = renderToString(
     <RelativeTime
+      mode="ago"
       date={new Date(ms(-2 * 3_600_000))}
       now={NOW}
       title={false}
@@ -95,7 +102,7 @@ test("a controlled `now` server-renders the relative label with no swap", () => 
 test('renders a past instant as "ago" copy', async () => {
   const date = new Date(ms(-2 * 3_600_000)); // 2 hours before NOW
   const screen = await render(
-    <RelativeTime date={date} now={NOW} title={false} />,
+    <RelativeTime mode="ago" date={date} now={NOW} title={false} />,
   );
   await expect.element(screen.getByText("2h ago")).toBeInTheDocument();
 });
@@ -112,7 +119,12 @@ test("the default is the compact house form, with no periods", async () => {
   ];
   for (const [delta, label] of cases) {
     const screen = await render(
-      <RelativeTime date={new Date(ms(delta))} now={NOW} title={false} />,
+      <RelativeTime
+        mode="ago"
+        date={new Date(ms(delta))}
+        now={NOW}
+        title={false}
+      />,
     );
     await expect.element(screen.getByText(label)).toBeInTheDocument();
     expect(screen.container.textContent).not.toContain(".");
@@ -135,14 +147,19 @@ test('format="minimal" drops the suffix; format="long" spells the unit', async (
 test('renders a future instant as "in …" copy', async () => {
   const date = new Date(ms(3 * 86_400_000)); // 3 days after NOW
   const screen = await render(
-    <RelativeTime date={date} now={NOW} title={false} />,
+    <RelativeTime mode="ago" date={date} now={NOW} title={false} />,
   );
   await expect.element(screen.getByText("in 3d")).toBeInTheDocument();
 });
 
 test('collapses a sub-minute delta to "now"', async () => {
   const screen = await render(
-    <RelativeTime date={new Date(ms(-5_000))} now={NOW} title={false} />,
+    <RelativeTime
+      mode="ago"
+      date={new Date(ms(-5_000))}
+      now={NOW}
+      title={false}
+    />,
   );
   await expect.element(screen.getByText("now")).toBeInTheDocument();
 });
@@ -150,7 +167,7 @@ test('collapses a sub-minute delta to "now"', async () => {
 test("renders a semantic <time> with an ISO dateTime + data-slot", async () => {
   const date = new Date(ms(-3_600_000));
   const screen = await render(
-    <RelativeTime date={date} now={NOW} title={false} />,
+    <RelativeTime mode="ago" date={date} now={NOW} title={false} />,
   );
   const el = screen.getByText("1h ago");
   await expect.element(el).toHaveAttribute("dateTime", date.toISOString());
@@ -159,12 +176,17 @@ test("renders a semantic <time> with an ISO dateTime + data-slot", async () => {
 
 test("accepts an ISO string and an epoch-number date", async () => {
   const iso = await render(
-    <RelativeTime date="2026-01-15T10:00:00.000Z" now={NOW} title={false} />,
+    <RelativeTime
+      mode="ago"
+      date="2026-01-15T10:00:00.000Z"
+      now={NOW}
+      title={false}
+    />,
   );
   await expect.element(iso.getByText("2h ago")).toBeInTheDocument();
 
   const num = await render(
-    <RelativeTime date={ms(-60_000)} now={NOW} title={false} />,
+    <RelativeTime mode="ago" date={ms(-60_000)} now={NOW} title={false} />,
   );
   await expect.element(num.getByText("1m ago")).toBeInTheDocument();
 });
@@ -221,7 +243,13 @@ test("day mode falls back to an absolute date for distant days", async () => {
 
 test("renders an invalid date as an empty <time> with no dateTime", async () => {
   const screen = await render(
-    <RelativeTime date="not-a-date" now={NOW} title={false} data-testid="rt" />,
+    <RelativeTime
+      mode="ago"
+      date="not-a-date"
+      now={NOW}
+      title={false}
+      data-testid="rt"
+    />,
   );
   const el = screen.getByTestId("rt");
   await expect.element(el).toBeInTheDocument();
@@ -232,7 +260,7 @@ test("projects the <time> itself as the tooltip trigger (focusable)", async () =
   const date = new Date(ms(-2 * 3_600_000));
   const screen = await render(
     <TooltipProvider>
-      <RelativeTime date={date} now={NOW} />
+      <RelativeTime mode="ago" date={date} now={NOW} />
     </TooltipProvider>,
   );
   // The <time> stays the rendered element (Base UI projects its trigger handlers
@@ -247,7 +275,7 @@ test("reveals the absolute date-time on focus", async () => {
   const date = new Date(ms(-2 * 3_600_000)); // 2026-01-15T10:00:00Z
   const screen = await render(
     <TooltipProvider>
-      <RelativeTime date={date} now={NOW} locale="en-US" />
+      <RelativeTime mode="ago" date={date} now={NOW} locale="en-US" />
     </TooltipProvider>,
   );
   // Focus opens the tooltip instantly (no hover delay). The preceding test separately proves the
@@ -267,6 +295,7 @@ test("accepts a custom tooltip label", async () => {
   const screen = await render(
     <TooltipProvider>
       <RelativeTime
+        mode="ago"
         date={new Date(ms(-3_600_000))}
         now={NOW}
         title="Created at launch"
@@ -281,7 +310,12 @@ test("accepts a custom tooltip label", async () => {
 
 test("renders a bare <time> with no tooltip when title is false", async () => {
   const screen = await render(
-    <RelativeTime date={new Date(ms(-3_600_000))} now={NOW} title={false} />,
+    <RelativeTime
+      mode="ago"
+      date={new Date(ms(-3_600_000))}
+      now={NOW}
+      title={false}
+    />,
   );
   const el = screen.getByText("1h ago");
   await expect.element(el).not.toHaveAttribute("data-slot", "tooltip-trigger");
@@ -291,7 +325,7 @@ test("renders a bare <time> with no tooltip when title is false", async () => {
 test("no a11y violations", async () => {
   const screen = await render(
     <TooltipProvider>
-      <RelativeTime date={new Date(ms(-90 * 60_000))} now={NOW} />
+      <RelativeTime mode="ago" date={new Date(ms(-90 * 60_000))} now={NOW} />
     </TooltipProvider>,
   );
   await expectNoA11yViolations(screen.container);
@@ -300,7 +334,7 @@ test("no a11y violations", async () => {
 test("no a11y violations (tooltip open)", async () => {
   const screen = await render(
     <TooltipProvider>
-      <RelativeTime date={new Date(ms(-90 * 60_000))} now={NOW} />
+      <RelativeTime mode="ago" date={new Date(ms(-90 * 60_000))} now={NOW} />
     </TooltipProvider>,
   );
   (screen.getByText("1h ago").element() as HTMLElement).focus();
@@ -313,6 +347,7 @@ test("forwards ref to the <time> element", async () => {
   const ref = React.createRef<HTMLTimeElement>();
   await render(
     <RelativeTime
+      mode="ago"
       ref={ref}
       date={new Date(ms(-3_600_000))}
       now={NOW}
@@ -482,8 +517,13 @@ test("request reference clocks preserve calendar-relative SSR in each zone", () 
 test("DS-11: a plain label is inline text; only a tooltip trigger owns the 24px box", async () => {
   const screen = await render(
     <TooltipProvider>
-      <RelativeTime date={new Date(ms(-3_600_000))} now={NOW} title={false} />
-      <RelativeTime date={new Date(ms(-7_200_000))} now={NOW} />
+      <RelativeTime
+        mode="ago"
+        date={new Date(ms(-3_600_000))}
+        now={NOW}
+        title={false}
+      />
+      <RelativeTime mode="ago" date={new Date(ms(-7_200_000))} now={NOW} />
     </TooltipProvider>,
   );
   const plain = screen.getByText("1h ago").element();
@@ -632,8 +672,8 @@ test("request reference hydrates without errors and the shared clock continues t
   }
   const element = (
     <TimeZoneProvider timeZone="UTC" referenceNow={NOW}>
-      <RelativeTime date={NOW - 50_000} title={false} />
-      <RelativeTime date={NOW - 50_000} title={false} />
+      <RelativeTime mode="ago" date={NOW - 50_000} title={false} />
+      <RelativeTime mode="ago" date={NOW - 50_000} title={false} />
       <GroupClock />
     </TimeZoneProvider>
   );
@@ -774,7 +814,7 @@ test("after hydration a stale request reference neither sets the cadence nor the
   document.body.append(container);
   const element = (
     <TimeZoneProvider timeZone="UTC" referenceNow={reference}>
-      <RelativeTime date={current + 5 * 60_000} title={false} />
+      <RelativeTime mode="ago" date={current + 5 * 60_000} title={false} />
     </TimeZoneProvider>
   );
   container.innerHTML = renderToString(element);
@@ -925,4 +965,35 @@ test("TimeZoneProvider's dateFormat writes RelativeTime, DateTime and DueLabel i
   expect(html).toContain("15 March at 15:05");
   expect(html).toContain("3 Feb · 09:04");
   expect(html).toContain("Due 30 Apr");
+});
+
+test("the default ladder: now, 5m, 3h, Yesterday, a weekday, 15 Dec, 15 Dec 2025", async () => {
+  // Thursday 15 January 2026, 12:00 UTC.
+  const at = (offset: number) =>
+    formatRelativeLadder(NOW + offset, { now: NOW, timeZone: "UTC" });
+  expect(at(-10_000)).toBe("now");
+  expect(at(-5 * 60_000)).toBe("5m");
+  expect(at(-3 * 3_600_000)).toBe("3h");
+  expect(at(-20 * 3_600_000)).toBe("Yesterday");
+  expect(at(-3 * 86_400_000)).toBe("Mon");
+  expect(at(5 * 60_000)).toBe("in 5m");
+  const dmy = { dateStyle: "dmy", hourCycle: "h23" } as const;
+  expect(
+    formatRelativeLadder(Date.UTC(2026, 0, 2, 9), {
+      now: NOW,
+      timeZone: "UTC",
+      dateFormat: dmy,
+    }),
+  ).toBe("2 Jan");
+  expect(
+    formatRelativeLadder(Date.UTC(2025, 11, 15, 9), {
+      now: NOW,
+      timeZone: "UTC",
+      dateFormat: dmy,
+    }),
+  ).toBe("15 Dec 2025");
+  const screen = await render(
+    <RelativeTime date={NOW - 5 * 60_000} now={NOW} title={false} />,
+  );
+  await expect.element(screen.getByText("5m")).toBeVisible();
 });

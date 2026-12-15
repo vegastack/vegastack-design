@@ -1,0 +1,133 @@
+---
+title: Status Picker
+description: StatusChip is the one status look — the group's glyph and the name — and StatusPicker changes it from a grouped, searchable list.
+audience: public
+registry: status-picker
+status: stable
+since: 0.174.0
+a11y: named trigger; filterable listbox; keys 1–9; disabled rows say why; Esc closes
+preview: statusPicker
+---
+
+## Install
+
+<InstallSteps name="status-picker" />
+
+## Usage
+
+```tsx
+import { StatusPicker } from "@/components/ui/status-picker";
+
+<StatusPicker
+  options={statuses}
+  groups={[
+    { key: "backlog", label: "Backlog" },
+    { key: "unstarted", label: "Todo" },
+    { key: "started", label: "In progress" },
+    { key: "completed", label: "Done" },
+  ]}
+  value={task.statusId}
+  onValueChange={(id) => update({ statusId: id })}
+/>;
+```
+
+Every record's status — a task's, a project's, a deal's stage, a lead's or a company's — reads the
+same way: its group's glyph in its colour, then its name. Never a filled pill; the glyph carries the
+colour. `StatusPicker` is that look opening the statuses under their group headings (the groups
+`StatusGroupEditor` edits, in the same order), with search, a check on the current one, keys 1–9 for
+the first nine and a muted reason on a row that cannot be picked here.
+
+<ComponentPreview
+  name="statusPicker"
+  file="components/preview/status-picker.tsx"
+/>
+
+## Scope
+
+- Owns: the status look, the list, its grouping, search, keyboard picks, the trigger in its three
+  forms and the read-only state.
+- Does not own: the statuses, their groups' names or who may change them — pass `options`,
+  `groups` and `disabled` reasons.
+- Compose with: `StatusIcon` (it draws every glyph), `PropertyList` values, `DataList` cells (mark
+  the column `interactive`), `BoardCard` fields.
+
+## Anatomy
+
+<Anatomy name="status-picker" />
+
+## Examples
+
+### Triggers
+
+`trigger="chip"` is the property chip — ghost in a Details panel, `variant="outline"` for a bordered
+pill in a create dialog. `trigger="inline"` is the whole value in a list cell or, with
+`layout="card"`, a board card's field. `trigger="icon"` is the glyph alone on a 24px button for a
+row's leading status; with `quickValue` an Alt-click marks the record done without opening the list.
+Pass `render` for a trigger of your own (a selection bar's button).
+
+<ComponentPreview
+  name="statusPickerTriggers"
+  file="components/preview/status-picker.tsx"
+/>
+
+### Read-only and unset
+
+<ComponentPreview
+  name="statusPickerStates"
+  file="components/preview/status-picker.tsx"
+/>
+
+### StatusChip
+
+`plain` sits in a sentence, a cell or a property value; `chip` puts the same on a quiet tonal
+capsule for a status that stands alone on a card or in a header. `sm` for dense rows.
+
+<ComponentPreview
+  name="statusChip"
+  file="components/preview/status-picker.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/status-picker.tsx"
+  name="StatusPickerProps"
+/>
+
+### StatusOption
+
+<ApiTable
+  path="../../packages/ui/registry/ui/status-picker.tsx"
+  name="StatusOption"
+/>
+
+### StatusChip
+
+<ApiTable
+  path="../../packages/ui/registry/ui/status-picker.tsx"
+  name="StatusChipProps"
+/>
+
+## Accessibility
+
+- The trigger is named "Status: In progress", and "— change status of {record}" with
+  `recordLabel`; the icon trigger's glyph is decorative under that name.
+- The list is a filterable listbox; the current status carries `aria-current` and a check; a
+  disabled row's reason is visible text at its end.
+
+| Key                                 | Action                                       |
+| ----------------------------------- | -------------------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the list; pick a status                 |
+| Typing                              | Search the statuses                          |
+| <kbd>1</kbd>–<kbd>9</kbd>           | Pick that status (while the search is empty) |
+| <kbd>↑</kbd> / <kbd>↓</kbd>         | Move between statuses                        |
+| <kbd>Esc</kbd>                      | Close without changing                       |
+
+<StatesTested name="status-picker" />
+
+## Do / Don't
+
+<DoDont
+  do="Show a status as its glyph and name, everywhere, with StatusChip or StatusPicker."
+  dont="Fill a pill with the status colour, or write a coloured word without its glyph."
+/>

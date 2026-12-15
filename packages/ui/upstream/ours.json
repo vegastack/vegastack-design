@@ -1590,6 +1590,30 @@
       "family": "display",
       "source": "Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\"",
       "rationale": "Upstream ships Card but no designed card with a living preview. A borderless tonal surface (BRD-14) with a stretched title link and one action over upstream skeleton; no patch."
+    },
+    "status-picker": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Status (StatusPicker + StatusChip) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no status concept. One look (StatusIcon + name) and one picker over upstream command and popover plus our record-chip and editable-cell triggers; replaces five web pickers (API-50); no patch."
+    },
+    "record-files": {
+      "disposition": "keep",
+      "family": "media",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Files (RecordFiles) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no record files section. Composes our file-card, attachment, dropzone and use-file-drop with an Undo toast; replaces six web file sections (API-50); no patch."
+    },
+    "message-media": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Message media (L7) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no chat media layout. Composes our image, attachment trigger, file-preview, file-viewer and video-player over AI SDK file parts (API-50); no patch."
+    },
+    "record-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Record card (L7) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no chat record card. A tonal card (BRD-14) whose title link covers it, over our status-picker's StatusChip (API-50); no patch."
     }
   }
 }
