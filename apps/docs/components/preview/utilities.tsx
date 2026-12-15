@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { useViewTransition } from "@/components/ui/use-view-transition";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
+import { pageDensityProps } from "@/lib/page-layout";
 
 /* ----------------------------------------------------------------------------
  * shimmer
@@ -307,6 +308,57 @@ export function viewTransition(): ReactNode {
   return (
     <Wrapper>
       <ViewTransitionDemo />
+    </Wrapper>
+  );
+}
+
+/* ----------------------------------------------------------------------------
+ * density (L13) — utilities/density.mdx
+ * --------------------------------------------------------------------------*/
+
+const DENSITY_ROWS = [
+  "Approve the lighting quote",
+  "Review the Q3 pricing deck",
+  "Book the venue walk-through",
+];
+
+function DensityRegion({ density }: { density: "comfortable" | "airy" }) {
+  return (
+    <section
+      {...pageDensityProps(density)}
+      aria-label={density}
+      className="flex min-w-0 flex-1 flex-col gap-section rounded-card bg-surface p-4"
+    >
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-medium">
+          {density === "airy" ? "Airy" : "Comfortable"}
+        </h3>
+        <p className="text-body text-muted-foreground">
+          {density === "airy"
+            ? "Home, overviews, empty states and settings landings breathe."
+            : "Lists, tables and Inbox stay quick to scan."}
+        </p>
+      </div>
+      <ul className="flex flex-col">
+        {DENSITY_ROWS.map((row) => (
+          <li
+            key={row}
+            className="flex min-h-row items-center border-b border-border text-row last:border-b-0"
+          >
+            {row}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The two densities side by side — the same markup, read through the density variables. */
+export function density(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <DensityRegion density="comfortable" />
+      <DensityRegion density="airy" />
     </Wrapper>
   );
 }

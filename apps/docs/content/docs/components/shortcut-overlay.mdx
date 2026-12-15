@@ -42,11 +42,11 @@ non-mac users automatically.
 
 ## Scope
 
-| Behaviour                 | Where it lives                                        |
-| ------------------------- | ----------------------------------------------------- |
-| Executing the shortcuts   | The app's key handler or command layer                |
-| Rebinding / customisation | App policy — deliberately no persistence here         |
-| Inline hints              | `Kbd` inside a Tooltip / `CommandShortcut`, same data |
+| Behaviour                 | Where it lives                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Executing the shortcuts   | [`Shortcuts`](/docs/components/shortcuts) (`useShortcut`) — pass neither `shortcuts` nor `groups` and the overlay lists that registry live |
+| Rebinding / customisation | App policy — deliberately no persistence here                                                                                              |
+| Inline hints              | `ShortcutKeys`, or `TooltipContent shortcut`, same data                                                                                    |
 
 ## Examples
 
