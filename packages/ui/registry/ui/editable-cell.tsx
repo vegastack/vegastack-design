@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-njzOriWCpG2l/DRTSzcBk46l9ux7yEuCHBbak225vgo=
+// @vegastack editable-cell@0.166.1 sha256-nbnmj1cjAEuoUcIws/DcaDbfcyM3z2R5V/lRndCn+Sc=
 
 "use client";
 
@@ -887,8 +887,9 @@ function InlineTextBody({
             ? "wrap-break-word whitespace-pre-wrap"
             : isEditing
               ? "overflow-hidden whitespace-pre"
-              : // A squeezed DataList wraps its cells rather than clipping them.
-                "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal",
+              : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
+                // `PropertyValue` wraps: a record's Details never cut a value.
+                "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
           // While editing the text is the field's invisible sizer: it holds the draft.
           isEditing && "invisible",
           !isEditing && !hasDisplayValue && "text-muted-foreground",
@@ -1440,7 +1441,7 @@ const REST_CLASS = cn(
 );
 const REST_TEXT_CLASS = cn(
   "min-w-0",
-  "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal",
+  "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");
 

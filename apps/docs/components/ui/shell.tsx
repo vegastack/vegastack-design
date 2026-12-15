@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-iIaaW31yB8ttbaNWE5mDgx4BLqq/5U1g9rdOY5uD5tQ=
+// @vegastack shell@0.166.1 sha256-w5kzzyeJ2bVI6pH0ff1NCEONJlYJz65d5V8ovRGdO7w=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -661,7 +661,12 @@ export function ShellTopBarTitle({
       {...props}
     >
       {crumbs.length ? (
-        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-none">
+        // A bar under 320px (a record in a narrow column) drops the way back rather than cut the
+        // title to a sliver mid-glyph: the title is what the bar is for.
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 flex-none @max-xs/shell-topbar:hidden"
+        >
           <ol className="flex items-center gap-1">
             {crumbs.map((crumb, i) => (
               <li
@@ -771,7 +776,13 @@ export const ShellTopBarMembers = topBarSlot(
 export const ShellTopBarShare = topBarSlot(
   "shell-topbar-share",
   "order-3",
-  cn(BUTTON_SHAPE, CONTROL_TYPE),
+  // Narrow, where `ShellTopBarLabel` hides the word, Share is the same 28px square as its
+  // neighbours: its text padding would otherwise leave a gap the title could use.
+  cn(
+    BUTTON_SHAPE,
+    CONTROL_TYPE,
+    "@max-xl/shell-topbar:*:size-7 @max-xl/shell-topbar:*:min-w-7 @max-xl/shell-topbar:*:px-0",
+  ),
 );
 
 /**

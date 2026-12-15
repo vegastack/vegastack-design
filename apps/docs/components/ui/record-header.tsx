@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-SXBZoZUoM9HlUqiTLmPovPpDLRJr6Auxd9N+F67z4H4=
+// @vegastack record-header@0.166.1 sha256-tw5KJj850uJBb1lO3R6Ja4oE9VLLULjAkCE+UYr+RpI=
 
 "use client";
 
@@ -275,7 +275,9 @@ export function RecordHeader({
         {description ? (
           <p
             data-slot="record-header-description"
-            className="min-w-0 basis-full truncate text-sm text-muted-foreground @max-md/record-header:order-1"
+            // Clamped, not `truncate`: a line clamp breaks at a word, so the ellipsis follows the
+            // last whole word ("with…"), never a space ("with …").
+            className="line-clamp-1 min-w-0 basis-full text-sm text-muted-foreground @max-md/record-header:order-1"
           >
             {description}
           </p>

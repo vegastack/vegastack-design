@@ -143,9 +143,9 @@ const FIELDS: MoreDetailsField[] = [
     label: "Owner",
     essential: true,
     value: (
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 items-start gap-2">
         <PersonAvatar person={PRIYA} size="xs" aria-hidden />
-        <span className="truncate">Priya Deshpande</span>
+        <span className="min-w-0">Priya Deshpande</span>
       </span>
     ),
   },
@@ -660,9 +660,12 @@ export function recordOverviewBeforeAfter(): ReactNode {
         </figure>
         <figure className="flex min-w-0 flex-col gap-2">
           <figcaption className="text-sm font-medium">After</figcaption>
-          <FitFrame alwaysScale>
-            <CompanyRecord settle={false} />
-          </FitFrame>
+          {/* A picture beside a picture: inert, so no menu opens full size over a miniature. */}
+          <div inert>
+            <FitFrame alwaysScale>
+              <CompanyRecord settle={false} />
+            </FitFrame>
+          </div>
         </figure>
       </div>
     </Wrapper>
@@ -766,8 +769,8 @@ export function peopleStrip(): ReactNode {
 /** The side panel's Details: the everyday facts up front, the rare ones under More details, empties left out. */
 export function moreDetails(): ReactNode {
   return (
-    <Wrapper className="block p-6">
-      <div className="mx-auto w-panel rounded-card bg-surface p-4">
+    <Wrapper className="block p-4">
+      <div className="mx-auto w-full max-w-panel rounded-card bg-surface p-4">
         <MoreDetails fields={FIELDS} />
       </div>
     </Wrapper>
