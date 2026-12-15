@@ -1,4 +1,4 @@
-// @vegastack contact-values@0.164.0 sha256-ircbD1SSpuwMTopYwS3AJeJJlK8RyMHY1Ep+9Xkf6u8=
+// @vegastack contact-values@0.164.0 sha256-3PgE40wq0hgV6KnPjoLy4Sp1B0Lk2ebvy1xMbNBxQ18=
 
 import {
   AsYouType,
@@ -101,8 +101,11 @@ export function phoneCountry(e164: string): CountryCode | undefined {
  * " ext. 12" when it has an extension. Text that isn't E.164 comes back as it is.
  *
  * @example
- * formatPhone("+919876543210", { homeCountry: "IN" }); // "098765 43210"
+ * formatPhone("+919876543210", { homeCountry: "IN" }); // "98765 43210"
  */
+/** An Indian mobile's national number: ten digits from 6 to 9. */
+const IN_MOBILE = /^[6-9]\d{9}$/u;
+
 export function formatPhone(
   e164: string,
   opts: { homeCountry?: CountryCode; ext?: string } = {},
@@ -115,7 +118,11 @@ export function formatPhone(
   }
   const base =
     opts.homeCountry && parsed.country === opts.homeCountry
-      ? parsed.formatNational()
+      ? // India writes a mobile without the trunk 0 (98220 41234); a landline keeps its STD
+        // code's 0 (020 2612 3456), as do other countries' numbers (020 7946 0018).
+        parsed.country === "IN" && IN_MOBILE.test(parsed.nationalNumber)
+        ? parsed.formatNational({ nationalPrefix: false })
+        : parsed.formatNational()
       : parsed.formatInternational();
   return opts.ext ? `${base} ext. ${opts.ext}` : base;
 }
