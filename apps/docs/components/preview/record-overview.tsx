@@ -120,7 +120,7 @@ const PEOPLE: PeopleStripPerson[] = [
     person: { name: "Kiran Patil", hue: "orange" },
     role: "Architect",
     lastTouch: at(-12, 15),
-    strength: "Moderate",
+    strength: "Medium",
     href: "#kiran",
   },
   {
@@ -744,7 +744,7 @@ export function peopleStrip(): ReactNode {
       person: { name: "Deepak Kulkarni", hue: "cyan" },
       role: "Director",
       lastTouch: at(-20, 12),
-      strength: "Moderate",
+      strength: "Medium",
     },
     {
       id: "kunal",

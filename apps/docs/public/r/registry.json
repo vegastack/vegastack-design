@@ -1161,7 +1161,7 @@
         "whenToUse": "Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New.",
         "whenNotToUse": "An action — use a Button. A Badge is a label; it can be a link through render, but never a control.",
         "version": "0.166.1",
-        "integrity": "sha256-a6W2ftNY6B1BeHFZvWq2MnqrYhVLJxwdKHaY5sZ/OWQ="
+        "integrity": "sha256-H318IxMcPZDfgZaZp+bBk8n/xf4LbupnC+DRHgzgB7c="
       }
     },
     {
@@ -18693,7 +18693,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-3QrJcG2ZY8iFnyvDmc8a+tNayCkilIJKeaDRaivCgpc="
+        "integrity": "sha256-mfAEpBLHdQXNImjYey7KRIxUFDSoyNCnysMks2GyO1s="
       }
     },
     {
@@ -20417,7 +20417,7 @@
         "whenToUse": "How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers.",
         "whenNotToUse": "A value against a limit (Meter), progress (Progress), or a score that is not a relationship.",
         "version": "0.173.2",
-        "integrity": "sha256-IWTw7TzemHVw/MTDS/XEQXJm7OlbvHSk2OnQDpXSwpY="
+        "integrity": "sha256-+q23SkAVcDHRWxaQ+4xoeyTxk8RrQslYXQV40frOFDs="
       }
     },
     {

@@ -23,3 +23,10 @@
   thumbnail (was 20px) and a RecordChip's face (was 20px) are no larger than an icon beside them,
   and ToolCallChip's icon steps with its text. SourceMark sits on the cap height of its text.
 - **Comments**: the author's avatar stays level with the name when the badge and time wrap under it.
+- **Badge** (ICO-10, operator "match the icon box"): a badge's icon, stage dot or avatar takes the
+  glyph box (`glyph-lead`): an icon is 14px at the badge's 12px text (was a fixed 12px), a stage
+  dot 37.5% of the box centred in its width, an avatar 87.5%.
+- **StrengthBars** — breaking rename: the band `"Moderate"` is now `"Medium"` (`StrengthBand`,
+  `strengthLevelFromBand`, the words), matching the app's `connectionBand`. No alias: pass `"Medium"`.
+- **FormDialog** `finalFocus`: where focus goes when it closes (Base UI's `finalFocus`, forwarded
+  through `ResponsiveDialogContent`), for a dialog opened without a trigger.

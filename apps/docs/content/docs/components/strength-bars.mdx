@@ -45,7 +45,7 @@ The app stores strength as one of five bands, or none when nobody has been in to
 | `none` (no touch) | 0     |
 | Very weak         | 1     |
 | Weak              | 2     |
-| Moderate          | 3     |
+| Medium            | 3     |
 | Strong            | 4     |
 | Very strong       | 4     |
 
@@ -54,7 +54,7 @@ The app stores strength as one of five bands, or none when nobody has been in to
 The phone and the desktop app draw the same mark: four bars rising left to right, 3 by 4, 7, 10 and
 13 points (`sm`: 3, 5, 7 and 9) with a 2-point gap (`sm` 1), capsule ends, filled bars in the
 foreground ink and the rest in the `strength-track` colour (the foreground at 22%), both themes. The level comes from the same
-`strengthLevelFromBand` table above (none 0, Very weak 1, Weak 2, Moderate 3, Strong and Very
+`strengthLevelFromBand` table above (none 0, Very weak 1, Weak 2, Medium 3, Strong and Very
 strong 4), and the accessibility label reads the band then the last touch ("Very strong · last
 touch 1d ago"). It replaces every dot or five-bar meter.
 

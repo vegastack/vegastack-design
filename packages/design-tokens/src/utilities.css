@@ -719,6 +719,33 @@
   }
 }
 
+/* glyph-lead — the same box and fill rule for a part that cannot wrap its glyph (a `Badge`, whose
+   children are the caller's): set on the row, it sizes each direct glyph child as if it sat in the
+   box. An icon is the box; a solid mark is 87.5% of it with the rest as inline margin; a dot is
+   37.5% of it, centred in the box's width. (ICO-10) */
+@utility glyph-lead {
+  --inline-glyph-box: round(down, calc(1em + 2px), 2px);
+  --inline-glyph-solid: calc(var(--inline-glyph-box) * 0.875);
+
+  & > svg:nth-child(n):not([data-glyph-free]) {
+    flex-shrink: 0;
+    inline-size: var(--inline-glyph-box);
+    block-size: var(--inline-glyph-box);
+  }
+  & > :nth-child(n):is([data-slot="avatar"], [data-slot="site-icon"], img) {
+    flex-shrink: 0;
+    inline-size: var(--inline-glyph-solid);
+    block-size: var(--inline-glyph-solid);
+    margin-inline: calc(var(--inline-glyph-box) * 0.0625);
+  }
+  & > :nth-child(n):is([data-slot="stage-dot"], [data-slot="presence-dot"]) {
+    flex-shrink: 0;
+    inline-size: calc(var(--inline-glyph-box) * 0.375);
+    block-size: calc(var(--inline-glyph-box) * 0.375);
+    margin-inline: calc(var(--inline-glyph-box) * 0.3125);
+  }
+}
+
 @utility inline-glyph {
   margin-inline-end: calc(var(--spacing) * 1);
   vertical-align: middle;

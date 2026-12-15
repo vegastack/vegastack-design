@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-3QrJcG2ZY8iFnyvDmc8a+tNayCkilIJKeaDRaivCgpc=
+// @vegastack responsive-dialog@0.166.1 sha256-mfAEpBLHdQXNImjYey7KRIxUFDSoyNCnysMks2GyO1s=
 
 "use client";
 
@@ -349,6 +349,13 @@ export interface FormDialogProps extends Omit<
   footerStart?: React.ReactNode;
   /** The popup's width. @default "lg" */
   size?: React.ComponentProps<typeof DialogContent>["size"];
+  /**
+   * Where focus goes when it closes: the dialog's own (Base UI `finalFocus`). A dialog opened
+   * without a trigger (`open` from a toolbar's "New" button or a shortcut) passes that button, so
+   * focus returns to it. `false` leaves focus where it is.
+   * @default the trigger, else the element focused before it opened
+   */
+  finalFocus?: ResponsiveDialogContentProps["finalFocus"];
   /** The body: `FormDialogFields`, `MultiValueField`s, `FormDialogOptional`s. @default undefined */
   children?: React.ReactNode;
 }
@@ -375,6 +382,7 @@ export function FormDialog({
   submitDisabled = false,
   footerStart,
   size = "lg",
+  finalFocus,
   children,
   ...props
 }: FormDialogProps) {
@@ -385,7 +393,11 @@ export function FormDialog({
           {triggerChildren}
         </ResponsiveDialogTrigger>
       ) : null}
-      <ResponsiveDialogContent size={size} data-slot="form-dialog">
+      <ResponsiveDialogContent
+        size={size}
+        finalFocus={finalFocus}
+        data-slot="form-dialog"
+      >
         <form
           data-slot="form-dialog-form"
           // `contents`: the header, body and footer stay the popup's own flex children, so the

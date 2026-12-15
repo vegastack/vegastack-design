@@ -13,7 +13,7 @@ const BANDS: StrengthBand[] = [
   "none",
   "Very weak",
   "Weak",
-  "Moderate",
+  "Medium",
   "Strong",
   "Very strong",
 ];
@@ -35,7 +35,7 @@ export function strengthBars(): ReactNode {
     {
       name: "Ravi Joshi",
       role: "Site engineer",
-      band: "Moderate",
+      band: "Medium",
       touch: "9d ago",
     },
     {
