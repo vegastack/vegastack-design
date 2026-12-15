@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-GUx4AW1MsioZ1GLsmkwsZtQp5nLCj7ZatV1MtoXeeZA=
+// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -37,7 +37,7 @@ export interface PeopleStripProps extends Omit<
 > {
   /** The people, strongest connection first. Six show. */
   people: readonly PeopleStripPerson[];
-  /** How many show; the rest are counted in a "+n" tile linked to `moreHref`. @default 6 */
+  /** How many show; the rest are counted in a "+n" face linked to `moreHref`. @default 6 */
   max?: number;
   /** Where "+n" goes. @default undefined */
   moreHref?: string;
@@ -134,7 +134,7 @@ export function PeopleStrip({
       aria-label={label}
       data-slot="people-strip"
       className={cn(
-        "-mx-2 grid min-w-0 grid-cols-[repeat(auto-fill,minmax(--spacing(28),1fr))] gap-1",
+        "-mx-2 grid min-w-0 grid-cols-[repeat(auto-fill,minmax(--spacing(32),1fr))] gap-1",
         className,
       )}
       {...props}

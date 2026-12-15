@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-RHeVwqa7/NRcrE0n3FV1NXt36R7TBhJojI61RfHnEAk=
+// @vegastack record-brief@0.173.0 sha256-Cn2b8Oo8DL2bUOMhk6Qy1XO4fCrSeWscLIM6YIhkDSg=
 
 "use client";
 
@@ -220,7 +220,7 @@ export function RecordBrief({
       aria-labelledby={headingId}
       aria-busy={busy || undefined}
       className={cn(
-        "group/record-brief surface-grain flex min-w-0 flex-col gap-3 rounded-card bg-surface px-5 py-4",
+        "group/record-brief @container/record-brief surface-grain flex min-w-0 flex-col gap-3 rounded-card bg-surface px-5 py-4",
         className,
       )}
       {...props}
@@ -259,7 +259,7 @@ export function RecordBrief({
         <p
           data-slot="record-brief-text"
           className={cn(
-            "min-h-16 font-serif text-xl text-pretty text-foreground",
+            "min-h-14 font-serif text-lg text-pretty text-foreground @lg/record-brief:min-h-16 @lg/record-brief:text-xl",
             state === "stale" && "text-foreground/75",
           )}
         >
@@ -384,45 +384,54 @@ function RecordBriefChangeLine({
     <div
       data-slot="record-brief-changes"
       data-undone={undone ? "" : undefined}
-      className="flex min-h-7 min-w-0 items-center gap-2 text-xs text-muted-foreground"
+      className="flex min-w-0 items-start gap-2 text-xs text-muted-foreground"
     >
-      <PersonAvatar
-        person={{ ...agent, kind: "agent" }}
-        size="xs"
-        aria-hidden
-      />
-      <span role="status" className="min-w-0 truncate">
-        {undone ? undoneSummary : summary}
+      {/* The face sits on the first line (24px, the buttons' height); the words and their
+          actions wrap together in a narrow brief, and × stays at the line's end. */}
+      <span className="flex h-6 shrink-0 items-center">
+        <PersonAvatar
+          person={{ ...agent, kind: "agent" }}
+          size="xs"
+          aria-hidden
+        />
       </span>
-      {reverse ? (
-        <Button
-          variant="ghost"
-          size="xs"
-          data-slot="record-brief-undo"
-          className="text-foreground"
-          onClick={reverse}
-        >
-          {undone ? labels.redo : labels.undo}
-        </Button>
-      ) : null}
-      {runHref ? (
-        <Button
-          variant="ghost"
-          size="xs"
-          nativeButton={false}
-          render={<a href={runHref} />}
-          data-slot="record-brief-run"
-        >
-          {labels.viewRun}
-        </Button>
-      ) : null}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+        <span role="status" className="min-w-0 py-1">
+          {undone ? undoneSummary : summary}
+        </span>
+        {/* Pulled back by the buttons' own padding, so "Undo" starts where the words do when it
+            wraps under them, and sits 8px after them when it doesn't. */}
+        <span className="-ms-2 flex items-center">
+          {reverse ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              data-slot="record-brief-undo"
+              className="text-foreground"
+              onClick={reverse}
+            >
+              {undone ? labels.redo : labels.undo}
+            </Button>
+          ) : null}
+          {runHref ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              nativeButton={false}
+              render={<a href={runHref} />}
+              data-slot="record-brief-run"
+            >
+              {labels.viewRun}
+            </Button>
+          ) : null}
+        </span>
+      </span>
       {onDismiss ? (
         <Button
           variant="ghost"
           size="icon-xs"
           aria-label={labels.dismiss}
           data-slot="record-brief-dismiss"
-          className="ms-auto"
           onClick={onDismiss}
         >
           <X aria-hidden />

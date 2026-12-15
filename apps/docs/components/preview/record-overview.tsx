@@ -34,6 +34,7 @@ import {
   RecordOverviewSection,
 } from "@/components/ui/record-overview";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
+import { ShellTopBar, ShellTopBarTitle } from "@/components/ui/shell";
 import {
   TouchpointItem,
   TouchpointName,
@@ -316,22 +317,22 @@ function CompanyOverview({ settle = true }: { settle?: boolean }) {
   );
 }
 
-/** A 48px page bar: where the record lives, then its actions with ▥ last. */
+/** The page bar: where the record lives, then its actions in the bar's fixed order, ▥ last. */
 function CompanyBar() {
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b ps-6 pe-2 max-sm:ps-4">
-      <nav
-        aria-label="Breadcrumb"
-        className="min-w-0 truncate text-sm text-muted-foreground"
+    <ShellTopBar data-slot="company-bar" className="border-b">
+      <ShellTopBarTitle
+        parents={[
+          <a key="sales" href="#sales">
+            Sales
+          </a>,
+          <a key="companies" href="#companies">
+            Companies
+          </a>,
+        ]}
       >
-        <a href="#sales" className="no-underline">
-          Sales
-        </a>
-        {" › "}
-        <a href="#companies" className="no-underline">
-          Companies
-        </a>
-      </nav>
+        ABC Contractors
+      </ShellTopBarTitle>
       <PageActions
         share={<PageShareButton access="shared" />}
         favorite={<PageFavoriteToggle />}
@@ -342,7 +343,7 @@ function CompanyBar() {
         }
         panelToggle={<RecordPanelToggle />}
       />
-    </div>
+    </ShellTopBar>
   );
 }
 
@@ -401,14 +402,17 @@ export function CompanyRecord({ settle = true }: { settle?: boolean }) {
 
 /**
  * Lays a 1280px page out at its real width and scales it to the room it has, so the side panel
- * docks as it would on a laptop. Under 640px of room it is the phone layout, unscaled.
+ * docks as it would on a laptop. Under 640px of room it is the phone layout, unscaled, unless
+ * `alwaysScale` (a side-by-side comparison, where both pages must be drawn at the same width).
  */
 export function FitFrame({
   children,
   width = 1280,
+  alwaysScale = false,
 }: {
   children: ReactNode;
   width?: number;
+  alwaysScale?: boolean;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [room, setRoom] = React.useState<number | null>(null);
@@ -421,7 +425,7 @@ export function FitFrame({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  const phone = room !== null && room < 640;
+  const phone = !alwaysScale && room !== null && room < 640;
   const zoom = room && !phone ? Math.min(1, room / width) : 1;
   return (
     <div ref={ref} className="w-full min-w-0">
@@ -464,7 +468,7 @@ export function recordOverviewBeforeAfter(): ReactNode {
         </figure>
         <figure className="flex min-w-0 flex-col gap-2">
           <figcaption className="text-sm font-medium">After</figcaption>
-          <FitFrame width={1280}>
+          <FitFrame alwaysScale>
             <CompanyRecord settle={false} />
           </FitFrame>
         </figure>

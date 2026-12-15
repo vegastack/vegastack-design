@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-GUx4AW1MsioZ1GLsmkwsZtQp5nLCj7ZatV1MtoXeeZA=
+// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
 
 "use client";
 
@@ -61,6 +61,13 @@ export interface MoreDetailsProps extends Omit<
   label?: string;
 }
 
+/**
+ * The essentials and the folded rest are two lists; each would size its key column to its own
+ * longest key, so their values would start at different x. One fixed 112px key column for both
+ * keeps every value on one line down the panel; a longer key wraps (`PropertyLabel`).
+ */
+const KEYS = "grid-cols-[--spacing(28)_minmax(0,1fr)]";
+
 function hasValue(value: React.ReactNode): boolean {
   if (value === null || value === undefined || value === false) return false;
   if (typeof value === "string") return value.trim() !== "";
@@ -113,7 +120,7 @@ export function MoreDetails({
       {...props}
     >
       {essentials.length > 0 ? (
-        <PropertyList variant="panel" aria-label={label}>
+        <PropertyList variant="panel" aria-label={label} className={KEYS}>
           <Rows fields={essentials} />
         </PropertyList>
       ) : null}
@@ -126,17 +133,21 @@ export function MoreDetails({
           <CollapsibleTrigger
             data-slot="more-details-trigger"
             data-disclosure=""
-            className="group/more state-layer -ms-2 flex h-7.5 w-fit items-center gap-1.5 rounded-item px-2 text-sm text-muted-foreground outline-none hover:text-foreground"
+            className="group/more state-layer -ms-2 flex h-7.5 w-fit items-baseline gap-1.5 pt-1.5 rounded-item px-2 text-sm text-muted-foreground outline-none hover:text-foreground"
           >
             {moreLabel}
             <span className="text-xs tabular-nums">{rest.length}</span>
             <ChevronRight
               aria-hidden
-              className="size-3 shrink-0 transition-transform duration-state ease-standard group-data-panel-open/more:rotate-90 rtl:rotate-180 rtl:group-data-panel-open/more:rotate-90"
+              className="size-3 shrink-0 self-center transition-transform duration-state ease-standard group-data-panel-open/more:rotate-90 rtl:rotate-180 rtl:group-data-panel-open/more:rotate-90"
             />
           </CollapsibleTrigger>
           <CollapsibleContent data-slot="more-details-content">
-            <PropertyList variant="panel" aria-label={moreLabel}>
+            <PropertyList
+              variant="panel"
+              aria-label={moreLabel}
+              className={KEYS}
+            >
               <Rows fields={rest} />
             </PropertyList>
           </CollapsibleContent>

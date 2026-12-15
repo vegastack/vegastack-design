@@ -50689,7 +50689,7 @@
           "responsive-or-container-layout",
           "text-truncation-and-flex-shrink"
         ],
-        "rationale": "The faces fill as many 112px columns as fit; rows truncate their title and detail."
+        "rationale": "The faces fill as many 128px columns as fit; rows truncate their title and detail."
       },
       "motion": {
         "status": "observed",

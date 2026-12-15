@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-GUx4AW1MsioZ1GLsmkwsZtQp5nLCj7ZatV1MtoXeeZA=
+// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
 
 import * as React from "react";
 import { CalendarClock, Circle } from "lucide-react";
@@ -100,7 +100,12 @@ export function UpNext({
       ) : (
         <ol aria-label={label} className="-mx-2 flex min-w-0 flex-col">
           {shown.map((item) => (
-            <UpNextRow key={item.id} item={item} now={now} />
+            <UpNextRow
+              key={item.id}
+              item={item}
+              now={now}
+              ownerSlot={shown.some((row) => row.owner)}
+            />
           ))}
         </ol>
       )}
@@ -117,7 +122,16 @@ export function UpNext({
   );
 }
 
-function UpNextRow({ item, now }: { item: UpNextItem; now?: number }) {
+function UpNextRow({
+  item,
+  now,
+  ownerSlot,
+}: {
+  item: UpNextItem;
+  now?: number;
+  /** Some row has an owner: every row keeps the face's room, so the dates line up. */
+  ownerSlot: boolean;
+}) {
   const Mark = item.kind === "activity" ? CalendarClock : Circle;
   const body = (
     <>
@@ -132,7 +146,7 @@ function UpNextRow({ item, now }: { item: UpNextItem; now?: number }) {
       <span className="flex min-w-0 flex-1 flex-col">
         <span
           data-slot="up-next-title"
-          className="min-w-0 truncate text-sm text-foreground"
+          className="line-clamp-2 min-w-0 text-sm text-foreground"
         >
           {item.title}
         </span>
@@ -153,6 +167,8 @@ function UpNextRow({ item, now }: { item: UpNextItem; now?: number }) {
         <RelativeTime date={item.at} now={now} focusable={false} />
         {item.owner ? (
           <PersonAvatar person={item.owner} size="2xs" aria-hidden />
+        ) : ownerSlot ? (
+          <span aria-hidden className="size-4" />
         ) : null}
       </span>
     </>
