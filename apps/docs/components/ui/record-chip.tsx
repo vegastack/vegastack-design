@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.166.1 sha256-71mvi9BF6t14jQVvm882xw7PHmszTfx9QVAH4MsVypc=
+// @vegastack record-chip@0.166.1 sha256-X9a1vu4LDTF2m8taQgQx6tCQRqV/+UNHlWNEjdICbDg=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -209,6 +209,18 @@ export function SplitChipSeparator({
   );
 }
 
+/** An agent's face draws at its own pixel size: it is told the glyph box's solid size. */
+const GLYPH_SOLID: React.CSSProperties = {
+  width: "var(--inline-glyph-solid)",
+  height: "var(--inline-glyph-solid)",
+};
+
+/**
+ * Ghost rows start at the top (the value wraps), so the glyph box is centred on the first line
+ * itself.
+ */
+const GHOST_GLYPH = "mt-[calc((1lh-var(--inline-glyph-box))/2)]";
+
 /**
  * `RecordChip` — a chip that shows which record something belongs to and picks another: an icon,
  * the record's name and a ▾, plus a ↗ link to the record. Every other prop — and the ref — goes to
@@ -258,19 +270,27 @@ export function RecordChip({
         }
       : undefined;
   const ghost = variant === "ghost";
+  // The one glyph box (`glyph-box`): a face is a solid mark at 87.5%, an icon fills it, so a
+  // person's face is never larger than a record's icon beside it.
   const lead = person ? (
-    <PersonAvatar
-      person={person}
-      size="default"
-      data-slot="record-chip-avatar"
-      className="size-5"
-    />
+    <span
+      data-slot="record-chip-glyph"
+      className={cn("glyph-box", ghost && GHOST_GLYPH)}
+    >
+      <PersonAvatar
+        person={person}
+        size="xs"
+        data-slot="record-chip-avatar"
+        style={GLYPH_SOLID}
+      />
+    </span>
   ) : icon ? (
     <span
       aria-hidden
       data-slot="record-chip-icon"
       className={cn(
-        "inline-flex",
+        "glyph-box",
+        ghost && GHOST_GLYPH,
         ghost
           ? // Ghost keeps only a semantic icon — a status circle or a priority flag, in its own
             // colour; any other record-type icon is dropped.

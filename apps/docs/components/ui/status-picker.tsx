@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-Rz+QIE6CX2PyHs/ewXcT45NDYJd7r5/urM/rKC1EfwI=
+// @vegastack status-picker@0.173.0 sha256-N10G5WQhYw1dlzIMxLqvcplwNgOkfQFl10iUyUrPwm4=
 
 "use client";
 
@@ -226,11 +226,14 @@ export function StatusChip({
       className={cn(statusChipVariants({ variant, size }), className)}
       {...props}
     >
-      <Glyph
-        status={status}
-        size={size === "sm" ? "xs" : "sm"}
-        animated={animated}
-      />
+      {/* The one glyph box (`glyph-box`): 14px at 12px text, 16px at 14px. */}
+      <span data-slot="status-chip-glyph" className="glyph-box">
+        <Glyph
+          status={status}
+          size={size === "sm" ? "xs" : "sm"}
+          animated={animated}
+        />
+      </span>
       <span>{status.label}</span>
     </span>
   );

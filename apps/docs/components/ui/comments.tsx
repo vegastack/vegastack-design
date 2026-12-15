@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-jHKbSLy3/zepvUjlubY+5qt/lpFF1oeX0Xfol+ElPpY=
+// @vegastack comments@0.166.1 sha256-QrjbmHGh2q+X2+sdbtGKn2wz0dTtmYWNKz8kFIk/OUo=
 
 "use client";
 
@@ -534,9 +534,17 @@ export function CommentItem({
       >
         <div
           data-slot="comment-header"
-          className="flex min-h-6 min-w-0 items-center gap-2"
+          // Pinned to the first line: when the badge and time wrap under the name, the avatar and
+          // the actions stay level with the name (C1), not centred on the two-line block. The avatar
+          // (20px, an agent's face 24px) is centred in a box the height of the name's 24px line.
+          className="flex min-h-6 min-w-0 items-start gap-2"
         >
-          <PersonAvatar person={author} className={AVATAR} />
+          <span
+            data-slot="comment-avatar"
+            className="flex h-6 shrink-0 items-center"
+          >
+            <PersonAvatar person={author} className={AVATAR} />
+          </span>
           {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
               don't fit beside it; the name ends in an ellipsis only when it alone is wider than the row. */}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">

@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.166.1 sha256-mkBK3fGDDVZ0ixspY9g80LtiOWjwxOsgAK6UZYuWxeE=
+// @vegastack inline-chip@0.166.1 sha256-uV+Y7gWzpjI2CyxHgmXORhE4gxU2KjvzFcKzdYa/wr4=
 
 "use client";
 
@@ -244,11 +244,11 @@ const CHIP =
   "relative inline-block max-w-full overflow-x-clip text-ellipsis -my-px whitespace-nowrap rounded-inline px-1 py-px font-medium no-underline transition-colors before:absolute before:inset-x-0 before:-inset-y-px before:content-[''] data-restricted:bg-muted data-restricted:[--inline-chip-ink:var(--muted-foreground)] data-interactive:cursor-pointer data-interactive:hover:underline data-interactive:hover:decoration-(--inline-chip-ink)/40 data-interactive:hover:underline-offset-2";
 
 /**
- * The glyph box (`inline-glyph`, design-tokens): one square for every kind, centred on the label's
+ * The glyph box (`glyph-box inline-glyph`, design-tokens): one square for every kind, centred on the label's
  * cap height, 4px to the label. What it holds is sized by the box, never by itself: an outline icon
  * fills it, a solid mark (avatar, face, tile, favicon) fills 87.5%, a dot 37.5%.
  */
-const GLYPH = "inline-glyph";
+const GLYPH = "glyph-box inline-glyph";
 
 /** An outline icon in the box: the box's size, muted. */
 const ICON = "opacity-70";

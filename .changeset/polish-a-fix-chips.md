@@ -17,3 +17,9 @@
   own: every glyph centre is within 0.01px of its label's cap-height centre.
 - **InlineChip** `recordKey`: a record's key before its title (`#889 Measure lobby ceiling`).
 - Docs: the Inline Chip page shows every kind side by side at each text size, and the phone rule.
+- **`glyph-box`** splits from `inline-glyph`: the box and its fill rule alone, for chips that lay
+  out as a flex row. **ChatChip**, **ComposerChip**, **FileChip**, **RecordChip**, **StatusChip**
+  (and `RequestStatusChip`), **ToolCallChip** and **SourceMark** lead with it, so a FileChip's photo
+  thumbnail (was 20px) and a RecordChip's face (was 20px) are no larger than an icon beside them,
+  and ToolCallChip's icon steps with its text. SourceMark sits on the cap height of its text.
+- **Comments**: the author's avatar stays level with the name when the badge and time wrap under it.
