@@ -291,6 +291,8 @@ export * from "./status-picker";
 export * from "./agent-directory-card";
 export * from "./overview-grid";
 export * from "./preview-card";
+export * from "./record-brief";
+export * from "./record-overview";
 export * from "./create-sheet";
 export * from "./ask-card";
 export * from "./tool-permission-list";

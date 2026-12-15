@@ -1,0 +1,442 @@
+// @vegastack record-brief@0.173.0 sha256-Cn2b8Oo8DL2bUOMhk6Qy1XO4fCrSeWscLIM6YIhkDSg=
+
+"use client";
+
+import * as React from "react";
+import { RefreshCw, X } from "lucide-react";
+import { cn } from "@vegastack/design";
+
+import { Button } from "@/components/ui/button";
+import { MarkdownCitationMarker } from "@/components/ui/markdown-citation";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { TextSpinner } from "@/components/ui/text-spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+/* ------------------------------------------------------------------------------------------------
+ * RecordBrief — the record's one question answered first (L20, API-51): two calm sentences in
+ * Geist Serif on "where do we stand and what next?", written from the record's activity. It
+ * streams in word by word on its first generation (`stream-word`) and is still on every revisit.
+ * Under it, one muted line: "Updated 2h ago" and regenerate; then at most two suggested next
+ * actions as quiet chips, and, when an agent has just changed the record, one quiet `changes`
+ * line with Undo. Sources wait behind the text: numbered citation pills that show on hover or
+ * focus and open the source. It never invents a fact — every claim carries a source.
+ *
+ * States: `loading` (the bolt, two lines' room reserved), `generating` (words arriving),
+ * `ready`, `stale` (new activity since; the text stays, regenerate is offered), `failed` (a quiet
+ * line and Try again), `none` (nothing renders).
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Where the brief is. */
+export type RecordBriefState =
+  "loading" | "generating" | "ready" | "stale" | "failed" | "none";
+
+/** One source behind the brief, shown as a numbered citation pill. */
+export interface RecordBriefSource {
+  /** Stable id. */
+  id: string;
+  /** What it is: "Call with Vikram Rao, 2 Dec". */
+  label: string;
+  /** What the pill's card shows: a quote, who said it, a link to it. @default the label */
+  content?: React.ReactNode;
+  /** Opens it in place (plays the recording from there). @default undefined */
+  onSelect?: () => void;
+}
+
+/** A suggested next action, run with one tap. */
+export interface RecordBriefAction {
+  /** Stable id. */
+  id: string;
+  /** Verb and noun: "Draft follow-up", "Prepare site visit". */
+  label: string;
+  /** A 16px icon. @default undefined */
+  icon?: React.ReactNode;
+  /** Runs it. */
+  onSelect: () => void;
+}
+
+/** What an agent just changed on the record, with Undo. */
+export interface RecordBriefChanges {
+  /** The agent that made the change; its face leads the line. */
+  agent: Pick<Person, "name" | "image" | "hue" | "kind" | "face">;
+  /** What it did, short: "Sales agent changed 3 fields". */
+  summary: React.ReactNode;
+  /** The change was undone: the line reads `undoneSummary` and offers Redo. @default false */
+  undone?: boolean;
+  /** What the line reads once undone. @default "Changes undone" */
+  undoneSummary?: React.ReactNode;
+  /** Reverses the change. Without it there is no Undo. @default undefined */
+  onUndo?: () => void;
+  /** Re-applies it after an undo. @default undefined */
+  onRedo?: () => void;
+  /** The agent's run, linked as "View run". @default undefined */
+  runHref?: string;
+  /** Hides the line. Without it there is no ×. @default undefined */
+  onDismiss?: () => void;
+}
+
+/** The words `RecordBrief` says. */
+export interface RecordBriefLabels {
+  /** The region's name. @default "Brief" */
+  region: string;
+  /** Before the time. @default "Updated" */
+  updated: string;
+  /** The stale note after the time. @default "New activity since" */
+  stale: string;
+  /** Regenerate's name. @default "Regenerate brief" */
+  regenerate: string;
+  /** What loading says. @default "Reading the activity" */
+  loading: string;
+  /** What a screen reader hears while it writes. @default "Writing the brief" */
+  generating: string;
+  /** The failed line. @default "Couldn't write the brief." */
+  failed: string;
+  /** The retry action. @default "Try again" */
+  retry: string;
+  /** The actions' group name. @default "Suggested next steps" */
+  actions: string;
+  /** A source pill's name, given its number. @default (n) => `Source ${n}` */
+  source: (n: number) => string;
+  /** The change line's actions. @default "Undo" · "Redo" · "View run" · "Dismiss" */
+  undo: string;
+  redo: string;
+  viewRun: string;
+  dismiss: string;
+}
+
+const DEFAULT_LABELS: RecordBriefLabels = {
+  region: "Brief",
+  updated: "Updated",
+  stale: "New activity since",
+  regenerate: "Regenerate brief",
+  loading: "Reading the activity",
+  generating: "Writing the brief",
+  failed: "Couldn't write the brief.",
+  retry: "Try again",
+  actions: "Suggested next steps",
+  source: (n) => `Source ${n}`,
+  undo: "Undo",
+  redo: "Redo",
+  viewRun: "View run",
+  dismiss: "Dismiss",
+};
+
+/** Props accepted by `RecordBrief`. */
+export interface RecordBriefProps extends Omit<
+  React.ComponentPropsWithRef<"section">,
+  "children"
+> {
+  /** Where the brief is. `none` renders nothing. */
+  state: RecordBriefState;
+  /**
+   * The two sentences. While `generating`, pass the text as it arrives: each new word fades in
+   * on `stream-word`, and the words already shown stay still. @default ""
+   */
+  text?: string;
+  /** When it was written; shown as "Updated 2h ago". @default undefined */
+  updatedAt?: Date | string | number;
+  /** Writes it again; shows the regenerate button and, when `failed`, Try again. @default undefined */
+  onRegenerate?: () => void;
+  /** The sources behind it, as numbered citation pills shown on hover or focus. @default [] */
+  sources?: readonly RecordBriefSource[];
+  /** Up to two suggested next actions, as quiet chips; more are ignored. @default [] */
+  actions?: readonly RecordBriefAction[];
+  /** An agent's recent change to the record, as one quiet line with Undo. @default undefined */
+  changes?: RecordBriefChanges;
+  /** Pin the clock (docs, tests). @default undefined */
+  now?: number;
+  /** The component's words. @default English */
+  labels?: Partial<RecordBriefLabels>;
+}
+
+/** The text as words that fade in as they arrive; the ones already shown keep their node. */
+function StreamedWords({ text }: { text: string }) {
+  const parts = text.split(/(\s+)/);
+  return (
+    <>
+      {parts.map((part, index) =>
+        /^\s+$/.test(part) || part === "" ? (
+          part
+        ) : (
+          <span
+            // The index is the word's place in a text that only grows, so a word keeps its node.
+            key={index}
+            data-slot="record-brief-word"
+            className="animate-in duration-stream-word ease-enter fade-in-0"
+          >
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * `RecordBrief` — the record's AI brief: two serif sentences, "Updated …" with regenerate, at most
+ * two suggested actions, sources on hover, and an agent's change with Undo. It streams on first
+ * generation and is still on revisit.
+ *
+ * @example
+ * <RecordBrief
+ *   state="ready"
+ *   text="ABC Contractors wants a revised quote for the 24 W downlight before Friday. Ravi's site visit on Thursday is the next step."
+ *   updatedAt={brief.at}
+ *   onRegenerate={regenerate}
+ *   sources={[{ id: "call", label: "Call with Vikram Rao, 2 Dec" }]}
+ *   actions={[{ id: "quote", label: "Draft revised quote", onSelect: draftQuote }]}
+ *   changes={{ agent: salesAgent, summary: "Sales agent changed 3 fields", onUndo: undo, runHref: "/agents/runs/42" }}
+ * />
+ */
+export function RecordBrief({
+  state,
+  text = "",
+  updatedAt,
+  onRegenerate,
+  sources = [],
+  actions = [],
+  changes,
+  now,
+  labels: labelsProp,
+  className,
+  ...props
+}: RecordBriefProps) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const headingId = React.useId();
+  if (state === "none") return null;
+
+  const busy = state === "loading" || state === "generating";
+  const shown = actions.slice(0, 2);
+  const hasText = text.trim() !== "";
+
+  return (
+    <section
+      data-slot="record-brief"
+      data-state={state}
+      aria-labelledby={headingId}
+      aria-busy={busy || undefined}
+      className={cn(
+        "group/record-brief @container/record-brief surface-grain flex min-w-0 flex-col gap-3 rounded-card bg-surface px-5 py-4",
+        className,
+      )}
+      {...props}
+    >
+      <h2 id={headingId} className="sr-only">
+        {labels.region}
+      </h2>
+
+      {state === "loading" ? (
+        // Two serif lines' room, held while it reads, so nothing moves when the words arrive.
+        <p
+          data-slot="record-brief-loading"
+          className="flex min-h-16 items-start gap-2 font-pixel text-sm text-muted-foreground"
+        >
+          <TextSpinner variant="waiting" label="" />
+          {labels.loading}
+        </p>
+      ) : state === "failed" && !hasText ? (
+        <p
+          data-slot="record-brief-failed"
+          className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
+        >
+          {labels.failed}
+          {onRegenerate ? (
+            <Button
+              variant="link"
+              size="xs"
+              className="h-auto px-0 text-sm"
+              onClick={onRegenerate}
+            >
+              {labels.retry}
+            </Button>
+          ) : null}
+        </p>
+      ) : (
+        <p
+          data-slot="record-brief-text"
+          className={cn(
+            "min-h-14 font-serif text-lg text-pretty text-foreground @lg/record-brief:min-h-16 @lg/record-brief:text-xl",
+            state === "stale" && "text-foreground/75",
+          )}
+        >
+          {state === "generating" ? (
+            <>
+              <StreamedWords text={text} />{" "}
+              <TextSpinner
+                label={labels.generating}
+                className="align-baseline"
+              />
+            </>
+          ) : (
+            text
+          )}
+          {state !== "generating" && sources.length > 0 ? (
+            <span
+              data-slot="record-brief-sources"
+              // Sources wait behind the text: shown while the brief is hovered or holds focus,
+              // always on touch, where nothing hovers.
+              className="ms-1.5 inline-flex gap-1 align-middle font-sans opacity-0 transition-opacity duration-state ease-standard group-hover/record-brief:opacity-100 group-focus-within/record-brief:opacity-100 pointer-coarse:opacity-100"
+            >
+              {sources.map((source, index) => (
+                <MarkdownCitationMarker
+                  key={source.id}
+                  n={index + 1}
+                  label={labels.source(index + 1)}
+                  content={source.content ?? source.label}
+                  onSelect={source.onSelect}
+                />
+              ))}
+            </span>
+          ) : null}
+        </p>
+      )}
+
+      {state !== "loading" &&
+      (updatedAt !== undefined || onRegenerate) &&
+      hasText ? (
+        <div
+          data-slot="record-brief-meta"
+          className="-mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+        >
+          {updatedAt !== undefined ? (
+            <span className="min-w-0 truncate">
+              {labels.updated}{" "}
+              <RelativeTime date={updatedAt} mode="ago" now={now} />
+              {state === "stale" ? ` · ${labels.stale}` : null}
+              {state === "failed" ? ` · ${labels.failed}` : null}
+            </span>
+          ) : null}
+          {onRegenerate && state !== "generating" ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={labels.regenerate}
+                    data-slot="record-brief-regenerate"
+                    onClick={onRegenerate}
+                  />
+                }
+              >
+                <RefreshCw aria-hidden />
+              </TooltipTrigger>
+              <TooltipContent>{labels.regenerate}</TooltipContent>
+            </Tooltip>
+          ) : null}
+        </div>
+      ) : null}
+
+      {shown.length > 0 && !busy ? (
+        <div
+          role="group"
+          aria-label={labels.actions}
+          data-slot="record-brief-actions"
+          className="flex flex-wrap gap-2"
+        >
+          {shown.map((action) => (
+            <Button
+              key={action.id}
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              data-slot="record-brief-action"
+              onClick={action.onSelect}
+            >
+              {action.icon}
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+
+      {changes ? (
+        <RecordBriefChangeLine changes={changes} labels={labels} />
+      ) : null}
+    </section>
+  );
+}
+
+/** The agent's change, one quiet line: face, what it did, Undo or Redo, its run, ×. */
+function RecordBriefChangeLine({
+  changes,
+  labels,
+}: {
+  changes: RecordBriefChanges;
+  labels: RecordBriefLabels;
+}) {
+  const {
+    agent,
+    summary,
+    undone = false,
+    undoneSummary = "Changes undone",
+    onUndo,
+    onRedo,
+    runHref,
+    onDismiss,
+  } = changes;
+  const reverse = undone ? onRedo : onUndo;
+  return (
+    <div
+      data-slot="record-brief-changes"
+      data-undone={undone ? "" : undefined}
+      className="flex min-w-0 items-start gap-2 text-xs text-muted-foreground"
+    >
+      {/* The face sits on the first line (24px, the buttons' height); the words and their
+          actions wrap together in a narrow brief, and × stays at the line's end. */}
+      <span className="flex h-6 shrink-0 items-center">
+        <PersonAvatar
+          person={{ ...agent, kind: "agent" }}
+          size="xs"
+          aria-hidden
+        />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+        <span role="status" className="min-w-0 py-1">
+          {undone ? undoneSummary : summary}
+        </span>
+        {/* Pulled back by the buttons' own padding, so "Undo" starts where the words do when it
+            wraps under them, and sits 8px after them when it doesn't. */}
+        <span className="-ms-2 flex items-center">
+          {reverse ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              data-slot="record-brief-undo"
+              className="text-foreground"
+              onClick={reverse}
+            >
+              {undone ? labels.redo : labels.undo}
+            </Button>
+          ) : null}
+          {runHref ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              nativeButton={false}
+              render={<a href={runHref} />}
+              data-slot="record-brief-run"
+            >
+              {labels.viewRun}
+            </Button>
+          ) : null}
+        </span>
+      </span>
+      {onDismiss ? (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={labels.dismiss}
+          data-slot="record-brief-dismiss"
+          onClick={onDismiss}
+        >
+          <X aria-hidden />
+        </Button>
+      ) : null}
+    </div>
+  );
+}

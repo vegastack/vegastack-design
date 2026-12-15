@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e76d2de698bdf7439b42c4c6e6a24e8c7990efcaa8a49b8cd4a50135c70a5834",
+  "contractSha256": "8d6f225861ca58e6f5fe942779969aa74c752a04b294bc9665f73e509925f583",
   "expectedCounts": {
-    "totalRegistryItems": 906,
-    "components": 303,
+    "totalRegistryItems": 908,
+    "components": 305,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -3378,6 +3378,31 @@
         "packages/ui/registry/ui/section-header.tsx"
       ],
       "docsSlug": "/docs/components/section-header",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-brief",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "ai",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-brief.tsx"
+      ],
+      "docsSlug": "/docs/components/record-brief",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-overview",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-overview.tsx",
+        "packages/ui/registry/ui/up-next.tsx",
+        "packages/ui/registry/ui/people-strip.tsx",
+        "packages/ui/registry/ui/more-details.tsx"
+      ],
+      "docsSlug": "/docs/components/record-overview",
       "contractStatus": "reconciled"
     },
     {

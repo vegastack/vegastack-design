@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-Fa8wlB7Ea2dRs98xvFKRJ47U0qUI7GLyGdsAGxNxWdM=
+// @vegastack overview-grid@0.173.0 sha256-eNqkv1qt3en9TkNOoTPl7sh0W48y6b61po+LMGZFsYo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -530,6 +530,7 @@ export function OverviewGrid({
         count={state === "ready" && count > 0 ? count : undefined}
         action={allLink}
         headingLevel={titleAs}
+        size="lg"
       />
       {body}
     </section>

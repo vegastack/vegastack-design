@@ -1674,6 +1674,36 @@
       "disposition": "keep",
       "family": "internal",
       "source": "part of overview-grid (the compact Join row, the client leaf). Regent polish program Phase A.2, amendment 4 (L32, L36) \u2014 operator 15-12-2026"
+    },
+    "record-brief": {
+      "disposition": "keep",
+      "family": "ai",
+      "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19\u2013L25: \"these kind of pages don't they look cluttered to you? \u2026 design it for modern AI OS platform\"; one record anatomy, API-51)",
+      "rationale": "Upstream ships no generated summary. Two serif sentences (TYP-22) on a grained surface (COL-31), streamed on stream-word (MOT-16), composing upstream Button and Tooltip with our citation marker; no patch."
+    },
+    "record-overview": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19\u2013L25: \"these kind of pages don't they look cluttered to you? \u2026 design it for modern AI OS platform\"; one record anatomy, API-51)",
+      "rationale": "Upstream ships no record page. One reading column of sections parted by space (BRD-14), settling once (MOT-16); no patch."
+    },
+    "up-next": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19\u2013L25: \"these kind of pages don't they look cluttered to you? \u2026 design it for modern AI OS platform\"; one record anatomy, API-51)",
+      "rationale": "Upstream ships no timeline of a record's next steps. A quiet rail and relative dates over our RelativeTime; no patch."
+    },
+    "people-strip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19\u2013L25: \"these kind of pages don't they look cluttered to you? \u2026 design it for modern AI OS platform\"; one record anatomy, API-51)",
+      "rationale": "Upstream ships Avatar only. Faces with a four-dot strength meter, no traffic-light colour (L22); no patch."
+    },
+    "more-details": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19\u2013L25: \"these kind of pages don't they look cluttered to you? \u2026 design it for modern AI OS platform\"; one record anatomy, API-51)",
+      "rationale": "Upstream ships Collapsible, composed here over our PropertyList; empty fields are left out (L21); no patch."
     }
   }
 }

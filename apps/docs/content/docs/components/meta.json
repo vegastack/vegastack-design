@@ -192,6 +192,8 @@
     "kpi-card",
     "preview-card",
     "overview-grid",
+    "record-brief",
+    "record-overview",
     "heatmap",
     "chart-view",
     "basis-badge",

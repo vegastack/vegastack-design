@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e76d2de698bdf7439b42c4c6e6a24e8c7990efcaa8a49b8cd4a50135c70a5834",
+  "contractSha256": "8d6f225861ca58e6f5fe942779969aa74c752a04b294bc9665f73e509925f583",
   "inventory": {
-    "expected": 906,
-    "actual": 906,
-    "unique": 906
+    "expected": 908,
+    "actual": 908,
+    "unique": 908
   },
   "classes": {
-    "components": 303,
+    "components": 305,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -174,8 +174,8 @@
       ]
     },
     "Data display": {
-      "expected": 84,
-      "actual": 84,
+      "expected": 85,
+      "actual": 85,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -246,6 +246,7 @@
         "record-files",
         "record-header",
         "record-list",
+        "record-overview",
         "section-header",
         "sort-menu",
         "source-mark",
@@ -297,8 +298,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 65,
-      "actual": 65,
+      "expected": 66,
+      "actual": 66,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -344,6 +345,7 @@
         "model-effort-menu",
         "plan-card",
         "questionnaire",
+        "record-brief",
         "record-card",
         "request-status-chip",
         "resource-pill",
@@ -952,7 +954,7 @@
       ]
     }
   },
-  "componentRoutes": 296,
+  "componentRoutes": 298,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

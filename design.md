@@ -1947,8 +1947,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 282 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 177 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 283 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 178 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2200,6 +2200,13 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   one line · a living preview drawn with real data in the mini parts — `MiniCalendar`, `MiniList`,
   `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute`, `MiniFaces` — · one action) in a
   `PreviewCardGrid`, never a list of fields; hover lifts its tone one step.
+- **One record anatomy** (API-51, polish L19–L21) — every record type is a header (title, one
+  line, at most four tabs), an Overview in the reading width that answers the record's one question
+  first — `RecordBrief`, two serif sentences with sources, at most two suggested actions and an
+  agent's change with Undo — then `UpNext`, related `PreviewCard`s, `PeopleStrip` (faces with one
+  quiet four-dot meter) and Recent, all in `RecordOverview`; and a side panel of essentials with
+  the rest under `MoreDetails`, empty fields left out, never "—". Each fact is said once per
+  screen; where a board is denser, the fact moves (Foundations › Record anatomy).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
   what something is before any label: a circle is a person, a rounded square a team or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
