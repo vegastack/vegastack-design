@@ -24,6 +24,7 @@ import { ActionBarButton } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
 import {
   BlockHeader,
   BlockHeaderButton,
@@ -334,6 +335,25 @@ const SHEET_COLUMNS = 150;
 const SHEET_ROWS = 50_000;
 const SHEET_STATUSES = ["Requested", "Sent", "Received", "Closed"];
 
+/**
+ * A sample request's status, one hue each wherever it shows (R17): the same hues as the field-cell
+ * options, the glyph in the hue and the name in ink.
+ */
+const SAMPLE_STATUS: Record<
+  string,
+  Pick<StatusOption, "group" | "hue" | "label">
+> = {
+  Requested: { group: "unstarted", hue: "blue", label: "Requested" },
+  Sent: { group: "started", hue: "green", label: "Sent" },
+  Received: { group: "completed", hue: "orange", label: "Received" },
+  Closed: { group: "completed", hue: "neutral", label: "Closed" },
+};
+
+function SampleStatus({ value }: { value: string }) {
+  const status = SAMPLE_STATUS[value];
+  return status ? <StatusChip status={status} /> : value;
+}
+
 /** Rows built once, on first use; every other value is computed by its column's `render`. */
 let sheetRows: SheetRow[] | null = null;
 function getSheetRows(): SheetRow[] {
@@ -375,9 +395,11 @@ export function dataGridSpreadsheet(): ReactNode {
         align: numeric ? ("end" as const) : undefined,
         numeric,
         render: (row: SheetRow) =>
-          numeric
-            ? String(((row.index + 1) * (index + 8)) % 1000)
-            : SHEET_STATUSES[(row.index + index) % 4],
+          numeric ? (
+            String(((row.index + 1) * (index + 8)) % 1000)
+          ) : (
+            <SampleStatus value={SHEET_STATUSES[(row.index + index) % 4]!} />
+          ),
         summaryOptions: numeric
           ? [
               { value: "sum", label: "Sum" },
@@ -564,8 +586,9 @@ export function dataGridCells(): ReactNode {
     },
     {
       key: "status",
+      render: (row) => <SampleStatus value={row.status} />,
       header: "Status",
-      width: 140,
+      width: 160,
       editable: {
         type: "select",
         options: ["Requested", "Sent", "Received", "Closed"].map((value) => ({
@@ -688,9 +711,10 @@ export function dataGridRecords(): ReactNode {
     },
     {
       key: "status",
+      render: (row) => <SampleStatus value={row.status} />,
       header: "Status",
       icon: <CircleDot />,
-      width: 140,
+      width: 160,
       editable: {
         type: "select",
         options: ["Requested", "Sent", "Received", "Closed"].map((value) => ({
@@ -828,6 +852,7 @@ export function dataGridEmbedded(): ReactNode {
     },
     {
       key: "status",
+      render: (row) => <SampleStatus value={row.status} />,
       header: "Status",
       icon: <CircleDot />,
       editable: {

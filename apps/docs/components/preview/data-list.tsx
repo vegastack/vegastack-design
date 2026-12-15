@@ -50,6 +50,7 @@ import {
 import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
+import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -77,13 +78,11 @@ interface Person {
   amount: number;
 }
 
-const STATUS: Record<
-  Status,
-  { label: string; color: "success" | "info" | "destructive" }
-> = {
-  active: { label: "Active", color: "success" },
-  invited: { label: "Invited", color: "info" },
-  suspended: { label: "Suspended", color: "destructive" },
+// One hue per status (R17): the glyph carries it, the name stays in ink.
+const STATUS: Record<Status, Pick<StatusOption, "group" | "hue" | "label">> = {
+  active: { group: "active", hue: "green", label: "Active" },
+  invited: { group: "new", hue: "blue", label: "Invited" },
+  suspended: { group: "inactive", hue: "red", label: "Suspended" },
 };
 
 const people: Person[] = [
@@ -145,7 +144,7 @@ const columns: DataListColumn<Person>[] = [
   {
     key: "status",
     header: "Status",
-    render: (p) => <Badge variant="secondary">{STATUS[p.status].label}</Badge>,
+    render: (p) => <StatusChip status={STATUS[p.status]} />,
   },
   {
     key: "amount",
@@ -434,9 +433,7 @@ export function dataListMonoFirst(): ReactNode {
     {
       key: "status",
       header: "Status",
-      render: (i) => (
-        <Badge variant="secondary">{STATUS[i.status].label}</Badge>
-      ),
+      render: (i) => <StatusChip status={STATUS[i.status]} />,
     },
     {
       key: "amount",
