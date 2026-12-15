@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-R2FU/YRgEW0M0w/CLNx4S0qNgorOi3O1fpRPJkLT3Uo=
+// @vegastack shell@0.166.1 sha256-w5kzzyeJ2bVI6pH0ff1NCEONJlYJz65d5V8ovRGdO7w=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -661,7 +661,12 @@ export function ShellTopBarTitle({
       {...props}
     >
       {crumbs.length ? (
-        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-none">
+        // A bar under 320px (a record in a narrow column) drops the way back rather than cut the
+        // title to a sliver mid-glyph: the title is what the bar is for.
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 flex-none @max-xs/shell-topbar:hidden"
+        >
           <ol className="flex items-center gap-1">
             {crumbs.map((crumb, i) => (
               <li
@@ -771,7 +776,13 @@ export const ShellTopBarMembers = topBarSlot(
 export const ShellTopBarShare = topBarSlot(
   "shell-topbar-share",
   "order-3",
-  cn(BUTTON_SHAPE, CONTROL_TYPE),
+  // Narrow, where `ShellTopBarLabel` hides the word, Share is the same 28px square as its
+  // neighbours: its text padding would otherwise leave a gap the title could use.
+  cn(
+    BUTTON_SHAPE,
+    CONTROL_TYPE,
+    "@max-xl/shell-topbar:*:size-7 @max-xl/shell-topbar:*:min-w-7 @max-xl/shell-topbar:*:px-0",
+  ),
 );
 
 /**
@@ -815,9 +826,11 @@ export const ShellTopBarMore = topBarSlot(
  * The hairline before ▥ is structural (micro-craft 6): it is drawn only between two present groups,
  * when the bar holds a control in a slot before ▥ and the panel slot holds ▥ itself. A slot that is
  * empty, or whose portal target holds nothing, draws no divider, so no bar ends in an orphan "|".
+ * A phone's bar draws none: its 9px goes to the way back, so a short back label ("‹ Projects")
+ * keeps its whole name beside ▥, Help and the avatar.
  */
 const PANEL_DIVIDER =
-  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(>:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:before:content-['']";
+  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(>:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:@min-[40rem]/shell:before:content-['']";
 
 /**
  * `ShellTopBarPanel` — a record page's ▥ (`RecordPanelToggle`), after ⋯ and a hairline divider:

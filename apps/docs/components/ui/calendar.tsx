@@ -1,4 +1,4 @@
-// @vegastack calendar@0.166.1 sha256-0ENCWiG0ahcv3ehyuUHvOYd3FDM633AHeqSIQK6sAYs=
+// @vegastack calendar@0.166.1 sha256-wTZvKU0BEtYF8M91BQl6cxVxG2azj/MjrRFQ8cLG/jo=
 
 "use client";
 
@@ -79,7 +79,7 @@ function Calendar({
           defaultClassNames.dropdowns,
         ),
         dropdown_root: cn(
-          "relative h-full min-h-6 rounded-control",
+          "relative flex h-full min-h-6 items-center rounded-control",
           defaultClassNames.dropdown_root,
         ),
         dropdown: cn(

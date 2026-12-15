@@ -258,7 +258,7 @@ function StaggerDemo(): ReactNode {
           {STAGGER_ROWS.map((row) => (
             <li
               key={row.title}
-              className="flex min-h-row items-center justify-between gap-3 rounded-item bg-raised px-3 text-sm"
+              className="flex min-h-row items-center justify-between gap-3 rounded-item bg-card px-3 text-sm"
             >
               <span className="min-w-0 truncate">{row.title}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -280,7 +280,8 @@ function StaggerDemo(): ReactNode {
 
 export function motionStagger(): ReactNode {
   return (
-    <Wrapper>
+    // The page ground (canvas) under resting rows on the surface step, as in the app (BRD-14).
+    <Wrapper className="bg-background">
       <StaggerDemo />
     </Wrapper>
   );
@@ -325,8 +326,8 @@ function ViewTransitionDemo(): ReactNode {
             key={item.title}
             className={
               view === "grid"
-                ? "flex min-h-24 flex-col justify-end gap-1 rounded-block bg-raised p-3"
-                : "flex min-h-row items-center justify-between gap-3 rounded-item bg-raised px-3"
+                ? "flex min-h-24 flex-col justify-end gap-1 rounded-block bg-card p-3"
+                : "flex min-h-row items-center justify-between gap-3 rounded-item bg-card px-3"
             }
             style={{
               viewTransitionName: `vt-demo-${item.title.toLowerCase().replace(/\W+/g, "-")}`,
@@ -345,7 +346,7 @@ function ViewTransitionDemo(): ReactNode {
 
 export function viewTransition(): ReactNode {
   return (
-    <Wrapper>
+    <Wrapper className="bg-background">
       <ViewTransitionDemo />
     </Wrapper>
   );
@@ -367,7 +368,7 @@ function DensityRegion({ density }: { density: "comfortable" | "airy" }) {
       {...pageDensityProps(density)}
       aria-label={density}
       // `basis-64`: two regions sit side by side only while each keeps 256px; narrower, they stack.
-      className="flex min-w-0 flex-1 basis-64 flex-col gap-section rounded-card bg-raised p-4"
+      className="flex min-w-0 flex-1 basis-64 flex-col gap-section rounded-card bg-card p-4"
     >
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium">
@@ -393,7 +394,7 @@ function DensityRegion({ density }: { density: "comfortable" | "airy" }) {
 /** The two densities side by side — the same markup, read through the density variables. */
 export function density(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper className="items-stretch bg-background">
       <DensityRegion density="comfortable" />
       <DensityRegion density="airy" />
     </Wrapper>

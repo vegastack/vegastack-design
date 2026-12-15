@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-/RACI6QB5Wh18yiaUcZsbX4L+QIRHIZtWRLJEhFOG8w=
+// @vegastack record-header@0.166.1 sha256-tw5KJj850uJBb1lO3R6Ja4oE9VLLULjAkCE+UYr+RpI=
 
 "use client";
 
@@ -101,7 +101,11 @@ export interface RecordHeaderProps extends Omit<
    * @default undefined
    */
   eyebrow?: React.ReactNode;
-  /** One description line under the title (a project's brief, an agent's purpose); it truncates. @default undefined */
+  /**
+   * One description line under the title: what the record is for (a project's brief, an agent's
+   * purpose); it truncates. Never a fact the side panel shows — type, place, status, owner, source,
+   * dates — so nothing is said twice (C22). @default undefined
+   */
   description?: React.ReactNode;
   /** The record's view tabs under the description: one `ScopeTabs`. @default undefined */
   tabs?: React.ReactNode;
@@ -128,7 +132,6 @@ export interface RecordHeaderProps extends Omit<
  * @example
  * <RecordHeader
  *   title={company.name}
- *   description="Contractor · Pune"
  *   actions={<ContactMenu phones={company.phones} emails={company.emails} />}
  *   primary={<Button><Plus />Log activity</Button>}
  * />
@@ -272,7 +275,9 @@ export function RecordHeader({
         {description ? (
           <p
             data-slot="record-header-description"
-            className="min-w-0 basis-full truncate text-sm text-muted-foreground @max-md/record-header:order-1"
+            // Clamped, not `truncate`: a line clamp breaks at a word, so the ellipsis follows the
+            // last whole word ("with…"), never a space ("with …").
+            className="line-clamp-1 min-w-0 basis-full text-sm text-muted-foreground @max-md/record-header:order-1"
           >
             {description}
           </p>

@@ -15,6 +15,8 @@
 #     `<select>` is `absolute inset-0` of that root, which upstream sizes from the caption's 20px
 #     line box — a 20px-tall pointer target. The dropdowns row is already `h-(--cell-size)`, so
 #     filling it costs no layout. This is the A11Y-2 audit the exception map asks for on `calendar`.
+#     The root is a flex row that centres its label, so the caption text sits on the nav buttons'
+#     centre line rather than at the top of the taller target.
 #   TYP-18: the weekday and week-number labels' `text-[0.8rem]` becomes `text-xs` (12px). These
 #     are dense grid labels, not a control tier, so they go DOWN to the ramp's small step rather
 #     than up to `text-sm` as Button's and Toggle's `sm` tier does (MK, 2026-09-22).
@@ -30,7 +32,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/calendar.tsx b/calendar.tsx
-index ebd9871..5d2a832 100644
+index ebd9871..b45b80b 100644
 --- a/calendar.tsx
 +++ b/calendar.tsx
 @@ -1,16 +1,20 @@
@@ -121,7 +123,7 @@ index ebd9871..5d2a832 100644
          dropdown_root: cn(
 -          "relative rounded-(--cell-radius)",
 -          defaultClassNames.dropdown_root
-+          "relative h-full min-h-6 rounded-control",
++          "relative flex h-full min-h-6 items-center rounded-control",
 +          defaultClassNames.dropdown_root,
          ),
          dropdown: cn(

@@ -75,9 +75,9 @@ you; blue: something new for you; red: it is stuck; grey: it isn't running), and
 can't act. On a Pebble from 40px each state has a cue on the head's shoulder, made of the face's own material
 and moving with its head: a thought cloud while it thinks, a turning gear while it works, a speech
 bubble while it writes, ink ticks when it needs you, sparkles when it replied, a red alert when it
-failed, z's when it is scheduled and a pause sign when it is paused. The Mini badges only the
-states that need a person: ink, blue and red. A state change blinks, squashes once and springs
-the new cue.
+failed, z's when it is scheduled and a pause sign when it is paused. The Mini carries no badge: a
+working or thinking agent's one presence dot is `AgentActivity`'s (`size="face"`), and needs you,
+done and failed carry no mark. A state change blinks, squashes once and springs the new cue.
 
 | State     | Eyes and mouth                                         | Body                               | Cue           |
 | --------- | ------------------------------------------------------ | ---------------------------------- | ------------- |
@@ -85,7 +85,7 @@ the new cue.
 | Thinking  | Look up toward the cue, lids lowered; a sideways "hmm" | Head tilts; a light travels inside | Thought cloud |
 | Working   | Narrowed, looking down, scanning; pressed mouth        | Steady bob, a sheen sweeps across  | Turning gear  |
 | Writing   | Look down along the line; the mouth talks              | Squashes in rhythm                 | Speech bubble |
-| Needs you | Wide, brows raised; a hopeful smile                    | Hops, warm glow                    | Amber ticks   |
+| Needs you | Wide, brows raised; a hopeful smile                    | Hops, a soft glow                  | Ink ticks     |
 | Replied   | Smiling eyes                                           | Sways, a small hop now and then    | Sparkles      |
 | Failed    | Worried brows, looking down; a small frown             | Tilts and stops, colour drains     | Red alert     |
 | Scheduled | Closed                                                 | Slow deep breath, light dims       | z's           |
@@ -102,8 +102,8 @@ A face has no container: it is the avatar. The Pebble is framed so its body fill
 its box as a person's circle does at the same size step, and its shadow, a ring's ends and a cue
 may reach past the box. Below 40px the face is the Mini: the same character in its own silhouette,
 with flatter light and its eyes and mouth drawn bolder and centred, so it still reads at 16px. The
-Mini has no cue (there is no room for one): its eyes show the state, and its badge marks the states
-that need a person.
+Mini has no cue (there is no room for one): its eyes show the state. `AgentActivity` adds the presence
+dot while it works or thinks; needs you, done and failed carry no dot, and the row says them in words.
 
 <ComponentPreview
   name="agentFaceSizes"

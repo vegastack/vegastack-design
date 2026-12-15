@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-njzOriWCpG2l/DRTSzcBk46l9ux7yEuCHBbak225vgo=
+// @vegastack editable-cell@0.166.1 sha256-ie4nmLs32vyoPxjfw+e0IddzPSD1PZf59ENwso2zG9k=
 
 "use client";
 
@@ -236,7 +236,15 @@ export type EditableCellEditor =
     }
   | {
       type: "select";
-      options: readonly { value: string; label: string }[];
+      /**
+       * The choices. `icon` leads the option in the list and the trigger: a deal stage passes
+       * its `StageDot` with `stageColor(stage, { stages }).hue` (R17).
+       */
+      options: readonly {
+        value: string;
+        label: string;
+        icon?: React.ReactNode;
+      }[];
       placeholder?: string;
     }
   | {
@@ -419,6 +427,14 @@ export interface EditableCellProps {
    */
   flush?: boolean;
   /**
+   * Where the value sits in its box. `end` is for a number people compare down a column (an
+   * amount, a quantity): the value, the field laid over it and the caret sit at the end, in
+   * tabular figures, and `flush` pulls the box out past its end instead of its start. Align the
+   * column's header to the end too.
+   * @default "start"
+   */
+  align?: "start" | "end";
+  /**
    * What an EMPTY value shows at rest (text, number and `custom` editors). `""` shows nothing — a
    * grid's empty cells stay blank and the editor's placeholder appears only once the cell edits.
    * @default the editor's `placeholder`, else "Edit value"
@@ -500,6 +516,8 @@ interface InlineTextEditorProps {
   fill?: boolean;
   /** Align the text with its surroundings by pulling the box into the gutter (the cell's `flush`). */
   flush?: boolean;
+  /** `end`: the text sits at the box's end, and `flush` hangs the box past its end (the cell's `align`). */
+  align?: "start" | "end";
   /** Tab / Enter navigation after a save (the cell's `onNavigate`). */
   onNavigate?: (direction: "next" | "previous", via: "tab" | "enter") => void;
   /** The draft a host-driven open starts from (the cell's `editSeed`). */
@@ -539,6 +557,12 @@ interface InlineTextEditorProps {
  * tint (FOC-13). No focus ring or outline.
  */
 const boxClasses = "rounded-item px-2.5 py-1.5";
+/**
+ * `flush` for the `select` and `date` editors: their ghost trigger starts one padding-width and its
+ * 1px border before its slot, so the value's text starts on the label above it, as the text box's does.
+ */
+const FLUSH_TRIGGER =
+  "-ms-[calc(var(--spacing)*2.5+1px)] max-w-[calc(100%+var(--spacing)*2.5+1px)]";
 /** The `heading` box: no padding, so a title is edited exactly where it is rendered. */
 const bareBoxClasses = "rounded-item";
 
@@ -609,6 +633,7 @@ function InlineTextBody({
   multiline = false,
   fill = false,
   flush = false,
+  align = "start",
   onNavigate,
   tooltip,
   bare = false,
@@ -863,8 +888,14 @@ function InlineTextBody({
         isEditing && "relative",
         box,
         fill ? "flex w-full" : "inline-flex align-top",
-        // `flush`: the box starts one padding-width before its slot, so the text starts on it.
-        flush && !bare && "-ms-2.5 max-w-[calc(100%+0.625rem)]",
+        align === "end" && "justify-end",
+        // `flush`: the box starts one padding-width before its slot, so the text starts on it
+        // (`end`: ends one padding-width past it, so the text ends on it).
+        flush &&
+          !bare &&
+          (align === "end"
+            ? "-me-2.5 max-w-[calc(100%+0.625rem)]"
+            : "-ms-2.5 max-w-[calc(100%+0.625rem)]"),
         // No fill at rest, on hover or while editing: the text cursor is the only pointer
         // affordance. Keyboard focus on the resting value keeps base.css's focus tint (FOC-13) —
         // the one cue a keyboard user has; a click goes straight to the transparent field.
@@ -887,8 +918,9 @@ function InlineTextBody({
             ? "wrap-break-word whitespace-pre-wrap"
             : isEditing
               ? "overflow-hidden whitespace-pre"
-              : // A squeezed DataList wraps its cells rather than clipping them.
-                "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal",
+              : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
+                // `PropertyValue` wraps: a record's Details never cut a value.
+                "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
           // While editing the text is the field's invisible sizer: it holds the draft.
           isEditing && "invisible",
           !isEditing && !hasDisplayValue && "text-muted-foreground",
@@ -1044,6 +1076,7 @@ export function EditableCell({
   tooltip,
   wrap = false,
   flush = false,
+  align = "start",
   emptyText,
   className,
   ref,
@@ -1176,6 +1209,7 @@ export function EditableCell({
 
   let editorSurface: React.ReactNode;
   if (editor.type === "select" && !readOnly) {
+    const selectHasIcons = editor.options.some((o) => o.icon != null);
     // The Select popover IS the editor. Commit fires on selection; the popover's open state
     // reports through `onEditingChange`, and a controlled `editing` opens it.
     editorSurface = (
@@ -1198,6 +1232,7 @@ export function EditableCell({
             INLINE_EDIT_TINT,
             variant === "cell" ? "w-full" : "w-fit",
             "min-w-0",
+            flush && FLUSH_TRIGGER,
           )}
         >
           <SelectValue placeholder={editor.placeholder}>
@@ -1206,13 +1241,33 @@ export function EditableCell({
                   typeof selected === "string" && selected
                     ? renderValue(selected)
                     : null
-              : undefined}
+              : selectHasIcons
+                ? (selected: unknown) => {
+                    const option = editor.options.find(
+                      (o) => o.value === selected,
+                    );
+                    return option ? (
+                      <span className="flex min-w-0 items-center gap-2">
+                        {option.icon}
+                        <span className="min-w-0 truncate">{option.label}</span>
+                      </span>
+                    ) : null;
+                  }
+                : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {editor.options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              {option.icon != null ? (
+                // The icon centres on the label's line (C1), not the item's top edge.
+                <span className="flex min-w-0 items-center gap-2">
+                  {option.icon}
+                  {option.label}
+                </span>
+              ) : (
+                option.label
+              )}
             </SelectItem>
           ))}
         </SelectContent>
@@ -1241,6 +1296,7 @@ export function EditableCell({
           variant === "cell" && !editor.clearable ? "w-full" : "w-fit",
           // Shrinks so a slow save's spinner fits beside a full-width trigger.
           "min-w-0 shrink",
+          flush && FLUSH_TRIGGER,
         )}
       />
     );
@@ -1357,6 +1413,7 @@ export function EditableCell({
         multiline={multiline}
         fill={variant === "cell"}
         flush={flush}
+        align={align}
         onNavigate={onNavigate}
         seed={editSeed}
         tooltip={tooltip}
@@ -1375,10 +1432,14 @@ export function EditableCell({
       data-variant={variant}
       data-wrap={wrap || variant === "heading" ? "" : undefined}
       data-flush={flush ? "" : undefined}
+      data-align={align === "end" ? "end" : undefined}
       aria-busy={status === "saving" ? true : undefined}
       className={cn(
         "max-w-full min-w-0 items-center gap-1.5",
         variant === "inline" ? "inline-flex" : "flex w-full",
+        // A number compared down a column: at the end, in tabular figures (the field laid over it
+        // inherits both, so the caret starts where the text ends).
+        align === "end" && "justify-end text-end tabular-nums",
         className,
       )}
     >
@@ -1440,7 +1501,7 @@ const REST_CLASS = cn(
 );
 const REST_TEXT_CLASS = cn(
   "min-w-0",
-  "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal",
+  "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");
 

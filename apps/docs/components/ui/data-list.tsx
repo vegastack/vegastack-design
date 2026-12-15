@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-oh1RYdgKDcTq0ArZemHmfLtqXXVoxdx5zoB4JZg5cag=
+// @vegastack data-list@0.169.0 sha256-+aCjlppYDczldj14FtRkF/qMn+USnFG1ean8b00XbsE=
 
 "use client";
 
@@ -1474,8 +1474,10 @@ function RowLink({
   const props = {
     href,
     "data-slot": "data-list-row-link",
+    // `align-top`: on the baseline, the line's strut adds a descender under the box and the title
+    // sits 1.5px above the row's centre, off its checkbox.
     className:
-      "-mx-1 -my-0.5 inline-flex max-w-full items-center rounded-inline px-1 py-0.5 text-start text-inherit no-underline hover:no-underline focus-visible:no-underline [tr:not([data-selected])_&]:focus-visible:bg-none",
+      "-mx-1 -my-0.5 inline-flex max-w-full items-center rounded-inline px-1 py-0.5 align-top text-start text-inherit no-underline hover:no-underline focus-visible:no-underline [tr:not([data-selected])_&]:focus-visible:bg-none",
     children,
   };
   if (render) {
@@ -2331,15 +2333,35 @@ export function DataList<T>({
                 type="button"
                 data-slot="data-list-row-action"
                 onClick={(event) => onRowClick?.(row, index, event)}
-                className="-mx-1 -my-0.5 inline-flex max-w-full appearance-none items-center rounded-inline bg-transparent px-1 py-0.5 text-start text-inherit [tr:not([data-selected])_&]:focus-visible:bg-none"
+                className="-mx-1 -my-0.5 inline-flex max-w-full appearance-none items-center rounded-inline bg-transparent px-1 py-0.5 align-top text-start text-inherit [tr:not([data-selected])_&]:focus-visible:bg-none"
               >
                 {content}
               </button>
             ) : (
               content
             );
+          // The folded values, each rendered once. An empty one (nothing, "", or the "—"
+          // placeholder) drops with its dot, so a line never reads "· —" and a stacked block never
+          // holds a lone dash; a row whose values are all empty folds nothing.
+          const mergedValues =
+            colIdx === 0
+              ? mergedColumns
+                  .map((merged) => ({
+                    merged,
+                    node: merged.mergedRender
+                      ? merged.mergedRender(row, index, {
+                          rowId: id,
+                          columnKey: merged.key,
+                          selected: isSelected,
+                          nesting: nestingOf(index),
+                          density,
+                        })
+                      : renderCell(merged, row, index, id, isSelected),
+                  }))
+                  .filter(({ node }) => !isEmptyMergedValue(node))
+              : [];
           const mergedCell =
-            colIdx === 0 && mergedColumns.length > 0 ? (
+            mergedValues.length > 0 ? (
               // Overflow columns stack under the primary value. Each keeps its header as
               // an sr-only prefix: a value lifted out of its column loses the header a
               // screen reader would otherwise announce with it.
@@ -2356,7 +2378,9 @@ export function DataList<T>({
                   // (its contained inline size gives it no width of its own, so it takes a fixed
                   // share): the values start at one x on every row and truncate there, and the
                   // title truncates in the first half.
-                  compactLine ? "shrink-0 basis-1/2" : "mt-1",
+                  compactLine
+                    ? "shrink-0 basis-1/2 @max-xs/compact:basis-full"
+                    : "mt-1",
                   lineLayout === "line"
                     ? // `line`: ONE text line that truncates — never a second or third line,
                       // never an avatar (a picture in a meta line breaks its rhythm). Its
@@ -2369,87 +2393,77 @@ export function DataList<T>({
                     : "flex-col gap-0.5",
                 )}
               >
-                {mergedColumns
-                  .map((merged) => ({
-                    merged,
-                    node: merged.mergedRender
-                      ? merged.mergedRender(row, index, {
-                          rowId: id,
-                          columnKey: merged.key,
-                          selected: isSelected,
-                          nesting: nestingOf(index),
-                          density,
-                        })
-                      : renderCell(merged, row, index, id, isSelected),
-                  }))
-                  // `line` drops an empty value (nothing, "", or the "—" placeholder) with its
-                  // dot, so the line never reads "· —".
-                  .filter(
-                    ({ node }) =>
-                      lineLayout !== "line" || !isEmptyMergedValue(node),
-                  )
-                  .map(({ merged, node }, mergedIdx) => (
-                    // Each value wears its own column's face, whatever the primary cell's
-                    // `nowrap`/mono posture is (`mergedValueClass`); stacked, it wraps.
-                    <span
-                      key={merged.key}
-                      data-sorted={
-                        activeSort?.key === merged.key
-                          ? activeSort.direction
-                          : undefined
-                      }
-                      className={cn(
-                        mergedValueClass(merged),
-                        // `line`: each value is a centred row of its dot and ONE content box,
-                        // so a render that is itself a flex row (a person: avatar and name)
-                        // stays on the line instead of breaking under its dot.
-                        lineLayout === "line" &&
-                          "flex shrink items-center overflow-hidden whitespace-nowrap wrap-normal",
-                        // A figure (an end-aligned, mono or numeric column: a size, a count, an
-                        // id, a date) keeps its whole width on a tight line; the text values
-                        // beside it truncate first ("Produ… · 1w ago · K Manoj… · 25 MB", never
-                        // "25 M…" or "w ag").
-                        lineLayout === "line" &&
-                          (columnAlignOf(merged) === "end" ||
-                            merged.mono ||
-                            merged.numeric) &&
-                          "shrink-0",
-                      )}
-                    >
-                      {lineLayout === "line" && mergedIdx > 0 ? (
-                        // `line`: a decorative dot before every value but the first.
-                        <span aria-hidden="true" className="me-1 shrink-0">
-                          ·
-                        </span>
-                      ) : null}
-                      {!merged.mergedRender &&
-                      typeof merged.header === "string" ? (
-                        <span className="sr-only">{merged.header}: </span>
-                      ) : null}
-                      {lineLayout !== "line" ? (
-                        node
-                      ) : React.isValidElement(node) &&
-                        node.type !== React.Fragment ? (
-                        // One element (a chip, a time's 24px target, a person row): centred
-                        // as a flex item rather than sat on a baseline, and ellipsized.
-                        <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap">
-                          {node}
-                        </span>
-                      ) : (
-                        // Text, a fragment or a list: inline in one truncating box, so its
-                        // spaces survive and it ends in an ellipsis.
-                        <span className="min-w-0 truncate">{node}</span>
-                      )}
-                    </span>
-                  ))}
+                {mergedValues.map(({ merged, node }, mergedIdx) => (
+                  // Each value wears its own column's face, whatever the primary cell's
+                  // `nowrap`/mono posture is (`mergedValueClass`); stacked, it wraps.
+                  <span
+                    key={merged.key}
+                    data-sorted={
+                      activeSort?.key === merged.key
+                        ? activeSort.direction
+                        : undefined
+                    }
+                    className={cn(
+                      mergedValueClass(merged),
+                      // `line`: each value is a centred row of its dot and ONE content box,
+                      // so a render that is itself a flex row (a person: avatar and name)
+                      // stays on the line instead of breaking under its dot.
+                      lineLayout === "line" &&
+                        "flex shrink items-center overflow-hidden whitespace-nowrap wrap-normal",
+                      // A chip (a status word) gives up its width last: the text values beside
+                      // it take most of the squeeze ("Engi… · Acti… · $1,280", never "Ac…").
+                      lineLayout === "line" &&
+                        "has-[>span>[data-slot=badge]]:shrink-[0.2]",
+                      // A figure (an end-aligned, mono or numeric column: a size, a count, an
+                      // id, a date) keeps its whole width on a tight line; the text values
+                      // beside it truncate first ("Produ… · 1w ago · K Manoj… · 25 MB", never
+                      // "25 M…" or "w ag").
+                      lineLayout === "line" &&
+                        (columnAlignOf(merged) === "end" ||
+                          merged.mono ||
+                          merged.numeric) &&
+                        "shrink-0",
+                    )}
+                  >
+                    {lineLayout === "line" && mergedIdx > 0 ? (
+                      // `line`: a decorative dot before every value but the first.
+                      <span aria-hidden="true" className="me-1 shrink-0">
+                        ·
+                      </span>
+                    ) : null}
+                    {!merged.mergedRender &&
+                    typeof merged.header === "string" ? (
+                      <span className="sr-only">{merged.header}: </span>
+                    ) : null}
+                    {lineLayout !== "line" ? (
+                      node
+                    ) : React.isValidElement(node) &&
+                      node.type !== React.Fragment ? (
+                      // One element (a chip, a time's 24px target, a person row): centred
+                      // as a flex item rather than sat on a baseline, and ellipsized. A Badge
+                      // is a flex box, which never draws an ellipsis: on this line it is a
+                      // shrinking block (`py-px` keeps its 16px line centred in its 20px box), so
+                      // a tight line reads "Suspen…", never a hard cut.
+                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px">
+                        {node}
+                      </span>
+                    ) : (
+                      // Text, a fragment or a list: inline in one truncating box, so its
+                      // spaces survive and it ends in an ellipsis.
+                      <span className="min-w-0 truncate">{node}</span>
+                    )}
+                  </span>
+                ))}
               </span>
             ) : null;
           const text =
-            compactLine && colIdx === 0 && mergedColumns.length > 0 ? (
+            compactLine && mergedCell != null ? (
               // Compact: one line — the primary value, then its merged values on the same line.
               <span
                 data-slot="data-list-compact-line"
-                className="flex min-w-0 items-center gap-2"
+                // A cell narrower than 20rem has no half to spare: the merged values take their
+                // own line under the title instead of collapsing to one-glyph slivers beside it.
+                className="@container/compact flex min-w-0 flex-wrap items-center gap-x-2"
               >
                 <span className="flex min-w-0 flex-1 items-center">
                   {primaryCell}
@@ -2972,9 +2986,10 @@ export function DataList<T>({
             // A row of several lines (a secondary line, folded values) holds every cell on its
             // first line: a chevron or a count aligns with the title, never centres on the block
             // (micro-craft 3), and a bare 16px icon steps 2px down to centre on its 20px line.
-            // One-line rows stay centred.
+            // One-line rows stay centred. The checkbox's cell joins them, its 16px box 2px down
+            // on the same 20px line, level with the title's icon.
             density !== "compact" &&
-              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5",
+              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5",
             // Folded to one column it reads as a list: rows part by space, not hairlines (L1).
             singleColumn && "[&_[data-slot=data-list-row]]:border-b-0",
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,

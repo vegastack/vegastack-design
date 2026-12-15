@@ -86,7 +86,7 @@ function Live() {
 
 export function chatWorkLog(): ReactNode {
   return (
-    <Wrapper className="items-start justify-start bg-background">
+    <Wrapper className="items-start justify-start bg-background ps-10">
       <Live />
     </Wrapper>
   );
@@ -112,7 +112,7 @@ function Settled({ verbose }: { verbose?: boolean }) {
 
 export function chatWorkLogSettled(): ReactNode {
   return (
-    <Wrapper className="items-start justify-start bg-background">
+    <Wrapper className="items-start justify-start bg-background ps-10">
       <Settled />
     </Wrapper>
   );
@@ -120,7 +120,7 @@ export function chatWorkLogSettled(): ReactNode {
 
 export function chatWorkLogVerbose(): ReactNode {
   return (
-    <Wrapper className="items-start justify-start bg-background">
+    <Wrapper className="items-start justify-start bg-background ps-10">
       <Settled verbose />
     </Wrapper>
   );
@@ -197,7 +197,7 @@ export function chatWorkLogResult(): ReactNode {
 
 export function chatWorkLogStuck(): ReactNode {
   return (
-    <Wrapper className="items-start justify-start bg-background">
+    <Wrapper className="items-start justify-start bg-background ps-10">
       <div className="w-full max-w-180">
         <LiveLine
           words="Running 4 Subagents"

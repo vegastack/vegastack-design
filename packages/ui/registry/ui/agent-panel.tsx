@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-IIxPJDg9iXQGGCa6viz5ykza/leMLy4hvHXSo9QC2Jc=
+// @vegastack agent-panel@0.166.1 sha256-cC9h7MCTnsXPNiMCFP7FpS981OtXjGGOF16KlpecnoQ=
 
 "use client";
 
@@ -287,7 +287,13 @@ export function AgentStateBadge({
       {iconOnly ? (
         <span className="sr-only">{word}</span>
       ) : (
-        <span className="max-w-max min-w-[4ch] grow basis-[4ch] truncate">
+        <span
+          className={cn(
+            "max-w-max min-w-[4ch] grow basis-[4ch] truncate",
+            // Needs you carries its emphasis in weight, not colour (COL-25).
+            state === "needs-you" && "font-medium",
+          )}
+        >
           {word}
         </span>
       )}

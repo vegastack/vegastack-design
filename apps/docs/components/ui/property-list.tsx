@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-5BvC1UKZ+d6wq2huiFu0iVHCJ+bo3ZX6qhU9T4+6vFU=
+// @vegastack property-list@0.166.1 sha256-skPYVMsG6bpuyAeK06t+AfHvx5SjDovDZUIRtLH3Ebo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,7 +9,9 @@ import { CopyButton } from "@/components/ui/copy-button";
  * icon + muted 12/500 label column beside a 14/500 value column, one row per attribute. Built as
  * a definition list (`<dl>/<dt>/<dd>`) so the label→value relationship is announced without extra
  * wiring. Server-safe, purely presentational — values are whatever you compose (text, a link,
- * a `TagGroup`, a muted placeholder span). Verified NOT a `DataList` fit: DataList is a `<table>` renderer
+ * a `TagGroup`). A row with no value is not drawn (L21): leave it out, or keep it under
+ * `MoreDetails`; an editable empty value is the muted "Add …" prompt of its editor, never "—".
+ * Verified NOT a `DataList` fit: DataList is a `<table>` renderer
  * for homogeneous collections; PropertyList is the heterogeneous key→value pane.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -50,7 +52,7 @@ export interface PropertyListProps extends React.ComponentPropsWithRef<"dl"> {
  *   </PropertyRow>
  *   <PropertyRow>
  *     <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
- *     <PropertyValue><span className="text-sm text-muted-foreground">Set a value…</span></PropertyValue>
+ *     <PropertyValue>Enterprise</PropertyValue>
  *   </PropertyRow>
  * </PropertyList>
  */
@@ -102,6 +104,9 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
         // Below @xs the pane is too narrow for two tracks: the row stacks, so the
         // value gets the full width instead of being squeezed into a sliver.
         "grid min-h-7 items-start gap-x-2 gap-y-0.5 group-data-[shared=false]/property-list:grid-cols-1",
+        // Stacked, each label sits 2px over its value, so the groups part by a clear 12px (4px gap
+        // plus 8px) — a label reads as the start of the next pair, never the end of the last.
+        "group-data-[shared=false]/property-list:@max-xs/property-list:not-first:mt-2",
         // At @xs and up the label track SHRINKS TO ITS CONTENT above a 20-unit
         // (80px) floor, instead of the old fixed 112px: short labels stop wasting
         // the value column's width, and long ones are no longer clipped by a
@@ -222,6 +227,8 @@ export function PropertyValue({
         // A 28px quiet control (picker button, select trigger) hangs 4px above and below the 20px
         // first line, so its text shares the label's centre like a plain value does.
         "[&>[data-slot=button]]:-my-1 [&>[data-slot=select-trigger]]:-my-1",
+        // A tag group's 28px tags hang the same way, so its first row centres on the label.
+        "[&>[data-slot=tag-group]]:-my-1",
         // A ghost RecordChip is a value that reads as plain text: its 24px box hangs 2px above and
         // below the line, and its 6px padding hangs past the column's start, so its text (or its
         // status icon or avatar) starts where plain values do and its tint sits in the gutter. A row
@@ -230,6 +237,10 @@ export function PropertyValue({
         // A ghost SpaceChip is the same 24px capsule with 6px of padding: hung the same way, so its
         // tile starts where a status icon or an avatar does.
         "[&>[data-chip=ghost]]:-my-0.5 [&>[data-chip=ghost]]:-ms-1.5",
+        // A ContactValue (a phone, an email, a website) keeps its link's 24px target but hangs it
+        // 2px above and below the line, so its text sits on the key's baseline and the row is as
+        // tall as a plain one; it wraps here rather than truncating (see ContactValue).
+        "[&>[data-slot=contact-value]]:-my-0.5",
         // An inline EditableCell gets the same compact box as a ghost chip, in every state: 6px and
         // 2px of padding hung outside the value by equal negative margins, so its text starts, sits
         // and wraps exactly where a read-only value's does, and the hover/focus tint extends just
@@ -274,33 +285,6 @@ export function PropertyValue({
         children
       )}
     </dd>
-  );
-}
-
-/** Props for `PropertyEmpty`. */
-export interface PropertyEmptyProps extends React.ComponentPropsWithRef<"span"> {
-  /**
-   * What an unset value shows. Pass a quiet "+ Add" picker trigger instead when the value is
-   * editable.
-   * @default "—"
-   */
-  children?: React.ReactNode;
-}
-
-/** `PropertyEmpty` — an unset value: a muted "—". @example <PropertyValue><PropertyEmpty /></PropertyValue> */
-export function PropertyEmpty({
-  className,
-  children = "—",
-  ...props
-}: PropertyEmptyProps) {
-  return (
-    <span
-      data-slot="property-empty"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    >
-      {children}
-    </span>
   );
 }
 

@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-xzfZrjgPl1a1o1Qo/e95YGxqxgNFWxQAQM1J/I6zZfM=
+// @vegastack thread-row@0.170.0 sha256-FTgkkH8CRwJsmjzA0zE8/nEEJWU7cjLQUXRxCT2aJts=
 
 "use client";
 
@@ -455,7 +455,9 @@ function ThreadRow({
             ) : null}
           </AppLink>
         </div>
-        <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+        {/* One text line high, like the status beside it: a taller faces stack hangs over the
+            line instead of pushing the summary below the status's baseline. */}
+        <div className="flex h-5 min-w-0 items-center gap-2 text-sm text-muted-foreground">
           {second ? (
             <span
               data-slot="thread-row-summary"
@@ -479,12 +481,13 @@ function ThreadRow({
             </span>
           ) : null}
           {faces ? (
-            // API-50: the one members stack; `relative` lifts it over the row's stretched link.
+            // API-50: the one members stack; `relative` lifts it over the row's stretched link. On a
+            // phone it gives its room to the summary, like the produced and by lines.
             <MembersStack
               people={faces}
               total={peopleCount}
               label="People"
-              className="relative shrink-0"
+              className="relative shrink-0 max-sm:hidden"
             />
           ) : null}
           {sharedBy || startedBy ? (

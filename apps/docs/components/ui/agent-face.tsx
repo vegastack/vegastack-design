@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-jM8Zch8uI5VZ1dn8UEJpUy+14xyWZK3IjM6NBQjQgYQ=
+// @vegastack agent-face@0.166.1 sha256-C2Shxc8d6MnldgAvjIuduayz4Gx2eI8Fj156lxgVdjQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -1367,51 +1367,9 @@ function Bang({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
-// ---------- the badge (the Mini: needs-you, replied, failed) ----------
-function Badge({
-  state,
-  size,
-  ring,
-  motion,
-}: {
-  state: FaceState;
-  size: number;
-  ring: string;
-  motion: boolean;
-}) {
-  if (state !== "needs-you" && state !== "replied" && state !== "failed")
-    return null;
-  const k = 100 / size;
-  const rpx = Math.max(2.6, Math.min(size * 0.12, 9));
-  const r = rpx * k;
-  const gap = Math.max(1.5, size * 0.03) * k;
-  const x = 100 - r - 3;
-  const y = 100 - r - 3;
-  const fill =
-    state === "needs-you"
-      ? "var(--foreground)"
-      : state === "replied"
-        ? "var(--unread)"
-        : "var(--destructive)";
-  return (
-    <g data-slot="agent-face-badge" data-badge={state}>
-      {state === "needs-you" && motion ? (
-        <circle
-          cx={n2(x)}
-          cy={n2(y)}
-          r={n2(r)}
-          fill="var(--foreground)"
-          opacity={0}
-          className="motion-face-ping"
-          style={{ transformOrigin: `${n2(x)}px ${n2(y)}px` }}
-        />
-      ) : null}
-      <circle cx={n2(x)} cy={n2(y)} r={n2(r + gap)} fill={ring} />
-      <circle cx={n2(x)} cy={n2(y)} r={n2(r)} fill={fill} />
-      {state === "failed" && rpx >= 5 ? <Bang x={x} y={y} r={r} /> : null}
-    </g>
-  );
-}
+// R15 v3: the face carries no badge. A working or thinking agent's one presence dot belongs to
+// `AgentActivity` (size "face"), anchored on the silhouette; needs you, done and failed carry no
+// mark at all: needs you is the still Hand and its words in the row, done settles still.
 
 // ---------- the Pebble ----------
 function Pebble({
@@ -1771,7 +1729,6 @@ function Mini({
           </g>
         </g>
       </g>
-      <Badge state={state} size={size} ring={ring} motion={motion} />
     </>
   );
 }
@@ -1780,8 +1737,8 @@ function Mini({
  * An agent's face (operator, 27-11-2026): one of 18 preset characters in one of 9 palettes, the
  * one way every surface draws an agent — agents are no longer hexagons. From 40px it is the
  * **Pebble**, a soft character with eyes, a mouth and a cue beside its head; below 40px it is the
- * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder,
- * and a badge for the states that need a person. The face shows nine states (`FaceState`): motion means busy, the cue's
+ * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder
+ * and no badge (a working agent's presence dot is `AgentActivity`'s). The face shows nine states (`FaceState`): motion means busy, the cue's
  * colour says who acts next (the agent's colour: it's busy; ink: you — COL-25 amended, never amber; blue: something new;
  * red: it's stuck; grey: not running), and grey means it can't act.
  *

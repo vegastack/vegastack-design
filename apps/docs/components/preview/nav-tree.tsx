@@ -131,7 +131,7 @@ function SettingsColumn({ width, name }: { width: string; name: string }) {
   return (
     <nav
       aria-label={name}
-      className={`${width} rounded-card bg-sidebar px-2 py-2 text-sidebar-foreground`}
+      className={`${width} rounded-card border border-border bg-sidebar px-2 py-2 text-sidebar-foreground`}
     >
       <NavTree>
         <NavTreeSection label="Account">

@@ -42,25 +42,29 @@ export function scrollArea(): ReactNode {
 export function scrollAreaComposition(): ReactNode {
   return (
     <Wrapper>
-      <ScrollArea className="h-[200px] w-full max-w-[350px] rounded-card bg-raised p-4 text-sm">
-        <p className="mb-2">
-          A `ScrollArea` is a viewport plus its scrollbars. The component
-          renders the vertical bar and the corner for you; the only part you
-          compose is `ScrollBar`, and only when you need the other axis.
-        </p>
-        <p className="mb-2">
-          Everything you pass as a child lands inside the viewport, so a
-          horizontal `ScrollBar` is written beside the content rather than
-          outside the component.
-        </p>
-        <p className="mb-2">
-          Give the area a bounded height or width — a scroll container that can
-          grow never scrolls.
-        </p>
-        <p>
-          The viewport is a tab stop whenever it can actually scroll, so a
-          keyboard-only reader can reach this text with arrow keys.
-        </p>
+      {/* The inset lives inside the viewport, as upstream composes it: padding on the root would
+          shrink the rounded viewport and clip the glyphs that scroll through its corners. */}
+      <ScrollArea className="h-[200px] w-full max-w-[350px] rounded-card bg-raised text-sm">
+        <div className="p-4">
+          <p className="mb-2">
+            A `ScrollArea` is a viewport plus its scrollbars. The component
+            renders the vertical bar and the corner for you; the only part you
+            compose is `ScrollBar`, and only when you need the other axis.
+          </p>
+          <p className="mb-2">
+            Everything you pass as a child lands inside the viewport, so a
+            horizontal `ScrollBar` is written beside the content rather than
+            outside the component.
+          </p>
+          <p className="mb-2">
+            Give the area a bounded height or width — a scroll container that
+            can grow never scrolls.
+          </p>
+          <p>
+            The viewport is a tab stop whenever it can actually scroll, so a
+            keyboard-only reader can reach this text with arrow keys.
+          </p>
+        </div>
       </ScrollArea>
     </Wrapper>
   );
@@ -159,7 +163,7 @@ export function scrollAreaProgrammatic(): ReactNode {
   };
   return (
     <Wrapper>
-      <div className="flex w-48 flex-col gap-2">
+      <div className="flex w-48 flex-col gap-3">
         <ScrollArea
           aria-label="Release tags"
           viewportRef={viewportRef}

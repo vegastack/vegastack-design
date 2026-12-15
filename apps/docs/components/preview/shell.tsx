@@ -1,14 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Bell, Lock, MoreHorizontal, PanelRight, Star } from "lucide-react";
+import {
+  Bell,
+  CircleHelp,
+  Lock,
+  MoreHorizontal,
+  PanelRight,
+  Star,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 import Shell01Page from "../../../../packages/ui/registry/blocks/shell-01/page";
 // Copied INTO apps/docs via `shadcn add @vegastack/shell` (dogfoods the registry) → auto-scanned.
+import { BreadcrumbTrail } from "@/components/ui/breadcrumb-cascade";
 import { Button } from "@/components/ui/button";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { MembersStack } from "@/components/ui/members-stack";
 import {
   ShellTopBar,
+  ShellTopBarAccount,
   ShellTopBarFavorite,
   ShellTopBarLabel,
   ShellTopBarMore,
@@ -126,7 +136,7 @@ export function shellTopBarDivider(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch gap-4">
       <ShellTopBar className="rounded-block bg-surface" data-surface="">
-        <ShellTopBarTitle>Share and ▥</ShellTopBarTitle>
+        <ShellTopBarTitle>Share and the panel toggle</ShellTopBarTitle>
         {share}
         {panel}
       </ShellTopBar>
@@ -140,9 +150,80 @@ export function shellTopBarDivider(): ReactNode {
         </ShellTopBarPanel>
       </ShellTopBar>
       <ShellTopBar className="rounded-block bg-surface" data-surface="">
-        <ShellTopBarTitle>▥ alone</ShellTopBarTitle>
+        <ShellTopBarTitle>The panel toggle alone</ShellTopBarTitle>
         {panel}
       </ShellTopBar>
+    </Wrapper>
+  );
+}
+
+/** One phone record bar: `‹ <parent>`, Watch, ⋯, ▥, Help and the avatar. */
+function PhoneRecordBar({ parent, width }: { parent: string; width: string }) {
+  return (
+    // The shell's own container, so the bar takes its phone shape at this width.
+    <div
+      className={width}
+      style={{ containerName: "shell", containerType: "inline-size" }}
+    >
+      <ShellTopBar className="rounded-block border border-border">
+        <div className="order-1 flex min-w-0 flex-1 items-center">
+          {/* The way back takes its natural width, with no cap of its own: it shrinks only when
+              the bar is full, and then shows ‹ alone. */}
+          <BreadcrumbTrail
+            compact
+            steps={[
+              { label: parent, href: "#parent" },
+              { label: "Phoenix Marketcity façade upgrade" },
+            ]}
+          />
+        </div>
+        <ShellTopBarWatch>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Watch"
+            aria-pressed={false}
+          >
+            <Bell />
+          </Button>
+        </ShellTopBarWatch>
+        <ShellTopBarMore>
+          <Button variant="ghost" size="icon-sm" aria-label="More actions">
+            <MoreHorizontal />
+          </Button>
+        </ShellTopBarMore>
+        <ShellTopBarPanel>
+          <Button variant="ghost" size="icon-sm" aria-label="Show details">
+            <PanelRight />
+          </Button>
+        </ShellTopBarPanel>
+        <ShellTopBarAccount>
+          <Button variant="ghost" size="icon" aria-label="Help">
+            <CircleHelp />
+          </Button>
+          <PersonAvatar
+            person={{ name: "Wren Okafor", hue: "blue" }}
+            size="default"
+            aria-hidden
+          />
+        </ShellTopBarAccount>
+      </ShellTopBar>
+    </div>
+  );
+}
+
+/**
+ * A phone's record bar with ▥: at 390px the way back keeps its whole name ("‹ Projects",
+ * "‹ Companies", "‹ Assistant"), the bar draws no divider before ▥, and in a 240px bar the
+ * link drops to ‹ alone, still named "Back to …", never a name cut mid-word.
+ */
+export function shellPhoneRecordBar(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-center gap-3">
+      <PhoneRecordBar parent="Projects" width="w-full max-w-97.5" />
+      <PhoneRecordBar parent="Companies" width="w-full max-w-97.5" />
+      <PhoneRecordBar parent="Assistant" width="w-full max-w-97.5" />
+      <PhoneRecordBar parent="Purchase orders" width="w-full max-w-60" />
     </Wrapper>
   );
 }

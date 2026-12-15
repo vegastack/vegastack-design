@@ -35,11 +35,27 @@ const CORNER_ROLES = [
   "overlay",
   "tile",
 ] as const;
-const twMerge = extendTailwindMerge({
+// L17 (polish #1193): the edge-fade utilities each own the element's `mask-image` and scroll-driven
+// `animation`, so two never combine — the one that sorts later in the stylesheet won regardless of
+// order, and a call site could not turn a part's `scroll-fade-b` into `scroll-fade-y`. One class
+// group makes the later fade replace the earlier, like any other conflicting utility.
+const SCROLL_FADES = [
+  "scroll-fade",
+  ...["x", "y", "t", "b", "l", "r", "s", "e"].map(
+    (edge) => `scroll-fade-${edge}`,
+  ),
+  "scroll-area-fade-x",
+  "scroll-area-fade-y",
+  "scroll-area-fade-xy",
+];
+const twMerge = extendTailwindMerge<"scroll-fade">({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
       text: ["page-title"],
+    },
+    classGroups: {
+      "scroll-fade": SCROLL_FADES,
     },
   },
 });
@@ -127,6 +143,9 @@ export const TIMINGS = {
  * - `sideOffsetDetached` (8): floating panels that read as detached (popover, hover-card,
  *   tooltip).
  * Submenus deliberately use 0 (flush) and are not part of this contract.
+ * - `collisionPadding` (8): OVL-29, the popup gutter. Every positioner (popover, menus, select,
+ *   combobox, tooltip, hover card, navigation menu, anchored toast, comment margin) keeps this
+ *   far from the viewport edge, so a popup never sits flush against the window.
  */
 export const FLOATING = {
   sideOffsetAttached: 4,

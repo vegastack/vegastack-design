@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-Koea2VsQhsqn8Psw4c9cbQb4D6oTyZjehYm2OteGEQI=
+// @vegastack members-stack@0.168.0 sha256-3vJVwZWw49jg7nzQ0AeOEaf7FIP4Z4fnFqpRwiRoaMs=
 
 "use client";
 
@@ -364,7 +364,9 @@ export function MembersStack({
         ) : null}
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        // Opens from the stack's start edge, over the column it sits in (a side panel, a row); at
+        // the page bar's end there is no room, and it flips to end-aligned.
+        align="start"
         aria-label={label}
         data-slot="members-stack-popover"
         className="w-64 p-2"

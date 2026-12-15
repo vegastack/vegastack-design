@@ -140,7 +140,7 @@ const CARDS: CardData[] = [
     label: "Waiting",
     title: "Samples from Rao Lighting",
     meta: "Since Tue",
-    line: "Asked twice; no reply yet.",
+    line: "Asked twice, no reply yet.",
     source: { label: "Rao Lighting", href: "/customers/7" },
   },
 ];
@@ -279,7 +279,7 @@ function ForYou() {
         source={{ label: "Acme order", href: "/orders/88" }}
         onLessLikeThis={() => {}}
       >
-        Your quote went out in a day; they signed in three.
+        Your quote went out in a day. They signed in three.
       </ForYouTodayCard>
       <ForYouTodayCard
         kind="tip"
@@ -287,7 +287,7 @@ function ForYou() {
         action={{ label: "Show me", href: "#" }}
         onLessLikeThis={() => {}}
       >
-        Tap the mic on the Check-in card and talk; your Assistant writes it up.
+        Tap the mic on the Check-in card and talk. Your Assistant writes it up.
       </ForYouTodayCard>
       <ForYouTodayCard
         kind="thought"
@@ -338,7 +338,9 @@ function Frame({ width }: { width: "wide" | "narrow" }) {
     <div className="relative h-[40rem] w-full overflow-auto rounded-card border border-border bg-background">
       <div
         className={
-          width === "wide" ? "w-[90rem] p-10" : "mx-auto w-[24.375rem] p-4"
+          width === "wide"
+            ? "p-4 sm:p-10"
+            : "mx-auto w-full max-w-[24.375rem] p-4"
         }
       >
         <HomeFrame
@@ -373,7 +375,7 @@ function Frame({ width }: { width: "wide" | "narrow" }) {
   );
 }
 
-/** Home at 1440: Your work scrolls, the right column stays. */
+/** Home at the frame's width: two columns from 861px (open it full screen), one below. */
 export function home(): ReactNode {
   return <Frame width="wide" />;
 }
@@ -542,7 +544,7 @@ export function homeLists(): ReactNode {
 /** For you today: a win, a tip, a thought; and loading. */
 export function homeForYouToday(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2">
+    <Wrapper className="grid grid-cols-1 items-start gap-x-8 gap-y-2.5 sm:grid-cols-2">
       <div className="w-full max-w-76">
         <ForYou />
       </div>
@@ -553,7 +555,7 @@ export function homeForYouToday(): ReactNode {
           action={{ label: "See the quotes", href: "#" }}
           onLessLikeThis={() => {}}
         >
-          3 of 5 so far; two wait on Priya.
+          3 of 5 so far. Two wait on Priya.
         </ForYouTodayCard>
         <ForYouTodayCard
           kind="whats_new"

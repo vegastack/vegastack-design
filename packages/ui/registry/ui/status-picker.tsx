@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-ULuhb1eiE0WMrnqzLqW2x7eQXeScPTy0A0lc8p6MMm8=
+// @vegastack status-picker@0.173.0 sha256-N10G5WQhYw1dlzIMxLqvcplwNgOkfQFl10iUyUrPwm4=
 
 "use client";
 
@@ -8,7 +8,7 @@ import { Check } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import type { ChipHue } from "@/components/ui/chip";
+import type { StageHue } from "@/lib/stage-color";
 import {
   Command,
   CommandEmpty,
@@ -61,10 +61,12 @@ export interface StatusOption {
    */
   semanticKey?: StatusSemanticKey | (string & {}) | null;
   /**
-   * Its workspace colour. Without it, the group's default ink.
+   * Its workspace colour. A deal stage passes `stageColor(stage, { stages }).hue` (R17), so the
+   * picker, its trigger and the chip show the stage's one colour. Without it, the group's default
+   * ink.
    * @default undefined
    */
-  hue?: ChipHue | null;
+  hue?: StageHue | null;
   /**
    * It cannot be picked here: `true`, or the reason shown muted at the row's end ("Needs Full
    * access").
@@ -204,7 +206,7 @@ export interface StatusChipProps extends Omit<
  * no filled pills.
  *
  * @example
- * <StatusChip status={{ group: "started", semanticKey: "in_review", hue: "purple", label: "In review" }} />
+ * <StatusChip status={{ group: "started", semanticKey: "in_review", label: "In review" }} />
  * <StatusChip variant="chip" size="sm" status={{ group: "won", label: "Won" }} />
  */
 export function StatusChip({
@@ -224,11 +226,14 @@ export function StatusChip({
       className={cn(statusChipVariants({ variant, size }), className)}
       {...props}
     >
-      <Glyph
-        status={status}
-        size={size === "sm" ? "xs" : "sm"}
-        animated={animated}
-      />
+      {/* The one glyph box (`glyph-box`): 14px at 12px text, 16px at 14px. */}
+      <span data-slot="status-chip-glyph" className="glyph-box">
+        <Glyph
+          status={status}
+          size={size === "sm" ? "xs" : "sm"}
+          animated={animated}
+        />
+      </span>
       <span>{status.label}</span>
     </span>
   );

@@ -11,7 +11,6 @@ import { Wrapper } from "./wrapper";
 import {
   NavigationMenu,
   NavigationMenuContent,
-  NavigationMenuIndicator,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
@@ -177,8 +176,10 @@ export function navigationMenu(): ReactNode {
 
 /**
  * Upstream's composition tree, rendered. `NavigationMenu` owns the portal, the positioner, the
- * popup and the viewport itself, so the call site is Root → List → Item → Trigger/Content, with
- * `NavigationMenuIndicator` marking the trigger that opens a panel.
+ * popup and the viewport itself, so the call site is Root → List → Item → Trigger/Content. The
+ * optional `NavigationMenuIndicator` is upstream's last child of the root, after the list; the
+ * trigger already draws its chevron, so this demo leaves it out (inside a trigger it drew a stray
+ * square beside the label).
  */
 export function navigationMenuComposition(): ReactNode {
   return (
@@ -186,10 +187,7 @@ export function navigationMenuComposition(): ReactNode {
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
-            <NavigationMenuTrigger>
-              Item One
-              <NavigationMenuIndicator />
-            </NavigationMenuTrigger>
+            <NavigationMenuTrigger>Item One</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className="w-56">
                 <li>

@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q=
+// @vegastack record-overview@0.173.0 sha256-i6sfiyo6L81aCEM7N236dDF+1+BpBm4hHY7ziPhrIHE=
 
 import * as React from "react";
 import { CalendarClock, Circle } from "lucide-react";
@@ -147,7 +147,9 @@ function UpNextRow({ item, now }: { item: UpNextItem; now?: number }) {
         {item.detail != null && item.detail !== "" ? (
           <span
             data-slot="up-next-detail"
-            className="min-w-0 truncate text-xs text-muted-foreground"
+            // Two lines before it clamps, as a touchpoint's line: a phone's narrow column wraps
+            // "Ravi Joshi with Mr Shah" instead of cutting it after one.
+            className="line-clamp-2 min-w-0 text-xs text-muted-foreground"
           >
             {item.detail}
           </span>

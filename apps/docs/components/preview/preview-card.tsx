@@ -260,19 +260,21 @@ export function previewCardFeatured(): ReactNode {
   );
 }
 
-/** Personality: serif for a human moment; presence beside the title for agents at work. */
+/** Personality: serif for a Library document only (R3); presence beside the title for agents at work. */
 export function previewCardAccents(): ReactNode {
   return (
     <Wrapper className="block bg-background p-4 sm:p-6">
       <PreviewCardGrid columns={3}>
         <PreviewCard
-          title="Start your workspace"
-          description="Invite the team, connect your tools"
-          href="#start"
+          accent="serif"
+          title="Fixture care guide"
+          description="Library · edited 2h ago"
+          href="#fixture-care"
           preview={
             <MiniDoc
-              title="Welcome to Acme Lighting"
-              excerpt="Everything your team makes, plans and asks lives here."
+              kicker="Library"
+              title="Fixture care guide"
+              excerpt="How to clean, store and re-lamp every fixture we sell."
             />
           }
         />

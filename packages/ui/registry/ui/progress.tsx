@@ -1,4 +1,4 @@
-// @vegastack progress@0.166.1 sha256-RJIO5a7gGzFmbKyDGbthEfZO1Hz/6Ks+MGaR9FJcNr0=
+// @vegastack progress@0.166.1 sha256-yggfRCaCtZwjNZjAQr4aOfX+MMdsqiu2wzruNW9cKeM=
 
 "use client";
 
@@ -64,7 +64,7 @@ function ProgressTrack({
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted data-[size=lg]:h-2",
+        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-state-tile data-[size=lg]:h-2",
         className,
       )}
       data-slot="progress-track"

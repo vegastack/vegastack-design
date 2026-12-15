@@ -1,6 +1,13 @@
 # component: context-menu
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, OVL-13, OVL-19, COL-24, BRD-12, MOT-16, OVL-24
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, OVL-13, OVL-19, COL-24, BRD-12, MOT-16, OVL-24, OVL-29, OVL-30
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#   OVL-30 (operator 16-12-2026 (Round 3, via coordinator), "Inner scroll with fade (Recommended)"): the popup is `flex flex-col
+#     overflow-hidden` and its children scroll in an inner `*-menu-scroller` div with `scroll-fade-y
+#     scroll-py-6`, so a menu taller than the window fades where it runs past and keeps its border
+#     and shadow (upstream scrolls the popup itself).
 #   OVL-24 (Regent operator 2026-12-15, polish L16): `ContextMenuShortcut` draws the shortcut as
 #     `Kbd` chips, as the tooltip does: `keys` takes a registered binding (through `ShortcutKeys`),
 #     and text children become one chip per key; upstream's `tracking-widest` text goes. Imports
@@ -43,7 +50,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/context-menu.tsx b/context-menu.tsx
-index 38eb2fb..4a04e1a 100644
+index 38eb2fb..d4b55ca 100644
 --- a/context-menu.tsx
 +++ b/context-menu.tsx
 @@ -1,18 +1,33 @@
@@ -56,7 +63,7 @@ index 38eb2fb..4a04e1a 100644
 -import { ChevronRightIcon, CheckIcon } from "lucide-react"
 +import * as React from "react";
 +import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { ChevronRightIcon, CheckIcon } from "lucide-react";
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -98,7 +105,14 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuContent({
-@@ -40,10 +55,12 @@ function ContextMenuContent({
+@@ -34,16 +49,20 @@ function ContextMenuContent({
+   alignOffset = 4,
+   side = "inline-end",
+   sideOffset = 0,
++  children,
+   ...props
+ }: ContextMenuPrimitive.Popup.Props &
+   Pick<
      ContextMenuPrimitive.Positioner.Props,
      "align" | "alignOffset" | "side" | "sideOffset"
    >) {
@@ -108,21 +122,30 @@ index 38eb2fb..4a04e1a 100644
      <ContextMenuPrimitive.Portal>
        <ContextMenuPrimitive.Positioner
 -        className="isolate z-50 outline-none"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("isolate z-50 outline-none", themeScope)}
          align={align}
          alignOffset={alignOffset}
          side={side}
-@@ -51,18 +68,21 @@ function ContextMenuContent({
+@@ -51,18 +70,28 @@ function ContextMenuContent({
        >
          <ContextMenuPrimitive.Popup
            data-slot="context-menu-content"
 -          className={cn("z-50 max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +          className={cn(
-+            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
 +          )}
            {...props}
-         />
+-        />
++        >
++          <div
++            data-slot="context-menu-scroller"
++            className="relative min-h-0 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6"
++          >
++            {children}
++          </div>
++        </ContextMenuPrimitive.Popup>
        </ContextMenuPrimitive.Positioner>
      </ContextMenuPrimitive.Portal>
 -  )
@@ -137,7 +160,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuLabel({
-@@ -70,19 +90,19 @@ function ContextMenuLabel({
+@@ -70,19 +99,19 @@ function ContextMenuLabel({
    inset,
    ...props
  }: ContextMenuPrimitive.GroupLabel.Props & {
@@ -161,7 +184,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuItem({
-@@ -91,27 +111,31 @@ function ContextMenuItem({
+@@ -91,27 +120,31 @@ function ContextMenuItem({
    variant = "default",
    ...props
  }: ContextMenuPrimitive.Item.Props & {
@@ -207,7 +230,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuSubTrigger({
-@@ -120,22 +144,22 @@ function ContextMenuSubTrigger({
+@@ -120,22 +153,22 @@ function ContextMenuSubTrigger({
    children,
    ...props
  }: ContextMenuPrimitive.SubmenuTrigger.Props & {
@@ -234,7 +257,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuSubContent({
-@@ -148,7 +172,7 @@ function ContextMenuSubContent({
+@@ -148,7 +181,7 @@ function ContextMenuSubContent({
        side="inline-end"
        {...props}
      />
@@ -243,7 +266,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuCheckboxItem({
-@@ -158,28 +182,31 @@ function ContextMenuCheckboxItem({
+@@ -158,28 +191,31 @@ function ContextMenuCheckboxItem({
    inset,
    ...props
  }: ContextMenuPrimitive.CheckboxItem.Props & {
@@ -295,7 +318,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuRadioGroup({
-@@ -190,7 +217,7 @@ function ContextMenuRadioGroup({
+@@ -190,7 +226,7 @@ function ContextMenuRadioGroup({
        data-slot="context-menu-radio-group"
        {...props}
      />
@@ -304,7 +327,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuRadioItem({
-@@ -199,27 +226,30 @@ function ContextMenuRadioItem({
+@@ -199,27 +235,30 @@ function ContextMenuRadioItem({
    inset,
    ...props
  }: ContextMenuPrimitive.RadioItem.Props & {
@@ -354,7 +377,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  function ContextMenuSeparator({
-@@ -229,26 +259,54 @@ function ContextMenuSeparator({
+@@ -229,26 +268,54 @@ function ContextMenuSeparator({
    return (
      <ContextMenuPrimitive.Separator
        data-slot="context-menu-separator"
@@ -416,7 +439,7 @@ index 38eb2fb..4a04e1a 100644
  }
  
  export {
-@@ -267,4 +325,4 @@ export {
+@@ -267,4 +334,4 @@ export {
    ContextMenuSubContent,
    ContextMenuSubTrigger,
    ContextMenuRadioGroup,

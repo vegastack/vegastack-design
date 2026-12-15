@@ -1,6 +1,9 @@
 # component: message-scroller
-# decisions: A11Y-3, A11Y-4, DOC-1, DOC-2, FOC-9, MOT-5, COL-24, INT-4, MOT-16
+# decisions: A11Y-3, A11Y-4, DOC-1, DOC-2, FOC-9, MOT-5, COL-24, INT-4, MOT-16, LAY-28
 # hunks:
+#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
+#     `scroll-fade-y`, so no call site adds it.
+#     The viewport's `scroll-fade-b` becomes `scroll-fade-y`, both ends.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the button enters on `state` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's 400ms literal-curve exit was slower than its
 #     entry).
@@ -40,7 +43,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/message-scroller.tsx b/message-scroller.tsx
-index 0e44435..e69c493 100644
+index 0e44435..eb733b0 100644
 --- a/message-scroller.tsx
 +++ b/message-scroller.tsx
 @@ -1,21 +1,22 @@
@@ -99,7 +102,7 @@ index 0e44435..e69c493 100644
 +        // `overflow-hidden` — so `base.css`'s outward `outline-offset: 1px` is drawn and then cut
 +        // away by the ancestor. FOC-9 is the one permitted local deviation: pull the outline
 +        // inside the clip. Nothing else about the affordance changes.
-+        "relative size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content focus-visible:-outline-offset-2 data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
++        "relative size-full min-h-0 min-w-0 scroll-fade-y scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content focus-visible:-outline-offset-2 data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
 +        className,
        )}
        {...props}

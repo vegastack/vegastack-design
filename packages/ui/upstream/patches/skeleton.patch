@@ -1,6 +1,9 @@
 # component: skeleton
-# decisions: DOC-2, API-36, BRD-12
+# decisions: API-36, BRD-12, COL-24, DOC-2
 # hunks:
+#   COL-24 (polish #1193): the placeholder fill is `bg-state-tile`, not `bg-muted` — translucent ink,
+#     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
+#     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-36: `SkeletonText` — placeholder lines (`text` · `rows`) built from `Skeleton`, so an app
@@ -9,7 +12,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/skeleton.tsx b/skeleton.tsx
-index b7f61b3..6eb7340 100644
+index b7f61b3..6d5bf52 100644
 --- a/skeleton.tsx
 +++ b/skeleton.tsx
 @@ -1,13 +1,61 @@
@@ -21,7 +24,7 @@ index b7f61b3..6eb7340 100644
      <div
        data-slot="skeleton"
 -      className={cn("animate-pulse rounded-md bg-muted", className)}
-+      className={cn("animate-pulse rounded-inline bg-muted", className)}
++      className={cn("animate-pulse rounded-inline bg-state-tile", className)}
        {...props}
      />
 -  )

@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-A/35JUwYndBc52fcAuzFkzgpeXOv47KjGlgEw+jy5aw=
+// @vegastack date-picker@0.166.1 sha256-PTo5PJ/tVP89mSAtbkvfogj0fTHvlPeOJUQbQfS81I0=
 
 "use client";
 
@@ -554,11 +554,15 @@ export function formatChipDate(
  * calendar icon muted; tinted while open.
  */
 const CHIP_TRIGGER =
-  "h-7 w-fit gap-1.5 rounded-control border-transparent bg-transparent px-2 text-sm shadow-none hover:border-transparent aria-expanded:bg-state-selected dark:bg-transparent [&_svg:not([class*='size-'])]:size-3.5";
+  "h-7 w-fit gap-1.5 rounded-control border-transparent bg-transparent px-2 text-sm shadow-none hover:border-transparent aria-expanded:bg-state-selected dark:border-transparent dark:bg-transparent [&_svg:not([class*='size-'])]:size-3.5";
 
-/** The inline (`ghost`) trigger chrome shared with `Select variant="ghost"`. */
+/**
+ * The inline (`ghost`) trigger chrome shared with `Select variant="ghost"`. Its `dark:` border
+ * pair outranks the outline Button's own `dark:border-input`, which drew the border at rest in
+ * dark only.
+ */
 const GHOST_TRIGGER =
-  "border-transparent bg-transparent shadow-none hover:border-input dark:bg-transparent";
+  "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input";
 
 /**
  * The `flat` trigger: no border, fill or shadow in any state, and no open layer — for a surface
@@ -679,6 +683,13 @@ export function DatePicker({
                   // control takes its width from its parent. A fixed-width trigger overflowed a 320px
                   // content area and was the only fixed-width control in the system (audit B8-03).
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+                  // A field at rest looks like every other field (FOC-17): `border` in both
+                  // themes and no light fill; the outline Button's `bg-background` and dark
+                  // `border-input` would set it apart.
+                  !ghost &&
+                    !chip &&
+                    !flat &&
+                    "bg-transparent dark:border-border",
                   // The `sm` tier keeps 14px text, like `Select size="sm"`.
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
@@ -783,7 +794,12 @@ export function DatePicker({
   return (
     <div
       data-slot="date-picker"
-      className={cn("relative min-w-0", ghost || chip ? "w-fit" : "w-full")}
+      // The inline tiers are content-width and never give their value up to a row's title,
+      // like the unclearable inline trigger (a Button, `shrink-0`).
+      className={cn(
+        "relative min-w-0",
+        ghost || chip ? "w-fit shrink-0" : "w-full",
+      )}
     >
       {picker}
       {showClear ? (
@@ -1291,7 +1307,7 @@ export function DateTimePicker({
   return (
     <div
       data-slot="date-time-picker"
-      className={cn("relative min-w-0", ghost ? "w-fit" : "w-full")}
+      className={cn("relative min-w-0", ghost ? "w-fit shrink-0" : "w-full")}
     >
       {picker}
       {valid ? (

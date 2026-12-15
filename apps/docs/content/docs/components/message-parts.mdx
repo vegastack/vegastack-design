@@ -96,12 +96,23 @@ through the one `useAnnouncer` region.
 
 ### A person's message
 
-`MessageBubble` is the person's side: the muted surface with foreground text, the line breaks they
+`MessageBubble` is the person's side, the one filled shape in a conversation: the muted surface with foreground text, the line breaks they
 typed kept, at the reading scale's 14/24 (16/26 on a coarse pointer). `MessageTime` under it is
 always there; the full date is in its tooltip.
 
 <ComponentPreview
   name="messagePartsBubble"
+  file="components/preview/message-parts.tsx"
+/>
+
+### Who is speaking
+
+A conversation tells its speakers apart at a glance. The person's own message is a filled bubble,
+the agent's reply is plain text with no bubble, and something that happened in the chat rather than
+something someone said is `MessageSystemNote`: one small muted line, centred, with no avatar.
+
+<ComponentPreview
+  name="messagePartsWhoSpeaks"
   file="components/preview/message-parts.tsx"
 />
 
@@ -319,8 +330,8 @@ for a single version. `formatPosition` can say more: `Previous answer (1 of 2)`.
 />
 
 `MessageStatus` and `MessageNotice` take [`StatusLine`](/docs/components/status-line)'s props.
-`MessageBubble` takes [`Bubble`](/docs/components/bubble)'s, defaulting to `variant="muted"` and
-`align="end"`.
+`MessageBubble` takes [`Bubble`](/docs/components/bubble)'s props except `variant`: it is always the
+muted filled bubble, `align="end"` by default. `MessageSystemNote` takes a `<p>`'s props.
 
 ## Accessibility
 

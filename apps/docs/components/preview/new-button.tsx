@@ -69,11 +69,16 @@ export function newButtonMenu(): ReactNode {
 /** States: the phone's compact pill, creating, and unavailable. */
 export function newButtonStates(): ReactNode {
   return (
-    <Wrapper>
-      <NewButton thing="task" compact onClick={() => {}} />
-      <NewButton thing="page" compact kinds={LIBRARY} onClick={() => {}} />
-      <NewButton thing="task" loading onClick={() => {}} />
-      <NewButton thing="task" disabled onClick={() => {}} />
+    // One shape per row: the phone's compact pills, then the default button creating and unavailable.
+    <Wrapper className="flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <NewButton thing="task" compact onClick={() => {}} />
+        <NewButton thing="page" compact kinds={LIBRARY} onClick={() => {}} />
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <NewButton thing="task" loading onClick={() => {}} />
+        <NewButton thing="task" disabled onClick={() => {}} />
+      </div>
     </Wrapper>
   );
 }

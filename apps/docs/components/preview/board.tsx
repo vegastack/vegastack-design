@@ -9,6 +9,9 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { StageDot } from "@/components/ui/stage-dot";
+import { stageColor } from "@/lib/stage-color";
+import { DEMO_PIPELINE } from "@/lib/demo-pipeline";
 
 /** Each status of this demo as its group and semantic key. */
 const STATUS_ICON = {
@@ -31,10 +34,16 @@ interface Deal {
   owner: string;
 }
 
+/** A lane's stage dot, from `stageColor`. */
+const stageIcon = (id: string, name: string) => (
+  <StageDot hue={stageColor({ id, name }, { stages: DEMO_PIPELINE }).hue} />
+);
+
 const INITIAL: BoardColumn<Deal>[] = [
   {
     id: "qualified",
     title: "Qualified",
+    icon: stageIcon("qualified", "Qualified"),
     items: [
       { id: "d1", name: "Acme renewal", amount: "$12,400", owner: "PS" },
       { id: "d2", name: "Globex expansion", amount: "$48,000", owner: "MK" },
@@ -43,12 +52,14 @@ const INITIAL: BoardColumn<Deal>[] = [
   {
     id: "proposal",
     title: "Proposal",
+    icon: stageIcon("proposal", "Proposal"),
     items: [{ id: "d3", name: "Initech pilot", amount: "$9,800", owner: "AL" }],
   },
-  { id: "won", title: "Won", items: [] },
+  { id: "won", title: "Won", icon: stageIcon("won", "Won"), items: [] },
   {
     id: "lost",
     title: "Lost",
+    icon: stageIcon("lost", "Lost"),
     items: [
       { id: "d4", name: "Umbrella lapse", amount: "$3,100", owner: "PS" },
     ],
@@ -717,8 +728,13 @@ const CALM: BoardColumn<Deal>[] = [
   { id: "none", title: "No stage", items: [], noValue: true },
   INITIAL[0]!,
   INITIAL[1]!,
-  { id: "won", title: "Won", items: [] },
-  { id: "parked", title: "Parked", items: [] },
+  { id: "won", title: "Won", icon: stageIcon("won", "Won"), items: [] },
+  {
+    id: "parked",
+    title: "Parked",
+    icon: stageIcon("parked", "Parked"),
+    items: [],
+  },
 ];
 
 export function boardCompactLanes(): ReactNode {

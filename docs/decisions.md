@@ -143,8 +143,8 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   that proves the ordering; a second `z-60` anywhere is a new MK decision, not a precedent to copy.
 - **Type SIZES are Tailwind's stock scale; the METRICS on top of them are ours and global** — a
   `text-sm` is 14px and `text-base` 16px everywhere, including the docs shell (three named steps on
-  top: `text-page-title`, 26/32, a page's title only, and the two Geist Serif steps `text-opening`
-  and `text-quote`, Home's opening and the thought for the day only, TYP-21), and the role
+  top: `text-page-title`, 26/32 and weight 600 (the one step that carries its weight), a page's
+  title only, TYP-21; the serif's `text-reading-title`, Library documents only, TYP-22), and the role
   utilities (`text-h1`…`h4`, `text-label*`, `text-code*`, `text-mono-label`, `text-display-*`) and
   the 400/500 weight ladder are gone, so `font-semibold` and `text-4xl` are ordinary utilities.
   **`tracking-tight` is NOT** (TYP-15, MK 2026-09-22): the `@theme` bridge declares per-size

@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-TmXP/muffaRUm0ZAxNZ5Azry6NR2cYU6iOkYVvC2zHE=
+// @vegastack board@0.166.1 sha256-r/t6NxYPjD9PshHmReU4bDrQQRmPcss2H+NE4zKUu78=
 
 "use client";
 
@@ -1436,17 +1436,11 @@ export function Board<T>({
         : `max(20rem, calc(${fillHeight}px - ${fillOffset}))`
       : resolvedHeight;
 
-  const [fades, setFades] = React.useState({ start: false, end: false });
   const [activeLane, setActiveLane] = React.useState(0);
   const onScrollerScroll = React.useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     const scrolled = Math.abs(scroller.scrollLeft);
-    const max = scroller.scrollWidth - scroller.clientWidth;
-    const next = { start: scrolled > 1, end: scrolled < max - 1 };
-    setFades((prev) =>
-      prev.start === next.start && prev.end === next.end ? prev : next,
-    );
     if (scroller.clientWidth > 0)
       setActiveLane(Math.round(scrolled / (scroller.clientWidth + 12)));
   }, []);
@@ -1686,6 +1680,15 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-expand-icon"
                 />
+                {column.icon != null ? (
+                  <span
+                    aria-hidden="true"
+                    data-slot="board-column-icon"
+                    className="flex shrink-0 items-center [&>svg]:size-4"
+                  >
+                    {column.icon}
+                  </span>
+                ) : null}
                 {countPending ? null : (
                   <span
                     aria-hidden="true"
@@ -1812,8 +1815,9 @@ export function Board<T>({
         data-no-value={column.noValue ? "" : undefined}
         data-compact={compact ? "" : undefined}
         className={cn(
-          // A subtle top-down fade marks the lane; drop-over swaps it for a solid accent wash.
-          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-muted/50 to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
+          // A top-down fade marks the lane (a translucent tile step, which reads on a light page where
+          // `muted`/50 did not); drop-over swaps it for a solid accent wash.
+          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
           "max-md:basis-full max-md:snap-start max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",
@@ -1910,7 +1914,9 @@ export function Board<T>({
             // few px of card overflow made the lane pan sideways and swallowed horizontal wheel and
             // touch pans. Hidden is not user-scrollable, so those pans chain to the board
             // scroller; overscroll containment is vertical only for the same reason.
-            "relative flex min-h-0 min-w-0 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
+            // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
+            // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >
@@ -2062,7 +2068,7 @@ export function Board<T>({
       {isMobile && !boardLoading && laneColumns.length > 1 ? (
         <div
           data-slot="board-lane-tabs"
-          className="relative flex shrink-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain scroll-fade-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {laneColumns.map((column, index) => (
             <Button
@@ -2074,6 +2080,16 @@ export function Board<T>({
               onClick={() => showLane(index)}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
+              {/* The lane's icon rides on its tab (a deal stage's dot, R17), so the strip that
+                  replaces the header keeps what the header showed. */}
+              {column.icon != null ? (
+                <span
+                  data-slot="board-lane-tab-icon"
+                  className="flex shrink-0 items-center [&>svg]:size-4"
+                >
+                  {column.icon}
+                </span>
+              ) : null}
               {laneLabel(column)}
               <span
                 aria-hidden="true"
@@ -2097,7 +2113,9 @@ export function Board<T>({
             // touch-pan-x + touch-pan-y: a horizontal swipe that starts on a lane or card pans
             // the board; vertical stays with the lane body.
             "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "max-md:snap-x max-md:snap-mandatory",
+            // Side-by-side lanes fade at an edge only while lanes run past it (the shared scroll
+            // fade, a mask, so it matches any surface); a phone shows one whole lane, its strip is the cue.
+            "max-md:snap-x max-md:snap-mandatory md:scroll-fade-x",
             fill ? "h-full items-stretch" : "items-start",
           )}
         >
@@ -2108,7 +2126,7 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-skeleton-lane"
                   className={cn(
-                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-muted/50 to-transparent px-3 pt-3 pb-2",
+                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent px-3 pt-3 pb-2",
                     "max-md:basis-full max-md:snap-start",
                     fill ? "h-full" : "h-48 self-start",
                   )}
@@ -2208,20 +2226,6 @@ export function Board<T>({
             </div>
           ) : null}
         </div>
-        {/* The overflow cue: a fade over the clipped lanes and, at the very edge, a soft scroll
-            shadow, so a board wider than its box reads as one that scrolls. */}
-        <div
-          aria-hidden="true"
-          data-slot="board-fade-start"
-          data-visible={fades.start ? "" : undefined}
-          className="pointer-events-none absolute inset-y-0 start-0 w-8 bg-linear-to-r from-background to-transparent opacity-0 transition-opacity after:absolute after:inset-y-0 after:start-0 after:w-2 after:bg-linear-to-r after:from-foreground/5 after:to-transparent after:content-[''] data-visible:opacity-100 rtl:bg-linear-to-l rtl:after:bg-linear-to-l"
-        />
-        <div
-          aria-hidden="true"
-          data-slot="board-fade-end"
-          data-visible={fades.end ? "" : undefined}
-          className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-linear-to-l from-background to-transparent opacity-0 transition-opacity after:absolute after:inset-y-0 after:end-0 after:w-2 after:bg-linear-to-l after:from-foreground/5 after:to-transparent after:content-[''] data-visible:opacity-100 rtl:bg-linear-to-r rtl:after:bg-linear-to-r"
-        />
       </div>
       <Announcer />
       {/* The lifted card: fixed to the viewport from inside the board (no portal), so it keeps

@@ -193,6 +193,7 @@ export function comboboxCustomItemsComponent(): ReactNode {
 
 export function comboboxMultipleSelection(): ReactNode {
   const [value, setValue] = React.useState<Framework[]>([]);
+  const anchor = useComboboxAnchor();
 
   return (
     <Wrapper className="items-stretch">
@@ -204,7 +205,7 @@ export function comboboxMultipleSelection(): ReactNode {
           value={value}
           onValueChange={setValue}
         >
-          <ComboboxChips>
+          <ComboboxChips ref={anchor}>
             <ComboboxValue>
               {value.map((item) => (
                 <ComboboxChip key={item.value}>{item.label}</ComboboxChip>
@@ -215,7 +216,7 @@ export function comboboxMultipleSelection(): ReactNode {
               aria-label="Add framework"
             />
           </ComboboxChips>
-          <ComboboxContent>
+          <ComboboxContent anchor={anchor}>
             <ComboboxEmpty>No items found.</ComboboxEmpty>
             <ComboboxList>
               {(item: Framework) => (

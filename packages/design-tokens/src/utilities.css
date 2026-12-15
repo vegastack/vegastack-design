@@ -647,6 +647,96 @@
   }
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * glyph-box + inline-glyph — the one glyph box beside a label: every kind of `InlineChip` in
+ * running text (`glyph-box inline-glyph`), and the leading glyph of every chip that lays out as a
+ * flex row (`glyph-box` alone: ChatChip, ComposerChip, FileChip, RecordChip, StatusChip,
+ * ToolCallChip, SourceMark), where the row's own centre line is the label's cap-height centre in
+ * Geist (within 0.1px). One anatomy for every kind (operator, 16-12-2026: "consistent through all
+ * mention types"):
+ *
+ *   - the box is `1em + 2px`, snapped down to an even pixel: 14px at 12–13px text, 16px at
+ *     14–15px, 18px at 16px. `--inline-glyph-box` is registered as a length, so it computes once
+ *     here and children read pixels, not an `em` of their own font;
+ *   - in running text (`inline-glyph`) it is centred on the label's cap height: `middle` puts its
+ *     centre at baseline + ½ex, the translate moves it up to baseline + ½cap of the same font. No per-kind offsets, and never an
+ *     icon's own baseline (an inline-flex box takes its baseline from its bottom edge);
+ *   - 4px to the label, at every size (`inline-glyph`; a flex chip's own gap token otherwise);
+ *   - what fills it: an outline icon or status ring fills the box (its own artboard padding leaves
+ *     the ink at about 82%); an avatar, agent face, tile or favicon fills 87.5%, so a solid mark is
+ *     never larger than an outline icon's ink box; a stage or presence dot is 37.5%, centred.
+ *
+ * The child rules weigh two attributes so they win over an avatar's own size step.
+ *
+ * inline-glyph-key — a record's key before its label (`#889`): Geist Mono at 0.88em, muted, 4px
+ * to the label. */
+@property --inline-glyph-box {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@utility glyph-box {
+  --inline-glyph-box: round(down, calc(1em + 2px), 2px);
+  /* A solid mark's size (avatar, agent face, tile, favicon); an agent face reads it as its own
+     inline size. */
+  --inline-glyph-solid: calc(var(--inline-glyph-box) * 0.875);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: var(--inline-glyph-box);
+  block-size: var(--inline-glyph-box);
+
+  /* `:nth-child(n)` matches every child and weighs one class, so these out-weigh a mark's own
+     size step (`data-[size=sm]:size-6`) without `!important`. */
+  & > :nth-child(n) {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+  & > :nth-child(n):not(svg) {
+    inline-size: var(--inline-glyph-solid);
+    block-size: var(--inline-glyph-solid);
+  }
+  /* A chip's own `[&_svg:not([class*='size-'])]:size-3.5` weighs the same as `svg:nth-child(n)`:
+     the extra `:not([data-glyph-free])` (never set) carries the box's rule past it. */
+  & > svg:nth-child(n):not([data-glyph-free]),
+  & > :nth-child(n):is([data-slot="status-icon"], [data-fallback]) {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  & > :nth-child(n):is([data-slot="stage-dot"], [data-slot="presence-dot"]) {
+    inline-size: 37.5%;
+    block-size: 37.5%;
+  }
+  & > :nth-child(n) > :is(img, svg):only-child {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  & [data-slot="person-avatar-initials"] {
+    font-size: calc(var(--inline-glyph-box) * 0.5);
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+@utility inline-glyph {
+  margin-inline-end: calc(var(--spacing) * 1);
+  vertical-align: middle;
+  /* Without `cap` (pre-2023 engines), Geist's own (x-height − cap height) / 2. */
+  translate: 0 -0.09em;
+  @supports (top: 1cap) {
+    translate: 0 calc((1ex - 1cap) / 2);
+  }
+}
+
+@utility inline-glyph-key {
+  @apply font-mono;
+  font-size: 0.88em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  margin-inline-end: calc(var(--spacing) * 1);
+}
+
 /* Upstream's one scrollbar utility, which `sidebar` and `command` reach for. */
 @utility no-scrollbar {
   -ms-overflow-style: none;
@@ -657,7 +747,13 @@
   }
 }
 
-/* scroll-fade */
+/* scroll-fade — MOT-17 (Regent operator 16-12-2026, Round 3: "Do it"). Upstream's ramp was a
+   linear two-stop mask, min(12%, 40px) deep, revealed over 96px of scroll, so a short overflow
+   barely faded and a long fade read as a band. Here the ramp is eased (smoothstep: 16% / 50% / 84%
+   at the quarter points), shorter (10% of the box, never under 12px or over 32px), and it reveals
+   over 16px of scroll or half the overflow, whichever is less, so a 20px overflow still fades in
+   full. `--scroll-fade-b-inset` (y axis) stops the bottom fade short of a sticky footer the list
+   keeps solid (CommandList's actions, LAY-28). */
 @property --scroll-fade-t {
   syntax: "<length-percentage>";
   inherits: false;
@@ -691,7 +787,10 @@
     to {
       --scroll-fade-t: var(
         --_scroll-fade-size-t,
-        var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+        var(
+          --scroll-fade-size,
+          clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+        )
       );
     }
   }
@@ -699,7 +798,10 @@
     from {
       --scroll-fade-b: var(
         --_scroll-fade-size-b,
-        var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+        var(
+          --scroll-fade-size,
+          clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+        )
       );
     }
     to {
@@ -713,7 +815,10 @@
     to {
       --scroll-fade-s: var(
         --_scroll-fade-size-s,
-        var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+        var(
+          --scroll-fade-size,
+          clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+        )
       );
     }
   }
@@ -721,7 +826,10 @@
     from {
       --scroll-fade-e: var(
         --_scroll-fade-size-e,
-        var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+        var(
+          --scroll-fade-size,
+          clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+        )
       );
     }
     to {
@@ -733,18 +841,44 @@
 @utility scroll-fade {
   --_scroll-fade-size-t: var(
     --scroll-fade-t-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --_scroll-fade-size-b: var(
     --scroll-fade-b-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-block: linear-gradient(
     to bottom,
     transparent 0,
+    rgb(0 0 0 / 16%) calc(var(--scroll-fade-t, 0px) * 0.25),
+    rgb(0 0 0 / 50%) calc(var(--scroll-fade-t, 0px) * 0.5),
+    rgb(0 0 0 / 84%) calc(var(--scroll-fade-t, 0px) * 0.75),
     #000 var(--scroll-fade-t, 0px),
-    #000 calc(100% - var(--scroll-fade-b, 0px)),
-    transparent 100%
+    #000
+      calc((100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px)),
+    rgb(0 0 0 / 84%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.75
+      ),
+    rgb(0 0 0 / 50%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.5
+      ),
+    rgb(0 0 0 / 16%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.25
+      ),
+    transparent calc(100% - var(--scroll-fade-b-inset, 0px)),
+    #000 calc(100% - var(--scroll-fade-b-inset, 0px))
   );
   -webkit-mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
   mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
@@ -759,8 +893,9 @@
       scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y), scroll(self y);
     animation-range:
-      0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
-      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
+      0 var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)),
+      calc(100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)))
+        100%;
     animation-fill-mode: both;
   }
 
@@ -773,18 +908,44 @@
 @utility scroll-fade-y {
   --_scroll-fade-size-t: var(
     --scroll-fade-t-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --_scroll-fade-size-b: var(
     --scroll-fade-b-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-block: linear-gradient(
     to bottom,
     transparent 0,
+    rgb(0 0 0 / 16%) calc(var(--scroll-fade-t, 0px) * 0.25),
+    rgb(0 0 0 / 50%) calc(var(--scroll-fade-t, 0px) * 0.5),
+    rgb(0 0 0 / 84%) calc(var(--scroll-fade-t, 0px) * 0.75),
     #000 var(--scroll-fade-t, 0px),
-    #000 calc(100% - var(--scroll-fade-b, 0px)),
-    transparent 100%
+    #000
+      calc((100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px)),
+    rgb(0 0 0 / 84%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.75
+      ),
+    rgb(0 0 0 / 50%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.5
+      ),
+    rgb(0 0 0 / 16%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.25
+      ),
+    transparent calc(100% - var(--scroll-fade-b-inset, 0px)),
+    #000 calc(100% - var(--scroll-fade-b-inset, 0px))
   );
   -webkit-mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
   mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
@@ -799,8 +960,9 @@
       scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y), scroll(self y);
     animation-range:
-      0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
-      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
+      0 var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)),
+      calc(100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)))
+        100%;
     animation-fill-mode: both;
   }
 
@@ -813,25 +975,43 @@
 @utility scroll-fade-x {
   --_scroll-fade-size-s: var(
     --scroll-fade-s-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --_scroll-fade-size-e: var(
     --scroll-fade-e-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-inline: linear-gradient(
     to right,
     transparent 0,
+    rgb(0 0 0 / 16%) calc(var(--scroll-fade-s, 0px) * 0.25),
+    rgb(0 0 0 / 50%) calc(var(--scroll-fade-s, 0px) * 0.5),
+    rgb(0 0 0 / 84%) calc(var(--scroll-fade-s, 0px) * 0.75),
     #000 var(--scroll-fade-s, 0px),
     #000 calc(100% - var(--scroll-fade-e, 0px)),
+    rgb(0 0 0 / 84%) calc(100% - var(--scroll-fade-e, 0px) * 0.75),
+    rgb(0 0 0 / 50%) calc(100% - var(--scroll-fade-e, 0px) * 0.5),
+    rgb(0 0 0 / 16%) calc(100% - var(--scroll-fade-e, 0px) * 0.25),
     transparent 100%
   );
   &:where([dir="rtl"], [dir="rtl"] *) {
     --scroll-fade-inline: linear-gradient(
       to left,
       transparent 0,
+      rgb(0 0 0 / 16%) calc(var(--scroll-fade-s, 0px) * 0.25),
+      rgb(0 0 0 / 50%) calc(var(--scroll-fade-s, 0px) * 0.5),
+      rgb(0 0 0 / 84%) calc(var(--scroll-fade-s, 0px) * 0.75),
       #000 var(--scroll-fade-s, 0px),
       #000 calc(100% - var(--scroll-fade-e, 0px)),
+      rgb(0 0 0 / 84%) calc(100% - var(--scroll-fade-e, 0px) * 0.75),
+      rgb(0 0 0 / 50%) calc(100% - var(--scroll-fade-e, 0px) * 0.5),
+      rgb(0 0 0 / 16%) calc(100% - var(--scroll-fade-e, 0px) * 0.25),
       transparent 100%
     );
   }
@@ -848,8 +1028,9 @@
       scroll-fade-reveal-e 1ms ease-in-out;
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range:
-      0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
-      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
+      0 var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)),
+      calc(100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)))
+        100%;
     animation-fill-mode: both;
   }
 
@@ -862,11 +1043,17 @@
 @utility scroll-fade-t {
   --_scroll-fade-size-t: var(
     --scroll-fade-t-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-mask: linear-gradient(
     to bottom,
     transparent 0,
+    rgb(0 0 0 / 16%) calc(var(--scroll-fade-t, 0px) * 0.25),
+    rgb(0 0 0 / 50%) calc(var(--scroll-fade-t, 0px) * 0.5),
+    rgb(0 0 0 / 84%) calc(var(--scroll-fade-t, 0px) * 0.75),
     #000 var(--scroll-fade-t, 0px),
     #000 100%
   );
@@ -880,7 +1067,8 @@
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-reveal-t 1ms ease-in-out;
     animation-timeline: scroll(self y);
-    animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
+    animation-range: 0
+      var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
     animation-fill-mode: both;
   }
 
@@ -892,13 +1080,33 @@
 @utility scroll-fade-b {
   --_scroll-fade-size-b: var(
     --scroll-fade-b-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-mask: linear-gradient(
     to bottom,
     #000 0,
-    #000 calc(100% - var(--scroll-fade-b, 0px)),
-    transparent 100%
+    #000
+      calc((100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px)),
+    rgb(0 0 0 / 84%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.75
+      ),
+    rgb(0 0 0 / 50%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.5
+      ),
+    rgb(0 0 0 / 16%)
+      calc(
+        (100% - var(--scroll-fade-b-inset, 0px)) - var(--scroll-fade-b, 0px) *
+          0.25
+      ),
+    transparent calc(100% - var(--scroll-fade-b-inset, 0px)),
+    #000 calc(100% - var(--scroll-fade-b-inset, 0px))
   );
   -webkit-mask-image: var(--scroll-fade-mask);
   mask-image: var(--scroll-fade-mask);
@@ -911,7 +1119,7 @@
     animation: scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))
+        100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%))
       )
       100%;
     animation-fill-mode: both;
@@ -925,11 +1133,17 @@
 @utility scroll-fade-l {
   --_scroll-fade-size-s: var(
     --scroll-fade-s-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-mask: linear-gradient(
     to right,
     transparent 0,
+    rgb(0 0 0 / 16%) calc(var(--scroll-fade-s, 0px) * 0.25),
+    rgb(0 0 0 / 50%) calc(var(--scroll-fade-s, 0px) * 0.5),
+    rgb(0 0 0 / 84%) calc(var(--scroll-fade-s, 0px) * 0.75),
     #000 var(--scroll-fade-s, 0px),
     #000 100%
   );
@@ -943,7 +1157,8 @@
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-reveal-s 1ms ease-in-out;
     animation-timeline: scroll(self x);
-    animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
+    animation-range: 0
+      var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
     animation-fill-mode: both;
   }
 
@@ -955,12 +1170,18 @@
 @utility scroll-fade-r {
   --_scroll-fade-size-e: var(
     --scroll-fade-e-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-mask: linear-gradient(
     to right,
     #000 0,
     #000 calc(100% - var(--scroll-fade-e, 0px)),
+    rgb(0 0 0 / 84%) calc(100% - var(--scroll-fade-e, 0px) * 0.75),
+    rgb(0 0 0 / 50%) calc(100% - var(--scroll-fade-e, 0px) * 0.5),
+    rgb(0 0 0 / 16%) calc(100% - var(--scroll-fade-e, 0px) * 0.25),
     transparent 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask);
@@ -974,7 +1195,7 @@
     animation: scroll-fade-reveal-e 1ms ease-in-out;
     animation-timeline: scroll(self x);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))
+        100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%))
       )
       100%;
     animation-fill-mode: both;
@@ -988,11 +1209,17 @@
 @utility scroll-fade-s {
   --_scroll-fade-size-s: var(
     --scroll-fade-s-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-mask: linear-gradient(
     to right,
     transparent 0,
+    rgb(0 0 0 / 16%) calc(var(--scroll-fade-s, 0px) * 0.25),
+    rgb(0 0 0 / 50%) calc(var(--scroll-fade-s, 0px) * 0.5),
+    rgb(0 0 0 / 84%) calc(var(--scroll-fade-s, 0px) * 0.75),
     #000 var(--scroll-fade-s, 0px),
     #000 100%
   );
@@ -1000,6 +1227,9 @@
     --scroll-fade-mask: linear-gradient(
       to left,
       transparent 0,
+      rgb(0 0 0 / 16%) calc(var(--scroll-fade-s, 0px) * 0.25),
+      rgb(0 0 0 / 50%) calc(var(--scroll-fade-s, 0px) * 0.5),
+      rgb(0 0 0 / 84%) calc(var(--scroll-fade-s, 0px) * 0.75),
       #000 var(--scroll-fade-s, 0px),
       #000 100%
     );
@@ -1014,7 +1244,8 @@
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-reveal-s 1ms ease-in-out;
     animation-timeline: scroll(self inline);
-    animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
+    animation-range: 0
+      var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
     animation-fill-mode: both;
   }
 
@@ -1026,12 +1257,18 @@
 @utility scroll-fade-e {
   --_scroll-fade-size-e: var(
     --scroll-fade-e-size,
-    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+    var(
+      --scroll-fade-size,
+      clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+    )
   );
   --scroll-fade-mask: linear-gradient(
     to right,
     #000 0,
     #000 calc(100% - var(--scroll-fade-e, 0px)),
+    rgb(0 0 0 / 84%) calc(100% - var(--scroll-fade-e, 0px) * 0.75),
+    rgb(0 0 0 / 50%) calc(100% - var(--scroll-fade-e, 0px) * 0.5),
+    rgb(0 0 0 / 16%) calc(100% - var(--scroll-fade-e, 0px) * 0.25),
     transparent 100%
   );
   &:where([dir="rtl"], [dir="rtl"] *) {
@@ -1039,6 +1276,9 @@
       to left,
       #000 0,
       #000 calc(100% - var(--scroll-fade-e, 0px)),
+      rgb(0 0 0 / 84%) calc(100% - var(--scroll-fade-e, 0px) * 0.75),
+      rgb(0 0 0 / 50%) calc(100% - var(--scroll-fade-e, 0px) * 0.5),
+      rgb(0 0 0 / 16%) calc(100% - var(--scroll-fade-e, 0px) * 0.25),
       transparent 100%
     );
   }
@@ -1053,7 +1293,7 @@
     animation: scroll-fade-reveal-e 1ms ease-in-out;
     animation-timeline: scroll(self inline);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))
+        100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%))
       )
       100%;
     animation-fill-mode: both;
@@ -1942,19 +2182,6 @@
   animation: vs-face-rise 2.6s ease-in-out infinite;
   animation-delay: calc(var(--face-dot, 0) * -1.3s);
 }
-@keyframes vs-face-ping {
-  from {
-    transform: scale(1);
-    opacity: 0.4;
-  }
-  to {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-@utility motion-face-ping {
-  animation: vs-face-ping 1.4s ease-out infinite;
-}
 @keyframes vs-face-moon {
   from {
     offset-distance: 0%;
@@ -2272,17 +2499,6 @@
   }
 }
 
-/* COL-28: the Check-in card's soft gradient, light and dark from the `check-in-*` stops. Only the
- * Check-in card on Home wears it. */
-@utility bg-check-in {
-  background-image: linear-gradient(
-    135deg,
-    var(--check-in-from) 0%,
-    var(--check-in-via) 58%,
-    var(--check-in-to) 100%
-  );
-}
-
 /* ---------------------------------------------------------------------------------------------
  * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
  *
@@ -2518,101 +2734,183 @@
 
 /* L17 — scroll shadows on a ScrollArea viewport. Base UI writes how far the content runs past
    each edge as `--scroll-area-overflow-{y,x}-{start,end}` on the viewport, so the fade appears
-   only at an edge with more past it, grows to `--scroll-fade-size` (default 2.5rem) and needs no
+   only at an edge with more past it, grows to `--scroll-fade-size` (default 10% of the box, 12–32px, on the eased ramp of MOT-17) and needs no
    scroll-driven animation — Firefox and Safari included. `ScrollArea fade="y|x|both"` applies
    these; a native scroller uses `scroll-fade-y` / `scroll-fade-x` instead. */
 @utility scroll-area-fade-y {
-  --_sa-fade: var(--scroll-fade-size, calc(var(--spacing) * 10));
-  -webkit-mask-image: linear-gradient(
+  --_sa-fade: var(
+    --scroll-fade-size,
+    clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+  );
+  --_sa-mask: linear-gradient(
     to bottom,
     transparent 0,
+    rgb(0 0 0 / 16%)
+      calc(
+        min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)) * 0.25
+      ),
+    rgb(0 0 0 / 50%)
+      calc(min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)) * 0.5),
+    rgb(0 0 0 / 84%)
+      calc(
+        min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)) * 0.75
+      ),
     #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
     #000
       calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))),
+    rgb(0 0 0 / 84%)
+      calc(
+        100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+          0.75
+      ),
+    rgb(0 0 0 / 50%)
+      calc(
+        100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+          0.5
+      ),
+    rgb(0 0 0 / 16%)
+      calc(
+        100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+          0.25
+      ),
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
-    #000
-      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))),
-    transparent 100%
-  );
+  -webkit-mask-image: var(--_sa-mask);
+  mask-image: var(--_sa-mask);
 }
 
 @utility scroll-area-fade-x {
-  --_sa-fade: var(--scroll-fade-size, calc(var(--spacing) * 10));
+  --_sa-fade: var(
+    --scroll-fade-size,
+    clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+  );
   --_sa-dir: to right;
   &:where(:dir(rtl)) {
     --_sa-dir: to left;
   }
-  -webkit-mask-image: linear-gradient(
+  --_sa-mask: linear-gradient(
     var(--_sa-dir),
     transparent 0,
+    rgb(0 0 0 / 16%)
+      calc(
+        min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)) * 0.25
+      ),
+    rgb(0 0 0 / 50%)
+      calc(min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)) * 0.5),
+    rgb(0 0 0 / 84%)
+      calc(
+        min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)) * 0.75
+      ),
     #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
     #000
       calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))),
+    rgb(0 0 0 / 84%)
+      calc(
+        100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px)) *
+          0.75
+      ),
+    rgb(0 0 0 / 50%)
+      calc(
+        100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px)) *
+          0.5
+      ),
+    rgb(0 0 0 / 16%)
+      calc(
+        100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px)) *
+          0.25
+      ),
     transparent 100%
   );
-  mask-image: linear-gradient(
-    var(--_sa-dir),
-    transparent 0,
-    #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
-    #000
-      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))),
-    transparent 100%
-  );
+  -webkit-mask-image: var(--_sa-mask);
+  mask-image: var(--_sa-mask);
 }
 
 @utility scroll-area-fade-xy {
-  --_sa-fade: var(--scroll-fade-size, calc(var(--spacing) * 10));
+  --_sa-fade: var(
+    --scroll-fade-size,
+    clamp(calc(var(--spacing) * 3), 10%, calc(var(--spacing) * 8))
+  );
   --_sa-dir: to right;
   &:where(:dir(rtl)) {
     --_sa-dir: to left;
   }
-  -webkit-mask-image:
+  --_sa-mask:
     linear-gradient(
       to bottom,
       transparent 0,
+      rgb(0 0 0 / 16%)
+        calc(
+          min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)) * 0.25
+        ),
+      rgb(0 0 0 / 50%)
+        calc(
+          min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)) * 0.5
+        ),
+      rgb(0 0 0 / 84%)
+        calc(
+          min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)) * 0.75
+        ),
       #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
       #000
         calc(
           100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))
+        ),
+      rgb(0 0 0 / 84%)
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+            0.75
+        ),
+      rgb(0 0 0 / 50%)
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+            0.5
+        ),
+      rgb(0 0 0 / 16%)
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+            0.25
         ),
       transparent 100%
     ),
     linear-gradient(
       var(--_sa-dir),
       transparent 0,
+      rgb(0 0 0 / 16%)
+        calc(
+          min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)) * 0.25
+        ),
+      rgb(0 0 0 / 50%)
+        calc(
+          min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)) * 0.5
+        ),
+      rgb(0 0 0 / 84%)
+        calc(
+          min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)) * 0.75
+        ),
       #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
       #000
         calc(
           100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))
         ),
-      transparent 100%
-    );
-  mask-image:
-    linear-gradient(
-      to bottom,
-      transparent 0,
-      #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
-      #000
+      rgb(0 0 0 / 84%)
         calc(
-          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px)) *
+            0.75
         ),
-      transparent 100%
-    ),
-    linear-gradient(
-      var(--_sa-dir),
-      transparent 0,
-      #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
-      #000
+      rgb(0 0 0 / 50%)
         calc(
-          100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px)) *
+            0.5
+        ),
+      rgb(0 0 0 / 16%)
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px)) *
+            0.25
         ),
       transparent 100%
     );
+  -webkit-mask-image: var(--_sa-mask);
+  mask-image: var(--_sa-mask);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -2660,6 +2958,60 @@
     animation: vs-scroll-header 1ms linear both;
     animation-timeline: scroll(nearest y);
     animation-range: 0 calc(var(--spacing) * 4);
+  }
+}
+
+/* L17 — a sticky start column in a sideways scroller (a timeline's or table's label column): what
+   scrolls under it fades out at the column's end edge, only once the scroller has left its start,
+   the same soft size as `scroll-fade-x`. The fade is the column's `::after`, drawn just past its
+   end border in `--sticky-fade-color` (the column's own background, `--background` by default),
+   on the same eased ramp and quick reveal as `scroll-fade` (MOT-17).
+   Where scroll-driven animations are missing it stays off, as `scroll-header` does. */
+@keyframes vs-sticky-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility sticky-fade-e {
+  &::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(100% + var(--sticky-fade-offset, 1px));
+    width: var(--scroll-fade-size, calc(var(--spacing) * 8));
+    --_sticky-fade: var(--sticky-fade-color, var(--background));
+    background-image: linear-gradient(
+      to right,
+      var(--_sticky-fade) 0,
+      color-mix(in oklab, var(--_sticky-fade) 84%, transparent) 25%,
+      color-mix(in oklab, var(--_sticky-fade) 50%, transparent) 50%,
+      color-mix(in oklab, var(--_sticky-fade) 16%, transparent) 75%,
+      transparent 100%
+    );
+    opacity: 0;
+  }
+  &:where(:dir(rtl))::after {
+    background-image: linear-gradient(
+      to left,
+      var(--_sticky-fade) 0,
+      color-mix(in oklab, var(--_sticky-fade) 84%, transparent) 25%,
+      color-mix(in oklab, var(--_sticky-fade) 50%, transparent) 50%,
+      color-mix(in oklab, var(--_sticky-fade) 16%, transparent) 75%,
+      transparent 100%
+    );
+  }
+  @supports (animation-timeline: scroll()) {
+    &::after {
+      animation: vs-sticky-fade 1ms linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0
+        var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
+    }
   }
 }
 

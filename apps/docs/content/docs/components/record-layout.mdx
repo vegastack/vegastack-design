@@ -110,11 +110,11 @@ bottom. There is no strip of icons. Never on a list page: a list's rows open in
 The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and a divider
 (`ShellTopBarPanel`), and **⌘.** (Ctrl+. elsewhere) does the same from anywhere on the page.
 
-| Record width      | Panel                                                                            | On load                 |
-| ----------------- | -------------------------------------------------------------------------------- | ----------------------- |
-| from `dockAt`     | docks beside the main column, which re-centres its content in the room left      | `open` (the app's call) |
-| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar, with a shadow on its left | closed                  |
-| under 640px       | ▥ in the page bar opens the same sections as a bottom sheet titled "Details"     | closed                  |
+| Record width      | Panel                                                                                                                    | On load                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| from `dockAt`     | docks beside the main column, which re-centres its content in the room left                                              | `open` (the app's call) |
+| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow               | closed                  |
+| under 640px       | ▥ in the page bar opens the same sections as a bottom sheet titled "Details"; its Details section shows no second header | closed                  |
 
 - `dockAt` on `RecordPanelProvider` is the record width, in rem, from which the panel docks, set
   per page type so the main column never shrinks below its measure: `69` (1104px, the default) for
@@ -174,8 +174,9 @@ Every record type opens with its panel open (`RECORD_PANEL_DEFAULT_OPEN`), and t
 choice is the app's to keep: give the provider `storageKey={recordPanelStorageKey(type)}` and it
 hands the key back to `onOpenChange` and `onSectionOpenChange`, so one persist callback serves every
 type. The design system stores nothing. The panel's first section is always `RecordPanelDetails`
-("Details"). It sits on the surface step with no border (BRD-14): tone and space part it from the
-work, and its sections part by space.
+("Details"). It sits on the surface step with one hairline on its inner side, facing the work, and
+none at the top bar or the frame's edge (BRD-14 amended, R1, R2): light's surface step alone melts
+into the page, and a tone large enough to read alone fails AA. Its sections part by space.
 
 ### Sections and rows
 
@@ -201,8 +202,9 @@ Two row shapes, the same everywhere:
   and always shows on touch: no row reserves an empty column for a hidden button.
   `RecordPanelEmpty` is a section's one-line empty state.
 
-The panel shares the page's ground (`bg-background`, COL-26), set off from the work by its
-start-edge hairline, which meets the top bar's hairline without a second border.
+Docked, the panel sits on the surface step (`bg-surface`), set off from the work by its start-edge
+hairline, which meets the top bar's hairline without a second border. Floating, it is `bg-raised`
+with the same hairline and `shadow-lg`, so it reads as a layer over the work it covers.
 
 ## Anatomy
 

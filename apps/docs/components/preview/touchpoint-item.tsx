@@ -15,7 +15,7 @@ import {
 const NOW = Date.parse("2026-12-12T10:00:00Z");
 const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
 
-/** A company's Activity tab: a call, a WhatsApp rolled up from a contact, a site visit, a task. */
+/** A company's Activity tab: a call, a WhatsApp via a contact, a site visit on a deal, a task. */
 export function touchpointItem(): ReactNode {
   return (
     <Wrapper className="block">
@@ -44,7 +44,7 @@ export function touchpointItem(): ReactNode {
             }
             secondary="Sent the revised quote"
             at={hoursAgo(26)}
-            via={{ label: "Neha Joshi" }}
+            via={{ label: "via Metro Depot deal" }}
             now={NOW}
             onOpen={() => {}}
           />
@@ -57,7 +57,9 @@ export function touchpointItem(): ReactNode {
                 Site visit · <TouchpointName>Hotel Pune</TouchpointName>
               </>
             }
+            secondary="Checked the false-ceiling cut-outs for 64 downlights"
             at={hoursAgo(72)}
+            via={{ label: "on Hotel Pune – Job 214" }}
             now={NOW}
           />
         </ActivityFeedItem>

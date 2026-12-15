@@ -1,0 +1,6 @@
+---
+"@vegastack/ui": patch
+"@vegastack/design-tokens": patch
+---
+
+🐛 `KpiCard`: a `tone` (success, warning, danger) now draws a status glyph in the family's ink beside the label (before the notice when there is one) and puts its word in the tile's name ("Error rate, Failing: 12%"); it no longer tints the value or the sparkline, which keeps the metric's hue, so a tile shows its metric colour once and the value stays ink. The API is unchanged. A value never wraps or truncates: a tile too narrow for it grows to hold it, and a `KpiGrid` column is never narrower than its widest value. `MultiValueField`: in a field narrower than 20rem the kind (Mobile, Work…) moves to its own line under the input, so a phone number is never cut. `OptionListEditor`: a row's usage count is never cut; its note truncates instead. `InputGroup`: a read-only field and its addons share one read-only fill (no seam at the addon). `TextEdit`: the empty placeholder takes the field placeholder ink (`muted-foreground`). ⚠ Tokens: `--tag-lime` leaves the olive band for a clean leaf lime in both themes (light oklch(0.63 0.16 128), dark oklch(0.78 0.19 128), with its `-text` and `-subtle` steps), and the dark `--chart-2` is the teal it is in light (hue 185, was an emerald that read as the success green).

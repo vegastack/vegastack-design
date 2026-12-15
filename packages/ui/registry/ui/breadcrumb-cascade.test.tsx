@@ -2,6 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
+// Real layout: the compact back name is measured against the room it is given.
+import "../../test/geometry.css";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -248,9 +250,9 @@ test("BreadcrumbTrail compact goes back to the parent even when linkRender carri
     .toHaveAttribute("href", "/settings");
 });
 
-test("BreadcrumbTrail compact goes back to the nearest step with a link, and keeps its name in a tight header", async () => {
-  const screen = await render(
-    <div style={{ width: 120, display: "flex" }}>
+test("BreadcrumbTrail compact goes back to the nearest step with a link, and shows its name whole or not at all", async () => {
+  const trail = (width: number) => (
+    <div style={{ width, display: "flex" }}>
       <BreadcrumbTrail
         compact
         backLabel={(parent) => `Up to ${parent}`}
@@ -260,12 +262,17 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and kee
           { label: "Site visit" },
         ]}
       />
-    </div>,
+    </div>
   );
+  const screen = await render(trail(240));
   const back = screen.getByRole("link", { name: "Up to Customers" });
   await expect.element(back).toHaveAttribute("href", "#customers");
-  // Never cut to nothing: ‹ and the start of the name stay.
-  expect(back.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(
-    64,
-  );
+  await expect.element(back).toHaveTextContent("Customers");
+  // Too tight for the whole name: ‹ alone, still named, never "Custo…".
+  await screen.rerender(trail(60));
+  await expect.element(back).toHaveAttribute("data-bare", "");
+  await expect
+    .element(back.element().querySelector("span[aria-hidden]") as HTMLElement)
+    .not.toBeVisible();
+  await expect.element(back).toHaveAccessibleName("Up to Customers");
 });

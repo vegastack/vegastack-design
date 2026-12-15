@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-SetmVlq4iT2iMrLDRgYGw5BR3+PhdSx5M+Uch3qs6ZM=
+// @vegastack activity-feed@0.166.1 sha256-ZCjyXji70vB3S+Vy3K06wiGBwvziVNawSmiCkQNJJXs=
 
 "use client";
 
@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  CircleAlert,
   CircleCheck,
   CirclePlay,
   CirclePlus,
@@ -27,6 +26,7 @@ import {
   CornerDownRight,
   Flag,
   FolderInput,
+  Hand,
   HardHat,
   Link2,
   ListTodo,
@@ -635,7 +635,8 @@ const KIND_ICONS: Record<
   "agent-queued": Clock,
   // Started, not spinning: a history line never stops loading.
   "agent-working": CirclePlay,
-  "agent-needs-you": CircleAlert,
+  // ✋ the person's turn, in the body ink (COL-25 amended 2026-12-15).
+  "agent-needs-you": Hand,
   "agent-done": CircleCheck,
   "agent-failed": CircleX,
   "agent-step": CornerDownRight,
@@ -783,7 +784,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1 text-xs/6 text-muted-foreground">
+      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-muted-foreground">
         {who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (
@@ -796,10 +797,19 @@ export function ActivityEvent({
         ) : null}
         {/* Agent-first: "Claude Code for Manoj changed …" — its face says it is an agent, so
             the line carries no label. */}
-        {children}{" "}
-        {/* The dot travels with the time: a wrapped line never ends on it. */}
+        {/* The dot and the time travel with the last word: a wrapped line never ends on the dot
+            nor starts with it. In a sentence a short time ("1h") starts right after its dot;
+            its 24px target extends past it instead of leaving a gap before it. */}
+        {children}
+        {"\u00a0"}
         <span className="whitespace-nowrap">
-          <span aria-hidden>·</span> <RelativeTime date={date} now={now} />
+          <span aria-hidden>·</span>{" "}
+          {/* Its 24px target overhangs the 20px line (-my-0.5) instead of opening the line. */}
+          <RelativeTime
+            date={date}
+            now={now}
+            className="-my-0.5 justify-start"
+          />
         </span>
       </p>
     </div>

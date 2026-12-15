@@ -13,7 +13,10 @@ export function Wrapper({
         // The scope for hero demos used directly in MDX, outside ComponentPreview. It carried a
         // `vs-type-product` class until the shadcn reset collapsed the two type ladders into one
         // (TYP-1 = shadcn), so there is no longer a scale to re-enter.
-        "not-prose flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-card p-6",
+        // A column never wraps: with no height to wrap against, Chromium sizes each item of a
+        // wrapping column at its min-content width first, so an item whose text wraps word by word
+        // there keeps that tall height once stretched (a page of empty space under a card).
+        "not-prose flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-card p-6 [&.flex-col]:flex-nowrap",
         className,
       )}
     >
@@ -55,7 +58,10 @@ export function ContextRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">{title}</span>
-        <span className="truncate text-xs text-muted-foreground">{meta}</span>
+        {/* The meta is a date and time: it wraps on a narrow row rather than cut the time. */}
+        <span className="text-xs text-pretty text-muted-foreground">
+          {meta}
+        </span>
       </span>
       <span className="flex shrink-0 items-center gap-1">{children}</span>
     </div>

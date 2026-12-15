@@ -1,10 +1,10 @@
-// @vegastack combobox@0.166.1 sha256-0A4J04WUZ9ZwhFkpx6sNa13QjY1sxSXU40128eJOF6s=
+// @vegastack combobox@0.166.1 sha256-95wnKMpp5Lg40P0EjGSA8YZKJNwu20PYPktXYekWvlk=
 
 "use client";
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Button } from "@/components/ui/button";
@@ -189,6 +189,7 @@ function ComboboxContent({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("isolate z-50", themeScope)}
       >
         <ComboboxPrimitive.Popup
@@ -244,7 +245,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "relative no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
+        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
         className,
       )}
       {...props}
@@ -375,14 +376,20 @@ function ComboboxChips({
       data-slot="combobox-chips"
       data-field-group=""
       className={cn(
-        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-control-boundary bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
+        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
+        // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
+        // field, so it never wraps alone onto a row of its own.
+        showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",
         className,
       )}
       {...props}
     >
       {children}
       {showClear && (
-        <ComboboxClear aria-label={clearLabel} className="ms-auto" />
+        <ComboboxClear
+          aria-label={clearLabel}
+          className="absolute inset-y-0 end-1.5 my-auto"
+        />
       )}
     </ComboboxPrimitive.Chips>
   );

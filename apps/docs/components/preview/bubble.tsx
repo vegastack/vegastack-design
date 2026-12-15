@@ -44,7 +44,7 @@ import {
 
 export function bubble(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-8 py-12">
         <Bubble align="end">
           <BubbleContent>Hey there! what&apos;s up?</BubbleContent>
@@ -88,7 +88,7 @@ export function bubble(): ReactNode {
 
 export function bubbleComposition(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-10 py-12">
         <Bubble>
           <BubbleContent>
@@ -116,7 +116,7 @@ export function bubbleComposition(): ReactNode {
 
 export function bubbleFeatures(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-10 py-12">
         {/* Sizes to its content, up to 80% of the row. */}
         <Bubble variant="muted">
@@ -130,7 +130,7 @@ export function bubbleFeatures(): ReactNode {
           </BubbleContent>
         </Bubble>
         {/* Reactions anchor to the bubble edge, with a configurable side and alignment. */}
-        <Bubble variant="secondary">
+        <Bubble variant="muted">
           <BubbleContent>Reactions anchor to the edge.</BubbleContent>
           <BubbleReactions
             side="top"
@@ -143,7 +143,7 @@ export function bubbleFeatures(): ReactNode {
           </BubbleReactions>
         </Bubble>
         {/* Polymorphic content via `render` — a real button, with the global no-ring focus tint. */}
-        <Bubble variant="tinted" align="end">
+        <Bubble variant="outline" align="end">
           <BubbleContent
             render={
               <button
@@ -169,13 +169,10 @@ export function bubbleFeatures(): ReactNode {
 
 export function bubbleVariants(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-12 py-12">
         <Bubble>
           <BubbleContent>This is the default primary bubble.</BubbleContent>
-        </Bubble>
-        <Bubble variant="secondary" align="end">
-          <BubbleContent>This is the secondary variant.</BubbleContent>
         </Bubble>
         <Bubble variant="muted">
           <BubbleContent>
@@ -185,12 +182,6 @@ export function bubbleVariants(): ReactNode {
           <BubbleReactions role="img" aria-label="Reaction: thumbs up">
             <span>👍</span>
           </BubbleReactions>
-        </Bubble>
-        <Bubble variant="tinted" align="end">
-          <BubbleContent>
-            This one is tinted. The tint is a softer color derived from the
-            primary color.
-          </BubbleContent>
         </Bubble>
         <Bubble variant="outline">
           <BubbleContent>We can also use an outlined variant.</BubbleContent>
@@ -220,7 +211,7 @@ Ghost bubbles are full width and can take the full width of the container.
 
 export function bubbleAlignment(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-8 py-12">
         <Bubble variant="muted">
           <BubbleContent>
@@ -239,7 +230,7 @@ export function bubbleAlignment(): ReactNode {
 
 export function bubbleGroup(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-8 py-12">
         <Bubble variant="muted">
           <BubbleContent>Can you tell me what&apos;s the issue?</BubbleContent>
@@ -275,13 +266,13 @@ export function bubbleGroup(): ReactNode {
 
 export function bubbleLinksAndButtons(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-        <Bubble variant="muted">
+        <Bubble variant="ghost">
           <BubbleContent>How can I help you today?</BubbleContent>
         </Bubble>
         <BubbleGroup>
-          <Bubble variant="tinted" align="end">
+          <Bubble variant="outline" align="end">
             <BubbleContent
               render={
                 <button
@@ -295,7 +286,7 @@ export function bubbleLinksAndButtons(): ReactNode {
               I forgot my password
             </BubbleContent>
           </Bubble>
-          <Bubble variant="tinted" align="end">
+          <Bubble variant="outline" align="end">
             <BubbleContent
               render={
                 <button
@@ -309,7 +300,7 @@ export function bubbleLinksAndButtons(): ReactNode {
               I need help with my subscription
             </BubbleContent>
           </Bubble>
-          <Bubble variant="tinted" align="end">
+          <Bubble variant="outline" align="end">
             <BubbleContent
               render={
                 <button
@@ -333,7 +324,7 @@ export function bubbleLinksAndButtons(): ReactNode {
 
 export function bubbleReactions(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-12 py-12">
         <Bubble variant="muted" align="end">
           <BubbleContent>
@@ -414,7 +405,7 @@ export function bubbleShowMoreCollapsible(): ReactNode {
   const preview = `${showMoreText.slice(0, showMorePreviewLength)}...`;
 
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-8 py-12">
         <Bubble variant="muted">
           <BubbleContent>How can I help you today?</BubbleContent>
@@ -450,10 +441,10 @@ export function bubbleShowMoreCollapsible(): ReactNode {
 
 export function bubbleTooltip(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <TooltipProvider>
         <div className="flex w-full max-w-sm flex-col gap-4 py-12">
-          <Bubble variant="secondary">
+          <Bubble variant="muted">
             <BubbleContent>Did you remove the stale route?</BubbleContent>
           </Bubble>
           <Bubble align="end">
@@ -478,7 +469,7 @@ export function bubbleTooltip(): ReactNode {
 
 export function bubblePopover(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-4 py-12">
         <Bubble align="end">
           <BubbleContent>Run the build script.</BubbleContent>
@@ -519,7 +510,7 @@ export function bubblePopover(): ReactNode {
 
 export function bubbleAccessibility(): ReactNode {
   return (
-    <Wrapper className="justify-stretch">
+    <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-12 py-12">
         {/* Labeling reactions — one `role="img"` row, read once, counters included. */}
         <Bubble variant="muted">

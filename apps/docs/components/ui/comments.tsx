@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE=
+// @vegastack comments@0.166.1 sha256-QrjbmHGh2q+X2+sdbtGKn2wz0dTtmYWNKz8kFIk/OUo=
 
 "use client";
 
@@ -33,6 +33,7 @@ import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,8 +124,9 @@ export interface CommentData {
    */
   agentWritten?: boolean;
   /**
-   * `question` — an agent's question waiting on the viewer: an amber bar at the row's start and a
-   * "Needs your reply" label after the name, with the `choices` under the body. Set it back to
+   * `question` — an agent's question waiting on the viewer: a ✋ and "Needs your reply" in the
+   * body ink after the name (the person's turn, never amber: COL-25), with the `choices` under
+   * the body. Set it back to
    * `default` once answered. @default "default"
    */
   tone?: "default" | "question";
@@ -525,31 +527,38 @@ export function CommentItem({
       <div
         data-slot="comment-card"
         data-highlighted={highlighted ? "" : undefined}
-        // 16px in from the card's sides, 12px above and below. An agent's comment has a violet
-        // bar at its start, a question an amber one — on this row only, never on its replies.
-        className={cn(
-          "group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover",
-          (agent || question) &&
-            "relative before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full",
-          question ? "before:bg-warning" : agent && "before:bg-tag-purple",
-        )}
+        // 16px in from the card's sides, 12px above and below. An agent's comment is marked by its
+        // face and "for Manoj" alone: no bar or stripe (R14), and a question's ✋ and words are its
+        // one mark (C28).
+        className="group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover"
       >
         <div
           data-slot="comment-header"
-          className="flex min-h-6 min-w-0 items-center gap-2"
+          // Pinned to the first line: when the badge and time wrap under the name, the avatar and
+          // the actions stay level with the name (C1), not centred on the two-line block. The avatar
+          // (20px, an agent's face 24px) is centred in a box the height of the name's 24px line.
+          className="flex min-h-6 min-w-0 items-start gap-2"
         >
-          <PersonAvatar person={author} className={AVATAR} />
-          <span className="flex min-w-0 flex-1 items-center gap-x-2">
+          <span
+            data-slot="comment-avatar"
+            className="flex h-6 shrink-0 items-center"
+          >
+            <PersonAvatar person={author} className={AVATAR} />
+          </span>
+          {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
+              don't fit beside it; the name ends in an ellipsis only when it alone is wider than the row. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <PersonName
               person={author}
-              className="-my-0.5 truncate py-1 text-sm font-medium text-foreground"
+              className="-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
             {question ? (
               <span
                 data-slot="comment-question"
-                className="shrink-0 rounded-chip bg-warning/10 px-1.5 text-xs font-medium whitespace-nowrap text-warning-text"
+                className="flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-foreground"
               >
+                <StatusGlyph status="needs-you" size={14} label={null} />
                 Needs your reply
               </span>
             ) : null}
@@ -2535,19 +2544,29 @@ export function CommentThread({
             {resolved && resolvedLine ? (
               <p
                 data-slot="comment-thread-resolved"
-                className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
+                className="mt-1 text-xs text-muted-foreground"
               >
-                <Check aria-hidden className="size-3.5" />
-                {resolved.by ? (
-                  <>
-                    Resolved by {resolved.by.name}
-                    <PersonBadge badge={resolved.by.badge} />
-                  </>
-                ) : (
-                  "Resolved"
-                )}
-                <span aria-hidden>·</span>
-                <RelativeTime date={resolved.at} now={now} />
+                {/* One sentence that wraps at its words; the badge, dot and time travel with the
+                    name, so a wrap never strands "Inactive ·" or the time on a line of its own. */}
+                <Check
+                  aria-hidden
+                  className="me-1 inline-block size-3.5 align-middle"
+                />
+                {resolved.by ? `Resolved by ${resolved.by.name}` : "Resolved"}
+                {"\u00a0"}
+                <span className="whitespace-nowrap">
+                  {resolved.by?.badge ? (
+                    <>
+                      <PersonBadge badge={resolved.by.badge} />{" "}
+                    </>
+                  ) : null}
+                  <span aria-hidden>·</span>{" "}
+                  <RelativeTime
+                    date={resolved.at}
+                    now={now}
+                    className="justify-start"
+                  />
+                </span>
               </p>
             ) : null}
           </div>

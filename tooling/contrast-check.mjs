@@ -44,6 +44,8 @@ import { join } from "node:path";
 
 const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
+const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
+const STRENGTH_TRACK_FLOOR = 1.5; // R16: the empty signal bar, decoration that carries the scale
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -79,11 +81,6 @@ const PAIRS = [
   ["sidebar", "sidebar-foreground"],
   ["sidebar-primary", "sidebar-primary-foreground"],
   ["sidebar-accent", "sidebar-accent-foreground"],
-  // COL-28: the Check-in card's ink and secondary ink on each stop of its gradient.
-  ...["check-in-from", "check-in-via", "check-in-to"].flatMap((stop) => [
-    [stop, "check-in-foreground"],
-    [stop, "check-in-muted-foreground"],
-  ]),
 ];
 
 // The secondary-text workhorse carries real copy on every neutral surface, not just its own.
@@ -123,7 +120,7 @@ const NAV_SURFACES = [
 
 // Non-text UI parts (1.4.11): the ring token (used by text-entry borders; ordinary controls use the no-ring tint) and `primary`, which carries switch/checkbox/radio/tab/slider selection.
 const NONTEXT = ["ring", "primary"];
-// Progress `tone` (API-41): a status fill on the bar's `muted` track is a non-text part too.
+// Progress `tone` (API-41): a status fill on the bar's `state-tile` track is a non-text part too.
 const TRACK_FILLS = ["warning", "destructive"];
 // FOC-3: text entry darkens its BORDER to `input-focus` rather than painting an outline, because a raw
 // text field cannot tell a mouse click from a Tab. FOC-10 gates that border, composited at the
@@ -158,7 +155,9 @@ const CHART_TOKENS = [
   "chart-muted",
   "chart-unknown",
 ];
-const CATEGORICAL_SURFACES = ["background", "card", "muted"];
+// `surface` too (R17, 15-12-2026): a deal card's stage track and a person card sit on the surface
+// step, and a stage's colour there is a chart or tag hue (`stageColor`).
+const CATEGORICAL_SURFACES = ["background", "card", "muted", "surface"];
 const TAG_HUES = [
   "blue",
   "cyan",
@@ -172,6 +171,11 @@ const TAG_HUES = [
   "purple",
   "gray",
 ];
+// The tag set's distinctness floor (the closest pairs today: light lime–green 0.069, dark
+// orange–red 0.070) and the olive/khaki band a tag base may not sit in at low chroma.
+const TAG_DELTA_E_MIN = 0.065;
+const OLIVE_BAND = [90, 125];
+const OLIVE_MIN_CHROMA = 0.16;
 
 // Theme-invariant media chrome: the off-white ink over the two scrims, measured against the WORST
 // backdrop a scrim can sit on (the light page — a scrim over a bright frame is the weakest case;
@@ -246,6 +250,10 @@ const SURFACE_TONES = [
 //   floating surfaces draw, null nothing (the pair must separate by tone alone).
 const SURFACE_PAIRS = [
   ["canvas", "surface", "surface-edge"], // a resting card, panel or section on the page
+  // The docked record panel (BRD-14 amended, R1/R2): the surface step plus the `border` hairline on its
+  // inner side only, flush to the top bar. A tone step large enough to stand alone (ΔL 0.03, light
+  // 0.968) fails 27 AA ink gates, and even 0.979 fails 9, so the step carries an edge.
+  ["canvas", "surface", "border"],
   ["surface", "raised", "surface-edge"], // a nested surface (level 2) inside a card
   ["shell-column", "surface", "surface-edge"], // a card in the module column
   ["canvas", "raised", "border"], // a dialog, sheet or drawer over the page (+ scrim, shadow)
@@ -744,11 +752,48 @@ export function checkTheme(css) {
           );
       }
     }
+    // The track is translucent `state-tile` (COL-24), so it is measured composited over every
+    // resting tone a bar can sit on.
     for (const part of TRACK_FILLS) {
       const ink = need(theme, vars, part, "a progress fill");
-      const track = need(theme, vars, "muted", `progress ${part}`);
-      if (ink && track)
-        gate(theme, ink, track, AA_NONTEXT, `progress ${part} on muted`);
+      const track = need(theme, vars, "state-tile", `progress ${part}`);
+      if (!ink || !track) continue;
+      for (const tone of ["canvas", "surface", "raised"]) {
+        const ground = need(theme, vars, tone, `progress ${part}`);
+        if (!ground) continue;
+        checked++;
+        const r = ratioLin(solidLin(ink), overLin(track, solidLin(ground)));
+        if (r < AA_NONTEXT)
+          fail(
+            `${theme}: progress ${part} on its state-tile track over ${tone} = ${r.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
+          );
+      }
+    }
+    // 4a'. SWITCH ON vs OFF (Phase 8 T3, 2026-12-15). On is the checked fill (`primary`); off is
+    //     `control-boundary` filled in light and, in dark, the bare surface inside a
+    //     `control-boundary` outline. 1.4.11's 3:1 is not enough here: the old dark off track
+    //     (`control-boundary` filled, 4.2–4.8:1 from on) read as close in tone to on, so the two
+    //     states must differ by SWITCH_STATE_STEP (5:1; light measures 5.3–5.5:1, dark about 15:1).
+    for (const tone of ["canvas", "surface", "raised"]) {
+      const ground = need(theme, vars, tone, "the switch states");
+      const on = need(theme, vars, "primary", "the switch states");
+      const boundary = need(
+        theme,
+        vars,
+        "control-boundary",
+        "the switch states",
+      );
+      if (!ground || !on || !boundary) continue;
+      checked++;
+      const off =
+        theme === "dark"
+          ? solidLin(ground)
+          : overLin(boundary, solidLin(ground));
+      const r = ratioLin(overLin(on, solidLin(ground)), off);
+      if (r < SWITCH_STATE_STEP)
+        fail(
+          `${theme}: switch on (primary) vs off over ${tone} = ${r.toFixed(2)}:1 (needs ${SWITCH_STATE_STEP}:1)`,
+        );
     }
     for (const part of MARKERS) {
       const ink = need(theme, vars, part, "a marker");
@@ -764,17 +809,17 @@ export function checkTheme(css) {
     //     A text field cannot tell mouse from keyboard, so it signals focus with its border alone:
     //     `input-focus`, composited at its own alpha. That is the whole focus affordance of every
     //     Input, Textarea, OTP slot, Combobox, input group and boxed TextEdit, so it is measured, at
-    //     3:1, on every neutral surface. Rest (`control-boundary`, FOC-17) < hover (`input-hover`)
-    //     < focus, so each state is a step above the last rather than a jump.
-    //     FOC-17 (WCAG 1.4.11): the REST step is itself a control boundary — the edge that tells a
-    //     field, an unchecked box or an off switch from the ground — so it clears 3:1 too.
+    //     3:1, on every neutral surface. Rest (`border`) < hover (`input-hover`) < focus, so each
+    //     state is a step above the last rather than a jump.
+    //     FOC-17 (amended 2026-12-15): the REST step has no floor. A field at rest is identified
+    //     by its fill, its content and its chevron, so its edge is not the sole cue WCAG 1.4.11
+    //     asks 3:1 of; the sole-cue marks (unchecked box and radio, off switch) are gated on
+    //     `control-boundary` in SURFACE_NONTEXT_INKS instead.
     {
-      const steps = ["control-boundary", "input-hover", "input-focus"].map(
-        (name) => [
-          name,
-          need(theme, vars, name, "the text-entry border steps"),
-        ],
-      );
+      const steps = ["border", "input-hover", "input-focus"].map((name) => [
+        name,
+        need(theme, vars, name, "the text-entry border steps"),
+      ]);
       if (steps.every(([, token]) => token)) {
         for (const name of NEUTRAL_SURFACES) {
           const surface = need(
@@ -792,10 +837,6 @@ export function checkTheme(css) {
             ),
           );
           const [rest, hover, focus] = ratios;
-          if (rest < AA_NONTEXT)
-            fail(
-              `${theme}: control boundary control-boundary on ${name} = ${rest.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, FOC-17)`,
-            );
           if (focus < AA_NONTEXT)
             fail(
               `${theme}: text-entry focus border input-focus on ${name} = ${focus.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
@@ -837,6 +878,36 @@ export function checkTheme(css) {
       }
     }
 
+    // 6b. R16: StrengthBars' empty bars are decoration that carries the scale ("3 of 4"), so the
+    //     `strength-track`, composited at its own alpha, clears 1.5:1 on every neutral surface, and
+    //     the filled ink clears 3:1 against the track it sits beside.
+    {
+      const track = need(theme, vars, "strength-track", "R16 strength bars");
+      const ink = need(theme, vars, "foreground", "R16 strength bars");
+      if (track && ink) {
+        for (const name of new Set([
+          ...NEUTRAL_SURFACES,
+          "surface",
+          "raised",
+        ])) {
+          const surface = need(theme, vars, name, "strength-track");
+          if (!surface) continue;
+          checked += 2;
+          const ground = compositeLinear(track, track[3] ?? 1, surface);
+          const onSurface = contrastCompositeBg(surface, ground);
+          if (onSurface < STRENGTH_TRACK_FLOOR)
+            fail(
+              `${theme}: strength-track on ${name} = ${onSurface.toFixed(2)}:1 (needs ${STRENGTH_TRACK_FLOOR}:1, R16)`,
+            );
+          const inkOnTrack = contrastCompositeBg(ink, ground);
+          if (inkOnTrack < AA_NONTEXT)
+            fail(
+              `${theme}: foreground bar beside strength-track on ${name} = ${inkOnTrack.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, R16)`,
+            );
+        }
+      }
+    }
+
     // 7. The tag palette: text on its own subtle fill and as page text, base as a non-text accent.
     for (const hue of TAG_HUES) {
       const base = need(theme, vars, `tag-${hue}`, "a tag base");
@@ -866,6 +937,34 @@ export function checkTheme(css) {
           AA_NONTEXT,
           `categorical tag-${hue} on ${name}`,
         );
+      }
+    }
+
+    // 7b. The tag hues read apart and none is muddy (2026-12-15, #1193 rerun): every chromatic pair
+    // is at least TAG_DELTA_E_MIN apart in OKLab, and no base sits in the olive/khaki band (a
+    // yellow-green hue at low chroma), which reads as dirt beside the clean hues.
+    {
+      const bases = TAG_HUES.filter((hue) => hue !== "gray")
+        .map((hue) => [hue, vars[`tag-${hue}`]])
+        .filter(([, c]) => c);
+      for (let i = 0; i < bases.length; i++) {
+        const [name, [, C, H]] = bases[i];
+        checked++;
+        if (H >= OLIVE_BAND[0] && H <= OLIVE_BAND[1] && C < OLIVE_MIN_CHROMA)
+          fail(
+            `${theme}: tag-${name} is olive/khaki (hue ${H}, chroma ${C}; a hue in ${OLIVE_BAND.join("–")}° needs chroma ≥ ${OLIVE_MIN_CHROMA})`,
+          );
+        for (let j = i + 1; j < bases.length; j++) {
+          checked++;
+          const [other, c2] = bases[j];
+          const a = oklab(oklchToLinearSrgb(...bases[i][1]));
+          const b = oklab(oklchToLinearSrgb(...c2));
+          const dE = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+          if (dE < TAG_DELTA_E_MIN)
+            fail(
+              `${theme}: tag-${name} and tag-${other} are ΔE_ok ${dE.toFixed(3)} apart (needs ${TAG_DELTA_E_MIN})`,
+            );
+        }
       }
     }
 
@@ -965,8 +1064,9 @@ export function checkTheme(css) {
       for (const name of NEUTRAL_SURFACES) {
         const surface = need(theme, vars, name, "an accent surface");
         if (!surface) continue;
-        // FOC-17: the control boundary holds 3:1 under every accent (it is neutral today; this
-        // keeps it so if an accent block ever retunes a surface or the boundary).
+        // FOC-17: the sole-cue control boundary (unchecked box and radio, off switch) holds 3:1
+        // under every accent (it is neutral today; this keeps it so if an accent block ever
+        // retunes a surface or the boundary).
         const boundary = need(theme, vars, "control-boundary", "FOC-17");
         if (boundary)
           composite(
@@ -1124,12 +1224,24 @@ function selfTest(themePath) {
     failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.3)")),
   );
   claim(
+    "a light off switch too close to its on fill is rejected",
+    failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.75)")),
+  );
+  claim(
     "a chart hue below the 1.4.11 non-text floor is rejected",
     failsWith(swap("chart-4", "oklch(0.95 0.05 41)")),
   );
   claim(
     "a tag ink that fails on its own subtle fill is rejected",
     failsWith(swap("tag-blue-text", "oklch(0.88 0.04 256)")),
+  );
+  claim(
+    "an olive tag hue is rejected",
+    failsWith(swap("tag-lime", "oklch(0.6 0.13 117)")),
+  );
+  claim(
+    "two tag hues too close to tell apart are rejected",
+    failsWith(swap("tag-pink", "oklch(0.6 0.16 340)")),
   );
   claim(
     "a media scrim thinned below the AA text floor is rejected",
@@ -1317,5 +1429,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the control boundary and text-entry border steps (FOC-17), the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

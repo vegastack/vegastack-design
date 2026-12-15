@@ -543,11 +543,13 @@ export function commandServerResults(): ReactNode {
         {loading ? <CommandLoading>Searching meetings…</CommandLoading> : null}
         <CommandList>
           {loading ? null : <CommandEmpty>No meetings found.</CommandEmpty>}
-          {results.map((meeting) => (
-            <CommandItem key={meeting.id} value={meeting.id}>
-              {meeting.title}
-            </CommandItem>
-          ))}
+          <CommandGroup>
+            {results.map((meeting) => (
+              <CommandItem key={meeting.id} value={meeting.id}>
+                {meeting.title}
+              </CommandItem>
+            ))}
+          </CommandGroup>
         </CommandList>
       </Command>
     </Wrapper>

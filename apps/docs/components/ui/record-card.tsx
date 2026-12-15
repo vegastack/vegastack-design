@@ -1,4 +1,4 @@
-// @vegastack record-card@0.173.0 sha256-kWNvNuvzEj8ji1TiGRs3krZ6483Q1CinyeDExHa8d90=
+// @vegastack record-card@0.173.0 sha256-nFOyPFFStQ0acFrdxlnA+LBJXEAK+FxNsnpJOUB3+2I=
 
 "use client";
 
@@ -27,7 +27,7 @@ import {
  * ----------------------------------------------------------------------------------------------*/
 
 export const recordCardVariants = cva(
-  "group/record-card relative flex w-full max-w-md min-w-0 items-center rounded-card bg-surface text-sm text-foreground",
+  "group/record-card @container/record-card relative flex w-full max-w-md min-w-0 items-center rounded-card bg-surface text-sm text-foreground",
   {
     variants: {
       size: {
@@ -67,7 +67,8 @@ export interface RecordCardProps extends Omit<
    */
   icon?: React.ReactNode;
   /**
-   * One meta line after the kind ("J-12 · Due Fri", "#sales"). One line; it truncates.
+   * One meta line after the kind ("J-12 · Due Fri", "#sales"). One line; it truncates. A `compact`
+   * card narrower than 24rem hides it, so the title is not cut.
    * @default undefined
    */
   meta?: React.ReactNode;
@@ -218,7 +219,12 @@ export function RecordCard({
     ) : metaParts.length > 0 ? (
       <span
         data-slot="record-card-meta"
-        className="min-w-0 truncate text-xs text-muted-foreground"
+        className={cn(
+          "min-w-0 truncate text-xs text-muted-foreground",
+          // A compact card under 24rem keeps its title whole and lets the tile say the kind,
+          // rather than cutting both to "Proj…".
+          compact && "@max-sm/record-card:hidden",
+        )}
       >
         {metaParts.map((part, index) => (
           <React.Fragment key={index}>

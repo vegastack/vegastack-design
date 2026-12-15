@@ -151,16 +151,22 @@ function TaskListWithPeek({
 
 export function peek(): ReactNode {
   return (
-    <Wrapper className="block overflow-x-auto p-3">
-      <TaskListWithPeek layout="side" initial={1} />
+    <Wrapper className="block p-3">
+      {/* The side layout keeps its desktop width; a phone scrolls it sideways, faded where it runs on. */}
+      <div className="relative overflow-x-auto overscroll-x-contain scroll-fade-x">
+        <TaskListWithPeek layout="side" initial={1} />
+      </div>
     </Wrapper>
   );
 }
 
 export function peekClosed(): ReactNode {
   return (
-    <Wrapper className="block overflow-x-auto p-3">
-      <TaskListWithPeek layout="side" />
+    <Wrapper className="block p-3">
+      {/* The side layout keeps its desktop width; a phone scrolls it sideways, faded where it runs on. */}
+      <div className="relative overflow-x-auto overscroll-x-contain scroll-fade-x">
+        <TaskListWithPeek layout="side" />
+      </div>
     </Wrapper>
   );
 }

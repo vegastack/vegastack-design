@@ -1,4 +1,4 @@
-// @vegastack touchpoint-item@0.166.1 sha256-YDxE2tt+b5mRuCYjD21lYMWDZgYqpY88lOkHjW4K3pc=
+// @vegastack touchpoint-item@0.166.1 sha256-qXCLth+lLseFsTEkgE4dRmAYP2pBqra2USPwMSbjmlc=
 
 "use client";
 
@@ -16,7 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 `TouchpointItem` is one entry on a record's Activity tab — a call, a WhatsApp, an email, a meeting,
 a site visit, a note, a recording, a task — rendered inside an `ActivityFeedItem`. A row is the
 kind's 16px icon, one title line ("Call · with Vikram Rao"), one muted secondary line (two at most when it wraps) and
-the time; an entry rolled up from a related record carries that record's name as a badge. The row
+the time; an entry rolled up from a related record carries it as a badge ("via Nitin Shah",
+"on Hotel Pune – Job 214"). The row
 holds no buttons: Log activity lives in the record's header, and opening the entry is the row.
 --- */
 
@@ -34,8 +35,9 @@ export interface TouchpointItemProps {
   /** When it happened; the full date shows on hover. */
   at: Date | string;
   /**
-   * A rolled-up entry's related record (a contact on its company's tab), as an outline badge; a
-   * link to it when `href` is given and the row has no `onOpen`. @default undefined
+   * A rolled-up entry's related record, as an outline badge in the host's words: "via Nitin Shah"
+   * for a contact's entry on its company, "on Hotel Pune – Job 214" for a deal's. A link to it when
+   * `href` is given and the row has no `onOpen`. @default undefined
    */
   via?: { label: string; href?: string };
   /** Opens the entry: the whole row becomes a button. @default undefined */
@@ -83,7 +85,8 @@ export function TouchpointItem({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-2">
+        {/* The via badge wraps under the title on a narrow row instead of both cutting short. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span
             data-slot="touchpoint-item-title"
             className="min-w-0 truncate text-sm"

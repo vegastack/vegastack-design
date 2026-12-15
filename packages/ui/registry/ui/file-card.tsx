@@ -1,4 +1,4 @@
-// @vegastack file-card@0.166.1 sha256-odGEYJ72V8gvFykZgEf3xpI1+HM3EkQcYZb8kLC1Qw0=
+// @vegastack file-card@0.166.1 sha256-sTOxRsMpRl9BRMcCcbxuqEEdfoIjJSrANJY11c+Tw3U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -34,6 +34,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FileTypeIcon } from "@/lib/file-kind";
+
+/** An error says what to do next, so its line wraps instead of ending in an ellipsis. */
+const ERROR_WRAPS = "group-data-[state=error]/attachment:whitespace-normal";
 
 /** A file's small preview image: structurally the same as a `FileViewerItem`'s `thumb`. */
 export type FileCardThumb = {
@@ -326,7 +329,7 @@ export function FileCard({
         )}
         {row ? (
           lines.length > 0 ? (
-            <AttachmentDescription className="mt-0">
+            <AttachmentDescription className={cn("mt-0", ERROR_WRAPS)}>
               {lines.map((line, i) => (
                 <React.Fragment key={i}>
                   {i > 0 ? " · " : null}
@@ -338,7 +341,9 @@ export function FileCard({
         ) : (
           lines.map((line, i) => (
             // Every line reads in tabular figures (AttachmentDescription's own, API-36).
-            <AttachmentDescription key={i}>{line}</AttachmentDescription>
+            <AttachmentDescription key={i} className={ERROR_WRAPS}>
+              {line}
+            </AttachmentDescription>
           ))
         )}
       </AttachmentContent>
@@ -512,7 +517,9 @@ export function UploadCard({
       <AttachmentContent>
         <AttachmentTitle>{name}</AttachmentTitle>
         {error ? (
-          <AttachmentDescription>{error}</AttachmentDescription>
+          <AttachmentDescription className={ERROR_WRAPS}>
+            {error}
+          </AttachmentDescription>
         ) : finishing ? (
           <AttachmentDescription>
             {labels?.finishing ?? "Finishing upload"}

@@ -1,9 +1,10 @@
-// @vegastack responsive-dialog@0.166.1 sha256-Nw0M+KpsKGRLILeMQd9cq6fN3X7yvAZsypMNlHqELEE=
+// @vegastack responsive-dialog@0.166.1 sha256-3QrJcG2ZY8iFnyvDmc8a+tNayCkilIJKeaDRaivCgpc=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import {
   Dialog,
   DialogBody,
@@ -501,9 +502,9 @@ export function FormDialogOptional({
       <CollapsibleTrigger
         render={
           <Button
-            variant="ghost"
-            size="sm"
-            className="-ms-2.5 self-start text-muted-foreground group-data-open/optional:hidden"
+            {...addRowButtonProps}
+            // The one add-row action, in ink like the fields' own "Add …" (add-row).
+            className={cn(addRowHangClasses, "group-data-open/optional:hidden")}
           />
         }
       >

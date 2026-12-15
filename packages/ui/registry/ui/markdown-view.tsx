@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-3SHfUlfU/S/GUhnaL21XW0TxGBM8dggdoBiAWz+tnUs=
+// @vegastack markdown-view@0.166.1 sha256-SZMdXcDsLaz56yis44UiRvHc05itSAjJiq8onAHIk64=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -437,7 +437,7 @@ export function MarkdownLiveBlock({
                   checked={row.checked}
                   aria-label={row.checked ? "Done" : "Not done"}
                   disabled
-                  className="pointer-events-none inline-flex disabled:opacity-100"
+                  className="pointer-events-none inline-flex data-disabled:cursor-default data-disabled:opacity-100"
                 />
               )}
               {row.id ? (
@@ -882,7 +882,9 @@ function blocks(
         const attrs: Record<string, string> = {};
         if (list.ordered && list.start !== "" && list.start !== 1)
           attrs.start = String(list.start);
-        if (list.items.some((item) => item.task))
+        // A task list only when every item is a task: a list that mixes plain items with tasks keeps
+        // its bullets (GitHub's rendering), and its task items draw their box in place of one.
+        if (list.items.length > 0 && list.items.every((item) => item.task))
           attrs["data-type"] = "taskList";
         out.push(
           el(list.ordered ? "ol" : "ul", attrs, list.items.map(listItem)),
@@ -2748,7 +2750,7 @@ function renderNode(
             shape={leading ? "circle" : undefined}
             aria-label={checked ? "Done" : "Not done"}
             disabled
-            className="pointer-events-none inline-flex me-1.5 align-middle disabled:opacity-100"
+            className="pointer-events-none inline-flex me-1.5 align-middle data-disabled:cursor-default data-disabled:opacity-100"
           />
           <div data-slot="task-item-content">
             {render(body, leading ? { ...ctx, leadingTask: leading } : ctx)}

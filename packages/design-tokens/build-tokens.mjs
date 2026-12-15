@@ -254,8 +254,8 @@ writeFileSync(
 // corners.dart and accents.dart.
 writeFileSync("dist/charts.dart", chartsDart(compactModel, pkgVersion));
 
-// 7. TYP-21 and COL-28 for the Flutter app: the font families, the serif steps (logical pixels,
-// tracking in em) and the Check-in gradient, pulled like corners.dart.
+// 7. TYP-21 for the Flutter app: the font families and the serif steps (logical pixels, tracking
+// in em), pulled like corners.dart.
 const dartHeader = (rows) =>
   `// GENERATED from @vegastack/design-tokens ${pkgVersion} (${rows}) — do not edit.\n` +
   `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n`;
@@ -281,31 +281,6 @@ const argb = (text) => {
   const alpha = hex.length === 8 ? hex.slice(6) : "ff";
   return `Color(0x${(alpha + hex.slice(0, 6)).toUpperCase()})`;
 };
-const checkIn = (mode) =>
-  `(\n` +
-  [
-    ["from", "check-in-from"],
-    ["via", "check-in-via"],
-    ["to", "check-in-to"],
-    ["foreground", "check-in-foreground"],
-    ["mutedForeground", "check-in-muted-foreground"],
-    ["border", "check-in-border"],
-  ]
-    .map(
-      ([field, token]) => `    ${field}: ${argb(compactModel[mode][token])},`,
-    )
-    .join("\n") +
-  `\n    viaStop: 0.58,\n    angle: 135.0,\n  )`;
-writeFileSync(
-  "dist/checkin_gradient.dart",
-  dartHeader("COL-28") +
-    `import 'dart:ui' show Color;\n\n` +
-    `/// The Check-in card's gradient on Home, at [angle] degrees with the middle stop at [viaStop].\n` +
-    `abstract final class DesignCheckinGradient {\n` +
-    `  static const light = ${checkIn("light")};\n\n` +
-    `  static const dark = ${checkIn("dark")};\n}\n`,
-);
-
 // 8. BRD-14, COL-32, LAY-27 and the motion durations (MOT-14/16) for the Flutter app.
 const surfaceRows = [
   ["canvas", "canvas"],
@@ -367,5 +342,5 @@ writeFileSync(
 );
 
 console.log(
-  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/checkin_gradient.dart, dist/surfaces.dart, dist/motion.dart, src/tokens.ts, src/accents.ts",
+  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/surfaces.dart, dist/motion.dart, src/tokens.ts, src/accents.ts",
 );

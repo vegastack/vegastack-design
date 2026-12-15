@@ -1,9 +1,10 @@
-// @vegastack multi-value-field@0.166.1 sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk=
+// @vegastack multi-value-field@0.166.1 sha256-o/J7YhvFwKf5afMz90aFV9eVML+l4EeIaVN+Fmig0p8=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import { Ellipsis, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +27,8 @@ import {
 domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
 kind (Mobile, Work…) and the primary state INSIDE the input's end, like the phone field's country
 (R11): a compact select, "Mobile · Primary" on the primary row; with no kinds, a quiet "Primary"
-there. Primary is a state, not a control, and a single value is primary implicitly and shows none.
+there. The kind stays inside the input at every width: in a narrow field the trigger tightens and
+"Primary" gives way to a star, and a long value ends in an ellipsis rather than a hard cut. Primary is a state, not a control, and a single value is primary implicitly and shows none.
 Then one ⋯ menu with Make primary and Remove. "Add phone" adds a row. With no values one empty row is there, ready for
 typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
@@ -137,33 +139,39 @@ export function MultiValueField<T extends MultiValueItem>({
   }, [none, disabled]);
   const rows = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
   const several = rows.length > 1;
-  // R11: the kind and the primary state live inside the input's end, in one compact control.
-  const kindOf = (item: T): React.ReactNode => {
-    const primary =
-      several && item.primary ? (
-        <span
-          data-slot="multi-value-field-primary"
-          className="inline-flex items-center gap-1 text-muted-foreground"
-        >
-          {/* In a narrow field the word gives way to a star, so the value keeps its room. */}
-          <span className="@max-sm/multi-value-field:sr-only">
-            {labelOptions ? `· ${labels.primary}` : labels.primary}
-          </span>
-          <Star
-            aria-hidden
-            className="hidden size-3 fill-current @max-sm/multi-value-field:inline"
-          />
+  // R11: the kind and the primary state live inside the input's end, in one compact control, at
+  // every width. In a narrow field the word "Primary" gives way to a star and the trigger tightens,
+  // so the value keeps the room it can and ends in an ellipsis.
+  const primaryOf = (item: T): React.ReactNode =>
+    several && item.primary ? (
+      <span
+        data-slot="multi-value-field-primary"
+        className="inline-flex items-center gap-1 text-muted-foreground"
+      >
+        <span className="@max-sm/multi-value-field:sr-only">
+          {labelOptions ? `· ${labels.primary}` : labels.primary}
         </span>
-      ) : null;
-    if (!labelOptions)
+        <Star
+          aria-hidden
+          className="hidden size-3 fill-current @max-sm/multi-value-field:inline"
+        />
+      </span>
+    ) : null;
+  const kindOf = (item: T): React.ReactNode => {
+    if (!labelOptions) {
+      const primary = primaryOf(item);
       return primary ? (
         <InputGroupAddon align="inline-end">
           <InputGroupText className="font-normal">{primary}</InputGroupText>
         </InputGroupAddon>
       ) : null;
+    }
     const current = labelOptions.find((o) => o.value === item.label);
     return (
-      <InputGroupAddon align="inline-end">
+      <InputGroupAddon
+        align="inline-end"
+        className="@max-sm/multi-value-field:pe-1"
+      >
         <Select
           items={labelOptions}
           value={item.label ?? null}
@@ -180,11 +188,12 @@ export function MultiValueField<T extends MultiValueItem>({
                 : labels.label
             }
             data-slot="multi-value-field-label"
-            // The phone field's in-input button (InputGroupButton xs): 24px, segment corners.
-            className="h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 [&_svg:not([class*='size-'])]:size-3.5"
+            // The phone field's in-input button (InputGroupButton xs): 24px, segment corners. In a
+            // narrow field it tightens to its words, a star and a small chevron.
+            className="h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 @max-sm/multi-value-field:gap-0.5 @max-sm/multi-value-field:px-1 [&_svg:not([class*='size-'])]:size-3.5 @max-sm/multi-value-field:[&_svg:not([class*='size-'])]:size-3"
           >
             <SelectValue />
-            {primary}
+            {primaryOf(item)}
           </SelectTrigger>
           <SelectContent align="end">
             {labelOptions.map((option) => (
@@ -212,12 +221,13 @@ export function MultiValueField<T extends MultiValueItem>({
           data-slot="multi-value-field-row"
           data-primary={item.primary || undefined}
           // One row per value: the input (kind and Primary inside its end, R11) · ⋯.
-          className="flex min-w-0 items-start gap-1"
+          className="flex min-w-0 items-start gap-x-1"
         >
-          {/* Disabled: a disabled fieldset makes every input inside it read-only. */}
+          {/* Disabled: a disabled fieldset makes every input inside it read-only. A value longer
+              than its room ends in an ellipsis at rest, never a hard cut. */}
           <fieldset
             disabled={disabled}
-            className="m-0 min-w-0 flex-1 border-0 p-0"
+            className="m-0 min-w-0 flex-1 border-0 p-0 [&_input]:text-ellipsis"
           >
             {renderValue(item, kindOf(item))}
           </fieldset>
@@ -261,11 +271,10 @@ export function MultiValueField<T extends MultiValueItem>({
       ))}
       {disabled ? null : (
         <Button
-          variant="ghost"
-          size="sm"
+          {...addRowButtonProps}
           data-slot="multi-value-field-add"
           // Hung by its own padding, so its + lines up with the fields' edge.
-          className="-ms-2.5 self-start"
+          className={addRowHangClasses}
           onClick={onAdd}
         >
           <Plus aria-hidden />

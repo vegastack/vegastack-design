@@ -36,8 +36,8 @@ import {
     </DrawerHeader>
     <div className="p-4">{/* Content here */}</div>
     <DrawerFooter>
-      <Button>Submit</Button>
       <DrawerClose render={<Button variant="secondary" />}>Cancel</DrawerClose>
+      <Button>Submit</Button>
     </DrawerFooter>
   </DrawerContent>
 </Drawer>;
@@ -198,6 +198,8 @@ frame before hydration corrects it.
 `DrawerTrigger`, `DrawerClose`, `DrawerPortal`, `DrawerOverlay`, `DrawerSwipeHandle`,
 `DrawerHeader`, `DrawerFooter`, `DrawerTitle` and `DrawerDescription` add no props of their own —
 each accepts everything the Base UI part, or the underlying `div`, accepts.
+`DrawerFooter` stacks its actions in reverse: write Cancel first and the action last, as in every
+overlay footer, and the action sits on top.
 
 ## Accessibility
 

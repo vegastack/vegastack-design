@@ -15,7 +15,6 @@ import {
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/property-list` (dogfoods the registry) → auto-scanned.
 import {
-  PropertyEmpty,
   PropertySection,
   PropertyLabel,
   PropertyList,
@@ -30,6 +29,19 @@ import { Badge } from "@/components/ui/badge";
 
 /** A fixed instant, so the preview renders the same on the server and the client. */
 const CREATED = Date.UTC(2026, 8, 22, 9, 30);
+
+/** An editable value with nothing in it yet: its editor's muted prompt, never a "—". */
+function GroupValue() {
+  const [group, setGroup] = useState("");
+  return (
+    <EditableCell
+      label="Group"
+      value={group}
+      emptyText="Add a group"
+      onSave={setGroup}
+    />
+  );
+}
 
 export function propertyList(): ReactNode {
   // The record-facts pane: label track + value column, values are compositions.
@@ -54,7 +66,7 @@ export function propertyList(): ReactNode {
         <PropertyRow>
           <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
           <PropertyValue>
-            <span className="text-sm text-muted-foreground">Set a value…</span>
+            <GroupValue />
           </PropertyValue>
         </PropertyRow>
         <PropertyRow>
@@ -73,9 +85,8 @@ export function propertyList(): ReactNode {
 }
 
 export function propertyListNarrow(): ReactNode {
-  // The pane at its narrowest: a long value truncates inside its own column instead of
-  // widening the list, and an unset property reads as an honest empty value rather than a
-  // blank row.
+  // The pane at its narrowest: a long value wraps inside its own column instead of widening the
+  // list. A property with no value is not drawn at all (L21).
   return (
     <Wrapper>
       <PropertyList aria-label="Record details" className="w-full max-w-64">
@@ -88,12 +99,6 @@ export function propertyListNarrow(): ReactNode {
         <PropertyRow>
           <PropertyLabel icon={<Building2 />}>Name</PropertyLabel>
           <PropertyValue>Example Corporation Holdings</PropertyValue>
-        </PropertyRow>
-        <PropertyRow>
-          <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
-          <PropertyValue>
-            <span className="text-sm text-muted-foreground">Set a value…</span>
-          </PropertyValue>
         </PropertyRow>
       </PropertyList>
     </Wrapper>
@@ -149,12 +154,6 @@ export function propertyListInline(): ReactNode {
             <PropertyLabel icon={<Clock />}>Created at</PropertyLabel>
             <PropertyValue>
               <DateTime date={CREATED} variant="datetime" />
-            </PropertyValue>
-          </PropertyRow>
-          <PropertyRow>
-            <PropertyLabel icon={<Globe />}>Region</PropertyLabel>
-            <PropertyValue>
-              <PropertyEmpty />
             </PropertyValue>
           </PropertyRow>
         </PropertyList>
@@ -238,7 +237,7 @@ function PanelText({
 export function propertyListPanel(): ReactNode {
   return (
     <Wrapper>
-      <div className="w-80 rounded-card border border-border p-4">
+      <div className="w-full max-w-80">
         <PropertyList variant="panel" aria-label="Contact details">
           <PropertyRow>
             <PropertyLabel>Email address</PropertyLabel>

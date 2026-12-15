@@ -1,4 +1,4 @@
-// @vegastack board-card@0.166.1 sha256-GftRc9gJjKPnDlb7DPEy8F/78NP/vgU/c7N1mr9L05w=
+// @vegastack board-card@0.166.1 sha256-DpBbIe4cB6B5tEgnDurHBEcKzcYE5eUAI8lfrHuJb7I=
 
 "use client";
 
@@ -146,7 +146,7 @@ export interface BoardCardProps extends Omit<
   doneLabel?: string;
   /**
    * The due date. Renders a chip from the system date helpers: destructive when overdue, warning
-   * when due today.
+   * when due today; a done card shows none.
    * @default undefined
    */
   due?: DateInput | null;
@@ -239,6 +239,9 @@ function editableField(
       data-empty={empty ? "" : undefined}
       className={cn(
         "relative z-10 inline-flex min-w-0",
+        // A chip face already has its padding: the trigger's own 6px hangs outside it, so chips
+        // sit the row's one gap apart whether or not they are editable.
+        "has-data-[slot=board-card-due]:-mx-1.5 has-data-[slot=board-card-priority]:-mx-1.5",
         empty &&
           "text-muted-foreground opacity-0 transition-opacity group-hover/board-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5",
       )}
@@ -314,11 +317,12 @@ export function BoardCard({
     chips != null || alert != null || footnote != null || hasDefaultRow;
   const weight = titleWeight ?? (status != null ? "normal" : "medium");
 
+  // A done card has no due chip: "Overdue 1d" on finished work is a false alarm (C11).
   const dueBadge =
-    dueLabel && dueLabel.label ? (
+    !done && dueLabel && dueLabel.label ? (
       <Badge
         data-slot="board-card-due"
-        variant={done ? "outline" : dueVariant(due as DateInput, dueOptions)}
+        variant={dueVariant(due as DateInput, dueOptions)}
       >
         {dueLabel.label}
       </Badge>
@@ -410,7 +414,8 @@ export function BoardCard({
               data-slot="board-card-title"
               data-weight={weight}
               className={cn(
-                "line-clamp-2 min-w-0 flex-1 text-sm leading-5 break-words",
+                // `text-pretty`: a wrapped title never leaves one word ("3") alone on its last line.
+                "line-clamp-2 min-w-0 flex-1 text-sm leading-5 text-pretty break-words",
                 weight === "medium" ? "font-medium" : "font-normal",
                 done && "text-muted-foreground",
               )}

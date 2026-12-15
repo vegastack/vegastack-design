@@ -1,6 +1,9 @@
 # component: tooltip
-# decisions: DOC-2, OVL-13, OVL-14, OVL-24, BRD-12, BRD-1, MOT-16
+# decisions: DOC-2, OVL-13, OVL-14, OVL-24, BRD-12, BRD-1, MOT-16, OVL-29
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
@@ -25,17 +28,17 @@
 #   OVL-24: the tooltip sits on the Popover surface (`bg-popover`, hairline border, `shadow-md`,
 #     `rounded-lg`, one-liner padding) and draws no arrow.
 diff --git a/tooltip.tsx b/tooltip.tsx
-index d980105..dbbc799 100644
+index d980105..0240892 100644
 --- a/tooltip.tsx
 +++ b/tooltip.tsx
-@@ -1,65 +1,98 @@
+@@ -1,65 +1,99 @@
 -"use client"
 +"use client";
  
 -import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 -import { cn } from "cn"
 +import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -113,6 +116,7 @@ index d980105..dbbc799 100644
          side={side}
          sideOffset={sideOffset}
 -        className="isolate z-50"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
 -        <TooltipPrimitive.Popup

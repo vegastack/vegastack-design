@@ -1,9 +1,9 @@
-// @vegastack status-icon@0.166.1 sha256-QzRa2yPR8MIF5TVvtDIDlZg9Wa/JMmsm54McClA+TwI=
+// @vegastack status-icon@0.166.1 sha256-F/MQdgYHlUE78gVzK0zRIvwxviQTMKL+En/2+tOh3xk=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
-import type { ChipHue } from "@/components/ui/chip";
+import { STAGE_INK, type StageHue } from "@/lib/stage-color";
 
 /**
  * StatusIcon — a status drawn by its GROUP, in its option's hue (COL-30). A workspace names and
@@ -14,7 +14,7 @@ import type { ChipHue } from "@/components/ui/chip";
  * The glyphs follow Linear's workflow status set and are drawn here on a 16-unit grid rather than
  * taken from lucide, which ships no partial-fill pie (operator, 09-10-2026). Colour is conveyed
  * through `currentColor`: with `hue`, the option's tag ink (`text-tag-{hue}-text`, neutral →
- * `text-muted-foreground`); without it, the group's default ink: triage `text-tag-orange-text`;
+ * `text-muted-foreground`; a deal stage's `stageColor` hue, R17); without it, the group's default ink: triage `text-tag-orange-text`;
  * backlog and every closed-not-done group `text-muted-foreground`; unstarted, open, new and planned
  * `text-foreground`; started and working `text-warning-text`; `in_review` `text-info-text`;
  * `paused` `text-muted-foreground`; completed, won, qualified and active `text-check`. The marks
@@ -110,22 +110,6 @@ const GLYPH_INK: Record<Glyph, string> = {
   triage: "text-tag-orange-text",
   planned: "text-foreground",
   paused: "text-muted-foreground",
-};
-
-/** The ink of each hue. Static literals, so the Tailwind scanner sees every string. */
-const HUE_INK: Record<ChipHue, string> = {
-  neutral: "text-muted-foreground",
-  blue: "text-tag-blue-text",
-  cyan: "text-tag-cyan-text",
-  green: "text-tag-green-text",
-  lime: "text-tag-lime-text",
-  yellow: "text-tag-yellow-text",
-  orange: "text-tag-orange-text",
-  red: "text-tag-red-text",
-  pink: "text-tag-pink-text",
-  magenta: "text-tag-magenta-text",
-  purple: "text-tag-purple-text",
-  gray: "text-tag-gray-text",
 };
 
 /** Default accessible label per group, used when no `label` is supplied. */
@@ -286,10 +270,11 @@ export interface StatusIconProps
   semanticKey?: StatusSemanticKey;
   /**
    * The status's workspace colour: the glyph takes `text-tag-{hue}-text` (`neutral` →
-   * `text-muted-foreground`). Without it, the group's default ink.
+   * `text-muted-foreground`). A deal stage passes `stageColor(stage, { stages }).hue` (R17), so a
+   * palette hue, won (`check`) and lost (muted) draw too. Without it, the group's default ink.
    * @default undefined
    */
-  hue?: ChipHue;
+  hue?: StageHue;
   /**
    * Its place in its group, 0-based, with `count`: an ordered group (`started`, `working`, and
    * `open` once it holds several statuses) fills its pie by place (`statusFillFraction`). Other
@@ -340,7 +325,7 @@ export interface StatusIconProps
  * underlying `<svg>`.
  *
  * @example
- * <StatusIcon group="started" semanticKey="in_review" hue="purple" label="In review" />
+ * <StatusIcon group="started" semanticKey="in_review" label="In review" />
  */
 export function StatusIcon({
   className,
@@ -399,7 +384,7 @@ export function StatusIcon({
       data-fill={byPlace ? fraction : undefined}
       className={cn(
         statusIconVariants({ size }),
-        hue ? HUE_INK[hue] : GLYPH_INK[keyGlyph],
+        hue ? STAGE_INK[hue] : GLYPH_INK[keyGlyph],
         spinning && "animate-spin",
         className,
       )}

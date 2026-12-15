@@ -22,7 +22,7 @@ export function chatChip(): ReactNode {
       />
       <ChatChip
         tone="attention"
-        icon={<StatusGlyph status="needs-you" size={14} label={null} />}
+        icon={<StatusGlyph status="failed" size={14} label={null} />}
         label="11 commands done, 1 failed"
         href="#chat-chip"
       />

@@ -203,7 +203,10 @@ There is no rail, ▤ or global bar on a phone, so its top bar carries their job
 module, the bar starts with one button: the workspace's 28px logo, the module's name and ⌄
 (`ShellColumnSwitch`, given the logo as `media`). It opens the module's column as a sheet, and the
 shell shows it only on a phone with a column. On an inner page the bar starts with
-`‹ <parent>` instead, a `BreadcrumbTrail` with `compact`: one link back, whose name always shows.
+`‹ <parent>` instead, a `BreadcrumbTrail` with `compact`: one link back, whose name shows whole
+or not at all. Give it its natural width with no cap of its own (no `max-w-*`, no `flex-none`) and
+let the page's title beside it yield first; only when the bar has no room for the whole name does it drop to ‹ alone,
+still named "Back to …", never cut mid-word. A phone's bar draws no divider before ▥.
 `ShellTopBarAccount` ends the bar with Help (a 36px ghost icon button) and the person's 30px
 avatar; above a phone it takes no room. Picking a place closes the sheet, and focus returns to the
 button that opened it. The sheet's rows are 44px targets. Dragging
@@ -218,6 +221,11 @@ up, and hides while the keyboard is open or a record is open full screen. Set
 `theme-color` that matches the background.
 
 <ComponentPreview name="shellPhone" file="components/preview/shell.tsx" />
+
+<ComponentPreview
+  name="shellPhoneRecordBar"
+  file="components/preview/shell.tsx"
+/>
 
 ### Sections, bleeds and the gutter
 

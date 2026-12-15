@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k=
+// @vegastack share-dialog@0.168.0 sha256-3OFddiEkKrLWay9dgd5NPaB65BPjoE8vdWwwFwmL9Zg=
 
 "use client";
 
@@ -922,13 +922,20 @@ export function ShareDialog({
         </div>
       ) : space ? (
         <div className="flex min-w-0 items-center gap-2">
-          <IconGlyph
-            fallback={
-              space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
-            }
-            hue={space.hue}
-            size="default"
-          />
+          {/* The space's glyph on a tile the size of a member's avatar, so the row reads as one of
+              the list's faces rather than a bare letter. */}
+          <span
+            aria-hidden
+            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-muted"
+          >
+            <IconGlyph
+              fallback={
+                space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
+              }
+              hue={space.hue}
+              size="xs"
+            />
+          </span>
           <div className="flex min-w-0 flex-1 flex-col items-start">
             {canManage ? (
               <Select
@@ -963,13 +970,15 @@ export function ShareDialog({
                 </SelectContent>
               </Select>
             ) : (
-              <span className="truncate text-sm">
+              <span className="max-w-full truncate text-sm">
                 {generalAccess.mode === "space"
                   ? labels.everyoneIn(space.name)
                   : labels.onlyInvited}
               </span>
             )}
-            <span className="truncate text-xs text-muted-foreground">
+            {/* `items-start` sizes a child to its text, so the cap is what lets it truncate
+                before the level chip instead of running under it. */}
+            <span className="max-w-full truncate text-xs text-muted-foreground">
               {labels.generalHint(generalAccess.mode, space.name)}
             </span>
           </div>
@@ -987,6 +996,10 @@ export function ShareDialog({
                 levelLabel(generalAccess.level, generalLevels),
               )}
             />
+          ) : null}
+          {canManage ? (
+            // The member list's ⋯ column, kept so this row's level lines up with theirs.
+            <span aria-hidden className="size-7 shrink-0" />
           ) : null}
         </div>
       ) : null}

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "cb0465b6455ddb7688c4336ddfc97e8042b939e344b5e5556999d9b93af41619",
+  "contractSha256": "11acbb357637eecc02b52134dad590afdca547fc418d89c24f61229f8f974efa",
   "inventory": {
-    "expected": 908,
-    "actual": 908,
-    "unique": 908
+    "expected": 909,
+    "actual": 909,
+    "unique": 909
   },
   "classes": {
     "components": 304,
@@ -13,12 +13,12 @@
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 38
+    "libs": 39
   },
   "waves": {
     "Core controls": {
-      "expected": 25,
-      "actual": 25,
+      "expected": 26,
+      "actual": 26,
       "members": [
         "avatar",
         "badge",
@@ -41,6 +41,7 @@
         "spinner",
         "stage-dot",
         "status-icon",
+        "strength-bars",
         "switch",
         "textarea",
         "toggle",
@@ -296,10 +297,9 @@
       ]
     },
     "AI/chat": {
-      "expected": 67,
-      "actual": 67,
+      "expected": 66,
+      "actual": 66,
       "members": [
-        "agent-activity",
         "agent-directory-card",
         "agent-edit-banner",
         "agent-face",

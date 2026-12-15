@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.166.1 sha256-2fiVPbjWGfi9hKsGvy63SP47ZsTe6Na/VlLmB90Lnb8=
+// @vegastack plan-card@0.166.1 sha256-bvv4sVL4qygjmOlGFoPGK/aPXnKvfS1pHsp2QKD8hx8=
 
 "use client";
 
@@ -620,24 +620,23 @@ export function PlanCard({
           {plan.willAsk}
         </p>
       ) : null}
+      {/* One line of text that wraps as a sentence: the reason never drops to a line of its own. */}
       <p
         data-slot="plan-card-risk"
         data-risk={plan.risk}
-        className="flex min-w-0 flex-wrap items-center gap-x-1.5"
+        className="min-w-0 wrap-break-word"
       >
-        <span className="text-muted-foreground">{words.risk}</span>
+        <span className="text-muted-foreground">{words.risk}</span>{" "}
         {plan.risk === "low" ? null : (
           <TriangleAlert
             aria-hidden
             data-icon-tone=""
-            className="size-3.5 shrink-0 text-warning-text"
+            className="me-1 inline size-3.5 shrink-0 align-[-0.125em] text-warning-text"
           />
         )}
         <span className={RISK_TEXT[plan.risk]}>{words.risks[plan.risk]}</span>
         {plan.riskReason ? (
-          <span className="min-w-0 text-muted-foreground wrap-anywhere">
-            — {plan.riskReason}
-          </span>
+          <span className="text-muted-foreground"> — {plan.riskReason}</span>
         ) : null}
       </p>
     </div>
@@ -753,9 +752,10 @@ export function PlanCard({
   ) : (
     <p
       data-slot="plan-card-status"
-      className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
+      // The icon holds the first line (a 20px box); a long status wraps beside it, never under it.
+      className="flex min-w-0 items-start gap-1.5"
     >
-      {line.icon}
+      <span className="flex h-5 shrink-0 items-center">{line.icon}</span>
       <span className="min-w-0 wrap-anywhere">{statusText ?? line.text}</span>
     </p>
   );

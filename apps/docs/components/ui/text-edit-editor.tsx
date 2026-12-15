@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-Zz5yXBBcEbh3lyYoKZrtbqCCE/VmcaiyaU3RF94p7Ng=
+// @vegastack text-edit@0.170.0 sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns=
 
 "use client";
 
@@ -6281,9 +6281,15 @@ function buildExtensions(
       Placeholder.configure({
         // Nested nodes too, so an empty toggle title or body gets its own hint.
         includeChildren: true,
-        placeholder: ({ node }) =>
+        // A disabled field still says what goes in it, like a disabled input; a read-only document
+        // gets no placeholder (its ref is empty) and no editing hints (the toggles' `is-empty`).
+        showOnlyWhenEditable: false,
+        emptyNodeClass: ({ editor }) => (editor.isEditable ? "is-empty" : ""),
+        placeholder: ({ editor, node }) =>
           node.type.name === "toggleSummary"
-            ? "Toggle"
+            ? editor.isEditable
+              ? "Toggle"
+              : ""
             : (placeholder.current ?? ""),
       }),
       CaretFromDom,
@@ -12484,8 +12490,10 @@ export function TextEditEditor({
     onFailedUploadsChange,
   ]);
 
-  const placeholderRef = React.useRef(placeholder);
-  placeholderRef.current = placeholder;
+  // A disabled field keeps its placeholder; a read-only document shows none.
+  const shownPlaceholder = readOnly && !disabled ? undefined : placeholder;
+  const placeholderRef = React.useRef(shownPlaceholder);
+  placeholderRef.current = shownPlaceholder;
   // `file` needs somewhere to send the file; `diagram` a view that draws ```mermaid.
   const allowedSlash = React.useMemo(
     () =>
@@ -14303,7 +14311,7 @@ export function TextEditEditor({
     view.dispatch(
       state.tr.setSelection(state.selection).setMeta("addToHistory", false),
     );
-  }, [editor, placeholder]);
+  }, [editor, shownPlaceholder]);
 
   React.useEffect(() => {
     if (!editor) return;

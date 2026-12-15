@@ -1,4 +1,4 @@
-// @vegastack stat@0.166.1 sha256-XlZZY8U4a7g59wBvHd2uEv4qGNW2cNdf3Ad7kU1tfRg=
+// @vegastack stat@0.166.1 sha256-bLdcOgTQ+Yaea39iLtVGkRRzYDpL1kGJyq+GHbYxK+Q=
 
 "use client";
 
@@ -368,7 +368,7 @@ export function StatGroup({
   )
     return null;
   const cellClass =
-    "-ms-px -mt-px flex min-w-0 flex-col justify-center border-s border-t border-border bg-transparent px-3 py-2.5 text-start";
+    "-ms-px -mt-px flex min-w-0 flex-col justify-start border-s border-t border-border bg-transparent px-3 py-2.5 text-start";
   return (
     <div
       data-slot="stat-group"
