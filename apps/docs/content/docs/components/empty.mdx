@@ -43,7 +43,7 @@ import {
 
 **An empty state always shows an icon.** `Empty` takes an `icon` prop and renders it in the icon
 tile; with no `icon` and no composed `EmptyMedia` it falls back to lucide `Inbox`. A composed
-`EmptyMedia` replaces the default. The tile is a 48px bordered muted plate with a 24px icon, and the
+`EmptyMedia` replaces the default. The tile is a 48px muted plate with a 24px icon, and the
 tile sizes whatever icon you pass, so never put a `size-*` class on it.
 
 ```tsx
@@ -57,14 +57,19 @@ tile sizes whatever icon you pass, so never put a `size-*` class on it.
 </Empty>
 ```
 
-**Compact.** `size="sm"` is the small inline empty — "No tasks yet" inside a card — with a 16px
-padding, an 8px gap and a 40px tile with a 20px icon. `DataList`'s built-in `noResults` and
-`emptyState` use the default size:
+**Compact.** `size="sm"` is the size for a section — tier 2, a tab, a panel or a side panel with
+nothing in it — with a 16px padding and an 8px gap. Its media is the small dot-matrix mark that
+draws itself once (see [Section](#section)); an icon takes a 40px tile with a 20px icon, for a
+condition (blocked, no matches) in a small space. `DataList`'s built-in `noResults` and `emptyState`
+use the default size:
 
 ```tsx
-<Empty size="sm" icon={<ListTodo />}>
+<Empty size="sm">
+  <EmptyMedia>
+    <EmptyHeroMark mark="tasks" size="sm" draw />
+  </EmptyMedia>
   <EmptyHeader>
-    <EmptyTitle>No tasks yet</EmptyTitle>
+    <EmptyTitle>No tasks here yet</EmptyTitle>
   </EmptyHeader>
 </Empty>
 ```
@@ -104,6 +109,15 @@ Empty
 ```
 
 <ComponentPreview name="emptyComposition" file="components/preview/empty.tsx" />
+
+### Section
+
+Ours (L27): tier 2, a tab, a panel or a section with nothing in it. The media is `EmptyHeroMark` at
+`size="sm"` with `draw`, so the mark draws itself once on first view; the title is the good news
+and the description says what lands here, with at most one action. See
+[Foundations › Empty states](/docs/foundations/empty-states).
+
+<ComponentPreview name="emptySection" file="components/preview/empty.tsx" />
 
 ### Outline
 

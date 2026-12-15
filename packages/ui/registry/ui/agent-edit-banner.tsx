@@ -1,11 +1,9 @@
-// @vegastack agent-edit-banner@0.167.0 sha256-0a7ZUlDgMQxbioeYuBlWJIrazZzm69fzvm89tQODrzU=
+// @vegastack agent-edit-banner@0.167.0 sha256-/TE5BU/orlCaX4VKDMqXryg2ozIQeI/OHfHPPC3Ytas=
 
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
-import { cn } from "@vegastack/design";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDismiss } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { AgentName, agentOf } from "@/components/ui/person-hover-card";
@@ -291,35 +289,28 @@ export function AgentEditBanner({
 
   return (
     <Alert
+      variant="agent"
       data-slot="agent-edit-banner"
       data-status={status}
       data-kind={kind}
       aria-live="polite"
-      className={cn(
-        "items-start gap-x-2.5 gap-y-2",
-        dismissible
-          ? "grid-cols-[auto_minmax(0,1fr)_auto]"
-          : "grid-cols-[auto_minmax(0,1fr)]",
-        hasActions &&
-          (dismissible
-            ? "@2xl/alert:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
-            : "@2xl/alert:grid-cols-[auto_minmax(0,1fr)_auto]"),
-        className,
-      )}
+      className={className}
       {...props}
     >
-      <PersonAvatar
-        person={asPerson(agent)}
+      {/* The agent's face holds the icon column, centred on the first line. */}
+      <span
         aria-hidden
-        className="col-start-1 row-start-1 mt-0.5"
-      />
+        className="col-start-1 row-span-2 me-2.5 inline-flex h-5 items-center"
+      >
+        <PersonAvatar person={asPerson(agent)} size="xs" />
+      </span>
       <div
         data-slot="agent-edit-banner-body"
-        className="col-start-2 row-start-1 flex min-w-0 flex-col gap-0.5"
+        className="col-start-2 flex min-w-0 flex-col gap-0.5"
       >
         <p
           data-slot="agent-edit-banner-summary"
-          className="min-h-7 content-center text-muted-foreground wrap-break-word"
+          className="text-muted-foreground wrap-break-word"
         >
           <Summary
             agent={agent}
@@ -348,13 +339,10 @@ export function AgentEditBanner({
         ) : null}
       </div>
       {hasActions ? (
-        <div
-          data-slot="agent-edit-banner-actions"
-          className="col-span-full row-start-2 flex flex-wrap items-center gap-2 @2xl/alert:col-span-1 @2xl/alert:col-start-3 @2xl/alert:row-start-1 @2xl/alert:flex-nowrap"
-        >
+        <AlertAction data-slot="agent-edit-banner-actions">
           {onViewChanges ? (
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               aria-label={labels.viewChangesName(label)}
               disabled={busy}
@@ -366,7 +354,7 @@ export function AgentEditBanner({
           {onApprove ? (
             <Button
               data-slot="agent-edit-banner-approve"
-              variant="outline"
+              variant="ghost"
               size="sm"
               aria-label={labels.approveName(label)}
               loading={approving}
@@ -378,7 +366,7 @@ export function AgentEditBanner({
           ) : null}
           {showUndo ? (
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               aria-label={labels.undoName(label)}
               loading={undoing}
@@ -390,26 +378,14 @@ export function AgentEditBanner({
             </Button>
           ) : null}
           {showOpenVersions ? (
-            <Button variant="outline" size="sm" onClick={onOpenVersions}>
+            <Button variant="ghost" size="sm" onClick={onOpenVersions}>
               {labels.openVersions}
             </Button>
           ) : null}
-        </div>
+        </AlertAction>
       ) : null}
       {dismissible ? (
-        <Button
-          data-slot="agent-edit-banner-dismiss"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={labels.dismiss}
-          onClick={onDismiss}
-          className={cn(
-            "col-start-3 row-start-1",
-            hasActions && "@2xl/alert:col-start-4",
-          )}
-        >
-          <X />
-        </Button>
+        <AlertDismiss aria-label={labels.dismiss} onClick={onDismiss} />
       ) : null}
     </Alert>
   );

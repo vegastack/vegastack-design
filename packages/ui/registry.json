@@ -66,10 +66,11 @@
       "categories": ["feedback"],
       "dependencies": [
         "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/button"],
       "files": [
         {
           "path": "packages/ui/registry/ui/alert.tsx",
@@ -21593,7 +21594,6 @@
       "description": "The strip under a document's header after an agent changed it: the agent's purple bot, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Undo and a dismiss — with the undoing, refused, created and read-only states and the other agents behind +N.",
       "categories": ["chat"],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],

@@ -128,6 +128,18 @@ export function toastTypes(): ReactNode {
         >
           Error
         </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            typesToast.add({
+              type: "agent",
+              title: "Claude drafted 3 follow-ups",
+              description: "Review them before they go.",
+            })
+          }
+        >
+          Agent
+        </Button>
       </Toaster>
     </Wrapper>
   );

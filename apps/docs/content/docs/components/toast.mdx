@@ -45,7 +45,11 @@ toast.add({
 ### Types
 
 Set `type` to render a status icon. The built-in renderer recognises `success`, `info`, `warning`,
-`error` and `loading`. Each type is a distinct glyph as well as a distinct ink, so the type is never
+`error`, `agent` and `loading`. A toast has the [Alert](/docs/components/alert)'s anatomy on the
+raised surface: the glyph on the first line, the title and one line, ghost actions and the close
+centred on the first line, padding 12/16 (L28). Its actions take the type's ink and hover in the
+type's own tint (API-29); a success toast's stay ink (COL-25). An `agent` toast draws `Sparkles` in
+`presence-text`; pass the agent's face as `data.icon` to draw it instead (COL-32). Each type is a distinct glyph as well as a distinct ink, so the type is never
 signalled by colour alone (A11Y-8), and each ink is the family's `-text` role, which is the one that
 passes AA on the popover surface (COL-12). Pass `priority: "high"` to have a toast announced
 urgently instead of politely.
@@ -262,6 +266,12 @@ Upstream's file plus `packages/ui/upstream/patches/toast.patch`. Every hunk:
 - **FOC-1, FOC-6** — the toast root's `outline-none focus-visible:border-ring
 focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outline-none` lets the
   single 2px `:focus-visible` outline `base.css` owns through.
+- **BRD-12** — the content row pads 12/16 and is top-aligned: the glyph sits on the first line, and
+  the actions and the close are centred on it, the close's glyph on the padding edge.
+- **API-29** — actions are ghost buttons in one `toast-actions` row, in the type's ink
+  (`--toast-ink`), and the root sets `--state-hover`/`--state-pressed` to the family's tint.
+- **COL-32** — an `agent` type draws `Sparkles` in `presence-text`; `data.icon` draws in place of
+  the type's glyph.
 - **COL-12** — `ToastIcon` paints each type in its own status family: `success`, `info` and
   `warning` gain an ink where upstream left them inheriting the body colour, and `error` moves from
   the `destructive` fill to `destructive-text`. The `-text` role is the one that passes AA as ink on

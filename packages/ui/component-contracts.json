@@ -1995,8 +1995,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
-        "@vegastack/design@^0.41.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design@^0.41.0"
       ],
       "invariants": [
         "While undoing or approving, every action is disabled and a press calls nothing",
@@ -2027,7 +2026,6 @@
                 "agent-edit-banner-actions",
                 "agent-edit-banner-approve",
                 "agent-edit-banner-body",
-                "agent-edit-banner-dismiss",
                 "agent-edit-banner-reason",
                 "agent-edit-banner-summary"
               ]
@@ -3067,7 +3065,7 @@
       "name": "alert",
       "registryType": "registry:ui",
       "title": "Alert",
-      "summary": "A status banner — upstream's two variants plus our three extra status tones (COL-12); buttons inside a status alert hover in the family's own tint and ink, never white.",
+      "summary": "A notice in one anatomy — icon on the first line, title, description, ghost actions toned by the variant, dismiss — in six variants (neutral default, four status families, agent) and two layouts (inline, banner); no border, a low-alpha tint with the family ink (COL-12, BRD-14, COL-32).",
       "status": "stable",
       "since": "0.1.0",
       "family": "feedback",
@@ -3105,6 +3103,16 @@
           }
         },
         {
+          "name": "AlertDismiss",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "Renders Button, which forwards the ref to its element."
+          }
+        },
+        {
           "name": "AlertTitle",
           "kind": "component",
           "source": "packages/ui/registry/ui/alert.tsx",
@@ -3120,8 +3128,20 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["default", "destructive", "success", "warning", "info"],
+            "values": [
+              "default",
+              "destructive",
+              "success",
+              "warning",
+              "info",
+              "agent"
+            ],
             "evidence": "packages/ui/registry/ui/alert.tsx: cva variant"
+          },
+          {
+            "name": "layout",
+            "values": ["inline", "banner"],
+            "evidence": "packages/ui/registry/ui/alert.tsx: cva layout"
           }
         ]
       },
@@ -3168,11 +3188,12 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/alert",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/button"],
       "npmDependencies": [
-        "class-variance-authority@^0.7.1",
+        "@vegastack/design-tokens@^0.41.0",
         "@vegastack/design@^0.41.0",
-        "@vegastack/design-tokens@^0.41.0"
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",
@@ -3187,8 +3208,16 @@
         "Alert": {
           "attributes": [
             {
+              "name": "data-layout",
+              "values": ["inline"]
+            },
+            {
               "name": "data-slot",
               "values": ["alert"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["default"]
             }
           ],
           "cssVariables": []
@@ -3220,6 +3249,15 @@
             {
               "name": "data-slot",
               "values": ["alert-action"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AlertDismiss": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dismiss"]
             }
           ],
           "cssVariables": []
@@ -66555,11 +66593,19 @@
         "EmptyHeroMark": {
           "attributes": [
             {
+              "name": "data-draw",
+              "values": [""]
+            },
+            {
               "name": "data-lit",
               "values": [""]
             },
             {
               "name": "data-mark",
+              "values": []
+            },
+            {
+              "name": "data-size",
               "values": []
             },
             {

@@ -1,6 +1,6 @@
 ---
 title: Alert
-description: Displays a callout for user attention — five semantic variants, an optional icon, a title, a description, and an action.
+description: A notice in six variants and three forms (inline, banner, toast) — the icon on the first line, a title, ghost actions and a dismiss.
 audience: public
 registry: alert
 status: stable
@@ -20,15 +20,20 @@ import {
   Alert,
   AlertAction,
   AlertDescription,
+  AlertDismiss,
   AlertTitle,
 } from "@/components/ui/alert";
 
-<Alert>
+<Alert variant="info">
   <InfoIcon />
-  <AlertTitle>Heads up!</AlertTitle>
-  <AlertDescription>
-    You can add components and dependencies to your app using the CLI.
-  </AlertDescription>
+  <AlertTitle>Maintenance on Sunday</AlertTitle>
+  <AlertDescription>Sync pauses between 02:00 and 04:00 UTC.</AlertDescription>
+  <AlertAction>
+    <Button size="sm" variant="ghost">
+      View details
+    </Button>
+  </AlertAction>
+  <AlertDismiss onClick={dismiss} />
 </Alert>;
 ```
 
@@ -40,17 +45,28 @@ import {
 
 ## Examples
 
+### Every variant, every form
+
+One anatomy in all three forms (L28): the icon sits on the first text line, then the title and one
+line of description, the actions as ghost buttons, and the dismiss in the corner of the first line.
+Padding is 12/16 everywhere. No variant draws a border: depth is a low-alpha tint of the family
+under its `-text` ink (BRD-14, A11Y-13), and the neutral and agent variants tint the foreground.
+Inline sits in the reading flow with a block corner; banner runs edge to edge across the top of a
+region and is square; the toast is the same anatomy on the raised surface ([Toast](/docs/components/toast)).
+
+<ComponentPreview name="alertMatrix" file="components/preview/alert.tsx" />
+
 ### Composition
 
-An icon, then `AlertTitle`, then `AlertDescription`, then `AlertAction`. The icon is a direct child
-of `Alert` — the recipe reserves a column for it and spans it across both rows, so nothing has to
-be wrapped.
+An icon, then `AlertTitle`, then `AlertDescription`, then `AlertAction`, then `AlertDismiss`. The
+icon is a direct child of `Alert`: the grid gives it the first column and spans it across the title
+and description, so nothing has to be wrapped. An absent part takes no room.
 
 <ComponentPreview name="alertComposition" file="components/preview/alert.tsx" />
 
 ### Basic
 
-A basic alert with an icon, a title and a description.
+The neutral `default` variant: an icon, a title and a description.
 
 <ComponentPreview name="alertBasic" file="components/preview/alert.tsx" />
 
@@ -62,17 +78,26 @@ Use `variant="destructive"` for a failure the user has to act on.
 
 ### Status
 
-Ours: `success`, `warning` and `info` complete the four chromatic families (COL-12), each written
-in upstream's `destructive` shape — the family's `-text` ink on the card surface, with the
-description one step dimmer. Give every one of them an icon, so the hue is never the only signal.
+Ours: `success`, `warning` and `info` complete the four chromatic families (COL-12). Each paints
+its family at 8% (12% in dark) under the family's `-text` ink. Give every one an icon, so the hue
+is never the only signal.
 
 <ComponentPreview name="alertStatus" file="components/preview/alert.tsx" />
 
+### Agent
+
+Ours: `variant="agent"` is an agent speaking. It keeps the neutral ground, and its presence shows
+only in the mark (COL-32): pass the agent's `AgentFace` at 16px, or a glyph, which takes
+`presence-text`.
+
+<ComponentPreview name="alertAgent" file="components/preview/alert.tsx" />
+
 ### Action
 
-Use `AlertAction` to add a button or another action element to the alert. It is positioned on the
-trailing edge of the first row, and the root reserves the inline space for it. Use a
-`Button size="xs" variant="outline"` — the VegaStack web app's "Try again" on a failed refresh.
+Use `AlertAction` for the alert's actions, as `Button size="sm" variant="ghost"`. A ghost button
+inside an alert takes the variant's ink, and its hover and pressed layers are the variant's own
+tint, never the neutral grey (API-29). A filled `default` button stays ink (COL-27) for the rare
+alert whose action is the page's next step.
 
 When you move focus to an alert (after a failed submit, say), it shows no focus ring: it is a
 programmatic focus target, not a control, so give it `tabIndex={-1}` and keep the ring for the
@@ -82,9 +107,9 @@ action button inside it.
 
 ### Custom Colors
 
-You can retint an alert by passing classes through `className`. Upstream's example reaches for the
-raw Tailwind palette; use semantic tokens instead, so the override follows the theme into dark mode
-and survives a retheme.
+You can retint an alert through its custom properties rather than its classes: `--alert-tint`
+(the ground), `--alert-ink`, `--alert-muted` and `--alert-icon`. Upstream's example reaches for the
+raw Tailwind palette; use semantic tokens instead, so the override follows the theme.
 
 <ComponentPreview
   name="alertCustomColors"
@@ -93,8 +118,8 @@ and survives a retheme.
 
 ### RTL
 
-The root is written in logical properties — `text-start`, and a grid whose action column is the
-trailing one — so a right-to-left document mirrors without any extra work.
+The grid and its margins are logical, so a right-to-left document mirrors without extra work: the
+icon leads on the right and the dismiss closes on the left.
 
 <ComponentPreview name="alertRtl" file="components/preview/alert.tsx" />
 
@@ -108,39 +133,25 @@ other variant stays a polite `status`.
 
 To leave an alert out of every live region — a standing notice that is part of the page when it
 loads — pass your own `role`, which always wins: `role="note"` makes it a static note
-that no screen reader announces on its own. `live` stays off by default, so nothing changes for an
-alert that does not pass one.
+that no screen reader announces on its own.
 
 <ComponentPreview name="alertLive" file="components/preview/alert.tsx" />
 
 ### Action placement
 
-`AlertAction` takes its own column beside the title and description, top-aligned with the title, so
+`AlertAction` takes its own column beside the title and description, centred on the first line, so
 a long label never reaches under the text (LAY-15). When the alert itself is narrower than 28rem —
-a phone, a sidebar card — the action drops below the text instead. The switch follows the alert's
-own width (a container query), not the viewport's.
+a phone, a side panel — the actions drop below the text, the first label on the text column. The
+switch follows the alert's own width (a container query), not the viewport's.
 
 <ComponentPreview name="alertActionWidth" file="components/preview/alert.tsx" />
 
 ### Two actions
 
-Place two buttons straight inside `AlertAction`; it lays them out in a row with a `gap-2` gap and
-wraps them onto a second line when the alert is too narrow to hold both. There is no need for a
-`ButtonGroup` or a wrapper `div`. Lead with the primary action and keep both the same size.
+Place two buttons straight inside `AlertAction`; it lays them out in a row and wraps them when the
+alert is too narrow to hold both. Lead with the one the person most likely wants.
 
 <ComponentPreview name="alertActions" file="components/preview/alert.tsx" />
-
-### Status surfaces
-
-Each status variant tints its own border (30%) and background (5%, 10% in dark); `default` keeps
-the neutral border and card. An outline button inside a status alert wears the variant colour at
-rest and the tint on hover. With an action and no title, a single-line description sits centred
-on the action; a title or longer text keeps everything top-aligned.
-
-<ComponentPreview
-  name="alertStatusMatrix"
-  file="components/preview/alert.tsx"
-/>
 
 ## API Reference
 
@@ -160,6 +171,11 @@ on the action; a title or longer text keeps everything top-aligned.
 
 <ApiTable path="lib/api-props.ts" name="AlertActionProps" />
 
+### AlertDismiss
+
+A ghost `icon-sm` `Button` named "Dismiss" with an ✕; it takes every `Button` prop. Pass
+`aria-label` to name it in another language.
+
 ## Accessibility
 
 - The root is a polite `role="status"` region by default, so an alert present at page load is read
@@ -168,8 +184,11 @@ on the action; a title or longer text keeps everything top-aligned.
   caused, and render it when that happens. A `role` you pass yourself still wins.
 - Status is never colour alone (A11Y-8): every variant takes an icon, and the title carries the
   words. The icon is decorative — the sentence is what gets read.
-- Each variant takes its family's `-text` ink over the card surface (A11Y-13), which clears the AA
-  contrast floor in both themes; the description sits at 90% opacity and still clears it.
+- Each status variant takes its family's `-text` ink over its own tint (A11Y-13), which clears the
+  AA contrast floor in both themes, at rest and under a button's hover and pressed layers
+  (`contrast-check.mjs` gates the family at 10–30%).
+- `AlertDismiss` is a real button with an accessible name ("Dismiss"); the host removes the alert
+  and moves focus to a sensible place.
 - `AlertAction` holds a real control. Keep it a `Button` so it is reachable by keyboard in the
   reading order, immediately after the description.
 
@@ -178,32 +197,32 @@ on the action; a title or longer text keeps everything top-aligned.
 ## Do / Don't
 
 <DoDont
-  do="Pair every status variant with an icon and a written title."
-  dont="Signal severity with the tint alone, or mount an alert on page load just to show static copy."
+  do="Pair every status variant with an icon and a written title, and write actions as ghost buttons."
+  dont="Add a border, an outline button or a second accent: the tint and the ink carry the tone."
 />
 
 ## Deviations
 
 Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
 
-- **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in every accent.
-- **API-29** — each status variant gives every non-primary button inside it the family's own hover
-  (`bg-<family>/10 text-<family>-text`), never the neutral hover that read white in dark mode;
-  `contrast-check.mjs` gates the pair in both themes.
-- **COL-12** — `success`, `warning` and `info` variants, written in upstream's own `destructive`
-  shape: one ink on `bg-card`, with a dimmed description. The four status families exist in the
-  token contract; Alert is where they surface as a banner.
+- **BRD-14** — no border in any variant; depth is the tint (`--alert-tint`: the family at 8%, 12%
+  in dark; the foreground at 4%/6% for `default` and `agent`). Padding is 12/16.
+- **LAY-15** — one anatomy in every form: a four-track grid (icon · text · actions · dismiss) whose
+  spacing lives on the parts. The icon sits on the first line; `AlertAction` is its own column
+  centred on the first line from `@md` up and drops below the text under it; `AlertDismiss` is a
+  new part in the last column. `Alert` takes `layout` (`inline` | `banner`).
+- **API-29** — every non-primary button inside takes the variant's ink, and the alert sets
+  `--state-hover`/`--state-pressed` to the family's tint, so a ghost button hovers and presses in
+  the variant's own colour.
+- **COL-32** — an `agent` variant: the neutral ground with its mark in `presence-text`.
+- **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in
+  every accent.
+- **COL-12** — `success`, `warning` and `info` beside upstream's `destructive`, in the same shape.
 - **A11Y-13** — every status variant takes the family's `-text` ink rather than the fill. Upstream's
   `text-destructive` on card measures 3.98:1 in light, under the AA floor A11Y-1 enforces.
-- **A11Y-8** — status is never colour alone: the page and `alert.test.tsx` require an icon and a
-  title beside the tint, and the class string reserves the icon column either way.
+- **A11Y-8** — status is never colour alone: every variant takes an icon and a title.
 - **A11Y-3** — `Alert` takes `live?: boolean`. The root is a polite `role="status"` for every
   variant, and takes upstream's assertive `role="alert"` only with `live` on a `destructive` or
   `warning` alert; a caller's own `role` still wins.
-- **LAY-15** — `AlertAction` is a grid item in its own top-aligned column beside the title and
-  description, and drops below the text when the alert is narrower than `@md` (28rem). Upstream
-  positions it `absolute top-2 end-2` and reserves only `pe-18` for it, so an `sm` label over seven
-  characters reaches under the title ([Action placement](#action-placement)). Its children sit
-  in a wrapping flex row with a `gap-2` gap, so two actions need no wrapper
-  ([Two actions](#two-actions)).
+- **BRD-12** — `inline` takes the `block` corner; `banner` is square.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.

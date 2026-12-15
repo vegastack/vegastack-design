@@ -61,20 +61,12 @@ holds still. Nothing loops; reduced motion shows it at rest. `mark` takes a buil
 
 ### Which tier
 
-`EmptyHero` is tier 1 only. Every other tier stays quiet (see Foundations › Empty states):
+`EmptyHero` is tier 1, a whole view. A tab, a panel or a section with nothing in it is tier 2: the
+quiet `Empty size="sm"` with this page's mark at `size="sm"`, drawing itself once — no grain, no
+serif ([Empty › Section](/docs/components/empty#section)). The full table is in
+[Foundations › Empty states](/docs/foundations/empty-states).
 
-| #   | Tier            | Part                                                       |
-| --- | --------------- | ---------------------------------------------------------- |
-| 1   | Page            | `EmptyHero` — `No {things} yet`, one sentence, `NewButton` |
-| 2   | Panel           | `Empty size="sm"` inside the card                          |
-| 3   | Inline value    | a muted placeholder                                        |
-| 4   | Stat            | `StatEmpty`                                                |
-| 5   | Well            | `Empty` with a dashed border                               |
-| 6   | Blocked         | `Empty` with an icon in `text-destructive-text`            |
-| 7   | Not found       | `Empty` with a `SearchX` icon                              |
-| 8   | Loading → empty | the page's skeleton, then tier 1 or 2                      |
-| 9   | No matches      | `Empty` — `No {things} match` and Clear filters            |
-| 10  | Couldn't load   | `ListError` — `Couldn't load {things}` and Try again       |
+<ComponentPreview name="emptySection" file="components/preview/empty.tsx" />
 
 ## API Reference
 

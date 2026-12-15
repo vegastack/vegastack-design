@@ -20,6 +20,7 @@ import {
   TriangleAlertIcon,
   OctagonXIcon,
   LoaderIcon,
+  SparklesIcon,
 } from "lucide-react";
 
 // Typed with `ToastData`, so `toast.add({ data: { actions, keepOpen, render } })` is checked.
@@ -123,7 +124,15 @@ const TOAST_STACK = [
 ];
 
 const toastVariants = cva(
-  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
+  [
+    "group/toast @container/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
+    // L28: the alert's anatomy and tone rules — the actions take the type's ink, and their hover and
+    // pressed layers its own tint, never the neutral grey. Success stays ink (COL-25).
+    "[--toast-ink:var(--popover-foreground)]",
+    "data-[type=error]:[--toast-ink:var(--destructive-text)] data-[type=error]:[--state-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] data-[type=error]:[--state-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)]",
+    "data-[type=warning]:[--toast-ink:var(--warning-text)] data-[type=warning]:[--state-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] data-[type=warning]:[--state-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)]",
+    "data-[type=info]:[--toast-ink:var(--info-text)] data-[type=info]:[--state-hover:color-mix(in_oklab,var(--info)_10%,transparent)] data-[type=info]:[--state-pressed:color-mix(in_oklab,var(--info)_18%,transparent)]",
+  ].join(" "),
   {
     variants: {
       // Which edge the stack grows from — sets `origin` so the collapsed scale reads right, and
@@ -157,6 +166,11 @@ type ToastData = {
     readonly [ToastActionItem] | readonly [ToastActionItem, ToastActionItem];
   /** Keep the toast up after its action runs. By default the action closes it: the action is taken. */
   keepOpen?: boolean;
+  /**
+   * Draws in place of the type's glyph, on the first line: an agent's face on an `agent` toast.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
 };
 
 /** One button of a toast's `data.actions`. */
@@ -287,7 +301,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-state ease-enter data-behind:opacity-0 data-expanded:opacity-100",
+        "flex h-full flex-wrap items-start gap-2.5 overflow-hidden px-4 py-3 transition-opacity duration-state ease-enter data-behind:opacity-0 data-expanded:opacity-100",
         className,
       )}
       {...props}
@@ -326,7 +340,7 @@ function ToastDescription({
 
 function ToastAction({
   className,
-  render = <Button variant="outline" size="sm" />,
+  render = <Button variant="ghost" size="sm" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
@@ -337,7 +351,7 @@ function ToastAction({
       render={render}
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
-      className={cn("shrink-0", className)}
+      className={cn("-my-1 shrink-0 text-(--toast-ink)", className)}
       {...props}
     />
   );
@@ -359,7 +373,7 @@ function ToastClose({
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative -my-1 -me-1.5 shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className,
       )}
       {...props}
@@ -369,30 +383,40 @@ function ToastClose({
   );
 }
 
-function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: React.ReactNode = null;
+function ToastIcon({
+  type,
+  override,
+}: {
+  type: string | undefined;
+  override?: React.ReactNode;
+}) {
+  let icon: React.ReactNode = override ?? null;
 
-  if (type === "success") {
+  if (!icon && type === "success") {
     icon = <CircleCheckIcon className="text-check" aria-hidden="true" />;
   }
 
-  if (type === "info") {
+  if (!icon && type === "info") {
     icon = <InfoIcon className="text-info-text" aria-hidden="true" />;
   }
 
-  if (type === "warning") {
+  if (!icon && type === "warning") {
     icon = (
       <TriangleAlertIcon className="text-warning-text" aria-hidden="true" />
     );
   }
 
-  if (type === "error") {
+  if (!icon && type === "error") {
     icon = (
       <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
     );
   }
 
-  if (type === "loading") {
+  if (!icon && type === "agent") {
+    icon = <SparklesIcon className="text-presence-text" aria-hidden="true" />;
+  }
+
+  if (!icon && type === "loading") {
     icon = <LoaderIcon className="animate-spin" aria-hidden="true" />;
   }
 
@@ -403,7 +427,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      className="flex h-5 shrink-0 items-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
     >
       {icon}
     </span>
@@ -422,13 +446,13 @@ function ToastActionButtons({
   return actions.map((action, index) => {
     const button = (
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
         data-slot="toast-action"
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
         aria-keyshortcuts={action.shortcut}
-        className="shrink-0"
+        className="shrink-0 text-(--toast-ink)"
         onClick={() => {
           action.onClick();
           onTaken();
@@ -525,13 +549,18 @@ function ToastList({
             custom(toastItem)
           ) : (
             <>
-              <ToastIcon type={toastItem.type} />
+              <ToastIcon type={toastItem.type} override={data?.icon} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <ToastTitle />
                 <ToastDescription />
               </div>
               {data?.actions?.length ? (
-                <ToastActionButtons actions={data.actions} onTaken={taken} />
+                <div
+                  data-slot="toast-actions"
+                  className="-my-1 flex shrink-0 items-center gap-1 @max-sm/toast:order-last @max-sm/toast:basis-full @max-sm/toast:-ms-2.5 @max-sm/toast:[[data-slot=toast-icon]~&]:ms-4"
+                >
+                  <ToastActionButtons actions={data.actions} onTaken={taken} />
+                </div>
               ) : (
                 <ToastAction onClick={taken} />
               )}

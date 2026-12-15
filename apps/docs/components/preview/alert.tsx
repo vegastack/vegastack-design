@@ -2,9 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  AlertCircleIcon,
-  CheckCircle2Icon,
+  CircleCheckIcon,
   InfoIcon,
+  OctagonXIcon,
+  SparklesIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -13,28 +14,38 @@ import {
   Alert,
   AlertAction,
   AlertDescription,
+  AlertDismiss,
   AlertTitle,
 } from "@/components/ui/alert";
+import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
+import {
+  Toast,
+  ToastClose,
+  ToastContent,
+  ToastDescription,
+  ToastProvider,
+  ToastTitle,
+  ToastViewport,
+  createToastManager,
+} from "@/components/ui/toast";
 
 export function alert(): ReactNode {
   return (
     <Wrapper>
-      <div className="grid w-full max-w-md items-start gap-4">
-        <Alert>
-          <CheckCircle2Icon />
-          <AlertTitle>Payment successful</AlertTitle>
+      <div className="grid w-full max-w-md items-start gap-3">
+        <Alert variant="success">
+          <CircleCheckIcon />
+          <AlertTitle>Import finished</AlertTitle>
           <AlertDescription>
-            Your payment of $29.99 has been processed. A receipt has been sent
-            to your email address.
+            1,284 contacts were added to Sales.
           </AlertDescription>
         </Alert>
         <Alert>
           <InfoIcon />
-          <AlertTitle>New feature available</AlertTitle>
+          <AlertTitle>Sales is shared with 4 people</AlertTitle>
           <AlertDescription>
-            We&apos;ve added dark mode support. You can enable it in your
-            account settings.
+            Everyone in the space can see its deals and contacts.
           </AlertDescription>
         </Alert>
       </div>
@@ -46,17 +57,18 @@ export function alert(): ReactNode {
 export function alertComposition(): ReactNode {
   return (
     <Wrapper>
-      <Alert className="max-w-md">
+      <Alert variant="info" className="max-w-lg">
         <InfoIcon />
-        <AlertTitle>Heads up!</AlertTitle>
+        <AlertTitle>Maintenance on Sunday</AlertTitle>
         <AlertDescription>
-          You can add components and dependencies to your app using the CLI.
+          Sync pauses between 02:00 and 04:00 UTC.
         </AlertDescription>
         <AlertAction>
-          <Button size="xs" variant="outline">
-            Enable
+          <Button size="sm" variant="ghost">
+            View details
           </Button>
         </AlertAction>
+        <AlertDismiss />
       </Alert>
     </Wrapper>
   );
@@ -66,11 +78,10 @@ export function alertBasic(): ReactNode {
   return (
     <Wrapper>
       <Alert className="max-w-md">
-        <CheckCircle2Icon />
-        <AlertTitle>Account updated successfully</AlertTitle>
+        <InfoIcon />
+        <AlertTitle>Your profile was updated</AlertTitle>
         <AlertDescription>
-          Your profile information has been saved. Changes will be reflected
-          immediately.
+          The new name shows everywhere you appear in the app.
         </AlertDescription>
       </Alert>
     </Wrapper>
@@ -81,11 +92,10 @@ export function alertDestructive(): ReactNode {
   return (
     <Wrapper>
       <Alert variant="destructive" className="max-w-md">
-        <AlertCircleIcon />
-        <AlertTitle>Payment failed</AlertTitle>
+        <OctagonXIcon />
+        <AlertTitle>The payment didn&apos;t go through</AlertTitle>
         <AlertDescription>
-          Your payment could not be processed. Please check your payment method
-          and try again.
+          The card was declined. Check its details or use another card.
         </AlertDescription>
       </Alert>
     </Wrapper>
@@ -96,25 +106,59 @@ export function alertDestructive(): ReactNode {
 export function alertStatus(): ReactNode {
   return (
     <Wrapper>
-      <div className="grid w-full max-w-md items-start gap-4">
+      <div className="grid w-full max-w-md items-start gap-3">
         <Alert variant="success">
-          <CheckCircle2Icon />
-          <AlertTitle>Deployment succeeded</AlertTitle>
-          <AlertDescription>Build 4127 is live on production.</AlertDescription>
+          <CircleCheckIcon />
+          <AlertTitle>Deployment finished</AlertTitle>
+          <AlertDescription>Build 4127 is live.</AlertDescription>
         </Alert>
         <Alert variant="warning">
           <TriangleAlertIcon />
-          <AlertTitle>Your subscription expires in 3 days</AlertTitle>
+          <AlertTitle>Your plan renews in 3 days</AlertTitle>
           <AlertDescription>
-            Renew now to avoid an interruption in service.
+            Update the card on file to avoid a pause.
           </AlertDescription>
         </Alert>
         <Alert variant="info">
           <InfoIcon />
-          <AlertTitle>Maintenance window on Sunday</AlertTitle>
+          <AlertTitle>Maintenance on Sunday</AlertTitle>
           <AlertDescription>
-            The API will be read-only between 02:00 and 04:00 UTC.
+            The API is read-only between 02:00 and 04:00 UTC.
           </AlertDescription>
+        </Alert>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Ours (COL-32): an agent speaking — the neutral ground, its face in the icon column. */
+export function alertAgent(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="grid w-full max-w-lg items-start gap-3">
+        <Alert variant="agent">
+          <AgentFace name="Claude" size={16} aria-hidden="true" />
+          <AlertTitle>Claude drafted 3 follow-ups</AlertTitle>
+          <AlertDescription>
+            From this morning&apos;s call with Acme. Review them before they go.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="ghost">
+              Review drafts
+            </Button>
+          </AlertAction>
+          <AlertDismiss />
+        </Alert>
+        <Alert variant="agent">
+          <SparklesIcon />
+          <AlertDescription>
+            Your agents can read this space&apos;s files.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="ghost">
+              Manage
+            </Button>
+          </AlertAction>
         </Alert>
       </div>
     </Wrapper>
@@ -124,13 +168,16 @@ export function alertStatus(): ReactNode {
 export function alertAction(): ReactNode {
   return (
     <Wrapper>
-      <Alert className="max-w-md">
-        <AlertTitle>Dark mode is now available</AlertTitle>
+      <Alert className="max-w-lg">
+        <InfoIcon />
+        <AlertTitle>Dark appearance is available</AlertTitle>
         <AlertDescription>
-          Enable it under your profile settings to get started.
+          Turn it on in your profile settings.
         </AlertDescription>
         <AlertAction>
-          <Button size="xs">Enable</Button>
+          <Button size="sm" variant="ghost">
+            Turn on
+          </Button>
         </AlertAction>
       </Alert>
     </Wrapper>
@@ -139,20 +186,19 @@ export function alertAction(): ReactNode {
 
 /**
  * Ours: upstream customises with the raw Tailwind palette, which COL-20 forbids anywhere in this
- * repository. The same override written in semantic tokens retints per theme for free.
+ * repository. The same override written on the variant's own custom property retints per theme.
  */
 export function alertCustomColors(): ReactNode {
   return (
     <Wrapper>
       <Alert
         variant="warning"
-        className="max-w-md border-warning/40 bg-warning/10"
+        className="max-w-md [--alert-tint:color-mix(in_oklab,var(--warning)_14%,transparent)]"
       >
         <TriangleAlertIcon />
-        <AlertTitle>Your subscription will expire in 3 days.</AlertTitle>
+        <AlertTitle>Your plan renews in 3 days</AlertTitle>
         <AlertDescription>
-          Renew now to avoid service interruption, or upgrade to a paid plan to
-          continue using the service.
+          Update the card on file to avoid a pause in service.
         </AlertDescription>
       </Alert>
     </Wrapper>
@@ -163,31 +209,29 @@ export function alertRtl(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch gap-4">
       <div className="grid w-full max-w-md items-start gap-4" dir="ltr">
-        <Alert>
-          <CheckCircle2Icon />
-          <AlertTitle>Payment successful</AlertTitle>
-          <AlertDescription>
-            Your payment of $29.99 has been processed.
-          </AlertDescription>
+        <Alert variant="success">
+          <CircleCheckIcon />
+          <AlertTitle>Payment received</AlertTitle>
+          <AlertDescription>$29.99 was charged to your card.</AlertDescription>
           <AlertAction>
-            <Button size="xs" variant="outline">
+            <Button size="sm" variant="ghost">
               View
             </Button>
           </AlertAction>
+          <AlertDismiss />
         </Alert>
       </div>
       <div className="grid w-full max-w-md items-start gap-4" dir="rtl">
-        <Alert>
-          <CheckCircle2Icon />
-          <AlertTitle>تم الدفع بنجاح</AlertTitle>
-          <AlertDescription>
-            تمت معالجة دفعتك البالغة 29.99 دولارًا.
-          </AlertDescription>
+        <Alert variant="success">
+          <CircleCheckIcon />
+          <AlertTitle>تم استلام الدفعة</AlertTitle>
+          <AlertDescription>تم خصم 29.99 دولارًا من بطاقتك.</AlertDescription>
           <AlertAction>
-            <Button size="xs" variant="outline">
+            <Button size="sm" variant="ghost">
               عرض
             </Button>
           </AlertAction>
+          <AlertDismiss aria-label="إغلاق" />
         </Alert>
       </div>
     </Wrapper>
@@ -208,10 +252,11 @@ function AlertLiveExample(): ReactNode {
         </Button>
         {failed ? (
           <Alert variant="destructive" live>
-            <AlertCircleIcon />
-            <AlertTitle>Your changes were not saved</AlertTitle>
+            <OctagonXIcon />
+            <AlertTitle>Your changes weren&apos;t saved</AlertTitle>
             <AlertDescription>
-              The server did not respond. Check your connection and try again.
+              The server didn&apos;t respond. Check your connection and try
+              again.
             </AlertDescription>
           </Alert>
         ) : null}
@@ -230,28 +275,32 @@ function AlertLiveExample(): ReactNode {
 export function alertActionWidth(): ReactNode {
   return (
     <Wrapper>
-      <div className="grid w-full max-w-md gap-3">
-        <Alert>
-          <InfoIcon />
-          <AlertTitle>Your trial ends in three days</AlertTitle>
+      <div className="grid w-full max-w-lg gap-3">
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertTitle>Your trial ends in 3 days</AlertTitle>
           <AlertDescription>
             Pick a plan to keep your workspace and its history.
           </AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="outline">
-              Review details
+            <Button size="sm" variant="ghost">
+              Choose a plan
             </Button>
           </AlertAction>
+          <AlertDismiss />
         </Alert>
-        <Alert className="max-w-xs">
-          <InfoIcon />
-          <AlertTitle>Two files were removed (a narrow alert)</AlertTitle>
-          <AlertDescription>You can restore them for 30 days.</AlertDescription>
+        <Alert variant="warning" className="max-w-xs">
+          <TriangleAlertIcon />
+          <AlertTitle>Your trial ends in 3 days</AlertTitle>
+          <AlertDescription>
+            In a narrow alert the action drops below.
+          </AlertDescription>
           <AlertAction>
-            <Button size="xs" variant="outline">
-              Undo all
+            <Button size="sm" variant="ghost">
+              Choose a plan
             </Button>
           </AlertAction>
+          <AlertDismiss />
         </Alert>
       </div>
     </Wrapper>
@@ -261,32 +310,32 @@ export function alertActionWidth(): ReactNode {
 export function alertActions(): ReactNode {
   return (
     <Wrapper>
-      <div className="grid w-full max-w-md gap-3">
+      <div className="grid w-full max-w-lg gap-3">
         <Alert variant="info">
           <InfoIcon />
           <AlertTitle>Invitation pending</AlertTitle>
           <AlertDescription>
-            Sent to ada@example.com. The link expires in seven days.
+            Sent to ada@example.com. The link expires in 7 days.
           </AlertDescription>
           <AlertAction>
-            <Button size="xs" variant="outline">
-              Resend invite
+            <Button size="sm" variant="ghost">
+              Resend
             </Button>
-            <Button size="xs" variant="ghost">
-              Revoke invite
+            <Button size="sm" variant="ghost">
+              Revoke
             </Button>
           </AlertAction>
         </Alert>
         <Alert variant="info" className="max-w-xs">
           <InfoIcon />
-          <AlertTitle>Invitation pending (a narrow alert)</AlertTitle>
-          <AlertDescription>The link expires in seven days.</AlertDescription>
+          <AlertTitle>Invitation pending</AlertTitle>
+          <AlertDescription>The link expires in 7 days.</AlertDescription>
           <AlertAction>
-            <Button size="xs" variant="outline">
-              Resend invite
+            <Button size="sm" variant="ghost">
+              Resend
             </Button>
-            <Button size="xs" variant="ghost">
-              Revoke invite
+            <Button size="sm" variant="ghost">
+              Revoke
             </Button>
           </AlertAction>
         </Alert>
@@ -295,49 +344,209 @@ export function alertActions(): ReactNode {
   );
 }
 
-const statusMatrix = [
-  { variant: "default", icon: InfoIcon, label: "Default" },
-  { variant: "info", icon: InfoIcon, label: "Info" },
-  { variant: "success", icon: CheckCircle2Icon, label: "Success" },
-  { variant: "warning", icon: TriangleAlertIcon, label: "Warning" },
-  { variant: "destructive", icon: AlertCircleIcon, label: "Destructive" },
+/** The six variants, each with the copy it would carry in the product. */
+const ALERT_MATRIX = [
+  {
+    variant: "default",
+    toastType: undefined,
+    icon: InfoIcon,
+    title: "Sales is shared with 4 people",
+    description: "Everyone in the space can see its deals and contacts.",
+    action: "Manage access",
+    toastAction: "Manage",
+  },
+  {
+    variant: "info",
+    toastType: "info",
+    icon: InfoIcon,
+    title: "Maintenance on Sunday",
+    description: "Sync pauses between 02:00 and 04:00 UTC.",
+    action: "View details",
+    toastAction: "View",
+  },
+  {
+    variant: "success",
+    toastType: "success",
+    icon: CircleCheckIcon,
+    title: "Import finished",
+    description: "1,284 contacts were added to Sales.",
+    action: "Open Sales",
+    toastAction: "Open",
+  },
+  {
+    variant: "warning",
+    toastType: "warning",
+    icon: TriangleAlertIcon,
+    title: "Your trial ends in 3 days",
+    description: "Pick a plan to keep your workspace and its history.",
+    action: "Choose a plan",
+    toastAction: "Plans",
+  },
+  {
+    variant: "destructive",
+    toastType: "error",
+    icon: OctagonXIcon,
+    title: "Your changes weren't saved",
+    description: "The server didn't respond. Check your connection.",
+    action: "Try again",
+    toastAction: "Retry",
+  },
+  {
+    variant: "agent",
+    toastType: "agent",
+    icon: SparklesIcon,
+    title: "Claude drafted 3 follow-ups",
+    description: "From this morning's call with Acme. Review before they go.",
+    action: "Review drafts",
+    toastAction: "Review",
+  },
 ] as const;
 
-/** Ours (LAY-15, COL-12, API-29 amended 2026-10-08): every variant with and without a title and an action. */
-export function alertStatusMatrix(): ReactNode {
+type MatrixRow = (typeof ALERT_MATRIX)[number];
+
+function MatrixAlert({
+  row,
+  layout,
+}: {
+  row: MatrixRow;
+  layout: "inline" | "banner";
+}): ReactNode {
+  const Icon = row.icon;
   return (
-    <Wrapper>
-      <div className="grid w-full max-w-xl gap-3">
-        {statusMatrix.map(({ variant, icon: Icon, label }) => (
-          <div key={variant} className="grid gap-2">
-            <Alert variant={variant}>
-              <Icon />
-              <AlertTitle>{label} alert with a title</AlertTitle>
-              <AlertDescription>
-                The description sits under the title, top-aligned with the
-                action.
-              </AlertDescription>
-              <AlertAction>
-                <Button variant="outline">Review</Button>
-              </AlertAction>
-            </Alert>
-            <Alert variant={variant}>
-              <Icon />
-              <AlertDescription>
-                You&apos;re viewing Sales as an admin.
-              </AlertDescription>
-              <AlertAction>
-                <Button variant="outline">Join space</Button>
-              </AlertAction>
-            </Alert>
-            <Alert variant={variant}>
-              <Icon />
-              <AlertDescription>
-                A single line with no title and no action.
-              </AlertDescription>
-            </Alert>
+    <Alert variant={row.variant} layout={layout}>
+      {row.variant === "agent" ? (
+        <AgentFace name="Claude" size={16} aria-hidden="true" />
+      ) : (
+        <Icon />
+      )}
+      <AlertTitle>{row.title}</AlertTitle>
+      <AlertDescription>{row.description}</AlertDescription>
+      <AlertAction>
+        <Button variant="ghost" size="sm">
+          {row.action}
+        </Button>
+      </AlertAction>
+      <AlertDismiss />
+    </Alert>
+  );
+}
+
+/** The glyph `Toaster` draws for each type; an agent toast passes its face as `data.icon`. */
+function ToastGlyph({ type }: { type: MatrixRow["toastType"] }): ReactNode {
+  const icon =
+    type === "success" ? (
+      <CircleCheckIcon className="text-check" aria-hidden="true" />
+    ) : type === "info" ? (
+      <InfoIcon className="text-info-text" aria-hidden="true" />
+    ) : type === "warning" ? (
+      <TriangleAlertIcon className="text-warning-text" aria-hidden="true" />
+    ) : type === "error" ? (
+      <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
+    ) : type === "agent" ? (
+      <AgentFace name="Claude" size={16} aria-hidden="true" />
+    ) : null;
+  if (!icon) return null;
+  return (
+    <span
+      data-slot="toast-icon"
+      className="flex h-5 shrink-0 items-center [&_svg]:size-4"
+    >
+      {icon}
+    </span>
+  );
+}
+
+const matrixToasts = createToastManager();
+
+/**
+ * A toast held still for the matrix: the parts in the order `Toaster` composes them, outside the
+ * corner stack (`anchor="none"` in an in-flow viewport), so every type shows at once.
+ */
+function MatrixToast({ row }: { row: MatrixRow }): ReactNode {
+  return (
+    <Toast
+      anchor="none"
+      toast={{
+        id: `matrix-${row.variant}`,
+        type: row.toastType,
+        title: row.title,
+        description: row.description,
+      }}
+    >
+      <ToastContent>
+        <ToastGlyph type={row.toastType} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <ToastTitle />
+          <ToastDescription />
+        </div>
+        <div
+          data-slot="toast-actions"
+          className="-my-1 flex shrink-0 items-center gap-1 @max-sm/toast:order-last @max-sm/toast:basis-full @max-sm/toast:-ms-2.5 @max-sm/toast:[[data-slot=toast-icon]~&]:ms-4"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 text-(--toast-ink)"
+          >
+            {row.toastAction}
+          </Button>
+        </div>
+        <ToastClose />
+      </ToastContent>
+    </Toast>
+  );
+}
+
+function MatrixSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}): ReactNode {
+  return (
+    <section className="grid gap-3">
+      <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Ours (L28): every variant in every form — inline, banner and toast — in one anatomy: the icon on
+ * the first line, a title and one line, ghost actions in the variant's tone, dismiss on the first
+ * line.
+ */
+export function alertMatrix(): ReactNode {
+  return (
+    <Wrapper className="items-stretch p-0">
+      <div
+        data-testid="alert-matrix"
+        className="grid w-full gap-8 p-6 max-sm:p-4"
+      >
+        <MatrixSection title="Inline">
+          <div className="grid gap-3">
+            {ALERT_MATRIX.map((row) => (
+              <MatrixAlert key={row.variant} row={row} layout="inline" />
+            ))}
           </div>
-        ))}
+        </MatrixSection>
+        <MatrixSection title="Banner">
+          <div className="grid overflow-hidden rounded-block bg-background">
+            {ALERT_MATRIX.map((row) => (
+              <MatrixAlert key={row.variant} row={row} layout="banner" />
+            ))}
+          </div>
+        </MatrixSection>
+        <MatrixSection title="Toast">
+          <ToastProvider toastManager={matrixToasts}>
+            <ToastViewport className="pointer-events-auto static inset-auto z-auto mx-0 flex w-full max-w-sm flex-col gap-3">
+              {ALERT_MATRIX.map((row) => (
+                <MatrixToast key={row.variant} row={row} />
+              ))}
+            </ToastViewport>
+          </ToastProvider>
+        </MatrixSection>
       </div>
     </Wrapper>
   );

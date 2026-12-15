@@ -224,7 +224,7 @@ starts with `icon-` is a component and never an icon.
 ## Feedback
 
 - **`action-bar`** — Floating contextual bar — status region + action children, CSS-only enter/exit, raised band. Bulk selection, unsaved changes, and batch progress are recipes over it.
-- **`alert`** — A status banner — upstream's two variants plus our three extra status tones (COL-12); buttons inside a status alert hover in the family's own tint and ink, never white.
+- **`alert`** — A notice in one anatomy — icon on the first line, title, description, ghost actions toned by the variant, dismiss — in six variants (neutral default, four status families, agent) and two layouts (inline, banner); no border, a low-alpha tint with the family ink (COL-12, BRD-14, COL-32).
 - **`empty-hero`** — The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.
 - **`list-error`** — The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.
 - **`progress`** — Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.

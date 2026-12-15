@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🔧 **Alerts and tier-2 empties, designed** (L27, L28; BRD-14, API-29, LAY-15, COL-32). `Alert` has one anatomy in every form: the icon on the first text line, a title and one line, actions and a new `AlertDismiss` centred on that line, padding 12/16. ⚠ No variant draws a border: each paints a low-alpha tint (`--alert-tint`) under its `-text` ink, and a ghost or outline button inside hovers and presses in the variant's own tint, never the neutral grey. New: `variant="agent"` (neutral ground, the mark in `presence-text`) and `layout="banner"` (square, edge to edge). ⚠ Write alert actions as `Button variant="ghost" size="sm"`. `Toast` takes the same anatomy: a top-aligned 12/16 row, ghost actions in the type's ink and tint that drop under the text below 24rem, an `agent` type, and `data.icon` to draw an agent's face. `AgentEditBanner` is the agent variant with `AlertDismiss`; `CoverageBanner` uses the anatomy with a ghost action. `EmptyHeroMark` gains `size="sm"` (53px) and `draw` (draws itself once), and `inbox` and `done` marks, for tier-2 empty sections; Foundations › Empty states is rewritten to the tiers.
