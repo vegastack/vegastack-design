@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.166.1 sha256-URESFxkcj9h6JAZzWyL7BZserm+OW/zOoC6AxL13N4g=
+// @vegastack quick-actions@0.166.1 sha256-0zLLWryTnDe1NivMoA3UhY9Yx0hxcwXbfPfDv5rC3Yw=
 
 "use client";
 
@@ -130,7 +130,7 @@ export function QuickActionCard({
     title: sublabel ? `${label} · ${sublabel}` : label,
     tabIndex,
     onFocus,
-    className: cn(CARD, "w-26 bg-state-tile p-3", className),
+    className: cn(CARD, "w-26 gap-2 bg-state-tile p-3", className),
   };
   if (href && !disabled)
     return (

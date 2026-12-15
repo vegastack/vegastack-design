@@ -1,4 +1,4 @@
-// @vegastack command@0.166.1 sha256-StWJSks4pWkFyGa5aE577MOsbSDb9jcx/IWSYAdrRAg=
+// @vegastack command@0.166.1 sha256-WI1YwqoR3R1H2Ht5Nlp9FjNOBrsX+VqC0EfRqUdWVAA=
 
 "use client";
 
@@ -556,7 +556,7 @@ function CommandFooter({
     <div
       data-slot="command-footer"
       className={cn(
-        "-mx-1 -mb-1 mt-1 flex items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground",
+        "-mx-1 -mb-1 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground *:whitespace-nowrap",
         className,
       )}
       {...props}

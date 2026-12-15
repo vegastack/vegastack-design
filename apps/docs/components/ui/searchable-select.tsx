@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-9FzSWWu8SFeAfd9K4gg7IYmFl17rejsoQVZG/Cyk4go=
+// @vegastack searchable-select@0.166.1 sha256-Z/BQGvLJPvSAHbD6G1HkgQh+SeuhWZORaIVyGvsLXGg=
 
 "use client";
 
@@ -409,6 +409,18 @@ export interface SearchableSelectProps<
    * @default undefined
    */
   rootRef?: React.Ref<HTMLDivElement>;
+}
+
+/**
+ * A plain-text face inside the trigger's flex value row gets its own box: a bare text node is an
+ * anonymous flex item, which clips without an ellipsis (LAY-11).
+ */
+function textFace(node: React.ReactNode): React.ReactNode {
+  return typeof node === "string" || typeof node === "number" ? (
+    <span className="min-w-0 truncate">{node}</span>
+  ) : (
+    node
+  );
 }
 
 /** The add row's stand-in item (`onCreateOption`): never an `Item`, never selected. */
@@ -1103,7 +1115,7 @@ export function SearchableSelect<
                           "flex items-center gap-2",
                       )}
                     >
-                      {isMultiple ? valueText(list) : face(list[0]!)}
+                      {isMultiple ? valueText(list) : textFace(face(list[0]!))}
                     </span>
                   </>
                 );

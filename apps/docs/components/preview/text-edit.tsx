@@ -367,7 +367,7 @@ export function markdownSlashMenu(): ReactNode {
 /** `slashCommands` limits the menu — a comment composer offers a smaller set. */
 export function markdownSlashCommandsLimited(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper className="flex-col items-stretch">
       <TextEdit
         format="markdown"
         slashCommands={[
@@ -1422,7 +1422,7 @@ export function textEditTasks(): ReactNode {
     { key: "pricing", tone: "warning", label: "May be out of date" },
   ]);
   return (
-    <Wrapper className="flex-col items-stretch ps-12 pointer-coarse:ps-16">
+    <Wrapper className="flex-col items-stretch gap-4 ps-12 pointer-coarse:ps-16">
       <div className="flex justify-end">
         <Button
           variant="outline"

@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-GpgV/1RtARkQ0G8832zpY/L54pk+M67D31GtMOfQzZM=
+// @vegastack home@0.166.1 sha256-g0kXybieDc/AB0TyaNqZi6lYiXrDW/oSnnmgr++ZVVw=
 
 "use client";
 
@@ -758,7 +758,8 @@ export function WorkCard({
       <Collapsible
         open={open}
         onOpenChange={(next) => onOpenChange(next)}
-        className="min-h-0 overflow-hidden"
+        // The head's hover fill is a row in the list's inset card, so it takes the row corner.
+        className="min-h-0 overflow-hidden rounded-item"
       >
         <div
           data-slot="work-card-head"
