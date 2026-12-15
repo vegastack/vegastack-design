@@ -294,8 +294,8 @@ export function shapeOneRow(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch sm:flex-row">
       <figure className="flex min-w-0 flex-1 flex-col gap-3 rounded-block border border-border p-4">
-        <figcaption className="flex items-center gap-1.5 text-sm font-medium text-success-text">
-          <Check aria-hidden className="size-4" />
+        <figcaption className="flex items-start gap-1.5 text-sm font-medium text-success-text">
+          <Check aria-hidden className="mt-0.5 size-4 shrink-0" />
           Do — the add button takes the row&apos;s shape
         </figcaption>
         <div className="flex flex-wrap items-center gap-2">
@@ -308,8 +308,8 @@ export function shapeOneRow(): ReactNode {
         </div>
       </figure>
       <figure className="flex min-w-0 flex-1 flex-col gap-3 rounded-block border border-border p-4">
-        <figcaption className="flex items-center gap-1.5 text-sm font-medium text-destructive-text">
-          <X aria-hidden className="size-4" />
+        <figcaption className="flex items-start gap-1.5 text-sm font-medium text-destructive-text">
+          <X aria-hidden className="mt-0.5 size-4 shrink-0" />
           Don&apos;t — a rectangle beside pills
         </figcaption>
         <div className="flex flex-wrap items-center gap-2">

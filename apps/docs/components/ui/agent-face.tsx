@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-vTGKEkxLLIF06H+EsVCVqmM6eE0JiEbPdX6yhMV3eiM=
+// @vegastack agent-face@0.166.1 sha256-1GygzOiDvRHtY+k+CaS1PDGhFpgcUg3PUXjk1C+zvt4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -1361,48 +1361,30 @@ function Bang({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
-// ---------- the badge (the Mini: needs-you, replied, failed) ----------
+// ---------- the presence dot (the Mini: working and thinking only) ----------
+// R14/R15: only a working or thinking agent carries a mark at its face's bottom-end corner — one
+// 6px presence dot with a surface-coloured gap. Idle, needs you, done and failed carry none: needs
+// you is the still Hand and its words in the row, done settles still.
 function Badge({
   state,
   size,
   ring,
-  motion,
 }: {
   state: FaceState;
   size: number;
   ring: string;
-  motion: boolean;
 }) {
-  if (state !== "needs-you" && state !== "replied" && state !== "failed")
-    return null;
+  if (state !== "working" && state !== "thinking") return null;
   const k = 100 / size;
-  const rpx = Math.max(2.6, Math.min(size * 0.12, 9));
+  const rpx = Math.min(3, size * 0.12);
   const r = rpx * k;
   const gap = Math.max(1.5, size * 0.03) * k;
   const x = 100 - r - 3;
   const y = 100 - r - 3;
-  const fill =
-    state === "needs-you"
-      ? "var(--foreground)"
-      : state === "replied"
-        ? "var(--unread)"
-        : "var(--destructive)";
   return (
     <g data-slot="agent-face-badge" data-badge={state}>
-      {state === "needs-you" && motion ? (
-        <circle
-          cx={n2(x)}
-          cy={n2(y)}
-          r={n2(r)}
-          fill="var(--foreground)"
-          opacity={0}
-          className="motion-face-ping"
-          style={{ transformOrigin: `${n2(x)}px ${n2(y)}px` }}
-        />
-      ) : null}
       <circle cx={n2(x)} cy={n2(y)} r={n2(r + gap)} fill={ring} />
-      <circle cx={n2(x)} cy={n2(y)} r={n2(r)} fill={fill} />
-      {state === "failed" && rpx >= 5 ? <Bang x={x} y={y} r={r} /> : null}
+      <circle cx={n2(x)} cy={n2(y)} r={n2(r)} fill="var(--presence)" />
     </g>
   );
 }
@@ -1765,7 +1747,7 @@ function Mini({
           </g>
         </g>
       </g>
-      <Badge state={state} size={size} ring={ring} motion={motion} />
+      <Badge state={state} size={size} ring={ring} />
     </>
   );
 }

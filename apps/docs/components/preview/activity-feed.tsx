@@ -302,12 +302,18 @@ function TaskHistory({
       ref={ref}
       count={threads}
       filter={filter}
-      onFilterChange={setFilter}
+      onFilterChange={empty ? undefined : setFilter}
       order={order}
-      onOrderChange={setOrder}
+      onOrderChange={empty ? undefined : setOrder}
       actions={actions}
     >
-      {loading ? (
+      {empty ? (
+        // Nothing to filter or order: one quiet line, and the composer as the starter (R4).
+        <>
+          <p className="text-sm text-muted-foreground">No activity yet.</p>
+          {composer}
+        </>
+      ) : loading ? (
         <ActivityFeedSkeleton />
       ) : (
         <>
@@ -404,7 +410,7 @@ export function activityFeedLoading(): ReactNode {
   );
 }
 
-/** Nothing yet: the header and the composer. */
+/** Nothing yet: the heading, one quiet line and the composer. */
 export function activityFeedEmpty(): ReactNode {
   return (
     <Demo>

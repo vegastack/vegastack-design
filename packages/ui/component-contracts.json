@@ -65727,6 +65727,7 @@
                 "confirm-row-changes",
                 "confirm-row-content",
                 "confirm-row-icon",
+                "confirm-row-main",
                 "confirm-row-meta",
                 "confirm-row-note",
                 "confirm-row-quote",
@@ -65754,7 +65755,7 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["", "nested"]
             }
           ],
           "cssVariables": []

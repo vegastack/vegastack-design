@@ -1,4 +1,4 @@
-// @vegastack board-card@0.166.1 sha256-ctcCqkC3Jn9RKZCDva/ig6At3y3sUSRtADGhGA/TJzU=
+// @vegastack board-card@0.166.1 sha256-DpBbIe4cB6B5tEgnDurHBEcKzcYE5eUAI8lfrHuJb7I=
 
 "use client";
 
@@ -146,7 +146,7 @@ export interface BoardCardProps extends Omit<
   doneLabel?: string;
   /**
    * The due date. Renders a chip from the system date helpers: destructive when overdue, warning
-   * when due today.
+   * when due today; a done card shows none.
    * @default undefined
    */
   due?: DateInput | null;
@@ -239,6 +239,9 @@ function editableField(
       data-empty={empty ? "" : undefined}
       className={cn(
         "relative z-10 inline-flex min-w-0",
+        // A chip face already has its padding: the trigger's own 6px hangs outside it, so chips
+        // sit the row's one gap apart whether or not they are editable.
+        "has-data-[slot=board-card-due]:-mx-1.5 has-data-[slot=board-card-priority]:-mx-1.5",
         empty &&
           "text-muted-foreground opacity-0 transition-opacity group-hover/board-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5",
       )}
@@ -314,11 +317,12 @@ export function BoardCard({
     chips != null || alert != null || footnote != null || hasDefaultRow;
   const weight = titleWeight ?? (status != null ? "normal" : "medium");
 
+  // A done card has no due chip: "Overdue 1d" on finished work is a false alarm (C11).
   const dueBadge =
-    dueLabel && dueLabel.label ? (
+    !done && dueLabel && dueLabel.label ? (
       <Badge
         data-slot="board-card-due"
-        variant={done ? "outline" : dueVariant(due as DateInput, dueOptions)}
+        variant={dueVariant(due as DateInput, dueOptions)}
       >
         {dueLabel.label}
       </Badge>

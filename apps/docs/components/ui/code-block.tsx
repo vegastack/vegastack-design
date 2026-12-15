@@ -1,4 +1,4 @@
-// @vegastack code-block@0.166.1 sha256-CaBU7hTQC8cuOQtGJDDgNdGpMU7D2zEkkbpT8gedSh8=
+// @vegastack code-block@0.166.1 sha256-wpnN4jhx0Jv/P3jt61hg1PPE5hk92OCtai70ge4OfJ4=
 
 "use client";
 
@@ -171,7 +171,7 @@ export const codeBlockSurfaceClassName =
  * ProseMirror's own `.ProseMirror pre { white-space: pre-wrap }` in the editor.
  */
 export const codeBlockPreClassName =
-  "relative hljs overflow-x-auto overscroll-x-contain px-4 py-3 font-mono print:overflow-visible print:[--code-block-white-space:pre-wrap] print:[--code-block-overflow-wrap:anywhere]";
+  "relative hljs scroll-fade-x overflow-x-auto overscroll-x-contain px-4 py-3 font-mono print:overflow-visible print:mask-none print:[--code-block-white-space:pre-wrap] print:[--code-block-overflow-wrap:anywhere]";
 /**
  * `white-space` for a code panel: `pre` scrolls sideways inside the block, `pre-wrap` wraps. The
  * unwrapped values read `--code-block-white-space` / `--code-block-overflow-wrap`, which the

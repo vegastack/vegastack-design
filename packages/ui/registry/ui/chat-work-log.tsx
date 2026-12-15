@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-JxqzZPNw/txb1Fn/sQZNBCRvBvapKBn8dH+HxNCxxSM=
+// @vegastack chat-work-log@0.166.1 sha256-x5k3xDYSKlDrGCbMcoFHRw6DQ0tMZB2rUl1geNEr8YA=
 
 "use client";
 
@@ -627,7 +627,7 @@ function inputText(input: unknown): string | null {
 
 /** A step's state, as the glyph in its gutter. */
 function stepStatus(part: ChatToolPart): ChatStatus {
-  if (part.state === "output-error") return "needs-you";
+  if (part.state === "output-error") return "failed";
   if (part.state === "output-denied") return "skipped";
   if (part.state === "approval-requested") return "needs-you";
   return isToolRunning(part) ? "running" : "done";
@@ -848,7 +848,7 @@ function NoticeRow({
       )}
     >
       <StatusGlyph
-        status={kind === "error" ? "needs-you" : "pending"}
+        status={kind === "error" ? "failed" : "pending"}
         label={null}
         className="mt-0.5 text-muted-foreground"
       />

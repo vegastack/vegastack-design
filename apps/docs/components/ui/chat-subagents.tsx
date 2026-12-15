@@ -1,4 +1,4 @@
-// @vegastack chat-subagents@0.166.1 sha256-K1FSo/G5fl+5MlfHukvruy6/RObzPMjLzbiNDnX06Mo=
+// @vegastack chat-subagents@0.166.1 sha256-fn4JP0PkipYHEBeXVqD8JL4BJXep+0k2BGt+1OBLhrA=
 
 "use client";
 
@@ -403,7 +403,7 @@ function BackgroundWork({
       <ChatChip
         icon={
           <StatusGlyph
-            status={attention ? "needs-you" : "running"}
+            status={attention ? "failed" : "running"}
             size={14}
             label={null}
           />

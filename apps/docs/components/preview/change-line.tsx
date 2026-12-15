@@ -8,7 +8,7 @@ import { ChangeLine } from "@/components/ui/change-line";
 
 export function changeLine(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block min-h-0">
       <ChangeLine
         lead="This week"
         items={[
@@ -36,7 +36,7 @@ export function changeLine(): ReactNode {
         ]}
         action={
           <Button variant="secondary" size="sm">
-            <Sparkles aria-hidden className="text-info" />
+            <Sparkles aria-hidden />
             Ask AI
           </Button>
         }

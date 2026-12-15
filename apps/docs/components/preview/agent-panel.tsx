@@ -132,7 +132,7 @@ export function agentPanelStates(): ReactNode {
   // question, an approval, a failure, a missing access, a pause, a stop), Done — and a Done card
   // whose agent was disconnected since.
   return (
-    <Wrapper className="grid items-start justify-items-center gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <Wrapper className="grid items-stretch justify-items-center gap-4 md:grid-cols-2 xl:grid-cols-3">
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}

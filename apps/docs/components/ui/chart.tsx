@@ -1,4 +1,4 @@
-// @vegastack chart@0.166.1 sha256-UX/UOap361MQR4HLPbaGjBoJr348g3fKy3bcZAvLjTo=
+// @vegastack chart@0.166.1 sha256-1uF2JAEsM/SMfn7KwdziEECjodtVABbrllzc4rbiRRM=
 
 "use client";
 
@@ -409,7 +409,7 @@ function ChartLegendContent({
                   }}
                 />
               )}
-              <span className="max-w-40 truncate">{itemConfig?.label}</span>
+              <span className="max-w-64 truncate">{itemConfig?.label}</span>
             </div>
           );
         })}

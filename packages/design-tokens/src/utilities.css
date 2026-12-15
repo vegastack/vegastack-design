@@ -1915,19 +1915,6 @@
   animation: vs-face-rise 2.6s ease-in-out infinite;
   animation-delay: calc(var(--face-dot, 0) * -1.3s);
 }
-@keyframes vs-face-ping {
-  from {
-    transform: scale(1);
-    opacity: 0.4;
-  }
-  to {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-@utility motion-face-ping {
-  animation: vs-face-ping 1.4s ease-out infinite;
-}
 @keyframes vs-face-moon {
   from {
     offset-distance: 0%;

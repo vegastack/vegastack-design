@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.166.1 sha256-bBVmA+eoFUeKZlCzDgaeqY6IWXzu9vsWLaJ3Mhq+67M=
+// @vegastack contact-value@0.166.1 sha256-bXMfurkS5bn9UW6CcFTMCDXXBTQ2GTz59ecmIcMZg7w=
 
 "use client";
 
@@ -266,7 +266,8 @@ export function ContactValue(props: ContactValueProps) {
       data-slot="contact-value"
       data-kind={props.kind}
       className={cn(
-        "group/contact-value relative flex min-w-0 items-center gap-1",
+        // The flag sits on the value's first line, not between it and its meta (C1).
+        "group/contact-value relative flex min-w-0 items-start gap-1.5",
         className,
       )}
       onContextMenu={(event) => {
@@ -290,7 +291,11 @@ export function ContactValue(props: ContactValueProps) {
         if (menuOpen) event.preventDefault();
       }}
     >
-      {flag ? <CountryFlag country={flag} /> : null}
+      {flag ? (
+        <span className="flex h-6 shrink-0 items-center">
+          <CountryFlag country={flag} />
+        </span>
+      ) : null}
       <span className="flex min-w-0 flex-col gap-0.5">
         {href ? (
           <a
@@ -310,6 +315,7 @@ export function ContactValue(props: ContactValueProps) {
           <span
             className={cn(
               "min-w-0 truncate",
+              flag && "leading-6",
               props.kind !== "phone" && WRAP_IN_PROPERTY,
             )}
           >

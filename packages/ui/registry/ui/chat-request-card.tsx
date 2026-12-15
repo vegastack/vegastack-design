@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.166.1 sha256-HSfkUuNKpovNl8y7lHxcl7YwjggMZKJW+F+TlnECm7I=
+// @vegastack chat-request-card@0.166.1 sha256-fTsuJnhODWIW/VrjJkZBOAgs+3N75gOvpWavwTSxafg=
 
 "use client";
 
@@ -468,9 +468,13 @@ function RequestLine({ data, onUndo, className, ...props }: RequestLineProps) {
       )}
       {...props}
     >
+      {/* A line with no glyph keeps the glyph's column, so every settled line starts its words
+          on one edge (C2). */}
       {status ? (
         <StatusGlyph status={status} label={null} className="mt-0.5" />
-      ) : null}
+      ) : (
+        <span aria-hidden className="size-4 shrink-0" />
+      )}
       <span className="min-w-0 flex-1">
         <span data-slot="request-line-words">
           {words}
@@ -493,7 +497,8 @@ function RequestLine({ data, onUndo, className, ...props }: RequestLineProps) {
         <Button
           size="xs"
           variant="ghost"
-          className="shrink-0 text-muted-foreground"
+          // 24px on a 20px line: centred on the words' first line, not 2px under it (C3).
+          className="-my-0.5 shrink-0 text-muted-foreground"
           onClick={onUndo}
         >
           Undo ›
@@ -823,7 +828,12 @@ function RequestBundleCard({
         >
           <ul
             data-slot="request-bundle-items"
-            className="flex min-w-0 flex-col divide-y divide-chat-hairline"
+            // One-line rows separate by their spacing (C8); a hairline only once each row carries
+            // its own answer buttons ("Choose each").
+            className={cn(
+              "flex min-w-0 flex-col",
+              each && "divide-y divide-chat-hairline",
+            )}
           >
             {open.map((item) => (
               <BundleRow
