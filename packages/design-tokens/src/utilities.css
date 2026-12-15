@@ -1477,22 +1477,30 @@
   animation: vs-pulse calc(var(--duration-loader-dots) * 6) step-end infinite;
 }
 
-/* motion-halo — an agent face's presence halo breathing while it works (R15, coordinator ruling
- * 2026-12-15: "filled halo", no ring). A smooth opacity breath, 1 → .55 → 1 over eight loader-dot
- * frames (2.4s). It ends on the resting opacity, so reduced motion (the 0ms loader token) is a
- * still halo. Thinking uses `motion-pulse` on the same halo. */
-@keyframes vs-halo {
+/* motion-breathe — an agent face breathing while it works or thinks (R15 v3, Regent operator
+ * 2026-12-15: no background behind faces; "the face moves"). A gentle 3% swell from the bottom of the
+ * face, smooth: eight loader-dot frames (2.4s) while it works; `motion-breathe-think` on Pulse's
+ * six (1.8s) while it thinks. Both end on the resting scale, so reduced motion (the 0ms loader token)
+ * is a still face. */
+@keyframes vs-breathe {
   0%,
   100% {
-    opacity: 1;
+    scale: 1;
   }
   50% {
-    opacity: 0.55;
+    scale: 1.03;
   }
 }
 
-@utility motion-halo {
-  animation: vs-halo calc(var(--duration-loader-dots) * 8)
+@utility motion-breathe {
+  transform-origin: 50% 100%;
+  animation: vs-breathe calc(var(--duration-loader-dots) * 8)
+    var(--motion-ease-standard) infinite;
+}
+
+@utility motion-breathe-think {
+  transform-origin: 50% 100%;
+  animation: vs-breathe calc(var(--duration-loader-dots) * 6)
     var(--motion-ease-standard) infinite;
 }
 

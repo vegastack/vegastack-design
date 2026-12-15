@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-vTGKEkxLLIF06H+EsVCVqmM6eE0JiEbPdX6yhMV3eiM=
+// @vegastack agent-face@0.166.1 sha256-UMFesIW+jXk5Z5eKbifyf9mR/pWgOz6HwNKpEiSeL20=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -1117,7 +1117,7 @@ function Cue({
       );
     }
     case "working": {
-      // A gear of its own material turning on its shoulder: it is doing something.
+      // A gear in neutral ink on its shoulder: it is doing something.
       const teeth = 8;
       const ro = R * 0.28;
       const ri = R * 0.21;
@@ -1162,7 +1162,13 @@ function Cue({
               strokeWidth={n2(hw)}
               strokeLinejoin="round"
             />
-            <path d={d + holeD} fill={lit} fillRule="evenodd" />
+            {/* Neutral ink (R15 v3): the gear says what kind of work, never presence or the
+                palette's bright hue; the corner dot is the face's one presence mark. */}
+            <path
+              d={d + holeD}
+              fill="var(--muted-foreground)"
+              fillRule="evenodd"
+            />
           </g>
         </g>
       );

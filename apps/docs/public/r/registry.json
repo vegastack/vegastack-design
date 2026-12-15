@@ -18788,7 +18788,7 @@
         "whenToUse": "An agent's face on its own: a face picker, an agent's header, an onboarding moment. Avatars in rows and stacks use PersonAvatar, which draws it.",
         "whenNotToUse": "A person, team or workspace (PersonAvatar); a loader (Spinner, TextSpinner).",
         "version": "0.166.1",
-        "integrity": "sha256-vTGKEkxLLIF06H+EsVCVqmM6eE0JiEbPdX6yhMV3eiM="
+        "integrity": "sha256-UMFesIW+jXk5Z5eKbifyf9mR/pWgOz6HwNKpEiSeL20="
       }
     },
     {
@@ -21429,7 +21429,7 @@
       "name": "agent-activity",
       "type": "registry:ui",
       "title": "Agent Activity",
-      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a soft presence halo behind its face.",
+      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
       "categories": [
         "chat"
       ],
@@ -21453,7 +21453,7 @@
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (StatusIcon).",
         "version": "0.166.1",
-        "integrity": "sha256-mhJ+LUvljEHkO8M6YeLUqMQB2whsczWBDjq6tA0bCG4="
+        "integrity": "sha256-9zS8eFBVzRL1rTdrx+sNi94rrmUZ45b/SqFAjc98jp4="
       }
     },
     {

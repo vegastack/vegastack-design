@@ -192,7 +192,7 @@ export function agentActivitySettle(): ReactNode {
   );
 }
 
-/** The three sizes: a dot for the tightest places, the inline line, and the halo on a face. */
+/** The three sizes: a dot for the tightest places, the inline line, and the face itself. */
 export function agentActivitySizes(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-4 text-sm">
@@ -211,14 +211,14 @@ export function agentActivitySizes(): ReactNode {
         <AgentActivity state="working" label="Searching the web" />
       </div>
       <div className="flex items-center gap-6">
-        <AgentActivity size="face-halo" state="thinking" agent={ledger} />
-        <AgentActivity size="face-halo" state="working" agent={scout} />
+        <AgentActivity size="face" state="thinking" agent={ledger} />
+        <AgentActivity size="face" state="working" agent={scout} />
         <AgentActivity
-          size="face-halo"
+          size="face"
           state="needs-you"
           agent={{ name: "Atlas" }}
         />
-        <AgentActivity size="face-halo" state="idle" agent={{ name: "Iris" }} />
+        <AgentActivity size="face" state="idle" agent={{ name: "Iris" }} />
       </div>
     </Wrapper>
   );
@@ -278,7 +278,7 @@ export function agentActivityIdle(): ReactNode {
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
-/** The sidebar's chats: the busy chat's 16px face keeps the presence dot; the rest are plain. */
+/** The sidebar's chats: the busy chat's 16px face breathes and carries the presence dot; the rest are plain. */
 export function characterSidebar(): ReactNode {
   return (
     <Wrapper className="items-start justify-start">
@@ -290,7 +290,7 @@ export function characterSidebar(): ReactNode {
               label="Weekly sales summary"
               icon={
                 <AgentActivity
-                  size="face-halo"
+                  size="face"
                   state="working"
                   agent={ledger}
                   faceSize={16}
@@ -303,7 +303,7 @@ export function characterSidebar(): ReactNode {
               label="Marriott lobby quote"
               icon={
                 <AgentActivity
-                  size="face-halo"
+                  size="face"
                   state="needs-you"
                   agent={scout}
                   faceSize={16}
@@ -593,8 +593,8 @@ function EmptyDrawDemo(): ReactNode {
   );
 }
 
-/** The face lit from behind: an "Agents at work" card, a 48px agent header and a 24px dense row. */
-export function agentActivityHalo(): ReactNode {
+/** The face at work: an "Agents at work" card, a 48px agent header and a 24px dense row. */
+export function agentActivityFace(): ReactNode {
   const rows = [
     { agent: ledger, state: "working" as const, words: "Reading 2 sheets" },
     {
@@ -607,7 +607,7 @@ export function agentActivityHalo(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch gap-6">
       <section
-        data-halo-shot="card"
+        data-face-shot="card"
         className="flex w-full max-w-sm flex-col gap-4 rounded-card bg-surface p-5"
       >
         <h3 className="text-base font-medium text-foreground">
@@ -617,10 +617,11 @@ export function agentActivityHalo(): ReactNode {
           {rows.map((row) => (
             <li key={row.agent.name} className="flex items-center gap-3">
               <AgentActivity
-                size="face-halo"
+                size="face"
                 state={row.state}
                 agent={row.agent}
                 faceSize={40}
+                surface="var(--surface)"
                 label={row.words}
               />
               <span className="flex min-w-0 flex-col">
@@ -635,12 +636,13 @@ export function agentActivityHalo(): ReactNode {
           ))}
         </ul>
       </section>
-      <header data-halo-shot="header" className="flex items-center gap-4 px-1">
+      <header data-face-shot="header" className="flex items-center gap-4 px-1">
         <AgentActivity
-          size="face-halo"
+          size="face"
           state="working"
           agent={ledger}
           faceSize={48}
+          surface="var(--card)"
           label="Working on 2 chats"
         />
         <span className="flex min-w-0 flex-col">
@@ -651,14 +653,15 @@ export function agentActivityHalo(): ReactNode {
         </span>
       </header>
       <div
-        data-halo-shot="row"
+        data-face-shot="row"
         className="flex w-full max-w-sm items-center gap-2 rounded-item px-2 py-1.5"
       >
         <AgentActivity
-          size="face-halo"
+          size="face"
           state="working"
           agent={scout}
           faceSize={24}
+          surface="var(--card)"
           label="Reading 3 files"
         />
         <span className="min-w-0 flex-1 truncate text-sm text-foreground">

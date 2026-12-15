@@ -57751,7 +57751,7 @@
       "name": "agent-activity",
       "registryType": "registry:ui",
       "title": "Agent Activity",
-      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a soft presence halo behind its face.",
+      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
       "status": "preview",
       "since": "0.174.0",
       "family": "chat",
@@ -57853,10 +57853,10 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["dot", "inline", "face-halo"]
+            "values": ["dot", "inline", "face"]
           }
         ],
-        "rationale": "A bare mark, the mark with words, or a soft presence halo behind the agent's face."
+        "rationale": "A bare mark, the mark with words, or the agent's face, breathing with a presence dot."
       },
       "states": {
         "behavior": {
@@ -57880,7 +57880,7 @@
             "mark-hidden",
             "words-visible",
             "sr-only-words",
-            "face-halo-img-label"
+            "face-img-label"
           ],
           "evidence": "packages/ui/registry/ui/agent-activity.tsx"
         },
@@ -57892,7 +57892,7 @@
             "needs-you",
             "done",
             "failed",
-            "face-halo",
+            "face",
             "reduced-motion-still-mark"
           ],
           "evidence": "packages/ui/registry/ui/agent-activity.tsx"
@@ -57959,8 +57959,8 @@
               "name": "data-slot",
               "values": [
                 "agent-activity",
+                "agent-activity-face",
                 "agent-activity-face-dot",
-                "agent-activity-halo",
                 "agent-activity-words"
               ]
             },
