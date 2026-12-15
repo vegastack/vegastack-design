@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-GUdmhP58FGelYvqb/Nn2P0p0dOP9sb10iY+TDZyyj98=
+// @vegastack status-picker@0.173.0 sha256-B0g8CHqKyGmZmWSNjWAlcu5CeRZfYp/AH33BJh5jWnU=
 
 "use client";
 
@@ -204,7 +204,7 @@ export interface StatusChipProps extends Omit<
  * no filled pills.
  *
  * @example
- * <StatusChip status={{ group: "started", semanticKey: "in_review", hue: "purple", label: "In review" }} />
+ * <StatusChip status={{ group: "started", semanticKey: "in_review", label: "In review" }} />
  * <StatusChip variant="chip" size="sm" status={{ group: "won", label: "Won" }} />
  */
 export function StatusChip({

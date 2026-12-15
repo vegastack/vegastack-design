@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-awbN1FkTcqgLBWDaeETd7Hy0s5rvsc5T8aQk3OWvGPY=
+// @vegastack share-dialog@0.168.0 sha256-3OFddiEkKrLWay9dgd5NPaB65BPjoE8vdWwwFwmL9Zg=
 
 "use client";
 
@@ -970,13 +970,15 @@ export function ShareDialog({
                 </SelectContent>
               </Select>
             ) : (
-              <span className="truncate text-sm">
+              <span className="max-w-full truncate text-sm">
                 {generalAccess.mode === "space"
                   ? labels.everyoneIn(space.name)
                   : labels.onlyInvited}
               </span>
             )}
-            <span className="truncate text-xs text-muted-foreground">
+            {/* `items-start` sizes a child to its text, so the cap is what lets it truncate
+                before the level chip instead of running under it. */}
+            <span className="max-w-full truncate text-xs text-muted-foreground">
               {labels.generalHint(generalAccess.mode, space.name)}
             </span>
           </div>

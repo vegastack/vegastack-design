@@ -29,7 +29,6 @@ const STATUSES: StatusOption[] = [
     label: "In review",
     group: "started",
     semanticKey: "in_review",
-    hue: "purple",
   },
   { id: "done", label: "Done", group: "completed" },
   { id: "canceled", label: "Canceled", group: "canceled" },

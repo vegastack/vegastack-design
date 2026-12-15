@@ -18849,7 +18849,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-5sqpUkGXlj22v70jtUNAJhKZl0fZFr30fqrdEv+99AQ="
+        "integrity": "sha256-0h803tStVXF2MMdUc30s1Q9pJY8DJt//8era9PtI6uU="
       }
     },
     {
@@ -19016,7 +19016,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-GUdmhP58FGelYvqb/Nn2P0p0dOP9sb10iY+TDZyyj98="
+        "integrity": "sha256-B0g8CHqKyGmZmWSNjWAlcu5CeRZfYp/AH33BJh5jWnU="
       }
     },
     {
@@ -20332,7 +20332,7 @@
         "whenToUse": "Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour.",
         "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).",
         "version": "0.166.1",
-        "integrity": "sha256-QzRa2yPR8MIF5TVvtDIDlZg9Wa/JMmsm54McClA+TwI="
+        "integrity": "sha256-BOlcaPlsNaz5bX2XMVnPXSsA5yRDRTnHRh0m9ZdR9aI="
       }
     },
     {
@@ -22086,7 +22086,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-oYsaM1kHN5W8pPGM6nYBmzicEIRDgjX+64VGKPwYwzM="
+        "integrity": "sha256-a6YJuX8eEPB/Vw7ErlulKCqyeDQFGqCCngoJViJorqU="
       }
     },
     {
@@ -22396,7 +22396,6 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
@@ -22415,7 +22414,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.166.1",
-        "integrity": "sha256-7NhOmM7/aoA45cdC0hx4BVCzOtnMGCYT7G2GcMYXE7A="
+        "integrity": "sha256-t3Uf3vYzJTwVAhXYkR42iVInJFs2KEFahbcx/J/i3JE="
       }
     },
     {
@@ -23299,7 +23298,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-awbN1FkTcqgLBWDaeETd7Hy0s5rvsc5T8aQk3OWvGPY="
+        "integrity": "sha256-3OFddiEkKrLWay9dgd5NPaB65BPjoE8vdWwwFwmL9Zg="
       }
     },
     {
@@ -27289,7 +27288,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-wCfT7+tmEn0THcN8W8Qqcx6bx1K+9xPRwsa40vUxWMA="
+        "integrity": "sha256-qXCLth+lLseFsTEkgE4dRmAYP2pBqra2USPwMSbjmlc="
       }
     },
     {

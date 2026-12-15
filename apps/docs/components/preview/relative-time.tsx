@@ -525,7 +525,8 @@ export function dateTimeFormatProvider(): ReactNode {
           dateFormat={dateFormat}
           referenceNow={NOW}
         >
-          <div className="flex flex-wrap items-center gap-6">
+          {/* A wrapped row stays closer to its own format than to the next one. */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <code className="w-24 text-muted-foreground">{name}</code>
             <DateTime date={new Date(now - 10 * DAY)} variant="datetime" />
             <DateTime date={new Date(now)} variant="time" />

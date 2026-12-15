@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-5sqpUkGXlj22v70jtUNAJhKZl0fZFr30fqrdEv+99AQ=
+// @vegastack person-avatar@0.168.0 sha256-0h803tStVXF2MMdUc30s1Q9pJY8DJt//8era9PtI6uU=
 
 "use client";
 
@@ -590,8 +590,9 @@ export function PersonAvatar({
 }
 
 /**
- * `PersonAgentLabel` — the small purple "Agent" label, for a surface that names an agent without
- * its face and must say what it is.
+ * `PersonAgentLabel` — the small "Agent" label, for a surface that names an agent without its face
+ * and must say what it is. A neutral chip like `PersonBadge`: presence colour is never text or a
+ * fill (R14).
  *
  * @example <AgentName agent={agent} /> <PersonAgentLabel />
  */
@@ -601,16 +602,17 @@ export function PersonAgentLabel({
   ...props
 }: React.ComponentPropsWithRef<"span">) {
   return (
-    <span
+    <Badge
+      variant="outline"
       data-slot="person-agent-label"
       className={cn(
-        "shrink-0 rounded-inline bg-tag-purple-subtle px-1 text-xs font-medium whitespace-nowrap text-tag-purple-text",
+        "shrink-0 text-xs font-normal text-muted-foreground",
         className,
       )}
       {...props}
     >
       {children}
-    </span>
+    </Badge>
   );
 }
 

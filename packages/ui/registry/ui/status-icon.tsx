@@ -1,4 +1,4 @@
-// @vegastack status-icon@0.166.1 sha256-QzRa2yPR8MIF5TVvtDIDlZg9Wa/JMmsm54McClA+TwI=
+// @vegastack status-icon@0.166.1 sha256-BOlcaPlsNaz5bX2XMVnPXSsA5yRDRTnHRh0m9ZdR9aI=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -340,7 +340,7 @@ export interface StatusIconProps
  * underlying `<svg>`.
  *
  * @example
- * <StatusIcon group="started" semanticKey="in_review" hue="purple" label="In review" />
+ * <StatusIcon group="started" semanticKey="in_review" label="In review" />
  */
 export function StatusIcon({
   className,
