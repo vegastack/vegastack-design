@@ -10,11 +10,13 @@ packages/design/skills/   OUTPUT of this repo. Authored here and shipped inside 
 
 ## Internal — maintainers of this repo
 
-| Skill                                      | Use when                                                                                            |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| [`component`](internal/component/SKILL.md) | Adding a new component/hook/block, or changing an existing one                                      |
-| [`review`](internal/review/SKILL.md)       | Reviewing or auditing this repo — gates, rule triage, adversarial hunting, visual review discipline |
-| [`ship`](internal/ship/SKILL.md)           | Releasing: merge, watch the automatic release, recover, hand off to apps                            |
+| Skill                                            | Use when                                                                                            |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| [`component`](internal/component/SKILL.md)       | Adding a new component/hook/block, or changing an existing one                                      |
+| [`review`](internal/review/SKILL.md)             | Reviewing or auditing this repo — gates, rule triage, adversarial hunting, visual review discipline |
+| [`ship`](internal/ship/SKILL.md)                 | Releasing: merge, watch the automatic release, recover, hand off to apps                            |
+| [`ui-copy`](internal/ui-copy/SKILL.md)           | Writing or reviewing any string a person sees: voice, words, templates, the Never list              |
+| [`craft-review`](internal/craft-review/SKILL.md) | Judging UI captures: the design language L1–L31, the micro-craft checklist, capture method, report  |
 
 ## Public — downstream consumers
 

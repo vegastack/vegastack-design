@@ -1,0 +1,72 @@
+---
+name: craft-review
+description: Judge VegaStack UI from screenshots against the design language L1–L31 and the 19-point micro-craft checklist — capture headless with Playwright (2× element crops per preview or region, open states verified to show their layer, 1440 and 390, light and dark), read every image, run the accessibility sweep alongside, and report one row per part with verdict, checks and defects (what · capture · source). Use for any screenshot or capture pass, a "Sonnet pass", a visual review of docs previews or app pages, a release gate on UI work, "check how this looks", "judge these captures" or "craft review", and before calling any UI change done.
+---
+
+# Craft review
+
+A craft review answers one question per part: **would a designer with taste sign this off?** The
+answer comes only from looking at the pixels, crop by crop, against the design language and the
+checklist. Logs, status codes and test results are evidence of something else.
+
+## The rules of the pass
+
+1. **Read every image.** Open each capture with the Read tool before judging its part. A verdict from
+   a file name, size, HTTP status, console log or a test result is not a verdict. "good" means every
+   capture of that part was read; say how many.
+2. **Crop to judge.** Judge element crops at 2× device scale, one per docs preview or app region.
+   Full-page shots are for layout and overflow only — a 390 page 8,000–19,000px tall is illegible.
+3. **Open states are proven, not assumed.** Trigger menus, popovers, dialogs, drawers, tooltips and
+   toasts inside their own preview frame, wait for the layer, and check in the image that the layer
+   is there. A shot that shows only the trigger is a failed capture: fix the selector and retake.
+4. **Four combinations.** 1440×900 and 390×844, light and dark, for every part (and its open state).
+5. **Run `pnpm a11y:sweep` alongside** (axe in real Chromium over every docs preview, both themes,
+   layers opened). Its serious and critical findings go into the same report; contrast it reports is
+   a defect even if the crop looked fine.
+6. **Judge with realistic data** (long names, many items, one item, empty, overflow). A near-empty
+   demo hides the defects that matter (check 19).
+
+How to capture (Playwright setup, theme switching, element crops, open states, hiding docs chrome):
+[references/capture.md](references/capture.md).
+
+## What to judge against
+
+- **The design language, condensed to review rules:** [references/language.md](references/language.md)
+  (L1–L31: tone not lines, grain, type roles, layout, one component per job, motion, agents, empty
+  states, copy, personality, designed cards, density, muscle memory, scroll, records, drawers,
+  alerts, forms, honest data).
+- **The micro-craft checklist** (19 checks on alignment, structure, honesty, type and shape, data):
+  [references/checklist.md](references/checklist.md). Apply it to every crop, not just every page.
+- **Copy** in any capture follows the `ui-copy` skill; a copy defect is a craft defect.
+
+## Failure modes this program hit (do not repeat them)
+
+| Failure                                    | What happened                                                                                                            | Rule                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Sampling instead of reading                | A pass read ~58 of 528 images and called parts "good"; the next pass found "New recording" clipped at 390 in one of them | Read every capture of a part before its verdict; report images read per part                          |
+| Open state showed only the trigger         | The new-button and toast "open" shots showed the page with no menu or toast; the selector hit a plain button             | Scope the trigger to the preview frame, wait for the layer role, confirm it in the image, else retake |
+| Full-page shots too tall to judge          | 390 pages of 8–19k px were read as thumbnails; spacing and clipping were invisible                                       | Element crops at 2× for judging; full pages only for layout and overflow                              |
+| Shared scratch directory                   | Parallel capture agents wrote scripts with the same names into one folder and overwrote each other                       | One scratch folder per agent (or per run); unique script and output names                             |
+| Sticky docs header covered element shots   | The docs banner and sticky header sat over a settings-row crop at 390                                                    | Hide the docs banner and sticky header (and the Next dev badge) before element shots                  |
+| Scrolled sticky sidebar shifted full pages | 1440 full pages showed "egaStack" cut on the left                                                                        | Treat as a capture artifact; verify with a fresh viewport shot before filing                          |
+| 1× crops                                   | Element crops at device scale 1 blurred hairlines, 1px rings and icon alignment                                          | `deviceScaleFactor: 2` on every context                                                               |
+
+## The report
+
+One row per part, written as you go (append after each part, so a crash loses nothing):
+
+```
+| part | verdict | images read | checks | defects (what · capture · source) |
+| tabs | defect | 16/16 | L1, L17, C3, C16 | active thumb has an outline ring in dark · tabs-1-1440-dark-a.png · registry/ui/tabs.tsx (segmented thumb) ; last tab touches the edge with no fade at 390 · tabs-1-390-light-a.png · tabs.tsx overflow |
+```
+
+- **verdict:** `good` (every capture read, nothing found), `defect`, or `retake` (the capture cannot
+  be judged: layer missing, covered, cropped wrong). A retake is never "good".
+- **checks:** the L rules and checklist numbers (C1–C19) you applied.
+- **defects:** each is _what_ (the visible problem in plain words) · _capture_ (file name) · _source_
+  (the DS part or app file most likely responsible). Most severe first in the summary.
+- End with: captures taken, images read, a11y sweep result, defects by severity, retakes needed.
+- A defect class found twice is a missing guard (L25): name the guard it needs.
+
+Evals: [evals/evals.json](evals/evals.json) — real captures with known defects from the polish
+program; a correct review finds each one.

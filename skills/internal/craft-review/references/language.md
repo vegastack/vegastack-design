@@ -1,0 +1,93 @@
+# The design language as review rules (L1–L31)
+
+The polish program's design language (15-12-2026, with Amendments 1–3), cut down to what a reviewer
+can see in a capture. Each line is a check: if the capture breaks it, that is a defect. The genesis:
+VegaStack is the operating system a business runs on, with agents as teammates; it should feel
+**calm, precise and alive** — depth from tone not lines, type with a voice, motion where work happens.
+
+## Surfaces, type, layout
+
+- **L1 Surfaces.** Three tones: `canvas`, `surface` (cards, panels, sidebars, composer at rest),
+  `raised` (menus, popovers, dialogs, drawers, focused composer). Cards, panels, list containers,
+  side panels and section boxes have **no border**; they sit one tone off their parent. Rows separate
+  by space and hover fill, not dividers. Borders only on inputs, tables, floating surfaces (1px
+  low-alpha edge under the shadow) and a sticky bar once content scrolls under it.
+- **L2 Grain.** Static noise only on canvas moments (Home opening, tier-1 empties, the brief,
+  onboarding, creation heroes, the focused composer glow). Never on lists, tables, forms or text.
+- **L3 Type roles.** Geist Sans for UI on the T1 scale (26/600 · 15/600 · 14 · 13 · 12 · 11). Geist
+  Serif only for Home greeting and brief, tier-1 empty headlines, onboarding and creation heroes, a
+  Library page title and reading view, reports — never controls, nav, tables, tabs, badges, settings
+  or a starter card. Geist Mono for ids, code, keys. Geist Pixel for agent working and thinking,
+  dot-matrix marks, streaming placeholders. Prose 16/1.65 in 720px; UI 14/1.45.
+- **L4 Layout.** 4px grid; page bar 48px; record pages: title block, tabs, content; prose centred in
+  the reading width, grids and tables full width. Nested agent steps, tools and thinking are **not
+  indented**: they align to the message text column. Nothing clipped or overflowing at 390.
+- **L5 One component per job.** The same job looks the same everywhere; a forked look-alike is a
+  defect (avatar stacks, share dialogs, confirm dialogs, page-bar actions, durations, status pickers).
+- **L6 Motion.** Tokens only, transform and opacity only, exits faster than entries; reduced motion
+  keeps fades. In stills: nothing should look caught mid-animation.
+
+## Agents, empties, copy, checks
+
+- **L7 Agents first-class.** A live, collapsible, unindented step timeline; results inline (images,
+  video, frames, tables, charts, documents), never "saved somewhere"; approvals and questions inline;
+  citations as chips.
+- **L8 Empty states.** Tier 1: grain, a pixel or ASCII mark, serif headline, one sentence, one
+  primary, optional starters. Tiers 2–10 quiet.
+- **L9 Copy.** The `ui-copy` skill.
+- **L10 Checks.** UI is checked by screenshot passes (this skill), not UI unit tests.
+
+## Personality and presentation (Amendment 1)
+
+- **L11 Personality.** Neutral ink, one warm accent only for agent presence, serif for human
+  moments, pixel for the machine, generous space. Presence colour on anything not agent-related is a
+  defect.
+- **L12 Designed cards.** A card that introduces or launches something shows a small living preview
+  with real data (`PreviewCard` + mini components), never a list of fields. 2–4 columns, 16/24 gaps,
+  surface tone, no borders, hover lifts one tone.
+- **L13 Two densities.** Comfortable (36–40px rows, 14px) or airy (24–32px section gaps, 16px body);
+  never mixed in one region. Settings pages 720 wide in grouped sections.
+- **L14 Muscle memory.** Primary "New {thing}" top-right of the content or bottom of a sheet; one
+  labelled Create sheet; row: click opens, ⋯ on the right; phone sheets: title, one paragraph,
+  full-width pill primary, text secondary, close in the corner; confirmations are `ConfirmDialog`.
+- **L15 Progressive disclosure.** Pickers open on intent; filter chips only once set; row actions on
+  hover/focus (visible on touch); advanced behind "More options".
+- **L16 Keyboard and focus.** Visible, non-animated focus ring; shortcuts shown with `Kbd`.
+- **L17 Scroll.** One scroll container per region; thin themed scrollbars; scroll shadows not
+  borders; horizontal scrollers show an edge fade; nothing scrolls off the viewport with no cue.
+- **L18 Snappy.** Skeletons in place, no layout shift, reserved media space.
+
+## Calm records (Amendment 2)
+
+- **L19 Frames are content, the language is layout.** A board's density never beats the language.
+- **L20 One question first.** Each page's answer is its focal point; records lead with a two-sentence
+  AI brief and at most two quiet next-action chips.
+- **L21 Record anatomy.** Title + one line + ≤4 tabs; overview in the reading width: Brief → Up next
+  → related PreviewCards → People → Recent. Side panel essentials only; empty fields hidden, never
+  "—"; no fact said twice on one screen.
+- **L22 Quiet colour, few marks.** Colour only for meaning; no counter strips, icon soups or
+  bars-plus-label; at most one pill-like mark per row.
+- **L23 Choreography.** First visit staggers ≤5 items once; revisits are instant; late data
+  crossfades without shifting.
+- **L24 AI where it removes work.** Briefs, suggested actions, drafts, AI-filled fields with a
+  "filled by AI" mark — never a chatbot pasted on a page.
+- **L25 Learnings live in the foundations.** A defect class found twice is a missing guard.
+
+## Drawers, character, alerts, forms (Amendment 3)
+
+- **L26 Drawers, not sheets.** Side panels over a page are inset drawers (12px web, safe area on
+  phone), large free-corner radius, raised tone, soft shadow, own scroll, sticky header and footer;
+  bottom drawer with a handle on phones. Edge-to-edge sheets are a defect. Dialogs only for short
+  confirmations.
+- **L27 Character, in proportion.** Tier-2 empties: a small pixel mark, one sentence of what arrives
+  and why nothing is good news, at most one action. No jokes, no "!", no mascots beyond agent faces.
+- **L28 Alerts.** One `Alert`: info, success, warning, destructive, neutral, agent; inline, banner and
+  toast forms. Icon centred on the first text line; actions as ghost buttons on the right (stacked
+  when narrow) with hover fills from the variant tone, never default grey; padding 12/16; dismiss
+  top-right on the first line; no borders.
+- **L29 Forms that help.** One line of why per section; examples in placeholders; the fastest path
+  first; choices as tiles (icon, title, one line); a live preview of the result; field gap 16,
+  section gap 24/32; sticky footer, primary on the right with what happens next beside it.
+- **L30 Data never silently missing.** A detail view shows the thing itself; a row's title is the
+  content; content that can't load says so (`ListError`), never a header with nothing under it.
+- **L31 Taste as skills.** This skill and `ui-copy`; recurring findings become guards.

@@ -10,7 +10,7 @@ site is public. Humans, Codex and Claude Code follow the same files:
   into an app. **The one procedure document**; skills link to it rather than restating it.
 - **[`docs/decisions.md`](docs/decisions.md)** — locked decisions, sanctioned dependency exceptions and the
   full build rules with their rationale. Read it before touching an area it covers.
-- **Skills** (`skills/internal/{component,review,ship}`, symlinked into `.claude/skills/` and
+- **Skills** (`skills/internal/{component,review,ship,ui-copy,craft-review}`, symlinked into `.claude/skills/` and
   `.agents/skills/`) — task procedures, loaded on demand.
 
 For versions, ask rather than recall: `npm view @vegastack/design version` (what consumers have) and
