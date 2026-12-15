@@ -5,9 +5,7 @@ import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/stacking.css";
 import {
-  AgentChip,
   AgentPanel,
-  AgentSlot,
   AgentStateBadge,
   AgentStateRing,
   mostUrgentAgentState,
@@ -302,7 +300,7 @@ test("needs you, an approval, a failure, a block: one word, the reason's line an
   expect(onReconnect).toHaveBeenCalledTimes(1);
 });
 
-test("done, and needs you after a stop: date, duration, summary, the action, and the disconnect note", async () => {
+test("done, and needs you after a stop: date, duration, summary, Mark task done, and the disconnect note", async () => {
   const onMarkDone = vi.fn();
   const done = await render(
     <AgentPanel
@@ -320,7 +318,7 @@ test("done, and needs you after a stop: date, duration, summary, the action, and
     /^Done · .+ · 3 min$/,
   );
   expect(line.textContent).toContain("Proposal drafted in P-42.");
-  // A finished delegation never turns back into Needs you after a disconnect.
+  // A finished run never turns back into Needs you after a disconnect.
   expect(line.textContent).not.toContain("Needs you");
   // The disconnect joins the card's one sentence, in the same inset.
   expect(slot(done.container, "agent-panel-disconnected")!.textContent).toBe(
@@ -334,7 +332,6 @@ test("done, and needs you after a stop: date, duration, summary, the action, and
   expect(onMarkDone).toHaveBeenCalledTimes(1);
   await done.unmount();
 
-  const onDelegateAgain = vi.fn();
   const stopped = await render(
     <AgentPanel
       {...base}
@@ -342,7 +339,6 @@ test("done, and needs you after a stop: date, duration, summary, the action, and
       stoppedBy="Priya"
       finishedAt={NOW - MINUTE}
       changeCount={12}
-      onDelegateAgain={onDelegateAgain}
     />,
   );
   expect(
@@ -351,8 +347,6 @@ test("done, and needs you after a stop: date, duration, summary, the action, and
   expect(slot(stopped.container, "agent-panel-sentence")!.textContent).toBe(
     "Stopped by Priya. Its 12 changes stay — undo them in Runs",
   );
-  await stopped.getByRole("button", { name: "Delegate again" }).click();
-  expect(onDelegateAgain).toHaveBeenCalledTimes(1);
   await expectNoA11yViolations(stopped.container);
 });
 
@@ -642,62 +636,6 @@ test("labels replace every string", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Detener" }))
     .toBeVisible();
-});
-
-test("slot: the agent on one line, the empty ghost, the muted reason, and read-only", async () => {
-  const ref = React.createRef<HTMLButtonElement>();
-  const onClick = vi.fn();
-  const screen = await render(
-    <div>
-      <AgentSlot ref={ref} agent={agent} state="working" onClick={onClick} />
-      <AgentSlot />
-      <AgentSlot disabledReason="Only Priya can delegate — assign it to yourself first" />
-      <AgentSlot agent={agent} state="done" readOnly />
-    </div>,
-  );
-  const slots = screen.container.querySelectorAll<HTMLElement>(
-    "[data-slot=agent-slot]",
-  );
-  expect(ref.current).toBe(slots[0]);
-  expect(slots[0]!.textContent).toBe("Claude Code, Working");
-  expect(slots[0]!.dataset.state).toBe("working");
-  await screen.getByRole("button", { name: /^Claude Code.*Working$/ }).click();
-  expect(onClick).toHaveBeenCalledTimes(1);
-  expect(slots[1]!.tagName).toBe("BUTTON");
-  expect(slots[1]!.hasAttribute("data-empty")).toBe(true);
-  expect(slots[1]!.textContent).toBe("Delegate to an agent…");
-  expect(slots[2]!.tagName).toBe("SPAN");
-  expect(slots[2]!.textContent).toBe(
-    "Only Priya can delegate — assign it to yourself first",
-  );
-  expect(slots[3]!.tagName).toBe("SPAN");
-  // The name gets the room: the state is its icon alone, the word for screen readers (U3).
-  const badge = slots[0]!.querySelector<HTMLElement>(
-    "[data-slot=agent-state-badge]",
-  )!;
-  expect(badge.hasAttribute("data-icon-only")).toBe(true);
-  expect(badge.querySelector(".sr-only")!.textContent).toBe("Working");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("chip: the agent and its state as one pill, or the dashed Delegate pill", async () => {
-  const onClick = vi.fn();
-  const screen = await render(
-    <div>
-      <AgentChip agent={agent} state="needs-you" onClick={onClick} />
-      <AgentChip />
-    </div>,
-  );
-  const chips = screen.container.querySelectorAll<HTMLElement>(
-    "[data-slot=agent-chip]",
-  );
-  expect(chips[0]!.textContent).toBe("Claude Code, ·Needs you");
-  expect(chips[0]!.dataset.state).toBe("needs-you");
-  expect(chips[1]!.hasAttribute("data-empty")).toBe(true);
-  expect(chips[1]!.textContent).toBe("Delegate");
-  await screen.getByRole("button", { name: /Claude Code/ }).click();
-  expect(onClick).toHaveBeenCalledTimes(1);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("badge and ring: icon and word for each of the four states; amber ring for needs you, none otherwise", async () => {

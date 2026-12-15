@@ -124,7 +124,7 @@ test("a choice card wraps the whole Field in its label (Choice Card)", async () 
         <Field orientation="horizontal">
           <FieldContent>
             <FieldTitle>Plus</FieldTitle>
-            <FieldDescription>For small teams.</FieldDescription>
+            <FieldDescription>For small groups.</FieldDescription>
           </FieldContent>
           <RadioGroupItem value="plus" id="plus-plan" />
         </Field>

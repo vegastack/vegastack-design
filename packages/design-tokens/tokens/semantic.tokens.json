@@ -1305,7 +1305,7 @@
       "value": 25,
       "unit": "%"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile \u2014 icon tiles, thumbnails, logos, team and workspace avatars \u2014 is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile \u2014 icon tiles, thumbnails, logos, group and workspace avatars \u2014 is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
   },
   "shell-rail-width": {
     "$type": "dimension",

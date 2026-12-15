@@ -24,7 +24,7 @@ function Example() {
         </PropertyValue>
       </PropertyRow>
       <PropertyRow>
-        <PropertyLabel icon={<UsersRound />}>Team</PropertyLabel>
+        <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
         <PropertyValue>
           <span className="text-sm text-muted-foreground">Set a value…</span>
         </PropertyValue>

@@ -1800,7 +1800,7 @@ test("the reply box is described by its error and hint together", async () => {
 
 test("a composer's hint describes its box", async () => {
   const screen = await render(
-    <CommentComposer onSubmit={() => {}} hint="Only your team sees this." />,
+    <CommentComposer onSubmit={() => {}} hint="Only your group sees this." />,
   );
   const hint = screen.container.querySelector(
     "[data-slot=comment-composer-hint]",

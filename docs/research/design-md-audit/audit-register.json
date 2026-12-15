@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2b2b93b9ff96c5854076737e5460d00cc42dac4fdf39229c4255be99ce1ef764",
+  "contractSha256": "22ff1b748935725835c662a969adcfd1cac35285c8b115fa73db75c02aabc117",
   "expectedCounts": {
-    "totalRegistryItems": 889,
-    "components": 286,
+    "totalRegistryItems": 882,
+    "components": 279,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -157,17 +157,6 @@
         "packages/ui/registry/ui/alert-dialog.tsx"
       ],
       "docsSlug": "/docs/components/alert-dialog",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "ask-card",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/ask-card.tsx"
-      ],
-      "docsSlug": "/docs/components/ask-card",
       "contractStatus": "reconciled"
     },
     {
@@ -415,17 +404,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "chat-card",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/chat-card.tsx"
-      ],
-      "docsSlug": "/docs/components/chat-card",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "chat-chip",
       "inventoryClass": "component",
       "wave": "AI/chat",
@@ -500,17 +478,6 @@
         "packages/ui/registry/ui/chat-question-card.tsx"
       ],
       "docsSlug": "/docs/components/chat-question-card",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "chat-request-card",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/chat-request-card.tsx"
-      ],
-      "docsSlug": "/docs/components/chat-request-card",
       "contractStatus": "reconciled"
     },
     {
@@ -633,17 +600,6 @@
         "packages/ui/registry/ui/chat-task-list.tsx"
       ],
       "docsSlug": "/docs/components/chat-task-list",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "chat-user-bubble",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/chat-user-bubble.tsx"
-      ],
-      "docsSlug": "/docs/components/chat-user-bubble",
       "contractStatus": "reconciled"
     },
     {
@@ -856,17 +812,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "coverage-banner",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/coverage-banner.tsx"
-      ],
-      "docsSlug": "/docs/components/coverage-banner",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "cursor-pager",
       "inventoryClass": "component",
       "wave": "Data display",
@@ -942,28 +887,6 @@
         "packages/ui/registry/ui/range-picker.tsx"
       ],
       "docsSlug": "/docs/components/range-picker",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "delegate-popover",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/delegate-popover.tsx"
-      ],
-      "docsSlug": "/docs/components/delegate-popover",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "delegate-row",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/delegate-row.tsx"
-      ],
-      "docsSlug": "/docs/components/delegate-row",
       "contractStatus": "reconciled"
     },
     {
@@ -8565,9 +8488,9 @@
       "wave": "Block",
       "family": "starter-block",
       "sourceFiles": [
-        "packages/ui/registry/blocks/list-page-01/components/customer-list.tsx",
-        "packages/ui/registry/blocks/list-page-01/components/sample-customers.ts",
-        "packages/ui/registry/blocks/list-page-01/page.tsx"
+        "packages/ui/registry/blocks/list-page-01/page.tsx",
+        "packages/ui/registry/blocks/list-page-01/components/company-list.tsx",
+        "packages/ui/registry/blocks/list-page-01/components/sample-companies.ts"
       ],
       "docsSlug": "/docs/blocks/list-page-01",
       "contractStatus": "reconciled"

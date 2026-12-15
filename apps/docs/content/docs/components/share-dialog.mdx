@@ -1,6 +1,6 @@
 ---
 title: Share Dialog
-description: Share one item with people and teams, set who in its space can open it, and publish it to the web from its own tab.
+description: Share one item with people and groups, set who in its space can open it, and publish it to the web from its own tab.
 audience: public
 registry: share-dialog
 status: stable
@@ -42,7 +42,7 @@ bottom sheet below it — titled "Share", with two line tabs. **Share** opens wi
 this" summary (when the host passes `audience`), then the invite row and People with access — a
 [`MemberList`](/docs/components/member-list): [`PeoplePicker`](/docs/components/people-picker)
 with one [`PermissionMenu`](/docs/components/permission-menu) level for the batch, then a 36px row
-per person or team with its level chip and **Remove access** in the row's ⋯ menu — then Space
+per person or group with its level chip and **Remove access** in the row's ⋯ menu — then Space
 access, with **Copy link** for the item's own link in the footer. **Publish** holds a
 "Publish to the web" switch, off by default — the only control that calls `onCreatePublicLink`;
 copying never publishes. Both panels share one grid cell, so switching tabs never resizes the
@@ -58,7 +58,7 @@ try it on.
 | Need                                                 | Use                                                  |
 | ---------------------------------------------------- | ---------------------------------------------------- |
 | Share one record, page or meeting                    | `ShareDialog`                                        |
-| A space's or team's members, with roles and Remove   | [`MemberList`](/docs/components/member-list)         |
+| A space's or group's members, with roles and Remove  | [`MemberList`](/docs/components/member-list)         |
 | Pick the access level for one person outside a share | [`PermissionMenu`](/docs/components/permission-menu) |
 
 ## Examples

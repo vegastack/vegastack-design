@@ -111,7 +111,7 @@ test("only you is a lock and words, with no button", async () => {
   expect(screen.container.querySelector("button")).toBeNull();
 });
 
-test("a whole space is its tile and Everyone in …; a team its tile, name and count", async () => {
+test("a whole space is its tile and Everyone in …; a group its tile, name and count", async () => {
   const space = await render(
     <MembersStack
       audience="everyone"
@@ -123,14 +123,14 @@ test("a whole space is its tile and Everyone in …; a team its tile, name and c
       space.getByRole("button", { name: "Members: Everyone in General" }),
     )
     .toBeVisible();
-  const team = await render(
+  const group = await render(
     <MembersStack
       audience="team"
       total={8}
       group={{ name: "Sales", kind: "team", hue: "green" }}
     />,
   );
-  await expect.element(team.getByText("Sales · 8")).toBeVisible();
+  await expect.element(group.getByText("Sales · 8")).toBeVisible();
 });
 
 test("draws nothing with nobody to show", async () => {

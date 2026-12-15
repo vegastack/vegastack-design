@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.166.1 sha256-egzxADxRDUCG/xUUercU7hU67gGGO1967L7rDYjfC/g=
+// @vegastack inline-chip@0.166.1 sha256-y+IzqDFmJkHovpw8dV3tgQDpVm7v8BuQbn/I/5rgZeE=
 
 "use client";
 
@@ -108,7 +108,7 @@ export interface InlineChipResolver {
   person?: (id: string) => InlineChipPerson | null | undefined;
   /**
    * A chip's own leading avatar, by kind and id, for a target the host draws with a face of its
-   * own (a team's tile, an assistant's mark): drawn by `PersonAvatar` in its `kind`'s shape, in
+   * own (a group's tile, an assistant's mark): drawn by `PersonAvatar` in its `kind`'s shape, in
    * place of the kind's glyph. Answer `null` to keep the glyph (or a `user` chip's photo).
    */
   avatar?: (kind: InlineChipKind, id: string) => Person | null | undefined;
@@ -312,7 +312,7 @@ export interface InlineChipProps extends Omit<
    */
   image?: string | null;
   /**
-   * The chip's leading avatar, any `Person` (a team's tile, an assistant's mark in its own shape),
+   * The chip's leading avatar, any `Person` (a group's tile, an assistant's mark in its own shape),
    * drawn in place of the kind's glyph or a `user` chip's photo. `null` keeps those. Overrides the
    * provider's `avatar`.
    * @default the provider's avatar(kind, targetId)
@@ -516,7 +516,7 @@ export function InlineChip({
         return;
       }
     }
-    // No surface hand-off: an in-app link opens in place through the app's router.
+    // No passing to the host: an in-app link opens in place through the app's router.
     const path = href ? inAppPath(href, links.origin) : null;
     if (
       path !== null &&
@@ -650,7 +650,7 @@ export function InlineChip({
       <a
         {...(shared as React.ComponentProps<"a">)}
         href={href}
-        // Another site (not a hand-off to the host): a new tab, as every external link.
+        // Another site (not passing to the host): a new tab, as every external link.
         {...(!onOpen && linkAction(href, links).kind === "external"
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}

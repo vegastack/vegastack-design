@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-5P3KOL+oSbCRIIKzlNV+6QnywsbPxV4cGj8wSzXjwdI=
+// @vegastack members-stack@0.168.0 sha256-/D1OqXNWhJg+iA8siJK+R+vd9UNYabxMk7Cwb2f/QsM=
 
 "use client";
 
@@ -36,7 +36,7 @@ import {
  * - Order: people active now first (a green dot on the face), then the order given (most recent
  *   editors first, then by name). You are never the first face unless you are alone.
  * - The combinations: only you → a lock and "Only you"; a whole space or workspace → its tile and
- *   "Everyone in <name>"; a team → its tile and "<name> · <count>"; nobody → nothing.
+ *   "Everyone in <name>"; a group → its tile and "<name> · <count>"; nobody → nothing.
  * - Hover names them (up to ten, then "and N more"); a click opens the one members popover, which
  *   lists everyone and ends in the host's `footer` (Manage access, Manage members).
  *
@@ -106,7 +106,7 @@ export interface MembersStackProps {
   total?: number;
   /** Who the stack stands for. @default "people" */
   audience?: MembersStackAudience;
-  /** The space, workspace or team for `everyone` and `team`, drawn as its tile. @default undefined */
+  /** The space, workspace or group for `everyone` and `group`, drawn as its tile. @default undefined */
   group?: Person;
   /** The stack's accessible name and the popover list's title. @default "Members" (`viewers`: "Viewers") */
   label?: string;

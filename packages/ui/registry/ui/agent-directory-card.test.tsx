@@ -14,7 +14,7 @@ const base: AgentDirectoryCardProps = {
   href: "/agents/expense-checker",
   avatar: <span aria-hidden>E</span>,
   job: "Checks expense claims against the travel policy and flags what needs a receipt.",
-  place: "Workspace · Finance team",
+  place: "Workspace · Finance group",
 };
 
 test("the name is the card's one link; Chat and examples are separate targets outside it", async () => {

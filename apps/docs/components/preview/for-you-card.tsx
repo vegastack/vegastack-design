@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/for-you-card` (dogfoods the registry) → auto-scanned.
-import { AskCard } from "@/components/ui/ask-card";
 import {
   ForYouCard,
   ForYouCardSkeleton,
@@ -125,21 +124,14 @@ export function forYouCardVerbs(): ReactNode {
         ifNobodyAnswers="It won't send."
         state="open"
       >
-        <AskCard
-          density="inline"
-          agent={{ name: "Donna", avatar: agent("Donna") }}
-          action={{
-            title: "Email the sales team",
-            toolClass: "delete_send",
-            preview: "Hi team, the weekly summary is attached.",
-          }}
-          state="pending"
-          choices={[
-            { id: "once", label: "Allow once", kind: "once" },
-            { id: "decline", label: "Decline", kind: "decline" },
-          ]}
-          onAnswer={() => undefined}
-        />
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-sm">
+            Hi team, the weekly summary is attached.
+          </p>
+          <Button size="sm" variant="secondary">
+            Allow once
+          </Button>
+        </div>
       </ForYouCard>
       <ForYouCard
         verb="suggest"

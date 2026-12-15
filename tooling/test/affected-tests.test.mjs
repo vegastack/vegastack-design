@@ -47,10 +47,8 @@ describe("affected component closure", () => {
       "block-view",
       // chat-composer's text is a TextEdit.
       "chat-composer",
-      // chat-message-parts reads answers and chat-user-bubble the person's Markdown through a
-      // MarkdownView (agent chat ground up, Ph6).
+      // chat-message-parts reads answers through a MarkdownView (agent chat ground up, Ph6).
       "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       // draft-block edits a draft's body with TextEdit inside a ThreadBlock (DS-7).
@@ -94,7 +92,6 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/block-view.test.tsx",
       "packages/ui/registry/ui/chat-composer.test.tsx",
       "packages/ui/registry/ui/chat-message-parts.test.tsx",
-      "packages/ui/registry/ui/chat-user-bubble.test.tsx",
       "packages/ui/registry/ui/code-block.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
       "packages/ui/registry/ui/draft-block.test.tsx",
@@ -127,7 +124,6 @@ describe("affected component closure", () => {
       "chart-card",
       "chat-composer",
       "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
@@ -186,9 +182,7 @@ describe("affected component closure", () => {
       "attachment",
       "block-view",
       "chat-composer",
-      // chat-user-bubble copies the person's message with CopyButton (Ph6).
       "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       // contact-value copies a value with CopyButton (SDS-2).
@@ -250,10 +244,8 @@ describe("affected component closure", () => {
       "attachment",
       "block-view",
       "chat-composer",
-      // chat-message-parts reads answers and chat-user-bubble the person's Markdown through a
-      // MarkdownView (agent chat ground up, Ph6).
+      // chat-message-parts reads answers through a MarkdownView (agent chat ground up, Ph6).
       "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       "draft-block",

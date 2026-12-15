@@ -133,7 +133,7 @@ test("a cut view name shows in full in a tooltip, and the tab and the select rea
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
   const long =
-    "Every open request from the regional operations team awaiting a supplier quote this quarter";
+    "Every open request from the regional operations group awaiting a supplier quote this quarter";
   const views: ViewTabsView[] = [
     { id: "long", name: long, kind: "grid", scope: "locked" },
     { id: "all", name: "All requests", kind: "grid", scope: "shared" },

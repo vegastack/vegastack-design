@@ -106,7 +106,7 @@ export function stepperStates(): ReactNode {
             {
               id: "upload",
               label: "Upload file",
-              description: "customers-2026.csv",
+              description: "companies-2026.csv",
               state: "complete",
             },
             {

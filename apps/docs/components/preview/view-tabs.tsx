@@ -7,7 +7,7 @@ import { ViewTabs, type ViewTabsView } from "@/components/ui/view-tabs";
 
 const VIEWS: ViewTabsView[] = [
   { id: "all", name: "All requests", kind: "grid", scope: "shared" },
-  { id: "open", name: "Open by customer", kind: "grid", scope: "shared" },
+  { id: "open", name: "Open by company", kind: "grid", scope: "shared" },
   { id: "status", name: "By status", kind: "board", scope: "locked" },
   { id: "mine", name: "My follow-ups", kind: "grid", scope: "personal" },
 ];

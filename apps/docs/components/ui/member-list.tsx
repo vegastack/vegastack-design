@@ -1,4 +1,4 @@
-// @vegastack member-list@0.168.0 sha256-GJvwI1qDq5aHaiWf0ddOlfM+N4BG1Bcpt6uRIzJczpw=
+// @vegastack member-list@0.168.0 sha256-Rh/RfnuSfwV+i/Ua5uwXD/ZyKvW2Ij8YeFnhPwSUZws=
 
 "use client";
 
@@ -24,7 +24,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
- * MemberList — the ONE "people in X" list: a team's members, a space's members, who an item is
+ * MemberList — the ONE "people in X" list: a group's members, a space's members, who an item is
  * shared with, an invite list. An optional add row on top (a picker · an optional role · Add),
  * then 36px rows — avatar · name over a muted sub line ("2 people", "Creator") · the role as a
  * chip menu or plain text · a ⋯ menu with Remove — that scroll inside the list after `maxRows`.
@@ -35,11 +35,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /** One row of a `MemberList`. */
 export interface MemberListMember {
-  /** A stable id — the person's or the team's. */
+  /** A stable id — the person's or the group's. */
   id: string;
-  /** The person, team (`kind: "team"`), project (`kind: "project"`) or agent. */
+  /** The person, group (`kind: "team"`), project (`kind: "project"`) or agent. */
   person: Person;
-  /** The muted sub line under the name — "2 people" for a team, "Creator", "via Sales team". @default undefined */
+  /** The muted sub line under the name — "2 people" for a group, "Creator", "via Sales group". @default undefined */
   description?: React.ReactNode;
   /** Their role — one of the list's `roles`, or plain text when the list has none. @default undefined */
   role?: string;
@@ -125,7 +125,7 @@ export interface MemberListProps extends Omit<
 const ROW_HEIGHT_SPACING = 9;
 
 /**
- * `MemberList` — who is in a team, a space or an item's share list, with a role and Remove per
+ * `MemberList` — who is in a group, a space or an item's share list, with a role and Remove per
  * row. 36px rows (avatar · name over a muted sub line · role chip menu or text · ⋯
  * menu); a long list scrolls inside itself after `maxRows`. Built-in rows are `locked`: the role
  * shows with a lock and a reason, and there is no ⋯. The ⋯ column keeps its width on every row,
@@ -136,7 +136,7 @@ const ROW_HEIGHT_SPACING = 9;
  *   add={<MemberListAdd picker={<PeoplePicker … />} roles={ROLES} role={role} onRoleChange={setRole} onAdd={add} />}
  *   members={[
  *     { id: "u1", person: { name: "Manoj Kumar" }, role: "full", you: true },
- *     { id: "t1", person: { name: "Product team", kind: "team" }, description: "2 people", role: "edit" },
+ *     { id: "t1", person: { name: "Product group", kind: "team" }, description: "2 people", role: "edit" },
  *   ]}
  *   roles={ROLES}
  *   onRoleChange={setRole}

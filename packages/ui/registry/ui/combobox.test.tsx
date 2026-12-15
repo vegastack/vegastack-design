@@ -627,7 +627,7 @@ fieldWiringTests({
 test("API-26: inside a Field the suggestions toggle keeps its own name", async () => {
   const screen = await render(
     <Field>
-      <FieldLabel>Customer</FieldLabel>
+      <FieldLabel>Company</FieldLabel>
       <FieldFramework />
     </Field>,
   );
@@ -635,7 +635,7 @@ test("API-26: inside a Field the suggestions toggle keeps its own name", async (
     .element(screen.getByRole("button", { name: "Show suggestions" }))
     .toBeInTheDocument();
   expect(
-    screen.getByLabelText("Customer", { exact: true }).elements(),
+    screen.getByLabelText("Company", { exact: true }).elements(),
   ).toHaveLength(1);
   const toggle = screen.container.querySelector(
     '[data-slot="input-group-button"]',
@@ -646,7 +646,7 @@ test("API-26: inside a Field the suggestions toggle keeps its own name", async (
 test("API-26: with a clear control, still one element named by the Field", async () => {
   const screen = await render(
     <Field>
-      <FieldLabel>Customer</FieldLabel>
+      <FieldLabel>Company</FieldLabel>
       <Combobox items={frameworks} defaultValue="Remix">
         <ComboboxInput showClear />
         <ComboboxContent>
@@ -662,7 +662,7 @@ test("API-26: with a clear control, still one element named by the Field", async
     </Field>,
   );
   expect(
-    screen.getByLabelText("Customer", { exact: true }).elements(),
+    screen.getByLabelText("Company", { exact: true }).elements(),
   ).toHaveLength(1);
   await expect
     .element(screen.getByRole("button", { name: "Clear selection" }))
@@ -885,7 +885,7 @@ test("API-38: ComboboxContent shows a loading row, and an error with Try again",
   let retried = 0;
   const screen = await render(
     <Combobox items={[] as string[]} defaultOpen>
-      <ComboboxInput aria-label="Customer" />
+      <ComboboxInput aria-label="Company" />
       <ComboboxContent
         error="Couldn't reach the server."
         onRetry={() => retried++}

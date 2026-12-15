@@ -428,7 +428,7 @@ test("page-title use at 390px: a long value truncates to its container and offer
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
   const long =
-    "Quarterly planning review with the regional operations leadership team and finance partners";
+    "Quarterly planning review with the regional operations leadership group and finance partners";
   const screen = await render(
     <div style={{ width: 390 }}>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -473,7 +473,7 @@ test("wrap + flush: a page title wraps whole and its text lines up with the line
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
   const long =
-    "Quarterly planning review with the regional operations leadership team and finance partners";
+    "Quarterly planning review with the regional operations leadership group and finance partners";
   const screen = await render(
     <div style={{ width: 390 }}>
       <h1 className="text-3xl font-semibold">
@@ -692,12 +692,12 @@ test("DS-18: a text cell still edits the raw value and commits it", async () => 
     <EditableCell
       value="acme"
       onCommit={onCommit}
-      label="Customer"
+      label="Company"
       renderValue={(value) => value.toUpperCase()}
     />,
   );
   await screen.getByText("ACME").click();
-  const input = screen.getByRole("textbox", { name: "Customer" });
+  const input = screen.getByRole("textbox", { name: "Company" });
   await expect.element(input).toHaveValue("acme");
   await userEvent.fill(input, "globex");
   await userEvent.keyboard("{Enter}");
@@ -709,13 +709,13 @@ test("DS-18: Escape reverts to the rendered display", async () => {
     <EditableCell
       value="acme"
       onCommit={() => {}}
-      label="Customer"
+      label="Company"
       renderValue={(value) => value.toUpperCase()}
     />,
   );
   await screen.getByText("ACME").click();
   await userEvent.fill(
-    screen.getByRole("textbox", { name: "Customer" }),
+    screen.getByRole("textbox", { name: "Company" }),
     "draft",
   );
   await userEvent.keyboard("{Escape}");

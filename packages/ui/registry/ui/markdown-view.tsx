@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-FtUI/nWshpt28F1NhvZvdMLE8Q01h1HGswDR4MYYR1k=
+// @vegastack markdown-view@0.166.1 sha256-gAbiapEA/35SQQYyzYK5S2gQXPpcGfDI25dLW05Pd9A=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -2118,7 +2118,7 @@ function renderTop(nodes: DocNode[], ctx: RenderContext): React.ReactNode[] {
  * - `a` — an external link needs `target`/`rel` and an SR-only "opens in new tab" hint.
  * - task items — the system `Checkbox` beside a body box, the shape `TextEdit`'s `TaskItem`
  *   renders, so `prose.taskList` lays both out identically.
- * - `pre` — fenced code delegates to `CodeBlock` (header + copy affordance).
+ * - `pre` — fenced code passes to `CodeBlock` (header + copy affordance).
  * - `table` — the horizontal scroll container the recipe deliberately does not own.
  * - `img` — the remote-origin policy and loading hints.
  *

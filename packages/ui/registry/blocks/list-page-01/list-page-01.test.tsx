@@ -8,8 +8,8 @@ import { render } from "vitest-browser-react";
 import { beforeEach, expect, test } from "vitest";
 
 import { expectNoA11yViolations } from "../../../test/a11y";
-import { CustomerList } from "./components/customer-list";
-import { CUSTOMERS } from "./components/sample-customers";
+import { CompanyList } from "./components/company-list";
+import { COMPANIES } from "./components/sample-companies";
 import ListPage01 from "./page";
 
 // The list remembers its view for the session; start every test on the default view.
@@ -57,34 +57,34 @@ test("scrolling to the end appends the next page", async () => {
 
 test("each empty tier shows its copy", async () => {
   const screen = await render(<ListPage01 />);
-  await screen.getByRole("searchbox", { name: "Search customers" }).fill("zzz");
+  await screen.getByRole("searchbox", { name: "Search companies" }).fill("zzz");
   await expect.element(screen.getByText("No matches")).toBeInTheDocument();
   await expectNoA11yViolations(document.body, ["color-contrast"]);
   await screen.getByRole("button", { name: "Clear filters" }).first().click();
   await expect.element(screen.getByText("Skyline Hotels")).toBeInTheDocument();
   await expect
-    .element(screen.getByRole("searchbox", { name: "Search customers" }))
+    .element(screen.getByRole("searchbox", { name: "Search companies" }))
     .toHaveFocus();
   await screen.unmount();
 
-  const empty = await render(<CustomerList customers={[]} />);
+  const empty = await render(<CompanyList companies={[]} />);
   await expect
-    .element(empty.getByRole("heading", { name: "No customers yet" }))
+    .element(empty.getByRole("heading", { name: "No companies yet" }))
     .toBeInTheDocument();
   await expect
-    .element(empty.getByRole("link", { name: "New customer" }))
-    .toHaveAttribute("href", "/customers/new");
+    .element(empty.getByRole("link", { name: "New company" }))
+    .toHaveAttribute("href", "/companies/new");
   await empty.unmount();
 
   const failed = await render(
-    <CustomerList
-      customers={CUSTOMERS}
+    <CompanyList
+      companies={COMPANIES}
       error="Check your connection, then try again."
       onRetry={() => {}}
     />,
   );
   await expect
-    .element(failed.getByRole("heading", { name: "Couldn’t load customers" }))
+    .element(failed.getByRole("heading", { name: "Couldn’t load companies" }))
     .toBeInTheDocument();
   await expect
     .element(failed.getByRole("button", { name: "Try again" }))

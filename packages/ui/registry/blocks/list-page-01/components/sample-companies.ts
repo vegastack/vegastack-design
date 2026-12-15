@@ -1,12 +1,12 @@
-// @vegastack list-page-01@0.166.1 sha256-pu5FCaeiody1lo/EEdjeq+sT3Kfa8wimAMWaUk3dA3s=
+// @vegastack list-page-01@0.166.1 sha256-OHlRXpP/i9BW6DPUnANRhLuftpda3qzAbuSHmrXOu+o=
 
 /**
- * Sample data for `list-page-01`: twenty customers, served a page at a time by `fetchCustomers`.
+ * Sample data for `list-page-01`: twenty companies, served a page at a time by `fetchCompanies`.
  * Replace both with your own API.
  */
 
-/** One customer row. */
-export interface Customer {
+/** One company row. */
+export interface Company {
   id: string;
   name: string;
   city: string;
@@ -18,7 +18,7 @@ export interface Customer {
   updatedAt: string;
 }
 
-/** The signed-in person, for the Mine | Team switch. */
+/** The signed-in person, for the Mine | My reports switch. */
 export const CURRENT_USER = "Ana Ruiz";
 
 /** How many rows a page holds. */
@@ -27,8 +27,8 @@ export const PAGE_SIZE = 8;
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 8, 24, 12);
 
-/** Every customer, newest change first. */
-export const CUSTOMERS: Customer[] = [
+/** Every company, newest change first. */
+export const COMPANIES: Company[] = [
   {
     id: "c18",
     name: "Horizon Dental",

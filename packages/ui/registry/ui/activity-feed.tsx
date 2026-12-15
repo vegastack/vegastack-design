@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-M0sFClVEumVOervU/wZlCCw+Zf78WyeVfs4qXfCMIIE=
+// @vegastack activity-feed@0.166.1 sha256-lxBbIQKPjJbtYYhs8/BZprCAYoXBmepcH9bj75pT5Bg=
 
 "use client";
 
@@ -569,8 +569,8 @@ export type TouchpointKind =
   | "task";
 
 /**
- * Common event kinds `ActivityKindIcon` draws. The agent kinds: `delegated` / `undelegated` (a
- * member hands a record to their agent, or takes it back), the agent's own run — `agent-queued`,
+ * Common event kinds `ActivityKindIcon` draws. The agent kinds: `contributor-added` /
+ * `contributor-removed` (an agent added to or removed from a record), the agent's own run — `agent-queued`,
  * `agent-working`, `agent-needs-you`, `agent-done`, `agent-failed` — and `agent-step`, one
  * server-written step of a run ("Updated the description"). The touchpoint kinds
  * (`TouchpointKind`) are kinds too.
@@ -597,8 +597,8 @@ export type ActivityKind =
   | "approved"
   | "rejected"
   | "requested"
-  | "delegated"
-  | "undelegated"
+  | "contributor-added"
+  | "contributor-removed"
   | "agent-queued"
   | "agent-working"
   | "agent-needs-you"
@@ -630,8 +630,8 @@ const KIND_ICONS: Record<
   approved: CircleCheck,
   rejected: CircleX,
   requested: Clock,
-  delegated: Bot,
-  undelegated: BotOff,
+  "contributor-added": Bot,
+  "contributor-removed": BotOff,
   "agent-queued": Clock,
   // Started, not spinning: a history line never stops loading.
   "agent-working": CirclePlay,
@@ -658,7 +658,7 @@ const KIND_TONES: Partial<Record<ActivityKind, string>> = {
   approved: "text-check",
   rejected: "text-muted-foreground",
   requested: "text-warning-text",
-  delegated: "text-tag-purple-text",
+  "contributor-added": "text-tag-purple-text",
   "agent-working": "text-info-text",
   "agent-needs-you": "text-warning-text",
   "agent-done": "text-check",

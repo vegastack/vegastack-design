@@ -15,7 +15,7 @@ import { TextEdit } from "./text-edit";
 /** The record kinds a host names (`InlineChipResolver.kinds`). */
 const HOST_KINDS: InlineChipResolver["kinds"] = {
   task: { icon: <ListTodo />, noun: "Task" },
-  customer: { icon: <Building2 />, noun: "Customer" },
+  company: { icon: <Building2 />, noun: "Company" },
   family: { icon: <Layers />, noun: "Family" },
 };
 
@@ -183,14 +183,14 @@ test("MarkdownView renders mentions of every kind and file links as chips", asyn
   const screen = await render(
     <MarkdownView
       content={
-        "[@A](mention://user/u1) [@M](mention://meeting/m1) [@C](mention://customer/c1) [@P](mention://project/p1) [f.pdf](/api/files/f1)"
+        "[@A](mention://user/u1) [@M](mention://meeting/m1) [@C](mention://company/c1) [@P](mention://project/p1) [f.pdf](/api/files/f1)"
       }
     />,
   );
   const kinds = [
     ...screen.container.querySelectorAll("[data-slot=inline-chip]"),
   ].map((el) => el.getAttribute("data-kind"));
-  expect(kinds).toEqual(["user", "meeting", "customer", "project", "file"]);
+  expect(kinds).toEqual(["user", "meeting", "company", "project", "file"]);
 });
 
 test("has no accessibility violations", async () => {
@@ -204,7 +204,7 @@ test("has no accessibility violations", async () => {
 });
 
 test("a person is the one coloured chip; every other kind is the neutral page chip with its own icon", async () => {
-  const others = ["agent", "file", "task", "customer", "family", "subfamily"];
+  const others = ["agent", "file", "task", "company", "family", "subfamily"];
   const screen = await render(
     <InlineChipProvider value={{ kinds: HOST_KINDS }}>
       <p>
@@ -231,7 +231,7 @@ test("a person is the one coloured chip; every other kind is the neutral page ch
   // Built-ins draw their own glyph, a host kind the host's, an unnamed kind a link.
   expect(glyph("agent")).toContain("lucide-bot");
   expect(glyph("task")).toContain("lucide-list-todo");
-  expect(glyph("customer")).toContain("lucide-building-2");
+  expect(glyph("company")).toContain("lucide-building-2");
   expect(glyph("family")).toContain("lucide-layers");
   expect(glyph("subfamily")).toContain("lucide-link-2");
   // The host's glyph is set like a built-in one: 1em, nudged to the baseline, decorative.

@@ -180,7 +180,7 @@ export function editableCellStates(): ReactNode {
 
 export function editableCellHeading(): ReactNode {
   const [title, setTitle] = useState(
-    "Weekly product sync with the platform, design and customer success teams",
+    "Weekly product sync with the platform, design and sales teams",
   );
   return (
     <Wrapper className="block">

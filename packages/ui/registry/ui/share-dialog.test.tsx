@@ -293,9 +293,9 @@ test("share-dialog defaultInvitees is reactive and keeps edits until it changes"
     .toBeVisible();
 
   // A new array with the same people is not a change; the viewer's edit stays.
-  await dialog.getByRole("button", { name: "Add people or teams" }).click();
+  await dialog.getByRole("button", { name: "Add people or groups" }).click();
   await screen
-    .getByRole("combobox", { name: "Search people or teams" })
+    .getByRole("combobox", { name: "Search people or groups" })
     .fill("Lena");
   await screen.getByRole("option", { name: /Lena Ortiz/ }).click();
   await userEvent.keyboard("{Escape}");

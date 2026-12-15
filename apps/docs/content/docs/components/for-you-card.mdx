@@ -55,7 +55,7 @@ answers.
 
 The verb shows as a small label with its icon: Answer, Approve, Review, Fix or Suggest. The body is
 the source's own: a `question_form` source renders `AgentQuestionForm`, other `sourceBody` kinds
-render through `renderBody`, and `children` holds an inline `AskCard`, a draft or a suggestion's
+render through `renderBody`, and `children` holds an inline `ThreadRequestCard`, a draft or a suggestion's
 preview. "Fewer like this" is offered on suggestions only.
 
 <ComponentPreview
@@ -86,7 +86,7 @@ to you": nothing of the source and no action.
 ### In the Inbox
 
 Inside an `Inbox`, the card is a row of its `InboxGroup` or `InboxList`, with the same behaviour as
-an `InboxItem` (both use `useInboxRow`). Give it the card's id as `value`: J / K walk to it, the
+an `InboxRow` (both use `useInboxRow`). Give it the card's id as `value`: J / K walk to it, the
 Inbox's active row selects it (`selected` is then ignored), Enter or a click on the card opens it
 through the Inbox's `onOpen` (a click on an option, a field or the ⋯ never does), and the app's
 shortcuts act on the active row. `unread` adds the row's dot and an sr-only "Unread". `menu` holds

@@ -1041,7 +1041,7 @@ interface Wide {
   name: string;
   role: string;
   email: string;
-  team: string;
+  group: string;
 }
 
 const wideData: Wide[] = [
@@ -1050,14 +1050,14 @@ const wideData: Wide[] = [
     name: "Ada",
     role: "Engineer",
     email: "ada@vega.dev",
-    team: "Core",
+    group: "Core",
   },
   {
     id: "b",
     name: "Bea",
     role: "Designer",
     email: "bea@vega.dev",
-    team: "Web",
+    group: "Web",
   },
 ];
 
@@ -1067,7 +1067,7 @@ const headerTexts = () =>
   );
 
 test("a narrow container merges overflow columns into the primary cell", async () => {
-  // 300px fits Name (120) + Role (120); Email and Team default to `mobile: "merge"`.
+  // 300px fits Name (120) + Role (120); Email and Group default to `mobile: "merge"`.
   const screen = await render(
     <div style={{ width: "300px" }}>
       <DataList
@@ -1076,7 +1076,7 @@ test("a narrow container merges overflow columns into the primary cell", async (
           { key: "name", header: "Name" },
           { key: "role", header: "Role" },
           { key: "email", header: "Email" },
-          { key: "team", header: "Team" },
+          { key: "group", header: "Group" },
         ]}
         data={wideData}
         getRowId={(r) => r.id}
@@ -1089,7 +1089,7 @@ test("a narrow container merges overflow columns into the primary cell", async (
   );
   expect(merged).toHaveLength(2);
   // Each merged value keeps its header as an sr-only prefix, so it is never read context-free.
-  expect(merged[0]!.textContent).toBe("Email: ada@vega.devTeam: Core");
+  expect(merged[0]!.textContent).toBe("Email: ada@vega.devGroup: Core");
   // The merged stack lives in the FIRST cell of its row.
   expect(merged[0]!.closest("td")).toBe(
     merged[0]!.closest("tr")!.querySelector("td"),
@@ -1139,7 +1139,7 @@ test('mergedLayout="line": folded values share one compact meta line', async () 
           { key: "name", header: "Name" },
           { key: "role", header: "Role" },
           { key: "email", header: "Due", mergedRender: () => "Today" },
-          { key: "team", header: "Owner", mergedRender: () => "Arjun Mehta" },
+          { key: "group", header: "Owner", mergedRender: () => "Arjun Mehta" },
         ]}
         data={wideData.slice(0, 1)}
         getRowId={(r) => r.id}
@@ -1165,7 +1165,7 @@ test('mergedLayout="line" is one truncating line: empty values ("—") drop with
           { key: "name", header: "Name" },
           { key: "role", header: "Role" },
           {
-            key: "team",
+            key: "group",
             header: "By",
             mergedRender: () => (
               <>
@@ -1210,7 +1210,7 @@ test('mergedLayout="line": one content box per value; only a plain "—" wrapper
           { key: "name", header: "Name" },
           { key: "role", header: "Role" },
           {
-            key: "team",
+            key: "group",
             header: "Updated by",
             render: () => (
               <span className="flex min-w-0 items-center gap-2">
@@ -1326,14 +1326,14 @@ test("a wide container shows every column and merges nothing", async () => {
           { key: "name", header: "Name" },
           { key: "role", header: "Role" },
           { key: "email", header: "Email" },
-          { key: "team", header: "Team" },
+          { key: "group", header: "Group" },
         ]}
         data={wideData}
         getRowId={(r) => r.id}
       />
     </div>,
   );
-  await expect.poll(headerTexts).toEqual(["Name", "Role", "Email", "Team"]);
+  await expect.poll(headerTexts).toEqual(["Name", "Role", "Email", "Group"]);
   expect(
     screen.container.querySelector('[data-slot="data-list-merged"]'),
   ).toBeNull();
@@ -1451,7 +1451,7 @@ test("merged values wrap and wear their own column's face, whatever the primary'
           { key: "name", header: "Name", mono: true },
           { key: "role", header: "Role" },
           { key: "email", header: "Email" },
-          { key: "team", header: "Team", mono: true },
+          { key: "group", header: "Group", mono: true },
         ]}
         data={wideData}
         getRowId={(r) => r.id}
@@ -1459,16 +1459,16 @@ test("merged values wrap and wear their own column's face, whatever the primary'
     </div>,
   );
   await expect.poll(headerTexts).toEqual(["Name", "Role"]);
-  const [email, team] = Array.from(
+  const [email, group] = Array.from(
     screen.container.querySelector('[data-slot="data-list-merged"]')!.children,
   ) as HTMLElement[];
-  for (const value of [email!, team!]) {
+  for (const value of [email!, group!]) {
     expect(value.className).toContain("whitespace-normal");
     expect(value.className).toContain("wrap-anywhere");
   }
   expect(email!.className).toContain("font-sans");
   expect(email!.className).not.toContain("font-mono");
-  expect(team!.className).toContain("font-mono");
+  expect(group!.className).toContain("font-mono");
 });
 
 test("a sort on a merged column stays discoverable: a line the table is described by", async () => {
@@ -1634,14 +1634,14 @@ test("hiding is right-to-left with no holes", async () => {
         columns={[
           { key: "name", header: "Name", minWidth: 10 },
           { key: "role", header: "Role", minWidth: 10_000 },
-          { key: "team", header: "Team", minWidth: 10 },
+          { key: "group", header: "Group", minWidth: 10 },
         ]}
         data={wideData}
         getRowId={(r) => r.id}
       />
     </div>,
   );
-  // Team alone would fit, but once Role overflows every later column overflows too.
+  // Group alone would fit, but once Role overflows every later column overflows too.
   await expect.poll(headerTexts).toEqual(["Name"]);
 });
 
@@ -3490,7 +3490,7 @@ test("compact is one line: merged values join the primary value's line, stacked 
           { key: "name", header: "Name" },
           { key: "role", header: "Role" },
           { key: "email", header: "Email" },
-          { key: "team", header: "Team" },
+          { key: "group", header: "Group" },
         ]}
         data={wideData}
         getRowId={(r) => r.id}

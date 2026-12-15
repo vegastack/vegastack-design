@@ -27,7 +27,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 
 ### MarkdownView integration
 
-`MarkdownView` delegates every fenced code block here automatically — the language comes from
+`MarkdownView` passes every fenced code block here automatically — the language comes from
 the fence info string and the copy source from the block's text, so chat transcripts and
 rendered markdown get the highlighted, copyable surface with no extra wiring. `TextEdit`'s code
 block wears the same surface, with a searchable language picker in place of the label.

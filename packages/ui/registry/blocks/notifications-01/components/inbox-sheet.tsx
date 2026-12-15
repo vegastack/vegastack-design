@@ -1,24 +1,23 @@
-// @vegastack notifications-01@0.166.1 sha256-C9HCICO8DsqUbc4mMqfTD/F4bnsXXEz0FnOPrK26cxg=
+// @vegastack notifications-01@0.166.1 sha256-YeTJv+J0cquNRqPdj/wWflCzoUw3j4eh7eqn+XFvR8A=
 
 "use client";
 
 import * as React from "react";
-import { CheckSquare, Package, TriangleAlert, UsersRound } from "lucide-react";
+import { CheckCheck, CheckSquare, Package, UsersRound } from "lucide-react";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Inbox,
-  InboxEmphasis,
   InboxEmpty,
-  InboxError,
   InboxFilters,
   InboxGroup,
-  InboxItem,
-  InboxMarkAllRead,
+  InboxHeaderAction,
   InboxMenuAction,
+  InboxRow,
   InboxSkeleton,
-  type InboxItemAction,
+  InboxUpdateGroup,
 } from "@/components/ui/inbox";
+import { ListError } from "@/components/ui/list-error";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   Tooltip,
@@ -28,7 +27,7 @@ import {
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { groupByDay } from "@/lib/date-time";
 
-import type { InboxNotification } from "./sample-notifications";
+import type { InboxNotification, InboxUpdate } from "./sample-notifications";
 
 /** Props for {@link InboxSheet}. */
 export interface InboxSheetProps {
@@ -36,34 +35,44 @@ export interface InboxSheetProps {
   open: boolean;
   /** Called when the sheet asks to open or close. */
   onOpenChange: (open: boolean) => void;
-  /** The loaded notifications, newest first. */
+  /** The loaded For you and Done items, newest first. */
   notifications: InboxNotification[];
+  /**
+   * The Updates tab's records, newest first.
+   * @default []
+   */
+  updates?: InboxUpdate[];
   /**
    * The first load is in flight.
    * @default false
    */
   loading?: boolean;
   /**
-   * The first load failed: why, shown under "Couldn’t load your inbox" with "Try again".
+   * The first load failed: why, shown under "Couldn’t load your inbox." with Retry.
    * @default undefined
    */
   error?: React.ReactNode;
   /**
-   * Called by "Try again" after a failed load.
+   * Called by Retry after a failed load.
    * @default undefined
    */
   onRetry?: () => void;
-  /** Mark every notification read. */
+  /** Mark every item read. */
   onMarkAllRead: () => void;
-  /** Flip one notification between read and unread. */
+  /** Flip one item between read and unread. */
   onToggleRead: (id: string) => void;
+  /**
+   * Opens an item or a record's updates (a peek beside the Inbox, or a route).
+   * @default undefined
+   */
+  onOpen?: (id: string) => void;
   /**
    * Infinite scroll: loads the next page (15 rows) as the list nears its end.
    * @default undefined
    */
   onLoadMore?: () => void;
   /**
-   * Older notifications exist; `false` ends the list on "You’re all caught up".
+   * Older items exist; `false` ends the list on "You’re all caught up".
    * @default false
    */
   hasMore?: boolean;
@@ -84,107 +93,55 @@ export interface InboxSheetProps {
   now?: number;
 }
 
-const ICONS = {
+const RECORD_ICONS = {
   task: <CheckSquare />,
   meeting: <UsersRound />,
-  failed: <TriangleAlert />,
   export: <Package />,
 };
 
-function Row({
-  notification: n,
-  onToggleRead,
-}: {
-  notification: InboxNotification;
-  onToggleRead: () => void;
-}) {
-  const [decision, setDecision] =
-    React.useState<InboxItemAction["state"]>("idle");
-  const failed = n.kind === "failed";
-  const record = <InboxEmphasis>{n.record}</InboxEmphasis>;
-  const title = n.actor ? (
-    <>
-      <InboxEmphasis>{n.actor}</InboxEmphasis> {n.verb} {record}
-    </>
-  ) : (
-    <>
-      {n.verb} {record}
-    </>
-  );
+/** The row menu: Mark read or unread, then Mute this type. */
+function rowMenu(unread: boolean, onToggleRead: () => void) {
   return (
-    <InboxItem
-      value={n.id}
-      unread={n.unread}
-      avatar={n.actor && !failed && !n.actors ? { name: n.actor } : undefined}
-      icon={ICONS[n.kind]}
-      destructive={failed}
-      title={title}
-      meta={n.meta}
-      time={n.at}
-      actors={n.actors?.map((name) => ({ name }))}
-      count={n.count}
-      events={n.events?.map((event) => ({
-        id: event.id,
-        actor: { name: event.actor },
-        text: event.text,
-        time: event.at,
-      }))}
-      href={n.href}
-      onToggleRead={onToggleRead}
-      menu={
-        <Tooltip>
-          <TooltipTrigger
-            render={<DropdownMenuItem>Mute this type</DropdownMenuItem>}
-          />
-          <TooltipContent side="left">
-            Stop notifications like this
-          </TooltipContent>
-        </Tooltip>
-      }
-      actions={
-        n.decision
-          ? [
-              {
-                label: "Approve",
-                variant: "primary",
-                state: decision,
-                doneLabel: "Approved",
-                onClick: () => {
-                  setDecision("loading");
-                  window.setTimeout(() => setDecision("done"), 600);
-                },
-              },
-              { label: "Reject", onClick: () => {} },
-            ]
-          : undefined
-      }
-    />
+    <>
+      <DropdownMenuItem onClick={onToggleRead}>
+        {unread ? "Mark read" : "Mark unread"}
+      </DropdownMenuItem>
+      <Tooltip>
+        <TooltipTrigger
+          render={<DropdownMenuItem>Mute this type</DropdownMenuItem>}
+        />
+        <TooltipContent side="left">
+          Stop notifications like this
+        </TooltipContent>
+      </Tooltip>
+    </>
   );
 }
 
 /**
- * The Inbox: a side `Sheet` holding the `Inbox` panel — "Mark all read" and a ⋯ menu in the
- * header, For you · Updates · Done tabs, rows grouped by day (Today,
- * Yesterday, This week, Last week, Earlier), each row one link with an avatar or icon, an unread
- * tint, a rich title, a grouped row's actors and expandable updates, the time over its read toggle
- * and ⋯, and optional action chips; J / K walk the rows. The list pages 15 rows
- * at a time as it scrolls (skeleton rows while loading, "Try again" on failure) and ends on
- * "You’re all caught up". Loading, a failed load and both empty cases have their own
- * states, and "Marked all read" is announced once.
+ * The Inbox: a side `Sheet` holding the `Inbox` panel — Mark all read and a ⋯ menu in the header,
+ * For you · Updates · Done tabs, and rows grouped by day (Today, Yesterday, This week, Last week,
+ * Earlier). For you and Done are calm `InboxRow`s (the served kind line, the title, one why line,
+ * the unread dot; Mark read or unread in the row menu); Updates is one `InboxUpdateGroup` per
+ * record. J / K walk the rows. The list pages 15 rows at a time as it scrolls (skeleton rows while
+ * loading, "Try again" on failure) and ends on "You’re all caught up". Loading, a failed load
+ * (`ListError`) and the empty tabs have their own states, and "Marked all read" is announced once.
  *
  * @example
- * <InboxSheet open={open} onOpenChange={setOpen} notifications={items}
- *   onMarkAllRead={markAll} onToggleRead={toggle} />
+ * <InboxSheet open={open} onOpenChange={setOpen} notifications={items} updates={updates}
+ *   onMarkAllRead={markAll} onToggleRead={toggle} onOpen={openItem} />
  */
 export function InboxSheet({
   open,
   onOpenChange,
   notifications,
+  updates = [],
   loading = false,
   error,
   onRetry,
   onMarkAllRead,
   onToggleRead,
+  onOpen,
   onLoadMore,
   hasMore = false,
   loadingMore = false,
@@ -194,49 +151,79 @@ export function InboxSheet({
   const [tab, setTab] = React.useState("for-you");
   const { announce, Announcer } = useAnnouncer();
 
-  const unread = notifications.filter((n) => n.unread).length;
-  // For you: what a person did to or asked of you; Updates: everything else you follow.
-  const inTab = (n: InboxNotification) =>
-    tab === "done" ? !!n.done : !n.done && (tab === "for-you") === !!n.actor;
-  const visible = notifications.filter(inTab);
+  const unread =
+    notifications.filter((n) => n.unread && !n.done).length +
+    updates.filter((u) => u.unread).length;
+  const items = notifications.filter((n) => !!n.done === (tab === "done"));
+  const empty = tab === "updates" ? updates.length === 0 : items.length === 0;
 
   let body: React.ReactNode;
   if (loading) {
     body = <InboxSkeleton label="Loading inbox" />;
   } else if (error != null) {
     body = (
-      <InboxError
-        title="Couldn’t load your inbox"
+      <ListError
+        title="Couldn’t load your inbox."
         description={error}
         onRetry={() => onRetry?.()}
       />
     );
-  } else if (visible.length === 0) {
+  } else if (empty) {
     body =
       tab === "done" ? (
         <InboxEmpty title="Nothing done yet" />
+      ) : tab === "updates" ? (
+        <InboxEmpty
+          title="No updates"
+          description="Changes to what you follow show up here."
+        />
       ) : (
         <InboxEmpty
           title="No notifications"
-          description="Assignments and meeting updates show up here."
+          description="Assignments and requests show up here."
         />
       );
+  } else if (tab === "updates") {
+    body = groupByDay(updates, (u) => u.at, { now }).map(
+      ({ key, label, items: group }) => (
+        <InboxGroup key={key} label={label}>
+          {group.map((u) => (
+            <InboxUpdateGroup
+              key={u.id}
+              value={u.id}
+              recordName={u.recordName}
+              icon={RECORD_ICONS[u.kind]}
+              unread={u.unread}
+              latest={{ line: u.line, at: u.at }}
+              more={u.more}
+            />
+          ))}
+        </InboxGroup>
+      ),
+    );
   } else {
-    const days = groupByDay(visible, (n) => n.at, { now });
-    body = (
-      <>
-        {days.map(({ key, label, items }) => (
-          <InboxGroup key={key} label={label}>
-            {items.map((n) => (
-              <Row
-                key={n.id}
-                notification={n}
-                onToggleRead={() => onToggleRead(n.id)}
-              />
-            ))}
-          </InboxGroup>
-        ))}
-      </>
+    body = groupByDay(items, (n) => n.at, { now }).map(
+      ({ key, label, items: group }) => (
+        <InboxGroup key={key} label={label}>
+          {group.map((n) => (
+            <InboxRow
+              key={n.id}
+              value={n.id}
+              label={n.label}
+              kindLine={n.kindLine}
+              title={n.title}
+              why={n.why}
+              at={n.at}
+              dueAt={n.dueAt}
+              unread={n.unread}
+              avatar={n.actor ? { name: n.actor } : undefined}
+              result={n.result}
+              settledBy={n.settledBy}
+              menu={rowMenu(n.unread, () => onToggleRead(n.id))}
+            />
+          ))}
+        </InboxGroup>
+      ),
     );
   }
 
@@ -249,8 +236,9 @@ export function InboxSheet({
         className="gap-0 p-0"
       >
         <Inbox
+          onOpen={onOpen}
           onLoadMore={
-            visible.length > 0 && !loading && error == null
+            tab !== "updates" && !empty && !loading && error == null
               ? onLoadMore
               : undefined
           }
@@ -262,7 +250,9 @@ export function InboxSheet({
           actions={
             <>
               {unread > 0 && !loading && error == null ? (
-                <InboxMarkAllRead
+                <InboxHeaderAction
+                  label="Mark all read"
+                  icon={<CheckCheck />}
                   onClick={() => {
                     onMarkAllRead();
                     announce("Marked all read");

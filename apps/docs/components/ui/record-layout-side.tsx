@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-cwvHuLLmAcz5Bc+c+3zeYFF2Vipart05xJcT1188OJU=
+// @vegastack record-layout@0.166.1 sha256-oLtQrOfA1c7U9MVjMdedJkHp9b28LcSDh9EUkic9Hzw=
 
 "use client";
 
@@ -55,7 +55,7 @@ const PHONE_QUERY = "(max-width: 639px)";
 /**
  * The record widths, in rem, from which the panel may dock (`dockAt`): the page's measure, its
  * gutters and the 320px panel side by side. 69 — a 720px reading column (task, meeting, chat);
- * 74 — a wider record (customer, project, product, folder, file); 75 — a document (page, row,
+ * 74 — a wider record (company, project, product, folder, file); 75 — a document (page, row,
  * skill); 95 — a document with its comment margin.
  */
 export type RecordPanelDock = 69 | 74 | 75 | 95;
@@ -140,7 +140,7 @@ export interface RecordPanelProviderProps {
   /**
    * The record width, in rem, from which the panel docks beside the main column — per page type,
    * so the main column keeps its measure: `69` a reading column (task, meeting, chat), `74` a wider
-   * record (customer, project, product, folder, file), `75` a document (page, row, skill), `95` a
+   * record (company, project, product, folder, file), `75` a document (page, row, skill), `95` a
    * document with its comment margin. Narrower, ▥ floats it over the page.
    * @default 69
    */

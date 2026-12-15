@@ -42,7 +42,7 @@ test("personInitials: first and last word, two letters of one word, else the ema
   expect(personInitials("   ")).toBe("");
 });
 
-test("a team is a rounded-square tile with the team icon on its hue, never initials", async () => {
+test("a group is a rounded-square tile with the group icon on its hue, never initials", async () => {
   const screen = await render(
     <div className="flex gap-2">
       <PersonAvatar person={{ name: "Sales", kind: "team", hue: "green" }} />
@@ -62,7 +62,7 @@ test("a team is a rounded-square tile with the team icon on its hue, never initi
   await expectNoA11yViolations(screen.container);
 });
 
-test("a project is the team's tile with the project icon, named only by the project's name", async () => {
+test("a project is the group's tile with the project icon, named only by the project's name", async () => {
   const screen = await render(
     <PersonAvatar
       person={{ name: "Tower B", kind: "project", hue: "orange" }}

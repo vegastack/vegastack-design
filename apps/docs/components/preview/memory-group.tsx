@@ -47,7 +47,7 @@ export function memoryGroupStates(): ReactNode {
       <MemoryGroup
         defaultOpen={false}
         data={{
-          memory: "Sales team",
+          memory: "Sales group",
           items: [
             {
               id: "m4",

@@ -22,10 +22,10 @@ import { RecordChip } from "@/components/ui/record-chip";
   render={
     <RecordChip
       icon={<Building2 />}
-      value={customer?.name}
-      placeholder="Add customer"
-      href={customer ? `/customers/${customer.id}` : undefined}
-      linkLabel={`Open ${customer?.name}`}
+      value={company?.name}
+      placeholder="Add company"
+      href={company ? `/companies/${company.id}` : undefined}
+      linkLabel={`Open ${company?.name}`}
       renderLink={(props) => <Link {...props} />}
     />
   }
@@ -41,9 +41,9 @@ trigger's `render` (Popover, DropdownMenu, Combobox).
 
 ## Examples
 
-### Customer and project
+### Company and project
 
-A customer chip, and a project chip that appears once a customer is set. An empty chip has a dashed
+A company chip, and a project chip that appears once a company is set. An empty chip has a dashed
 border and the placeholder; a set chip adds the ↗ link to the record.
 
 <ComponentPreview name="recordChip" file="components/preview/record-chip.tsx" />
@@ -91,7 +91,7 @@ give it the standard tint, and a ▾ fades in at the end. The ▾ stays visible 
 - **Due dates:** pass a `DueLabel` as the value. It keeps its overdue colour.
 - **Empty:** the same empty pill as the default variant — a dashed `rounded-chip` border around the
   muted placeholder, such as "Set due date" — inside the same 24px box, so every unset property
-  (status, priority, assignee, due date, customer, project) reads the same way.
+  (status, priority, assignee, due date, company, project) reads the same way.
 
 In a `PropertyValue`, the chip's 6px padding and its 24px height hang outside the cell — the same
 compact box as an inline `EditableCell` there. Its text
@@ -150,7 +150,7 @@ import {
   </SplitChipButton>
   <SplitChipSeparator />
   <Link
-    href="/customers/acme"
+    href="/companies/acme"
     aria-label="Open Acme"
     className={splitChipIconActionClassName}
   >
@@ -179,7 +179,7 @@ border. For a picker's static actions (_Unassign_, _Clear_), end the `Command` l
 ## Accessibility
 
 - The picker is a `button`; the trigger it is rendered into adds `aria-expanded` and
-  `aria-haspopup`. Give it an `aria-label` such as "Customer: Acme" when the icon is the only thing
+  `aria-haspopup`. Give it an `aria-label` such as "Company: Acme" when the icon is the only thing
   that says which kind of record it is.
 - The ↗ link is a separate tab stop named by `linkLabel` ("Open Acme").
 
@@ -188,6 +188,6 @@ border. For a picker's static actions (_Unassign_, _Clear_), end the `Command` l
 ## Do / Don't
 
 <DoDont
-  do="Use RecordChip in a record's header to link it to its customer or project, with a jump to that record."
+  do="Use RecordChip in a record's header to link it to its company or project, with a jump to that record."
   dont="Use it for free-form tags (Chip), inside a form with a visible label (Combobox, Select), or as a bordered chip for a property value (use the ghost variant)."
 />

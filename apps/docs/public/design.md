@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 66061
-      sha256: "c509d6fcd2af9bb0a0badc034d26474e40fb01c8f68c6e2e2f13d9bbda96041b"
+      bytes: 66062
+      sha256: "2ae4839c7a8699a1b1c87799a992fa55f295fedbf7c7096f918240c73de7840a"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 33196
@@ -247,7 +247,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.577 0.245 27.325)"
@@ -1106,7 +1106,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.704 0.191 22.216)"
@@ -2097,7 +2097,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   `border border-sidebar-border` (MK, 23-09-2026). Avatar's `ring-2 ring-background` is a stacking
   gap, not an outline, and stays. `design-lint`'s `no-surface-ring` keeps the ring from returning.
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
-  what something is before any label: a circle is a person, a rounded square a team or workspace,
+  what something is before any label: a circle is a person, a rounded square a group or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
   three, in six size steps (`2xs` 16px to `xl` 64px) whose initials, icons (about 60% of the
   shape) and faces scale with the step, so an avatar is never resized with a `className`. An
@@ -2327,7 +2327,7 @@ and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` 
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
 task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
-diagram, a request) — and it is `ThreadBlock` (which replaces `ChatCard`): `bg-chat-card`,
+diagram, a request) — and it is `ThreadBlock`: `bg-chat-card`,
 `border-chat-hairline`, `rounded-card`, `p-4` (`p-3` under 640px), no shadow; the app's icon, the
 title, an outlined kind badge and "Made by" the agent in the header, the actions in a row at the
 right, and once answered one muted settled line with a check or a cross. Work, memory saves,
@@ -2344,20 +2344,19 @@ into a `RequestLine` with no Undo, Revoke or expiry. Outside a thread — the In
 a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
 and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
-one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
+one primary. A send or delete shows
 its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
-`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and teams read as
+`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and groups read as
 one family: one link, tags on the name line, the people, and one secondary action. What waits on
 one person is a `ForYouCard`, laid out for the 26rem Inbox panel first: it names the kind of ask,
 says what happens if nobody answers, and draws the source's options by the server's kinds, the
 preferred one secondary. A card whose source the person can no longer see shows one line and
 nothing of the source. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
-log does (`RunTimeline`), with one live bolt for the run, never one per row; a delegate is a
-`DelegateRow` in a member row's anatomy, and cover is said once, as a `CoverageBanner`.
+log does (`RunTimeline`), with one live bolt for the run, never one per row.
 
 **The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
 a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a

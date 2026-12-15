@@ -408,15 +408,15 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and kee
         compact
         backLabel={(parent) => `Up to ${parent}`}
         steps={[
-          { label: "Customers", href: "#customers" },
+          { label: "Companies", href: "#companies" },
           { label: "Acme Lighting Private Limited" },
           { label: "Site visit" },
         ]}
       />
     </div>,
   );
-  const back = screen.getByRole("link", { name: "Up to Customers" });
-  await expect.element(back).toHaveAttribute("href", "#customers");
+  const back = screen.getByRole("link", { name: "Up to Companies" });
+  await expect.element(back).toHaveAttribute("href", "#companies");
   // Never cut to nothing: ‹ and the start of the name stay.
   expect(back.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(
     64,

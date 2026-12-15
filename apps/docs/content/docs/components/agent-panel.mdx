@@ -17,9 +17,7 @@ preview: agentPanel
 
 ```tsx
 import {
-  AgentChip,
   AgentPanel,
-  AgentSlot,
   AgentStateBadge,
   AgentStateRing,
   mostUrgentAgentState,
@@ -30,7 +28,7 @@ import {
   state="working"
   startedAt={run.startedAt}
   progress={run.lastNote}
-  instructions={delegation.instructions}
+  instructions={work.instructions}
   onInstructionsChange={canSteer ? saveInstructions : undefined}
   latest={events}
   showLatest={!pageHasActivity}
@@ -42,17 +40,16 @@ import {
   }))}
   runsLayout={pageHasActivity ? "line" : "list"}
   onOpenAgent={openAgent}
-  onChangeAgent={canSteer ? openDelegate : undefined}
+  onChangeAgent={canSteer ? openAgentPicker : undefined}
   onStop={canSteer ? stop : undefined}
   onRemove={canRemove ? remove : undefined}
 />;
 ```
 
-The panel is presentational: the host owns the delegation and passes its state, its data and the
-callbacks. **The callbacks decide what shows**: pass `onReply`, `onInstructionsChange` and `onStop`
-only to the person who delegated, `onRemove` to them and to admins, and `onReconnect` to the
-agent's owner. With no agent there is no state and nothing to render — the Delegate slot carries the
-empty state.
+The panel is presentational: the host owns the agent on the record and passes its state, its data
+and the callbacks. **The callbacks decide what shows**: pass `onReply`, `onInstructionsChange` and
+`onStop` only to the person who added the agent, `onRemove` to them and to admins, and
+`onReconnect` to the agent's owner. With no agent there is no state and nothing to render.
 
 An agent on a record is in one of **four states**, and nothing else: **Queued** (◷, muted: it waits
 its turn), **Working** (the bolt loader, `TextSpinner variant="working"`, in the text colour),
@@ -75,7 +72,7 @@ while — the design system holds no provider's vocabulary), `working` (`started
 the host gives, the first of: a question (`question`, `choices`, `onAnswer`), an approval
 (`approval`, `onApprove` and `onDecline`, or `onReview`), a failure (`error`, `onRetry`), a missing
 access (`blockedReason`, `onReconnect` or `onGiveAccess`), a pause (`pausedReason`, `onResume`) or a
-stop (`stoppedBy`, `finishedAt`, `changeCount`, `onDelegateAgain`); the reason is its sentence and
+stop (`stoppedBy`, `finishedAt`, `changeCount`); the reason is its sentence and
 its action, under the one word Needs you. A Done card, or a failed or stopped one, whose agent was
 disconnected since takes `disconnected` and adds it to its sentence (with Reconnect when
 `onReconnect` is set and there is no other action). `reasonHelp` (a Learn more link) follows a
@@ -88,10 +85,9 @@ pause's, a failure's or a missing access's reason, outside a failure's quotes. `
 
 Placement follows one rule: **the rail card on a record page** (`variant="card"`, directly under
 Properties — above it while it needs you, `data-attention`), **the section in a peek**
-(`variant="section"`), **the pill in a peek's pill row and a phone's facts row** (`AgentChip`),
-**the one-line Delegate property** (`AgentSlot`) and **the state mark or ring in lists and boards**
-(`AgentStateBadge`, `AgentStateRing`). An agent's name, and the card behind it, is
-[`AgentName`](/docs/components/person-hover-card#agent-names) anywhere it appears. Choosing an agent is the `DelegatePopover`; an agent's edit to a document
+(`variant="section"`) and **the state mark or ring in lists and boards** (`AgentStateBadge`,
+`AgentStateRing`). An agent's name, and the card behind it, is
+[`AgentName`](/docs/components/person-hover-card#agent-names) anywhere it appears. A record's agents are listed with [`ContributorRow`](/docs/components/contributor-row); an agent's edit to a document
 is the `AgentEditBanner`. Every string comes in through `labels` and `stateLabels`, with the English
 defaults shown here.
 
@@ -109,8 +105,7 @@ The same card in each of the four states: Queued with Stop, and with the host's 
 (and a long name that truncates); Working with its progress; Needs you with each reason it can
 carry — a question with one-tap answers and Reply…, an approval with Approve and Decline (or Review
 when it is decided elsewhere), a failure with Retry, a missing access with Reconnect for the owner
-or Give access for a viewer who can share, a pause with Resume, a stop with what stays and Delegate
-again; and Done with its date, run time, closing message and Mark task done — and a Done card whose
+or Give access for a viewer who can share, a pause with Resume, a stop with what stays; and Done with its date, run time, closing message and Mark task done — and a Done card whose
 agent has since been disconnected, with Reconnect. Only a question or an approval sits on the chat
 card surface. A run's Undo shows disabled with its reason when the run can't be undone. Only Needs
 you rings the avatar (`AgentStateRing`) and lifts the card (`data-attention`).
@@ -130,12 +125,9 @@ quick action. It opens unless it is Done. Stop sits on the header, so it stays i
   file="components/preview/agent-panel.tsx"
 />
 
-### Slot, chip, badge and ring
+### Badge and ring
 
-`AgentSlot` is the Delegate property's value on one line — the agent's name truncates, its state
-word never does — with the ghost "Delegate to an agent…" when empty and the muted reason when the
-viewer can't delegate. `AgentChip` is the same as a pill; `AgentStateBadge` the state as icon and
-word; `AgentStateRing` rings an avatar amber while it needs you, and no other state rings,
+`AgentStateBadge` is the state as icon and word; `AgentStateRing` rings an avatar amber while it needs you, and no other state rings,
 and with `glyph` badges the "!" on the avatar's corner where no word sits beside it (a
 grid's narrow name cell), so the state is never told by colour alone.
 The agent's card — its face, name, what it does, its Maintainers and Open agent — is `AgentCard`
@@ -143,7 +135,7 @@ in [`person-hover-card`](/docs/components/person-hover-card#the-agent-card); put
 state, its latest step) in the card's children.
 
 <ComponentPreview
-  name="agentPanelSlot"
+  name="agentPanelMarks"
   file="components/preview/agent-panel.tsx"
 />
 
@@ -166,20 +158,6 @@ state, its latest step) in the card's children.
 <ApiTable
   path="../../packages/ui/registry/ui/agent-panel.tsx"
   name="AgentPanelEvent"
-/>
-
-### AgentSlot
-
-<ApiTable
-  path="../../packages/ui/registry/ui/agent-panel.tsx"
-  name="AgentSlotProps"
-/>
-
-### AgentChip
-
-<ApiTable
-  path="../../packages/ui/registry/ui/agent-panel.tsx"
-  name="AgentChipProps"
 />
 
 ### AgentStateBadge
@@ -221,10 +199,10 @@ state, its latest step) in the card's children.
 
 <DoDont
   do="Pass only the callbacks the viewer may use, and let the card's state say what the agent needs next — answer, approve, retry, reconnect."
-  dont="Squeeze a delegation into the Assignee cell, or show a finished card as Needs you because its agent was disconnected since."
+  dont="Squeeze an agent into the Assignee cell, or show a finished card as Needs you because its agent was disconnected since."
 />
 
 <DoDont
-  do="Keep the Delegate property on one line with AgentSlot and the conversation in the card."
+  do="Keep the agent's conversation in the card."
   dont="Repeat the agent's messages in the property row or hide its question deep in the activity feed."
 />

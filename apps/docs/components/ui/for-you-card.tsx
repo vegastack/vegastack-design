@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-eIwB9ZZQXOavpnfta9WI2rNU2lEQMnn3pdGudvMbpvE=
+// @vegastack for-you-card@0.166.1 sha256-k98DolynVlBApfraTQwkFYTPun692+PyA41zr2npWAY=
 
 "use client";
 
@@ -53,7 +53,7 @@ import {
  * secondary and nothing on the card is ever a filled primary. Laid out for the 26rem Inbox panel
  * first (one column, facts and buttons wrap) and the phone's /inbox. Settled, it reads as its
  * outcome; withdrawn because access was lost, it shows nothing of the source at all. Inside an
- * `Inbox` it is that list's row (`useInboxRow`, the same behaviour as `InboxItem`): J / K reach it by
+ * `Inbox` it is that list's row (`useInboxRow`, the same behaviour as `InboxRow`): J / K reach it by
  * its `value`, the Inbox's active row selects it, and its ⋯ menu carries the row's `menu` (Archive,
  * Mark read) beside Snooze, opened by a long press on touch.
  * ----------------------------------------------------------------------------------------------*/
@@ -139,7 +139,7 @@ export interface ForYouCardProps {
    * @default "not_needed"
    */
   withdrawnReason?: "not_needed" | "access_lost";
-  /** The verb's body: an inline `AskCard`, a draft, a suggestion's preview. @default undefined */
+  /** The verb's body: an inline `ThreadRequestCard`, a draft, a suggestion's preview. @default undefined */
   children?: React.ReactNode;
   /** A `fields` card's source body; `question_form` renders `AgentQuestionForm`. @default undefined */
   sourceBody?: ForYouSourceBody;
@@ -185,7 +185,7 @@ export interface ForYouCardProps {
    */
   value?: string;
   /**
-   * Unread: a 6px dot before the deadline and an sr-only "Unread", as an `InboxItem` shows it.
+   * Unread: a 6px dot before the deadline and an sr-only "Unread", as an `InboxRow` shows it.
    * @default false
    */
   unread?: boolean;
@@ -550,7 +550,7 @@ export function ForYouCard({
   const selected = row.inInbox ? row.active : selectedProp;
   const root = cn(
     compact
-      ? // The calm row: an InboxItem's shape (LAY-20), no box of its own.
+      ? // The calm row: an InboxRow's shape (LAY-20), no box of its own.
         "flex min-w-0 flex-col gap-3 rounded-item px-3 py-3 text-sm text-foreground"
       : "flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-3 text-sm text-card-foreground",
     // In an Inbox the row's start bar marks the active card: a fill would sink its options.
@@ -580,7 +580,7 @@ export function ForYouCard({
         data-unread={unread || undefined}
         className={cn(
           compact
-            ? // As an InboxItem: the row's tint on hover and the selected step when active.
+            ? // As an InboxRow: the row's tint on hover and the selected step when active.
               "relative scroll-mt-10 rounded-item transition-colors state-layer data-active:bg-state-selected"
             : "relative my-1 scroll-mt-10 rounded-card",
           // The Inbox's active row: the rows' 2px start bar.

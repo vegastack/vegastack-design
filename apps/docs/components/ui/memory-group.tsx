@@ -1,4 +1,4 @@
-// @vegastack memory-group@0.166.1 sha256-4WfwA78x4dG7K4Pay97zSfiwb8MD3n85DUAXeVlTQ6k=
+// @vegastack memory-group@0.166.1 sha256-sLJ/PTl4kNE+sYjxxzlCm4vA8i4akksl758RyY6rt5s=
 
 "use client";
 
@@ -11,7 +11,7 @@ import { ChatGroup } from "@/components/ui/thread-block-rows";
 
 /** What one turn remembered, as the chat contract carries it (the `data-memory` part). */
 export type MemoryGroupData = {
-  /** The memory the notes went to ("Personal memory", "Sales team"). */
+  /** The memory the notes went to ("Personal memory", "Sales group"). */
   memory: string;
   /** The notes, each with whether it can still be undone or edited. */
   items: { id: string; text: string; undoable: boolean; editable: boolean }[];

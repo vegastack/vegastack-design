@@ -87,7 +87,7 @@ function Details() {
       </PropertySection>
       <PropertySection title="Notes">
         <PropertyClamp>
-          The customer wants the retrofit quote split into two phases, with the
+          The company wants the retrofit quote split into two phases, with the
           first phase covering the compressors only. Finance needs the revised
           numbers before the Thursday review, and the site team asked for a
           walkthrough the week after.

@@ -223,8 +223,8 @@ test("no a11y violations — an avatar group as the media", async () => {
         <EmptyMedia>
           <img src="/preview/avatar-1.svg" alt="Ada Lovelace" />
         </EmptyMedia>
-        <EmptyTitle>No Team Members</EmptyTitle>
-        <EmptyDescription>Invite your team to collaborate.</EmptyDescription>
+        <EmptyTitle>No Group Members</EmptyTitle>
+        <EmptyDescription>Invite your group to collaborate.</EmptyDescription>
       </EmptyHeader>
     </Empty>,
   );

@@ -26,7 +26,7 @@ export function listErrorDescription(): ReactNode {
   return (
     <Wrapper>
       <ListError
-        title="Couldn’t load the customers."
+        title="Couldn’t load the companies."
         description="Check your connection, then try again."
         onRetry={() => {}}
       />

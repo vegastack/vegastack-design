@@ -352,7 +352,7 @@ test("Header and Footer: the header holds the start edge while the footer follow
         <MessageContent>
           <MessageHeader>Me</MessageHeader>
           <Bubble>
-            <BubbleContent>Send the report to the team.</BubbleContent>
+            <BubbleContent>Send the report to the group.</BubbleContent>
           </Bubble>
           <MessageFooter>Read</MessageFooter>
         </MessageContent>
@@ -516,7 +516,7 @@ test("no a11y violations — a row with a header and a footer", async () => {
       <MessageContent>
         <MessageHeader>Olivia</MessageHeader>
         <Bubble>
-          <BubbleContent>Send the report to the team.</BubbleContent>
+          <BubbleContent>Send the report to the group.</BubbleContent>
         </Bubble>
         <MessageFooter>Read yesterday</MessageFooter>
       </MessageContent>

@@ -510,14 +510,14 @@ test("multiple picks several values and the trigger reads them (DS-38)", async (
 
 test("groupBy renders headings (DS-38)", async () => {
   const screen = await render(
-    <Picker groupBy={(p: Project) => (p.id === "atlas" ? "Mine" : "Team")} />,
+    <Picker groupBy={(p: Project) => (p.id === "atlas" ? "Mine" : "Group")} />,
   );
   await screen.getByRole("combobox").click();
   await expect
     .element(screen.getByRole("group", { name: "Mine" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("group", { name: "Team" }))
+    .element(screen.getByRole("group", { name: "Group" }))
     .toBeInTheDocument();
 });
 
@@ -850,10 +850,10 @@ test("renderTrigger replaces the trigger with the host's element and keeps the p
         onValueChange={setValue}
         itemToKey={(i) => i.id}
         itemToStringLabel={(i) => i.name}
-        aria-label="Customer"
+        aria-label="Company"
         renderTrigger={(selected) => (
           <Button variant="ghost" size="sm" data-testid="chip">
-            {selected[0]?.name ?? "No customer"}
+            {selected[0]?.name ?? "No company"}
           </Button>
         )}
       />

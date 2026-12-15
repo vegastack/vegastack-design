@@ -1,4 +1,4 @@
-// @vegastack settings-01@0.166.1 sha256-UV+XR0qYBQWAYKio8aoY4JeXUtz9rmGQFPiKR8DpHd0=
+// @vegastack settings-01@0.166.1 sha256-hid8Id7LzSqgjrKdYSf2dneXe02p9OoOBxzKQdnv36g=
 
 "use client";
 
@@ -71,7 +71,7 @@ export default function Page() {
     <ShellPage size="prose">
       <PageHeader
         title="Settings"
-        description="Workspace preferences for everyone on the Acme team. Changes save as you go."
+        description="Workspace preferences for everyone in the Acme workspace. Changes save as you go."
       />
 
       <SettingsSection

@@ -963,12 +963,11 @@ test("an agent actor reads agent-first, for its owner, with no label; the agent 
       <ActivityFeedItem>
         <ActivityEvent
           actor={priya}
-          icon={<ActivityKindIcon kind="delegated" />}
+          icon={<ActivityKindIcon kind="contributor-added" />}
           date={NOW - HOUR}
           now={NOW}
         >
-          delegated this to{" "}
-          <ActivityValue>Claude Code, for Manoj</ActivityValue>
+          added <ActivityValue>Claude Code, for Manoj</ActivityValue>
         </ActivityEvent>
       </ActivityFeedItem>
       <ActivityFeedItem>

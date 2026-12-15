@@ -1,30 +1,19 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  CalendarDays,
-  FileText,
-  KeyRound,
-  Package,
-  SquareCheck,
-  TriangleAlert,
-  UserRoundCheck,
-} from "lucide-react";
+import { CalendarDays, CheckCheck, FileText, SquareCheck } from "lucide-react";
 import {
   Inbox,
-  InboxEmphasis,
   InboxEmpty,
   InboxFilters,
   InboxGroup,
-  InboxItem,
-  InboxMarkAllRead,
+  InboxHeaderAction,
   InboxList,
   InboxMenuAction,
   InboxRow,
   InboxSkeleton,
   InboxUpdateGroup,
   InboxUpdateLine,
-  type InboxItemAction,
   type InboxLabel,
 } from "@/components/ui/inbox";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -41,44 +30,33 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-const SANJAY = { name: "Sanjay Desai", hue: "blue" as const };
-const ARJUN = { name: "Arjun Mehta", hue: "green" as const };
-const ASHA = { name: "Asha Kumar", hue: "orange" as const };
-
-/** The row ⋯ menu the host supplies. */
-const rowMenu = (
-  <>
-    <DropdownMenuItem>Done</DropdownMenuItem>
-    <DropdownMenuItem>Mark unread</DropdownMenuItem>
-    <DropdownMenuItem>Unwatch</DropdownMenuItem>
-    <DropdownMenuItem>Mute this type</DropdownMenuItem>
-  </>
-);
-
 /**
- * The full panel: For you · Updates · Done, a record's updates grouped
- * into one row, a pending access request with Allow / Decline, an answered one, and J / K walking
- * the rows (the active row is the one a peek would show).
+ * The full panel: For you · Updates · Done, Mark all read and the ⋯ menu in the header, today's
+ * rows, and J / K walking the rows (the active row is the one a peek would show).
  */
 export function inbox(): ReactNode {
   const [tab, setTab] = useState("for-you");
   const [read, setRead] = useState<Record<string, boolean>>({});
-  const [active, setActive] = useState<string | null>("task-39");
-  const [request, setRequest] = useState<"pending" | "answered">("pending");
-  const [allow, setAllow] = useState<InboxItemAction["state"]>("idle");
-  const unread = (id: string) => !read[id];
-  const toggle = (id: string) => () => setRead((r) => ({ ...r, [id]: !r[id] }));
-  const unreadCount = ["task-39", "access-qa", "notes"].filter(unread).length;
+  const [active, setActive] = useState<string | null>("answer");
+  const rows = CALM_ROWS.slice(0, 4).map((row) => ({
+    ...row,
+    unread: row.unread && !read[row.value],
+  }));
+  const unreadCount = rows.filter((row) => row.unread).length;
   return (
     <Frame>
       <Inbox
         onClose={() => {}}
         actions={
           <>
-            <InboxMarkAllRead
+            <InboxHeaderAction
+              label="Mark all read"
+              icon={<CheckCheck />}
               disabled={unreadCount === 0}
               onClick={() =>
-                setRead({ "task-39": true, "access-qa": true, notes: true })
+                setRead(
+                  Object.fromEntries(rows.map((row) => [row.value, true])),
+                )
               }
             />
             <InboxMenuAction>
@@ -91,7 +69,7 @@ export function inbox(): ReactNode {
             value={tab}
             onValueChange={setTab}
             tabs={[
-              { value: "for-you", label: "For you", count: 2 },
+              { value: "for-you", label: "For you", count: unreadCount },
               { value: "updates", label: "Updates" },
               { value: "done", label: "Done" },
             ]}
@@ -104,202 +82,9 @@ export function inbox(): ReactNode {
         hasMore={false}
       >
         <InboxGroup label="Today">
-          <InboxItem
-            value="task-39"
-            unread={unread("task-39")}
-            icon={<SquareCheck />}
-            title={<InboxEmphasis>#39 Agent link RCA test</InboxEmphasis>}
-            actors={[SANJAY, ARJUN]}
-            count={9}
-            events={[
-              {
-                id: "e3",
-                actor: SANJAY,
-                text: "commented: “Live comment 80821”",
-                time: NOW - 5 * MIN,
-              },
-              {
-                id: "e2",
-                actor: ARJUN,
-                text: "moved it to In review",
-                time: NOW - 12 * MIN,
-              },
-              {
-                id: "e1",
-                actor: SANJAY,
-                text: "renamed it",
-                time: NOW - 20 * MIN,
-              },
-            ]}
-            meta="Sanjay commented"
-            time={NOW - 5 * MIN}
-            href="#"
-            onToggleRead={toggle("task-39")}
-            menu={rowMenu}
-          />
-          <InboxItem
-            value="access-qa"
-            unread={unread("access-qa")}
-            avatar={ARJUN}
-            badge={<KeyRound />}
-            title={
-              <>
-                <InboxEmphasis>Arjun</InboxEmphasis> wants access to{" "}
-                <InboxEmphasis>QA plan</InboxEmphasis>
-              </>
-            }
-            meta="Page · Can edit"
-            time={NOW - 40 * MIN}
-            status={request}
-            answeredLabel="Granted by you · just now"
-            actions={[
-              {
-                label: "Allow",
-                variant: "primary",
-                state: allow,
-                onClick: () => {
-                  setAllow("loading");
-                  setTimeout(() => setRequest("answered"), 800);
-                },
-              },
-              { label: "Decline", onClick: () => setRequest("answered") },
-            ]}
-            onToggleRead={toggle("access-qa")}
-            menu={rowMenu}
-          />
-          <InboxItem
-            value="notes"
-            unread={unread("notes")}
-            icon={<FileText />}
-            title={
-              <>
-                Notes ready for{" "}
-                <InboxEmphasis>Lumen Build kickoff</InboxEmphasis>
-              </>
-            }
-            meta="Meeting · 4 action items"
-            time={NOW - 60 * MIN}
-            href="#"
-            onToggleRead={toggle("notes")}
-            menu={rowMenu}
-          />
-        </InboxGroup>
-        <InboxGroup label="Earlier">
-          <InboxItem
-            value="access-sales"
-            avatar={ASHA}
-            badge={<KeyRound />}
-            title={
-              <>
-                <InboxEmphasis>Asha</InboxEmphasis> wanted access to{" "}
-                <InboxEmphasis>Sales pipeline</InboxEmphasis>
-              </>
-            }
-            time={NOW - 5 * 24 * 60 * MIN}
-            status="answered"
-            answeredLabel="Granted by Sanjay · 5d"
-            href="#"
-            menu={rowMenu}
-          />
-          <InboxItem
-            value="failed"
-            icon={<TriangleAlert />}
-            destructive
-            title="Processing failed for Weekly sync"
-            meta="Meeting · Try uploading the recording again"
-            time={NOW - 30 * 60 * MIN}
-            href="#"
-            onToggleRead={() => {}}
-          />
-        </InboxGroup>
-      </Inbox>
-    </Frame>
-  );
-}
-
-/** One action on several records (a batch): each expanded line links to its own record. */
-export function inboxBatch(): ReactNode {
-  return (
-    <Frame>
-      <Inbox>
-        <InboxGroup label="Today">
-          <InboxItem
-            value="batch"
-            unread
-            avatar={{ name: "Neha Kapoor", hue: "pink" }}
-            badge={<SquareCheck />}
-            title={
-              <>
-                <InboxEmphasis>Neha Kapoor</InboxEmphasis> completed 3 tasks you
-                follow
-              </>
-            }
-            countLabel={(n) => `${n} tasks`}
-            defaultExpanded
-            events={[
-              { id: "a", text: "Fix driver", href: "/tasks/140" },
-              { id: "b", text: "Order samples", href: "/tasks/139" },
-              { id: "c", text: "Send quote", href: "/tasks/138" },
-            ]}
-            time={NOW - 4 * MIN}
-            menu={rowMenu}
-          />
-        </InboxGroup>
-      </Inbox>
-    </Frame>
-  );
-}
-
-/** One record's updates grouped into one row: stacked actors, "9 updates" expanding to the list. */
-export function inboxGrouped(): ReactNode {
-  return (
-    <Frame>
-      <Inbox>
-        <InboxGroup label="Today">
-          <InboxItem
-            value="task-39"
-            unread
-            icon={<SquareCheck />}
-            title={<InboxEmphasis>#39 Agent link RCA test</InboxEmphasis>}
-            actors={[SANJAY, ARJUN, ASHA, { name: "Kavya Nair" }]}
-            events={[
-              {
-                actor: SANJAY,
-                text: "commented: “Live comment 80821”",
-                time: NOW - 5 * MIN,
-              },
-              {
-                actor: ARJUN,
-                text: "moved it to In review",
-                time: NOW - 12 * MIN,
-              },
-              {
-                actor: ASHA,
-                text: "set the due date to Friday",
-                time: NOW - 30 * MIN,
-              },
-              { actor: SANJAY, text: "renamed it", time: NOW - 45 * MIN },
-            ]}
-            meta="Sanjay commented"
-            time={NOW - 5 * MIN}
-            href="#"
-            menu={rowMenu}
-          />
-          <InboxItem
-            value="assigned"
-            avatar={{ name: "Raj Patel", hue: "cyan" }}
-            badge={<UserRoundCheck />}
-            count={3}
-            countLabel={(n) => `${n} tasks`}
-            title={
-              <>
-                <InboxEmphasis>Raj</InboxEmphasis> assigned you tasks
-              </>
-            }
-            meta="Harbor Coffee · Customer"
-            time={NOW - 180 * MIN}
-            href="#"
-          />
+          {rows.map((row) => (
+            <InboxRow key={row.value} {...row} menu={calmMenu(row.label)} />
+          ))}
         </InboxGroup>
       </Inbox>
     </Frame>
@@ -312,18 +97,14 @@ export function inboxLoadingMore(): ReactNode {
     <Frame>
       <Inbox onLoadMore={() => {}} hasMore loadingMore>
         <InboxGroup label="Today">
-          <InboxItem
+          <InboxRow
+            value="assigned"
+            label="assigned"
+            kindLine="Assigned · Asha"
+            title="Send the Skyline delivery schedule"
+            at={at(NOW - 2 * MIN)}
             unread
-            avatar={ASHA}
-            title={
-              <>
-                <InboxEmphasis>Asha</InboxEmphasis> assigned you{" "}
-                <InboxEmphasis>Send Skyline delivery schedule</InboxEmphasis>
-              </>
-            }
-            meta="Skyline Tower B · Project"
-            time={NOW - 2 * MIN}
-            href="#"
+            avatar={{ name: "Asha Kumar" }}
           />
         </InboxGroup>
       </Inbox>
@@ -337,12 +118,14 @@ export function inboxLoadMoreError(): ReactNode {
     <Frame>
       <Inbox onLoadMore={() => {}} hasMore loadMoreError>
         <InboxGroup label="Yesterday">
-          <InboxItem
-            icon={<Package />}
+          <InboxRow
+            value="fyi"
+            label="fyi"
+            kindLine="FYI · Exports"
             title="Price list export finished"
-            meta="1,284 products"
-            time={NOW - 26 * 60 * MIN}
-            href="#"
+            why="1,284 products"
+            at={at(NOW - 26 * HOUR)}
+            unread={false}
           />
         </InboxGroup>
       </Inbox>
@@ -447,7 +230,7 @@ const CALM_ROWS: {
     label: "approve",
     kindLine: "Approve · Scout",
     title: "Discount of 14% for Northwind's spring order",
-    why: "Above the 10% limit for this customer",
+    why: "Above the 10% limit for this company",
     dueAt: at(TODAY + DAY + 17 * HOUR),
     unread: true,
     agent: { name: "Scout" },
@@ -732,7 +515,7 @@ export function inboxUpdateLines(): ReactNode {
         <InboxList aria-label="Northwind spring order">
           <InboxUpdateLine
             line="Scout set the due date to Fri 18 Dec"
-            why="The customer asked for it in their last email"
+            why="The company asked for it in their last email"
             at={NOW - 12 * MIN}
             agent={{ name: "Scout" }}
             unread

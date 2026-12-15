@@ -41,7 +41,7 @@ const MEMBERS: MemberListMember[] = [
   },
   {
     id: "t1",
-    person: { name: "Product team", kind: "team", hue: "cyan" },
+    person: { name: "Product group", kind: "team", hue: "cyan" },
     description: "2 people",
     role: "edit",
   },
@@ -99,7 +99,7 @@ test("member-list rows: avatar, name, (you) and a sub line, the role as a chip m
     expect(document.querySelector("[data-base-ui-inert]")).toBeNull(),
   );
 
-  await screen.getByRole("button", { name: "More for Product team" }).click();
+  await screen.getByRole("button", { name: "More for Product group" }).click();
   await expectNoA11yViolations(document.body, ["color-contrast"]);
   await screen.getByRole("menuitem", { name: "Remove" }).click();
   expect(onRemove).toHaveBeenCalledWith("t1");

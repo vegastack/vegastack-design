@@ -59,10 +59,10 @@ test("layout and mode switch together at the boundary, and panels keep their sta
 
   // A state inside a panel, and the panel node itself, must survive the switch.
   const first = screen.getByRole("checkbox", {
-    name: "Send the regional teams the event numbers",
+    name: "Send the regional offices the event numbers",
   });
   // Unstyled, the checkbox span has no box to click; its bound label toggles it, as a pointer would.
-  await screen.getByText("Send the regional teams the event numbers").click();
+  await screen.getByText("Send the regional offices the event numbers").click();
   await expect.element(first).toBeChecked();
   const before = [...panels()];
 
@@ -80,7 +80,7 @@ test("layout and mode switch together at the boundary, and panels keep their sta
   await expect
     .element(
       screen.getByRole("checkbox", {
-        name: "Send the regional teams the event numbers",
+        name: "Send the regional offices the event numbers",
       }),
     )
     .toBeChecked();

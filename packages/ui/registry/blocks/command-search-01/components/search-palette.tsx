@@ -1,4 +1,4 @@
-// @vegastack command-search-01@0.166.1 sha256-E95Si3C1d419ffrjJBWXZIWv4yO6X23EkAuPvCohVHE=
+// @vegastack command-search-01@0.166.1 sha256-zI2JXuXndy1/WTzQCRIofzWMB6MYrDYpHZhz3IorBX8=
 
 "use client";
 
@@ -44,7 +44,7 @@ export interface SearchResult {
     | "product"
     | "family"
     | "accessory"
-    | "customer"
+    | "company"
     | "project"
     | "attribute"
     | "page";
@@ -70,7 +70,7 @@ export const SCOPES = [
   { value: "products", label: "Products" },
   { value: "families", label: "Families" },
   { value: "accessories", label: "Accessories" },
-  { value: "customers", label: "Customers" },
+  { value: "companies", label: "Companies" },
   { value: "projects", label: "Projects" },
   { value: "attributes", label: "Attributes" },
   { value: "pages", label: "Pages" },
@@ -82,7 +82,7 @@ const GROUPS: { type: SearchResult["type"]; heading: string }[] = [
   { type: "product", heading: "Products" },
   { type: "family", heading: "Families" },
   { type: "accessory", heading: "Accessories" },
-  { type: "customer", heading: "Customers" },
+  { type: "company", heading: "Companies" },
   { type: "project", heading: "Projects" },
   { type: "attribute", heading: "Attributes" },
   { type: "page", heading: "Pages" },
@@ -94,7 +94,7 @@ const ICONS: Record<SearchResult["type"], React.ElementType> = {
   product: Box,
   family: Layers,
   accessory: Puzzle,
-  customer: UsersRound,
+  company: UsersRound,
   project: FolderKanban,
   attribute: SlidersHorizontal,
   page: FileText,
@@ -295,7 +295,7 @@ export function SearchPalette({
       open={open}
       onOpenChange={setOpen}
       title="Search"
-      description="Search meetings, tasks, products, families, accessories, customers, projects, attributes and pages"
+      description="Search meetings, tasks, products, families, accessories, companies, projects, attributes and pages"
       pending={status === "loading"}
       resultsLabel={silentResultsLabel}
       value={selected}

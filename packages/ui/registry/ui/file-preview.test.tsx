@@ -238,7 +238,7 @@ test("madeBy names the agent after the file's size, as FileCard does", async () 
 test("at 320px a long agent name truncates instead of pushing Download out of the card", async () => {
   const agent = {
     id: null,
-    name: "Customer Success Operations Assistant",
+    name: "Client Success Operations Assistant",
     face: null,
     status: "active" as const,
   };

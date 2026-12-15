@@ -27,7 +27,7 @@ const TEXTS = [
   "Good. What drove the savings on events?",
   "We moved two conferences online, which cut travel.",
   "Can we carry that into next quarter?",
-  "Probably, if the regional teams agree.",
+  "Probably, if the regional offices agree.",
 ];
 
 /** `count` segments, starting at 0, 12, 35, 58, … seconds; speakers alternate. */

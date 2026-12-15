@@ -22,7 +22,7 @@ const SCOPES: CommandSearchScope[] = [
   { value: "files", label: "Files" },
   { value: "tasks", label: "Tasks" },
   { value: "meetings", label: "Meetings" },
-  { value: "customers", label: "Customers" },
+  { value: "companies", label: "Companies" },
   { value: "products", label: "Products" },
 ];
 
@@ -107,7 +107,7 @@ test("More lists the overflow scopes and Include archived; a picked scope names 
   );
   q("command-search-more")!.click();
   await expect
-    .element(screen.getByRole("menuitemradio", { name: "Customers" }))
+    .element(screen.getByRole("menuitemradio", { name: "Companies" }))
     .toBeInTheDocument();
   await expect
     .element(screen.getByRole("menuitemcheckbox", { name: "Include archived" }))

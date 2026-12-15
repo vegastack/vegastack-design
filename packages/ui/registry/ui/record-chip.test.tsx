@@ -12,26 +12,26 @@ test("the picker is a button and a linked value adds the open link", async () =>
     <RecordChip
       icon={<Building2 />}
       value="Acme"
-      href="/customers/acme"
+      href="/companies/acme"
       linkLabel="Open Acme"
-      aria-label="Customer: Acme"
+      aria-label="Company: Acme"
       onClick={onClick}
     />,
   );
-  await screen.getByRole("button", { name: "Customer: Acme" }).click();
+  await screen.getByRole("button", { name: "Company: Acme" }).click();
   expect(onClick).toHaveBeenCalledOnce();
   await expect
     .element(screen.getByRole("link", { name: "Open Acme" }))
-    .toHaveAttribute("href", "/customers/acme");
+    .toHaveAttribute("href", "/companies/acme");
   await expectNoA11yViolations(screen.container);
 });
 
 test("an empty chip shows the placeholder and no link", async () => {
   const screen = await render(
-    <RecordChip placeholder="Add customer" href="/customers" />,
+    <RecordChip placeholder="Add company" href="/companies" />,
   );
   await expect
-    .element(screen.getByRole("button", { name: "Add customer" }))
+    .element(screen.getByRole("button", { name: "Add company" }))
     .toBeVisible();
   expect(screen.container.querySelector("a")).toBeNull();
 });

@@ -69,7 +69,7 @@ test("Move… opens the Move dialog with a folders-only tree", async () => {
   await expect.element(dialog).toBeVisible();
   const picker = dialog.getByRole("navigation", { name: "Folders" });
   await expect.element(picker.getByText("Product specs")).toBeVisible();
-  expect(picker.element().textContent).not.toContain("Team handbook");
+  expect(picker.element().textContent).not.toContain("Staff handbook");
   await expectNoA11yViolations(document.body, ["color-contrast"]);
 });
 

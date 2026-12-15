@@ -75,7 +75,7 @@ export function personHoverCardCard(): ReactNode {
   return (
     <Wrapper>
       <div className="flex w-72 flex-col gap-4">
-        <PersonCard person={PEOPLE[0]!} />
+        <PersonCard person={PEOPLE[0]!} streak={25} />
         <PersonCard person={PEOPLE[3]!} />
         <PersonCard person={PEOPLE[1]!} layout="row" />
       </div>

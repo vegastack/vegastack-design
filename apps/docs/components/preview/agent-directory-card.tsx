@@ -90,7 +90,7 @@ export function agentDirectoryCard(): ReactNode {
         job="Checks expense claims against the travel policy and flags what needs a receipt."
         examples={["Check this week's claims", "Which claims lack a receipt?"]}
         onExample={() => undefined}
-        place="Workspace · Finance team"
+        place="Workspace · Finance group"
         apps={APPS.slice(0, 3)}
         verified={{ by: "Asha", at: "12 Nov", version: 4 }}
         chat={{ href: "#" }}
@@ -129,7 +129,7 @@ export function agentDirectoryCardStates(): ReactNode {
         name="Invoice reminders"
         href="#"
         avatar={agentAvatar("Invoice reminders")}
-        job="Reminds customers about invoices past their due date."
+        job="Reminds clients about invoices past their due date."
         place="Workspace"
         status="paused"
         examples={["Who is overdue?"]}
@@ -156,7 +156,7 @@ export function agentDirectoryCardRow(): ReactNode {
             />
           }
           job="Checks expense claims against the travel policy."
-          place="Workspace · Finance team"
+          place="Workspace · Finance group"
           apps={APPS.slice(0, 2)}
           verified={{ by: "Asha", at: "12 Nov", version: 4 }}
           chat={{ href: "#" }}
@@ -173,7 +173,7 @@ export function agentDirectoryCardRow(): ReactNode {
               size="sm"
             />
           }
-          job="Reminds customers about invoices past their due date."
+          job="Reminds clients about invoices past their due date."
           place="Workspace"
           status="paused"
           chat={{ href: "#" }}
@@ -198,7 +198,7 @@ export function agentDirectoryCardNarrow(): ReactNode {
             "Which claims lack a receipt from last month's trip?",
           ]}
           onExample={() => undefined}
-          place="Workspace · Finance team"
+          place="Workspace · Finance group"
           apps={APPS}
           verified={{ by: "Asha", at: "12 Nov", version: 4 }}
           chat={{ href: "#" }}

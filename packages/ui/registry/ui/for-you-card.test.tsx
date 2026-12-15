@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
 import { DropdownMenuItem } from "./dropdown-menu";
-import { Inbox, InboxGroup, InboxItem } from "./inbox";
+import { Inbox, InboxGroup, InboxRow } from "./inbox";
 import {
   ForYouCard,
   ForYouCardSkeleton,
@@ -328,7 +328,14 @@ test("in an Inbox the card is its row: J / K reach it, the active row selects it
   const screen = await render(
     <Inbox onActiveChange={onActiveChange}>
       <InboxGroup label="For you">
-        <InboxItem value="n1" title="First" href="#first" />
+        <InboxRow
+          value="n1"
+          label="fyi"
+          kindLine="FYI · Asha"
+          title="First"
+          unread={false}
+          onOpen={() => {}}
+        />
         <ForYouCard {...base} value="c1" unread menu={archive} />
         <ForYouCard
           {...base}
@@ -340,7 +347,7 @@ test("in an Inbox the card is its row: J / K reach it, the active row selects it
       </InboxGroup>
     </Inbox>,
   );
-  const first = screen.getByRole("link", { name: "First" });
+  const first = screen.getByRole("button", { name: "FYI · Asha, First" });
   (first.element() as HTMLElement).focus();
   await userEvent.keyboard("jj");
   expect(onActiveChange).toHaveBeenLastCalledWith("c1");
@@ -392,7 +399,14 @@ test("in an Inbox that opens rows, a card withdrawn for lost access is still rea
   const screen = await render(
     <Inbox onOpen={onOpen}>
       <InboxGroup label="For you">
-        <InboxItem value="n1" title="First" href="#first" />
+        <InboxRow
+          value="n1"
+          label="fyi"
+          kindLine="FYI · Asha"
+          title="First"
+          unread={false}
+          onOpen={() => {}}
+        />
         <ForYouCard
           {...base}
           value="c1"
@@ -403,7 +417,9 @@ test("in an Inbox that opens rows, a card withdrawn for lost access is still rea
     </Inbox>,
   );
   (
-    screen.getByRole("link", { name: "First" }).element() as HTMLElement
+    screen
+      .getByRole("button", { name: "FYI · Asha, First" })
+      .element() as HTMLElement
   ).focus();
   await userEvent.keyboard("jj");
   const title = screen.container.querySelector<HTMLElement>(

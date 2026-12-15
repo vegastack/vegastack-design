@@ -159,13 +159,13 @@ test("under 40rem it is a vertical list grouped by month, No dates last", async 
 test("empty shows the consumer's node; without onOpen rows are named groups", async () => {
   const screen = await render(
     <>
-      <Timeline rows={[]} emptyState={<p>No initiatives yet</p>} />
+      <Timeline rows={[]} emptyState={<p>No projects yet</p>} />
       <div style={{ width: 960 }}>
         <Timeline rows={ROWS.slice(1, 2)} today="2026-11-21" />
       </div>
     </>,
   );
-  await expect.element(screen.getByText("No initiatives yet")).toBeVisible();
+  await expect.element(screen.getByText("No projects yet")).toBeVisible();
   await expect
     .element(
       screen
