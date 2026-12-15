@@ -64,8 +64,9 @@ Specs and agents name a meaning (`tone: "danger"`) or nothing — never a colour
 The server keeps whole numbers and the kit formats them once, at display, with the **chart-format**
 lib:
 
-- **Money** is micro-USD (1 USD = 1,000,000). It keeps its cents, and small amounts keep more
-  decimals: a charge never reads `$0.00` (`$0.0042`, `<$0.0001`).
+- **Money** is micro-USD (1 USD = 1,000,000). It reads in whole cents, and a charge under a
+  cent reads `< $0.01`: never `$0.00`, and never a fraction of a cent (`$0.0042`). CSV exports keep
+  the exact figure.
 - **Percentages** come from whole numerators and denominators and are rounded once: a non-zero
   share never reads `0%`, a partial one never `100%`: near either end they keep up to three
   decimals (`0.4%`, `99.96%`), then say `<0.001%` or `>99.999%`.

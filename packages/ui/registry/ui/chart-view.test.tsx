@@ -108,6 +108,6 @@ test("the table view shows the same numbers, formatted once", async () => {
   };
   const screen = await render(<Chart payload={money} view="table" />);
   await expect.element(screen.getByText("Provider cost")).toBeInTheDocument();
-  await expect.element(screen.getByText("$0.0042")).toBeInTheDocument();
+  await expect.element(screen.getByText("< $0.01")).toBeInTheDocument();
   await expect.element(screen.getByText("$1.01")).toBeInTheDocument();
 });
