@@ -195,7 +195,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-iIaaW31yB8ttbaNWE5mDgx4BLqq/5U1g9rdOY5uD5tQ="
+        "integrity": "sha256-w5kzzyeJ2bVI6pH0ff1NCEONJlYJz65d5V8ovRGdO7w="
       }
     },
     {
@@ -431,7 +431,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-d7URADcxsX1hR4PWaK8S2sOSoTPGrxViroQtBjG9v8s="
+        "integrity": "sha256-yg4FFZ/qP6C0SUhkXpLGFbgTJuTZxs30tq+wgzmNbtU="
       }
     },
     {
@@ -3647,7 +3647,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-njzOriWCpG2l/DRTSzcBk46l9ux7yEuCHBbak225vgo="
+        "integrity": "sha256-nbnmj1cjAEuoUcIws/DcaDbfcyM3z2R5V/lRndCn+Sc="
       }
     },
     {
@@ -18378,7 +18378,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-jpKxxmUn+mCaMfzStuHgK/VvW8uZ/zog2TYvLNHMNEs="
+        "integrity": "sha256-dXH6GLwCIl6wKFtydA9+UurLbaba8yVY8OrNBOVCQcU="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -18416,7 +18416,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-Koea2VsQhsqn8Psw4c9cbQb4D6oTyZjehYm2OteGEQI="
+        "integrity": "sha256-3vJVwZWw49jg7nzQ0AeOEaf7FIP4Z4fnFqpRwiRoaMs="
       }
     },
     {
@@ -18918,7 +18918,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-SXBZoZUoM9HlUqiTLmPovPpDLRJr6Auxd9N+F67z4H4="
+        "integrity": "sha256-tw5KJj850uJBb1lO3R6Ja4oE9VLLULjAkCE+UYr+RpI="
       }
     },
     {
@@ -19159,7 +19159,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.1",
-        "integrity": "sha256-vgEe9sOvuCvYsFVe3gYCTo0PIhQuXEnGn0YHqKY+h28="
+        "integrity": "sha256-1Xk/GueMQ7GSguShoHQVlAwC5A42vDlklE90letm3oY="
       }
     },
     {
@@ -19566,7 +19566,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q="
+        "integrity": "sha256-Sf49HoXg7cX/RWe1VvGaebL2Xt53Tg2lSOyBbAtxdhU="
       }
     },
     {
@@ -22679,7 +22679,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.166.1",
-        "integrity": "sha256-kgttx0XJbPRZkLm1bUceo+wmHyXxC11j0cKVxHL+xjw="
+        "integrity": "sha256-VMFgsBljHmZjJrNM8zoLbL7F+3KfihkP1dVN9MoXO14="
       }
     },
     {
@@ -27220,7 +27220,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.166.1",
-        "integrity": "sha256-KW9nItMa64viUZ4e5fgrg/4U8Q26JBeO+Tjj1TSxwGk="
+        "integrity": "sha256-bBVmA+eoFUeKZlCzDgaeqY6IWXzu9vsWLaJ3Mhq+67M="
       }
     },
     {
@@ -27422,7 +27422,7 @@
         "whenToUse": "The one menu button of a company, contact, lead or deal header, beside Log activity.",
         "whenNotToUse": "One value's own actions (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-G3HZtLvuPSjSMQVNCjBn+hKADa/RKqT2P5iw/uH5etc="
+        "integrity": "sha256-xIoi8nxMBfbQbr9CBPj1DvxmzTkuJ/cORM8WzmsJKX4="
       }
     },
     {

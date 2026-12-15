@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-jpKxxmUn+mCaMfzStuHgK/VvW8uZ/zog2TYvLNHMNEs=
+// @vegastack property-list@0.166.1 sha256-dXH6GLwCIl6wKFtydA9+UurLbaba8yVY8OrNBOVCQcU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -232,6 +232,10 @@ export function PropertyValue({
         // A ghost SpaceChip is the same 24px capsule with 6px of padding: hung the same way, so its
         // tile starts where a status icon or an avatar does.
         "[&>[data-chip=ghost]]:-my-0.5 [&>[data-chip=ghost]]:-ms-1.5",
+        // A ContactValue (a phone, an email, a website) keeps its link's 24px target but hangs it
+        // 2px above and below the line, so its text sits on the key's baseline and the row is as
+        // tall as a plain one; it wraps here rather than truncating (see ContactValue).
+        "[&>[data-slot=contact-value]]:-my-0.5",
         // An inline EditableCell gets the same compact box as a ghost chip, in every state: 6px and
         // 2px of padding hung outside the value by equal negative margins, so its text starts, sits
         // and wraps exactly where a read-only value's does, and the hover/focus tint extends just

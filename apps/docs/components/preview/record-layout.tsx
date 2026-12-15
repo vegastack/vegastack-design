@@ -4,6 +4,7 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { FileText, Link2, MoreHorizontal } from "lucide-react";
 import { Wrapper } from "./wrapper";
+import { FitFrame } from "./record-overview";
 import {
   PropertyLabel,
   PropertyList,
@@ -109,19 +110,24 @@ function TaskSections() {
   );
 }
 
-/** A 48px page bar with ▥ as its last control, after a divider. */
-function Bar({ children }: { children?: ReactNode }) {
+/** The page bar: where the task lives, then ▥, the bar's only control here (no divider before it). */
+function Bar() {
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between border-b ps-6 pe-2">
-      <span className="truncate text-sm text-muted-foreground">
-        {`Tasks › Dev Ops for App › #${129}`}
-      </span>
-      <div className="flex items-center gap-1">
-        {children}
-        <span aria-hidden className="mx-1 h-4.5 w-px bg-border" />
-        <RecordPanelToggle />
-      </div>
-    </div>
+    <ShellTopBar className="shrink-0">
+      <ShellTopBarTitle
+        parents={[
+          <a key="tasks" href="#tasks">
+            Tasks
+          </a>,
+          <a key="project" href="#project">
+            Dev Ops for App
+          </a>,
+        ]}
+      >
+        {`#${129}`}
+      </ShellTopBarTitle>
+      <PageActions panelToggle={<RecordPanelToggle />} />
+    </ShellTopBar>
   );
 }
 
@@ -184,7 +190,10 @@ function RecordFrame({
 export function recordLayout(): ReactNode {
   return (
     <Wrapper className="block p-4">
-      <RecordFrame />
+      {/* A laptop's page scaled to the column, so the panel docks as it does in the app. */}
+      <FitFrame>
+        <RecordFrame />
+      </FitFrame>
     </Wrapper>
   );
 }
@@ -197,13 +206,17 @@ export function recordLayout(): ReactNode {
 export function recordLayoutWidths(): ReactNode {
   return (
     <Wrapper className="block p-4">
-      <div className="flex gap-6 overflow-x-auto pb-2">
+      <div className="flex flex-col gap-6">
         {[1440, 1024].map((w) => (
-          <figure key={w} className="flex shrink-0 flex-col gap-2">
+          <figure key={w} className="flex min-w-0 flex-col gap-2">
             <figcaption className="text-xs text-muted-foreground tabular-nums">
               {w}px
             </figcaption>
-            <RecordFrame width={w} height={460} />
+            {/* Laid out at its real width and scaled to the room, so each page docks or floats
+                as it would at that width. */}
+            <FitFrame width={w} alwaysScale>
+              <RecordFrame height={460} />
+            </FitFrame>
           </figure>
         ))}
       </div>

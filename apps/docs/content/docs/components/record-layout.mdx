@@ -110,11 +110,11 @@ bottom. There is no strip of icons. Never on a list page: a list's rows open in
 The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and a divider
 (`ShellTopBarPanel`), and **⌘.** (Ctrl+. elsewhere) does the same from anywhere on the page.
 
-| Record width      | Panel                                                                                                      | On load                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------- |
-| from `dockAt`     | docks beside the main column, which re-centres its content in the room left                                | `open` (the app's call) |
-| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow | closed                  |
-| under 640px       | ▥ in the page bar opens the same sections as a bottom sheet titled "Details"                               | closed                  |
+| Record width      | Panel                                                                                                                    | On load                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| from `dockAt`     | docks beside the main column, which re-centres its content in the room left                                              | `open` (the app's call) |
+| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow               | closed                  |
+| under 640px       | ▥ in the page bar opens the same sections as a bottom sheet titled "Details"; its Details section shows no second header | closed                  |
 
 - `dockAt` on `RecordPanelProvider` is the record width, in rem, from which the panel docks, set
   per page type so the main column never shrinks below its measure: `69` (1104px, the default) for

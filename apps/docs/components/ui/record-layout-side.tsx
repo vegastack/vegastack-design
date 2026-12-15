@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-d7URADcxsX1hR4PWaK8S2sOSoTPGrxViroQtBjG9v8s=
+// @vegastack record-layout@0.166.1 sha256-yg4FFZ/qP6C0SUhkXpLGFbgTJuTZxs30tq+wgzmNbtU=
 
 "use client";
 
@@ -16,6 +16,7 @@ import {
   PanelRight,
   Plus,
   Star,
+  UsersRound,
   X,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
@@ -767,6 +768,27 @@ export function RecordPanelSection({
   const [own, setOwn] = React.useState(defaultOpen);
   const open = panel ? (panel.sections[value] ?? defaultOpen) : own;
   const headingId = React.useId();
+  // On a phone the panel is a sheet titled with the panel's name ("Details"): the section of the
+  // same name drops its own header, so the sheet never says "Details" twice. It stays open.
+  if (
+    panel?.mode === "sheet" &&
+    typeof title === "string" &&
+    title === panel.label
+  )
+    return (
+      <section
+        data-slot="record-panel-section"
+        data-value={value}
+        aria-labelledby={`${panel.id}-title`}
+        className={cn(
+          "flex min-w-0 shrink-0 flex-col gap-0.5 px-4 pt-3 pb-3",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </section>
+    );
   return (
     <Collapsible
       open={open}
@@ -1136,8 +1158,9 @@ export interface PageShareButtonProps extends Omit<
 > {
   /**
    * Who can open the item, which picks the icon: `private` (only you: a lock), `shared` (people or
-   * groups: no icon, since the members slot beside it shows who), `public` (anyone with the link: a
-   * globe). A lock never sits on a shared page.
+   * groups: no icon beside the word, since the members slot shows who; a narrow bar, which hides
+   * the word, shows people instead, so the button is never blank), `public` (anyone with the link:
+   * a globe). A lock never sits on a shared page.
    * @default "private"
    */
   access?: "private" | "shared" | "public";
@@ -1165,7 +1188,14 @@ export function PageShareButton({
 }: PageShareButtonProps) {
   const icon =
     iconProp ??
-    (access === "private" ? <Lock /> : access === "public" ? <Globe /> : null);
+    (access === "private" ? (
+      <Lock />
+    ) : access === "public" ? (
+      <Globe />
+    ) : (
+      // Only where the bar hides the word (`ShellTopBarLabel`): an empty ghost button otherwise.
+      <UsersRound aria-hidden className="@xl/shell-topbar:hidden" />
+    ));
   return (
     <Button
       variant="ghost"

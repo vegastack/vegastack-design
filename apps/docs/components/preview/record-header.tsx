@@ -109,12 +109,14 @@ export function recordHeaderReading(): ReactNode {
 /** The level-2 head a peek uses, with only a key and a title. */
 export function recordHeaderPeek(): ReactNode {
   return (
-    <Wrapper className="block max-w-md">
-      <RecordHeader
-        level={2}
-        keyBadge="TASK-12"
-        title="Draft the Q4 pricing note"
-      />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-md">
+        <RecordHeader
+          level={2}
+          keyBadge="TASK-12"
+          title="Draft the Q4 pricing note"
+        />
+      </div>
     </Wrapper>
   );
 }
@@ -123,22 +125,24 @@ export function recordHeaderPeek(): ReactNode {
 export function recordHeaderLeading(): ReactNode {
   const [done, setDone] = useState(false);
   return (
-    <Wrapper className="block max-w-md">
-      <RecordHeader
-        level={2}
-        keyBadge="TASK-12"
-        leading={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={done ? "Status: Done" : "Status: Todo"}
-            onClick={() => setDone((d) => !d)}
-          >
-            {done ? <CircleCheck /> : <Circle />}
-          </Button>
-        }
-        title="Draft the Q4 pricing note"
-      />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-md">
+        <RecordHeader
+          level={2}
+          keyBadge="TASK-12"
+          leading={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={done ? "Status: Done" : "Status: Todo"}
+              onClick={() => setDone((d) => !d)}
+            >
+              {done ? <CircleCheck /> : <Circle />}
+            </Button>
+          }
+          title="Draft the Q4 pricing note"
+        />
+      </div>
     </Wrapper>
   );
 }
@@ -146,8 +150,10 @@ export function recordHeaderLeading(): ReactNode {
 /** The loading shape at the same heights. */
 export function recordHeaderSkeleton(): ReactNode {
   return (
-    <Wrapper className="block max-w-md">
-      <RecordHeaderSkeleton tabs />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-md">
+        <RecordHeaderSkeleton tabs />
+      </div>
     </Wrapper>
   );
 }

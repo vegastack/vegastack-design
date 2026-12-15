@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.166.1 sha256-KW9nItMa64viUZ4e5fgrg/4U8Q26JBeO+Tjj1TSxwGk=
+// @vegastack contact-value@0.166.1 sha256-bBVmA+eoFUeKZlCzDgaeqY6IWXzu9vsWLaJ3Mhq+67M=
 
 "use client";
 
@@ -106,6 +106,14 @@ interface Action {
 }
 
 const LONG_PRESS_MS = 500;
+
+/**
+ * In a `PropertyValue` a value wraps and never truncates (a record's Details): an address, an
+ * email or a link breaks where it must instead of losing its end to an ellipsis. A phone number
+ * keeps its one line: its groups split over two lines read as two numbers.
+ */
+const WRAP_IN_PROPERTY =
+  "in-data-[slot=property-value]:wrap-anywhere in-data-[slot=property-value]:whitespace-normal";
 
 /**
  * `ContactValue` — a stored contact value as a link, with its actions on hover, focus or long press.
@@ -238,7 +246,9 @@ export function ContactValue(props: ContactValueProps) {
               {index === lines.length - 1 ? (
                 <CountryFlag country={props.value.country} />
               ) : null}
-              <span className="min-w-0 truncate">{line}</span>
+              <span className={cn("min-w-0 truncate", WRAP_IN_PROPERTY)}>
+                {line}
+              </span>
             </span>
           ))}
         </span>
@@ -289,12 +299,22 @@ export function ContactValue(props: ContactValueProps) {
             rel={external ? "noopener noreferrer" : undefined}
             tabIndex={tabIndex}
             data-slot="contact-value-link"
-            className="min-h-6 min-w-0 truncate leading-6 text-ink tabular-nums underline-offset-2 hover:underline"
+            className={cn(
+              "min-h-6 min-w-0 truncate leading-6 text-ink tabular-nums underline-offset-2 hover:underline",
+              props.kind !== "phone" && WRAP_IN_PROPERTY,
+            )}
           >
             {text}
           </a>
         ) : (
-          <span className="min-w-0 truncate">{text}</span>
+          <span
+            className={cn(
+              "min-w-0 truncate",
+              props.kind !== "phone" && WRAP_IN_PROPERTY,
+            )}
+          >
+            {text}
+          </span>
         )}
         {meta ? (
           <span className="truncate text-xs text-muted-foreground">{meta}</span>
