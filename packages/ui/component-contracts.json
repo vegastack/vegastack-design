@@ -47715,10 +47715,6 @@
         "FormDialog": {
           "attributes": [
             {
-              "name": "data-content-below",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": [
                 "form-dialog",
