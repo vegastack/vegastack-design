@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-QsCP+Jgb3FuIX3IM6fHMZyUZzcaD3fMI8jjuFKD8qc0=
+// @vegastack responsive-dialog@0.166.1 sha256-q9TF8tW6+m77ZbytPgefIGmhPzCmzvjp2JTOM33xaa0=
 
 "use client";
 
@@ -27,6 +27,13 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/components/ui/use-mobile";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 /* ------------------------------------------------------------------------------------------------
  * ResponsiveDialog — THE dialog (API-50: one component per job): a centred `Dialog` from `sm`
@@ -294,5 +301,222 @@ export function ResponsiveDialogFooter({
     />
   ) : (
     <DialogFooter className={className} {...props} />
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * FormDialog — the create form's anatomy on `ResponsiveDialog` (polish Sales feedback,
+ * 2026-12-15: "very thick modals, with long scrolls … modals can be slightly wider"):
+ *
+ *   Title                                        ×
+ *   [Name ─────────────] [Type ──────]          two columns from 640px (`FormDialogFields`)
+ *   [domain ──────] [Work ▾] [Primary] [⋯]      one row per repeating value (`MultiValueField`)
+ *   + Add address                               optional groups folded (`FormDialogOptional`)
+ *   ───────────────────────────── Cancel  Create   a sticky footer, the primary on the right
+ *
+ * `lg` (672px) wide by default. A common create needs no body scroll: what isn't needed to create
+ * the record goes to the record page, and what is optional folds behind a one-line "Add …".
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props accepted by `FormDialog`. */
+export interface FormDialogProps extends Omit<
+  ResponsiveDialogProps,
+  "children"
+> {
+  /** The dialog's title ("New company"). */
+  title: React.ReactNode;
+  /** One muted line under the title. @default undefined */
+  description?: React.ReactNode;
+  /** The element that opens it, as `ResponsiveDialogTrigger`'s `render`. @default undefined */
+  trigger?: React.ReactElement;
+  /** The trigger's content (its label). @default undefined */
+  triggerChildren?: React.ReactNode;
+  /** The submit button's words ("Create", "Save"). @default "Create" */
+  submitLabel?: React.ReactNode;
+  /** The close button's words. @default "Cancel" */
+  cancelLabel?: React.ReactNode;
+  /**
+   * Called on submit (Enter in a field, or the primary). The default is prevented; the host saves
+   * and closes.
+   */
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  /** While saving: the primary is disabled and busy. @default false */
+  pending?: boolean;
+  /** The primary can't submit yet (a required field is empty). @default false */
+  submitDisabled?: boolean;
+  /** Something at the footer's start, such as "Open full form". @default undefined */
+  footerStart?: React.ReactNode;
+  /** The popup's width. @default "lg" */
+  size?: React.ComponentProps<typeof DialogContent>["size"];
+  /** The body: `FormDialogFields`, `MultiValueField`s, `FormDialogOptional`s. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * `FormDialog` — a create or edit form in a `ResponsiveDialog`: the title, a body that scrolls only
+ * if it must, and a sticky footer with Cancel and the primary on the right. It renders the `form`,
+ * so Enter submits and the primary is a real submit button.
+ *
+ * @example
+ * <FormDialog open={open} onOpenChange={setOpen} title="New company" onSubmit={create}>
+ *   <FormDialogFields>…</FormDialogFields>
+ * </FormDialog>
+ */
+export function FormDialog({
+  title,
+  description,
+  trigger,
+  triggerChildren,
+  submitLabel = "Create",
+  cancelLabel = "Cancel",
+  onSubmit,
+  pending = false,
+  submitDisabled = false,
+  footerStart,
+  size = "lg",
+  children,
+  ...props
+}: FormDialogProps) {
+  return (
+    <ResponsiveDialog {...props}>
+      {trigger ? (
+        <ResponsiveDialogTrigger render={trigger}>
+          {triggerChildren}
+        </ResponsiveDialogTrigger>
+      ) : null}
+      <ResponsiveDialogContent size={size} data-slot="form-dialog">
+        <form
+          data-slot="form-dialog-form"
+          // `contents`: the header, body and footer stay the popup's own flex children, so the
+          // body scrolls between a fixed header and footer.
+          className="contents"
+          aria-busy={pending || undefined}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!pending) onSubmit(event);
+          }}
+        >
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
+            {description ? (
+              <ResponsiveDialogDescription>
+                {description}
+              </ResponsiveDialogDescription>
+            ) : null}
+          </ResponsiveDialogHeader>
+          <ResponsiveDialogBody
+            data-slot="form-dialog-body"
+            className="flex flex-col gap-5 py-1"
+          >
+            {children}
+          </ResponsiveDialogBody>
+          <ResponsiveDialogFooter data-slot="form-dialog-footer">
+            {footerStart ? (
+              <div className="flex min-w-0 items-center sm:me-auto">
+                {footerStart}
+              </div>
+            ) : null}
+            <ResponsiveDialogClose render={<Button variant="secondary" />}>
+              {cancelLabel}
+            </ResponsiveDialogClose>
+            <Button
+              type="submit"
+              disabled={pending || submitDisabled}
+              aria-busy={pending || undefined}
+            >
+              {submitLabel}
+            </Button>
+          </ResponsiveDialogFooter>
+        </form>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}
+
+/**
+ * `FormDialogFields` — the body's field grid: one column on a phone, two from 640px. A field that
+ * needs the full width (a name, an address line) takes `className="sm:col-span-2"`.
+ *
+ * @example
+ * <FormDialogFields>
+ *   <Field className="sm:col-span-2">…Name…</Field>
+ *   <Field>…Type…</Field>
+ *   <Field>…Owner…</Field>
+ * </FormDialogFields>
+ */
+export function FormDialogFields({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="form-dialog-fields"
+      className={cn(
+        "grid min-w-0 grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Props accepted by `FormDialogOptional`. */
+export interface FormDialogOptionalProps extends Omit<
+  React.ComponentProps<typeof Collapsible>,
+  "children" | "title"
+> {
+  /** The closed line's words ("Add address"). */
+  label: React.ReactNode;
+  /** The open group's title ("Address"). */
+  title: React.ReactNode;
+  /** The group's fields, usually a `FormDialogFields`. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * `FormDialogOptional` — an optional group of fields folded behind one quiet line ("+ Add
+ * address") until it is opened; open, its title sits over its fields. Folded fields keep their
+ * values. Start it open (`defaultOpen`) when the record already has them.
+ *
+ * @example
+ * <FormDialogOptional label="Add address" title="Address">
+ *   <FormDialogFields>…</FormDialogFields>
+ * </FormDialogOptional>
+ */
+export function FormDialogOptional({
+  label,
+  title,
+  className,
+  children,
+  ...props
+}: FormDialogOptionalProps) {
+  return (
+    <Collapsible
+      data-slot="form-dialog-optional"
+      className={cn("group/optional flex min-w-0 flex-col gap-3", className)}
+      {...props}
+    >
+      <CollapsibleTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ms-2.5 self-start text-muted-foreground group-data-open/optional:hidden"
+          />
+        }
+      >
+        <Plus aria-hidden />
+        {label}
+      </CollapsibleTrigger>
+      <CollapsibleContent keepMounted className="flex min-w-0 flex-col gap-3">
+        <p
+          data-slot="form-dialog-optional-title"
+          className="text-sm font-medium text-foreground"
+        >
+          {title}
+        </p>
+        {children}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

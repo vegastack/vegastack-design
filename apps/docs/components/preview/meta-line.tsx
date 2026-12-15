@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Calendar, Clock, Mic, Video } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { MetaLine, MetaLineItem } from "@/components/ui/meta-line";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 export function metaLine(): ReactNode {
   return (
@@ -29,6 +30,32 @@ export function metaLineNarrow(): ReactNode {
           <MetaLineItem icon={<Mic />}>Recorded by Asha Kumar</MetaLineItem>
         </MetaLine>
       </div>
+    </Wrapper>
+  );
+}
+
+/** A record's line: a status dot, a 20px avatar and the names share one centre line. */
+export function metaLineStatus(): ReactNode {
+  return (
+    <Wrapper>
+      <MetaLine>
+        <MetaLineItem
+          icon={<span className="size-2 rounded-full bg-warning" />}
+        >
+          Negotiating
+        </MetaLineItem>
+        <MetaLineItem
+          icon={
+            <PersonAvatar
+              size="xs"
+              person={{ name: "Mahesh Kumar", hue: "blue" }}
+            />
+          }
+        >
+          Mahesh Kumar
+        </MetaLineItem>
+        <MetaLineItem icon={<Calendar />}>Closes 30 Dec</MetaLineItem>
+      </MetaLine>
     </Wrapper>
   );
 }

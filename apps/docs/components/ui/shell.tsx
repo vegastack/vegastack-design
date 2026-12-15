@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-ju6SDnmH7l8WpQKWeJMd+H2SqWDj4eorrFcf8KgP710=
+// @vegastack shell@0.166.1 sha256-R2FU/YRgEW0M0w/CLNx4S0qNgorOi3O1fpRPJkLT3Uo=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -1130,7 +1130,7 @@ export function ShellBottomBarItem({
       <>
         <span
           aria-hidden="true"
-          className="relative grid h-6.5 w-11 place-items-center rounded-chip transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
+          className="relative grid h-6.5 w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
         >
           <span className="relative grid size-5 place-items-center">
             {icon}

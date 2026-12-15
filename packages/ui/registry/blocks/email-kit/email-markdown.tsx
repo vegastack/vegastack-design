@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.165.0 sha256-twpQ0eajb92EkIs+e2YSekJDqCv6HlvmtZlVxmbYhgE=
+// @vegastack email-kit@0.165.0 sha256-b6pCdX1IeJRVMokSwJcOYfDcNKrfO29eS1JthtC9Gow=
 
 import {
   cloneElement,

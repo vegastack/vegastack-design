@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.166.1 sha256-z0Ms2D6AUBu1lr+W8mYM4E/2pVRE6eLWdBU1+Ti/hAQ=
+// @vegastack chat-request-card@0.166.1 sha256-8vgS7RWBiMOH4paSKREC+Ru/li7DKqHBNby30CFPKIw=
 
 "use client";
 
@@ -480,7 +480,7 @@ function RequestLine({ data, onUndo, className, ...props }: RequestLineProps) {
             {" "}
             <a
               href={data.refusal.way.href}
-              className="whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+              className="whitespace-nowrap text-foreground underline underline-offset-2"
             >
               {data.refusal.way.label} ›
             </a>

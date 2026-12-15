@@ -6,6 +6,7 @@ import { Wrapper } from "./wrapper";
 import {
   RecordHeader,
   RecordHeaderSkeleton,
+  RecordKey,
 } from "@/components/ui/record-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,6 +36,32 @@ export function recordHeader(): ReactNode {
         description="Launch the Strada and Linea ranges with pricing, samples and the dealer kit."
         tabs={<Views />}
       />
+    </Wrapper>
+  );
+}
+
+/** A lead's one primary on the title row: right-aligned, centred on the title's first line. */
+export function recordHeaderPrimary(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        keyBadge="LEAD-31"
+        title="Maple & Hearth Furniture — showroom lighting"
+        description="Inbound from the website, 12 Dec."
+        primary={<Button>Convert</Button>}
+        tabs={<Views />}
+      />
+    </Wrapper>
+  );
+}
+
+/** The one id chip, wherever an id shows: a header, a peek's path, a row. */
+export function recordHeaderKey(): ReactNode {
+  return (
+    <Wrapper className="gap-3">
+      <RecordKey>DEAL-MHF</RecordKey>
+      <RecordKey>J-3</RecordKey>
+      <RecordKey render={<a href="#task-42" />}>TASK-42</RecordKey>
     </Wrapper>
   );
 }

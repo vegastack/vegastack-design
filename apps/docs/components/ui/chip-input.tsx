@@ -1,4 +1,4 @@
-// @vegastack chip-input@0.166.1 sha256-1POemi0YgHDlKI7GEZUDHdMbqDM/ZP6Wg7R5+eF2OwU=
+// @vegastack chip-input@0.166.1 sha256-Y1tS/59ijayI80xfKQjgEw+WkXup1jCoheTNJsy+JG0=
 
 "use client";
 
@@ -47,12 +47,19 @@ Deliberately NOT done here:
  * (`h-8`, `items-center`), and a chip field is a growing one. Height becomes `auto` over a
  * one-line floor, children wrap, and the inner `InputGroupInput` keeps a 24px minimum box —
  * a replaced element cannot host a `::before` hit area, so its own box must meet the pointer
- * floor (A11Y-2). Every colour, border and state in the box is `InputGroup`'s.
+ * floor (A11Y-2). Every colour, border and state in the box is `InputGroup`'s, bar the disabled dim below.
  */
 const chipFieldLayout = [
   "h-auto min-h-8 flex-wrap items-center gap-1 p-1",
   "[&_[data-slot=input-group-control]]:h-full [&_[data-slot=input-group-control]]:min-h-6 [&_[data-slot=input-group-control]]:min-w-12 [&_[data-slot=input-group-control]]:flex-1 [&_[data-slot=input-group-control]]:px-1.5 [&_[data-slot=input-group-control]]:py-0",
 ].join(" ");
+
+/**
+ * Disabled, the box keeps `InputGroup`'s wash but not its `opacity-50`: a chip is text, and text is
+ * never dimmed with opacity. The chips take the muted ink instead, readable (AA) on every surface.
+ */
+const chipFieldDisabled =
+  "has-disabled:opacity-100 [&_[data-slot=tag]]:text-muted-foreground";
 
 /** Props accepted by `ChipInput`. */
 export interface ChipInputProps {
@@ -452,7 +459,7 @@ export function ChipInput({
         data-field-group=""
         data-invalid={hasInvalidChip ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
-        className={chipFieldLayout}
+        className={cn(chipFieldLayout, disabled && chipFieldDisabled)}
       >
         {chips.map((chip, index) => {
           const problem = problems[index] ?? null;

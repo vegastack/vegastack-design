@@ -4,6 +4,8 @@
 #   COL-27: the default bubble's link hover is `primary-hover`.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
+#     Amended 2026-12-15 (polish Sales feedback): the reactions chip floats on the bubble's edge, so it
+#     stays a capsule (`rounded-capsule`) now that `chip` is a 6px rounded rectangle.
 #   FOC-1, FOC-6: `BubbleContent` drops `[button,a]:outline-none`,
 #     `[button,a]:focus-visible:border-ring`, `[button,a]:focus-visible:ring-3` and
 #     `[button,a]:focus-visible:ring-ring/50`. An interactive bubble takes `base.css`'s one 2px
@@ -38,7 +40,7 @@
 #     hover and press instead of an opaque `hover:bg-muted` / `color-mix` fill (operator, Regent,
 #     2026-10-31).
 diff --git a/bubble.tsx b/bubble.tsx
-index 639bba1..0361744 100644
+index 639bba1..ba25f56 100644
 --- a/bubble.tsx
 +++ b/bubble.tsx
 @@ -1,8 +1,10 @@
@@ -157,7 +159,7 @@ index 639bba1..0361744 100644
 +  // `outline-3 outline-card` paints the identical 3px band in the identical colour, outside the
 +  // border box and following the radius, with no box-shadow — and the chip is a `<div>` that
 +  // never takes focus, so it cannot collide with `base.css`'s `:focus-visible` outline.
-+  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-chip bg-muted px-1.5 py-0.5 text-sm outline-3 outline-card has-[button]:p-0",
++  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-capsule bg-muted px-1.5 py-0.5 text-sm outline-3 outline-card has-[button]:p-0",
    {
      variants: {
        side: {

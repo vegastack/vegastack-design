@@ -1,6 +1,10 @@
 # component: calendar
-# decisions: A11Y-2, A11Y-25, DOC-1, DOC-2, FOC-1, FOC-6, TYP-18, BRD-12
+# decisions: A11Y-2, A11Y-25, A11Y-26, DOC-1, DOC-2, FOC-1, FOC-6, TYP-18, BRD-12
 # hunks:
+#   A11Y-26 (Regent coordinator ruling 2026-12-15, polish Phase A a11y sweep): the day button sets
+#     `aria-disabled={modifiers.disabled || undefined}` after the spread props. react-day-picker passes
+#     an explicit `aria-disabled={undefined}`, which erased the `aria-disabled` Base UI sets on our
+#     focusable-when-disabled `Button`, so a disabled or booked day said nothing.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   FOC-1, FOC-6: the focused day's `group-data-[focused=true]/day:border-ring`, `:ring-[3px]` and
@@ -26,7 +30,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/calendar.tsx b/calendar.tsx
-index ebd9871..6e4d8ca 100644
+index ebd9871..5d2a832 100644
 --- a/calendar.tsx
 +++ b/calendar.tsx
 @@ -1,16 +1,20 @@
@@ -266,7 +270,7 @@ index ebd9871..6e4d8ca 100644
  
    return (
      <Button
-@@ -208,14 +218,15 @@ function CalendarDayButton({
+@@ -208,14 +218,16 @@ function CalendarDayButton({
        data-range-start={modifiers.range_start}
        data-range-end={modifiers.range_end}
        data-range-middle={modifiers.range_middle}
@@ -279,6 +283,7 @@ index ebd9871..6e4d8ca 100644
 +        className,
        )}
        {...props}
++      aria-disabled={modifiers.disabled || undefined}
      />
 -  )
 +  );

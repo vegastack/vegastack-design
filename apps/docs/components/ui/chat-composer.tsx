@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-JZBVXpuWQe7xBenvalKfbo78stZt0rp5PxyxbnK/YvI=
+// @vegastack chat-composer@0.166.1 sha256-KPninNTIlhbMwxpzJ5uplHVsU7H0hkZYtZhl8JoBdfM=
 
 "use client";
 
@@ -55,7 +55,7 @@ import {
  * One radius: the card is `rounded-overlay` (24px, the grown composer). Everything inside is
  * concentric with it: the actions row sits 7px in (1px border + 6px padding), so 24 − 7 leaves a full
  * circle on its 32px controls (`capsule-scope`: pills and circles), the attachments 10px in with
- * `rounded-tile` thumbnails and pill (`rounded-chip`) file chips. A `ChatComposerNotice` runs edge
+ * `rounded-tile` thumbnails and pill (`rounded-capsule`) file chips. A `ChatComposerNotice` runs edge
  * to edge on the top edge. Steers wait above the card, a failed send says so under it.
  *
  * At rest (`rest`, nothing in the card focused, nothing to keep in view) the same card is one 48px
@@ -279,15 +279,16 @@ export interface ChatComposerSent {
 }
 
 /**
- * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest with its input
- * hairline; while anything in it has focus it rises to `bg-raised` with the grain and the agent
- * presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
+ * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside a
+ * `control-boundary` edge (FOC-17: a text-entry boundary meets 3:1 on every surface and accent),
+ * which steps up on hover and again while the text has focus; while anything in it has focus it
+ * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
  */
 export const composerSurfaceVariants = cva(
-  "border border-chat-hairline bg-surface transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
+  "border border-control-boundary bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
 );
 
 /** Props accepted by `ChatComposer`, the root: the card, and the turn it owns. */
@@ -1171,7 +1172,7 @@ function AttachmentItem({
       data-kind="file"
       data-state={state}
       title={error ? `${name} — ${error}` : name}
-      className="flex h-8 max-w-64 shrink-0 items-center gap-1.5 rounded-chip border border-chat-hairline bg-chat-card ps-2 pe-1 text-xs"
+      className="flex h-8 max-w-64 shrink-0 items-center gap-1.5 rounded-capsule border border-chat-hairline bg-chat-card ps-2 pe-1 text-xs"
     >
       <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
         {uploading ? (
@@ -1278,6 +1279,9 @@ export function ChatComposerAttachments({
       data-slot="chat-composer-attachments"
       data-fade-start={edges.start ? "" : undefined}
       data-fade-end={edges.end ? "" : undefined}
+      // A11Y-6: while the row overflows (a fade shows) it is a tab stop, so a keyboard can scroll
+      // to the attachments past the edge even when none of them has a button.
+      tabIndex={edges.start || edges.end ? 0 : undefined}
       onScroll={measure}
       className={cn(
         "relative flex min-w-0 items-center gap-1.5 overflow-x-auto px-2.5 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",

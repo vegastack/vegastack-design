@@ -87,6 +87,22 @@ line of description), then its **tabs**, then the **content**. The content is ce
 reading width when it is prose, and full width only for a grid, a board or a table. Facts —
 status, owner, dates — live in the side panel, never in a meta line under the title.
 
+### Where actions go
+
+Nothing important is hidden and nothing floats above a title (P1a). A record page has three
+places for an action, and each action has exactly one:
+
+| Action                                                                                | Place                                                                                                               | Part                                       |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| A record-level verb: Move to Trash, Duplicate, Copy link, Archive, Convert-type menus | the page bar's ⋯                                                                                                    | `RecordMenu` in `PageActions`' `menu` slot |
+| Create a linked thing: "New task", "Log activity"                                     | the header of the section it creates into (a contact's Open work, its Activity), a ghost button on the title's line | `SectionHeader`'s `action`                 |
+| The record's one primary, if its type has one: Convert on a lead                      | the title row, right-aligned on the title's first line; at most one, and most records have none                     | `RecordHeader`'s `primary`                 |
+
+<ComponentPreview
+  name="sectionHeader"
+  file="components/preview/section-header.tsx"
+/>
+
 **Agent steps take no left indent.** Nested steps, tool calls and thinking align to the message's
 text column, with a 16px icon in the gutter when one is shown — never a ladder of indents.
 

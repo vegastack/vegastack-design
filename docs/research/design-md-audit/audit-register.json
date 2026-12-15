@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "b827fc0617613f8e5f836a8737ce104b4654ef09f895f03e81f83b92b456ecf7",
+  "contractSha256": "2e3efc47bc97ec2ebe5925fdbe66f2cc9e37d6af042493d21bed057c9a7ce4e5",
   "expectedCounts": {
-    "totalRegistryItems": 903,
-    "components": 300,
+    "totalRegistryItems": 904,
+    "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -1755,6 +1755,17 @@
         "packages/ui/registry/ui/meta-line.tsx"
       ],
       "docsSlug": "/docs/components/meta-line",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "section-header",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/section-header.tsx"
+      ],
+      "docsSlug": "/docs/components/section-header",
       "contractStatus": "reconciled"
     },
     {

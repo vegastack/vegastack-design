@@ -185,7 +185,8 @@ plus an optional `locale`.
   24px target floor (A11Y-2) without a hit-area pseudo-element.
 - Focus is the global 2px `:focus-visible` outline (FOC-1); upstream's `ring-[3px]` glow on the
   focused day is removed (FOC-6).
-- Booked or unavailable days should carry a non-colour marker as well as the dim — the Booked dates
+- A disabled or booked day's button carries `aria-disabled`, so a screen reader hears that it can't
+  be picked (A11Y-26). It should carry a non-colour marker as well as the dim — the Booked dates
   example uses a strike-through (A11Y-8).
 - Today's day button carries `aria-current="date"`, so a screen reader hears it as the current
   date; visually it is an outline with medium weight, never the hover grey (A11Y-25).
@@ -219,6 +220,9 @@ Upstream's file plus `packages/ui/upstream/patches/calendar.patch`. Every hunk:
   ordinary primary or range fill. Today's button carries `aria-current="date"`, which
   react-day-picker does not set. A read-only calendar, which renders no day buttons, draws the
   same outline and weight on today's cell.
+- **A11Y-26** — the day button sets `aria-disabled` from the `disabled` modifier, after the
+  props react-day-picker passes: it hands the button an explicit `aria-disabled={undefined}`, which
+  erased the attribute Base UI sets on our focusable-when-disabled `Button`.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header the three-copy model
   needs; no decision of its own.

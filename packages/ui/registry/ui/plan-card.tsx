@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.166.1 sha256-m4QuOGYYc6AKoI1/zFeooqFLc+SqQLNgmMepF2uPA1s=
+// @vegastack plan-card@0.166.1 sha256-2fiVPbjWGfi9hKsGvy63SP47ZsTe6Na/VlLmB90Lnb8=
 
 "use client";
 
@@ -509,12 +509,7 @@ export function PlanCard({
                     />
                   ) : null}
                 </p>
-                <div
-                  className={cn(
-                    "flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-muted-foreground",
-                    removed && "opacity-60",
-                  )}
-                >
+                <div className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                   {/* Wide: the pill with its word. Narrow: the icon, its word for screen readers. */}
                   <EffectPill
                     effect={step.effect}

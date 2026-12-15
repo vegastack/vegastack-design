@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.166.1 sha256-p4ARkvER6uk8UuuDKkACXUjbny4Zmjp/MGrppOKZ5no=
+// @vegastack add-filter-menu@0.166.1 sha256-NOcI+ujXLY9gpu5A4vaecbuJCPbknYSWvgNc7u9/YAY=
 
 "use client";
 
@@ -23,7 +23,7 @@ import { Spinner } from "@/components/ui/spinner";
  * border, so the row is one family (a rectangle beside pills read as a different control).
  */
 export const FILTER_ROW_ACTION =
-  "h-7 shrink-0 gap-1 rounded-chip ps-2 pe-2.5 text-xs font-medium text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5";
+  "h-7 shrink-0 gap-1 rounded-capsule ps-2 pe-2.5 text-xs font-medium text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5";
 
 /* ---
 `AddFilterMenu` is `+ Filter`, at the end of a `FilterRow`. Its popover opens on one input,

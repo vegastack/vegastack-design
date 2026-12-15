@@ -55,7 +55,7 @@ muted background while the menu is open), and disabled. Hover tints a segment th
 open. Each segment's background sits 2px from the border on every side, and 2px either side of the
 separator.
 
-The pill has no fill in light and the outline Button's translucent `input/30` in dark, so it sits
+The chip has no fill in light and the outline Button's translucent `input/30` in dark, so it sits
 one step above whatever it is on — the page, a Card, or a Dialog, Sheet or Popover (which are
 already a step lighter) — and never reads darker than its surface.
 
@@ -89,9 +89,10 @@ give it the standard tint, and a ▾ fades in at the end. The ▾ stays visible 
   `badge` (such as "Inactive") after it, like `PropertyPerson`. The person is the value: pass no
   `value` with it (it is ignored, with a development warning), so the name is drawn once.
 - **Due dates:** pass a `DueLabel` as the value. It keeps its overdue colour.
-- **Empty:** the same empty pill as the default variant — a dashed `rounded-chip` border around the
-  muted placeholder, such as "Set due date" — inside the same 24px box, so every unset property
-  (status, priority, assignee, due date, customer, project) reads the same way.
+- **Empty:** the muted placeholder alone, such as "Set due date" or "Add to project", in the same
+  24px box with the same hover tint — the one ghost "Add …" affordance every unset property
+  (status, priority, assignee, due date, customer, project) shares with an empty inline
+  Editable Cell. No border, no pill.
 
 In a `PropertyValue`, the chip's 6px padding and its 24px height hang outside the cell — the same
 compact box as an inline `EditableCell` there. Its text
@@ -131,9 +132,10 @@ Keep the default chips for links to other records, such as a "Linked to" section
 
 ### Split chip anatomy
 
-RecordChip is built on `SplitChip`, exported from the same file, for any pill that holds a main
-action plus a secondary icon action. The pill carries one shared `p-0.5` inset, and every segment is
-24px tall and a pill (`rounded-chip`; an icon-only segment is a `rounded-capsule` circle, since everything inside a pill is round), so each hover or open background sits the same 2px from the border on
+RecordChip is built on `SplitChip`, exported from the same file, for any chip that holds a main
+action plus a secondary icon action. The chip (`rounded-chip`, 6px) carries one shared `p-0.5`
+inset, and every segment is 24px tall and concentric inside it (`rounded-mark`, 4px), so each hover
+or open background sits the same 2px from the border on
 every side. Segments are divided by `SplitChipSeparator`.
 
 ```tsx
@@ -159,11 +161,11 @@ import {
 </SplitChip>;
 ```
 
-Do not add padding, margins or heights to the segments — the inset belongs to the pill.
+Do not add padding, margins or heights to the segments — the inset belongs to the chip.
 
 ### Picker menu
 
-`RecordChipMenu` is the popover a pill opens: start-aligned with no inner padding, 288px for a
+`RecordChipMenu` is the popover a chip opens: start-aligned with no inner padding, 288px for a
 searchable `Command` list (`width="list"`) or as wide as a `Calendar` (`width="fit"`). A calendar
 inside it is transparent, so it reads as the popup's own surface and never paints over the rounded
 border. For a picker's static actions (_Unassign_, _Clear_), end the `Command` list with

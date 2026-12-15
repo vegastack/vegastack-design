@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-P2Pg0P6wEWADsaeJ1RqR47GxWq7kePvPB5/Z6OXRdug=
+// @vegastack editable-cell@0.166.1 sha256-njzOriWCpG2l/DRTSzcBk46l9ux7yEuCHBbak225vgo=
 
 "use client";
 
@@ -804,8 +804,8 @@ function InlineTextBody({
       data-editing={isEditing ? "" : undefined}
       data-read-only-hint={readOnlyHint && interactive ? "" : undefined}
       data-variant={fill ? "cell" : wrapping ? "wrap" : "inline"}
-      // An editable value with nothing in it: a host can draw it as its empty picker (a side
-      // panel's dashed capsule, `PropertyList variant="panel"`).
+      // An editable value with nothing in it: a host can style its prompt (`PropertyValue` mutes
+      // it, the one ghost "Add …" affordance).
       data-empty={interactive && !hasDisplayValue ? "" : undefined}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? (disabled ? -1 : tabIndex) : undefined}

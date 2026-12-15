@@ -1,12 +1,12 @@
-// @vegastack multi-value-field@0.166.1 sha256-0B2eA04K8y2uSQFUhi16ghstZPZ4OjG4tIV8hSoOG1s=
+// @vegastack multi-value-field@0.166.1 sha256-EcCfXcGxQsX5V9VeJaq40q1McxeE3Px9Ln/2D6jjS5o=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Ellipsis, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,10 +23,11 @@ import {
 
 /* ---
 `MultiValueField` holds several values of one kind — a contact's phones, emails, a company's
-domains — primary first. Each row is the host's input (`renderValue`), an optional label
-(Mobile, Work…), "Primary" on the primary row, and one ⋯ menu with Make primary and Remove; "Add
-phone" adds a row. With no values one empty row is there, ready for typing: there is no separate
-empty state. The values themselves, their checks and their storage are the host's.
+domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
+kind (Mobile, Work…) · a Primary toggle (pressed on the primary; pressing another makes it the
+primary) · one ⋯ menu with Make primary and Remove; only in a field narrower than 20rem does the
+value take its own line. "Add phone" adds a row. With no values one empty row is there, ready for
+typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
 
 /** One value's row: its id, whether it is the primary, its label. */
@@ -38,7 +39,7 @@ export interface MultiValueItem {
 
 /** The words a `MultiValueField` shows. */
 export interface MultiValueFieldLabels {
-  /** The primary row's badge. @default "Primary" */
+  /** The Primary toggle's words. @default "Primary" */
   primary: string;
   /** @default "Make primary" */
   makePrimary: string;
@@ -127,19 +128,24 @@ export function MultiValueField<T extends MultiValueItem>({
     <div
       data-slot="multi-value-field"
       data-disabled={disabled || undefined}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/multi-value-field flex min-w-0 flex-col gap-2",
+        className,
+      )}
     >
       {rows.map((item) => (
         <div
           key={item.id}
           data-slot="multi-value-field-row"
           data-primary={item.primary || undefined}
-          className="flex min-w-0 flex-wrap items-start gap-2"
+          // One row per value: value · kind · Primary · ⋯ (polish Sales feedback). Only in a field
+          // narrower than 20rem does the value take its own line, the rest under it.
+          className="flex min-w-0 items-start gap-2 @max-xs/multi-value-field:flex-wrap"
         >
           {/* Disabled: a disabled fieldset makes every input inside it read-only. */}
           <fieldset
             disabled={disabled}
-            className="m-0 min-w-48 flex-1 border-0 p-0"
+            className="m-0 min-w-0 flex-1 border-0 p-0 @max-xs/multi-value-field:basis-full"
           >
             {renderValue(item)}
           </fieldset>
@@ -155,7 +161,7 @@ export function MultiValueField<T extends MultiValueItem>({
               <SelectTrigger
                 aria-label={labels.label}
                 data-slot="multi-value-field-label"
-                className="w-28 shrink-0"
+                className="w-24 shrink-0"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -168,11 +174,22 @@ export function MultiValueField<T extends MultiValueItem>({
               </SelectContent>
             </Select>
           ) : null}
-          {item.primary ? (
-            <Badge variant="outline" className="mt-1.5 shrink-0">
-              {labels.primary}
-            </Badge>
-          ) : null}
+          <Toggle
+            variant="outline"
+            data-slot="multi-value-field-primary"
+            pressed={item.primary}
+            disabled={disabled}
+            // Pressing the primary again does nothing: there is always one primary.
+            onPressedChange={(pressed) => {
+              if (pressed && !item.primary) onMakePrimary(item.id);
+            }}
+            className={cn(
+              "shrink-0 px-2.5 text-xs",
+              !item.primary && "text-muted-foreground",
+            )}
+          >
+            {labels.primary}
+          </Toggle>
           {disabled ? null : (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -210,7 +227,8 @@ export function MultiValueField<T extends MultiValueItem>({
           variant="ghost"
           size="sm"
           data-slot="multi-value-field-add"
-          className="self-start"
+          // Hung by its own padding, so its + lines up with the fields' edge.
+          className="-ms-2.5 self-start"
           onClick={onAdd}
         >
           <Plus aria-hidden />

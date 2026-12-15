@@ -1,4 +1,4 @@
-// @vegastack rail@0.166.1 sha256-aBf4+YBqfShX+MXr6rfs69dGFhr5l54byEdZsLi6/Tk=
+// @vegastack rail@0.166.1 sha256-Of/6dX2jMBJFSjMHZBQ1guK2rhTkpPmF4WtpCILdiGY=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -58,7 +58,7 @@ export function RailBadge({ count, className, ...props }: RailBadgeProps) {
       className={cn(
         // Anchored at the icon's top-right: its start edge sits 4px inside the icon, its middle on
         // the icon's top edge, so it bites only the corner.
-        "pointer-events-none absolute -top-1.5 start-[calc(100%-0.25rem)] grid h-3.5 min-w-3.5 place-items-center rounded-chip bg-foreground px-0.75 text-[0.625rem] leading-none font-semibold text-background tabular-nums shadow-[0_0_0_1.5px_var(--sidebar)]",
+        "pointer-events-none absolute -top-1.5 start-[calc(100%-0.25rem)] grid h-3.5 min-w-3.5 place-items-center rounded-capsule bg-foreground px-0.75 text-[0.625rem] leading-none font-semibold text-background tabular-nums shadow-[0_0_0_1.5px_var(--sidebar)]",
         className,
       )}
       {...props}
@@ -193,7 +193,7 @@ export function RailItem({
             ) : dot ? (
               <span
                 data-slot="rail-dot"
-                className="absolute -top-0.5 -end-0.5 size-2 rounded-chip bg-unread shadow-[0_0_0_2px_var(--sidebar)]"
+                className="absolute -top-0.5 -end-0.5 size-2 rounded-capsule bg-unread shadow-[0_0_0_2px_var(--sidebar)]"
               />
             ) : null}
           </span>
@@ -287,7 +287,7 @@ export function RailTile({
       // The focus tint (FOC-13) paints over the logo or the avatar, which would hide it beneath.
       "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:after:bg-state-focus",
       shape === "avatar"
-        ? "mt-2.5 size-8 rounded-chip text-xs [&_[data-slot=avatar]]:size-full"
+        ? "mt-2.5 size-8 rounded-capsule text-xs [&_[data-slot=avatar]]:size-full"
         : "size-9 rounded-tile bg-ink text-base text-ink-foreground",
       // A ring in the canvas, then a hairline: the tile reads as pressable without a border of its own.
       "shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--border)] hover:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-hover)] data-popup-open:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-focus)]",

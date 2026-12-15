@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 903,
-    "components": 300,
+    "totalRegistryItems": 904,
+    "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 81,
+    "Data display": 82,
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 65,
@@ -194,6 +194,7 @@
       "load-more",
       "media-card",
       "meta-line",
+      "section-header",
       "entry-list",
       "value-change",
       "members-stack",
@@ -37273,7 +37274,119 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["meta-line-item"]
+              "values": ["meta-line-item", "meta-line-item-mark"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "section-header",
+      "registryType": "registry:ui",
+      "title": "Section Header",
+      "summary": "A section title row in a page or a panel: the title, an optional count in tabular figures, and an optional action right-aligned on the title line.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/section-header.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SectionHeaderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/section-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SectionHeader",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/section-header.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "Props spread onto the root div, so ref-as-prop reaches it."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local variant scale."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["default", "sm"]
+          }
+        ],
+        "rationale": "`default` for a page section (16/600), `sm` for a panel or card section (14/500)."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "with-count", "with-action"],
+          "evidence": "Observed from the component's prop branches."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "A real heading (h2 or h3) with an optional id for the host section's aria-labelledby."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "sm"],
+          "evidence": "Observed from token classes and data attributes."
+        }
+      },
+      "responsive": {
+        "status": "none-observed",
+        "risks": [],
+        "rationale": "The title wraps; the action keeps its width at the row's end."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/section-header",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "section-header",
+      "dataAttributes": {
+        "SectionHeader": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "section-header",
+                "section-header-action",
+                "section-header-count",
+                "section-header-title"
+              ]
             }
           ],
           "cssVariables": []
@@ -42740,7 +42853,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/property-list",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/copy-button"],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
@@ -42759,6 +42872,10 @@
           "attributes": [
             {
               "name": "data-columns",
+              "values": []
+            },
+            {
+              "name": "data-shared",
               "values": []
             },
             {
@@ -42793,8 +42910,16 @@
         "PropertyValue": {
           "attributes": [
             {
+              "name": "data-kind",
+              "values": []
+            },
+            {
               "name": "data-slot",
-              "values": ["property-value"]
+              "values": [
+                "property-value",
+                "property-value-copy",
+                "property-value-text"
+              ]
             }
           ],
           "cssVariables": []
@@ -45084,6 +45209,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "RecordKey",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RecordKeyProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/record-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -45169,6 +45312,7 @@
                 "record-header-key",
                 "record-header-leading",
                 "record-header-location",
+                "record-header-primary",
                 "record-header-tabs",
                 "record-header-title",
                 "record-header-title-row"
@@ -45177,6 +45321,15 @@
             {
               "name": "data-variant",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "RecordKey": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["record-key"]
             }
           ],
           "cssVariables": []
@@ -47472,6 +47625,51 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FormDialog",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FormDialogFields",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FormDialogOptional",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FormDialogOptionalProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FormDialogProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -47524,11 +47722,14 @@
       "registryDependencies": [
         "@vegastack/dialog",
         "@vegastack/sheet",
-        "@vegastack/use-mobile"
+        "@vegastack/use-mobile",
+        "@vegastack/button",
+        "@vegastack/collapsible"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
-        "@vegastack/design@^0.41.0"
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text"
@@ -47553,6 +47754,38 @@
             {
               "name": "data-slot",
               "values": ["responsive-dialog-handle"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FormDialog": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "form-dialog",
+                "form-dialog-body",
+                "form-dialog-footer",
+                "form-dialog-form"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FormDialogFields": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["form-dialog-fields"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FormDialogOptional": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["form-dialog-optional", "form-dialog-optional-title"]
             }
           ],
           "cssVariables": []
@@ -63442,10 +63675,10 @@
       "engines": [],
       "docsSlug": "/docs/components/multi-value-field",
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/toggle"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63483,6 +63716,7 @@
                 "multi-value-field-actions",
                 "multi-value-field-add",
                 "multi-value-field-label",
+                "multi-value-field-primary",
                 "multi-value-field-row"
               ]
             }

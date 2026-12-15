@@ -26,6 +26,7 @@ import { EditableCell } from "@/components/ui/editable-cell";
 import { RecordChip } from "@/components/ui/record-chip";
 import { DateTime } from "@/components/ui/relative-time";
 import { Tag, TagGroup } from "@/components/ui/tag-group";
+import { Badge } from "@/components/ui/badge";
 
 /** A fixed instant, so the preview renders the same on the server and the client. */
 const CREATED = Date.UTC(2026, 8, 22, 9, 30);
@@ -202,6 +203,101 @@ export function propertyListColumns(): ReactNode {
         {list("stacked")}
         {list("inline")}
         <div className="w-72">{list("inline")}</div>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** A text value edited in place, empty until set. */
+function PanelText({
+  label,
+  emptyText,
+  required,
+}: {
+  label: string;
+  emptyText: string;
+  required?: boolean;
+}) {
+  const [value, setValue] = useState("");
+  return (
+    <EditableCell
+      label={label}
+      value={value}
+      onSave={setValue}
+      emptyText={emptyText}
+      required={required}
+    />
+  );
+}
+
+/**
+ * `variant="panel"` in a 320px side panel: keys as wide as the longest (wrapping past 128px),
+ * values that wrap — never truncate — with a copy affordance on identifiers, a 6px Type chip,
+ * and one ghost affordance for every empty value.
+ */
+export function propertyListPanel(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-80 rounded-card border border-border p-4">
+        <PropertyList variant="panel" aria-label="Contact details">
+          <PropertyRow>
+            <PropertyLabel>Email address</PropertyLabel>
+            <PropertyValue copyValue="manoj.kumar@vegastack.com">
+              manoj.kumar@vegastack.com
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Phone number</PropertyLabel>
+            <PropertyValue copyValue="+91 77372 84190">
+              +91 77372 84190{" "}
+              <span className="text-muted-foreground">· Mobile</span>
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Types</PropertyLabel>
+            <PropertyValue>
+              <Badge variant="outline">Customer</Badge>
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Contact owner</PropertyLabel>
+            <PropertyValue>
+              <RecordChip
+                variant="ghost"
+                person={{ name: "Manoj Kumar" }}
+                aria-label="Contact owner: Manoj Kumar"
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Expected close date</PropertyLabel>
+            <PropertyValue>
+              <PanelText label="Expected close date" emptyText="Add a date" />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Specifier</PropertyLabel>
+            <PropertyValue>
+              <PanelText label="Specifier" emptyText="Required" required />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Project</PropertyLabel>
+            <PropertyValue>
+              <RecordChip
+                variant="ghost"
+                placeholder="Add to project"
+                aria-label="Add to project"
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Code</PropertyLabel>
+            <PropertyValue kind="code" copyValue="DEAL-MHF-2026-00418">
+              DEAL-MHF-2026-00418
+            </PropertyValue>
+          </PropertyRow>
+        </PropertyList>
       </div>
     </Wrapper>
   );
