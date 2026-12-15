@@ -1,6 +1,6 @@
 ---
 title: Sheet
-description: A panel that slides in from a screen edge — Dialog semantics with a side, a header and a footer, and a close button in the corner.
+description: The edge panel primitive under phone forms and docked panels — Dialog semantics with a side, a header and a footer. A side panel over a page is a Drawer.
 audience: public
 registry: sheet
 status: stable
@@ -8,6 +8,13 @@ since: 0.1.0
 a11y: APG dialog (modal)
 preview: sheet
 ---
+
+A side panel that opens over a page — a form, a record peek, a detail, research or filter view — is a
+[Drawer](/docs/components/drawer#side-drawer) with `swipeDirection="right"` (L26, OVL-33): inset,
+raised, with a sticky header and footer, its own scroll and a bottom drawer on phones. `SheetContent
+size` maps to `DrawerContent size`, and `SheetHeader`, `SheetBody` and `SheetFooter` to `DrawerHeader`,
+`DrawerBody` and `DrawerFooter`. Sheet stays the primitive under Responsive Dialog's phone form and
+for a non-modal panel docked beside the page (`showOverlay={false}`).
 
 ## Install
 
@@ -215,14 +222,16 @@ and the backdrop are internal to `SheetContent` and are not exported.
 ## Do / Don't
 
 <DoDont
-  do="Use a Sheet for a side task with room to breathe — filters, a detail panel, a form — anchored to the edge it relates to."
-  dont="Use a Sheet where a Dialog fits, or open one from inside another; a panel that covers three quarters of the screen is not a popover."
+  do="Use a Sheet as the primitive under a phone form or for a non-modal panel docked beside the page."
+  dont="Open a side Sheet over a page for a form, a peek or a detail view — that is a side Drawer (L26) — or open one from inside another."
 />
 
 ## Deviations
 
 Upstream's file plus `packages/ui/upstream/patches/sheet.patch`. Every hunk:
 
+- **OVL-33** — a JSDoc on `Sheet` points a side panel over a page at the side Drawer and maps the
+  Sheet parts onto the Drawer's; no API change.
 - **FOC-13** — `SheetContent` passes an overridable `initialFocus` that picks the first field or
   control, never the close ×, else the panel itself.
 - **OVL-13** — `SheetPortal` reads `useInternalThemeScope()` and wraps its children in a

@@ -3101,14 +3101,19 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A swipeable panel with snap points — four directions, a swipe handle, nesting, and a non-modal mode.",
+      "description": "A swipeable panel — the inset side drawer (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
       "categories": ["overlay"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/use-modal-inert"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/use-mobile",
+        "@vegastack/use-modal-inert"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/drawer.tsx",
@@ -3117,8 +3122,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "A touch-first panel the user drags — a mobile action sheet, a half-height detail panel, a stack of nested steps.",
-        "whenNotToUse": "A desktop side panel with no gesture (Sheet), or a centred modal (Dialog).",
+        "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
+        "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.166.1"
       }
     },
@@ -15252,6 +15257,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dialog",
+        "@vegastack/drawer",
         "@vegastack/sheet",
         "@vegastack/use-mobile"
       ],
@@ -15264,7 +15270,7 @@
       ],
       "meta": {
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
-        "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
+        "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.166.1"
       }
     },
@@ -16127,8 +16133,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Secondary content beside the page — filters, details, a settings panel, a long record form — that should not take the centre of the screen. Side sheets take size sm/default/lg/xl (Dialog's width scale); put long content in SheetBody so the footer stays on screen.",
-        "whenNotToUse": "A decision (AlertDialog), a centred form (Dialog), or a touch-first panel with snap points (Drawer).",
+        "whenToUse": "The primitive under ResponsiveDialog's phone form and a non-modal panel docked beside the page (`showOverlay={false}`). A side panel over a page is a Drawer (L26, OVL-33).",
+        "whenNotToUse": "A side panel over a page — a form, a record peek, a detail or filter view (Drawer, side layout); a decision (AlertDialog); a centred form (Dialog).",
         "version": "0.166.1"
       }
     },

@@ -22237,7 +22237,7 @@
       "name": "drawer",
       "registryType": "registry:ui",
       "title": "Drawer",
-      "summary": "A swipeable panel with snap points — four directions, a swipe handle, nesting and a non-modal mode.",
+      "summary": "A swipeable panel — the inset side drawer for every side panel over a page (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
       "status": "stable",
       "since": "0.10.0",
       "family": "overlay",
@@ -22325,6 +22325,16 @@
           }
         },
         {
+          "name": "DrawerBody",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "Props, ref included, spread onto the host div."
+          }
+        },
+        {
           "name": "DrawerFooter",
           "kind": "component",
           "source": "packages/ui/registry/ui/drawer.tsx",
@@ -22366,9 +22376,14 @@
         ]
       },
       "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Upstream ships no size dimension for this component."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "md", "lg"],
+            "evidence": "packages/ui/registry/ui/drawer.tsx: DrawerContent size prop (side drawers, OVL-33)"
+          }
+        ]
       },
       "states": {
         "behavior": {
@@ -22399,7 +22414,7 @@
       "responsive": {
         "status": "modeled",
         "risks": [],
-        "rationale": "Upstream's own layout; no component-owned responsive branch."
+        "rationale": "OVL-33: below 640px a left or right drawer opens as a bottom drawer with the swipe handle and the phone sheet's footer; the form is held while open."
       },
       "motion": {
         "status": "observed",
@@ -22413,9 +22428,14 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/drawer",
-      "registryDependencies": ["@vegastack/use-modal-inert"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/use-mobile",
+        "@vegastack/use-modal-inert"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
@@ -22492,6 +22512,10 @@
         "DrawerContent": {
           "attributes": [
             {
+              "name": "data-close-button",
+              "values": [""]
+            },
+            {
               "name": "data-flush",
               "values": [""]
             },
@@ -22500,9 +22524,18 @@
               "values": []
             },
             {
+              "name": "data-panel",
+              "values": [""]
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "drawer-content",
+                "drawer-dismiss",
                 "drawer-popup",
                 "drawer-portal",
                 "drawer-viewport"
@@ -22524,6 +22557,15 @@
             {
               "name": "data-slot",
               "values": ["drawer-header"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerBody": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-body"]
             }
           ],
           "cssVariables": []
@@ -47710,12 +47752,13 @@
       "engines": [],
       "docsSlug": "/docs/components/responsive-dialog",
       "registryDependencies": [
-        "@vegastack/dialog",
-        "@vegastack/sheet",
-        "@vegastack/use-mobile",
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/add-row"
+        "@vegastack/dialog",
+        "@vegastack/drawer",
+        "@vegastack/sheet",
+        "@vegastack/use-mobile"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",

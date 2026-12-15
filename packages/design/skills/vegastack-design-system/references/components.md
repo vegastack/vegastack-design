@@ -179,7 +179,7 @@ starts with `icon-` is a component and never an icon.
 - **`context-menu`** — The same menu vocabulary opened by right-click, positioned at the pointer.
 - **`create-sheet`** — Create anywhere: every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.
 - **`dialog`** — A modal overlay — backdrop, centred popup, a plain right-aligned footer and an optional close button; opens onto the first field or the popup, never the close ×.
-- **`drawer`** — A swipeable panel with snap points — four directions, a swipe handle, nesting and a non-modal mode.
+- **`drawer`** — A swipeable panel — the inset side drawer for every side panel over a page (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.
 - **`dropdown-menu`** — An anchored action menu — items, submenus, checkboxes, radio groups, shortcuts and a destructive variant.
 - **`dropdown-menu-form`** — The parts a DropdownMenu needs to hold a small form — a text input that keeps its keys, a switch row with a hint, and a menu that opens at a point.
 - **`hover-card`** — A preview surface that opens on hover or focus, with configurable delays and sides.

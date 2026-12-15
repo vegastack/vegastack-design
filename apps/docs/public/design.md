@@ -1913,8 +1913,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 295 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 190 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 296 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 191 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2279,7 +2279,12 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a
   `PanelList` in a menu — never filtered and never counted as results; give each a leading icon
   (OVL-20). A drawer floats inset by default — `--spacing(2)` off every viewport edge, every corner
-  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). The
+  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Every
+  side panel that opens over a page is a side Drawer (`swipeDirection="right"`, L26), not a side
+  Sheet: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`, a sticky
+  header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky Cancel-then-action
+  footer, and a bottom drawer with the handle below 640px; `FormDialog layout="drawer"` puts a form
+  in it (OVL-33). The
   modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog,
   Sheet and Drawer alike (OVL-25). Every portal
   re-applies the theme scope so a popup opened from inside a scoped subtree paints in that scope

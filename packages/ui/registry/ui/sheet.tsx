@@ -1,4 +1,4 @@
-// @vegastack sheet@0.166.1 sha256-9NJOpOlqJgUzpesMOOhJibtT9JIozSaK+LLDKFSFTfY=
+// @vegastack sheet@0.166.1 sha256-pCyconuQmYe7W7fZJKNFtSOSDN3074yYG/3ndvzLoPc=
 
 "use client";
 
@@ -15,6 +15,12 @@ import { XIcon } from "lucide-react";
 const SheetModalContext =
   React.createContext<SheetPrimitive.Root.Props["modal"]>(true);
 
+/**
+ * `Sheet` — the edge panel primitive under ResponsiveDialog's phone form and a non-modal panel
+ * docked beside the page. A side panel that opens over a page (a form, a record peek, a detail or
+ * research view) is a `Drawer` with `swipeDirection="right"` (L26, OVL-33): `DrawerContent size`
+ * for `SheetContent size`, `DrawerHeader`, `DrawerBody` and `DrawerFooter` for their Sheet parts.
+ */
 function Sheet({ modal = true, ...props }: SheetPrimitive.Root.Props) {
   return (
     <SheetModalContext.Provider value={modal}>
