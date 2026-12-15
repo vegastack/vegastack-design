@@ -1913,8 +1913,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 283 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 178 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 290 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 185 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2613,6 +2613,11 @@ var(--scrollbar-thumb) transparent }`, stronger (`--scrollbar-thumb-hover`) whil
    `shell-content` and RecordLayout's main are positioned.
 5. **Sideways scrollers always show something**: an edge fade (`scroll-fade-x`) or arrows, never a
    hidden bar with nothing in its place.
+6. **A cut edge fades, softly and quickly** (MOT-17, operator 16-12-2026): the `scroll-fade*` ramp is
+   eased, 10% of the box clamped to 12–32px, and reaches full size within 16px of scroll or half the
+   overflow. Lists, menus and tables carry it themselves — `MessageScrollerViewport`, `ComboboxList`
+   and `CommandList` (LAY-28), menu content's and the select list's inner scroller (OVL-30, OVL-32), `Table` and `DataGrid`
+   (LAY-29) — so a call site never adds it.
 
 **Enforced by:** `base.css` (rule 1); design-lint `scroller-positioned` (rule 4, registry source);
 `ScrollArea`, `ShellColumn`, `RecordLayout` and `Board` (rules 2–3).

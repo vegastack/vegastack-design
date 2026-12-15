@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-zNNp0v1n6e3bj8bDq5cjd+zHx2oEDUlyke3VJin879M=
+// @vegastack board@0.166.1 sha256-r/t6NxYPjD9PshHmReU4bDrQQRmPcss2H+NE4zKUu78=
 
 "use client";
 
@@ -1914,9 +1914,9 @@ export function Board<T>({
             // few px of card overflow made the lane pan sideways and swallowed horizontal wheel and
             // touch pans. Hidden is not user-scrollable, so those pans chain to the board
             // scroller; overscroll containment is vertical only for the same reason.
-            // L17: the lane fades at the edge its cards run past, at full size within 16px of scroll,
-            // so a lane that runs past by a few px still fades instead of cutting a card mid-row.
-            "relative flex min-h-0 min-w-0 scroll-fade-y [--scroll-fade-reveal:--spacing(4)] flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
+            // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
+            // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >

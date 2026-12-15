@@ -1,9 +1,9 @@
-// @vegastack tooltip@0.166.1 sha256-fYTJuaKVIHV2wfiQl5WMNASwhTUHSIXjL9NYBrS/4LI=
+// @vegastack tooltip@0.166.1 sha256-bblRiqjelo7qBNQ2EwNl7JxcSxkjOkUfxhg3a/BUhfM=
 
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -73,6 +73,7 @@ function TooltipContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("isolate z-50", themeScope)}
       >
         <TooltipPopup

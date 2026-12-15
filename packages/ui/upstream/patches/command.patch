@@ -1,6 +1,10 @@
 # component: command
-# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24
+# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28
 # hunks:
+#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
+#     `scroll-fade-y`, so no call site adds it.
+#     `[--scroll-fade-b-inset:var(--command-actions-height)]` stops the bottom fade above a sticky
+#     `CommandActions` footer (OVL-20), so the actions stay solid.
 #   OVL-24 (Regent operator 2026-12-15, polish L16): `CommandShortcutsGroup` lists the app's
 #     registered shortcuts (`useShortcutList`) as one searchable group, each row its label and
 #     `ShortcutKeys` chips, so ⌘K shows every shortcut that can fire now; imports `ShortcutKeys`,
@@ -88,7 +92,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..c61e218 100644
+index 5cb64c9..c865bde 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -557,7 +561,7 @@ index 5cb64c9..c61e218 100644
        className={cn(
 -        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
 -        className
-+        "relative no-scrollbar max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
++        "relative no-scrollbar scroll-fade-y [--scroll-fade-b-inset:var(--command-actions-height)] max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
 +        className,
        )}
        {...props}

@@ -44,7 +44,7 @@ const frameworks = [
 
 function FrameworkList(): ReactNode {
   return (
-    <ComboboxList className="scroll-fade-y">
+    <ComboboxList>
       {(item: string) => (
         <ComboboxItem key={item} value={item}>
           {item}
@@ -138,7 +138,7 @@ export function comboboxCustomItems(): ReactNode {
           />
           <ComboboxContent>
             <ComboboxEmpty>No items found.</ComboboxEmpty>
-            <ComboboxList className="scroll-fade-y">
+            <ComboboxList>
               {(framework: Framework) => (
                 <ComboboxItem key={framework.value} value={framework}>
                   {framework.label}
@@ -168,7 +168,7 @@ export function comboboxCustomItemsComponent(): ReactNode {
           />
           <ComboboxContent>
             <ComboboxEmpty>No countries found.</ComboboxEmpty>
-            <ComboboxList className="scroll-fade-y">
+            <ComboboxList>
               {(country: (typeof countries)[number]) => (
                 <ComboboxItem key={country.code} value={country}>
                   <Item size="xs" className="p-0">
@@ -218,7 +218,7 @@ export function comboboxMultipleSelection(): ReactNode {
           </ComboboxChips>
           <ComboboxContent anchor={anchor}>
             <ComboboxEmpty>No items found.</ComboboxEmpty>
-            <ComboboxList className="scroll-fade-y">
+            <ComboboxList>
               {(item: Framework) => (
                 <ComboboxItem key={item.value} value={item}>
                   {item.label}
@@ -368,7 +368,7 @@ export function comboboxGroups(): ReactNode {
           />
           <ComboboxContent>
             <ComboboxEmpty>No timezones found.</ComboboxEmpty>
-            <ComboboxList className="scroll-fade-y">
+            <ComboboxList>
               {(group: TimezoneGroup, index: number) => (
                 <ComboboxGroup key={group.value} items={group.items}>
                   <ComboboxLabel>{group.value}</ComboboxLabel>
@@ -478,7 +478,7 @@ export function comboboxPopup(): ReactNode {
             aria-label="Search countries"
           />
           <ComboboxEmpty>No countries found.</ComboboxEmpty>
-          <ComboboxList className="scroll-fade-y">
+          <ComboboxList>
             {(country: (typeof countries)[number]) => (
               <ComboboxItem key={country.code} value={country}>
                 {country.label}
@@ -503,7 +503,7 @@ export function comboboxInputGroup(): ReactNode {
           </ComboboxInput>
           <ComboboxContent alignOffset={-28} className="w-60">
             <ComboboxEmpty>No timezones found.</ComboboxEmpty>
-            <ComboboxList className="scroll-fade-y">
+            <ComboboxList>
               {(group: TimezoneGroup) => (
                 <ComboboxGroup key={group.value} items={group.items}>
                   <ComboboxLabel>{group.value}</ComboboxLabel>
@@ -663,7 +663,7 @@ export function comboboxTwoLineOptions(): ReactNode {
         <ComboboxInput aria-label="Meeting" placeholder="Find a meeting" />
         <ComboboxContent>
           <ComboboxEmpty>No meetings found.</ComboboxEmpty>
-          <ComboboxList className="scroll-fade-y">
+          <ComboboxList>
             {(item: (typeof meetings)[number]) => (
               <ComboboxItem key={item.value} value={item}>
                 <ItemContent>

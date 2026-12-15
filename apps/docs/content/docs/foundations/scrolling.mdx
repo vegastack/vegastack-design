@@ -39,7 +39,9 @@ visible reason are bugs, not styles (BRD-SCR).
    fades at whichever edge has more past it — `ScrollArea fade="y"`, or `scroll-fade-y` on a native
    scroller — so the edge under the header appears only once content is there. A sticky header
    _inside_ the scroller takes `scroll-header`: flat at rest, a hairline and a soft shadow once
-   content scrolls under it.
+   content scrolls under it. The fade is soft (an eased ramp, 12–32px) and arrives within 16px of
+   scroll. Message lists, combobox and command lists, menus and tables fade on their own; don't add
+   the class to them.
 7. **Panels contain their scroll.** A `ScrollArea` is `overscroll-behavior: contain` by default, so
    a panel, sheet or menu that reaches its end never scrolls the page behind; `overscroll="auto"`
    lets it chain. A native scroller in a panel adds `overscroll-contain`.

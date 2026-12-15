@@ -1,4 +1,4 @@
-// @vegastack message-scroller@0.166.1 sha256-IMvVA8kKPoTzlMrgTU2j+oeChmeC2sfGGVXqB0aXczk=
+// @vegastack message-scroller@0.166.1 sha256-GUMhOm6bZX1/L5GQYB59L7t9UWsEx9hGs+4IS8R6wP4=
 
 "use client";
 
@@ -50,7 +50,7 @@ function MessageScrollerViewport({
         // `overflow-hidden` — so `base.css`'s outward `outline-offset: 1px` is drawn and then cut
         // away by the ancestor. FOC-9 is the one permitted local deviation: pull the outline
         // inside the clip. Nothing else about the affordance changes.
-        "relative size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content focus-visible:-outline-offset-2 data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
+        "relative size-full min-h-0 min-w-0 scroll-fade-y scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content focus-visible:-outline-offset-2 data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
         className,
       )}
       {...props}

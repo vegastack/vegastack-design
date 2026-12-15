@@ -1,9 +1,9 @@
-// @vegastack hover-card@0.166.1 sha256-GgdWLsazZbKC2F9mFOrHKkf5lC6R88WExxcFY/TCKhA=
+// @vegastack hover-card@0.166.1 sha256-bFLPgyG37K8CvuFMXKRS67/hpf4WvCF3Y7CplWNTQoY=
 
 "use client";
 
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
@@ -37,6 +37,7 @@ function HoverCardContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("isolate z-50", themeScope)}
       >
         <PreviewCardPrimitive.Popup

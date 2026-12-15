@@ -1,11 +1,11 @@
-// @vegastack select@0.166.1 sha256-J5TTc3JMbEoykASNQjwzBp4ZtcVXx8SeFSl/CUXgkpU=
+// @vegastack select@0.166.1 sha256-djBpUUPimyoBPFz1NDc/NWZzmpIfNxcim/6fOQX4S8E=
 
 "use client";
 
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cva } from "class-variance-authority";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -155,6 +155,7 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("isolate z-50", themeScope)}
       >
         <SelectPrimitive.Popup
@@ -162,13 +163,15 @@ function SelectContent({
           data-align-trigger={alignItemWithTrigger}
           data-wrap={wrap ? "" : undefined}
           className={cn(
-            "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             className,
           )}
           {...props}
         >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List className="scroll-my-1.25 p-1.25">
+          <SelectPrimitive.List
+            data-slot="select-list"
+            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25"
+          >
             {children}
           </SelectPrimitive.List>
           {loading || error ? (
@@ -203,7 +206,6 @@ function SelectContent({
               )}
             </div>
           ) : null}
-          <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

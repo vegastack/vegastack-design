@@ -1,6 +1,13 @@
 # component: dropdown-menu
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24, OVL-29, OVL-30
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#   OVL-30 (operator 16-12-2026 (Round 3, via coordinator), "Inner scroll with fade (Recommended)"): the popup is `flex flex-col
+#     overflow-hidden` and its children scroll in an inner `*-menu-scroller` div with `scroll-fade-y
+#     scroll-py-6`, so a menu taller than the window fades where it runs past and keeps its border
+#     and shadow (upstream scrolls the popup itself).
 #   OVL-24 (Regent operator 2026-12-15, polish L16): `DropdownMenuShortcut` draws the shortcut as
 #     `Kbd` chips, as the tooltip does: `keys` takes a registered binding (`"mod+k"`, through
 #     `ShortcutKeys`, in the reader's platform glyphs), and text children (`"⌘P"`, `"Ctrl+P"`) become
@@ -60,7 +67,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..5dcbff5 100644
+index 13d14a6..1d1aca1 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,37 @@
@@ -73,7 +80,7 @@ index 13d14a6..5dcbff5 100644
 -import { ChevronRightIcon, CheckIcon } from "lucide-react"
 +import * as React from "react";
 +import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { ChevronRightIcon, CheckIcon } from "lucide-react";
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -110,11 +117,12 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuContent({
-@@ -23,16 +40,20 @@ function DropdownMenuContent({
+@@ -23,16 +40,22 @@ function DropdownMenuContent({
    side = "bottom",
    sideOffset = 4,
    className,
 +  container,
++  children,
    ...props
  }: MenuPrimitive.Popup.Props &
    Pick<
@@ -130,21 +138,27 @@ index 13d14a6..5dcbff5 100644
 +    <MenuPrimitive.Portal container={container}>
        <MenuPrimitive.Positioner
 -        className="isolate z-50 outline-none"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("isolate z-50 outline-none", themeScope)}
          align={align}
          alignOffset={alignOffset}
          side={side}
-@@ -40,16 +61,19 @@ function DropdownMenuContent({
+@@ -40,16 +63,23 @@ function DropdownMenuContent({
        >
          <MenuPrimitive.Popup
            data-slot="dropdown-menu-content"
 -          className={cn("z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +          className={cn(
-+            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-98",
++            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
 +          )}
            {...props}
-         />
+-        />
++        >
++          <div data-slot="dropdown-menu-scroller" className="relative min-h-0 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6">
++            {children}
++          </div>
++        </MenuPrimitive.Popup>
        </MenuPrimitive.Positioner>
      </MenuPrimitive.Portal>
 -  )
@@ -157,7 +171,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuLabel({
-@@ -57,19 +81,19 @@ function DropdownMenuLabel({
+@@ -57,19 +87,19 @@ function DropdownMenuLabel({
    inset,
    ...props
  }: MenuPrimitive.GroupLabel.Props & {
@@ -181,7 +195,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuItem({
-@@ -78,25 +102,29 @@ function DropdownMenuItem({
+@@ -78,25 +108,29 @@ function DropdownMenuItem({
    variant = "default",
    ...props
  }: MenuPrimitive.Item.Props & {
@@ -225,7 +239,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuSubTrigger({
-@@ -105,22 +133,22 @@ function DropdownMenuSubTrigger({
+@@ -105,22 +139,22 @@ function DropdownMenuSubTrigger({
    children,
    ...props
  }: MenuPrimitive.SubmenuTrigger.Props & {
@@ -252,7 +266,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuSubContent({
-@@ -134,14 +162,17 @@ function DropdownMenuSubContent({
+@@ -134,14 +168,17 @@ function DropdownMenuSubContent({
    return (
      <DropdownMenuContent
        data-slot="dropdown-menu-sub-content"
@@ -272,7 +286,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuCheckboxItem({
-@@ -151,31 +182,34 @@ function DropdownMenuCheckboxItem({
+@@ -151,31 +188,34 @@ function DropdownMenuCheckboxItem({
    inset,
    ...props
  }: MenuPrimitive.CheckboxItem.Props & {
@@ -329,7 +343,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-@@ -184,7 +218,7 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+@@ -184,7 +224,7 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
        data-slot="dropdown-menu-radio-group"
        {...props}
      />
@@ -338,7 +352,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuRadioItem({
-@@ -193,30 +227,33 @@ function DropdownMenuRadioItem({
+@@ -193,30 +233,33 @@ function DropdownMenuRadioItem({
    inset,
    ...props
  }: MenuPrimitive.RadioItem.Props & {
@@ -393,7 +407,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,26 +263,54 @@ function DropdownMenuSeparator({
+@@ -226,26 +269,54 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -455,7 +469,7 @@ index 13d14a6..5dcbff5 100644
  }
  
  export {
-@@ -264,4 +329,4 @@ export {
+@@ -264,4 +335,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,

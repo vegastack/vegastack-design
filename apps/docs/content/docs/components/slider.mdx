@@ -127,3 +127,4 @@ Upstream's file plus `packages/ui/upstream/patches/slider.patch`. Every hunk:
 - **COL-24** — the track is `bg-state-tile`, not `bg-muted`: translucent ink stays one visible step
   off a page, a card or a dialog, where opaque `muted` melts into a card's `surface`.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
+- **LAY-30** — a slider that sets its own `dir` passes it to Base UI's `DirectionProvider`, so in RTL its thumb meets its fill and the arrow keys follow the reading direction (operator, 16-12-2026).

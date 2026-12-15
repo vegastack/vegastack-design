@@ -240,3 +240,5 @@ Upstream's file plus `packages/ui/upstream/patches/menubar.patch`. Every hunk:
   foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
+- **OVL-29** — `MenubarContent` (a `DropdownMenuContent`) keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).
+- **OVL-30** — a menu taller than the window scrolls inside its popup: its items sit in an inner scroller that fades where it runs past, so the border and shadow stay whole (operator, 16-12-2026).

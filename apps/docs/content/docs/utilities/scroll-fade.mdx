@@ -7,8 +7,10 @@ preview: scrollFade
 
 `scroll-fade` is a Tailwind `@utility` that fades the edges of a scroll container
 to hint at more content. It uses `mask-image` with a scroll-driven timeline — no
-JavaScript and no scroll listeners. The fade is crisp at the start/end and softens
-mid-scroll; without scroll-driven-animation support it degrades to a static fade.
+JavaScript and no scroll listeners. An edge fades only while content runs past it: the ramp is
+eased (soft at the edge, no visible band), 10% of the box between 12px and 32px deep, and it reaches
+full size within 16px of scroll or half the overflow, whichever is less, so even a short overflow
+fades in full. Without scroll-driven-animation support it degrades to a static fade.
 
 ## Install
 
@@ -81,8 +83,11 @@ logical `-s`/`-e`).
 
 - Relies on CSS scroll-driven animations (`animation-timeline: scroll()`); in
   engines without support it falls back to a static bilateral fade.
-- It is the edge treatment used by the
-  [Message Scroller](/docs/components/message-scroller) viewport.
+- Lists, menus and tables carry it already: the
+  [Message Scroller](/docs/components/message-scroller) viewport, `ComboboxList`, `CommandList`,
+  menu content, [Table](/docs/components/table) and the data grid. Don't add it at a call site.
+- `--scroll-fade-b-inset` stops the bottom fade short of a sticky footer that should stay solid
+  (`CommandList` sets it to its actions' height).
 - **It clips the element's own focus outline.** `mask-image` limits everything the element paints to
   its border box, so on a keyboard-focusable scroll container the shared `:focus-visible` outline —
   drawn at a positive offset, outside that box — is not painted at all. Pull it inside with

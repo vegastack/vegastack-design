@@ -1,5 +1,6 @@
-// @vegastack slider@0.166.1 sha256-2yEfS/h2p37xNQIXyftnHu1uG5onYZ0PkgRzGt7QNc8=
+// @vegastack slider@0.166.1 sha256-8by0/AV4kDbGB7ppdyYKLRc/mLWIrzjIUMkzYzstaEw=
 
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "@vegastack/design";
 
@@ -30,7 +31,7 @@ function Slider({
       ? defaultValue
       : [min, max];
 
-  return (
+  const slider = (
     <SliderPrimitive.Root
       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
       data-slot="slider"
@@ -62,6 +63,18 @@ function Slider({
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>
+  );
+
+  /*
+   * LAY-30 — Base UI positions an edge-aligned thumb from the direction in its own context, not the
+   * DOM's: a `dir="rtl"` slider with no `DirectionProvider` above it laid its thumb out as LTR
+   * (`translate: -50%` from the inline start), one thumb-width (12px) off its fill, and its arrow
+   * keys ran backwards. A slider that states its own `dir` tells Base UI too.
+   */
+  return props.dir === "rtl" || props.dir === "ltr" ? (
+    <DirectionProvider direction={props.dir}>{slider}</DirectionProvider>
+  ) : (
+    slider
   );
 }
 

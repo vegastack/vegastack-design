@@ -1,10 +1,10 @@
-// @vegastack popover@0.169.0 sha256-50fFsXs+CYlNqzXbN22RuQOFFZ4vPNfRC1V0sLl/o9c=
+// @vegastack popover@0.169.0 sha256-SZrKrwxUuhX7d87iY8qMdwVdfvM/1GDNTRkioVC/OCs=
 
 "use client";
 
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
@@ -33,7 +33,7 @@ function PopoverContent({
   anchor,
   collisionAvoidance,
   collisionBoundary,
-  collisionPadding,
+  collisionPadding = FLOATING.collisionPadding,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<

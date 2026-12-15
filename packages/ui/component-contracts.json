@@ -16235,7 +16235,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["context-menu-content"]
+              "values": ["context-menu-content", "context-menu-scroller"]
             }
           ],
           "cssVariables": []
@@ -17409,7 +17409,6 @@
                 "data-grid-head-trailing",
                 "data-grid-hidden-hint",
                 "data-grid-more",
-                "data-grid-more-x",
                 "data-grid-sort-hint",
                 "data-grid-summary",
                 "data-grid-toolbar",
@@ -22844,7 +22843,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["dropdown-menu-content"]
+              "values": ["dropdown-menu-content", "dropdown-menu-scroller"]
             }
           ],
           "cssVariables": []
@@ -49344,7 +49343,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["select-content", "select-status"]
+              "values": ["select-content", "select-list", "select-status"]
             },
             {
               "name": "data-state",

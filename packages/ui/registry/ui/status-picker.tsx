@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-Q/PzfZnkNWFIHWkk2/E/IvlImu2Cm6tlh3vpiyti6cI=
+// @vegastack status-picker@0.173.0 sha256-Rz+QIE6CX2PyHs/ewXcT45NDYJd7r5/urM/rKC1EfwI=
 
 "use client";
 
@@ -607,8 +607,6 @@ export function StatusPicker({
           <CommandList
             ref={search ? undefined : focusableList}
             label={search ? undefined : labels.list}
-            // L17: a long status list fades at the edge it runs past, never a half-cut row.
-            className="scroll-fade-y"
           >
             <CommandEmpty>{labels.empty}</CommandEmpty>
             {list.map((section) => (
