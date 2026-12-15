@@ -219,7 +219,7 @@
       "components": [0.88, 0, 0],
       "alpha": 1
     },
-    "$description": "FOC-14 (ours, 2026-11-17): a text field's resting border, the first of three even steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page), so focus reads as the next step rather than a jump from a pale field. Was `neutral.200` (1.26:1). Also the unchecked Switch track and ButtonGroup separators."
+    "$description": "The fill of `bg-input/*` washes (a disabled field, dark mode's field tint) and ButtonGroup separators. A field's resting edge is `border` (FOC-17 amended 2026-12-15), stepping to `input-hover` and `input-focus`."
   },
   "control-boundary": {
     "$type": "color",
@@ -228,7 +228,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.46
     },
-    "$description": "FOC-17 (ours, Regent coordinator 2026-12-15, WCAG 1.4.11): the resting boundary of every control whose edge identifies it or its state — text entry and its field groups, select and combobox triggers, the unchecked checkbox and radio, the off switch track, an unselected choice card. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1)."
+    "$description": "FOC-17 (ours, Regent coordinator 2026-12-15, amended the same day; WCAG 1.4.11): the boundary of a control whose edge is its sole cue \u2014 the unchecked checkbox and radio (and the checkbox look in searchable-select and questionnaire), the off switch track. At least 3:1 on canvas, surface, raised and muted (3.21\u20133.26:1). Fields rest on `border`: their fill, content and chevron identify them."
   },
   "ring": {
     "$type": "color",
@@ -467,18 +467,18 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.145, 0, 0],
-      "alpha": 0.52
+      "alpha": 0.31
     },
-    "$description": "FOC-16 (ours, operator 2026-10-31): text entry's hover border \u2014 the middle step between `control-boundary` at rest and `input-focus` (3.89\u20133.97:1 on the page; FOC-17 raised the rest step to 3:1)."
+    "$description": "FOC-16 (ours, operator 2026-10-31): text entry's hover border \u2014 the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
   },
   "input-focus": {
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
       "components": [0.145, 0, 0],
-      "alpha": 0.58
+      "alpha": 0.46
     },
-    "$description": "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): text entry's focus border, the top of its three steps (rest `control-boundary` 3.21\u20133.26:1, hover 3.89\u20133.97:1, focus 4.76\u20134.89:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
+    "$description": "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): text entry's focus border, the top of its three steps (rest `border`, hover 2.10:1, focus 3.21\u20133.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
   },
   "readonly": {
     "$type": "color",

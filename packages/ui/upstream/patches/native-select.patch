@@ -1,8 +1,10 @@
 # component: native-select
 # decisions: DOC-1, DOC-2, FOC-1, FOC-3, FOC-4, FOC-5, FOC-6, FRM-4, FOC-14, COL-24, INT-4, BRD-12, FOC-17
 # hunks:
-#   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
-#     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
+#   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
+#     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
+#     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
+#     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   FOC-1, FOC-3, FOC-4, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
@@ -25,7 +27,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/native-select.tsx b/native-select.tsx
-index 09535b2..4b94cbf 100644
+index 09535b2..5c6c78b 100644
 --- a/native-select.tsx
 +++ b/native-select.tsx
 @@ -1,10 +1,10 @@
@@ -58,7 +60,7 @@ index 09535b2..4b94cbf 100644
          data-slot="native-select"
          data-size={size}
 -        className="h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pe-8 ps-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
-+        className="h-8 w-full min-w-0 appearance-none rounded-control border border-control-boundary bg-transparent state-layer py-1 pe-8 ps-2.5 text-sm transition-colors select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=sm]:h-7 data-[size=sm]:py-0.5 dark:bg-input/30 dark:aria-invalid:border-destructive/50"
++        className="h-8 w-full min-w-0 appearance-none rounded-control border border-border bg-transparent state-layer py-1 pe-8 ps-2.5 text-sm transition-colors select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=sm]:h-7 data-[size=sm]:py-0.5 dark:bg-input/30 dark:aria-invalid:border-destructive/50"
          {...props}
        />
 -      <ChevronDownIcon className="pointer-events-none absolute top-1/2 end-2.5 size-4 -translate-y-1/2 text-muted-foreground select-none" aria-hidden="true" data-slot="native-select-icon" />

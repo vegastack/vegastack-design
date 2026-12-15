@@ -1,4 +1,4 @@
-// @vegastack input@0.166.1 sha256-TqkHugpHBFvU3ZU0Q0qxC5xxPcTCov2fJtKtUrQxwUg=
+// @vegastack input@0.166.1 sha256-4F/nzpNAKoavJrycusPYNZC9XbR6a5bb4/ITZ+SWDE8=
 
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -11,7 +11,7 @@ const inputVariants = cva(
     variants: {
       variant: {
         default:
-          "rounded-control border border-control-boundary bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
+          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
         // A borderless, transparent field for a big title (Linear's issue title). No box and no fill
         // in any state — rest, hover, focus (text entry takes no tint, FOC-3): the text cursor marks
         // it editable and the caret is the focus cue. An invalid title turns its placeholder

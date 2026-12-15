@@ -764,17 +764,17 @@ export function checkTheme(css) {
     //     A text field cannot tell mouse from keyboard, so it signals focus with its border alone:
     //     `input-focus`, composited at its own alpha. That is the whole focus affordance of every
     //     Input, Textarea, OTP slot, Combobox, input group and boxed TextEdit, so it is measured, at
-    //     3:1, on every neutral surface. Rest (`control-boundary`, FOC-17) < hover (`input-hover`)
-    //     < focus, so each state is a step above the last rather than a jump.
-    //     FOC-17 (WCAG 1.4.11): the REST step is itself a control boundary — the edge that tells a
-    //     field, an unchecked box or an off switch from the ground — so it clears 3:1 too.
+    //     3:1, on every neutral surface. Rest (`border`) < hover (`input-hover`) < focus, so each
+    //     state is a step above the last rather than a jump.
+    //     FOC-17 (amended 2026-12-15): the REST step has no floor. A field at rest is identified
+    //     by its fill, its content and its chevron, so its edge is not the sole cue WCAG 1.4.11
+    //     asks 3:1 of; the sole-cue marks (unchecked box and radio, off switch) are gated on
+    //     `control-boundary` in SURFACE_NONTEXT_INKS instead.
     {
-      const steps = ["control-boundary", "input-hover", "input-focus"].map(
-        (name) => [
-          name,
-          need(theme, vars, name, "the text-entry border steps"),
-        ],
-      );
+      const steps = ["border", "input-hover", "input-focus"].map((name) => [
+        name,
+        need(theme, vars, name, "the text-entry border steps"),
+      ]);
       if (steps.every(([, token]) => token)) {
         for (const name of NEUTRAL_SURFACES) {
           const surface = need(
@@ -792,10 +792,6 @@ export function checkTheme(css) {
             ),
           );
           const [rest, hover, focus] = ratios;
-          if (rest < AA_NONTEXT)
-            fail(
-              `${theme}: control boundary control-boundary on ${name} = ${rest.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, FOC-17)`,
-            );
           if (focus < AA_NONTEXT)
             fail(
               `${theme}: text-entry focus border input-focus on ${name} = ${focus.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
@@ -965,8 +961,9 @@ export function checkTheme(css) {
       for (const name of NEUTRAL_SURFACES) {
         const surface = need(theme, vars, name, "an accent surface");
         if (!surface) continue;
-        // FOC-17: the control boundary holds 3:1 under every accent (it is neutral today; this
-        // keeps it so if an accent block ever retunes a surface or the boundary).
+        // FOC-17: the sole-cue control boundary (unchecked box and radio, off switch) holds 3:1
+        // under every accent (it is neutral today; this keeps it so if an accent block ever
+        // retunes a surface or the boundary).
         const boundary = need(theme, vars, "control-boundary", "FOC-17");
         if (boundary)
           composite(
@@ -1317,5 +1314,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the control boundary and text-entry border steps (FOC-17), the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

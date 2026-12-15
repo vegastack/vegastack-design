@@ -14,20 +14,20 @@ generated:
       sha256: "6ecea2bf4a2bf6783d1f53da37057218b37d209be9d7aa6d69b569c813fd24d8"
     config:
       path: "tooling/design-md.config.mjs"
-      bytes: 3340
-      sha256: "c2b4f3eb8e64d0dc95cba9e6275edcf81233dfd94fd99428108978a9fe186431"
+      bytes: 3330
+      sha256: "c46b2b0291b87e18f0a06e1297be7dc8c66b71718a8cbe5e6a3f8d29a4742b34"
     primitives:
       path: "packages/design-tokens/tokens/primitives.tokens.json"
       bytes: 3105
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71302
-      sha256: "7b549568569ee79c6a4d075b418aeac0868067d0d74e527e45c00bd3833387a0"
+      bytes: 71231
+      sha256: "fb62bd9aaa2a4399fc014ab927f1b25d57dde9621e9d70186749ff3cabb86a42"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36051
-      sha256: "94d9282928de1346d743e80724ec72622822e6a525ea39225e87f7521e0d3e48"
+      bytes: 36095
+      sha256: "c9120965ec4ce934cc81f5551215c143aba6ec2a4c47c97e7d358b3489037424"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -204,7 +204,7 @@ themes:
     control-boundary:
       type: "color"
       value: "oklch(0.145 0 0 / 0.46)"
-      description: "FOC-17 (ours, Regent coordinator 2026-12-15, WCAG 1.4.11): the resting boundary of every control whose edge identifies it or its state — text entry and its field groups, select and combobox triggers, the unchecked checkbox and radio, the off switch track, an unselected choice card. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1)."
+      description: "FOC-17 (ours, Regent coordinator 2026-12-15, amended the same day; WCAG 1.4.11): the boundary of a control whose edge is its sole cue — the unchecked checkbox and radio (and the checkbox look in searchable-select and questionnaire), the off switch track. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1). Fields rest on `border`: their fill, content and chevron identify them."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -556,15 +556,15 @@ themes:
     input:
       type: "color"
       value: "oklch(0.88 0 0)"
-      description: "FOC-14 (ours, 2026-11-17): a text field's resting border, the first of three even steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page), so focus reads as the next step rather than a jump from a pale field. Was `neutral.200` (1.26:1). Also the unchecked Switch track and ButtonGroup separators."
+      description: "The fill of `bg-input/*` washes (a disabled field, dark mode's field tint) and ButtonGroup separators. A field's resting edge is `border` (FOC-17 amended 2026-12-15), stepping to `input-hover` and `input-focus`."
     input-focus:
       type: "color"
-      value: "oklch(0.145 0 0 / 0.58)"
-      description: "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): text entry's focus border, the top of its three steps (rest `control-boundary` 3.21–3.26:1, hover 3.89–3.97:1, focus 4.76–4.89:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
+      value: "oklch(0.145 0 0 / 0.46)"
+      description: "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): text entry's focus border, the top of its three steps (rest `border`, hover 2.10:1, focus 3.21–3.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
     input-hover:
       type: "color"
-      value: "oklch(0.145 0 0 / 0.52)"
-      description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `control-boundary` at rest and `input-focus` (3.89–3.97:1 on the page; FOC-17 raised the rest step to 3:1)."
+      value: "oklch(0.145 0 0 / 0.31)"
+      description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -1096,7 +1096,7 @@ themes:
     control-boundary:
       type: "color"
       value: "oklch(0.985 0 0 / 0.37)"
-      description: "FOC-17: the dark half of the control boundary — at least 3:1 on canvas, surface, raised and muted."
+      description: "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) — at least 3:1 on canvas, surface, raised and muted."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -1441,12 +1441,12 @@ themes:
       value: "oklch(1 0 0 / 0.15)"
     input-focus:
       type: "color"
-      value: "oklch(0.985 0 0 / 0.52)"
-      description: "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): the dark half of text entry's focus border — the same three steps as light (rest `control-boundary`, hover 4.00–4.25:1, focus 5.00–5.50:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
+      value: "oklch(0.985 0 0 / 0.37)"
+      description: "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): the dark half of text entry's focus border — the same three steps as light (rest `border`, hover 2.10:1, focus 3.16–3.36:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
     input-hover:
       type: "color"
-      value: "oklch(0.985 0 0 / 0.44)"
-      description: "FOC-16: the dark half of text entry's hover border (4.00–4.25:1 on the page; FOC-17 raised the rest step to 3:1)."
+      value: "oklch(0.985 0 0 / 0.25)"
+      description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"
@@ -1822,7 +1822,7 @@ recipes:
   input:
     background: "transparent"
     foreground: "{foreground}"
-    border: "{control-boundary}"
+    border: "{border}"
     hoverBorder: "{input-hover}"
     focusBorder: "{input-focus}"
     readOnly: "{readonly}, transparent border"
@@ -2450,15 +2450,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                              | token (light / dark)                                                                                                                                                               | how a part gets it                                                                           |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| hover                              | `--state-hover` (5% / 4% foreground)                                                                                                                                               | `state-layer` (a background image over any rest fill)                                        |
-| pressed                            | `--state-pressed` (10% / 9%)                                                                                                                                                       | `state-layer`, on `:active`                                                                  |
-| selected · current · open          | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                       | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)   | `--state-hover`                                                                                                                                                                    | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                     | `--state-focus` (info hue, 18% / 24%)                                                                                                                                              | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip) | `--state-tile` (6% / 7%)                                                                                                                                                           | `bg-state-tile` — it composes with the row, so it stays one step above it in every state     |
-| text entry                         | `--control-boundary` (3:1, FOC-17) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                              | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| hover                              | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
+| pressed                            | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
+| selected · current · open          | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)   | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                     | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip) | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with the row, so it stays one step above it in every state     |
+| text entry                         | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a

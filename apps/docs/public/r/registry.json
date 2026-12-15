@@ -1765,7 +1765,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-0A4J04WUZ9ZwhFkpx6sNa13QjY1sxSXU40128eJOF6s="
+        "integrity": "sha256-hr2LjFGEDYdI1Yc4EUL5t64RepY2PkzXW5K+6KqS52c="
       }
     },
     {
@@ -1993,7 +1993,6 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -2016,7 +2015,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.173.2",
-        "integrity": "sha256-jnW9jEGDCjfeOu/Enb/BCuykKzkaQ3oZpJ0GtjyKNaw="
+        "integrity": "sha256-KkAD/a95mkCgP324B9N4mzkY+oSDbSYXyiijME8DCyY="
       }
     },
     {
@@ -2054,7 +2053,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-J+ojxisb06EM7UttvGdpJqaZ/qhjop6p8II7f5g+yGw="
+        "integrity": "sha256-b593GmU/sF6ttaKGJoDv3PyW3MCAAE2i4GewOouDG48="
       }
     },
     {
@@ -3849,7 +3848,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.166.1",
-        "integrity": "sha256-gTAZPwm0I4f0T0K86ljaTtNSPqXG0SJhLx4uqurvZ8Y="
+        "integrity": "sha256-uGEyLjDlu1Q1LlAJX1xXDPTPIa3ltFaKSwJ/O5Sils8="
       }
     },
     {
@@ -17226,7 +17225,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.166.1",
-        "integrity": "sha256-TqkHugpHBFvU3ZU0Q0qxC5xxPcTCov2fJtKtUrQxwUg="
+        "integrity": "sha256-4F/nzpNAKoavJrycusPYNZC9XbR6a5bb4/ITZ+SWDE8="
       }
     },
     {
@@ -17258,7 +17257,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-DPBzYPVpWVzbviLbmpyk5RUIToLnuUA6+z9ANOj39iA="
+        "integrity": "sha256-Vdy9GuHOw5PVybYZQHPwLVjQfDXnqBYy+gkbnqlnlUc="
       }
     },
     {
@@ -17287,7 +17286,7 @@
         "whenToUse": "Entering a short verification code — 2FA, email confirmation, a device-pairing PIN.",
         "whenNotToUse": "Any value longer than a handful of characters, or one the user may not know the length of — use an Input.",
         "version": "0.166.1",
-        "integrity": "sha256-Nfly2lauBu59Po4capLQBLUld8teVU5+jOb3ju2M5lk="
+        "integrity": "sha256-wJl3u0TPXWwnbggkjVhTd/1AZa6vrzHGsp4alt8YwkY="
       }
     },
     {
@@ -18048,7 +18047,7 @@
         "whenToUse": "A short list of plain options where the platform picker is the better experience — mobile forms, dense tables, settings rows.",
         "whenNotToUse": "Options that need icons, descriptions or custom markup, or a list long enough to want search — use Select or Combobox.",
         "version": "0.166.1",
-        "integrity": "sha256-6u4p0ADSZOlzK02ewANOd/r/lzBDGjZzS13GUacRdlA="
+        "integrity": "sha256-Rzx4tpIrfO4aSAFzj0/jAhQo3vIlktge5xtJ5EGlr7M="
       }
     },
     {
@@ -18325,7 +18324,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.166.1",
-        "integrity": "sha256-bOqZmSJL9ms9MhjXshrE4/CkYXkRuepbN5Wgmhrd2NA="
+        "integrity": "sha256-5i4nrivyx1Ofds4ts5iW7FSjv0tIAixBh7wGuwVAKQE="
       }
     },
     {
@@ -19321,7 +19320,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-B1n/J1zFPfhrH3zw0gCMZO0dAJ88kztN+Xiwg/EkK7c="
+        "integrity": "sha256-u+/A55n3VmBSNejmuG5vFuj6gLgISHeppGNrKWf6y6I="
       }
     },
     {
@@ -19763,7 +19762,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.169.0",
-        "integrity": "sha256-M3HKHVNwDkamokRH7eEmaaBz9qlkN/5XBniY4ZgPVRU="
+        "integrity": "sha256-2QxXpvEfXFvD2sPvUdeLt0I2kz6yag4TibkF3icMZ6A="
       }
     },
     {
@@ -20589,7 +20588,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.166.1",
-        "integrity": "sha256-KCALEIgf3FT720pptdMJzA0xxWzsHUbDZhB6ss/ek/M="
+        "integrity": "sha256-tc4SC5CXzD8HEgkLvEVQgRUTQfv5jVY/4thKUo7jrTY="
       }
     },
     {
@@ -20677,7 +20676,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-Zz5yXBBcEbh3lyYoKZrtbqCCE/VmcaiyaU3RF94p7Ng="
+        "integrity": "sha256-cAZJjOu+1T2pEh4eDMzjbyfZ6PDXcts1gxBBxcznj4U="
       }
     },
     {
@@ -20705,7 +20704,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.166.1",
-        "integrity": "sha256-ygEwbuGa1OWvTbHywkphRbJOeyyYAB8oAkDqBrHuvTQ="
+        "integrity": "sha256-rnH5pC7esJY2b/mruV0Wsb+yKy2TO4tcY5rwYz1X71k="
       }
     },
     {
@@ -22453,7 +22452,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-KPninNTIlhbMwxpzJ5uplHVsU7H0hkZYtZhl8JoBdfM="
+        "integrity": "sha256-YDYu+PqN1c45Fy9G35PwG3Wt+W4vkqjmMsXEvo/uQHE="
       }
     },
     {

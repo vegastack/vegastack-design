@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-KPninNTIlhbMwxpzJ5uplHVsU7H0hkZYtZhl8JoBdfM=
+// @vegastack chat-composer@0.166.1 sha256-YDYu+PqN1c45Fy9G35PwG3Wt+W4vkqjmMsXEvo/uQHE=
 
 "use client";
 
@@ -279,16 +279,16 @@ export interface ChatComposerSent {
 }
 
 /**
- * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside a
- * `control-boundary` edge (FOC-17: a text-entry boundary meets 3:1 on every surface and accent),
- * which steps up on hover and again while the text has focus; while anything in it has focus it
+ * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard
+ * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which
+ * steps up on hover and again while the text has focus; while anything in it has focus it
  * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
  */
 export const composerSurfaceVariants = cva(
-  "border border-control-boundary bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
+  "border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
 );
 
 /** Props accepted by `ChatComposer`, the root: the card, and the turn it owns. */

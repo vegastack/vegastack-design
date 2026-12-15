@@ -39092,7 +39092,6 @@
       "engines": [],
       "docsSlug": "/docs/components/option-list-editor",
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -39139,15 +39138,13 @@
                 "option-list-editor-empty",
                 "option-list-editor-error",
                 "option-list-editor-heading",
-                "option-list-editor-key",
                 "option-list-editor-loading",
                 "option-list-editor-marker",
                 "option-list-editor-name",
                 "option-list-editor-note",
                 "option-list-editor-row",
                 "option-list-editor-swatch",
-                "option-list-editor-usage",
-                "sortable-list-handle-spacer"
+                "option-list-editor-usage"
               ]
             },
             {

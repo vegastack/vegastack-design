@@ -1,8 +1,10 @@
 # component: input
 # decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, FOC-16, BRD-12, MOT-16, FOC-17
 # hunks:
-#   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
-#     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
+#   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
+#     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
+#     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
+#     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the colour/border transition is `duration-quick
 #     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -39,7 +41,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/input.tsx b/input.tsx
-index 7c4ab5a..df06ea1 100644
+index 7c4ab5a..c870200 100644
 --- a/input.tsx
 +++ b/input.tsx
 @@ -1,19 +1,95 @@
@@ -58,7 +60,7 @@ index 7c4ab5a..df06ea1 100644
 +    variants: {
 +      variant: {
 +        default:
-+          "rounded-control border border-control-boundary bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
++          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
 +        // A borderless, transparent field for a big title (Linear's issue title). No box and no fill
 +        // in any state — rest, hover, focus (text entry takes no tint, FOC-3): the text cursor marks
 +        // it editable and the caret is the focus cue. An invalid title turns its placeholder

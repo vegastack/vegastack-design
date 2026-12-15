@@ -1,4 +1,4 @@
-// @vegastack field@0.166.1 sha256-gTAZPwm0I4f0T0K86ljaTtNSPqXG0SJhLx4uqurvZ8Y=
+// @vegastack field@0.166.1 sha256-uGEyLjDlu1Q1LlAJX1xXDPTPIa3ltFaKSwJ/O5Sils8=
 
 "use client";
 
@@ -155,7 +155,7 @@ function FieldLabel({
     <Root
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 rounded-item leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-ink/70 has-data-checked:bg-state-selected has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-data-checked:border-control-boundary has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:state-layer *:data-[slot=field]:p-2.5 dark:has-data-checked:border-ink/60",
+        "group/field-label peer/field-label flex w-fit gap-2 rounded-item leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-ink/70 has-data-checked:bg-state-selected has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-data-checked:border-border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:state-layer *:data-[slot=field]:p-2.5 dark:has-data-checked:border-ink/60",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className,
       )}

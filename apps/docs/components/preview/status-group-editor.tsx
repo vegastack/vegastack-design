@@ -77,7 +77,7 @@ const TASK_GROUPS: StatusGroupEditorGroup[] = [
 const BINDING_KEYS = [
   ["create", "On create", "todo"],
   ["start", "On start", "progress"],
-  ["review", "Send for review", "review"],
+  ["review", "On review", "review"],
   ["complete", "On complete", "done"],
   ["cancel", "On cancel", "canceled"],
 ] as const;

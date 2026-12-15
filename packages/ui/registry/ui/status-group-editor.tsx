@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.173.0 sha256-J+ojxisb06EM7UttvGdpJqaZ/qhjop6p8II7f5g+yGw=
+// @vegastack status-group-editor@0.173.0 sha256-b593GmU/sF6ttaKGJoDv3PyW3MCAAE2i4GewOouDG48=
 
 "use client";
 
@@ -38,17 +38,18 @@ import {
 } from "@/components/ui/status-icon";
 
 /* ---
-`StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a bordered
-box: its name, "Add status", and its statuses as an `OptionListEditor` page list (grip, glyph,
-name, semantic-key badge, tag, usage, ⋯). The grip shows on hover or focus; a row that cannot move
-keeps its column empty, so every group's glyphs line up. A row's tag says what it is for: "Default
-on create" for each binding that points at it, "Reserved" in a `single` group, then the host's own
-`note`. Statuses are renamed, recoloured, moved within their group and deleted; they are never
+`StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a card
+with equal inline padding: its name, "Add status", and its statuses as an `OptionListEditor` page
+list (glyph, name, hint, usage, ⋯). The grip takes no space: it hangs in the card's start padding,
+showing on hover or focus, so every status glyph sits on the group name's left edge. A row's hint
+says once what the status is for: "Default on create" for each binding that points at it,
+"Reserved" in a `single` group, the semantic key's role when nothing else says it (its word, or
+"System" when the name already says it), then the host's own `note`; never a pill beside the name. Statuses are renamed, recoloured, moved within their group and deleted; they are never
 deactivated or merged. A group keeps at least one status (its last one's Delete is disabled); a
 `single` group (Triage) holds exactly one: no Add, no Delete. "Defaults" binds the list's moments
 (create, start, review, complete, cancel) to a status: a panel beside the groups when the editor is
-42rem wide or more (a card like the groups), under them when it is narrower. No indent before a
-status glyph: the grip hangs in the group card's start padding.
+42rem wide or more (a card like the groups), under them when it is narrower. Its labels sit in a
+column as wide as the longest, so none wraps; the pickers take the rest.
 
 `StatusDeleteDialog` is the delete step: where the status's records move (same group) and, for each
 binding that points at it, the status that takes its place.
@@ -100,6 +101,8 @@ export interface StatusGroupEditorLabels {
   boundTag: (key: StatusBindingKey) => string;
   /** A `single` group's status's tag. @default "Reserved" */
   reserved: string;
+  /** A semantic-key status's tag when its name already says its role. @default "System" */
+  system: string;
 }
 
 const DEFAULT_LABELS: StatusGroupEditorLabels = {
@@ -108,6 +111,7 @@ const DEFAULT_LABELS: StatusGroupEditorLabels = {
   none: "None",
   boundTag: (key) => `Default on ${key}`,
   reserved: "Reserved",
+  system: "System",
 };
 
 /** Props accepted by `StatusGroupEditor`. */
@@ -139,7 +143,8 @@ export interface StatusGroupEditorProps {
    */
   hues?: boolean;
   /**
-   * The words for semantic-key badges (`in_review` → "In review", `won` → "Won").
+   * The words for semantic keys (`in_review` → "In review", `won` → "Won"), said in a row's hint
+   * when no binding already says its role.
    * @default undefined
    */
   semanticKeyLabels?: Record<string, string>;
@@ -241,10 +246,26 @@ export function StatusGroupEditor({
     group: StatusGroupEditorGroup,
     status: OptionListOption,
   ): React.ReactNode => {
+    const bound = (bindings ?? [])
+      .filter((binding) => binding.value === status.id)
+      .map((binding) => labels.boundTag(binding.key));
+    // A semantic key marks a system role: said once, by its binding when one points here, else
+    // by its word ("System" when the name already is that word). Never a pill.
+    const word = status.semanticKey
+      ? semanticKeyLabels?.[status.semanticKey]
+      : undefined;
+    const role =
+      word == null || bound.length > 0
+        ? []
+        : [
+            word.trim().toLocaleLowerCase() ===
+            status.label.trim().toLocaleLowerCase()
+              ? labels.system
+              : word,
+          ];
     const tags = [
-      ...(bindings ?? [])
-        .filter((binding) => binding.value === status.id)
-        .map((binding) => labels.boundTag(binding.key)),
+      ...bound,
+      ...role,
       ...(group.single ? [labels.reserved] : []),
     ];
     if (tags.length === 0) return status.note;
@@ -292,11 +313,13 @@ export function StatusGroupEditor({
                 data-slot="status-group-editor-group"
                 data-group={group.key}
                 data-surface=""
-                // No indent before the status glyph: the grip hangs in the card's start padding
-                // (shown on hover or focus), so the glyph lines up under the group's name.
-                className="flex flex-col gap-1 rounded-card bg-card py-2 ps-7 pe-2 [&_[data-slot=sortable-list-handle]]:absolute [&_[data-slot=sortable-list-handle]]:-start-6 [&_[data-slot=sortable-list-handle]]:size-6 [&_[data-slot=sortable-list-handle-spacer]]:hidden [&_[data-slot=sortable-list-item]]:relative"
+                // One inline padding on both sides: the rows' colour button and ⋯ sit the same
+                // distance from each edge, and the grip hangs in the start padding (no column).
+                className="flex flex-col gap-1 rounded-card bg-card px-3 py-2"
               >
-                <div className="flex min-h-8 items-center justify-between gap-2 ps-2.5">
+                {/* The name starts on the status glyphs' edge (inside their colour buttons); Add
+                    status ends where the rows' ⋯ does. */}
+                <div className="flex min-h-8 items-center justify-between gap-2 ps-3 pe-1">
                   <h3 id={headingId} className="text-sm font-semibold">
                     {group.label}
                   </h3>
@@ -316,8 +339,7 @@ export function StatusGroupEditor({
                 <OptionListEditor
                   variant="page"
                   reorderable={!group.single}
-                  // Every group keeps the grip's column, so a single status's glyph lines up with
-                  // the rows of the groups around it.
+                  // The grip hangs in the card's padding, so every group's glyphs share one edge.
                   handle="hover"
                   minOne
                   addable={false}
@@ -328,7 +350,6 @@ export function StatusGroupEditor({
                     note: tagsOf(group, status),
                   }))}
                   menuItems={group.single ? SINGLE_MENU : STATUS_MENU}
-                  semanticKeyLabels={semanticKeyLabels}
                   labels={{ ...rowLabels, list: group.label }}
                   colourAt={hues ? "end" : "marker"}
                   marker={(status) => (
@@ -366,12 +387,14 @@ export function StatusGroupEditor({
             aria-labelledby={`${uid}-defaults`}
             data-slot="status-group-editor-defaults"
             data-surface=""
-            // The same card as a group (its padding too), so the headings share one column.
-            className="flex flex-col gap-1 rounded-card bg-card py-2 ps-7 pe-2 @2xl/status-group-editor:sticky @2xl/status-group-editor:top-4"
+            // The same card as a group (its padding too): words start on the groups' glyph edge,
+            // the pickers end where their ⋯ do. Labels take a column as wide as the longest
+            // (never wrapping); the pickers take the rest.
+            className="grid grid-cols-[minmax(4rem,max-content)_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-card bg-card px-3 py-2 @2xl/status-group-editor:sticky @2xl/status-group-editor:top-4"
           >
             <h3
               id={`${uid}-defaults`}
-              className="flex min-h-8 items-center ps-2.5 text-sm font-semibold"
+              className="col-span-2 flex min-h-8 items-center ps-3 pe-1 text-sm font-semibold"
             >
               {labels.defaults}
             </h3>
@@ -381,12 +404,11 @@ export function StatusGroupEditor({
                 <div
                   key={binding.key}
                   data-slot="status-group-editor-binding"
-                  // A label never truncates: in a narrow card it takes a second line beside its picker.
-                  className="flex min-h-10 items-center justify-between gap-3 py-1 ps-2.5 pe-1"
+                  className="col-span-2 grid min-h-10 grid-cols-subgrid items-center py-1 ps-3 pe-1"
                 >
                   <span
                     id={id}
-                    className="min-w-0 flex-1 text-sm text-pretty text-muted-foreground"
+                    className="text-sm whitespace-nowrap text-muted-foreground"
                   >
                     {binding.label}
                   </span>
@@ -404,7 +426,7 @@ export function StatusGroupEditor({
                   >
                     <SelectTrigger
                       aria-labelledby={id}
-                      className="w-36 shrink-0"
+                      className="w-full min-w-0"
                     >
                       {glyphOf(binding.value)}
                       <SelectValue placeholder={labels.none} />
