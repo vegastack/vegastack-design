@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.166.1 sha256-yNvwAh6ogwnOEDn/aQl1jkLBsVaOZZkQ7oEgShuEGgo=
+// @vegastack contact-value@0.166.1 sha256-KW9nItMa64viUZ4e5fgrg/4U8Q26JBeO+Tjj1TSxwGk=
 
 "use client";
 
@@ -26,7 +26,8 @@ import {
 
 /* ---
 `ContactValue` shows one stored phone, email, domain, URL or address as a link, with its actions —
-Call, WhatsApp, Email, Open website, Copy — on hover and keyboard focus, and on a long press on
+Call, WhatsApp, Email, Open website, Copy — on a small raised chip over the value's end on hover and
+keyboard focus (so a value reads whole at rest in a narrow column), and on a long press on
 touch (the same items in a menu); never as standing buttons. Do not contact takes Call, WhatsApp
 and Email away; Copy stays. A stored phone that didn't parse shows its text with "Needs repair".
 --- */
@@ -299,9 +300,12 @@ export function ContactValue(props: ContactValueProps) {
           <span className="truncate text-xs text-muted-foreground">{meta}</span>
         ) : null}
       </span>
+      {/* The actions float over the value's end on a raised chip, so a value in a narrow column
+          (a side panel's 176px) reads whole at rest; they keep their box (opacity, not display),
+          and take no pointer until shown, so a press on the value's end never hits one unseen. */}
       <span
         data-slot="contact-value-actions"
-        className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within/contact-value:opacity-100 group-hover/contact-value:opacity-100"
+        className="pointer-events-none absolute end-0 top-0 flex h-6 items-center gap-0.5 rounded-item bg-raised px-0.5 opacity-0 shadow-sm transition-opacity duration-state ease-standard group-focus-within/contact-value:pointer-events-auto group-focus-within/contact-value:opacity-100 group-hover/contact-value:pointer-events-auto group-hover/contact-value:opacity-100"
       >
         {list.map((action) =>
           action.handler ? (

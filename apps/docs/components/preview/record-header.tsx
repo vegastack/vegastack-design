@@ -76,7 +76,7 @@ export function recordHeaderActions(): ReactNode {
           />
         }
         primary={
-          <Button size="sm">
+          <Button>
             <Plus />
             Log activity
           </Button>

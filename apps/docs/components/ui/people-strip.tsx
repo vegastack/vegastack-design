@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-MHE15Y2k+nHNwWqIjqgywLsA1hQDn/aT/Ynj3ulmbqU=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -150,9 +150,6 @@ export function PeopleStrip({
         )}
       >
         {emptyLabel}
-        {emptyLabel != null && emptyStarter != null ? (
-          <span aria-hidden>·</span>
-        ) : null}
         {emptyStarter}
       </p>
     );

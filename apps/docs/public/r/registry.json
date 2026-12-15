@@ -18890,7 +18890,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-2Z+cIJvWa0fHMdm0yg/UStgPx/4osUPG+gyl1NQiUl0="
+        "integrity": "sha256-MEfRxlw/a7PdR84wz4GT4ZCNlHiVxBYPWX7H+B7NDlw="
       }
     },
     {
@@ -19537,7 +19537,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-MHE15Y2k+nHNwWqIjqgywLsA1hQDn/aT/Ynj3ulmbqU="
+        "integrity": "sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI="
       }
     },
     {
@@ -27184,7 +27184,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.166.1",
-        "integrity": "sha256-yNvwAh6ogwnOEDn/aQl1jkLBsVaOZZkQ7oEgShuEGgo="
+        "integrity": "sha256-KW9nItMa64viUZ4e5fgrg/4U8Q26JBeO+Tjj1TSxwGk="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-MHE15Y2k+nHNwWqIjqgywLsA1hQDn/aT/Ynj3ulmbqU=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 import * as React from "react";
 import { CalendarClock, Circle } from "lucide-react";
@@ -103,12 +103,7 @@ export function UpNext({
           className="flex min-h-8 flex-wrap items-center gap-x-1 text-sm text-muted-foreground"
         >
           {emptyLabel}
-          {emptyStarter != null ? (
-            <>
-              <span aria-hidden>·</span>
-              {emptyStarter}
-            </>
-          ) : null}
+          {emptyStarter}
         </p>
       ) : (
         <ol aria-label={label} className="-mx-2 flex min-w-0 flex-col">

@@ -201,24 +201,13 @@ const FIELDS: MoreDetailsField[] = [
     id: "address",
     label: "Address",
     essential: true,
-    value: (
-      <ContactValue
-        kind="address"
-        value={{
-          lines: ["Plot 14, Baner Road"],
-          city: "Pune",
-          postalCode: "411045",
-          country: "IN",
-        }}
-        homeCountry="IN"
-      />
-    ),
+    value: "Plot 14, Baner Road, Pune 411045",
   },
   {
     id: "domains",
     label: "Domains",
     essential: true,
-    value: <ContactValue kind="domain" value="abc.in" />,
+    value: <ContactValue kind="domain" value="abcgroup.in" />,
   },
   {
     id: "gstin",
@@ -443,7 +432,7 @@ function CompanyOverview({
 }
 
 /** The page bar: where the record lives, then its actions in the bar's fixed order, ▥ last. */
-function CompanyBar() {
+function CompanyBar({ name = "ABC Contractors" }: { name?: string }) {
   const [starred, setStarred] = React.useState(false);
   return (
     <ShellTopBar data-slot="company-bar" className="border-b">
@@ -457,7 +446,7 @@ function CompanyBar() {
           </a>,
         ]}
       >
-        ABC Contractors
+        {name}
       </ShellTopBarTitle>
       <PageActions
         members={
@@ -506,7 +495,9 @@ export function CompanyRecord({
         data-slot="company-record"
         className="flex flex-col overflow-hidden rounded-card border bg-background"
       >
-        <CompanyBar />
+        <CompanyBar
+          name={empty ? "Shree Ganesh Electricals" : "ABC Contractors"}
+        />
         <div className="flex min-h-0 flex-1 flex-col p-(--page-gutter) [--page-gutter:--spacing(8)] max-sm:[--page-gutter:--spacing(4)]">
           <RecordLayout>
             <RecordLayoutMain>
@@ -521,7 +512,7 @@ export function CompanyRecord({
                     />
                   }
                   primary={
-                    <Button size="sm">
+                    <Button>
                       <Plus />
                       Log activity
                     </Button>

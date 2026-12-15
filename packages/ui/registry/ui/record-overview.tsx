@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-MHE15Y2k+nHNwWqIjqgywLsA1hQDn/aT/Ynj3ulmbqU=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -50,6 +50,8 @@ export function RecordOverview({
         "mx-auto flex w-full max-w-reading min-w-0 flex-col gap-10",
         // At most five settle; the stagger's tail shares the fifth's delay.
         settle && "motion-stagger [--vs-stagger-step:40ms]",
+        // Empty sections in a row read as one short list of starters, 16px apart, not 40.
+        "[&>[data-empty]+[data-empty]]:-mt-6",
         className,
       )}
       {...props}
@@ -133,9 +135,6 @@ export function RecordOverviewSection({
       >
         {emptyLabel != null ? (
           <span data-slot="record-overview-section-empty">{emptyLabel}</span>
-        ) : null}
-        {emptyLabel != null && emptyStarter != null ? (
-          <span aria-hidden>·</span>
         ) : null}
         {emptyStarter}
       </section>

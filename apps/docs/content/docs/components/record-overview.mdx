@@ -24,7 +24,7 @@ import { UpNext } from "@/components/ui/up-next";
 
 <RecordLayout>
   <RecordLayoutMain>
-    <RecordHeader title={company.name} description="Contractor · Pune" tabs={<ScopeTabs … />} />
+    <RecordHeader title={company.name} description="Contractor · Pune" actions={<ContactMenu … />} primary={logActivity} tabs={<ScopeTabs … />} />
     <RecordOverview settle={firstVisit}>
       <RecordBrief state="ready" text={brief.text} updatedAt={brief.at} />
       <RecordOverviewSection

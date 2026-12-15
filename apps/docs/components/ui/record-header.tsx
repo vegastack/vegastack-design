@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-2Z+cIJvWa0fHMdm0yg/UStgPx/4osUPG+gyl1NQiUl0=
+// @vegastack record-header@0.166.1 sha256-MEfRxlw/a7PdR84wz4GT4ZCNlHiVxBYPWX7H+B7NDlw=
 
 "use client";
 
@@ -130,7 +130,7 @@ export interface RecordHeaderProps extends Omit<
  *   title={company.name}
  *   description="Contractor · Pune"
  *   actions={<ContactMenu phones={company.phones} emails={company.emails} />}
- *   primary={<Button size="sm"><Plus />Log activity</Button>}
+ *   primary={<Button><Plus />Log activity</Button>}
  * />
  */
 export function RecordHeader({
@@ -162,7 +162,10 @@ export function RecordHeader({
       data-slot="record-header"
       data-level={level}
       data-variant={variant}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/record-header flex min-w-0 flex-col gap-2",
+        className,
+      )}
       {...props}
     >
       {eyebrow || keyBadge ? (
@@ -192,8 +195,10 @@ export function RecordHeader({
 
       <div
         data-slot="record-header-title-row"
-        // Wraps: on a narrow header the actions drop under the title, start-aligned.
-        className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-3"
+        // Title, actions and the description line wrap in one box: wide, the actions end the title's
+        // line and the description runs under both; narrow (under 448px), the description stays
+        // under the title and the actions follow it, start-aligned.
+        className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-2"
       >
         {leading ? (
           <div
@@ -250,7 +255,10 @@ export function RecordHeader({
             data-slot="record-header-actions"
             // The title's first line box, so the actions' centre is the title's centre: they sit on
             // the title row, right-aligned, never above it.
-            className={cn("flex shrink-0 items-center gap-2 sm:ps-2", line)}
+            className={cn(
+              "flex shrink-0 items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1",
+              line,
+            )}
           >
             {actions}
             {primary ? (
@@ -260,16 +268,16 @@ export function RecordHeader({
             ) : null}
           </div>
         ) : null}
+        {description ? (
+          <p
+            data-slot="record-header-description"
+            className="min-w-0 basis-full truncate text-sm text-muted-foreground @max-md/record-header:order-1"
+          >
+            {description}
+          </p>
+        ) : null}
       </div>
 
-      {description ? (
-        <p
-          data-slot="record-header-description"
-          className="min-w-0 truncate text-sm text-muted-foreground"
-        >
-          {description}
-        </p>
-      ) : null}
       {tabs ? (
         <div data-slot="record-header-tabs" className="min-w-0 pt-2">
           {tabs}
