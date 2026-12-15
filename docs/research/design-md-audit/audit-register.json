@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e6e916ec590643ac9ea10a6f4fd505eb592881da2b12591aa746d3cf1d40e411",
+  "contractSha256": "d123a57be98a65de35b79bb0c074420464c497ad8ed96de6fd6802054eb175dd",
   "expectedCounts": {
-    "totalRegistryItems": 897,
-    "components": 293,
+    "totalRegistryItems": 904,
+    "components": 300,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -3267,6 +3267,83 @@
         "packages/ui/registry/ui/record-card.tsx"
       ],
       "docsSlug": "/docs/components/record-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "list-page-header",
+      "inventoryClass": "component",
+      "wave": "Navigation/layout",
+      "family": "navigation",
+      "sourceFiles": [
+        "packages/ui/registry/ui/list-page-header.tsx"
+      ],
+      "docsSlug": "/docs/components/list-page-header",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "scope-tabs",
+      "inventoryClass": "component",
+      "wave": "Navigation/layout",
+      "family": "navigation",
+      "sourceFiles": [
+        "packages/ui/registry/ui/scope-tabs.tsx"
+      ],
+      "docsSlug": "/docs/components/scope-tabs",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "new-button",
+      "inventoryClass": "component",
+      "wave": "Core controls",
+      "family": "action",
+      "sourceFiles": [
+        "packages/ui/registry/ui/new-button.tsx"
+      ],
+      "docsSlug": "/docs/components/new-button",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "confirm-dialog",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/confirm-dialog.tsx"
+      ],
+      "docsSlug": "/docs/components/confirm-dialog",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-menu",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-menu.tsx"
+      ],
+      "docsSlug": "/docs/components/record-menu",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "empty-hero",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "feedback",
+      "sourceFiles": [
+        "packages/ui/registry/ui/empty-hero.tsx"
+      ],
+      "docsSlug": "/docs/components/empty-hero",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "vegastack-mark",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/vegastack-mark.tsx"
+      ],
+      "docsSlug": "/docs/components/vegastack-mark",
       "contractStatus": "reconciled"
     },
     {

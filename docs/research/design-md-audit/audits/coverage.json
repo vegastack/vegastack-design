@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e6e916ec590643ac9ea10a6f4fd505eb592881da2b12591aa746d3cf1d40e411",
+  "contractSha256": "d123a57be98a65de35b79bb0c074420464c497ad8ed96de6fd6802054eb175dd",
   "inventory": {
-    "expected": 897,
-    "actual": 897,
-    "unique": 897
+    "expected": 904,
+    "actual": 904,
+    "unique": 904
   },
   "classes": {
-    "components": 293,
+    "components": 300,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -17,8 +17,8 @@
   },
   "waves": {
     "Core controls": {
-      "expected": 24,
-      "actual": 24,
+      "expected": 25,
+      "actual": 25,
       "members": [
         "avatar",
         "badge",
@@ -29,6 +29,7 @@
         "input",
         "kbd",
         "label",
+        "new-button",
         "notification-dot",
         "priority-icon",
         "progress",
@@ -102,8 +103,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 29,
+      "actual": 29,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -118,6 +119,7 @@
         "global-bar",
         "help-menu",
         "link-provider",
+        "list-page-header",
         "menubar",
         "multi-step-form",
         "nav-tree",
@@ -127,6 +129,7 @@
         "record-layout",
         "resizable",
         "route-tabs",
+        "scope-tabs",
         "scroll-area",
         "shell",
         "stepper",
@@ -135,12 +138,13 @@
       ]
     },
     "Overlays": {
-      "expected": 28,
-      "actual": 28,
+      "expected": 30,
+      "actual": 30,
       "members": [
         "action-bar",
         "alert-dialog",
         "command-search",
+        "confirm-dialog",
         "context-menu",
         "create-sheet",
         "dialog",
@@ -157,6 +161,7 @@
         "permission-menu",
         "popover",
         "provider",
+        "record-menu",
         "respond",
         "responsive-dialog",
         "share-dialog",
@@ -169,8 +174,8 @@
       ]
     },
     "Data display": {
-      "expected": 79,
-      "actual": 79,
+      "expected": 81,
+      "actual": 81,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -201,6 +206,7 @@
         "data-list-pager",
         "diff-view",
         "display-menu",
+        "empty-hero",
         "entry-list",
         "file-card",
         "file-chip",
@@ -248,6 +254,7 @@
         "timeline",
         "touchpoint-item",
         "value-change",
+        "vegastack-mark",
         "version-compare",
         "version-list",
         "view-tabs"
@@ -943,7 +950,7 @@
       ]
     }
   },
-  "componentRoutes": 286,
+  "componentRoutes": 293,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }
