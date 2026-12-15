@@ -280,6 +280,18 @@ that catch bugs nobody can see in review.
     a solid fill's hover or press (`hover:bg-primary/80`, `active:bg-primary/70`): use
     `bg-primary-hover` / `bg-primary-pressed`. A tint's own hover under 50% passes.
 
+32. **`polish-raw-motion`** (MOT-16, **new 2026-12-15**, warn until polish Phase B) — a duration,
+    easing or transition that is not a motion token: `duration-<n>`, `duration-[…]`, `ease-[…]`, the
+    stock `ease-in|out|in-out|linear`, `transition-all`, `delay-[…]`, a bare `cubic-bezier(`.
+    `duration-0` passes. `DESIGN_LINT_POLISH=fail` makes it fail.
+33. **`polish-avatar-group`** (API-50, **new 2026-12-15**, warn) — `AvatarGroup` outside `avatar.tsx`
+    and `members-stack.tsx`: a stack of people is `MembersStack`.
+34. **`polish-confirm-fork`** (API-50, **new 2026-12-15**, warn) — `AlertDialog` outside
+    `alert-dialog.tsx` and `confirm-dialog.tsx`: a confirmation is `ConfirmDialog`.
+35. **`polish-share-fork`** (API-50, **new 2026-12-15**, warn) — a dialog with a people picker and an
+    access level or member list outside the share dialog, member list, people picker and permission
+    menu: sharing is `ShareDialog`.
+
 ### Deleted by the reset, and why (do not report these)
 
 `removed-radius-xl` (BRD-6; corners are policed again since 2026-11-16, by role, in `no-radius-ramp`), `raw-control-size` (LAY-1), `raw-icon-size` and `direct-lucide-size`
