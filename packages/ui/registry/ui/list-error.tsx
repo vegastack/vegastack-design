@@ -1,4 +1,4 @@
-// @vegastack list-error@0.166.1 sha256-AE5Yx7dajGGuTZAepkbeGWpZjSeLMedLk9uugBP6sXE=
+// @vegastack list-error@0.166.1 sha256-sxpwpyHsLY4qM9Y6NcrXjFzjZLhZuMSPyI7CDLaoVuU=
 
 import * as React from "react";
 import { cva } from "class-variance-authority";
@@ -17,8 +17,7 @@ export type ListErrorSize = "inline" | "section" | "page";
 const listErrorVariants = cva("", {
   variants: {
     size: {
-      inline:
-        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1 text-start text-sm",
+      inline: "flex min-w-0 items-start gap-x-2 py-1 text-start text-sm",
       section:
         "flex flex-col items-center gap-2 px-6 py-10 text-center text-balance",
       page: "flex min-h-80 flex-col items-center justify-center gap-3 px-6 py-24 text-center text-balance",
@@ -30,7 +29,7 @@ const listErrorVariants = cva("", {
 const iconVariants = cva("shrink-0 text-destructive-text", {
   variants: {
     size: {
-      inline: "size-4",
+      inline: "mt-0.5 size-4",
       section:
         "flex size-10 items-center justify-center rounded-tile bg-muted [&_svg]:size-5",
       page: "flex size-12 items-center justify-center rounded-tile bg-muted [&_svg]:size-6",
@@ -91,6 +90,17 @@ export function ListError({
   const heading = title ?? `Couldn’t load ${things ?? "this"}`;
   const inline = size === "inline";
   const Title = inline ? "span" : size === "page" ? "h2" : "h3";
+  const retry = (
+    <Button
+      variant={inline ? "ghost" : "outline"}
+      size={inline ? "xs" : "sm"}
+      className={inline ? "-my-1 -ms-2" : "mt-2"}
+      loading={retrying}
+      onClick={onRetry}
+    >
+      Try again
+    </Button>
+  );
   return (
     <div
       role="alert"
@@ -102,30 +112,31 @@ export function ListError({
       <span aria-hidden className={iconVariants({ size })}>
         <TriangleAlert className={inline ? "size-4" : undefined} />
       </span>
-      <Title
-        className={cn(
-          "font-medium",
-          inline
-            ? "min-w-0 text-sm"
-            : size === "page"
-              ? "text-base"
-              : "text-sm",
-        )}
-      >
-        {heading}
-      </Title>
-      {description && !inline ? (
-        <p className="max-w-80 text-sm text-muted-foreground">{description}</p>
-      ) : null}
-      <Button
-        variant={inline ? "ghost" : "outline"}
-        size={inline ? "xs" : "sm"}
-        className={inline ? "-my-1" : "mt-2"}
-        loading={retrying}
-        onClick={onRetry}
-      >
-        Try again
-      </Button>
+      {inline ? (
+        // Title and Try again wrap as one group beside the icon: a narrow line moves Try again
+        // under the title with its label on the title's edge, never under the icon.
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+          <Title className="min-w-0 text-sm font-medium">{heading}</Title>
+          {retry}
+        </span>
+      ) : (
+        <>
+          <Title
+            className={cn(
+              "font-medium",
+              size === "page" ? "text-base" : "text-sm",
+            )}
+          >
+            {heading}
+          </Title>
+          {description ? (
+            <p className="max-w-80 text-sm text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
+          {retry}
+        </>
+      )}
     </div>
   );
 }

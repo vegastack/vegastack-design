@@ -54,7 +54,7 @@ export function loadMore(): ReactNode {
 
 export function loadMoreStates(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <Wrapper className="flex-col items-stretch gap-6">
       <LoadMore hasMore loading onLoadMore={() => {}} />
       <LoadMore
         hasMore

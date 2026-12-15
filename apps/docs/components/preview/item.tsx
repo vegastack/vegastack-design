@@ -396,7 +396,8 @@ export function itemGroup(): ReactNode {
       <ItemGroup className="mx-auto w-full max-w-sm">
         {PEOPLE.map((person, index) => (
           <Fragment key={person.username}>
-            <Item variant="outline" role="listitem">
+            {/* Plain rows: the separator is the one divider, never an outline as well. */}
+            <Item role="listitem">
               <ItemMedia>
                 <Avatar>
                   <AvatarImage src={person.avatar} alt={person.username} />
@@ -438,7 +439,7 @@ const MODELS = [
 export function itemHeader(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch">
-      <ItemGroup className="mx-auto grid max-w-xl grid-cols-3 gap-4">
+      <ItemGroup className="mx-auto grid w-full max-w-60 grid-cols-1 gap-4 sm:max-w-xl sm:grid-cols-3">
         {MODELS.map((model) => (
           <Item key={model.name} variant="outline" role="listitem">
             <ItemHeader>

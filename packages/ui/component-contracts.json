@@ -63183,6 +63183,7 @@
               "name": "data-slot",
               "values": [
                 "work-card",
+                "work-card-actions",
                 "work-card-answers",
                 "work-card-body",
                 "work-card-chevron",

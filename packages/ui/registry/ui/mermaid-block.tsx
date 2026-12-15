@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.166.1 sha256-xU96gxvLYdCWOYYIlcYKWKRSPOcZeVh+gQCiMXozkk8=
+// @vegastack mermaid-block@0.166.1 sha256-Q2qTP6tHvYpTAk9j0IEbH+GmlVzXkI2WO/fIG50DO+0=
 
 "use client";
 
@@ -145,17 +145,21 @@ function readTokens(theme: MermaidTheme): Tokens {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const value = (token: keyof typeof designTokens.light) =>
+      printing || (theme === "light" && pageDark)
+        ? designTokens[theme][token]
+        : style.getPropertyValue(`--${token}`).trim() ||
+          designTokens[theme][token];
+    // Translucent tokens (dark `border` is white at a low alpha) are composited over the
+    // background, as the page paints them: read alone, their alpha is lost and the hairline
+    // comes back solid white.
+    const background = toHex(ctx, value("background"));
     const out = {} as Tokens;
     for (const [name, token] of Object.entries(TOKEN_VARS) as [
       keyof Tokens,
       keyof typeof designTokens.light,
     ][]) {
-      const value =
-        printing || (theme === "light" && pageDark)
-          ? designTokens[theme][token]
-          : style.getPropertyValue(`--${token}`).trim() ||
-            designTokens[theme][token];
-      out[name] = toHex(ctx, value);
+      out[name] = toHex(ctx, value(token), background);
     }
     return out;
   } finally {
@@ -163,10 +167,18 @@ function readTokens(theme: MermaidTheme): Tokens {
   }
 }
 
-function toHex(ctx: CanvasRenderingContext2D | null, colour: string): string {
+function toHex(
+  ctx: CanvasRenderingContext2D | null,
+  colour: string,
+  base?: string,
+): string {
   // No canvas (a locked-down browser): mermaid falls back to its own colours for a non-hex value.
   if (!ctx) return colour;
   ctx.clearRect(0, 0, 1, 1);
+  if (base) {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, 1, 1);
+  }
   // An unparseable colour leaves `fillStyle` as it was: reset it first.
   ctx.fillStyle = "transparent";
   ctx.fillStyle = colour;

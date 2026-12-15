@@ -51,7 +51,11 @@ export function globalBar(): ReactNode {
           <GlobalBarHelp dot="new updates" />
         </GlobalBarTrailing>
       </GlobalBar>
-      <div className="mx-2 mb-2 h-24 rounded-block border border-border bg-shell-card" />
+      <div className="mx-2 mb-2 flex h-24 items-center justify-center rounded-block border border-border bg-shell-card p-4 @max-[40rem]/shell:mt-2 @max-[40rem]/shell:h-28">
+        <p className="hidden text-center text-sm text-muted-foreground @max-[40rem]/shell:block">
+          On a phone the bar hides and the page’s own header takes over.
+        </p>
+      </div>
     </Wrapper>
   );
 }

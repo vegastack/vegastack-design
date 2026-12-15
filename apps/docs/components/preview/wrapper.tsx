@@ -13,7 +13,10 @@ export function Wrapper({
         // The scope for hero demos used directly in MDX, outside ComponentPreview. It carried a
         // `vs-type-product` class until the shadcn reset collapsed the two type ladders into one
         // (TYP-1 = shadcn), so there is no longer a scale to re-enter.
-        "not-prose flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-card p-6",
+        // A column never wraps: with no height to wrap against, Chromium sizes each item of a
+        // wrapping column at its min-content width first, so an item whose text wraps word by word
+        // there keeps that tall height once stretched (a page of empty space under a card).
+        "not-prose flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-card p-6 [&.flex-col]:flex-nowrap",
         className,
       )}
     >
