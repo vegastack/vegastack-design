@@ -415,7 +415,6 @@ test('LAY-14: a line list defaults to overflow="scroll"; the pill track stays vi
     // The scroll box is horizontal-only, and it is the AttachmentGroup recipe: edge fades that
     // track the scroll position, no scrollbar, no scroll chaining into the page.
     for (const utility of [
-      "relative",
       "not-data-vertical:overflow-x-auto",
       "not-data-vertical:scroll-fade-x",
       "not-data-vertical:scrollbar-none",

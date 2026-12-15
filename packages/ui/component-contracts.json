@@ -10632,7 +10632,6 @@
       "engines": [],
       "docsSlug": "/docs/components/thread-row",
       "registryDependencies": [
-        "@vegastack/avatar",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/connection-icon",
@@ -10645,7 +10644,8 @@
         "@vegastack/skeleton",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/members-stack"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10688,7 +10688,6 @@
                 "thread-row-by",
                 "thread-row-link",
                 "thread-row-menu",
-                "thread-row-people",
                 "thread-row-produced",
                 "thread-row-summary",
                 "thread-row-time"

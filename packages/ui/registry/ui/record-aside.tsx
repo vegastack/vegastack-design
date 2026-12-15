@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.166.1 sha256-duqdGRbPu+lHGz2SdFb8qs1cpVz4oWL/N1ltH2yytVk=
+// @vegastack record-aside@0.166.1 sha256-ql9oKv0JD+anuMX4HR1apumpBfHPbMt3fYYCWrN7szA=
 
 "use client";
 
@@ -59,7 +59,7 @@ export function RecordAsideCard({
       data-surface=""
       // The small card's inset, restated here: ActionList rows use it to run edge to edge.
       className={cn(
-        "shrink-0 border-0 bg-surface [--card-spacing:--spacing(3)]",
+        "shrink-0 bg-surface [--card-spacing:--spacing(3)]",
         className,
       )}
       {...props}

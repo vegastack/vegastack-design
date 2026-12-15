@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-3n1Vn9Unrs5qOVK1GffP0KD0hWP0zeC8g7pJ6SBEVfo=
+// @vegastack shell@0.166.1 sha256-HSXwhKdjgtjRQL5r0TxpGI48wIQnm05zjF8+hA92NqQ=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -822,8 +822,8 @@ export const ShellTopBarPanel = topBarSlot(
   "shell-topbar-panel",
   "order-7",
   cn(
-    // A phone's bar has no ▥ (the page's Details button opens the panel), so no divider either.
-    "gap-1 max-sm:hidden before:mx-1 before:h-4.5 before:w-px before:bg-border",
+    // ▥ stays on a phone, where it opens the Details sheet.
+    "gap-1 before:mx-1 before:h-4.5 before:w-px before:bg-border",
     BUTTON_SHAPE,
     CONTROL_TYPE,
   ),

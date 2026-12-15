@@ -17850,13 +17850,13 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/avatar",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
         "@vegastack/link-provider",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",

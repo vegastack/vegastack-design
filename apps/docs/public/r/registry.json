@@ -195,7 +195,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-3n1Vn9Unrs5qOVK1GffP0KD0hWP0zeC8g7pJ6SBEVfo="
+        "integrity": "sha256-HSXwhKdjgtjRQL5r0TxpGI48wIQnm05zjF8+hA92NqQ="
       }
     },
     {
@@ -2222,7 +2222,7 @@
         "whenToUse": "The footer of a keyset (cursor) list — DataList's or DataGrid's loadMore, a board lane, a feed: load the next batch, retry a failed one, optionally say the list has ended.",
         "whenNotToUse": "Numbered pages with a known total (DataListPager); loading on scroll with no button.",
         "version": "0.166.1",
-        "integrity": "sha256-nvB8YiyrfPX72SY4rftY9EHJR2Gzep2zGhk7q1qlthM="
+        "integrity": "sha256-XZj7KndU46fmXAQhAqFL013T6DOAjScprKtaRvNd3pw="
       }
     },
     {
@@ -3475,7 +3475,7 @@
         "whenToUse": "A touch-first panel the user drags — a mobile action sheet, a half-height detail panel, a stack of nested steps.",
         "whenNotToUse": "A desktop side panel with no gesture (Sheet), or a centred modal (Dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-A9z7xag8eCHxkatW+m+i/ANC59Ehd59RcVHBielFBa0="
+        "integrity": "sha256-gb8mBc2RgSvQZ5Pen4RUX7EWFq1hQO/Hv3jt7Gz3/aU="
       }
     },
     {
@@ -18818,7 +18818,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-duqdGRbPu+lHGz2SdFb8qs1cpVz4oWL/N1ltH2yytVk="
+        "integrity": "sha256-ql9oKv0JD+anuMX4HR1apumpBfHPbMt3fYYCWrN7szA="
       }
     },
     {
@@ -21609,13 +21609,13 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/avatar",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
         "@vegastack/link-provider",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
@@ -21635,7 +21635,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-Slai9OYcPta+S+GjKIOgF+jSILMfIO54yFHibeyAU7A="
+        "integrity": "sha256-sSMyJoEfdJb7TqR64w4gCWC8/s167gUTUeJKuuLmkys="
       }
     },
     {
@@ -26428,7 +26428,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-RBT4weMHJk4ng9kQ6a9L8U88Ew3X4+em0u9Sx1rSQE4="
+        "integrity": "sha256-5XCH/9iyWRqXvX/i8MSzJKop817+GEb+AthaLYHoWQc="
       }
     },
     {
