@@ -1,11 +1,12 @@
 ---
 title: Typography
-description: Geist Sans + Geist Mono on Tailwind's stock sizes, with Geist's own optical metrics declared globally.
+description: Type with a voice — Geist Sans does the work, Geist Serif speaks for the person, Geist Mono carries code, Geist Pixel draws the machine.
 audience: public
 ---
 
 The type system is **Geist** (sans UI and prose) and **Geist Mono** (code and identifiers),
-on **Tailwind's stock size scale**. Hierarchy comes from size, weight and colour, and the utilities
+on **Tailwind's stock size scale**, with two voices rationed to named moments: **Geist Serif** for
+the person and the outcome, **Geist Pixel** for the machine (TYP-22). Hierarchy comes from size, weight and colour, and the utilities
 mean exactly what they mean everywhere else: `text-sm` is 14px, `text-base` is 16px.
 
 Sizes are stock; **the metrics on top of them are ours and are declared once**. Letter-spacing,
@@ -122,17 +123,30 @@ does the rest of the hierarchy work.
 never hand-size an `h1`. Below it, a section is `font-heading text-base font-medium` and a group
 label inside a list or a menu is `text-xs font-medium text-muted-foreground`.
 
+## Voices: the four faces and their roles
+
+| Face        | Role                                                                                                    | Never                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                                       | —                                             |
+| Geist Serif | Moments about the person or the outcome: a greeting, a brief, a tier-1 empty headline, a document title | Controls, navigation, tables, tabs, badges    |
+| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                            | Section labels, sentences, counts and amounts |
+| Geist Pixel | The machine: an agent working or thinking, dot-matrix and ASCII marks, streaming placeholders           | Body copy, controls, navigation, settings     |
+
 ### The serif
 
-Geist Serif is an accent with two uses, never running text. Each has its own step, and each step
-carries the serif family itself, so it is never worn in sans. Geist Serif ships one weight, 400.
+Geist Serif ships one weight, 400. Each step carries the serif family itself, so it is never worn
+in sans.
 
-| Step           | Size / line | Tracking | Its one use                                                                  |
-| -------------- | ----------- | -------- | ---------------------------------------------------------------------------- |
-| `text-opening` | 34/40       | −0.02em  | Home's opening (`HomeOpening`); 30/36 under 640px with `max-sm:` stock sizes |
-| `text-quote`   | 22/30       | 0        | The thought for the day on its card (`ForYouTodayCard`)                      |
+| Step                 | Size / line | Tracking | Its use                                                                                         |
+| -------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `text-opening`       | 34/40       | −0.02em  | Home's opening (`HomeOpening`); 30/36 under 640px with `max-sm:` stock sizes                    |
+| `text-quote`         | 22/30       | 0        | The thought for the day on its card (`ForYouTodayCard`)                                         |
+| `text-hero`          | 28/34       | −0.02em  | A tier-1 empty state's headline (`EmptyHero`), a creation or onboarding hero, a brief's heading |
+| `text-reading-title` | 32/40       | −0.02em  | A Library page's title in its reading view, a generated report's title                          |
 
-<div className="not-prose flex flex-col gap-4 rounded-card border p-6">
+Under 640px a hero steps down to 24/30 with stock sizes set by the part (`max-sm:text-2xl`).
+
+<div className="not-prose flex flex-col gap-4 rounded-card bg-card p-6">
   <p className="text-opening text-foreground">
     Good morning. Three things need you today.
   </p>
@@ -142,18 +156,30 @@ carries the serif family itself, so it is never worn in sans. Geist Serif ships 
 </div>
 
 The thought for the day on its own page is `font-serif text-3xl leading-10` (30/40): stock sizes,
-no third step.
+no extra step.
+
+### Pixel
+
+`font-pixel` (Geist Pixel Square) is the machine's face. It labels an agent's working and thinking
+states beside the bolt loader, draws dot-matrix and ASCII marks in empty and blocked states, and
+stands in for streaming content. It is display type: never below `text-xs`, never a paragraph.
+
+### Reading
+
+Long-form prose — a Library page's body, a generated report, a brief — reads in
+`prose-reading`: Geist Sans **16/1.65** in the **720px** measure (`max-w-reading`, LAY-27). UI text
+stays 14/1.45. A reading view centres the column; its title is `text-reading-title`.
 
 ## Font tokens
 
 - `--font-family-sans` → Geist (UI + prose)
 - `--font-family-mono` → Geist Mono (code and identifiers; numbers use `tabular-nums` in Geist)
-- `--font-family-serif` → **Geist Serif** accent (Home's opening and the thought for the day, never running text)
+- `--font-family-serif` → **Geist Serif** (the person and the outcome; never running UI text)
+- `--font-family-pixel` → **Geist Pixel** (the machine; TYP-22)
 - `--font-family-display` → Geist display tier (a split token so a display face can be retuned independently)
 
-Use the `font-sans`, `font-mono`, `font-serif`, `font-heading` (bridged from `--font-family-sans`)
-and `font-display` (bridged from `--font-family-display`) utilities. `--font-family-pixel` and the
-Geist Pixel flourish were deleted with the marketing layer.
+Use the `font-sans`, `font-mono`, `font-serif`, `font-pixel`, `font-heading` (bridged from
+`--font-family-sans`) and `font-display` (bridged from `--font-family-display`) utilities.
 
 ## Font loading
 
@@ -183,8 +209,9 @@ the runtime font tokens in your global stylesheet (with system fallbacks):
 }
 ```
 
-An app that shows the serif loads Geist Serif from the `geist` package (`geist/font/serif/regular`,
-the one regular face) and binds it to `--font-family-serif` the same way.
+An app that shows the serif or the pixel face loads them from the `geist` package (≥1.10:
+Geist Serif, and Geist Pixel Square) and binds them to `--font-family-serif` and
+`--font-family-pixel` the same way.
 
 <Callout type="info">
   This is the **one-file override** point: a consuming app supplies its own

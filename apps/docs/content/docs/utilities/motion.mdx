@@ -1,6 +1,6 @@
 ---
 title: Motion helpers
-description: Staggered content reveals and View Transitions for in-page state changes.
+description: Staggered content reveals, View Transitions for in-page state, and React's ViewTransition for routes.
 audience: public
 preview: motionStagger
 ---
@@ -43,8 +43,38 @@ const { start } = useViewTransition();
 />;
 ```
 
-In Next.js, route changes are asynchronous: use Next's `experimental.viewTransition` flag with
-React's `<ViewTransition>` for navigations, and this helper for in-page state.
+This helper is for **in-page state** (a list switching to a grid, a filter applied). **Route
+changes need no helper**: since Next.js 16.3 view transitions work in the App Router with no
+configuration (the `experimental.viewTransition` flag was removed in 16.3). Navigations are React
+transitions, so React's `<ViewTransition>` animates them on its own:
+
+```tsx
+import { ViewTransition } from "react";
+import Link from "next/link";
+
+// The list row and the record page share a name, so the title morphs between them.
+<Link href={`/tasks/${task.id}`} transitionTypes={["open-record"]}>
+  <ViewTransition name={`task-title-${task.id}`} share="morph" default="none">
+    <span>{task.title}</span>
+  </ViewTransition>
+</Link>;
+```
+
+- **Shared elements** — wrap both ends in `<ViewTransition>` with the same `name`; React morphs one
+  into the other. The morph plays when the destination renders in the same commit as the navigation
+  (a prefetched page); if it suspends into a fallback first, the content enters instead.
+- **`default="none"` with an explicit `share`** keeps a named element from crossfading on every
+  unrelated transition; without `share`, the pair silently stops morphing.
+- **`transitionTypes`** on `Link` (Next.js ≥16.2) passes types to `React.addTransitionType`, so a
+  `<ViewTransition>` can pick its animation by the kind of navigation.
+- **Only transitions trigger them**: navigations, `startTransition`, `<Suspense>` reveals and
+  `useDeferredValue` — a plain `setState` does not. That is why in-page state uses
+  `startViewTransition` above.
+
+VegaStack's route spec (MOT-16): a crossfade on `quick`, the record's title morphing from its list
+row, no directional slides on desktop web, and only the fade under reduced motion. Style the
+`::view-transition-*` pseudo-elements with `var(--duration-quick)` and `var(--motion-ease-enter)`,
+never a literal. Without browser support the app works normally and nothing animates.
 
 <ComponentPreview
   name="viewTransition"

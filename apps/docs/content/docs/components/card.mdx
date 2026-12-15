@@ -65,9 +65,10 @@ Use `size="sm"` to set the card to the small size, which uses smaller spacing th
 
 ### Variant
 
-`variant="outline"` keeps the border and drops the fill, so the card reads as a bordered group on
-the page rather than a raised panel — a record's side-panel cards ([Record Aside](/docs/components/record-aside))
-and dashboard cards. `default` is the filled card.
+`default` is a tonal surface: `bg-card`, one step off the canvas, with **no border** — depth from
+tone, not lines ([Elevation](/docs/foundations/elevation), BRD-14). `variant="outline"` is the
+tone-less bordered card (`border border-border`, no fill), for the rare card that sits on its own
+surface step and needs an edge to read. Rows inside a card separate by spacing, not dividers.
 
 <ComponentPreview name="cardVariant" file="components/preview/card.tsx" />
 
@@ -162,10 +163,11 @@ page needs; the classes and the `data-slot` stay the same.
 
 Upstream's file plus `packages/ui/upstream/patches/card.patch`. Every hunk:
 
-- **BRD-1** — the card draws a real 1px `border border-border` instead of upstream's
-  `ring-1 ring-foreground/10` box-shadow outline. A border survives forced colours and matches
-  [Elevation](/docs/foundations/elevation). It sits inside the box, so `overflow-hidden` clips a
-  full-bleed image at the border's inner edge and the corners stay concentric.
+- **BRD-14** (amending **BRD-1**) — the default card is a borderless `bg-card` surface: upstream's
+  `ring-1 ring-foreground/10` outline is dropped and no border replaces it. It sets
+  `data-surface`, so forced colours (which flatten tone) draw its edge from base.css. The footer
+  separates by its `bg-muted/50` tone, not upstream's `border-t`. BRD-1's real 1px
+  `border border-border` stays on `variant="outline"` only.
 - **API-22** — `CardTitle` renders through Base UI's `useRender`, so it takes `render` and the
   heading level is set on the part. The default `div`, the `data-slot` and the classes are
   upstream's.

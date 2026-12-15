@@ -1833,6 +1833,27 @@ mandatory pressed step on every control, and a marketing layer with its own toke
 mechanism. **None of that exists.** It was not deprecated; it was deleted, with no compatibility
 layer — see `docs/MIGRATING-SHADCN-RESET.md`.
 
+## The genesis — calm, precise, alive
+
+VegaStack is the operating system a business runs its work on, with AI agents as teammates; the
+interface is **calm** (people spend their day in it), **precise** (it holds a company's facts) and
+**alive** (agents work inside it). Three moves carry that (Regent operator, polish program,
+2026-12-15): **depth from tone, not lines** (BRD-14) — surfaces separate by shade and space, and
+borders survive only where they draw structure a person scans; **type with a voice** (TYP-22) — Geist
+Sans does the work, Geist Serif speaks for the person and the outcome, Geist Mono carries ids and
+code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) — things move only
+when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
+only. Personality is spent in those named places: neutral ink, one warm accent for agent presence,
+generous space, a signature visual per module drawn from the same parts, and cards that show a
+living preview of their content rather than a list of fields.
+
+Two densities, never mixed in one region: **comfortable** (lists, tables, the Inbox: 36–40px rows,
+14px text) and **airy** (Home, overviews, empty states, onboarding, a settings landing: 24–32px
+section gaps, 16px body, cards); `PageLayout density` writes `data-density`. **Progressive
+disclosure**: show the next step and reveal the rest on intent — the composer's pickers open on
+click, filters appear as chips once set, row actions on hover and focus (always visible on touch),
+advanced settings behind "More options"; a common task is three clicks from where you are.
+
 ## How to read this document
 
 The **frontmatter is generated** from the live DTCG sources by `pnpm design:sync`, and
@@ -1928,7 +1949,7 @@ Input, Textarea, the Questionnaire answer, the InputOTP active slot, the bordere
 frame a text control (InputGroup and everything built on it: NumberField, ChipInput, Combobox,
 Command, the popup search rows; the combobox chips) and TextEdit's `boxed`
 variant (the comment composer) — shows focus as `border-input-focus` easing in over
-`duration-150 ease-out`, on the element that draws the border (the group, never the control inside
+`duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
 it), and no background change at all. Invalid shows its destructive border in every state, focused
 or not: the focus class carries a `not-…invalid` guard, so focus never replaces it; never a ring.
 `design-lint`'s **`no-focus-border`** rejects a focus-variant border colour in the registry except
@@ -2126,10 +2147,17 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   stock (TYP-1): 15px would be a new size, an MK decision. A citation is a numbered pill on the
   text's middle line, never a superscript; adjacent markers group into one pill ("1 +2"), and a
   click opens its card, never the page.
-- **Surfaces** (BRD-1) — cards and floating surfaces draw a real 1px `border border-border`, never
-  upstream's `ring-1 ring-foreground/10` box-shadow outline; the floating sidebar draws
-  `border border-sidebar-border` (MK, 23-09-2026). Avatar's `ring-2 ring-background` is a stacking
-  gap, not an outline, and stays. `design-lint`'s `no-surface-ring` keeps the ring from returning.
+- **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
+  `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
+  `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
+  resting surface has **no border**: it is `bg-card` one step off its parent and sets
+  `data-surface`, so base.css draws a `CanvasText` edge under forced colours; rows inside it
+  separate by spacing and the hover fill, not dividers. `Card variant="outline"` is the one
+  bordered, tone-less card. Borders stay on inputs, table row hairlines, floating surfaces (BRD-1's
+  real 1px border under their shadow, never upstream's `ring-1 ring-foreground/10`; the floating
+  sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
+  targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
+  `design-lint`'s `no-surface-ring` keeps the ring from returning.
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
   what something is before any label: a circle is a person, a rounded square a team or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
@@ -2534,14 +2562,32 @@ var(--scrollbar-thumb) transparent }`, stronger (`--scrollbar-thumb-hover`) whil
 
 There is almost no doctrine in this section, and that is the point. These are plain Tailwind
 utilities: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50`,
-`font-semibold`, `text-4xl`, `transition-all duration-100 ease-in-out`. Corners are the exception
-above. Type SIZES are Tailwind's stock scale —
+`font-semibold`, `text-4xl`. Corners are the exception above, and **motion is the other**: since
+MOT-16 (2026-12-15) every duration and easing in a component reads a motion token
+(`duration-instant|quick|quick-exit|state|state-exit|layout`, `ease-standard|enter|exit|emphasized|spring`),
+never `duration-<number>`, `ease-[…]`, a literal `cubic-bezier` or `transition-all`; transform and
+opacity only; exits faster than entries. Menus, popovers, tooltips and dialogs enter on `quick`
+(scale .98→1, 4px from the trigger) and leave on `quick-exit`; sheets enter on `layout`/`enter`
+and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a switch knob moves
+on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`
+on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
+`motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
+message lifts with `motion-send`; route changes use React's `<ViewTransition>` with Link
+`transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
+focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
+properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —
 `text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. Three named steps
 sit on top of it (TYP-21): `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a page's
 title (`PageHeader` wears it) and of nothing else (Regent UI ground rules T1, 2026-11-18); and two
 Geist Serif steps at 400 that carry the serif themselves (2026-12-12): `text-opening`, 34/40 at
 −0.02em, Home's opening, and `text-quote`, 22/30, the thought for the day on its card. Nothing
-else takes them.
+else takes them. TYP-22 (2026-12-15) adds the voices: `text-hero` (serif 28/34) for a tier-1 empty
+headline, a creation or onboarding hero and a brief's heading; `text-reading-title` (serif 32/40)
+for a Library page's title in its reading view and a generated report; `prose-reading` (16/1.65 in
+the 720px measure) for long-form reading; and `font-pixel` (Geist Pixel) for agents working and
+thinking, dot-matrix marks and streaming stand-ins. Serif and Pixel are never controls, navigation,
+tables, tabs, badges or settings. Layout measures are named too (LAY-27): `max-w-reading` 45rem,
+`w-panel` 20rem, `h-page-bar` 3rem.
 
 **Type metrics are the one exception, and they are global** (TYP-15/16/17/18, MK 2026-09-22).
 Geist's own spec splits a COPY tier from a HEADING tier, and so does this system:
@@ -2575,7 +2621,7 @@ Geist's own spec splits a COPY tier from a HEADING tier, and so does this system
 Deleted with their rules, and with the lint rules that enforced them: `--surface-1/2/3`,
 `--surface-raised`, the alpha ladder and its "alpha twin" doctrine, the opacity ladder, `--size-*`,
 `--icon-*`, `--panel-width-*`, `--layout-*`, `--z-*`, `--shadow-overlay`, `--radius-xs`,
-`--radius-sharp`, `--overlay`, `--font-family-pixel`, `--muted-foreground-faint`, the whole role /
+`--radius-sharp`, `--overlay`, `--muted-foreground-faint`, the whole role /
 display / product / doc type scale, and the `<family>-subtle`/`-hover`/`-active` steps. Seventeen
 design-lint rules went with them — the radius cap, the shadow ban, the weight ladder, the
 `transition-colors` ban, `hover-without-pressed`, the uppercase-mono rule, the off-scale-text rule,
