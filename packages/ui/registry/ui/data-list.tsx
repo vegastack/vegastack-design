@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-+aCjlppYDczldj14FtRkF/qMn+USnFG1ean8b00XbsE=
+// @vegastack data-list@0.169.0 sha256-ftbTvOoBe4wupUyXl0wGh2kKCEoX4cRoQEiOX9oQSuk=
 
 "use client";
 
@@ -77,7 +77,7 @@ import {
 import { MediaCard, RECORD_TITLE_CLASS } from "@/components/ui/media-card";
 import { BoardCard, type BoardCardProps } from "@/components/ui/board-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Thumbnail } from "@/components/ui/thumbnail";
+import { Thumbnail, type ThumbnailHue } from "@/components/ui/thumbnail";
 import {
   useDragInto,
   type DragIntoFileEntry,
@@ -208,21 +208,37 @@ export type DataListThumbnail =
       srcSet?: string;
       /** Which `srcSet` width renders. */
       sizes?: string;
+      /**
+       * The tag hue of the row's type (a file's `FILE_KIND_HUE`): the thumbnail waits in a flat
+       * fill of this hue with the type's `icon` until the image loads, and keeps it when there is
+       * none (COL-33).
+       */
+      hue?: ThumbnailHue;
+      /** The row's type icon on its `hue` fill, in place of the list's `thumbnailFallback`. */
+      icon?: React.ReactNode;
     };
 
-/** A `thumbnail` value as Thumbnail/MediaCard props. */
-function thumbnailProps(value: DataListThumbnail | null | undefined): {
+/** A `thumbnail` value as Thumbnail/MediaCard props, the row's own `icon` before the list's fallback. */
+function thumbnailProps(
+  value: DataListThumbnail | null | undefined,
+  fallback: React.ReactNode,
+): {
   src: string | null;
   placeholder?: string;
   srcSet?: string;
   sizes?: string;
+  hue?: ThumbnailHue;
+  fallback: React.ReactNode;
 } {
-  if (value == null || typeof value === "string") return { src: value ?? null };
+  if (value == null || typeof value === "string")
+    return { src: value ?? null, fallback };
   return {
     src: value.src ?? null,
     placeholder: value.placeholder,
     srcSet: value.srcSet,
     sizes: value.sizes,
+    hue: value.hue,
+    fallback: value.icon ?? fallback,
   };
 }
 
@@ -285,9 +301,10 @@ export interface DataListColumn<T> extends DataTableColumnLayout {
   ) => React.ReactNode;
   /**
    * Show a 32px `Thumbnail` before this column's value (usually the first column), from the
-   * row's image URL — or `{ src, placeholder?, srcSet?, sizes? }` for a blurred preview until it
-   * loads and a srcset. The grid view uses it as the card's image. A row with no image shows the
-   * list's `thumbnailFallback`.
+   * row's image URL — or `{ src, placeholder?, srcSet?, sizes?, hue?, icon? }` for a blurred
+   * preview until it loads, a srcset, or a type colour: `hue` and `icon` make the thumbnail wait
+   * as a flat fill in the row's type hue with its type icon (COL-33). The grid view uses it as the
+   * card's image. A row with no image shows its `icon`, else the list's `thumbnailFallback`.
    * @default undefined
    */
   thumbnail?: (row: T) => DataListThumbnail | null | undefined;
@@ -2301,9 +2318,8 @@ export function DataList<T>({
               >
                 <Thumbnail
                   size="sm"
-                  {...thumbnailProps(col.thumbnail(row))}
+                  {...thumbnailProps(col.thumbnail(row), thumbnailFallback)}
                   alt=""
-                  fallback={thumbnailFallback}
                   // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
                   className={compactLine ? "size-6" : undefined}
                 />
@@ -2479,9 +2495,8 @@ export function DataList<T>({
           const media = !leadsCell ? null : col.thumbnail ? (
             <Thumbnail
               size="sm"
-              {...thumbnailProps(col.thumbnail(row))}
+              {...thumbnailProps(col.thumbnail(row), thumbnailFallback)}
               alt=""
-              fallback={thumbnailFallback}
               // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
               className={compactLine ? "size-6" : undefined}
             />
@@ -3168,7 +3183,7 @@ export function DataList<T>({
     // never a link around it (a link or button inside a link) — `onRowClick` still activates it.
     const href = first?.interactive ? undefined : getRowHref?.(row);
     const thumb = thumbnailColumn
-      ? thumbnailProps(thumbnailColumn.thumbnail!(row))
+      ? thumbnailProps(thumbnailColumn.thumbnail!(row), thumbnailFallback)
       : undefined;
     return (
       <MediaCard
@@ -3222,7 +3237,8 @@ export function DataList<T>({
         imagePlaceholder={thumb?.placeholder}
         imageSrcSet={thumb?.srcSet}
         imageSizes={thumb?.sizes}
-        fallback={thumbnailColumn ? thumbnailFallback : undefined}
+        hue={thumb?.hue}
+        fallback={thumb?.fallback}
         title={title}
         meta={cardMeta(row, index)}
         actions={

@@ -1,4 +1,4 @@
-// @vegastack file-kind@0.166.1 sha256-b/WQhBym0z+uMYJyLCztP3nocbfP9RCOwOpQU9AfubE=
+// @vegastack file-kind@0.166.1 sha256-DKnEhALuiQ2DtG4B25mRpxU7rpXw24op3zDsGFhycso=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -39,6 +39,41 @@ One table (`KINDS`) owns every kind's extensions, icon, tint and label; the MIME
 it, most specific first. Deliberately NOT done here: sniffing file contents, localising the units,
 or any preview logic — what a viewer can show is the viewer's business (`FileViewer`'s own kinds).
 --- */
+
+/**
+ * A tag hue a kind's type colour takes (COL-33): the `--tag-*` palette, gray included — the same
+ * names as `Chip`'s and `Thumbnail`'s `hue`.
+ */
+export type FileKindHue =
+  | "blue"
+  | "cyan"
+  | "green"
+  | "lime"
+  | "yellow"
+  | "orange"
+  | "red"
+  | "pink"
+  | "magenta"
+  | "purple"
+  | "gray";
+
+/**
+ * COL-33: a type colour's flat fill and ink, the tag chip's own pair (AA-gated in
+ * `contrast-check.mjs`). Static literals, so the scanner sees every class.
+ */
+const HUE_FILL: Record<FileKindHue, string> = {
+  blue: "bg-tag-blue-subtle text-tag-blue-text",
+  cyan: "bg-tag-cyan-subtle text-tag-cyan-text",
+  green: "bg-tag-green-subtle text-tag-green-text",
+  lime: "bg-tag-lime-subtle text-tag-lime-text",
+  yellow: "bg-tag-yellow-subtle text-tag-yellow-text",
+  orange: "bg-tag-orange-subtle text-tag-orange-text",
+  red: "bg-tag-red-subtle text-tag-red-text",
+  pink: "bg-tag-pink-subtle text-tag-pink-text",
+  magenta: "bg-tag-magenta-subtle text-tag-magenta-text",
+  purple: "bg-tag-purple-subtle text-tag-purple-text",
+  gray: "bg-tag-gray-subtle text-tag-gray-text",
+};
 
 /** What a file is, as far as a file surface needs to know. */
 export type FileKind =
@@ -122,6 +157,12 @@ interface KindSpec {
    */
   tint: string;
   label: string;
+  /**
+   * The kind's type colour (COL-33): the tag hue its thumbnail waits in, a flat fill with the type
+   * icon, until a preview loads. The same families as `tint` (PDF red, sheet green, slides orange,
+   * document blue); the rest gray.
+   */
+  hue: FileKindHue;
 }
 
 /** Every kind, in lookup order: an extension listed twice resolves to the first kind. */
@@ -131,36 +172,42 @@ const KINDS: Record<FileKind, KindSpec> = {
     icon: FileImageIcon,
     tint: "text-chart-2",
     label: "Image",
+    hue: "cyan",
   },
   pdf: {
     extensions: "pdf",
     icon: FileTextIcon,
     tint: "text-destructive-text",
     label: "PDF",
+    hue: "red",
   },
   document: {
     extensions: "doc docx odt pages rtf dotx",
     icon: LucideFileTypeIcon,
     tint: "text-info-text",
     label: "Document",
+    hue: "blue",
   },
   text: {
     extensions: "txt text md markdown mdx log",
     icon: FileTextIcon,
     tint: "text-muted-foreground",
     label: "Text",
+    hue: "gray",
   },
   spreadsheet: {
     extensions: "xls xlsx xlsm xlsb ods numbers xltx",
     icon: FileSpreadsheetIcon,
     tint: "text-success-text",
     label: "Spreadsheet",
+    hue: "green",
   },
   data: {
     extensions: "csv tsv",
     icon: FileChartColumnIcon,
     tint: "text-success-text",
     label: "Data",
+    hue: "green",
   },
   presentation: {
     // `key` is Keynote here; a PEM `.key` is only a key when its MIME type says so.
@@ -168,24 +215,28 @@ const KINDS: Record<FileKind, KindSpec> = {
     icon: PresentationIcon,
     tint: "text-warning-text",
     label: "Presentation",
+    hue: "orange",
   },
   video: {
     extensions: "mp4 m4v mov webm mkv avi wmv mpeg mpg ogv",
     icon: FileVideoCameraIcon,
     tint: "text-chart-5",
     label: "Video",
+    hue: "magenta",
   },
   audio: {
     extensions: "mp3 m4a wav ogg oga flac aac opus weba",
     icon: FileMusicIcon,
     tint: "text-chart-7",
     label: "Audio",
+    hue: "pink",
   },
   archive: {
     extensions: "zip rar 7z tar gz tgz bz2 xz",
     icon: FileArchiveIcon,
     tint: "text-muted-foreground",
     label: "Archive",
+    hue: "gray",
   },
   code: {
     extensions:
@@ -193,90 +244,105 @@ const KINDS: Record<FileKind, KindSpec> = {
     icon: FileCodeIcon,
     tint: "text-muted-foreground",
     label: "Code",
+    hue: "gray",
   },
   json: {
     extensions: "json jsonc json5",
     icon: FileJsonIcon,
     tint: "text-muted-foreground",
     label: "JSON",
+    hue: "gray",
   },
   config: {
     extensions: "yaml yml toml ini env conf",
     icon: FileCogIcon,
     tint: "text-muted-foreground",
     label: "Config",
+    hue: "gray",
   },
   script: {
     extensions: "sh bash zsh bat cmd ps1",
     icon: FileTerminalIcon,
     tint: "text-muted-foreground",
     label: "Script",
+    hue: "gray",
   },
   cad: {
     extensions: "dwg dxf step stp stl obj fbx 3ds iges igs skp",
     icon: FileBoxIcon,
     tint: "text-chart-3",
     label: "CAD",
+    hue: "lime",
   },
   photometric: {
     extensions: "ies ldt",
     icon: FileChartLineIcon,
     tint: "text-chart-4",
     label: "Photometric",
+    hue: "yellow",
   },
   design: {
     extensions: "psd ai eps indd fig sketch xd afdesign",
     icon: FilePenIcon,
     tint: "text-chart-1",
     label: "Design",
+    hue: "purple",
   },
   ebook: {
     extensions: "epub mobi azw3",
     icon: FileTextIcon,
     tint: "text-chart-6",
     label: "eBook",
+    hue: "yellow",
   },
   email: {
     extensions: "eml msg",
     icon: FileUserIcon,
     tint: "text-chart-8",
     label: "Email",
+    hue: "blue",
   },
   calendar: {
     extensions: "ics vcs",
     icon: FileClockIcon,
     tint: "text-chart-6",
     label: "Calendar",
+    hue: "cyan",
   },
   contact: {
     extensions: "vcf",
     icon: FileUserIcon,
     tint: "text-chart-8",
     label: "Contact",
+    hue: "purple",
   },
   key: {
     extensions: "pem crt cer p12 pfx",
     icon: FileKeyIcon,
     tint: "text-warning-text",
     label: "Key",
+    hue: "yellow",
   },
   encrypted: {
     extensions: "gpg pgp",
     icon: FileLockIcon,
     tint: "text-warning-text",
     label: "Encrypted",
+    hue: "yellow",
   },
   font: {
     extensions: "ttf otf woff woff2",
     icon: LucideFileTypeIcon,
     tint: "text-muted-foreground",
     label: "Font",
+    hue: "gray",
   },
   other: {
     extensions: "",
     icon: FileIcon,
     tint: "text-muted-foreground",
     label: "File",
+    hue: "gray",
   },
 };
 
@@ -418,6 +484,29 @@ export const FILE_KIND_LABEL = Object.fromEntries(
 ) as Record<FileKind, string>;
 
 /**
+ * Each kind's type colour (COL-33), a tag hue: pass it as `hue` to `Thumbnail` or `MediaCard` so a
+ * file's picture waits in its kind's colour, with its type icon, until the preview loads.
+ *
+ * @example
+ * <MediaCard size="lg" title={file.name} image={file.thumb} hue={FILE_KIND_HUE[kind]}
+ *   fallback={<FileTypeIcon kind={kind} />} />
+ */
+export const FILE_KIND_HUE = Object.fromEntries(
+  Object.entries(KINDS).map(([kind, spec]) => [kind, spec.hue]),
+) as Record<FileKind, FileKindHue>;
+
+/**
+ * Each kind's type-colour classes (COL-33): the flat tag-hue fill and the ink its icon takes on it,
+ * for a media slot that is not a `Thumbnail` (a `FileCard`'s icon tile).
+ *
+ * @example
+ * <div className={FILE_KIND_FILL[fileKindOf(file.contentType, file.name)]}>…</div>
+ */
+export const FILE_KIND_FILL = Object.fromEntries(
+  Object.entries(KINDS).map(([kind, spec]) => [kind, HUE_FILL[spec.hue]]),
+) as Record<FileKind, string>;
+
+/**
  * A chat message's `file` part (AI SDK `FileUIPart`), structurally: its URL, type and name. A part
  * read from a stored message carries `filename`; a streamed one carries its name under
  * `providerMetadata.vegastack.filename` (the AI SDK's file chunk has no filename).
@@ -519,8 +608,9 @@ export interface FileKindTileProps extends Omit<
 }
 
 /**
- * `FileKindTile` — the picture for a file with no preview: a large icon in its kind's colour and
- * the kind's name on the `muted` ground, filling its box. For a card's image area
+ * `FileKindTile` — the picture for a file with no preview: a flat fill in its kind's type colour
+ * (COL-33, `FILE_KIND_HUE`) with a large type icon and the kind's name in that hue's ink, filling
+ * its box. For a card's image area
  * (`MediaCard`'s `fallback`) or a file page's stage, so a grid of Office files reads by type
  * instead of as grey boxes. Decorative (`aria-hidden`): the card names the file.
  *
@@ -546,14 +636,15 @@ export function FileKindTile({
       "data-kind": resolved,
       ...props,
       className: cn(
-        "flex size-full min-w-0 flex-col items-center justify-center gap-2 bg-muted p-3",
+        "flex size-full min-w-0 flex-col items-center justify-center gap-2 p-3",
+        HUE_FILL[KINDS[resolved].hue],
         className,
       ),
     },
+    // The icon and the name take the hue's ink (AA on its fill, like a tag chip's label).
     React.createElement(FileTypeIcon, {
       kind: resolved,
-      tinted: true,
-      className: "size-10",
+      className: "size-10 text-inherit",
     }),
     text == null
       ? null
@@ -561,13 +652,7 @@ export function FileKindTile({
           "span",
           {
             "data-slot": "file-kind-tile-label",
-            className: cn(
-              "max-w-full truncate text-xs font-medium",
-              // The status inks are AA-gated as text; the media hues only as graphics.
-              KINDS[resolved].tint.endsWith("-text")
-                ? KINDS[resolved].tint
-                : "text-muted-foreground",
-            ),
+            className: "max-w-full truncate text-xs font-medium",
           },
           text,
         ),

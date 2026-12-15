@@ -1,4 +1,4 @@
-// @vegastack combobox@0.166.1 sha256-gwO+sh9SDqIckseycMc46wNzQH+Wza7S5xDGG3BvoJI=
+// @vegastack combobox@0.166.1 sha256-0aPOUULWcA4nYlsTjAjGejdSUVVf8BoG0chrzvZD7fs=
 
 "use client";
 
@@ -375,7 +375,7 @@ function ComboboxChips({
       data-slot="combobox-chips"
       data-field-group=""
       className={cn(
-        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
+        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-[input:focus]:not-has-aria-invalid:field-shadow has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
         // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
         // field, so it never wraps alone onto a row of its own.
         showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",

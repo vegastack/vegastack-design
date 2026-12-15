@@ -1,6 +1,10 @@
 # component: input
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, FOC-16, BRD-12, MOT-16, FOC-17
+# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, FOC-16, BRD-12, MOT-16, FOC-17, FOC-18
 # hunks:
+#   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+#     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
+#     shadow beside its `input-focus` border, and its transition carries `box-shadow`; at rest
+#     it is the border alone.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
@@ -41,7 +45,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/input.tsx b/input.tsx
-index 7c4ab5a..651f129 100644
+index 7c4ab5a..b6be305 100644
 --- a/input.tsx
 +++ b/input.tsx
 @@ -1,19 +1,95 @@
@@ -55,12 +59,12 @@ index 7c4ab5a..651f129 100644
  
 -function Input({ className, type, ...props }: React.ComponentProps<"input">) {
 +const inputVariants = cva(
-+  "w-full min-w-0 transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
++  "w-full min-w-0 transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
 +  {
 +    variants: {
 +      variant: {
 +        default:
-+          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
++          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus focus:not-aria-invalid:not-read-only:not-[[type=file]]:field-shadow read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
 +        // A borderless, transparent field for a big title (Linear's issue title). No box and no fill
 +        // in any state — rest, hover, focus (text entry takes no tint, FOC-3): the text cursor marks
 +        // it editable and the caret is the focus cue. An invalid title turns its placeholder

@@ -5,6 +5,7 @@ import { Lamp, PlayIcon, TriangleAlert } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Badge } from "@/components/ui/badge";
 import { MediaCard } from "@/components/ui/media-card";
+import { FILE_KIND_HUE, FileTypeIcon, type FileKind } from "@/lib/file-kind";
 import {
   RowActionsMenu,
   type RowAction,
@@ -178,6 +179,43 @@ export function mediaCardImageBadge(): ReactNode {
           </>
         }
       />
+    </Wrapper>
+  );
+}
+
+const FILES: readonly { name: string; kind: FileKind; meta: string }[] = [
+  {
+    name: "Q3 lighting schedule",
+    kind: "spreadsheet",
+    meta: "Sheet · Opened 5 hr ago",
+  },
+  { name: "Bay 3 quote", kind: "pdf", meta: "PDF · Opened yesterday" },
+  {
+    name: "Site walk-through",
+    kind: "video",
+    meta: "Video · Opened 2 days ago",
+  },
+];
+
+/**
+ * COL-33: `hue` — each card waits in its type's colour, a flat fill with the type icon, until its
+ * image loads (these three have none yet).
+ */
+export function mediaCardTypeColour(): ReactNode {
+  return (
+    <Wrapper className="grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
+      {FILES.map((file) => (
+        <MediaCard
+          key={file.name}
+          size="lg"
+          href={`#${file.kind}`}
+          image={null}
+          hue={FILE_KIND_HUE[file.kind]}
+          fallback={<FileTypeIcon kind={file.kind} className="text-inherit" />}
+          title={file.name}
+          meta={file.meta}
+        />
+      ))}
     </Wrapper>
   );
 }

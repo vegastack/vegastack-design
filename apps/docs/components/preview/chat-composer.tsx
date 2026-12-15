@@ -263,6 +263,7 @@ function PlanChip({ onOff }: { onOff: () => void }): ReactNode {
 function Composer({
   placeholder = "Ask William anything…",
   restPlaceholder,
+  typePlaceholder,
   agent = true,
   agentName,
   notice,
@@ -273,6 +274,7 @@ function Composer({
 }: Omit<ChatComposerProps, "children"> & {
   placeholder?: string;
   restPlaceholder?: string;
+  typePlaceholder?: string;
   agent?: boolean;
   agentName?: string;
   notice?: ReactNode;
@@ -288,6 +290,7 @@ function Composer({
       <ChatComposerInput
         placeholder={placeholder}
         restPlaceholder={restPlaceholder}
+        typePlaceholder={typePlaceholder}
         mentions={mentions}
       />
       <ChatComposerActions>
@@ -396,6 +399,41 @@ export function chatComposerQuickAsk(): ReactNode {
     <Column width="max-w-md">
       <Composer agent={false} placeholder="Ask anything…" autoFocus={false} />
     </Column>
+  );
+}
+
+/**
+ * MOT-17: the hero prompt types its placeholder once, on the surface's first view, then holds it
+ * still. "Show it again" mounts the prompt as a new surface, the only way it ever types twice.
+ */
+export function chatComposerTypedPlaceholder(): ReactNode {
+  function Demo() {
+    const [view, setView] = useState(0);
+    return (
+      <div className="flex w-full max-w-180 flex-col items-start gap-3">
+        <Composer
+          key={view}
+          className="w-full"
+          variant="hero"
+          agent={false}
+          autoFocus={false}
+          placeholder="What are you working on?"
+          typePlaceholder={`docs-typed-placeholder-${view}`}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setView((n) => n + 1)}
+        >
+          Show it again
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch">
+      <Demo />
+    </Wrapper>
   );
 }
 

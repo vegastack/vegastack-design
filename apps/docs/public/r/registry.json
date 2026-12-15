@@ -1766,7 +1766,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-gwO+sh9SDqIckseycMc46wNzQH+Wza7S5xDGG3BvoJI="
+        "integrity": "sha256-0aPOUULWcA4nYlsTjAjGejdSUVVf8BoG0chrzvZD7fs="
       }
     },
     {
@@ -2137,7 +2137,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-+aCjlppYDczldj14FtRkF/qMn+USnFG1ean8b00XbsE="
+        "integrity": "sha256-ftbTvOoBe4wupUyXl0wGh2kKCEoX4cRoQEiOX9oQSuk="
       }
     },
     {
@@ -2261,7 +2261,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-Y7Ej0LQaioiGjcqIzasJBfpfwQz51N+OOK6hwmjgDbA="
+        "integrity": "sha256-E5EwEYo03h5DDf0f2xTXCob4AgqB3itWs/YdH7LvlrQ="
       }
     },
     {
@@ -2289,7 +2289,7 @@
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.166.1",
-        "integrity": "sha256-43dvHadMXvSNN7UGdgyezSvAryegTOc3b4OQ2BO/xuI="
+        "integrity": "sha256-UqyzBn3inROqEgDBpW9Z5a1LTIMfEii64Y4f6FcrYNQ="
       }
     },
     {
@@ -3284,7 +3284,7 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.166.1",
-        "integrity": "sha256-b/WQhBym0z+uMYJyLCztP3nocbfP9RCOwOpQU9AfubE="
+        "integrity": "sha256-DKnEhALuiQ2DtG4B25mRpxU7rpXw24op3zDsGFhycso="
       }
     },
     {
@@ -17279,7 +17279,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.166.1",
-        "integrity": "sha256-znaefKLGWQy6//+b1pPIsHM0X4CUCnLqEfStwF/CzPI="
+        "integrity": "sha256-fvWnHRzm0hRfVPKv+3IvjDSz/B1EnBysdsEqrxF3p2g="
       }
     },
     {
@@ -17311,7 +17311,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-ECJNU8bsffEBs6Pf2+RC2+Ln5l839aA+APH3emf17RM="
+        "integrity": "sha256-4D4awXB5l5JpLp2LOJk37GWhUfaqZGj9eg7vbqnFx9o="
       }
     },
     {
@@ -17882,7 +17882,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-sTOxRsMpRl9BRMcCcbxuqEEdfoIjJSrANJY11c+Tw3U="
+        "integrity": "sha256-9slHfUfg00XRAToN7j/AjO0v9R3TtqoyUMBEV0fBpQs="
       }
     },
     {
@@ -18378,7 +18378,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.166.1",
-        "integrity": "sha256-5i4nrivyx1Ofds4ts5iW7FSjv0tIAixBh7wGuwVAKQE="
+        "integrity": "sha256-HMBifawDSZRTrDE4nZj/dW77/Jv/LOFPP29Y040O8BI="
       }
     },
     {
@@ -20674,7 +20674,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.166.1",
-        "integrity": "sha256-tc4SC5CXzD8HEgkLvEVQgRUTQfv5jVY/4thKUo7jrTY="
+        "integrity": "sha256-Hy09UssZJj1MgM+EZlCbYRd4xaSzzw9MXtyblpl7X0w="
       }
     },
     {
@@ -20762,7 +20762,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-VVkO+Dd6oPfN6y74jj5P6ZnqVmRMdLyGi6KH19HEJzg="
+        "integrity": "sha256-lcz3CmK+SRgN6bZYTg5H8sG7Vzi7a6FySGeT2LzGyLU="
       }
     },
     {
@@ -20790,7 +20790,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.166.1",
-        "integrity": "sha256-rnH5pC7esJY2b/mruV0Wsb+yKy2TO4tcY5rwYz1X71k="
+        "integrity": "sha256-VzSsJ0dTDnBid1JsDvz/r4dVKqGt0SW8/V/Qewhh0Pc="
       }
     },
     {
@@ -22525,7 +22525,8 @@
         "@vegastack/chat-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -22538,7 +22539,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-YDYu+PqN1c45Fy9G35PwG3Wt+W4vkqjmMsXEvo/uQHE="
+        "integrity": "sha256-gzM4MU5/lOnVNAbWhrddpMjXPxeQ3E+2zrLMfbWOLJc="
       }
     },
     {

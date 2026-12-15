@@ -2432,6 +2432,33 @@
   }
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * FOC-18 (ours, Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+ * typing (Recommended)"): a text field lifts one soft shadow step while it holds the caret, laid
+ * beside its `input-focus` border (FOC-14), never instead of it. At rest a field is its border
+ * alone (FOC-17). A drop shadow below the field, not a ring around it: FOC-13 still has no focus
+ * ring, and the shadow is not the cue (the border is). Dark mode needs a deeper shadow to read on
+ * its near-black page. Forced colours drop it; the field's transition carries `box-shadow`, so it
+ * eases in on `duration-quick` and is instant under reduced motion (MOT-5).
+ * ------------------------------------------------------------------------------------------- */
+@utility field-shadow {
+  box-shadow:
+    0 1px 2px 0 oklch(0 0 0 / 0.04),
+    0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+      calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.08);
+
+  :where(.dark) & {
+    box-shadow:
+      0 1px 2px 0 oklch(0 0 0 / 0.32),
+      0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+        calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.48);
+  }
+
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
+}
+
 /* ===========================================================================
  * SCROLL AND DENSITY (polish amendment 1: L17 scroll, L13 densities; parts-4).
  * Self-contained: nothing outside this block reads these names except

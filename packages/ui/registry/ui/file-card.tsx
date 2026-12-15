@@ -1,4 +1,4 @@
-// @vegastack file-card@0.166.1 sha256-sTOxRsMpRl9BRMcCcbxuqEEdfoIjJSrANJY11c+Tw3U=
+// @vegastack file-card@0.166.1 sha256-9slHfUfg00XRAToN7j/AjO0v9R3TtqoyUMBEV0fBpQs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -33,7 +33,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { FileTypeIcon } from "@/lib/file-kind";
+import { FILE_KIND_FILL, FileTypeIcon, fileKindOf } from "@/lib/file-kind";
 
 /** An error says what to do next, so its line wraps instead of ending in an ellipsis. */
 const ERROR_WRAPS = "group-data-[state=error]/attachment:whitespace-normal";
@@ -255,6 +255,10 @@ export function FileCard({
     </span>
   ) : null;
   const lines = [...(descriptions ?? []), made].filter((line) => line != null);
+  // COL-33: a card's media waits in its kind's type colour — the icon tile, and the ground under a
+  // thumbnail until it loads. A row's 20px icon and a caller's own `icon` stay neutral.
+  const typeFill =
+    !row && !icon ? FILE_KIND_FILL[fileKindOf(contentType, name)] : undefined;
   const card = (
     <Attachment
       role={row ? undefined : "listitem"}
@@ -279,7 +283,7 @@ export function FileCard({
                 "w-5",
                 (icon || !src) && "bg-transparent text-muted-foreground",
               )
-            : undefined
+            : typeFill
         }
       >
         {icon ??
@@ -295,7 +299,11 @@ export function FileCard({
               alt=""
             />
           ) : (
-            <FileTypeIcon contentType={contentType} name={name} />
+            <FileTypeIcon
+              contentType={contentType}
+              name={name}
+              className={typeFill ? "text-inherit" : undefined}
+            />
           ))}
       </AttachmentMedia>
       <AttachmentContent>

@@ -18689,7 +18689,8 @@
         "@vegastack/chat-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
