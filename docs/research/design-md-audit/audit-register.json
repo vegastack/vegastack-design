@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2b2b93b9ff96c5854076737e5460d00cc42dac4fdf39229c4255be99ce1ef764",
+  "contractSha256": "108f48accb51e7dcf477585487d0b6a90bdcaf2c6f04cec83df3b699aa4dea82",
   "expectedCounts": {
-    "totalRegistryItems": 889,
-    "components": 286,
+    "totalRegistryItems": 891,
+    "components": 288,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -2353,6 +2353,35 @@
         "packages/ui/registry/ui/settings-row.tsx"
       ],
       "docsSlug": "/docs/components/settings-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "preview-card",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/preview-card.tsx",
+        "packages/ui/registry/ui/mini-calendar.tsx",
+        "packages/ui/registry/ui/mini-list.tsx",
+        "packages/ui/registry/ui/mini-chart.tsx",
+        "packages/ui/registry/ui/mini-doc.tsx",
+        "packages/ui/registry/ui/mini-thread.tsx",
+        "packages/ui/registry/ui/mini-route.tsx",
+        "packages/ui/registry/ui/mini-faces.tsx"
+      ],
+      "docsSlug": "/docs/components/preview-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "create-sheet",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/create-sheet.tsx"
+      ],
+      "docsSlug": "/docs/components/create-sheet",
       "contractStatus": "reconciled"
     },
     {
