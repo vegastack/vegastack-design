@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/confirm-row";
 
 <ConfirmRow
-  icon={<StageDot hue="green" />}
+  icon={<StageDot hue={stageColor("Won", { stages: pipeline }).hue} />}
   title="ABC Lighting"
   change={{ field: "Stage", before: "Proposal", after: "Won" }}
   source={{ label: "Call with Vikram", quote: canRead ? quote : undefined }}

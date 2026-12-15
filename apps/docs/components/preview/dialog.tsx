@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/dialog` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
@@ -109,13 +109,16 @@ export function dialogComposition(): ReactNode {
 }
 
 export function dialogCustomCloseButton(): ReactNode {
+  // Focus opens on Close, not the read-only link: a focused field shows its caret's end, so the
+  // link would open scrolled to "…/components/dialog" with its start hidden.
+  const close = useRef<HTMLButtonElement>(null);
   return (
     <Wrapper>
       <Dialog>
         <DialogTrigger render={<Button variant="outline" />}>
           Share
         </DialogTrigger>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" initialFocus={close}>
           <DialogHeader>
             <DialogTitle>Share link</DialogTitle>
             <DialogDescription>
@@ -135,7 +138,9 @@ export function dialogCustomCloseButton(): ReactNode {
             </div>
           </div>
           <DialogFooter className="sm:justify-start">
-            <DialogClose render={<Button type="button" />}>Close</DialogClose>
+            <DialogClose render={<Button ref={close} type="button" />}>
+              Close
+            </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>

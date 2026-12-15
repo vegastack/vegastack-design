@@ -1,4 +1,4 @@
-// @vegastack dialog@0.166.1 sha256-xm0EbMBXat6OZa8TUKUFdHgfGBAXKf3WPz69QdgXIaQ=
+// @vegastack dialog@0.166.1 sha256-SLlY59288NBt8Xywfygzpy54NXGCUecM6zmRTGxoCXU=
 
 "use client";
 
@@ -154,7 +154,9 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "relative -mx-4 min-h-0 flex-1 overflow-y-auto px-4",
+        // It fades at the edge it runs past (the global `scroll-fade-y`), so the field cut by the
+        // footer band reads as "more", not a hard cut.
+        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
         className,
       )}
       {...props}

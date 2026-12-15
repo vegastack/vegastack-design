@@ -275,7 +275,7 @@ function DatePickerFormattingDemo(): ReactNode {
 export function datePickerInsideField(): ReactNode {
   const [due, setDue] = useState<Date | undefined>();
   return (
-    <Wrapper className="grid items-start gap-4 sm:grid-cols-2">
+    <Wrapper className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>Due date</FieldLabel>
         <DatePicker
@@ -325,7 +325,8 @@ export function datePickerInline(): ReactNode {
   return (
     <Wrapper className="items-stretch">
       <div className="flex w-full max-w-md min-w-0 items-center justify-between gap-3 rounded-card border px-3 py-2">
-        <span className="min-w-0 truncate text-sm">
+        {/* A phone row has no room for the whole title beside the picker: it wraps, not "Renew the S…". */}
+        <span className="line-clamp-2 min-w-0 text-sm">
           Renew the SSL certificate
         </span>
         <DatePicker
@@ -412,10 +413,13 @@ export function datePickerDateTimeInline(): ReactNode {
         <span className="min-w-0 flex-1 basis-32 truncate">
           Quarterly review
         </span>
+        {/* The ghost trigger hangs its padding and border before its slot, so when the row wraps
+            on a phone its icon starts on the title's edge, not one padding in. */}
         <DateTimePicker
           aria-label="Meeting time"
           size="sm"
           variant="ghost"
+          className="-ms-[calc(var(--spacing)*2.5+1px)]"
           hourCycle="h23"
           step={30}
           locale={DOCS_LOCALE}

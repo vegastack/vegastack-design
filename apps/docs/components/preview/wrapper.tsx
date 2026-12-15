@@ -1,6 +1,16 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
+/**
+ * For a preview whose part docks a selection `ActionBar`. The bar is `fixed` to the viewport, so in
+ * a docs page it lands on whichever frame sits at the bottom of the window, or is cut by the frame's
+ * edge in a capture. A transform makes this frame its containing block: the bar docks to the
+ * frame's own bottom edge, centred in it from `sm` up (its measured centre is a viewport
+ * coordinate). The list's own selection spacer and the frame's padding keep the last row clear of it.
+ */
+export const DOCKED_BAR_FRAME =
+  "transform-gpu sm:[&_[data-slot$=selection-bar]]:start-1/2";
+
 export function Wrapper({
   className,
   children,
@@ -16,7 +26,8 @@ export function Wrapper({
         // A column never wraps: with no height to wrap against, Chromium sizes each item of a
         // wrapping column at its min-content width first, so an item whose text wraps word by word
         // there keeps that tall height once stretched (a page of empty space under a card).
-        "not-prose flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-card p-6 [&.flex-col]:flex-nowrap",
+        // A data grid here sits on the card, so its sticky layers fill with the card.
+        "not-prose flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-card p-6 [&.flex-col]:flex-nowrap [&_[data-slot=data-grid]]:[--data-grid-bg:var(--card)]",
         className,
       )}
     >

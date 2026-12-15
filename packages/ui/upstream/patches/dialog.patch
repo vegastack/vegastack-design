@@ -45,7 +45,7 @@
 #     `h-[calc(100dvh-4rem)]` from `sm` up (about 1200x836 at 1440x900), the same flex column; below
 #     `sm` it takes fullscreen's phone classes exactly, and the corner × the same safe-area offset.
 #   API-21: `DialogBody` (`-mx-4 min-h-0 flex-1 overflow-y-auto px-4`, the focus-gutter idiom)
-#     scrolls between the header and the footer band. A popup that holds one switches from
+#     scrolls between the header and the footer band, fading at the edge it runs past (`scroll-fade-y`). A popup that holds one switches from
 #     upstream's grid to a flex column capped at `max-h-[calc(100%-2rem)]` (upstream's own
 #     `max-w-[calc(100%-2rem)]` inset, on the other axis) through `has-data-[slot=dialog-body]:`,
 #     so a dialog without a body is untouched. `closeLabel` on `DialogContent` renames the corner
@@ -70,7 +70,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..b874b21 100644
+index 0b42f3f..300165b 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
 @@ -1,26 +1,41 @@
@@ -233,7 +233,7 @@ index 0b42f3f..b874b21 100644
  }
  
  function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -87,34 +144,49 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -87,34 +144,51 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-2", className)}
        {...props}
      />
@@ -246,7 +246,9 @@ index 0b42f3f..b874b21 100644
 +    <div
 +      data-slot="dialog-body"
 +      className={cn(
-+        "relative -mx-4 min-h-0 flex-1 overflow-y-auto px-4",
++        // It fades at the edge it runs past (the global `scroll-fade-y`), so the field cut by the
++        // footer band reads as "more", not a hard cut.
++        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
 +        className,
 +      )}
 +      {...props}
@@ -291,7 +293,7 @@ index 0b42f3f..b874b21 100644
  }
  
  function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-@@ -122,12 +194,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+@@ -122,12 +196,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
      <DialogPrimitive.Title
        data-slot="dialog-title"
        className={cn(
@@ -307,7 +309,7 @@ index 0b42f3f..b874b21 100644
  }
  
  function DialogDescription({
-@@ -139,15 +211,16 @@ function DialogDescription({
+@@ -139,15 +213,16 @@ function DialogDescription({
        data-slot="dialog-description"
        className={cn(
          "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
@@ -326,7 +328,7 @@ index 0b42f3f..b874b21 100644
    DialogClose,
    DialogContent,
    DialogDescription,
-@@ -157,4 +230,4 @@ export {
+@@ -157,4 +232,4 @@ export {
    DialogPortal,
    DialogTitle,
    DialogTrigger,
