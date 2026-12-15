@@ -47205,7 +47205,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["route-tabs", "route-tabs-fold-trigger", "tabs-list"]
+              "values": [
+                "route-tabs",
+                "route-tabs-fold-trigger",
+                "tabs-indicator",
+                "tabs-list"
+              ]
             },
             {
               "name": "data-variant",
@@ -53481,6 +53486,24 @@
             "status": "not-applicable",
             "rationale": "Not a rendering component; accepts no runtime ref."
           }
+        },
+        {
+          "name": "TabsIndicator",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tabsIndicatorVariants",
+          "kind": "variant-builder",
+          "source": "packages/ui/registry/ui/tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -53573,6 +53596,19 @@
             {
               "name": "data-slot",
               "values": ["tabs"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TabsIndicator": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["tabs-indicator"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []

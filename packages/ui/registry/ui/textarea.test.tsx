@@ -101,8 +101,8 @@ test("FOC-3/FOC-14: focus darkens the border subtly with an ease, with outline-h
   expect(classes.match(/\S*focus\S*:border-\S+/g)).toEqual([
     "focus:not-aria-invalid:not-read-only:border-input-focus",
   ]);
-  expect(classes).toContain("duration-150");
-  expect(classes).toContain("ease-out");
+  expect(classes).toContain("duration-quick");
+  expect(classes).toContain("ease-standard");
   expect(classes).toContain("outline-hidden");
   expect(classes).not.toMatch(/(?:^|\s)outline-none(?:\s|$)/);
 });

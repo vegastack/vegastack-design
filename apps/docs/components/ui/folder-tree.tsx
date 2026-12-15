@@ -1,4 +1,4 @@
-// @vegastack folder-tree@0.166.1 sha256-m7NsQuI3JLjErc1AWnryZ8nkGmspN/LXNRFt570UPlk=
+// @vegastack folder-tree@0.166.1 sha256-+VABObs3xoMuY5qYmaF7GfdoevB5WVyLuXBFdoDZEjs=
 
 "use client";
 
@@ -830,7 +830,7 @@ function FolderTree({
                   onClick={() => setExpanded(node.id, !open)}
                   className="text-muted-foreground hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
                 >
-                  <ChevronRightIcon className="transition-transform duration-100 group-data-expanded/folder-tree-row:rotate-90 rtl:-scale-x-100" />
+                  <ChevronRightIcon className="transition-transform duration-instant ease-standard group-data-expanded/folder-tree-row:rotate-90 rtl:-scale-x-100" />
                 </Button>
               ) : (
                 <span aria-hidden className="size-6 shrink-0" />
@@ -1033,7 +1033,7 @@ function FolderTree({
                         onClick={() => setSectionOpen(section.id, !open)}
                         className="me-auto text-muted-foreground opacity-0 group-hover/folder-tree-row:opacity-100 group-focus-within/folder-tree-row:opacity-100 hover:not-focus-visible:bg-none aria-expanded:bg-transparent pointer-coarse:opacity-100"
                       >
-                        <ChevronRightIcon className="size-3 transition-transform duration-100 group-data-expanded/folder-tree-row:rotate-90 rtl:-scale-x-100" />
+                        <ChevronRightIcon className="size-3 transition-transform duration-instant ease-standard group-data-expanded/folder-tree-row:rotate-90 rtl:-scale-x-100" />
                       </Button>
                     </>
                   ) : (
@@ -1047,7 +1047,7 @@ function FolderTree({
                       <span className="min-w-0 truncate">{section.label}</span>
                       <ChevronRightIcon
                         aria-hidden
-                        className="size-3 shrink-0 opacity-0 transition-[transform,opacity] duration-100 group-hover/folder-tree-row:opacity-100 group-focus-within/folder-tree-row:opacity-100 group-data-expanded/folder-tree-row:rotate-90 rtl:-scale-x-100"
+                        className="size-3 shrink-0 opacity-0 transition-[transform,opacity] duration-instant ease-standard group-hover/folder-tree-row:opacity-100 group-focus-within/folder-tree-row:opacity-100 group-data-expanded/folder-tree-row:rotate-90 rtl:-scale-x-100"
                       />
                     </RowControl>
                   )}

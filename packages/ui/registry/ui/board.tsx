@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-4bXa6c/FKi2T0GKlLgB55ySTZCk+XO71kqKcN0FPaHM=
+// @vegastack board@0.166.1 sha256-cUFGY0hYJiBIj3COJZgWAFWXGQ6uGM1rMHZeesQrH44=
 
 "use client";
 
@@ -566,6 +566,24 @@ const CARD_MENU_CLASS =
 /** The card chrome, shared by a resting card and the lifted one. */
 const cardClasses =
   "group/board-card relative flex min-w-0 flex-col rounded-block border border-border bg-card p-3 shadow-xs text-start text-sm text-card-foreground transition-colors select-none [-webkit-touch-callout:none]";
+
+/**
+ * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
+ * `--motion-ease-*`), so a scripted slide moves on the same cadence as the CSS ones and reads
+ * 0ms wherever base.css zeroes the durations.
+ */
+function motionToken(
+  node: HTMLElement,
+  duration: string,
+  easing: string,
+): KeyframeAnimationOptions {
+  const style = getComputedStyle(node);
+  const ms = parseFloat(style.getPropertyValue(duration)) || 0;
+  return {
+    duration: ms,
+    easing: style.getPropertyValue(easing).trim() || "ease",
+  };
+}
 
 /**
  * `Board` — kanban lanes: full-height lanes whose cards scroll inside them, sticky lane headers
@@ -1175,7 +1193,7 @@ export function Board<T>({
             { transform: `translateY(${before.top - top}px)` },
             { transform: "translateY(0)" },
           ],
-          { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+          motionToken(node, "--duration-state", "--motion-ease-standard"),
         );
     }
     lastTops.current = next;
@@ -2224,13 +2242,13 @@ export function Board<T>({
           }
           className={cn(
             "pointer-events-none fixed start-0 top-0 z-50 w-(--drag-w) translate-x-(--drag-x) translate-y-(--drag-y) cursor-grabbing",
-            "data-settling:transition-[translate] data-settling:duration-200 data-settling:ease-out",
+            "data-settling:transition-[translate] data-settling:duration-state data-settling:ease-spring",
           )}
         >
           <div
             className={cn(
               cardClasses,
-              "shadow-lg transition-transform duration-200 ease-out",
+              "shadow-lg transition-transform duration-instant ease-standard",
               settling ? "rotate-0" : "motion-safe:rotate-2",
             )}
           >

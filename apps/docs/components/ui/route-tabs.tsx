@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.172.1 sha256-M7C7AQ//OFmsnbNuoh3botB/Zzb+gR6rfnyx/6yRwgg=
+// @vegastack route-tabs@0.172.1 sha256-eBOB/rbByBoKawcJBZx/vzLvLfFPK4DyhEW2GhZyWx0=
 
 "use client";
 
@@ -14,7 +14,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
+import {
+  tabsIndicatorVariants,
+  tabsListVariants,
+  tabsTriggerVariants,
+} from "@/components/ui/tabs";
 import { useOverflowFold } from "@/components/ui/use-overflow-fold";
 
 /* ---
@@ -30,6 +34,46 @@ its own) until `currentHref` moves, so a slow page never leaves the previous tab
 the previous page dims through `RouteTabsPanel` (wrap both in `RouteTabsProvider`, or pass
 `pending` yourself).
 --- */
+
+/**
+ * MOT-16: where the current link sits in the strip, as the `--active-tab-*` variables Base UI's
+ * `Tabs.Indicator` writes, so a route strip's indicator slides exactly as `TabsList`'s does.
+ * Measured from the strip's padding box (scroll included) on every change of the current tab, of
+ * the tabs, and of the strip's or the link's size. `null` until measured: the recipe's fallback
+ * then draws the current tab on its own.
+ */
+function useCurrentLinkBox(
+  strip: React.RefObject<HTMLDivElement | null>,
+  key: string,
+): React.CSSProperties | null {
+  const [box, setBox] = React.useState<React.CSSProperties | null>(null);
+  React.useLayoutEffect(() => {
+    const list = strip.current;
+    if (!list) return;
+    const measure = () => {
+      const active = list.querySelector<HTMLElement>(
+        ':scope > [data-slot="tabs-trigger"][data-active]',
+      );
+      if (!active || active.offsetWidth === 0) return setBox(null);
+      const outer = list.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      const left = rect.left - outer.left + list.scrollLeft - list.clientLeft;
+      const top = rect.top - outer.top + list.scrollTop - list.clientTop;
+      setBox({
+        "--active-tab-left": `${left}px`,
+        "--active-tab-top": `${top}px`,
+        "--active-tab-width": `${active.offsetWidth}px`,
+        "--active-tab-height": `${active.offsetHeight}px`,
+      } as React.CSSProperties);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    for (const child of Array.from(list.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [strip, key]);
+  return box;
+}
 
 /** One tab: a page and how its link reads. */
 export interface RouteTab {
@@ -265,6 +309,10 @@ export function RouteTabs({
     [fold.rootRef, ref],
   );
   const currentTab = tabs.find((t) => t.href === current) ?? tabs[0];
+  const indicatorBox = useCurrentLinkBox(
+    strip,
+    `${current ?? ""}|${tabs.map((t) => `${t.href}:${t.count ?? ""}`).join("|")}`,
+  );
   // Counts arrive after the first paint and widen the tabs: keep the current one in view then too.
   const layoutKey = tabs.map((t) => `${t.href}:${t.count ?? ""}`).join("|");
   React.useEffect(() => {
@@ -311,6 +359,15 @@ export function RouteTabs({
             "pointer-events-none invisible absolute start-0 top-0 max-w-none",
         )}
       >
+        <span
+          aria-hidden
+          data-slot="tabs-indicator"
+          data-variant={variant}
+          data-orientation="horizontal"
+          hidden={indicatorBox === null}
+          style={indicatorBox ?? undefined}
+          className={tabsIndicatorVariants({ variant })}
+        />
         {tabs.map((tab) => {
           const isCurrent = tab.href === current;
           const isPending = tab.href === pending;
@@ -453,7 +510,7 @@ export function RouteTabsPanel({
       data-pending={busy ? "" : undefined}
       aria-busy={busy ? true : undefined}
       className={cn(
-        "transition-opacity duration-150 data-pending:opacity-60",
+        "transition-opacity duration-quick ease-standard data-pending:opacity-60",
         className,
       )}
       {...props}

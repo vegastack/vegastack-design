@@ -1,6 +1,8 @@
 # component: item
-# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-1, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27
+# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-1, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16
 # hunks:
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the row's colour transition is `duration-instant
+#     ease-standard` (upstream's `duration-100`).
 #   COL-27: a link in the description is `primary-text` under the pointer, and with a colour chosen it is `link` at rest.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
@@ -46,7 +48,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..b6b6735 100644
+index edb2ea3..52bf06b 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,81 @@
@@ -160,7 +162,7 @@ index edb2ea3..b6b6735 100644
  
  const itemVariants = cva(
 -  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
-+  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-100 [a]:transition-colors [a]:state-layer group-data-[variant=flush]/item-group:rounded-item",
++  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-instant ease-standard [a]:transition-colors [a]:state-layer group-data-[variant=flush]/item-group:rounded-item",
    {
      variants: {
        variant: {

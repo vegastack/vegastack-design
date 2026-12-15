@@ -209,7 +209,7 @@ test("FOC-3/FOC-14: the active slot darkens its border subtly (text entry), neve
     "data-[active=true]:not-aria-invalid:border-input-focus",
   );
   expect(slotClasses(screen)).not.toMatch(/data-\[active=true\]:bg-/);
-  expect(slotClasses(screen)).toContain("ease-out");
+  expect(slotClasses(screen)).toContain("ease-standard");
 });
 
 test("FOC-14: the invalid border holds on the slot holding the caret", async () => {

@@ -1,4 +1,4 @@
-// @vegastack textarea@0.166.1 sha256-bt3Co/8pwD6wo3B5jbV+/xuejg4QzMYopfkxlqZy5wA=
+// @vegastack textarea@0.166.1 sha256-GublzDLgFJF7FVlvLry7q5Oz7sQa5UIjXI4WlaB5tZU=
 
 "use client";
 
@@ -8,7 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn, mergeRefs } from "@vegastack/design";
 
 const textareaVariants = cva(
-  "flex field-sizing-content w-full transition-[color,background-color,border-color] duration-150 ease-out outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+  "flex field-sizing-content w-full transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {

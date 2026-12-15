@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.166.1 sha256-o8pMgqfqXQTFPs6VL7I4LW/os/lberUkDAMm1V3aJyA=
+// @vegastack mermaid-block@0.166.1 sha256-xU96gxvLYdCWOYYIlcYKWKRSPOcZeVh+gQCiMXozkk8=
 
 "use client";
 
@@ -852,7 +852,7 @@ export function MermaidBlock({
             ref={svgRef}
             data-slot="mermaid-block-svg"
             className={cn(
-              "p-4 transition-opacity duration-150 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-none print:max-w-full print:[&_svg]:max-w-full",
+              "p-4 transition-opacity duration-quick ease-standard [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-none print:max-w-full print:[&_svg]:max-w-full",
               // Fitted: the column's width, never above the drawn size nor below the legible floor
               // (the box grows to that floor, and the scroll box scrolls it).
               natural

@@ -1,6 +1,8 @@
 # component: input
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, FOC-16, BRD-12
+# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, FOC-16, BRD-12, MOT-16
 # hunks:
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the colour/border transition is `duration-quick
+#     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   FRM-17 (MK 2026-10-26, Regent product-cohesion W1-DS2): `Input` takes `credential` (default
@@ -35,7 +37,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/input.tsx b/input.tsx
-index 7c4ab5a..6524e9b 100644
+index 7c4ab5a..6ca776e 100644
 --- a/input.tsx
 +++ b/input.tsx
 @@ -1,19 +1,95 @@
@@ -49,7 +51,7 @@ index 7c4ab5a..6524e9b 100644
  
 -function Input({ className, type, ...props }: React.ComponentProps<"input">) {
 +const inputVariants = cva(
-+  "w-full min-w-0 transition-[color,background-color,border-color] duration-150 ease-out outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
++  "w-full min-w-0 transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
 +  {
 +    variants: {
 +      variant: {

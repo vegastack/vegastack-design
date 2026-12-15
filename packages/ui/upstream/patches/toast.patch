@@ -1,6 +1,10 @@
 # component: toast
-# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28
+# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28, MOT-16
 # hunks:
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the stack moves on `layout` with `enter`
+#     (upstream's 500ms literal `cubic-bezier`), its height on `quick`, and an ending toast leaves on
+#     `quick-exit` with `exit`; the content's fade is `state`/`enter` (upstream's `duration-250`
+#     literal curve).
 #   OVL-28: Undo lasts ten seconds everywhere. `UndoToast({ title, onUndo, shortcut? })` returns the add
 #     options for an action that can be undone: one "Undo" action, called once, and `UNDO_MS` (`@/lib/undo`) as its timeout.
 #     A `data.actions` item may carry `shortcut`, shown through `Kbd` in the action's tooltip and set as its
@@ -112,7 +116,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..02538c2 100644
+index 325d01b..e8b6cb2 100644
 --- a/toast.tsx
 +++ b/toast.tsx
 @@ -1,60 +1,285 @@
@@ -234,7 +238,7 @@ index 325d01b..02538c2 100644
 +const TOAST_STACK = [
 +  "absolute end-0 z-[calc(1000-var(--toast-index))] will-change-transform",
 +  "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-offset-y)+var(--toast-index)*var(--gap)))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-+  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
++  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--duration-layout)_var(--motion-ease-enter),opacity_var(--duration-layout)_var(--motion-ease-enter),height_var(--duration-quick)_var(--motion-ease-standard)] data-ending-style:duration-quick-exit data-ending-style:ease-exit",
 +  "after:absolute after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
 +  "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
 +  "data-limited:opacity-0 data-starting-style:[transform:translateY(calc(var(--toast-dir,-1)*-150%))]",
@@ -444,7 +448,7 @@ index 325d01b..02538c2 100644
        className={cn(
 -        "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
 -        className
-+        "flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
++        "flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-state ease-enter data-behind:opacity-0 data-expanded:opacity-100",
 +        className,
        )}
        {...props}

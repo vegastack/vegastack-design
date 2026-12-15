@@ -487,11 +487,8 @@ test("API-25: tabsTriggerVariants is the trigger's own class recipe", async () =
   expect(typeof recipe).toBe("string");
   for (const utility of recipe.split(" "))
     expect(trigger.classList.contains(utility), utility).toBe(true);
-  // The line indicator and the active ink live in the recipe, so a route nav drawn from it
-  // looks like the tabs it sits beside.
-  expect(recipe).toContain(
-    "group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
-  );
+  // The active ink lives in the recipe, so a route nav drawn from it looks like the tabs it sits
+  // beside; its fill or line comes from the list's sliding indicator (MOT-16).
   expect(recipe).toContain("data-active:text-foreground");
 });
 

@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.166.1 sha256-aAotI/DUsvDjGV7/PM0aDsH7Vsh509IRqyhEn/uog+g=
+// @vegastack recent-strip@0.166.1 sha256-b42N5b8jh/APthl2RuehElGlyO+mh5l8uwO7h9F3Q0k=
 
 "use client";
 
@@ -224,7 +224,7 @@ export function RecentStrip({
                   <span className="truncate">{label}</span>
                   <ChevronDown
                     aria-hidden
-                    className="transition-transform duration-200 in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
+                    className="transition-transform duration-state ease-standard in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
                   />
                 </CollapsibleTrigger>
               ),

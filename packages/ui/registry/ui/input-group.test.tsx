@@ -269,7 +269,7 @@ test("FOC-3/FOC-14: the GROUP is a field group and darkens its border subtly whi
   expect(groupClasses(screen).match(/\S*focus\S*:border-\S+/g)).toEqual([
     "has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus",
   ]);
-  expect(groupClasses(screen)).toContain("ease-out");
+  expect(groupClasses(screen)).toContain("ease-standard");
 });
 
 test("FOC-16: a focused group draws no ring or glow, valid or invalid", async () => {

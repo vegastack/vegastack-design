@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.166.1 sha256-n8sY5BaNa3NKn4ERY9ZBXaQRgFuag+AmjWgjf6MRy5E=
+// @vegastack chart-card@0.166.1 sha256-K5QLS4qB3KXF/ElymvOfM2+ljP8EM6YawRUmTQQAoyQ=
 
 "use client";
 
@@ -873,7 +873,7 @@ export function ChartCard({
       role="region"
       aria-labelledby={heading ? titleId : undefined}
       className={cn(
-        "group/chart-card relative gap-3 px-5 transition-[border-color,box-shadow] duration-100 pointer-fine:hover:border-input",
+        "group/chart-card relative gap-3 px-5 transition-[border-color,box-shadow] duration-instant ease-standard pointer-fine:hover:border-input",
         attached && "ring-2 ring-info/25",
         className,
       )}
@@ -936,7 +936,7 @@ export function ChartCard({
         <div
           data-slot="chart-card-actions"
           className={cn(
-            "flex shrink-0 items-center gap-0.5 transition-opacity duration-100",
+            "flex shrink-0 items-center gap-0.5 transition-opacity duration-instant ease-standard",
             // Hover and focus reveal the actions on a pointer; on touch only ⋯ shows. Attached,
             // Ask AI stays in view, pressed; in chat, Full screen is always there.
             !attached &&

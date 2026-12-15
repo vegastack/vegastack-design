@@ -351,7 +351,38 @@
       "tooltip"
     ],
     "BRD-11": ["checkbox"],
-    "OVL-28": ["toast"]
+    "OVL-28": ["toast"],
+    "MOT-16": [
+      "accordion",
+      "alert-dialog",
+      "badge",
+      "button",
+      "checkbox",
+      "combobox",
+      "context-menu",
+      "dialog",
+      "drawer",
+      "dropdown-menu",
+      "hover-card",
+      "input-group",
+      "input-otp",
+      "input",
+      "item",
+      "menubar",
+      "message-scroller",
+      "navigation-menu",
+      "popover",
+      "progress",
+      "questionnaire",
+      "select",
+      "sheet",
+      "switch",
+      "tabs",
+      "textarea",
+      "toast",
+      "toggle",
+      "tooltip"
+    ]
   },
   "advisory": {
     "A11Y-2": [
