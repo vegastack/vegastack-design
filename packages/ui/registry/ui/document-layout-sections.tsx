@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-A2VT3+y52g5kxUfqHgPexVi3NNEn8Wobb88VJbfdQ2A=
+// @vegastack document-layout@0.166.1 sha256-F6g3mcqUPvxyYJwenpfDSFYQ7HevADunLo8Q3RjQ+0g=
 
 "use client";
 
@@ -114,10 +114,10 @@ export function DocumentLayoutSectionButton({
       data-look={look}
       className={cn(
         "text-muted-foreground",
-        // `more` hangs 6px of its padding, so its words start where the page rows' icons do
+        // `more` hangs 4px of its padding, so its words start where the page rows' icons do
         // (the link's 4px inset), not one button padding in.
         look === "more"
-          ? "-ms-1.5 self-start"
+          ? "-ms-1 self-start"
           : "h-8 justify-start px-0 hover:not-focus-visible:bg-none hover:text-foreground",
         className,
       )}
