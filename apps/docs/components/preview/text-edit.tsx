@@ -103,7 +103,7 @@ export function textEditMarkdown(): ReactNode {
         onValueChange={setMarkdown}
         aria-label="Release notes"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -125,12 +125,9 @@ export function textEditInvalid(): ReactNode {
           aria-invalid
           aria-describedby="text-edit-invalid-error"
         />
-        <p
-          id="text-edit-invalid-error"
-          className="text-sm text-destructive-text"
-        >
+        <FieldError id="text-edit-invalid-error">
           A comment is required before you can post.
-        </p>
+        </FieldError>
       </div>
     </Wrapper>
   );
@@ -195,12 +192,9 @@ export function textEditBoxedInvalid(): ReactNode {
           aria-invalid
           aria-describedby="text-edit-boxed-invalid-error"
         />
-        <p
-          id="text-edit-boxed-invalid-error"
-          className="text-sm text-destructive-text"
-        >
+        <FieldError id="text-edit-boxed-invalid-error">
           A comment is required before you can post.
-        </p>
+        </FieldError>
       </div>
     </Wrapper>
   );
@@ -607,7 +601,7 @@ export function textEditMentions(): ReactNode {
           aria-label="Notes with mentions"
         />
       </InlineChipProvider>
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -684,7 +678,7 @@ export function textEditCallouts(): ReactNode {
         onValueChange={setMarkdown}
         aria-label="Notes with callouts"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -732,7 +726,7 @@ export function textEditBlocks(): ReactNode {
         onValueChange={setMarkdown}
         aria-label="Notes with blocks"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>
@@ -771,7 +765,7 @@ export function textEditEmbeds(): ReactNode {
         }
         aria-label="Notes with embeds"
       />
-      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
+      <pre className="min-w-0 overflow-x-auto rounded-block bg-muted p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
         {markdown}
       </pre>
     </Wrapper>

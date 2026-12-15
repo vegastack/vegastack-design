@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.166.1 sha256-cRGPVYr/oWrWFTEMGywapsnjiD4GLhKVbqAt1Z608o0=
+// @vegastack confirm-dialog@0.166.1 sha256-izcORA2A+LTUSn9LHXCG6j5DrcX8JuJKtzgRxiWXj4k=
 
 "use client";
 
@@ -26,7 +26,7 @@ happens, and the confirm button repeats the verb — "Delete" under "Delete Q3 p
 be dismissed, and a second press does nothing. If it throws, the dialog stays open and says what
 failed in place, under the consequence line, so the person can try again or cancel; on success it
 closes. It keeps alert-dialog semantics at every width: a centred dialog from 768px up and a bottom
-sheet below it (full-width buttons, confirm on top, clear of the home indicator), on MOT-16's
+sheet below it (full-width buttons, Cancel above and the confirm last, clear of the home indicator), on MOT-16's
 `state` timings.
 
 `useConfirm()` is the imperative form for a handler that needs a yes before it acts: `await
@@ -230,7 +230,7 @@ export function ConfirmDialog({
           ) : null}
           <div
             data-slot="confirm-dialog-footer"
-            className="flex flex-col-reverse gap-2 max-md:*:h-10 max-md:*:w-full md:flex-row md:justify-end"
+            className="flex flex-col gap-2 max-md:*:h-10 max-md:*:w-full md:flex-row md:justify-end"
           >
             <AlertDialogPrimitive.Close
               disabled={pending}

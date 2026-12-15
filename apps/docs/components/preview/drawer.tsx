@@ -379,6 +379,9 @@ function DrawerNested(): ReactNode {
             <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
           </div>
           <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Close
+            </DrawerClose>
             <Drawer showSwipeHandle={isMobile} swipeDirection={swipeDirection}>
               <DrawerTrigger render={<Button variant="outline" />}>
                 Open Nested Drawer
@@ -394,6 +397,9 @@ function DrawerNested(): ReactNode {
                   <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
                 </div>
                 <DrawerFooter>
+                  <DrawerClose render={<Button variant="secondary" />}>
+                    Close
+                  </DrawerClose>
                   <Drawer
                     showSwipeHandle={isMobile}
                     swipeDirection={swipeDirection}
@@ -418,15 +424,9 @@ function DrawerNested(): ReactNode {
                       </DrawerFooter>
                     </DrawerContent>
                   </Drawer>
-                  <DrawerClose render={<Button variant="secondary" />}>
-                    Close
-                  </DrawerClose>
                 </DrawerFooter>
               </DrawerContent>
             </Drawer>
-            <DrawerClose render={<Button variant="secondary" />}>
-              Close
-            </DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

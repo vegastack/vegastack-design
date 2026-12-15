@@ -1,9 +1,6 @@
 # component: drawer
-# decisions: A11Y-9, DOC-1, DOC-2, OVL-13, OVL-21, LAY-17, OVL-25, BRD-12, LAY-24, MOT-16, OVL-31
+# decisions: A11Y-9, DOC-1, DOC-2, OVL-13, OVL-21, LAY-17, OVL-25, BRD-12, LAY-24, MOT-16
 # hunks:
-#   OVL-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Cancel first, action last (Recommended)"): `DrawerFooter`
-#     stacks `flex-col-reverse`, so a footer written Cancel, then the action, shows the action on top,
-#     as a stacked `DialogFooter` and `ResponsiveDialogFooter` do.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): every duration and easing reads a token: the
 #     popup and backdrop move on `layout`/`enter` (upstream's `duration-450` and literal curves) and
 #     leave on `state-exit` with `exit` (upstream's 400ms scaled by `--drawer-swipe-strength`; the
@@ -41,7 +38,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..8a284ec 100644
+index 42d7186..1b6e86c 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,47 @@
@@ -262,7 +259,7 @@ index 42d7186..8a284ec 100644
  }
  
  function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -169,21 +196,24 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -169,11 +196,11 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="drawer-header"
        className={cn(
          "flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start",
@@ -276,14 +273,8 @@ index 42d7186..8a284ec 100644
  }
  
  function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
-   return (
-     <div
-       data-slot="drawer-footer"
--      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
-+      className={cn(
-+        "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4 pt-0",
-+        className,
-+      )}
+@@ -183,7 +210,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
+       className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
        {...props}
      />
 -  )
@@ -291,7 +282,7 @@ index 42d7186..8a284ec 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +222,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +219,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -305,7 +296,7 @@ index 42d7186..8a284ec 100644
  }
  
  function DrawerDescription({
-@@ -209,7 +239,7 @@ function DrawerDescription({
+@@ -209,7 +236,7 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -314,7 +305,7 @@ index 42d7186..8a284ec 100644
  }
  
  export {
-@@ -224,4 +254,4 @@ export {
+@@ -224,4 +251,4 @@ export {
    DrawerFooter,
    DrawerTitle,
    DrawerDescription,

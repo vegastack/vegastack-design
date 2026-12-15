@@ -117,7 +117,7 @@ export function sideChatContent(): ReactNode {
                   </>
                 }
               >
-                Hi Priya, the BOQ covers the Pune site only; Mumbai follows once
+                Hi Priya, the BOQ covers the Pune site only. Mumbai follows once
                 its plan is in.
               </ThreadBlock>
             ),

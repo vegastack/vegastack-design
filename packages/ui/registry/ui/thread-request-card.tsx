@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-dKxJ+NJN9n75VB5ncJtjwR00Ipp0gFvTUD2LiBnQkA8=
+// @vegastack thread-request-card@0.166.1 sha256-4z51m+/MHn9yx5OgPRIC/iDrBGJupw0bW7tFfmkKWyk=
 
 "use client";
 
@@ -136,11 +136,18 @@ function RequestLine({
       {result ? (
         <p
           data-slot="request-line-result"
-          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ps-6 text-xs"
+          className={cn(
+            "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs",
+            // The spinner hangs in the status glyph's 16px column, so "Running" starts on the
+            // words' edge like every other line of the request.
+            result === "running" ? "ps-0" : "ps-6",
+          )}
         >
           {result === "running" ? (
             <>
-              <TextSpinner label="" />
+              <span className="flex w-4 shrink-0 justify-center">
+                <TextSpinner label="" />
+              </span>
               Running
             </>
           ) : result === "done" ? (

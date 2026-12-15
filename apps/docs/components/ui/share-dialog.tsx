@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-3OFddiEkKrLWay9dgd5NPaB65BPjoE8vdWwwFwmL9Zg=
+// @vegastack share-dialog@0.168.0 sha256-59PMCpN+wQRFn78mqxhWeOJjpA0zp/R6e03rE3Cnjs4=
 
 "use client";
 
@@ -976,9 +976,9 @@ export function ShareDialog({
                   : labels.onlyInvited}
               </span>
             )}
-            {/* `items-start` sizes a child to its text, so the cap is what lets it truncate
-                before the level chip instead of running under it. */}
-            <span className="max-w-full truncate text-xs text-muted-foreground">
+            {/* `items-start` sizes a child to its text, so the cap is what makes it wrap before
+                the level chip instead of running under it: a sentence wraps, never truncates. */}
+            <span className="max-w-full text-xs text-pretty text-muted-foreground">
               {labels.generalHint(generalAccess.mode, space.name)}
             </span>
           </div>
@@ -1337,12 +1337,13 @@ export function ShareDialog({
             // Here the underline and the label start ON the content edge, like the title and the
             // rows below: no list padding, no trigger padding, a 16px gap between the tabs. The
             // phone sheet's content has no padding of its own, so the list takes the 16px inset
-            // its header and body carry. Two tabs never scroll, so the list does not clip: a
+            // its header and body carry, and gives the same 16px back at its end so the rule stops
+            // at the body's edge. Two tabs never scroll, so the list does not clip: a
             // focused tab's forced-colours outline keeps its leading side (in RTL too).
             <TabsList
               variant="line"
               overflow="visible"
-              className="-mt-1 justify-start gap-4 px-0 in-data-[slot=sheet-content]:mx-4"
+              className="-mt-1 justify-start gap-4 px-0 in-data-[slot=sheet-content]:mx-4 in-data-[slot=sheet-content]:max-w-[calc(100%-2rem)]"
             >
               <TabsTrigger value="share" className={LINE_TAB}>
                 {labels.shareTab}

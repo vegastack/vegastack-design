@@ -1,4 +1,4 @@
-// @vegastack dialog@0.166.1 sha256-xm0EbMBXat6OZa8TUKUFdHgfGBAXKf3WPz69QdgXIaQ=
+// @vegastack dialog@0.166.1 sha256-ND4CGusLgclTgK9X5EQD/wGQW9LnE+CJW9/DXLog/G8=
 
 "use client";
 
@@ -176,7 +176,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col gap-2 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

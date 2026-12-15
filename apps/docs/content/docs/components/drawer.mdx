@@ -198,8 +198,8 @@ frame before hydration corrects it.
 `DrawerTrigger`, `DrawerClose`, `DrawerPortal`, `DrawerOverlay`, `DrawerSwipeHandle`,
 `DrawerHeader`, `DrawerFooter`, `DrawerTitle` and `DrawerDescription` add no props of their own —
 each accepts everything the Base UI part, or the underlying `div`, accepts.
-`DrawerFooter` stacks its actions in reverse: write Cancel first and the action last, as in every
-overlay footer, and the action sits on top.
+`DrawerFooter` stacks its actions in source order: write Cancel first and the action last, as in
+every overlay footer, so the action sits at the bottom.
 
 ## Accessibility
 

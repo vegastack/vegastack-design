@@ -248,7 +248,7 @@ function RepeatPopover({
           <Button
             variant="ghost"
             size="sm"
-            className="-ms-2.5 text-sm font-normal data-[empty]:text-muted-foreground"
+            className="-my-1 -ms-2.5 text-sm font-normal data-[empty]:text-muted-foreground"
             data-empty={value ? undefined : ""}
           >
             {summary}
