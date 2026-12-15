@@ -57957,12 +57957,7 @@
             },
             {
               "name": "data-slot",
-              "values": [
-                "agent-activity",
-                "agent-activity-face",
-                "agent-activity-face-dot",
-                "agent-activity-words"
-              ]
+              "values": ["agent-activity", "agent-activity-words"]
             },
             {
               "name": "data-state",

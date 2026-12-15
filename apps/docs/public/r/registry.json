@@ -21453,7 +21453,7 @@
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (StatusIcon).",
         "version": "0.166.1",
-        "integrity": "sha256-9zS8eFBVzRL1rTdrx+sNi94rrmUZ45b/SqFAjc98jp4="
+        "integrity": "sha256-ZDwRJ0Sc9JXo/sXw111s8aCGmNqmrEuOUv/bw8vKrh4="
       }
     },
     {
