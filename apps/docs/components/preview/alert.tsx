@@ -452,7 +452,7 @@ function MatrixToast({ row }: { row: MatrixRow }): ReactNode {
           data-slot="toast-actions"
           className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
         >
-          <Button variant="ghost" className="shrink-0 text-(--toast-ink)">
+          <Button variant="ghost" className="shrink-0">
             {row.action}
           </Button>
         </div>

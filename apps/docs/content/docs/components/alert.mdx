@@ -48,7 +48,7 @@ import {
 One anatomy in all three forms (L28): the icon sits on the first text line, then the title and one
 line of description, the actions as ghost buttons, and the dismiss in the corner of the first line.
 Padding is 12/16 everywhere. Colour stays quiet (L22): the title and description are always the
-foreground and muted inks; the tone shows only on the icon, the action labels and a faint fill of
+foreground and muted inks; the tone shows only on the icon and a faint fill of
 the family (BRD-14: no border), and a banner adds a 2px leading accent so a stack of them scans by
 tone. Inline sits in the reading flow with a block corner; a banner runs edge to edge across the
 top of a region, square, with the title and description on one line where they fit; the toast is
@@ -79,8 +79,7 @@ Use `variant="destructive"` for a failure the user has to act on.
 ### Status
 
 Ours: `success`, `warning` and `info` complete the four chromatic families (COL-12). Each paints
-a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon and
-action labels; the words stay foreground. The success icon is the check, in the `check` ink like
+a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon; the words and actions stay ink (R10). The success icon is the check, in the `check` ink like
 every check (COL-25); its tone is on the fill and the action. Give every one an icon, so the hue is
 never the only signal.
 
@@ -97,8 +96,7 @@ only in the mark (COL-32): pass the agent's `AgentFace` at 16px, or a glyph, whi
 ### Action
 
 Use `AlertAction` for the alert's actions, as `Button variant="ghost"` (its 14px label sits on the text's baseline). A ghost button
-inside an alert takes the variant's ink, and its hover and pressed layers are the variant's own
-tint, never the neutral grey (API-29). A filled `default` button stays ink (COL-27) for the rare
+inside an alert stays neutral: ink label, neutral hover, whatever the variant (R10). A filled `default` button stays ink (COL-27) for the rare
 alert whose action is the page's next step.
 
 When you move focus to an alert (after a failed submit, say), it shows no focus ring: it is a
@@ -110,7 +108,7 @@ action button inside it.
 ### Custom Colors
 
 You can retint an alert through its custom properties rather than its classes: `--alert-tint`
-(the ground), `--alert-ink`, `--alert-muted` and `--alert-icon`. Upstream's example reaches for the
+(the ground), `--alert-icon` and `--alert-accent` (the banner's leading line). Upstream's example reaches for the
 raw Tailwind palette; use semantic tokens instead, so the override follows the theme.
 
 <ComponentPreview
@@ -186,10 +184,7 @@ A ghost `icon-sm` `Button` named "Dismiss" with an ✕; it takes every `Button` 
   caused, and render it when that happens. A `role` you pass yourself still wins.
 - Status is never colour alone (A11Y-8): every variant takes an icon, and the title carries the
   words. The icon is decorative — the sentence is what gets read.
-- The words are the foreground and muted inks on a faint tint; the action labels take the
-  family's `-text` ink (A11Y-13), which clears the AA floor in both themes at rest and under a
-  button's hover and pressed layers (`contrast-check.mjs` gates the family at 10–30%; the sweep
-  checks the rendered pairs).
+- The words are the foreground and muted inks on a faint tint; the icon takes the family's `-text` ink (A11Y-13), a non-text graphic well above 3:1; the sweep checks every rendered pair.
 - `AlertDismiss` is a real button with an accessible name ("Dismiss"); the host removes the alert
   and moves focus to a sensible place.
 - `AlertAction` holds a real control. Keep it a `Button` so it is reachable by keyboard in the
@@ -201,7 +196,7 @@ A ghost `icon-sm` `Button` named "Dismiss" with an ✕; it takes every `Button` 
 
 <DoDont
   do="Pair every status variant with an icon and a written title, and write actions as ghost buttons."
-  dont="Add a border, an outline button or a second accent: the tint and the ink carry the tone."
+  dont="Add a border, an outline button or a second accent: the icon and the faint fill carry the tone; actions stay ink."
 />
 
 ## Deviations
@@ -214,14 +209,13 @@ Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
   spacing lives on the parts. The icon sits on the first line; `AlertAction` is its own column
   centred on the first line from `@md` up and drops below the text under it; `AlertDismiss` is a
   new part in the last column. `Alert` takes `layout` (`inline` | `banner`).
-- **API-29** — every non-primary button inside takes the variant's ink, and the alert sets
-  `--state-hover`/`--state-pressed` to the family's tint, so a ghost button hovers and presses in
-  the variant's own colour.
+- **API-29** — no hunk since R10: actions are neutral ghost buttons, ink and neutral hover in every
+  variant.
 - **COL-32** — an `agent` variant: the neutral ground with its mark in `presence-text`.
 - **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in
   every accent.
 - **COL-12** — `success`, `warning` and `info` beside upstream's `destructive`, in the same shape.
-- **A11Y-13** — the icon and action labels take the family's `-text` ink rather than the fill. Upstream's
+- **A11Y-13** — the icon takes the family's `-text` ink rather than the fill. Upstream's
   `text-destructive` on card measures 3.98:1 in light, under the AA floor A11Y-1 enforces.
 - **A11Y-8** — status is never colour alone: every variant takes an icon and a title.
 - **A11Y-3** — `Alert` takes `live?: boolean`. The root is a polite `role="status"` for every

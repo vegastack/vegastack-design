@@ -92,7 +92,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.166.1",
-        "integrity": "sha256-D/iuac2p/+qEq5BX28BU00mfrMqFhNHlmgZ0iD8m8dc="
+        "integrity": "sha256-OAzi5eMUBYwATiA5I/Gihcxrhjjo//pX092nMUOgQ7w="
       }
     },
     {
@@ -20612,7 +20612,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-XmJqtbOWPyNebq7LWF5bj7a185qIhwU9Oz23c368EL0="
+        "integrity": "sha256-q35C4E9SC40GXu0YsbkWeWys5LWfps16f7UYeSXsYOY="
       }
     },
     {

@@ -124,16 +124,7 @@ const TOAST_STACK = [
 ];
 
 const toastVariants = cva(
-  [
-    "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
-    // L28: the alert's anatomy and tone rules — the actions take the type's ink, and their hover and
-    // pressed layers its own tint, never the neutral grey.
-    "[--toast-ink:var(--popover-foreground)]",
-    "data-[type=error]:[--toast-ink:var(--destructive-text)] data-[type=error]:[--state-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] data-[type=error]:[--state-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)]",
-    "data-[type=warning]:[--toast-ink:var(--warning-text)] data-[type=warning]:[--state-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] data-[type=warning]:[--state-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)]",
-    "data-[type=success]:[--toast-ink:var(--success-text)] data-[type=success]:[--state-hover:color-mix(in_oklab,var(--success)_10%,transparent)] data-[type=success]:[--state-pressed:color-mix(in_oklab,var(--success)_18%,transparent)]",
-    "data-[type=info]:[--toast-ink:var(--info-text)] data-[type=info]:[--state-hover:color-mix(in_oklab,var(--info)_10%,transparent)] data-[type=info]:[--state-pressed:color-mix(in_oklab,var(--info)_18%,transparent)]",
-  ].join(" "),
+  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
   {
     variants: {
       // Which edge the stack grows from — sets `origin` so the collapsed scale reads right, and
@@ -352,7 +343,7 @@ function ToastAction({
       render={render}
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
-      className={cn("shrink-0 text-(--toast-ink)", className)}
+      className={cn("shrink-0", className)}
       {...props}
     />
   );
@@ -457,7 +448,7 @@ function ToastActionButtons({
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
         aria-keyshortcuts={action.shortcut}
-        className="shrink-0 text-(--toast-ink)"
+        className="shrink-0"
         onClick={() => {
           action.onClick();
           onTaken();

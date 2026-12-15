@@ -48,8 +48,7 @@ Set `type` to render a status icon. The built-in renderer recognises `success`, 
 `error`, `agent` and `loading`. A toast has the [Alert](/docs/components/alert)'s anatomy on the
 raised surface: the glyph on the first line, the title and one line, the close centred on the
 first line, and the ghost actions in a row under the text, as in a narrow alert (a toast is at most
-24rem wide, under the alert's 28rem break). Padding is 12/16 (L28); write the copy to fit two lines. Its actions take the type's ink and hover in the
-type's own tint (API-29), success included. A toast with no type shows the neutral `Info` glyph, so every toast carries its icon. An `agent` toast draws `Sparkles` in
+24rem wide, under the alert's 28rem break). Padding is 12/16 (L28); write the copy to fit two lines. Its actions are neutral, ink and neutral hover, for every type; only the glyph carries the type's colour (R10). A toast with no type shows the neutral `Info` glyph, so every toast carries its icon. An `agent` toast draws `Sparkles` in
 `presence-text`; pass the agent's face as `data.icon` to draw it instead (COL-32). Each type is a distinct glyph as well as a distinct ink, so the type is never
 signalled by colour alone (A11Y-8), and each ink is the family's `-text` role, which is the one that
 passes AA on the popover surface (COL-12). Pass `priority: "high"` to have a toast announced
@@ -269,8 +268,7 @@ focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outlin
   single 2px `:focus-visible` outline `base.css` owns through.
 - **BRD-12** — the content row pads 12/16 and is top-aligned: the glyph sits on the first line, and
   the close is centred on it, its glyph on the padding edge; the actions sit in a row under the text.
-- **API-29** — actions are ghost buttons in one `toast-actions` row, in the type's ink
-  (`--toast-ink`), and the root sets `--state-hover`/`--state-pressed` to the family's tint.
+- **API-29** — actions are neutral ghost buttons in one `toast-actions` row under the text (R10).
 - **COL-32** — an `agent` type draws `Sparkles` in `presence-text`; `data.icon` draws in place of
   the type's glyph.
 - **COL-12** — `ToastIcon` paints each type in its own status family: `success`, `info` and

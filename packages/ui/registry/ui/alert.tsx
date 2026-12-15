@@ -1,4 +1,4 @@
-// @vegastack alert@0.166.1 sha256-D/iuac2p/+qEq5BX28BU00mfrMqFhNHlmgZ0iD8m8dc=
+// @vegastack alert@0.166.1 sha256-OAzi5eMUBYwATiA5I/Gihcxrhjjo//pX092nMUOgQ7w=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -15,29 +15,24 @@ const alertVariants = cva(
     "group/alert @container/alert relative outline-none grid w-full grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-start px-4 py-3 text-start text-sm",
     "bg-(--alert-tint) text-foreground",
     // The icon sits on the first text line (a 16px glyph on a 20px line), never centred on the block.
+    // Actions stay neutral ink with the neutral hover (R10): only the icon carries the variant.
     "*:[svg]:col-start-1 *:[svg]:row-span-2 *:[svg]:me-2.5 *:[svg]:translate-y-0.5 *:[svg]:text-(--alert-icon) *:[svg:not([class*='size-'])]:size-4",
-    // Every non-primary button inside takes the variant's ink, and its hover and pressed layers
-    // are the variant's own tint, never the neutral grey.
-    "[&_[data-slot=button]:not([data-variant=default])]:text-(--alert-ink) [&_[data-slot=button]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
-    // The dismiss is the quieter ink of the two.
-    "[&_[data-slot=alert-dismiss]:not([data-variant=default])]:text-muted-foreground [&_[data-slot=alert-dismiss]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
-    "[--state-hover:var(--alert-hover)] [--state-pressed:var(--alert-pressed)]",
   ],
   {
     variants: {
       variant: {
         default:
-          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-icon:var(--muted-foreground)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
         destructive:
-          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-ink:var(--destructive-text)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] [--alert-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
         success:
-          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
         warning:
-          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-ink:var(--warning-text)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] [--alert-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
-        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-ink:var(--info-text)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] [--alert-hover:color-mix(in_oklab,var(--info)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--info)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
+        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
         // An agent speaking: the neutral ground, its presence only in the mark (COL-32).
         agent:
-          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-icon:var(--presence-text)] [--alert-accent:var(--presence)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--presence-text)] [--alert-accent:var(--presence)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
       },
       layout: {
         // In the reading flow: a block corner.

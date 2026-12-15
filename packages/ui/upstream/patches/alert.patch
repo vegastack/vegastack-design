@@ -8,25 +8,23 @@
 #   BRD-14 (Regent operator 2026-12-15, polish L1/L22/L28: "alerts … their hover colours are off, spacing
 #     surround is off, or with icons they look off … beautifully design all variants"): no border in any
 #     variant; depth is the tint, and colour stays quiet (L22): the title and description are the
-#     foreground and muted inks in every variant; the tone shows on the icon, the action labels, the
-#     fill and the banner's accent. Each variant sets `--alert-tint`: the family at 8% (12% in dark), the
+#     foreground and muted inks in every variant; the tone shows only on the icon, the fill and the
+#     banner's accent. Each variant sets `--alert-tint`: the family at 8% (12% in dark), the
 #     foreground at 4% (6% in dark) for `default` and `agent`. Padding is 12/16 (`py-3 px-4`).
-#   API-29 (amended, L28): every non-primary button inside takes the variant's ink (`--alert-ink`), and
-#     the alert sets `--state-hover`/`--state-pressed` to the family at 10%/18%, so a ghost or outline
-#     button's own `state-layer` paints the variant's tint on hover and press, never the neutral grey.
-#     Actions are ghost buttons at the default size, so their 14px label sits on the text's baseline. `contrast-check.mjs` gates `<family>-text` on the family at 10–30%.
+#   API-29: NO HUNK since the operator's R10 (Amendment 5, 2026-12-15: "in alerts and toasts, the action
+#     buttons and links are neutral (ink); only the icon carries the variant colour"). Actions are ghost
+#     buttons at the default size in the neutral ink and hover, their 14px label on the text's baseline.
 #   LAY-15 (amended, L28): one anatomy in every form — a five-track grid, icon · title · text · actions ·
 #     dismiss, whose spacing lives on the parts so an absent part takes no room. The icon sits on the
 #     first text line (16px on a 20px line) and spans the title and description rows. `AlertAction`
 #     is its own column from `@md` up, centred on the first line (`-mt-1.5 -mb-1.5` on a 32px button);
 #     below `@md` it drops under the text with the first ghost label on the text column (`-ms-2.5`).
 #     `AlertDismiss` (new part, a ghost `icon-sm` Button named "Dismiss") sits in the last column,
-#     centred on the first line, its glyph on the padding edge (`-me-1.5`), in the variant's quieter
-#     ink. `Alert` takes `layout` (`inline` | `banner`) and writes `data-variant`/`data-layout`.
+#     centred on the first line, its glyph on the padding edge (`-me-1.5`). `Alert` takes `layout` (`inline` | `banner`) and writes `data-variant`/`data-layout`.
 #   COL-32 (L28): an `agent` variant — the neutral ground with the mark (a face or glyph) in
 #     `presence-text`, the one place the presence hue shows.
 #   COL-12: `success`, `warning` and `info` variants beside upstream's `destructive`, each with the
-#     family's tint and its `-text` ink on the icon and actions (amended 2026-12-15: no border, quiet text).
+#     family's tint and its `-text` ink on the icon only (amended 2026-12-15: no border, quiet text, R10).
 #     COL-25: the success icon takes `check`, never green — a check is the one glyph that slot holds; the
 #     success tone stays on the fill, the action and the banner accent (design-lint `no-success-check`).
 #   A11Y-13: every status variant takes the family's `-text` ink rather than the fill. Upstream's
@@ -42,10 +40,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/alert.tsx b/alert.tsx
-index babd454..b2a10c6 100644
+index babd454..11e3359 100644
 --- a/alert.tsx
 +++ b/alert.tsx
-@@ -1,36 +1,82 @@
+@@ -1,36 +1,77 @@
 -import * as React from "react"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
@@ -65,31 +63,26 @@ index babd454..b2a10c6 100644
 +    "group/alert @container/alert relative outline-none grid w-full grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-start px-4 py-3 text-start text-sm",
 +    "bg-(--alert-tint) text-foreground",
 +    // The icon sits on the first text line (a 16px glyph on a 20px line), never centred on the block.
++    // Actions stay neutral ink with the neutral hover (R10): only the icon carries the variant.
 +    "*:[svg]:col-start-1 *:[svg]:row-span-2 *:[svg]:me-2.5 *:[svg]:translate-y-0.5 *:[svg]:text-(--alert-icon) *:[svg:not([class*='size-'])]:size-4",
-+    // Every non-primary button inside takes the variant's ink, and its hover and pressed layers
-+    // are the variant's own tint, never the neutral grey.
-+    "[&_[data-slot=button]:not([data-variant=default])]:text-(--alert-ink) [&_[data-slot=button]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
-+    // The dismiss is the quieter ink of the two.
-+    "[&_[data-slot=alert-dismiss]:not([data-variant=default])]:text-muted-foreground [&_[data-slot=alert-dismiss]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
-+    "[--state-hover:var(--alert-hover)] [--state-pressed:var(--alert-pressed)]",
 +  ],
    {
      variants: {
        variant: {
 -        default: "bg-card text-card-foreground",
 +        default:
-+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-icon:var(--muted-foreground)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
          destructive:
 -          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
-+          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-ink:var(--destructive-text)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] [--alert-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
 +        success:
-+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
 +        warning:
-+          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-ink:var(--warning-text)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] [--alert-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
-+        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-ink:var(--info-text)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] [--alert-hover:color-mix(in_oklab,var(--info)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--info)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
++        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
 +        // An agent speaking: the neutral ground, its presence only in the mark (COL-32).
 +        agent:
-+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-icon:var(--presence-text)] [--alert-accent:var(--presence)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--presence-text)] [--alert-accent:var(--presence)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
 +      },
 +      layout: {
 +        // In the reading flow: a block corner.
@@ -140,7 +133,7 @@ index babd454..b2a10c6 100644
  }
  
  function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-@@ -38,12 +84,12 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+@@ -38,12 +79,12 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="alert-title"
        className={cn(
@@ -156,7 +149,7 @@ index babd454..b2a10c6 100644
  }
  
  function AlertDescription({
-@@ -54,22 +100,55 @@ function AlertDescription({
+@@ -54,22 +95,55 @@ function AlertDescription({
      <div
        data-slot="alert-description"
        className={cn(

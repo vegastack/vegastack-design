@@ -19,13 +19,12 @@
 #     glyph sits in a 20px box on the first line, and the close is centred on that line (`-my-1` on a 28px button), the close's glyph on the padding edge (`-me-1.5`).
 #   API-29 (amended, L28): actions are ghost buttons (`ToastAction`'s default and every `data.actions` item, wrapped in
 #     one `toast-actions` row under the text, on the text column: a toast is always narrower than the
-#     28rem at which an Alert's actions move beside the text, so it takes the alert's narrow anatomy). They take the type's ink (`--toast-ink`: `destructive-text`, `warning-text`,
-#     `info-text`, `success-text`), and the root sets `--state-hover`/`--state-pressed` to the family at
-#     10%/18% so their hover and press are the type's tint, never the neutral grey.
+#     28rem at which an Alert's actions move beside the text, so it takes the alert's narrow anatomy). They stay in the neutral ink and hover (R10): only the
+#     glyph carries the type's colour.
 #   COL-32 (L28): an `agent` type draws `Sparkles` in `presence-text`; `data.icon` (OVL-15) draws in place of the
 #     type's glyph, so an agent toast can carry the agent's face.
-#   COL-25 (amended for toasts, Regent coordinator 2026-12-15, polish L28 "one icon rule"): the success toast's actions
-#     take the success family like every other type (its check stays `check`: design-lint `no-success-check`);
+#   COL-25 (amended for toasts, Regent coordinator 2026-12-15, polish L28 "one icon rule"): the success toast's check stays
+#     `check` (design-lint `no-success-check`), its actions neutral like every type's (R10);
 #     a toast with no type draws the neutral `Info` glyph in `muted-foreground`, so every toast shows its icon.
 #   OVL-15: the bottom viewport positions also rise by `--toaster-offset-bottom` (default `0px`),
 #     the app-set offset that lifts the stack above a sticky footer.
@@ -125,10 +124,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..2b45f46 100644
+index 325d01b..e73bb1c 100644
 --- a/toast.tsx
 +++ b/toast.tsx
-@@ -1,60 +1,300 @@
+@@ -1,60 +1,291 @@
 -"use client"
 +"use client";
  
@@ -264,16 +263,7 @@ index 325d01b..2b45f46 100644
 +];
 +
 +const toastVariants = cva(
-+  [
-+    "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
-+    // L28: the alert's anatomy and tone rules — the actions take the type's ink, and their hover and
-+    // pressed layers its own tint, never the neutral grey.
-+    "[--toast-ink:var(--popover-foreground)]",
-+    "data-[type=error]:[--toast-ink:var(--destructive-text)] data-[type=error]:[--state-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] data-[type=error]:[--state-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)]",
-+    "data-[type=warning]:[--toast-ink:var(--warning-text)] data-[type=warning]:[--state-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] data-[type=warning]:[--state-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)]",
-+    "data-[type=success]:[--toast-ink:var(--success-text)] data-[type=success]:[--state-hover:color-mix(in_oklab,var(--success)_10%,transparent)] data-[type=success]:[--state-pressed:color-mix(in_oklab,var(--success)_18%,transparent)]",
-+    "data-[type=info]:[--toast-ink:var(--info-text)] data-[type=info]:[--state-hover:color-mix(in_oklab,var(--info)_10%,transparent)] data-[type=info]:[--state-pressed:color-mix(in_oklab,var(--info)_18%,transparent)]",
-+  ].join(" "),
++  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
 +  {
 +    variants: {
 +      // Which edge the stack grows from — sets `origin` so the collapsed scale reads right, and
@@ -466,7 +456,7 @@ index 325d01b..2b45f46 100644
  }
  
  function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
-@@ -62,12 +302,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
+@@ -62,12 +293,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
      <ToastPrimitive.Content
        data-slot="toast-content"
        className={cn(
@@ -482,7 +472,7 @@ index 325d01b..2b45f46 100644
  }
  
  function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
-@@ -77,7 +317,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
+@@ -77,7 +308,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
        className={cn("text-sm font-medium", className)}
        {...props}
      />
@@ -491,7 +481,7 @@ index 325d01b..2b45f46 100644
  }
  
  function ToastDescription({
-@@ -87,25 +327,35 @@ function ToastDescription({
+@@ -87,25 +318,35 @@ function ToastDescription({
    return (
      <ToastPrimitive.Description
        data-slot="toast-description"
@@ -521,10 +511,9 @@ index 325d01b..2b45f46 100644
      <ToastPrimitive.Action
        data-slot="toast-action"
        render={render}
--      className={cn("shrink-0", className)}
 +      // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
 +      tabIndex={hiddenFromAt ? -1 : 0}
-+      className={cn("shrink-0 text-(--toast-ink)", className)}
+       className={cn("shrink-0", className)}
        {...props}
      />
 -  )
@@ -532,7 +521,7 @@ index 325d01b..2b45f46 100644
  }
  
  function ToastClose({
-@@ -114,121 +364,298 @@ function ToastClose({
+@@ -114,121 +355,298 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {
@@ -660,7 +649,7 @@ index 325d01b..2b45f46 100644
 +        // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
 +        tabIndex={hiddenFromAt ? -1 : 0}
 +        aria-keyshortcuts={action.shortcut}
-+        className="shrink-0 text-(--toast-ink)"
++        className="shrink-0"
 +        onClick={() => {
 +          action.onClick();
 +          onTaken();
