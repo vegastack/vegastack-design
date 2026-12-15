@@ -17,8 +17,8 @@ const ITEMS = [
 ];
 
 /**
- * Cards sit level with their text (`top`), pushed down just enough not to overlap; pick one to
- * make it active — it sits exactly at its `top` and the cards above it move up.
+ * Cards sit level with their text (`top`), pushed down just enough not to overlap; pick a
+ * highlight to make its card active — it sits exactly at its `top` and the cards above it move up.
  */
 export function commentMargin(): ReactNode {
   const [active, setActive] = React.useState<string | null>(null);
@@ -29,11 +29,22 @@ export function commentMargin(): ReactNode {
           {ITEMS.map((item) => (
             <div
               key={item.id}
-              className="absolute inset-x-0 truncate border-t border-dashed border-border pt-1"
+              className="absolute inset-x-0 border-t border-dashed border-border pt-0.5"
               style={{ top: item.top }}
             >
-              <span className="max-sm:hidden">Highlight </span>
-              {item.id.toUpperCase()} · {item.top}px
+              {/* Picking the highlight makes its card active, as a click in the text does. */}
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-pressed={active === item.id}
+                className="-ms-2 max-w-full font-normal text-muted-foreground aria-pressed:bg-state-selected aria-pressed:text-foreground"
+                onClick={() => setActive(active === item.id ? null : item.id)}
+              >
+                <span className="truncate">
+                  <span className="max-sm:hidden">Highlight </span>
+                  {item.id.toUpperCase()} · {item.top}px
+                </span>
+              </Button>
             </div>
           ))}
         </div>
@@ -46,14 +57,6 @@ export function commentMargin(): ReactNode {
             node: (
               <div className={CARD}>
                 <p>{item.text}</p>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="mt-1 -ms-2"
-                  onClick={() => setActive(active === item.id ? null : item.id)}
-                >
-                  {active === item.id ? "Unfocus" : "Focus"}
-                </Button>
               </div>
             ),
           }))}

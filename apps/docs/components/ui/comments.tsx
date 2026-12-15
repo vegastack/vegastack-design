@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-Bo+ix9iso+84CP1sHkuKAL1N04nrAhRnP6ZLrGi2EoY=
+// @vegastack comments@0.166.1 sha256-jOGW8qfhZImx+IMFLZJiSwpAT6v0YQD7/B0J2naBUHA=
 
 "use client";
 
@@ -527,27 +527,22 @@ export function CommentItem({
       <div
         data-slot="comment-card"
         data-highlighted={highlighted ? "" : undefined}
-        // 16px in from the card's sides, 12px above and below. An agent's comment has a violet
-        // bar at its start — on this row only, never on its replies. A question takes none: its
-        // ✋ and words are the one mark (C28).
-        className={cn(
-          "group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover",
-          agent &&
-            !question &&
-            "relative before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-tag-purple",
-        )}
+        // 16px in from the card's sides, 12px above and below. An agent's comment is marked by its
+        // face and "for Manoj" alone: no bar or stripe (R14), and a question's ✋ and words are its
+        // one mark (C28).
+        className="group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover"
       >
         <div
           data-slot="comment-header"
           className="flex min-h-6 min-w-0 items-center gap-2"
         >
           <PersonAvatar person={author} className={AVATAR} />
-          {/* The name keeps at least 4rem (about 8 characters) and ends in an ellipsis; when the
+          {/* The name keeps at least 4rem (about 8 characters), or its own width when shorter, and ends in an ellipsis; when the
               badge and time don't fit beside it, they wrap to their own line. */}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <PersonName
               person={author}
-              className="-my-0.5 flex max-w-full min-w-16 items-center gap-2 py-1 text-sm font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
+              className="-my-0.5 flex max-w-full min-w-[min(4rem,max-content)] items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
             {question ? (

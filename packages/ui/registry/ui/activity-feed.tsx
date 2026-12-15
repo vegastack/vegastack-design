@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-2uXqn8OnrzVcWZIYXmlfowHTLV37rycQnK0yxN8vm14=
+// @vegastack activity-feed@0.166.1 sha256-ZCjyXji70vB3S+Vy3K06wiGBwvziVNawSmiCkQNJJXs=
 
 "use client";
 
@@ -784,7 +784,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1 text-xs/6 text-muted-foreground">
+      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-muted-foreground">
         {who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (
@@ -804,7 +804,12 @@ export function ActivityEvent({
         {"\u00a0"}
         <span className="whitespace-nowrap">
           <span aria-hidden>·</span>{" "}
-          <RelativeTime date={date} now={now} className="justify-start" />
+          {/* Its 24px target overhangs the 20px line (-my-0.5) instead of opening the line. */}
+          <RelativeTime
+            date={date}
+            now={now}
+            className="-my-0.5 justify-start"
+          />
         </span>
       </p>
     </div>

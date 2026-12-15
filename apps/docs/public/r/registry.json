@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-Bo+ix9iso+84CP1sHkuKAL1N04nrAhRnP6ZLrGi2EoY="
+        "integrity": "sha256-jOGW8qfhZImx+IMFLZJiSwpAT6v0YQD7/B0J2naBUHA="
       }
     },
     {
@@ -517,7 +517,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-2uXqn8OnrzVcWZIYXmlfowHTLV37rycQnK0yxN8vm14="
+        "integrity": "sha256-ZCjyXji70vB3S+Vy3K06wiGBwvziVNawSmiCkQNJJXs="
       }
     },
     {
@@ -1243,7 +1243,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-GftRc9gJjKPnDlb7DPEy8F/78NP/vgU/c7N1mr9L05w="
+        "integrity": "sha256-Bbf4LTw/5+9ZTouovsnZfBoWesd0Qpyg5HfUMbP176g="
       }
     },
     {
@@ -1522,7 +1522,7 @@
         "whenToUse": "Visualizing series data (trends, comparisons, breakdowns) with a Line/Bar/Area/Pie/Radar chart that needs to match the design system's theme automatically in light and dark. Draw a one-series chart in --chart-single and reach for --chart-1…--chart-8 from two series up.",
         "whenNotToUse": "Tabular/exact-value data a user needs to read precisely (Table), a single KPI number (a stat tile), or a progress/completion metric (Progress).",
         "version": "0.166.1",
-        "integrity": "sha256-UX/UOap361MQR4HLPbaGjBoJr348g3fKy3bcZAvLjTo="
+        "integrity": "sha256-1uF2JAEsM/SMfn7KwdziEECjodtVABbrllzc4rbiRRM="
       }
     },
     {
@@ -1673,7 +1673,7 @@
         "whenToUse": "Fenced/source code that deserves a labelled, copyable panel.",
         "whenNotToUse": "Inline code (a mono chip) or terminal output theatre (Terminal).",
         "version": "0.166.1",
-        "integrity": "sha256-CaBU7hTQC8cuOQtGJDDgNdGpMU7D2zEkkbpT8gedSh8="
+        "integrity": "sha256-wpnN4jhx0Jv/P3jt61hg1PPE5hk92OCtai70ge4OfJ4="
       }
     },
     {
@@ -18816,7 +18816,7 @@
         "whenToUse": "An agent's face on its own: a face picker, an agent's header, an onboarding moment. Avatars in rows and stacks use PersonAvatar, which draws it.",
         "whenNotToUse": "A person, team or workspace (PersonAvatar); a loader (Spinner, TextSpinner).",
         "version": "0.166.1",
-        "integrity": "sha256-vTGKEkxLLIF06H+EsVCVqmM6eE0JiEbPdX6yhMV3eiM="
+        "integrity": "sha256-1GygzOiDvRHtY+k+CaS1PDGhFpgcUg3PUXjk1C+zvt4="
       }
     },
     {
@@ -19997,7 +19997,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-GWYRfzFbWizxsa8/FOu2bFJA1nS3fwmhWC0ttjOvZnU="
+        "integrity": "sha256-MfV1IREppuF0p+APt14m0O8zVmUzy7mRojFIU3IyQS4="
       }
     },
     {
@@ -20955,7 +20955,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.166.1",
-        "integrity": "sha256-bRBrCs9nhfTjySXtNVm0+jF6HPPNnfE2Dt+7jL3bUG0="
+        "integrity": "sha256-QBnsONPWA8vECheHKUofd5xUULqoexOXBXuY5ika1CA="
       }
     },
     {
@@ -21805,7 +21805,7 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.166.1",
-        "integrity": "sha256-K1FSo/G5fl+5MlfHukvruy6/RObzPMjLzbiNDnX06Mo="
+        "integrity": "sha256-fn4JP0PkipYHEBeXVqD8JL4BJXep+0k2BGt+1OBLhrA="
       }
     },
     {
@@ -21839,7 +21839,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-JxqzZPNw/txb1Fn/sQZNBCRvBvapKBn8dH+HxNCxxSM="
+        "integrity": "sha256-x5k3xDYSKlDrGCbMcoFHRw6DQ0tMZB2rUl1geNEr8YA="
       }
     },
     {
@@ -22003,7 +22003,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-HSfkUuNKpovNl8y7lHxcl7YwjggMZKJW+F+TlnECm7I="
+        "integrity": "sha256-fTsuJnhODWIW/VrjJkZBOAgs+3N75gOvpWavwTSxafg="
       }
     },
     {
@@ -27220,7 +27220,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.166.1",
-        "integrity": "sha256-bBVmA+eoFUeKZlCzDgaeqY6IWXzu9vsWLaJ3Mhq+67M="
+        "integrity": "sha256-bXMfurkS5bn9UW6CcFTMCDXXBTQ2GTz59ecmIcMZg7w="
       }
     },
     {
@@ -27390,7 +27390,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-zKskN30P+AT61NZTbHqsEhl/gGd4g0ABJa60xwtNFeA="
+        "integrity": "sha256-9dxACLhT90DzsM7rc/0swqDAWgRVp2me7GaIKpbnxGA="
       }
     },
     {

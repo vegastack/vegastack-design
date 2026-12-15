@@ -33,7 +33,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/chart.tsx b/chart.tsx
-index 09c6329..9ccc4f1 100644
+index 09c6329..ea4cbc0 100644
 --- a/chart.tsx
 +++ b/chart.tsx
 @@ -1,41 +1,86 @@
@@ -503,7 +503,7 @@ index 09c6329..9ccc4f1 100644
                  />
                )}
 -              {itemConfig?.label}
-+              <span className="max-w-40 truncate">{itemConfig?.label}</span>
++              <span className="max-w-64 truncate">{itemConfig?.label}</span>
              </div>
 -          )
 +          );

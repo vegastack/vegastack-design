@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.166.1 sha256-bRBrCs9nhfTjySXtNVm0+jF6HPPNnfE2Dt+7jL3bUG0=
+// @vegastack ask-card@0.166.1 sha256-QBnsONPWA8vECheHKUofd5xUULqoexOXBXuY5ika1CA=
 
 "use client";
 
@@ -218,7 +218,13 @@ function choiceLook(kind: AskChoice["kind"]): {
   variant: "secondary" | "outline";
   className?: string;
 } {
-  if (kind === "once") return { variant: "secondary" };
+  // On the chat card the stock secondary fill (97% L) sits within a step of the card's 3% tint;
+  // a foreground wash keeps the default answer one visible step off it in both themes (C23).
+  if (kind === "once")
+    return {
+      variant: "secondary",
+      className: "bg-foreground/8 hover:bg-foreground/12",
+    };
   if (kind === "never")
     return { variant: "outline", className: "text-destructive-text" };
   return { variant: "outline" };
@@ -595,7 +601,17 @@ function SettledLine({
   if (state === "refused") words = refusal?.words ?? "Refused by a rule";
   else if (ANSWERED.has(state) && answered) {
     const where = via ? ` ${VIA_WORDS[via]}` : "";
-    words = `${answered.choiceLabel} · ${answered.by}${where} · ${answered.at}`;
+    // Who and when travel together: a wrapped receipt never strands the time on its own line.
+    words = (
+      <>
+        {answered.choiceLabel}
+        {"\u00a0· "}
+        <span className="whitespace-nowrap">
+          {answered.by}
+          {where} · {answered.at}
+        </span>
+      </>
+    );
   }
   if (words == null) return null;
   return (
@@ -604,9 +620,13 @@ function SettledLine({
       data-state={state}
       className="flex min-h-7 min-w-0 items-start gap-2 text-sm text-muted-foreground"
     >
+      {/* A line with no glyph keeps the glyph's column, so every settled line starts its words
+          on one edge (C2). */}
       {glyph ? (
         <StatusGlyph status={glyph} label={null} className="mt-0.5" />
-      ) : null}
+      ) : (
+        <span aria-hidden className="size-4 shrink-0" />
+      )}
       <span className="min-w-0 flex-1 wrap-anywhere">
         {words}
         {state === "refused" && refusal?.way ? (
@@ -625,7 +645,7 @@ function SettledLine({
         <Button
           size="xs"
           variant="ghost"
-          className="shrink-0 text-muted-foreground"
+          className="-my-0.5 shrink-0 text-muted-foreground"
           onClick={undo}
         >
           Undo
@@ -814,7 +834,11 @@ export function AskCard({
   const footLines = open
     ? [
         deadline,
-        ifNobodyAnswers ? `If nobody answers: ${ifNobodyAnswers}` : null,
+        // One sentence, not a label and a colon (C18): "If nobody answers, it won't send." Only a
+        // leading common word is lowered, never a name.
+        ifNobodyAnswers
+          ? `If nobody answers, ${/^(It|The|This|Nothing|No|Nobody|We|You)\b/.test(ifNobodyAnswers) ? ifNobodyAnswers[0]!.toLowerCase() + ifNobodyAnswers.slice(1) : ifNobodyAnswers}`
+          : null,
       ].filter(Boolean)
     : [];
 
