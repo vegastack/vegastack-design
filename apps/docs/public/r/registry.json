@@ -19566,7 +19566,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-ZIPQkAELnLCHcPNWXRtKxdLd+KVsw39S+u6tROc6QK0="
+        "integrity": "sha256-TbY6Xl/QU5kOiMpQwk5hL7cQeb01Ei+ThBieyfr8qr4="
       }
     },
     {
