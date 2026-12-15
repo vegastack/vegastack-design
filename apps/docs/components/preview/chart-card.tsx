@@ -181,7 +181,7 @@ export function chartCardProvenance(): ReactNode {
 
 export function chartCardStates(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <Wrapper className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
       <ChartCard title="Active people" state="loading" height={150} />
       <ChartCard
         dateFormat={DMY}

@@ -190,7 +190,7 @@ export function attachmentFeatures(): ReactNode {
           </AttachmentContent>
         </Attachment>
         {/* Image media, vertical orientation, and the compact size. */}
-        <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-start gap-3">
           <Attachment orientation="vertical">
             <AttachmentMedia variant="image">
               <img src={IMAGES[0]!.src} alt={IMAGES[0]!.alt} />

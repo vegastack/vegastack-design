@@ -1803,7 +1803,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-StWJSks4pWkFyGa5aE577MOsbSDb9jcx/IWSYAdrRAg="
+        "integrity": "sha256-WI1YwqoR3R1H2Ht5Nlp9FjNOBrsX+VqC0EfRqUdWVAA="
       }
     },
     {
@@ -19254,7 +19254,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.166.1",
-        "integrity": "sha256-9FzSWWu8SFeAfd9K4gg7IYmFl17rejsoQVZG/Cyk4go="
+        "integrity": "sha256-Z/BQGvLJPvSAHbD6G1HkgQh+SeuhWZORaIVyGvsLXGg="
       }
     },
     {
@@ -19349,7 +19349,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-u+/A55n3VmBSNejmuG5vFuj6gLgISHeppGNrKWf6y6I="
+        "integrity": "sha256-J5TTc3JMbEoykASNQjwzBp4ZtcVXx8SeFSl/CUXgkpU="
       }
     },
     {
@@ -21636,7 +21636,7 @@
         "whenToUse": "Web search results an agent's answer cites, under the answer, and the cards its [[n]] pills open.",
         "whenNotToUse": "The person's own things such as a Doc, a Meet or a pull request (ResourcePill), records cited by a summary (CitedList), or search results the agent looked at but didn't cite (the work log).",
         "version": "0.166.1",
-        "integrity": "sha256-UvIRaUTp6fySGzrmYmg+6nMOmQ2cQsWHj62AW/UWY6Y="
+        "integrity": "sha256-BOCH5YEHJ5Nnzt3a9Mg4+7+02G2dCZ2HKiLt7Fc+U/w="
       }
     },
     {
@@ -26617,7 +26617,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-nk+5e4ZH4onsdJ/nc6e6yPjCjK1iOHyUFG9tQAHnDas="
+        "integrity": "sha256-uQqqLq1IhPKnc96STvw+XeasipoOfsvl0Q4vhy8fTZc="
       }
     },
     {
@@ -26879,7 +26879,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-GpgV/1RtARkQ0G8832zpY/L54pk+M67D31GtMOfQzZM="
+        "integrity": "sha256-g0kXybieDc/AB0TyaNqZi6lYiXrDW/oSnnmgr++ZVVw="
       }
     },
     {

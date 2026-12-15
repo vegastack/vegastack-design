@@ -544,7 +544,7 @@ export function homeLists(): ReactNode {
 /** For you today: a win, a tip, a thought; and loading. */
 export function homeForYouToday(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2">
+    <Wrapper className="grid grid-cols-1 items-start gap-x-8 gap-y-2.5 sm:grid-cols-2">
       <div className="w-full max-w-76">
         <ForYou />
       </div>

@@ -163,7 +163,7 @@ export function scrollAreaProgrammatic(): ReactNode {
   };
   return (
     <Wrapper>
-      <div className="flex w-48 flex-col gap-2">
+      <div className="flex w-48 flex-col gap-3">
         <ScrollArea
           aria-label="Release tags"
           viewportRef={viewportRef}
