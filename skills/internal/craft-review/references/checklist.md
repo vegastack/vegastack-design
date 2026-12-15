@@ -141,11 +141,29 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     "Suggested" state until the person keeps or changes it, with a deterministic fallback.
 
 41. **R14 Presence is a small signal.** Presence is one muted blue-violet, used only for: the 6px
-    working dot, the thin ring or pulse on an agent face, a faint composer focus glow, and the agent
-    alert's icon. It never appears on large fills, card backgrounds, buttons, headings or body text,
+    working dot (including the one dot at an agent face's bottom-right corner), a faint composer focus
+    glow, and the agent alert's icon. Nothing ever sits behind a face: no ring, halo or disc. It never appears on large fills, card backgrounds, buttons, headings or body text,
     and never tints sparkle icons; no neon, gradient or shimmer. At most one presence mark per row,
     and none when nothing is working. Agent text stays ink or muted. Any violation is a defect, and
     an "AI-slop" look (glowing gradients, tinted sparkles, coloured agent text) fails C20 and C21.
+
+42. **R15 Agents show they're alive, calmly.** States: idle (still, no dot) · thinking (Pulse) ·
+    working (Strike + the real step verb, "Reading 4 files") · needs you (a still Hand in body ink +
+    "Needs you" in weight, never ⚠, amber or presence) · done (one settle, then still, no dot) ·
+    failed (still, neutral glyph). A working or thinking face breathes on its own (3% swell) with its
+    pose badge (gear in neutral ink, thought cloud in the face's material) and one 6px presence dot at
+    its bottom-right with a surface-coloured gap; nothing behind the face. One animated mark per row;
+    no loop without a state change; reduced motion is still with the same words. Agent text is Geist
+    Sans except a chat turn's live step line (Geist Pixel). A fake "Thinking…" loop, a ring/halo
+    behind a face, amber needs-you or a coloured done mark is a defect.
+43. **R16 Relationship strength is signal bars.** One `StrengthBars` mark: four ascending bars, filled
+    count = strength (0–4), ink filled, a visible faint track for empty (reads as "3 of 4"), with a
+    label for screen readers. Any dot meter or 1–5 meter left is a defect.
+44. **R17 Deal stages keep their colour everywhere.** Each stage has one colour (configured, else the
+    palette by order; Won = check ink, Lost = muted), used on the deal-card track (done segments in
+    stage colour, current strongest, ahead a faint track), stage chips, board headers, list cells,
+    pickers, the deal header and Analytics. A neutral stage, or one stage in two hues, is a defect;
+    text stays ink. The same applies to any status: one hue per status everywhere, human labels only.
 
 ## Taste gates (Amendment 4; a part must pass both)
 
