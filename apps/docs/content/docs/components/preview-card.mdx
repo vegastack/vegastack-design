@@ -82,9 +82,9 @@ never as an extra line.
 
 Some things have no cover: a deal is its name, its amount and where it stands. `meta` puts one short
 fact at the end of the title's line (the amount, tabular), and `inline` takes a compact living line
-under the title (a `MiniStages` track, which names the stage and draws each stage in its one
-colour from `stageColor`: passed stages softer, the current one strongest, the ones ahead a faint
-track, R17) instead of a framed preview area, so
+under the title (a `MiniStages` track, which names the stage and fills the track in the current
+stage's colour from `stageColor`: passed stages at 55%, the current one full, the ones ahead a faint
+track) instead of a framed preview area, so
 the card stays short and never frames an empty box. The description then says only what is left
 ("Closes 30 Dec"). See [Record Overview](/docs/components/record-overview) for deal cards in place.
 
@@ -125,16 +125,16 @@ Each mini preview takes its data as props (no fetching), fills the card's previe
 light and dark, and never moves. Pass `label` when the preview says something the card's words do
 not; without it the preview is decorative (`aria-hidden`).
 
-| Part           | Draws                                                                                              |
-| -------------- | -------------------------------------------------------------------------------------------------- |
-| `MiniCalendar` | Today or a few days as columns of time blocks, one `highlight` in the accent, a now line           |
-| `MiniList`     | A short task or email list (checks, kind icons, avatars), or a `stack` of cards                    |
-| `MiniChart`    | A headline number over a `sparkline`, `bars` or a `ring`                                           |
-| `MiniDoc`      | A page's first heading in Geist Serif and two faded lines on a sheet of paper                      |
-| `MiniThread`   | A person's ask, a tool step in Geist Pixel, the agent's reply with its face                        |
-| `MiniRoute`    | Two labelled ends and the arc between, travelled to a marker: a trip, a handoff                    |
-| `MiniFaces`    | Agent faces and people in a cluster, the first larger, then "+n"                                   |
-| `MiniStages`   | A stage track, one segment per stage in its colour up to the current one: a deal, a hire, an order |
+| Part           | Draws                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `MiniCalendar` | Today or a few days as columns of time blocks, one `highlight` in the accent, a now line |
+| `MiniList`     | A short task or email list (checks, kind icons, avatars), or a `stack` of cards          |
+| `MiniChart`    | A headline number over a `sparkline`, `bars` or a `ring`                                 |
+| `MiniDoc`      | A page's first heading in Geist Serif and two faded lines on a sheet of paper            |
+| `MiniThread`   | A person's ask, a tool step in Geist Pixel, the agent's reply with its face              |
+| `MiniRoute`    | Two labelled ends and the arc between, travelled to a marker: a trip, a handoff          |
+| `MiniFaces`    | Agent faces and people in a cluster, the first larger, then "+n"                         |
+| `MiniStages`   | A stage track, filled in the current stage's colour up to it: a deal, a hire, an order   |
 
 ## API Reference
 

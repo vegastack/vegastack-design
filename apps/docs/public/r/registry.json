@@ -1320,7 +1320,7 @@
       "name": "bubble",
       "type": "registry:ui",
       "title": "Bubble",
-      "description": "A chat speech bubble - 7 token-driven variants (incl. brand-tinted), start/end alignment, interactive content, and a floating reactions chip.",
+      "description": "A chat speech bubble - 5 token-driven variants (filled for a person, ghost for an agent's plain reply), start/end alignment, interactive content, and a floating reactions chip.",
       "categories": [
         "communication"
       ],
@@ -1342,7 +1342,7 @@
         "whenToUse": "The speech surface inside a Message - sent/received styling, reactions, interactive bubbles.",
         "whenNotToUse": "Non-conversational callouts - use Alert or Card.",
         "version": "0.166.1",
-        "integrity": "sha256-88LryMKkSOhAQuCg4f/zsVS1rEt56d3eFYzLEVeE5W8="
+        "integrity": "sha256-gnIOI+RlhHCt5tGKoddFtJ+cWBAI6Yb+XYEAANj2nJ0="
       }
     },
     {
@@ -1522,7 +1522,7 @@
         "whenToUse": "Visualizing series data (trends, comparisons, breakdowns) with a Line/Bar/Area/Pie/Radar chart that needs to match the design system's theme automatically in light and dark. Draw a one-series chart in --chart-single and reach for --chart-1…--chart-8 from two series up.",
         "whenNotToUse": "Tabular/exact-value data a user needs to read precisely (Table), a single KPI number (a stat tile), or a progress/completion metric (Progress).",
         "version": "0.166.1",
-        "integrity": "sha256-1uF2JAEsM/SMfn7KwdziEECjodtVABbrllzc4rbiRRM="
+        "integrity": "sha256-fNFyYdIEHkMxhzzE0vMlvKR/8F/aewctMQtKBb4nf9k="
       }
     },
     {
@@ -19509,7 +19509,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-KUR3SB5h+jR6WJFMg2naXqTjKNcCSpek7OIPpjGEGws="
+        "integrity": "sha256-QkyAfIhiM6ESPRwGl+qjKn6kKmxL9RqK6mLko3pmQuY="
       }
     },
     {
@@ -22673,7 +22673,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.166.1",
-        "integrity": "sha256-L2uxwEaGZPG2TQFkdp1xp4cxEh+3G3kMEz5WU89b/wQ="
+        "integrity": "sha256-RL2kOAA5hzLigTQaZxDLfx8WNlqys7FTtnudvmi8c10="
       }
     },
     {

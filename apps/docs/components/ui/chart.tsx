@@ -1,4 +1,4 @@
-// @vegastack chart@0.166.1 sha256-1uF2JAEsM/SMfn7KwdziEECjodtVABbrllzc4rbiRRM=
+// @vegastack chart@0.166.1 sha256-fNFyYdIEHkMxhzzE0vMlvKR/8F/aewctMQtKBb4nf9k=
 
 "use client";
 
@@ -337,9 +337,11 @@ function ChartTooltipContent({
                         </span>
                       </div>
                       {item.value != null && (
+                        // API-43: the value is Geist with even digits (`tabular-nums`), never
+                        // upstream's `font-mono` — monospace is for code.
                         <span
                           data-slot="chart-tooltip-value"
-                          className="text-end font-mono font-medium whitespace-nowrap text-foreground tabular-nums"
+                          className="text-end font-medium whitespace-nowrap text-foreground tabular-nums"
                         >
                           {valueFormatter
                             ? valueFormatter(item.value, item.name ?? key, item)

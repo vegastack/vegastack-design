@@ -632,7 +632,7 @@ export function messageScrollerLastAnchor(): ReactNode {
                         <Bubble
                           variant={
                             i === anchorIndex
-                              ? "tinted"
+                              ? "outline"
                               : i % 2 === 1
                                 ? "default"
                                 : "muted"
@@ -655,7 +655,7 @@ export function messageScrollerLastAnchor(): ReactNode {
           </Frame>
         </MessageScrollerProvider>
         <Caption>
-          Opens at the anchored turn (tinted) rather than the top or bottom,
+          Opens at the anchored turn (outlined) rather than the top or bottom,
           with a peek of the previous message above it.
         </Caption>
       </div>

@@ -6952,7 +6952,7 @@
       "name": "bubble",
       "registryType": "registry:ui",
       "title": "Bubble",
-      "summary": "A chat speech bubble - 7 token-driven variants (incl. brand-tinted), start/end alignment, interactive content, and a floating reactions chip.",
+      "summary": "A chat speech bubble - 5 token-driven variants (filled for a person, ghost for an agent's plain reply), start/end alignment, interactive content, and a floating reactions chip.",
       "status": "stable",
       "since": "0.1.0",
       "family": "communication",
@@ -36457,6 +36457,25 @@
           }
         },
         {
+          "name": "MessageSystemNote",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "p",
+            "rationale": "Props, including ref, spread onto the line's p."
+          }
+        },
+        {
+          "name": "MessageSystemNoteProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "MessageSource",
           "kind": "interface",
           "source": "packages/ui/registry/ui/message-parts.tsx",
@@ -36792,6 +36811,15 @@
             {
               "name": "data-message-bubble",
               "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MessageSystemNote": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["message-system-note"]
             }
           ],
           "cssVariables": []
