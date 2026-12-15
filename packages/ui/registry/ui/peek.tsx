@@ -1,4 +1,4 @@
-// @vegastack peek@0.166.1 sha256-g+Z7thHcwwD/1Vpk3uWQMTXSTsx5yDU+fvBnIH9YnYk=
+// @vegastack peek@0.166.1 sha256-K3TLmI98wOaDadAKvJVzbsnSGl7FKI1pQkCD3d0zndg=
 
 "use client";
 
@@ -751,7 +751,7 @@ export function PeekPath({ className, ...props }: PeekPathProps) {
     <div
       data-slot="peek-path"
       className={cn(
-        "flex min-w-0 flex-1 items-center overflow-hidden text-sm whitespace-nowrap text-muted-foreground",
+        "flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-sm whitespace-nowrap text-muted-foreground",
         className,
       )}
       {...props}

@@ -35,11 +35,11 @@ test("onRemove renders a labelled remove button and fires", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Remove SaaS" }));
   expect(onRemove).toHaveBeenCalledTimes(1);
   const remove = screen.getByRole("button", { name: "Remove SaaS" }).element();
-  // The shared ChipRemove: a round (`rounded-capsule`, a button inside a pill) ghost icon Button whose REAL box is the target. The old
+  // The shared ChipRemove: a ghost icon Button with the chip's corner (`rounded-chip`, BRD-12 as amended 2026-12-15) whose REAL box is the target. The old
   // `before:-inset-2` hit area was never hit-testable — Chromium clips a nested <button>'s
   // generated content to its own border box (see chip.test.tsx for the elementFromPoint proof).
   expect(remove.dataset.slot).toBe("chip-remove");
-  expect(remove.className).toContain("rounded-capsule");
+  expect(remove.className).toContain("rounded-chip");
   expect(remove.className).not.toContain("before:-inset-2");
 });
 

@@ -34,8 +34,10 @@ Pass `titleMaxLength` (with `titleMaxLengthMessage`) with the limit the server h
 The title block, one anatomy for every record kind (L4, R5): where it lives and its id chip, an
 optional `leading` control and `icon`, the title (26/600, renamed in place with `onRename`), one
 `description` line and the record's `tabs` (`ScopeTabs`). That is all: there are no status, owner,
-meta, chip or action slots. A record's facts live in its side panel's Details (`RecordPanelDetails`),
-and its actions in the page bar (`PageActions`), so nothing in the main column repeats either.
+meta or chip slots, and one action slot, `primary`, for the record's one primary (Convert on a
+lead). A record's facts live in its side panel's Details (`RecordPanelDetails`), its own verbs in
+the page bar's ⋯ (`PageActions`), and a create-a-linked-thing action in its section's header
+(`SectionHeader`), so nothing in the main column repeats either.
 `variant="reading"` sets a Library page's title in Geist Serif 32/40 (`text-reading-title`,
 TYP-22). Inside a peek, `level={2}` and `eyebrow` carry where the record lives.
 
@@ -49,6 +51,32 @@ TYP-22). Inside a peek, `level={2}` and `eyebrow` carry where the record lives.
 
 <ComponentPreview
   name="recordHeader"
+  file="components/preview/record-header.tsx"
+/>
+
+### The record's one primary
+
+Record actions never float above the title (P1a). A record's own verbs (Move to Trash, Duplicate,
+Copy link) go in the page bar's ⋯; an action that creates a linked thing goes in its section's
+header ([Section Header](/docs/components/section-header)); and the record's **one** primary, if
+its type has one — Convert on a lead — goes in `primary`, at the end of the title row, centred on
+the title's first line. Most records have none.
+
+<ComponentPreview
+  name="recordHeaderPrimary"
+  file="components/preview/record-header.tsx"
+/>
+
+### The id chip
+
+`RecordKey` is the one id chip ("DEAL-MHF", "J-3"): a quiet 6px outline chip in the muted ink with
+tabular figures. `keyBadge` draws a string with it; a peek's path, a list row or a picker option
+uses it directly, so an id looks the same everywhere. It is a `Badge` underneath: `render` makes
+it a link. To let people copy a code, show it in the side panel as `PropertyValue kind="code"
+copyValue`.
+
+<ComponentPreview
+  name="recordHeaderKey"
   file="components/preview/record-header.tsx"
 />
 
@@ -96,6 +124,10 @@ order and is centred on the title's first line.
   path="../../packages/ui/registry/ui/record-header.tsx"
   name="RecordHeaderProps"
 />
+
+### RecordKey
+
+`RecordKey` takes `Badge`'s props (`render`, `className`); its look is fixed.
 
 ### RecordHeaderSkeleton
 

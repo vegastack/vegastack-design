@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { ReactNode } from "react";
 import { MoreHorizontal, Star } from "lucide-react";
+import { RecordKey } from "@/components/ui/record-header";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -116,7 +117,8 @@ function TaskListWithPeek({
                 }
               />
               <PeekPath>
-                <span className="truncate">Tasks › Website › #{task.id}</span>
+                <span className="truncate">Tasks › Website</span>
+                <RecordKey>T-{task.id}</RecordKey>
               </PeekPath>
               <PeekActions>
                 <PeekOpen href={`#task-${task.id}`} />

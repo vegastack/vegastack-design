@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.166.1 sha256-oz7s9E4a807IBCKEu11+H4lu7DKhYPFIk+RIAqU60pQ=
+// @vegastack filter-row@0.166.1 sha256-ANFFLjwkF1syyg/mRnn1HCybUve0HpmowcB7t9hfC2Q=
 
 "use client";
 
@@ -71,7 +71,7 @@ const InFilterRowContext = React.createContext(false);
  * label (`pe-6.5` = 8 + 16 + 2).
  */
 const FACET_CHIP =
-  "h-7 w-auto max-w-64 justify-start gap-1 rounded-chip border border-border bg-clip-border ps-2.5 pe-6.5 text-xs font-medium hover:border-border aria-expanded:border-border";
+  "h-7 w-auto max-w-64 justify-start gap-1 rounded-capsule border border-border bg-clip-border ps-2.5 pe-6.5 text-xs font-medium hover:border-border aria-expanded:border-border";
 /** A facet holding a value: tinted, never reshaped. */
 const FACET_CHIP_SET =
   "bg-accent text-foreground state-layer aria-expanded:layer-selected dark:bg-accent";
@@ -601,7 +601,7 @@ function FilterChipText({
 /**
  * `FilterChip` — a single removable filter pill: a `label`, an optional `value`
  * after a colon, and a trailing `×` control that fires `onRemove`. The Chip
- * primitive in the filter row's one chip shape — 28px, a pill (`rounded-chip`), 12px type — the
+ * primitive in the filter row's one chip shape — 28px, a pill (`rounded-capsule`), 12px type — the
  * same shape as a `ListFacet`. An applied filter is a selection, so it carries the
  * tinted fill by default; pass `active={false}` for a plain presence chip.
  * Purely presentational; `FilterRow` renders one per applied filter.
@@ -649,10 +649,10 @@ export function FilterChip({
       active={unset ? false : active}
       onRemove={unset || inRow ? undefined : onRemove}
       removeLabel={computedRemoveLabel}
-      // The filter row's one chip shape: the row's height, a pill (`rounded-chip`), quiet type — set or unset.
+      // The filter row's one chip shape: the row's height, a pill (`rounded-capsule`), quiet type — set or unset.
       // An unset pinned facet is the same box, dashed and clear: an offer, not a value.
       className={cn(
-        "max-w-xs rounded-chip [&_[data-slot=chip-remove]]:rounded-capsule",
+        "max-w-xs rounded-capsule [&_[data-slot=chip-remove]]:rounded-capsule",
         unset &&
           "border border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent state-layer has-aria-expanded:border-transparent has-aria-expanded:bg-state-selected",
         className,
@@ -901,7 +901,7 @@ export type ListFacetProps<
   ListFacetOwnProps<Item>;
 
 /**
- * `ListFacet` — one filter on `SearchableSelect`, as a pill chip (`rounded-chip`) at the row's height. Unset,
+ * `ListFacet` — one filter on `SearchableSelect`, as a pill chip (`rounded-capsule`) at the row's height. Unset,
  * it is quiet and reads its label ("Status ▾"). Set, the same chip is tinted: "Status: Open", then
  * "Status: 2" from two values (the values on hover and ticked in the popover), still with its ▾ —
  * no ×: the dropdown clears it (untick the values, or its "Clear Status" option under the list).

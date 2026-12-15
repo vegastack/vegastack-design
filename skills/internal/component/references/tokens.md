@@ -122,8 +122,10 @@ AA-gated rather than eyeballed.
 ## Radius
 
 **A corner is a role, and the shape says what the thing is** (BRD-12, round 2 2026-11-19,
-`design.md` § Corners). Decide in order: a token or state (chip, badge, tag, count, reaction, filter
-chip and the filter row's + Filter / Clear, quick-filter toggle, switch) → pill (`rounded-chip`);
+`design.md` § Corners). Decide in order: a tag, badge or value chip in a form, panel or row (a Type,
+"Primary", a status or record chip) → `rounded-chip` (6px, amended 2026-12-15); a count or a
+standalone token (reaction, filter chip and the filter row's + Filter / Clear, quick-filter toggle,
+switch) → pill (`rounded-capsule`);
 the app frame or anything floating (the top bar, floating bars, controls over media) → `rounded-capsule
 capsule-scope`, its buttons circles; an action or input in the page → `rounded-control` (10px), or
 `rounded-segment` (8px) at the 24px compact tier (Button `xs`, `icon-xs`, inline cell editors); a row
@@ -133,7 +135,7 @@ band, edge to edge, hairline to hairline); inside anything → concentric, errin
 The roles: `rounded-control` (10px), `rounded-icon` (10px rounded square: icon-only buttons),
 `rounded-segment` (8px: a control nested in a control, 2px inset — tab triggers, Menubar items,
 buttons inside a field — and every 24px control), `rounded-capsule` (pill: the frame and what
-floats; a floating panel that wraps or holds a form is `rounded-card`), `rounded-chip` (pill),
+floats; a floating panel that wraps or holds a form is `rounded-card`), `rounded-chip` (6px: tags and values in forms, panels, rows),
 `rounded-inline` (6px: tokens in running text), `rounded-mark` (4px: highlights, the checkbox, chart
 swatches), `rounded-item` (10px: list rows, tooltips), `rounded-block` (12px: blocks in content,
 nested cards), `rounded-card` (16px), `rounded-bubble` (20px), `rounded-overlay` (24px),

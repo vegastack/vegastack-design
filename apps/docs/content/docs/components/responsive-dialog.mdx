@@ -60,6 +60,8 @@ form applies the next time it opens.
 
 - Owns: the switch between `Dialog` and a bottom `Sheet`, the handle and the safe-area footer.
 - Does not own: the dialog's content or its sizes (they are `Dialog`'s).
+- `FormDialog`, `FormDialogFields` and `FormDialogOptional` own a form's anatomy on top of it: the
+  `form` element, the width, the two-column grid, folded optional groups and the sticky footer.
 - Motion (MOT-16): the dialog form scales in on `duration-quick` with `ease-enter` and leaves on
   `duration-quick-exit` with `ease-exit`; the sheet form rises on `duration-layout` and drops on
   `duration-state-exit`. Exits are faster than entries; reduced motion keeps no movement.
@@ -80,11 +82,49 @@ form applies the next time it opens.
   file="components/preview/responsive-dialog.tsx"
 />
 
+### Form dialog
+
+A create or edit form is a `FormDialog`, the form's anatomy on this dialog: **`lg` wide** (672px),
+**two columns from 640px** (`FormDialogFields`; a name or an address line takes
+`className="sm:col-span-2"`), **one row per repeating value** (`MultiValueField`: value · kind ·
+Primary · ⋯), **optional groups folded** behind one quiet line until opened (`FormDialogOptional`,
+"+ Add address"), and a **sticky footer** with Cancel and the primary on the right. A common create
+needs no body scroll: whatever isn't needed to create the record belongs on the record page.
+
+```tsx
+<FormDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="New company"
+  onSubmit={create}
+>
+  <FormDialogFields>…Name (sm:col-span-2) · Type · Industry…</FormDialogFields>
+  <FormDialogOptional label="Add address" title="Address">
+    …
+  </FormDialogOptional>
+</FormDialog>
+```
+
+<ComponentPreview
+  name="responsiveDialogForm"
+  file="components/preview/responsive-dialog.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
   path="../../packages/ui/registry/ui/responsive-dialog.tsx"
   name="ResponsiveDialogProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/responsive-dialog.tsx"
+  name="FormDialogProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/responsive-dialog.tsx"
+  name="FormDialogOptionalProps"
 />
 
 `ResponsiveDialogContent` takes `DialogContent`'s props (`size`, `showCloseButton`, `closeLabel`).

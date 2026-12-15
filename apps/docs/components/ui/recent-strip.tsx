@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.166.1 sha256-b42N5b8jh/APthl2RuehElGlyO+mh5l8uwO7h9F3Q0k=
+// @vegastack recent-strip@0.166.1 sha256-YZapazCPTiBtStvUnw3retbM61MfaRh4HnGjtHfbcfI=
 
 "use client";
 
@@ -116,7 +116,7 @@ const STRIP_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
  * card's icon tile sits the same 8px from its edge on every side, so the title gets the rest.
  */
 const ITEM_SHAPE =
-  "flex max-w-48 min-w-0 items-center gap-1.5 rounded-chip border border-border bg-transparent px-3 @max-md/recent-strip:h-8 @md/recent-strip:w-56 @md/recent-strip:max-w-none @md/recent-strip:gap-2.5 @md/recent-strip:rounded-card @md/recent-strip:px-2 @md/recent-strip:py-2";
+  "flex max-w-48 min-w-0 items-center gap-1.5 rounded-capsule border border-border bg-transparent px-3 @max-md/recent-strip:h-8 @md/recent-strip:w-56 @md/recent-strip:max-w-none @md/recent-strip:gap-2.5 @md/recent-strip:rounded-card @md/recent-strip:px-2 @md/recent-strip:py-2";
 
 /**
  * `RecentStrip` — one row of the records a person opened last, to jump back in: a horizontal strip

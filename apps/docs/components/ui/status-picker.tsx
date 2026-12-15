@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-bWiAfHuje2tkv7/hLPYEnI4e/17+o8w9PI9h2Tpc3E8=
+// @vegastack status-picker@0.173.0 sha256-Nv/pNmPoGGhpUOxRxBzZiMO8N2yeY9rplmsCV1fRCRA=
 
 "use client";
 
@@ -36,7 +36,7 @@ import {
  *
  * A status always reads as its group's glyph in the option's hue followed by its name: never a
  * filled pill, never a coloured word on its own. `StatusChip` draws it, `plain` in a sentence or a
- * cell, `chip` on a quiet tonal capsule where it stands alone (a card, a header). `StatusPicker` is
+ * cell, `chip` on a quiet tonal chip (6px, `rounded-chip`) in a panel, a row or a header. `StatusPicker` is
  * that look opening the workspace's statuses: grouped under their group names in the order the
  * status-group model gives (the same groups `StatusGroupEditor` edits), searchable, keys 1–9 for
  * the first nine, a check on the current one, and a disabled row that says why. Its trigger is the
@@ -142,7 +142,7 @@ export const statusChipVariants = cva(
     variants: {
       variant: {
         plain: "",
-        chip: "rounded-capsule bg-muted",
+        chip: "rounded-chip bg-muted",
       },
       size: {
         sm: "gap-1 text-xs",
@@ -166,7 +166,7 @@ export interface StatusChipProps extends Omit<
   status: Pick<StatusOption, "group" | "semanticKey" | "hue" | "label">;
   /**
    * `plain` — the glyph and the name inline, for a sentence, a cell or a property value. `chip` —
-   * the same on a quiet tonal capsule (`muted`, no border), for a status that stands alone on a
+   * the same on a quiet tonal chip (`muted`, no border, `rounded-chip`), for a status shown on a
    * card or in a header. Neither fills with the status colour: the glyph carries it.
    * @default "plain"
    */

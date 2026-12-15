@@ -1,0 +1,90 @@
+---
+title: Section Header
+description: A section's title row in a page or a panel — the title, a count, and the action that creates into the section, right-aligned on the title's line.
+audience: public
+registry: section-header
+status: stable
+since: 0.174.0
+a11y: a real heading; the host section names itself with titleId
+preview: sectionHeader
+---
+
+## Install
+
+<InstallSteps name="section-header" />
+
+## Usage
+
+```tsx
+import { SectionHeader } from "@/components/ui/section-header";
+
+<section aria-labelledby="open-work">
+  <SectionHeader
+    titleId="open-work"
+    title="Open work"
+    count={tasks.length}
+    action={
+      <Button variant="ghost" size="sm">
+        <Plus />
+        New task
+      </Button>
+    }
+  />
+  {list}
+</section>;
+```
+
+A create-a-linked-thing action belongs to the section it creates into: "New task" in a contact's
+Open work, "Log activity" in its Activity. It is a ghost `Button size="sm"` at the end of the
+section's title row, centred on the title's line. The record's own verbs go in the page bar's ⋯,
+and its one primary (if its type has one) on the `RecordHeader` title row — see
+[Page layout › Where actions go](/docs/foundations/page-layout#where-actions-go).
+
+## Scope
+
+- Owns: the title row — the heading, the count in tabular figures, the action slot.
+- Does not own: the `section` element, folding or a frame. A side panel's folding sections are
+  `RecordAsideSection` and `RecordPanelSection`; an embedded block's header is `BlockHeader`.
+- Should replace: the hand-rolled title rows in `SheetSectionHeader`/`SheetSectionTitle` and
+  `DocumentLayoutSectionHeader`/`DocumentLayoutSectionTitle`, which draw the same row.
+
+## Examples
+
+### Record page sections
+
+<ComponentPreview
+  name="sectionHeader"
+  file="components/preview/section-header.tsx"
+/>
+
+### In a panel
+
+`size="sm"` is 14/500 for a side panel or a card; its action is usually an icon button.
+
+<ComponentPreview
+  name="sectionHeaderSmall"
+  file="components/preview/section-header.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/section-header.tsx"
+  name="SectionHeaderProps"
+/>
+
+## Accessibility
+
+- The title is a real heading (`h2`, or `h3` with `headingLevel`), so the section shows in the
+  page's heading outline; pass `titleId` and name the host `section` with `aria-labelledby`.
+- The count follows a real space, so the heading reads "Open work 2".
+- The action is an ordinary button after the heading in focus order.
+
+<StatesTested name="section-header" />
+
+## Do / Don't
+
+<DoDont
+  do="Put the action that creates into a section on that section's title row, as a ghost button."
+  dont="Float record actions above the title, or put a record's own verbs (Trash, Duplicate, Copy link) in a section header — they go in the page bar's ⋯."
+/>
