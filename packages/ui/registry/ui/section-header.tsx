@@ -1,4 +1,4 @@
-// @vegastack section-header@0.166.1 sha256-QSN5y5DsaVl4YK+0SOzWvuXQGRFqGdWn2PMKeCjyMow=
+// @vegastack section-header@0.166.1 sha256-qEZk5UEBA//NzBZ6DbBvAd2fbig43+7ljeLwdgi2tps=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -115,7 +115,9 @@ export function SectionHeader({
       {action ? (
         <div
           data-slot="section-header-action"
-          className="flex shrink-0 items-center gap-1"
+          // Optical alignment: a ghost button last at the edge is pulled out by its own inline
+          // padding (10px), so its label, not its invisible box, ends on the content's edge.
+          className="flex shrink-0 items-center gap-1 [&>[data-variant=ghost]:last-child]:-me-2.5"
         >
           {action}
         </div>
