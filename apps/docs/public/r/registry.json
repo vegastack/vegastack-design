@@ -261,7 +261,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.166.1",
-        "integrity": "sha256-LjWL6jqcktQki8QupbkkUEMcCHqlFwDHSxeOmCnIWR4="
+        "integrity": "sha256-XAU0Vdz1EGd8oKLx4JjFFLQxWKCTRf9pG7a+BTl5+FM="
       }
     },
     {
@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-QrjbmHGh2q+X2+sdbtGKn2wz0dTtmYWNKz8kFIk/OUo="
+        "integrity": "sha256-nMaD1Jta3MBK2Ae0nd9JOpmFaiDTuKg/iGnmbhM1vdc="
       }
     },
     {
@@ -17311,7 +17311,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-ECJNU8bsffEBs6Pf2+RC2+Ln5l839aA+APH3emf17RM="
+        "integrity": "sha256-dn1o8WOVqMjt7hpj6AQOTz5Y6oJhOUiS+Ng1H7IjW3A="
       }
     },
     {
@@ -17518,7 +17518,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.166.1",
-        "integrity": "sha256-SZMdXcDsLaz56yis44UiRvHc05itSAjJiq8onAHIk64="
+        "integrity": "sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw="
       }
     },
     {
@@ -17614,7 +17614,7 @@
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-5sN53ZiMUJWt81Ap1tzqd0EpoAkFxJo5WpofFxFz9Pk="
+        "integrity": "sha256-s6DIbxBLDyqtAMzfAd6TzX9JYbZijzgEG5QJ03srzSU="
       }
     },
     {
@@ -17882,7 +17882,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-sTOxRsMpRl9BRMcCcbxuqEEdfoIjJSrANJY11c+Tw3U="
+        "integrity": "sha256-bYqvZQYrmMnsfjuFfmvAkwf5rnvukKxUnkB0jqK9nPI="
       }
     },
     {
@@ -18170,7 +18170,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.173.0",
-        "integrity": "sha256-6zPGQeLtjIE48MAeuep1BLng2SmRzcfJebmOlcNu2f4="
+        "integrity": "sha256-T89c9Oa92f1mBJc12FRguE/zlL4fHyhAzbOBYsMAzcE="
       }
     },
     {
@@ -18404,7 +18404,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-skPYVMsG6bpuyAeK06t+AfHvx5SjDovDZUIRtLH3Ebo="
+        "integrity": "sha256-B02IlH6WQPzA2hlFEzIYHnDMwPYtfqOJtwfU11XmRFk="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -18442,7 +18442,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-3vJVwZWw49jg7nzQ0AeOEaf7FIP4Z4fnFqpRwiRoaMs="
+        "integrity": "sha256-/2DE2Sq+I77g8ig50zEgW+j/h+VFRw998Q2yBrK6T2E="
       }
     },
     {
@@ -18842,7 +18842,7 @@
         "whenToUse": "An agent's face on its own: a face picker, an agent's header, an onboarding moment. Avatars in rows and stacks use PersonAvatar, which draws it.",
         "whenNotToUse": "A person, team or workspace (PersonAvatar); a loader (Spinner, TextSpinner).",
         "version": "0.166.1",
-        "integrity": "sha256-1GygzOiDvRHtY+k+CaS1PDGhFpgcUg3PUXjk1C+zvt4="
+        "integrity": "sha256-xpuH7Ro2xgZjj7zZjrlCVKNRWH/MgYJeT4Vaa/6Lfco="
       }
     },
     {
@@ -18875,7 +18875,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-0h803tStVXF2MMdUc30s1Q9pJY8DJt//8era9PtI6uU="
+        "integrity": "sha256-fFDr4+KizuCFWWMuwJDg9ZOlfct33oLP+KwsEmoH3No="
       }
     },
     {
@@ -19509,7 +19509,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-QkyAfIhiM6ESPRwGl+qjKn6kKmxL9RqK6mLko3pmQuY="
+        "integrity": "sha256-hI9faeGEK/+wDCZ1nCpyPeho6VbLOf4Buu2Aa7U8e6g="
       }
     },
     {
@@ -21122,7 +21122,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-v01z/LsbbQK+2zPejtx6q4YQkLnstDTMO2xn1ZWRdbk="
+        "integrity": "sha256-P9g1ETGCBWdNezDbxVXgmpdJ5yOsBlWdpeAJSHDQlGM="
       }
     },
     {
@@ -22435,7 +22435,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-bvv4sVL4qygjmOlGFoPGK/aPXnKvfS1pHsp2QKD8hx8="
+        "integrity": "sha256-1P2yQOmLR9iO37SSjEn32ZKv/U5au7LDKYvY5E2rDXY="
       }
     },
     {
@@ -23303,7 +23303,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.168.0",
-        "integrity": "sha256-iHblmnFJRsAVnOdeDxslmw3AmWHGl7guLxT5ar5kVlY="
+        "integrity": "sha256-R2Q0p2z4BGFyEG93R9nvnLhgCqo363FM//AvjrhegOI="
       }
     },
     {
@@ -27206,7 +27206,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-o/J7YhvFwKf5afMz90aFV9eVML+l4EeIaVN+Fmig0p8="
+        "integrity": "sha256-yisdNXCV+YaBAK8A7EC4vhWT9kiDHKJpk2rzYW+8dnY="
       }
     },
     {

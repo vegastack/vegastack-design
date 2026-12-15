@@ -1,4 +1,4 @@
-// @vegastack menubar@0.166.1 sha256-5sN53ZiMUJWt81Ap1tzqd0EpoAkFxJo5WpofFxFz9Pk=
+// @vegastack menubar@0.166.1 sha256-s6DIbxBLDyqtAMzfAd6TzX9JYbZijzgEG5QJ03srzSU=
 
 "use client";
 
@@ -139,7 +139,7 @@ function MenubarCheckboxItem({
         checked={checked}
         {...props}
       >
-        <span className="pointer-events-none absolute start-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
+        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
           <MenuPrimitive.CheckboxItemIndicator>
             <CheckIcon />
           </MenuPrimitive.CheckboxItemIndicator>
@@ -177,7 +177,7 @@ function MenubarRadioItem({
         )}
         {...props}
       >
-        <span className="pointer-events-none absolute start-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
+        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
           <MenuPrimitive.RadioItemIndicator>
             <CheckIcon />
           </MenuPrimitive.RadioItemIndicator>

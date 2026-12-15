@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-QkyAfIhiM6ESPRwGl+qjKn6kKmxL9RqK6mLko3pmQuY=
+// @vegastack preview-card@0.173.0 sha256-hI9faeGEK/+wDCZ1nCpyPeho6VbLOf4Buu2Aa7U8e6g=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -110,7 +110,11 @@ export function MiniThread({
               key={index}
               data-slot="mini-thread-step"
               data-state={stepState}
-              className="flex min-w-0 items-center gap-1.5 ps-6 font-pixel text-muted-foreground"
+              className={cn(
+                "flex min-w-0 items-center gap-1.5 ps-6 text-muted-foreground",
+                // Geist Pixel is the live step's voice only; a settled step reads in Geist Sans.
+                stepState === "running" && "font-pixel",
+              )}
             >
               {stepState === "done" ? (
                 <CheckIcon className="size-3 shrink-0 text-check" />

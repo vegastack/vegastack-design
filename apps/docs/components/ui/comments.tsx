@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-QrjbmHGh2q+X2+sdbtGKn2wz0dTtmYWNKz8kFIk/OUo=
+// @vegastack comments@0.166.1 sha256-nMaD1Jta3MBK2Ae0nd9JOpmFaiDTuKg/iGnmbhM1vdc=
 
 "use client";
 
@@ -46,6 +46,7 @@ import {
   type MarkdownViewProps,
 } from "@/components/ui/markdown-view";
 import {
+  AgentFaceStateProvider,
   PersonAvatar,
   PersonBadge,
   type Person,
@@ -1872,7 +1873,11 @@ export function CommentComposer({
 
 /** Props for `CommentWorkingRow`. */
 export interface CommentWorkingRowProps extends React.ComponentPropsWithRef<"div"> {
-  /** Who is answering: their avatar, `size="xs"` so the text lines up with the comments'. @default undefined */
+  /**
+   * Who is answering: their avatar, `size="xs"` so the text lines up with the comments'. An agent's
+   * face shows the row's state (working: its presence dot; error: couldn't finish) unless the
+   * avatar passes its own `faceState`. @default undefined
+   */
   avatar?: React.ReactNode;
   /**
    * `working` — a spinner after the text. `error` — it couldn't finish: an alert icon, and the text
@@ -1936,7 +1941,13 @@ export function CommentWorkingRow({
       {...props}
     >
       {avatar ? (
-        <span className="inline-flex h-6 shrink-0 items-center">{avatar}</span>
+        <span className="inline-flex h-6 shrink-0 items-center">
+          <AgentFaceStateProvider
+            state={status === "error" ? "failed" : "working"}
+          >
+            {avatar}
+          </AgentFaceStateProvider>
+        </span>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-2 gap-y-1">
         <span className="min-h-6 min-w-0 flex-1 basis-40 py-0.5 wrap-anywhere">

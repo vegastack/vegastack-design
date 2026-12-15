@@ -174,7 +174,6 @@ export function previewCard(): ReactNode {
           title="Scout"
           description="Finds what is overdue and chases it"
           href="#scout"
-          live
           preview={
             <MiniThread
               agent={{ name: "Scout" }}
@@ -260,15 +259,20 @@ export function previewCardFeatured(): ReactNode {
   );
 }
 
-/** Personality: serif for a Library document only (R3); presence beside the title for agents at work. */
+/**
+ * Personality: serif for a Library document only (R3). One presence mark per card: `live` beside
+ * the title when the preview has no face (an agent editing a document), else the working faces.
+ */
 export function previewCardAccents(): ReactNode {
   return (
     <Wrapper className="block bg-background p-4 sm:p-6">
       <PreviewCardGrid columns={3}>
         <PreviewCard
           accent="serif"
+          live
+          liveLabel="Pixel is editing"
           title="Fixture care guide"
-          description="Library · edited 2h ago"
+          description="Library · Pixel is editing"
           href="#fixture-care"
           preview={
             <MiniDoc
@@ -279,8 +283,6 @@ export function previewCardAccents(): ReactNode {
           }
         />
         <PreviewCard
-          live
-          liveLabel="3 agents working"
           title="Agents at work"
           description="Ledger, Scout and Pixel"
           href="#agents"
