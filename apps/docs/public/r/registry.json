@@ -21081,7 +21081,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge"
+        "@vegastack/status-picker"
       ],
       "files": [
         {
@@ -21094,7 +21094,7 @@
         "whenToUse": "A request's status in a row, a header or a card.",
         "whenNotToUse": "A task's workflow status (StatusIcon), or any other record's tag (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-l09s1Jci+fERmFEEnPxE9aLFmNfa49ZMBExgfhuqbAw="
+        "integrity": "sha256-lKGzQj+v3khfNXtSq9e9iM9PTTm50S3dwxR3ktPWwYY="
       }
     },
     {

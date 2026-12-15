@@ -2176,6 +2176,12 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
   targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
   `design-lint`'s `no-surface-ring` keeps the ring from returning.
+- **Settings and designed cards** (BRD-14, API-50, polish L12) — `SettingsSection` groups
+  `SettingsRow`s in a borderless `SettingsCard` (the tonal card; rows part by space, no dividers),
+  720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·
+  one line · a living preview drawn with real data in the mini parts — `MiniCalendar`, `MiniList`,
+  `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute`, `MiniFaces` — · one action) in a
+  `PreviewCardGrid`, never a list of fields; hover lifts its tone one step.
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
   what something is before any label: a circle is a person, a rounded square a team or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all

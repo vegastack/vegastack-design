@@ -17388,7 +17388,7 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/badge"],
+      "registryDependencies": ["@vegastack/status-picker"],
       "files": [
         {
           "path": "packages/ui/registry/ui/request-status-chip.tsx",

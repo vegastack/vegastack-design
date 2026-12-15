@@ -34,6 +34,17 @@ test("every state has its words and a tone that follows the state", async () => 
     "Cancelled",
   ]);
   expect(chips.map((chip) => chip.dataset.state)).toEqual(STATES);
+  // The glyph follows the lifecycle: never a filled pill (API-50).
+  expect(chips.map((chip) => chip.dataset.group)).toEqual([
+    "backlog",
+    "unstarted",
+    "started",
+    "started",
+    "completed",
+    "lost",
+    "completed",
+    "canceled",
+  ]);
   await expectNoA11yViolations(screen.container);
 });
 
@@ -53,5 +64,5 @@ test("a label renames the words but never the tone; sm is the dense size", async
   );
   expect(renamed!.textContent).toBe("Awaiting receipt");
   expect(renamed!.dataset.size).toBe("sm");
-  expect(renamed!.dataset.variant).toBe(plain!.dataset.variant);
+  expect(renamed!.dataset.group).toBe(plain!.dataset.group);
 });

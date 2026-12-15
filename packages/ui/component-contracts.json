@@ -46835,7 +46835,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/request-status-chip",
-      "registryDependencies": ["@vegastack/badge"],
+      "registryDependencies": ["@vegastack/status-picker"],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
         "@vegastack/design@^0.41.0"
@@ -46853,10 +46853,6 @@
       "dataAttributes": {
         "RequestStatusChip": {
           "attributes": [
-            {
-              "name": "data-size",
-              "values": []
-            },
             {
               "name": "data-slot",
               "values": ["request-status-chip"]
