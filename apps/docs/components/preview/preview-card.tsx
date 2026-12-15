@@ -336,6 +336,7 @@ export function previewCardCharts(): ReactNode {
           preview={
             <MiniChart
               type="bars"
+              metric="deals-won"
               data={[3, 5, 4, 6, 5, 8]}
               headline="8"
               caption="in December"

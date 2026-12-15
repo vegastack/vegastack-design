@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-EGYSB2IQqeLgMFwqQf7KrQfkCHHyh5a5DB0yyCCEHcg=
+// @vegastack responsive-dialog@0.166.1 sha256-Nw0M+KpsKGRLILeMQd9cq6fN3X7yvAZsypMNlHqELEE=
 
 "use client";
 
@@ -310,7 +310,7 @@ export function ResponsiveDialogFooter({
  *
  *   Title                                        ×
  *   [Name ─────────────] [Type ──────]          two columns from 640px (`FormDialogFields`)
- *   [domain ──────] [Work ▾] [Primary] [⋯]      one row per repeating value (`MultiValueField`)
+ *   [domain ──── Work ▾ · Primary] [⋯]           one row per repeating value (`MultiValueField`)
  *   + Add address                               optional groups folded (`FormDialogOptional`)
  *   ───────────────────────────── Cancel  Create   a sticky footer, the primary on the right
  *

@@ -16,9 +16,9 @@ import {
 // knows the stock radius scale, so without this `cn("rounded-item", "rounded-card")` kept BOTH and
 // the role that sorts later in the stylesheet won regardless of order. Teaching its `radius` theme
 // the role names makes a later role replace an earlier one, like any other conflicting utility.
-// TYP-21 (ours, Regent operator 2026-11-18, amended 2026-12-12): `text-page-title`, `text-opening`
-// and `text-quote` are the three named font-size steps. Untaught, tailwind-merge reads each as a text
-// COLOUR, so `cn("text-page-title", "text-foreground")` dropped the size; taught, they conflict only
+// TYP-21 (ours, Regent operator 2026-11-18): `text-page-title` is the one named font-size step
+// (the serif `text-opening` and `text-quote` retired with R3, 2026-12-15). Untaught, tailwind-merge
+// reads it as a text COLOUR, so `cn("text-page-title", "text-foreground")` dropped the size; taught, it conflicts only
 // with other font sizes, as `text-2xl` does.
 const CORNER_ROLES = [
   "control",
@@ -39,7 +39,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
-      text: ["page-title", "opening", "quote"],
+      text: ["page-title"],
     },
   },
 });

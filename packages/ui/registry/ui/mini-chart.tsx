@@ -1,7 +1,8 @@
-// @vegastack preview-card@0.173.0 sha256-5hMgHk5Qgh6Nlb96E6Z5JLX8odkX4ZKsmGQLWRfPGmc=
+// @vegastack preview-card@0.173.0 sha256-8CDmD31j3h5MhKLHHsRlqETVOHgri1P1PNQbNUg6pL4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { metricSlot } from "@/lib/chart-tones";
 
 /* ------------------------------------------------------------------------------------------------
  * MiniChart — a stat drawn small for a PreviewCard (L12): a headline number over a sparkline, a
@@ -30,11 +31,29 @@ export interface MiniChartProps extends Omit<
    * @default "default"
    */
   tone?: "default" | "accent" | "positive" | "negative";
+  /**
+   * The metric's stable key ("revenue", "runs"): with `tone="default"` the drawing takes the
+   * metric's identity hue (R8), the same as its tiles and charts everywhere.
+   * @default undefined
+   */
+  metric?: string;
   /** `bars`: draw the last bar solid and the rest faint (this period against the last ones). @default true */
   highlightLast?: boolean;
   /** What a screen reader hears ("Revenue up 12% this week"). Without it the preview is decorative. @default undefined */
   label?: string;
 }
+
+/** A metric's identity ink, per palette slot (static classes). */
+const METRIC_INK = [
+  "text-chart-1",
+  "text-chart-2",
+  "text-chart-3",
+  "text-chart-4",
+  "text-chart-5",
+  "text-chart-6",
+  "text-chart-7",
+  "text-chart-8",
+] as const;
 
 const TONE = {
   default: "text-foreground",
@@ -102,6 +121,7 @@ export function MiniChart({
   headline,
   caption,
   tone = "default",
+  metric,
   highlightLast = true,
   label,
   className,
@@ -109,6 +129,10 @@ export function MiniChart({
   ...props
 }: MiniChartProps) {
   const share = Math.max(0, Math.min(1, value));
+  const ink =
+    tone === "default" && metric
+      ? METRIC_INK[metricSlot(metric) - 1]
+      : TONE[tone];
   const words =
     headline != null || caption != null ? (
       <div
@@ -204,7 +228,7 @@ export function MiniChart({
         type === "ring"
           ? "flex-row-reverse items-center justify-end gap-4 p-4"
           : "flex-col gap-3 p-4",
-        TONE[tone],
+        ink,
         className,
       )}
       {...props}

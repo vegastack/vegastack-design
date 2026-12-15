@@ -1,11 +1,10 @@
-// @vegastack multi-value-field@0.166.1 sha256-vpSwUnPB0K3VRULQyTzKblSZ6pUzI/GXhkzyPge+03U=
+// @vegastack multi-value-field@0.166.1 sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { Ellipsis, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Ellipsis, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { InputGroupAddon, InputGroupText } from "@/components/ui/input-group";
 import {
   Select,
   SelectContent,
@@ -24,9 +24,10 @@ import {
 /* ---
 `MultiValueField` holds several values of one kind — a contact's phones, emails, a company's
 domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
-kind (Mobile, Work…) · a quiet "Primary" tag on the primary row (a state, not a control; a single
-value is primary implicitly and shows none) · one ⋯ menu with Make primary and Remove; only in a field narrower than 20rem does the
-value take its own line. "Add phone" adds a row. With no values one empty row is there, ready for
+kind (Mobile, Work…) and the primary state INSIDE the input's end, like the phone field's country
+(R11): a compact select, "Mobile · Primary" on the primary row; with no kinds, a quiet "Primary"
+there. Primary is a state, not a control, and a single value is primary implicitly and shows none.
+Then one ⋯ menu with Make primary and Remove. "Add phone" adds a row. With no values one empty row is there, ready for
 typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
 
@@ -63,8 +64,12 @@ const LABELS: MultiValueFieldLabels = {
 export interface MultiValueFieldProps<T extends MultiValueItem> {
   /** The values, in the host's order; the primary is drawn first. */
   items: readonly T[];
-  /** The input (or display) for one value. */
-  renderValue: (item: T) => React.ReactNode;
+  /**
+   * The input for one value. `end` is the row's kind and primary state, to put inside the input at
+   * its end (`PhoneInput`, `EmailInput` and `DomainInput` take it as their `end` prop); `null` when
+   * the row shows neither.
+   */
+  renderValue: (item: T, end: React.ReactNode) => React.ReactNode;
   /** A label select on each row (Mobile, Work, Home, WhatsApp). @default undefined — no labels */
   labelOptions?: readonly { value: string; label: string }[];
   /** Called when a row's label changes. @default undefined */
@@ -132,6 +137,66 @@ export function MultiValueField<T extends MultiValueItem>({
   }, [none, disabled]);
   const rows = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
   const several = rows.length > 1;
+  // R11: the kind and the primary state live inside the input's end, in one compact control.
+  const kindOf = (item: T): React.ReactNode => {
+    const primary =
+      several && item.primary ? (
+        <span
+          data-slot="multi-value-field-primary"
+          className="inline-flex items-center gap-1 text-muted-foreground"
+        >
+          {/* In a narrow field the word gives way to a star, so the value keeps its room. */}
+          <span className="@max-sm/multi-value-field:sr-only">
+            {labelOptions ? `· ${labels.primary}` : labels.primary}
+          </span>
+          <Star
+            aria-hidden
+            className="hidden size-3 fill-current @max-sm/multi-value-field:inline"
+          />
+        </span>
+      ) : null;
+    if (!labelOptions)
+      return primary ? (
+        <InputGroupAddon align="inline-end">
+          <InputGroupText className="font-normal">{primary}</InputGroupText>
+        </InputGroupAddon>
+      ) : null;
+    const current = labelOptions.find((o) => o.value === item.label);
+    return (
+      <InputGroupAddon align="inline-end">
+        <Select
+          items={labelOptions}
+          value={item.label ?? null}
+          disabled={disabled}
+          onValueChange={(next) => {
+            if (typeof next === "string") onLabelChange?.(item.id, next);
+          }}
+        >
+          <SelectTrigger
+            variant="ghost"
+            aria-label={
+              several && item.primary
+                ? `${labels.label}: ${current?.label ?? ""}, ${labels.primary}`
+                : labels.label
+            }
+            data-slot="multi-value-field-label"
+            // The phone field's in-input button (InputGroupButton xs): 24px, segment corners.
+            className="h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <SelectValue />
+            {primary}
+          </SelectTrigger>
+          <SelectContent align="end">
+            {labelOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </InputGroupAddon>
+    );
+  };
   return (
     <div
       data-slot="multi-value-field"
@@ -146,60 +211,16 @@ export function MultiValueField<T extends MultiValueItem>({
           key={item.id}
           data-slot="multi-value-field-row"
           data-primary={item.primary || undefined}
-          // One row per value: value · kind · Primary · ⋯ (polish Sales feedback). Only in a field
-          // narrower than 20rem does the value take its own line, the rest under it.
-          className="flex min-w-0 items-start gap-2 @max-xs/multi-value-field:flex-wrap"
+          // One row per value: the input (kind and Primary inside its end, R11) · ⋯.
+          className="flex min-w-0 items-start gap-1"
         >
           {/* Disabled: a disabled fieldset makes every input inside it read-only. */}
           <fieldset
             disabled={disabled}
-            className="m-0 min-w-0 flex-1 border-0 p-0 @max-xs/multi-value-field:basis-full"
+            className="m-0 min-w-0 flex-1 border-0 p-0"
           >
-            {renderValue(item)}
+            {renderValue(item, kindOf(item))}
           </fieldset>
-          {labelOptions ? (
-            <Select
-              items={labelOptions}
-              value={item.label ?? null}
-              disabled={disabled}
-              onValueChange={(next) => {
-                if (typeof next === "string") onLabelChange?.(item.id, next);
-              }}
-            >
-              <SelectTrigger
-                aria-label={labels.label}
-                data-slot="multi-value-field-label"
-                className="w-24 shrink-0"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {labelOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : null}
-          {/* Primary is a state, not a control: a quiet tag on the primary row, in a slot every row
-              keeps so the ⋯ column lines up. One value is primary implicitly: no tag, no slot. */}
-          {several ? (
-            <span
-              data-slot="multi-value-field-primary-slot"
-              className="flex h-8 w-16 shrink-0 items-center"
-            >
-              {item.primary ? (
-                <Badge
-                  variant="outline"
-                  data-slot="multi-value-field-primary"
-                  className="font-normal text-muted-foreground"
-                >
-                  {labels.primary}
-                </Badge>
-              ) : null}
-            </span>
-          ) : null}
           {disabled ? null : (
             <DropdownMenu>
               <DropdownMenuTrigger

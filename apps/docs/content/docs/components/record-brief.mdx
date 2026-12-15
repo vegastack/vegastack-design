@@ -1,6 +1,6 @@
 ---
 title: Record Brief
-description: A record's AI brief — two serif sentences on where things stand and what is next, with sources, two suggested actions and Undo for an agent's change.
+description: A record's AI brief — two sentences in body text on where things stand and what is next, with sources, two suggested actions and Undo for an agent's change.
 audience: public
 registry: record-brief
 status: stable
@@ -42,7 +42,8 @@ import { RecordBrief } from "@/components/ui/record-brief";
 ```
 
 Every record answers one question first: where do we stand and what next (L20). The brief is that
-answer: two calm sentences in Geist Serif, written by the record's agent from its activity, at the
+answer: two calm sentences in Geist Sans at body size and the normal ink (R3: AI text reads as
+ordinary text, never serif), written by the record's agent from its activity, at the
 top of the Overview. It streams in word by word on its first generation and is still on every
 revisit. Under it sit "Updated 2h ago" with regenerate, at most two suggested next actions, and,
 when an agent has just changed the record, one quiet line with Undo. Its sources wait behind the

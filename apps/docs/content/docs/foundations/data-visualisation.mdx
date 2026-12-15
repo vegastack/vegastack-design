@@ -35,9 +35,14 @@ Never two y-axes. One chart shows one unit: cost and counts are two charts.
 - **Outcomes** take their status tone everywhere (`OUTCOME_TONES`): Finished `success`, Failed
   `danger` (drawn in `--destructive`), Stopped `warning`, Needs approval `info`, No activity
   `neutral`.
-- **One measure keeps one hue** in tiles and charts alike: tokens `chart-1`, cost `chart-2`. A spec
-  series names it with `tone: "tokens"` or `tone: "cost"`, so a one-series cost chart is drawn in
-  cost's hue.
+- **Every metric has its own hue, the same everywhere** (R8, operator 15-12-2026: "each analytics
+  metric has its own categorical colour from the chart palette, stable across the app").
+  `metricTone(key)` in **chart-tones** hashes the metric's stable key ("revenue", "runs",
+  "open-deals") onto the six calm hues, so a `KpiCard metric="revenue"`, its sparkline, a
+  `MiniChart metric="revenue"` and a chart series on the `revenue` column are one colour on every
+  page. Known measures keep their fixed hue (tokens `chart-1`, cost `chart-2`); two measures of one
+  chart that land on one hue are split by the chart, so a legend never repeats a colour. The reds
+  (`chart-5`, `chart-6`) are never a metric's hue. Text, deltas and controls stay in ink.
 - **The previous period** is a dashed line in `--chart-muted`, never a hue.
 - **A value with no basis** is `--chart-unknown`, never drawn as zero.
 - **ChartSpec heatmaps and cohort grids** step through `--chart-seq-1…7`; zero is the empty cell,

@@ -1,4 +1,4 @@
-// @vegastack phone-input@0.166.1 sha256-pHuJkrlBsX/6U25tH4oJ5dc1V30pLrVgdzGpFWKiQns=
+// @vegastack phone-input@0.166.1 sha256-vFV+JX1zjJqFTC7EelaQrqA9yTfN2uujw0CKwXCv1k0=
 
 "use client";
 
@@ -117,6 +117,11 @@ export interface PhoneInputProps {
   autoFocus?: boolean;
   /** @default undefined */
   placeholder?: string;
+  /**
+   * Content inside the field at its end, as an `InputGroupAddon align="inline-end"` (a
+   * `MultiValueField` row's kind and primary state). @default undefined
+   */
+  end?: React.ReactNode;
   /** Extra classes for the root. @default undefined */
   className?: string;
 }
@@ -145,6 +150,7 @@ export function PhoneInput({
   "aria-invalid": ariaInvalid = false,
   autoFocus,
   placeholder,
+  end,
   className,
 }: PhoneInputProps) {
   const labels = { ...LABELS, ...labelsProp };
@@ -291,6 +297,7 @@ export function PhoneInput({
               commit();
           }}
         />
+        {end}
       </InputGroup>
       {message ? (
         <p id={messageId} className="text-xs text-destructive-text">

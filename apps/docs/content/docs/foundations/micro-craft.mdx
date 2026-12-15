@@ -33,7 +33,8 @@ it against this list (L25). A defect class found twice becomes a guard.
 10. A control does what its label says: Share opens sharing, "Copy link" copies.
 11. **Colour means something**: red is bad or destructive, green good, no change neutral. A
     direction is not a judgement unless the metric has a known good direction.
-12. One colour per data series meaning; sparklines and charts colour by meaning, not by tile.
+12. Each metric has its own categorical hue (R8, `metricTone`), the same in every tile, sparkline and
+    chart across the app; a delta's colour comes only from its good direction, and text stays ink.
 13. One rule for stamps: every tile of a kind says "as of" or "updated" the same way.
 14. A state indicator encodes the state correctly: a status icon's fill by its place in its group,
     progress, health, presence.

@@ -1,10 +1,11 @@
-// @vegastack email-input@0.166.1 sha256-XyrawS9xIIIWvVYd46LL/pSvfww6VdlnRyJkDp2SfJQ=
+// @vegastack email-input@0.166.1 sha256-1HIA4IBFoJt3qPoCFKR6vGd2qM4HGlnH2DtSLSDpHIk=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import {
   CONTACT_VALUE_MESSAGES,
   normaliseEmail,
@@ -38,6 +39,11 @@ export interface EmailInputProps extends Omit<
    * @default undefined
    */
   error?: string | null;
+  /**
+   * Content inside the field at its end, as an `InputGroupAddon align="inline-end"` (a
+   * `MultiValueField` row's kind and primary state). @default undefined
+   */
+  end?: React.ReactNode;
 }
 
 /**
@@ -51,6 +57,7 @@ export function EmailInput({
   onChange,
   onCommit,
   error,
+  end,
   className,
   onKeyDown,
   "aria-describedby": describedBy,
@@ -69,6 +76,16 @@ export function EmailInput({
     onCommit?.(result);
   };
   const message = error === undefined ? refusal : error;
+  const Control = end ? InputGroupInput : Input;
+  const wrap = (control: React.ReactNode) =>
+    end ? (
+      <InputGroup>
+        {control}
+        {end}
+      </InputGroup>
+    ) : (
+      control
+    );
   const invalid =
     Boolean(ariaInvalid) || Boolean(error) || refusal != null || undefined;
   return (
@@ -76,27 +93,31 @@ export function EmailInput({
       data-slot="email-input"
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >
-      <Input
-        type="email"
-        autoComplete="email"
-        {...props}
-        value={value}
-        aria-invalid={invalid}
-        aria-describedby={
-          [describedBy, message ? messageId : undefined]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
-        onChange={(event) => {
-          setRefusal(null);
-          onChange(event.target.value);
-        }}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.key === "Enter" && !event.nativeEvent.isComposing) commit();
-        }}
-      />
+      {/* With `end` (a MultiValueField row's kind, R11) the field is an InputGroup with it inside. */}
+      {wrap(
+        <Control
+          type="email"
+          autoComplete="email"
+          {...props}
+          value={value}
+          aria-invalid={invalid}
+          aria-describedby={
+            [describedBy, message ? messageId : undefined]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          onChange={(event) => {
+            setRefusal(null);
+            onChange(event.target.value);
+          }}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (event.key === "Enter" && !event.nativeEvent.isComposing)
+              commit();
+          }}
+        />,
+      )}
       {message ? (
         <p id={messageId} className="text-xs text-destructive-text">
           {message}

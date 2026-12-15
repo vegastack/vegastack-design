@@ -2245,20 +2245,6 @@
   }
 }
 
-/* ---------------------------------------------------------------------------------------------
- * TYP-21 (amended 2026-12-12): the two serif steps carry the serif family themselves, so neither
- * can be worn in sans. Size, leading, tracking and weight come from `--text-opening` and
- * `--text-quote` in the theme; this adds only the family.
- * ------------------------------------------------------------------------------------------- */
-
-@utility text-opening {
-  font-family: var(--font-family-serif);
-}
-
-@utility text-quote {
-  font-family: var(--font-family-serif);
-}
-
 /* COL-28: the Check-in card's soft gradient, light and dark from the `check-in-*` stops. Only the
  * Check-in card on Home wears it. */
 @utility bg-check-in {
@@ -2332,23 +2318,15 @@
 /* ---------------------------------------------------------------------------------------------
  * TYP-22 (ours, Regent operator 2026-12-15, polish program L3): type roles beyond the T1 ramp.
  *
- *   text-hero       Geist Serif 28/34 — a tier-1 empty state's headline, a creation or onboarding
- *                   hero, a brief's heading (24/30 under 640px, set by the part with stock sizes)
  *   text-reading-title  Geist Serif 32/40 — a Library page's title in its reading view, a report
  *   prose-reading   Geist Sans 16/1.65 in the 720px measure — long-form reading, never UI text
  *   font-pixel      Geist Pixel — agents working and thinking, dot-matrix marks, streaming stand-ins
  *
- * Serif is never a control, nav item, table, tab, badge or setting. `text-opening` and
- * `text-quote` (TYP-21) stay Home's own two steps.
+ * Amended 2026-12-15 (Regent operator, polish Amendment 5 R3): Geist Serif is for Library documents
+ * only — a page's title and its reading view. AI text, greetings and empty states are Geist Sans;
+ * `text-hero`, `text-opening` and `text-quote` are retired. Serif is never a control, nav item,
+ * table, tab, badge or setting.
  * ------------------------------------------------------------------------------------------- */
-@utility text-hero {
-  font-family: var(--font-family-serif);
-  font-size: 1.75rem;
-  line-height: 2.125rem;
-  letter-spacing: -0.02em;
-  font-weight: 400;
-}
-
 @utility text-reading-title {
   font-family: var(--font-family-serif);
   font-size: 2rem;

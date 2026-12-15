@@ -259,8 +259,9 @@ export function responsiveDialogForm(): ReactNode {
             {...domains}
             itemLabel={(item) => item.value || "new domain"}
             addLabel="Add domain"
-            renderValue={(item) => (
+            renderValue={(item, end) => (
               <DomainInput
+                end={end}
                 aria-label="Domain"
                 value={item.value}
                 onChange={(value) => domains.edit(item.id, value)}
@@ -275,8 +276,9 @@ export function responsiveDialogForm(): ReactNode {
             labelOptions={PHONE_KINDS}
             itemLabel={(item) => item.value.text || "new phone"}
             addLabel="Add phone"
-            renderValue={(item) => (
+            renderValue={(item, end) => (
               <PhoneInput
+                end={end}
                 value={item.value}
                 onChange={(value) => phones.edit(item.id, value)}
                 defaultCountry="IN"

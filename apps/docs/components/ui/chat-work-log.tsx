@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-WptIz9/flPYZLlZxAobdhCPlKBjyqEcYzWBAP/sXEvA=
+// @vegastack chat-work-log@0.166.1 sha256-JxqzZPNw/txb1Fn/sQZNBCRvBvapKBn8dH+HxNCxxSM=
 
 "use client";
 
@@ -339,7 +339,7 @@ function LiveLine({
     <>
       <span
         data-slot="live-line-words"
-        className="min-w-0 truncate font-pixel text-presence-text"
+        className="min-w-0 truncate font-pixel text-muted-foreground"
       >
         {words}
       </span>
@@ -364,8 +364,8 @@ function LiveLine({
       data-stuck={isStuck ? "" : undefined}
       className={cn("relative flex min-w-0 flex-col", className)}
     >
-      {/* Agent presence (COL-32): the working state is the one warm note in the turn. The bolt
-          hangs in the 16px icon column of the gutter, the same column as the steps' glyphs below
+      {/* Agent presence (COL-32): the bolt is the turn's one presence mark; the words stay muted
+          ink (R14: agent text is never presence-coloured). The bolt hangs in the 16px icon column of the gutter, the same column as the steps' glyphs below
           (polish L4), so the words start on the text column. */}
       <span
         aria-hidden="true"
@@ -559,7 +559,7 @@ function WorkSummary({
   );
 }
 
-/** A thought or narration: 13px muted, two lines until opened (when it runs longer than two). */
+/** A thought or narration: 14px muted like every step, two lines until opened (when it runs longer than two). */
 function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [overflows, setOverflows] = React.useState(false);
@@ -589,7 +589,7 @@ function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
     return (
       <p
         data-slot="work-note"
-        className="-mx-2 min-w-0 px-2 py-0.5 text-xs whitespace-pre-line text-muted-foreground"
+        className="-mx-2 min-w-0 px-2 py-0.5 text-sm whitespace-pre-line text-muted-foreground"
       >
         {body}
       </p>
@@ -601,7 +601,7 @@ function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
       onClick={() => setOpen((value) => !value)}
       data-slot="work-note"
       data-disclosure=""
-      className="-mx-2 h-auto w-[calc(100%+1rem)] justify-start rounded-item border-0 px-2 py-0.5 text-start text-xs font-normal whitespace-pre-line text-muted-foreground hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
+      className="-mx-2 h-auto w-[calc(100%+1rem)] justify-start rounded-item border-0 px-2 py-0.5 text-start text-sm font-normal whitespace-pre-line text-muted-foreground hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
     >
       {body}
     </Button>
@@ -665,16 +665,13 @@ function StepGlyph({
         <TextSpinner
           label=""
           data-slot="work-row-bolt"
-          className="text-presence [&_circle]:animate-none"
+          className="text-muted-foreground [&_circle]:animate-none"
         />
       ) : (
         <StatusGlyph
           status={status}
           label={null}
-          className={cn(
-            status === "done" && "text-muted-foreground",
-            settled && "motion-check",
-          )}
+          className={cn("text-muted-foreground", settled && "motion-check")}
         />
       )}
     </span>
@@ -795,7 +792,11 @@ function WorkLog({
     >
       <CollapsibleContent
         data-slot="work-log"
-        className={cn("flex min-w-0 flex-col gap-1 ps-8 pe-2 pt-1", className)}
+        className={cn(
+          // R10: one size and one colour for every step's text (verb, subject, meta, notes).
+          "flex min-w-0 flex-col gap-1 ps-8 pe-2 pt-1 [&_[data-slot=chat-row-meta]]:text-sm [&_[data-slot=chat-row-subject]]:text-muted-foreground",
+          className,
+        )}
       >
         {rows.map((part, index) =>
           part.type === "reasoning" ? (
@@ -849,9 +850,9 @@ function NoticeRow({
       <StatusGlyph
         status={kind === "error" ? "needs-you" : "pending"}
         label={null}
-        className="mt-0.5"
+        className="mt-0.5 text-muted-foreground"
       />
-      <p className="min-w-0 flex-1 text-foreground">
+      <p className="min-w-0 flex-1 text-muted-foreground">
         {words}
         {changed ? (
           <span className="text-muted-foreground"> {changed}</span>
@@ -872,7 +873,7 @@ function NoticeRow({
 }
 
 /**
- * A step or turn that couldn't finish, as a quiet row: the amber ⚠ glyph only, plain words, what
+ * A step or turn that couldn't finish, as a quiet row: a neutral ⚠ glyph (R10: shape, not colour), muted words, what
  * was and wasn't changed, and one action. Never a red fill or a red ✕.
  *
  * @example

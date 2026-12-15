@@ -68,8 +68,8 @@ take two columns, and `action` adds its one button — above the card's link, so
 
 ### Personality accents
 
-One accent at most (L11): `accent="serif"` sets the title in Geist Serif for a human moment — an
-intro, a document. Every card keeps one anatomy — preview, title, one line. An agent at work shows
+One accent at most (L11): `accent="serif"` sets the title in Geist Serif, for a Library
+document only (R3). Every card keeps one anatomy — preview, title, one line. An agent at work shows
 in the preview (a `MiniThread` step, faces at work) or as `live`, the presence dot beside the title;
 never as an extra line.
 
@@ -81,7 +81,8 @@ never as an extra line.
 ### Charts
 
 `MiniChart` draws a headline number over a sparkline, a few bars or a ring, in the single-series
-ink, the first chart hue, or the status inks for good and bad news. Plain SVG on the chart tokens:
+ink, the first chart hue, the status inks for good and bad news, or, with `metric`, the metric's
+identity hue (R8: the same as its tiles and charts everywhere). Plain SVG on the chart tokens:
 no chart engine, so a card stays server-rendered.
 
 <ComponentPreview

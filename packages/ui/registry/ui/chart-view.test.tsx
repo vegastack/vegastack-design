@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import type { ChartPayload } from "@/lib/chart-spec";
 import { Chart } from "./chart-view";
+import { metricSeriesColors } from "@/lib/chart-tones";
 
 const line: ChartPayload = {
   spec: {
@@ -69,7 +70,11 @@ test("a legend item hides and shows its series; stacks draw the numbers given", 
   const screen = await render(<Chart payload={stacked} />);
   const group = screen.getByRole("group", { name: "Recordings by kind" });
   const bars = () =>
-    group.element().querySelectorAll('path[fill="var(--chart-2)"]').length;
+    group
+      .element()
+      .querySelectorAll(
+        `path[fill="${metricSeriesColors([{ field: "meetings" }, { field: "clips" }])[1]}"]`,
+      ).length;
   expect(bars()).toBe(2);
   await screen.getByRole("button", { name: "Clips" }).click();
   await expect

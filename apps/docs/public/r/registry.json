@@ -2054,7 +2054,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-WhZPtTP9gAeofMurA+UYzebl7ZECIWmlQDu1kac9PSw="
+        "integrity": "sha256-J+ojxisb06EM7UttvGdpJqaZ/qhjop6p8II7f5g+yGw="
       }
     },
     {
@@ -3041,7 +3041,7 @@
         "version": "0.158.2",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-XEAYdGtnDDCiqtpjl2eywKm+gHSDahq9oY+EnH3+hTM="
+        "integrity": "sha256-X5L3hQeLLQrph6K7sXTVAhYppwLRWyKltznZOxF3w4Q="
       }
     },
     {
@@ -3100,7 +3100,7 @@
         "version": "0.166.1",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-mGwF8RqQUmaz9ayiD0L4+w8efB8hMux2PB/7SqoRows="
+        "integrity": "sha256-2BCFz6JpYIK/0vIoNvPngs9sJJ7KtqbHv2McafMRsYQ="
       }
     },
     {
@@ -18639,7 +18639,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-EGYSB2IQqeLgMFwqQf7KrQfkCHHyh5a5DB0yyCCEHcg="
+        "integrity": "sha256-Nw0M+KpsKGRLILeMQd9cq6fN3X7yvAZsypMNlHqELEE="
       }
     },
     {
@@ -18890,7 +18890,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-X22AbNe7AG8CEw9atCTiEufD93wuqjbqPv/M30Cs8tw="
+        "integrity": "sha256-MEfRxlw/a7PdR84wz4GT4ZCNlHiVxBYPWX7H+B7NDlw="
       }
     },
     {
@@ -19401,7 +19401,8 @@
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/status-icon",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/chart-tones"
       ],
       "files": [
         {
@@ -19454,7 +19455,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-5hMgHk5Qgh6Nlb96E6Z5JLX8odkX4ZKsmGQLWRfPGmc="
+        "integrity": "sha256-8CDmD31j3h5MhKLHHsRlqETVOHgri1P1PNQbNUg6pL4="
       }
     },
     {
@@ -19489,7 +19490,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.173.0",
-        "integrity": "sha256-0+3CvmF5sjHLsqeotqpQw+8p4AGS/mqEkQzL+WsJOWw="
+        "integrity": "sha256-3LSigadBFcV5HydYYAT4lK+Msmce8RJipV6zhwR+sEg="
       }
     },
     {
@@ -19538,7 +19539,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk="
+        "integrity": "sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI="
       }
     },
     {
@@ -19818,11 +19819,12 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-uFGV6m5kza5ni7gBeBzKdqPYa1XGF4bGIiME7k3xBqs="
+        "integrity": "sha256-XlZZY8U4a7g59wBvHd2uEv4qGNW2cNdf3Ad7kU1tfRg="
       },
       "registryDependencies": [
         "@vegastack/skeleton",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -19848,7 +19850,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.166.1",
-        "integrity": "sha256-0xT6ChGeFCjSLLgNZLLqNeXL/Xrc0KMsQWRDWcqs1VU="
+        "integrity": "sha256-tPZTivWtU1H61+Zq2lcDUTQ+oAblLVskYEY9wVSrQs8="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19857,7 +19859,8 @@
         "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat"
+        "@vegastack/stat",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -20484,7 +20487,7 @@
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
         "version": "0.172.1",
-        "integrity": "sha256-X7YPnQnz5qPexmz/P1g6cufqeiiKh8bftOGpg74PzyM="
+        "integrity": "sha256-REmrmO9sadBgzxGNjZ4S492Jm8UNpiWwWgaa6sPfeRE="
       }
     },
     {
@@ -21838,7 +21841,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-WptIz9/flPYZLlZxAobdhCPlKBjyqEcYzWBAP/sXEvA="
+        "integrity": "sha256-JxqzZPNw/txb1Fn/sQZNBCRvBvapKBn8dH+HxNCxxSM="
       }
     },
     {
@@ -26877,7 +26880,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-5XCH/9iyWRqXvX/i8MSzJKop817+GEb+AthaLYHoWQc="
+        "integrity": "sha256-OxkfW4Hr8oZ87CT9A4FlUjee/Dr47SYh/Xl6DFGvTOg="
       }
     },
     {
@@ -27053,7 +27056,7 @@
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-pHuJkrlBsX/6U25tH4oJ5dc1V30pLrVgdzGpFWKiQns="
+        "integrity": "sha256-vFV+JX1zjJqFTC7EelaQrqA9yTfN2uujw0CKwXCv1k0="
       }
     },
     {
@@ -27070,7 +27073,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -27083,7 +27087,7 @@
         "whenToUse": "Entering an email address — a contact's emails, a form, a table's email field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-XyrawS9xIIIWvVYd46LL/pSvfww6VdlnRyJkDp2SfJQ="
+        "integrity": "sha256-1HIA4IBFoJt3qPoCFKR6vGd2qM4HGlnH2DtSLSDpHIk="
       }
     },
     {
@@ -27100,7 +27104,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -27113,7 +27118,7 @@
         "whenToUse": "A company's domains, or any field that stores a bare domain.",
         "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
         "version": "0.166.1",
-        "integrity": "sha256-TgtFSdfxcP7P0wTL+VC0OigbOZXyT+32RP77fXnvnbE="
+        "integrity": "sha256-1zYzVxnbbYsgxrmXv/GoCz3GgtHfszBBdQSF6rZq9D4="
       }
     },
     {
@@ -27130,10 +27135,10 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -27146,7 +27151,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-vpSwUnPB0K3VRULQyTzKblSZ6pUzI/GXhkzyPge+03U="
+        "integrity": "sha256-hGT6u1bLJ9vPGQfmSP0qFswwMnhxk33WXiQqcnvxfLk="
       }
     },
     {
@@ -27215,7 +27220,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.166.1",
-        "integrity": "sha256-yNvwAh6ogwnOEDn/aQl1jkLBsVaOZZkQ7oEgShuEGgo="
+        "integrity": "sha256-KW9nItMa64viUZ4e5fgrg/4U8Q26JBeO+Tjj1TSxwGk="
       }
     },
     {
@@ -27605,7 +27610,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.166.1",
-        "integrity": "sha256-ktXJfeMSMSlC2r7/VpfkzHu8ER56Ui99sqMMc+8qPso="
+        "integrity": "sha256-LIG9JcRkN/7Llpg78kohPyKv+gKdG8x0MMcAWhv7WI8="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-X22AbNe7AG8CEw9atCTiEufD93wuqjbqPv/M30Cs8tw=
+// @vegastack record-header@0.166.1 sha256-MEfRxlw/a7PdR84wz4GT4ZCNlHiVxBYPWX7H+B7NDlw=
 
 "use client";
 
@@ -13,15 +13,18 @@ import { TruncatedText } from "@/components/ui/truncated-text";
  * RecordHeader — the head of any record, the same on its full page and inside a peek (L4, R5):
  *
  *   [where it lives] · [id chip]
- *   [leading] [icon] Title                [primary]   26/600 (`reading`: Geist Serif 32/40)
+ *   [leading] [icon] Title           [actions] [primary]   26/600 (`reading`: Geist Serif 32/40)
  *   One description line
  *   [ScopeTabs]
  *
  * Nothing else: no status, owner, meta or chip row — a record's facts live in its side panel's
- * Details (R5). Actions (P1a): record-level verbs in the page bar's ⋯ (`PageActions`), a
- * create-a-linked-thing action in its section's header (`SectionHeader`), and at most one record
- * primary (Convert on a lead) on the title row, right-aligned on the title's first line — never
- * floating above it. It knows no record kinds.
+ * Details (R5). Every action a person needs stays one click away (Amendment 5 R5, Regent operator
+ * 15-12-2026: "function before minimalism"): the record's everyday actions on the title row — at
+ * most one `primary` ("Log activity", Convert on a lead) and up to two `actions` before it
+ * (`ContactMenu`'s "Contact ▾") — right-aligned on the title's first line, wrapping under the title
+ * when the row is narrow, never floating above it. Create-a-linked-thing actions ("New task", "New
+ * deal") sit in their section's header (`SectionHeader`); the record's other verbs in the page
+ * bar's ⋯ (`PageActions`). It knows no record kinds.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -79,13 +82,19 @@ export interface RecordHeaderProps extends Omit<
    */
   keyBadge?: React.ReactNode;
   /**
-   * The record's one primary action, if its type has one (Convert on a lead): a single `Button`
-   * at the end of the title row, centred on the title's first line. Never more than one — the
-   * record's other verbs go in the page bar's ⋯, and create-a-linked-thing actions ("New task",
-   * "Log activity") in their section's header (`SectionHeader`).
+   * The record's one primary action, if its type has one ("Log activity" on a company, Convert on
+   * a lead): a single `Button` at the end of the title row, centred on the title's first line.
+   * Never more than one; the everyday others go in `actions`, create-a-linked-thing actions ("New
+   * task") in their section's header (`SectionHeader`), rarer verbs in the page bar's ⋯.
    * @default undefined
    */
   primary?: React.ReactNode;
+  /**
+   * Up to two everyday actions before `primary`, one click away (R5): a `ContactMenu` ("Contact ▾"),
+   * an outline `Button`. On a narrow header they wrap under the title with the primary.
+   * @default undefined
+   */
+  actions?: React.ReactNode;
   /**
    * Where the record lives, before the id chip: a breadcrumb, a space chip. On a full page this is
    * the page bar's job; inside a peek it belongs here.
@@ -116,6 +125,13 @@ export interface RecordHeaderProps extends Omit<
  * <RecordHeader variant="reading" title={page.title} onRename={rename} />
  * @example
  * <RecordHeader keyBadge="L-12" title={lead.name} primary={<Button>Convert</Button>} />
+ * @example
+ * <RecordHeader
+ *   title={company.name}
+ *   description="Contractor · Pune"
+ *   actions={<ContactMenu phones={company.phones} emails={company.emails} />}
+ *   primary={<Button><Plus />Log activity</Button>}
+ * />
  */
 export function RecordHeader({
   title,
@@ -130,6 +146,7 @@ export function RecordHeader({
   leading,
   keyBadge,
   primary,
+  actions,
   eyebrow,
   description,
   tabs,
@@ -145,7 +162,10 @@ export function RecordHeader({
       data-slot="record-header"
       data-level={level}
       data-variant={variant}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/record-header flex min-w-0 flex-col gap-2",
+        className,
+      )}
       {...props}
     >
       {eyebrow || keyBadge ? (
@@ -175,7 +195,10 @@ export function RecordHeader({
 
       <div
         data-slot="record-header-title-row"
-        className="flex min-w-0 items-start gap-2"
+        // Title, actions and the description line wrap in one box: wide, the actions end the title's
+        // line and the description runs under both; narrow (under 448px), the description stays
+        // under the title and the actions follow it, start-aligned.
+        className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-2"
       >
         {leading ? (
           <div
@@ -200,7 +223,7 @@ export function RecordHeader({
         <Heading
           data-slot="record-header-title"
           className={cn(
-            "min-w-0 flex-1 wrap-anywhere text-foreground",
+            "min-w-0 flex-1 basis-60 wrap-anywhere text-foreground",
             reading
               ? "text-reading-title"
               : level === 1
@@ -227,26 +250,34 @@ export function RecordHeader({
             <TruncatedText lines={3}>{title || placeholder}</TruncatedText>
           )}
         </Heading>
-        {primary ? (
+        {primary || actions ? (
           <div
-            data-slot="record-header-primary"
-            // The title's first line box, so the action's centre is the title's centre: it sits on
+            data-slot="record-header-actions"
+            // The title's first line box, so the actions' centre is the title's centre: they sit on
             // the title row, right-aligned, never above it.
-            className={cn("flex shrink-0 items-center gap-2 ps-2", line)}
+            className={cn(
+              "flex shrink-0 items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1",
+              line,
+            )}
           >
-            {primary}
+            {actions}
+            {primary ? (
+              <span data-slot="record-header-primary" className="contents">
+                {primary}
+              </span>
+            ) : null}
           </div>
+        ) : null}
+        {description ? (
+          <p
+            data-slot="record-header-description"
+            className="min-w-0 basis-full truncate text-sm text-muted-foreground @max-md/record-header:order-1"
+          >
+            {description}
+          </p>
         ) : null}
       </div>
 
-      {description ? (
-        <p
-          data-slot="record-header-description"
-          className="min-w-0 truncate text-sm text-muted-foreground"
-        >
-          {description}
-        </p>
-      ) : null}
       {tabs ? (
         <div data-slot="record-header-tabs" className="min-w-0 pt-2">
           {tabs}

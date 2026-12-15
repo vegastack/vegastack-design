@@ -11,20 +11,20 @@ illustration where a faint phrase would do is the most common mistake.
 
 ## The ten tiers
 
-Tier 1 is immersive (L8): `EmptyHero` lays the view on `surface-grain` ([Grain](/docs/foundations/grain)) with a Geist Pixel mark, a `text-hero` headline, one sentence and one action, plus optional starters. Its page carries the full tier 1–10 table. Tiers 2–10 stay quiet.
+Tier 1 is immersive (L8): `EmptyHero` lays the view on `surface-grain` ([Grain](/docs/foundations/grain)) with a Geist Pixel mark, a Geist Sans headline (18/600), one sentence and one action, plus optional starters. Its page carries the full tier 1–10 table. Tiers 2–10 stay quiet.
 
-| #   | Tier                | Component                                                                                     | Use it for                                                                  |
-| --- | ------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 1   | **Page**            | [`EmptyHero`](/docs/components/empty-hero): grain, a pixel mark, a serif headline, one action | a whole view with no records ("No companies yet")                           |
-| 2   | **Panel**           | `Empty` inside a `Card`                                                                       | a card/pane with no content (a sidebar list, a widget)                      |
-| 3   | **Inline value**    | a muted placeholder span                                                                      | a single blank value slot ("No value", "Set a value…")                      |
-| 4   | **Stat**            | `StatEmpty`                                                                                   | a metric with nothing to report ("No connection")                           |
-| 5   | **Well**            | `Empty className="border"` (dashed)                                                           | a favourites well — a drop target for files is `Dropzone`, not this tier    |
-| 6   | **Blocked / error** | `Empty` + an icon in `text-destructive-text`                                                  | a state the user must resolve ("No mailbox configured")                     |
-| 7   | **Not found**       | `Empty` + a `SearchX` icon                                                                    | a thing that doesn't exist (404, deleted record)                            |
-| 8   | **Loading→empty**   | `Skeleton` → tier 1/2                                                                         | the settled empty after a load resolves to nothing                          |
-| 9   | **No matches**      | `Empty` + a `SearchX` icon + a "Clear filters" action                                         | a search or filter that matched nothing, while the collection itself exists |
-| 10  | **Couldn't load**   | `Empty role="alert"` + an icon in `text-destructive-text` + "Try again"                       | a load that failed ("Couldn't load tasks")                                  |
+| #   | Tier                | Component                                                                                    | Use it for                                                                  |
+| --- | ------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | **Page**            | [`EmptyHero`](/docs/components/empty-hero): grain, a pixel mark, a sans headline, one action | a whole view with no records ("No companies yet")                           |
+| 2   | **Panel**           | `Empty` inside a `Card`                                                                      | a card/pane with no content (a sidebar list, a widget)                      |
+| 3   | **Inline value**    | a muted placeholder span                                                                     | a single blank value slot ("No value", "Set a value…")                      |
+| 4   | **Stat**            | `StatEmpty`                                                                                  | a metric with nothing to report ("No connection")                           |
+| 5   | **Well**            | `Empty className="border"` (dashed)                                                          | a favourites well — a drop target for files is `Dropzone`, not this tier    |
+| 6   | **Blocked / error** | `Empty` + an icon in `text-destructive-text`                                                 | a state the user must resolve ("No mailbox configured")                     |
+| 7   | **Not found**       | `Empty` + a `SearchX` icon                                                                   | a thing that doesn't exist (404, deleted record)                            |
+| 8   | **Loading→empty**   | `Skeleton` → tier 1/2                                                                        | the settled empty after a load resolves to nothing                          |
+| 9   | **No matches**      | `Empty` + a `SearchX` icon + a "Clear filters" action                                        | a search or filter that matched nothing, while the collection itself exists |
+| 10  | **Couldn't load**   | `Empty role="alert"` + an icon in `text-destructive-text` + "Try again"                      | a load that failed ("Couldn't load tasks")                                  |
 
 **Blocked or failed.** Tier 6 is a state the user must fix (configure, connect, get permission);
 tier 10 is a load that failed and may work on a retry. Either one carries `role="alert"` when it

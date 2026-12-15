@@ -15889,7 +15889,8 @@
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/status-icon",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/chart-tones"
       ],
       "files": [
         {
@@ -16273,7 +16274,8 @@
       },
       "registryDependencies": [
         "@vegastack/skeleton",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -16305,7 +16307,8 @@
         "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat"
+        "@vegastack/stat",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -22465,7 +22468,11 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
+      "registryDependencies": [
+        "@vegastack/input",
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/email-input.tsx",
@@ -22489,7 +22496,11 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": ["@vegastack/input", "@vegastack/contact-values"],
+      "registryDependencies": [
+        "@vegastack/input",
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/domain-input.tsx",
@@ -22515,10 +22526,10 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/input-group"
       ],
       "files": [
         {

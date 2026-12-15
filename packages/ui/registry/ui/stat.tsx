@@ -1,4 +1,4 @@
-// @vegastack stat@0.166.1 sha256-uFGV6m5kza5ni7gBeBzKdqPYa1XGF4bGIiME7k3xBqs=
+// @vegastack stat@0.166.1 sha256-XlZZY8U4a7g59wBvHd2uEv4qGNW2cNdf3Ad7kU1tfRg=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { AppLink } from "@/components/ui/link-provider";
 import { cva } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 import { Skeleton } from "@/components/ui/skeleton";
+import { metricSlot } from "@/lib/chart-tones";
 
 /* ------------------------------------------------------------------------------------------------
  * Stat — a labelled value block (Wave 2c, from the app-teardown record-highlights pattern):
@@ -68,17 +69,78 @@ export function Stat({ className, size = "md", ref, ...props }: StatProps) {
   );
 }
 
-/** Native props for the statistic label. */
-export type StatLabelProps = React.ComponentPropsWithRef<"div">;
+/** A metric's identity fill, per palette slot (static, so Tailwind sees every class). */
+const METRIC_SWATCH = [
+  "bg-chart-1",
+  "bg-chart-2",
+  "bg-chart-3",
+  "bg-chart-4",
+  "bg-chart-5",
+  "bg-chart-6",
+  "bg-chart-7",
+  "bg-chart-8",
+] as const;
 
-/** `StatLabel` — the muted label above the value. @example <StatLabel>Revenue</StatLabel> */
-export function StatLabel({ className, ...props }: StatLabelProps) {
+/** Props for a metric's colour swatch. */
+export interface MetricSwatchProps extends React.ComponentPropsWithRef<"span"> {
+  /** The metric's stable key ("revenue", "runs"); its hue comes from `metricTone` (R8). */
+  metric: string;
+}
+
+/**
+ * `MetricSwatch` — the 8px dot of a metric's identity colour (R8): the same metric is the same hue
+ * in every tile, sparkline, chart legend and page. Decorative: the label beside it names the metric.
+ * @example <MetricSwatch metric="revenue" />
+ */
+export function MetricSwatch({
+  metric,
+  className,
+  ...props
+}: MetricSwatchProps) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="metric-swatch"
+      data-metric={metric}
+      className={cn(
+        "inline-block size-2 shrink-0 rounded-full",
+        METRIC_SWATCH[metricSlot(metric) - 1],
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Props for the statistic label. */
+export interface StatLabelProps extends React.ComponentPropsWithRef<"div"> {
+  /**
+   * The metric's stable key: a `MetricSwatch` in its identity colour leads the label (R8).
+   * @default undefined
+   */
+  metric?: string;
+}
+
+/** `StatLabel` — the muted label above the value. @example <StatLabel metric="revenue">Revenue</StatLabel> */
+export function StatLabel({
+  className,
+  metric,
+  children,
+  ...props
+}: StatLabelProps) {
   return (
     <div
       data-slot="stat-label"
-      className={cn("text-xs font-medium text-muted-foreground", className)}
+      className={cn(
+        "text-xs font-medium text-muted-foreground",
+        metric && "inline-flex items-center gap-1.5",
+        className,
+      )}
       {...props}
-    />
+    >
+      {metric ? <MetricSwatch metric={metric} /> : null}
+      {children}
+    </div>
   );
 }
 
@@ -220,6 +282,12 @@ export interface StatGroupItem {
   id?: string;
   /** The label, read before the value ("Overdue 3"). */
   label: string;
+  /**
+   * The metric's stable key: its identity swatch leads the label (R8). Leave it out for plain
+   * counts of a list (Overdue, Today), which are not analytics metrics.
+   * @default undefined
+   */
+  metric?: string;
   /** The count: `undefined` while it loads, `null` when the read failed (never shown as 0). */
   value: number | null | undefined;
   /**
@@ -314,7 +382,7 @@ export function StatGroup({
         {items.map((item) => {
           const stat = (
             <Stat size={size}>
-              <StatLabel>{item.label}</StatLabel>
+              <StatLabel metric={item.metric}>{item.label}</StatLabel>
               {item.value === undefined ? (
                 // Inside the value's own line box, so a cell is as tall loading as loaded.
                 <StatValue aria-hidden>

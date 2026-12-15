@@ -227,6 +227,10 @@ const GLASS_HOSTILE_CONTENT = {
 const TONE_STEP_MIN = 0.03;
 const EDGE_STEP_MIN = 0.025;
 const STATE_STEP_MIN = 0.03;
+// COL-32 (R12/R14): the presence glow is a faint halo, never a fill, but it must be seen: laid over
+// every tone the composer and an agent's face rest on, it moves the colour by at least this OKLab
+// distance (ΔE_ok). Below it the focused composer shows no glow at all.
+const GLOW_STEP_MIN = 0.02;
 // The tones a person sees a surface on. `surface-nested` is not a token: a nested surface (the
 // second and last level, `data-surface="nested"`) paints `raised`.
 const SURFACE_TONES = [
@@ -328,6 +332,18 @@ function oklabL(lin) {
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
 }
+/** OKLab [L, a, b] of a linear sRGB colour (clamped). */
+function oklab(lin) {
+  const [r, g, b] = lin.map(clamp);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
 const solidLin = (color) => oklchToLinearSrgb(color[0], color[1], color[2]);
 // A token laid over a ground (linear sRGB in, linear sRGB out), at the token's own alpha.
 function overLin(token, groundLin) {
@@ -399,6 +415,20 @@ function surfaceSteps(theme, vars, fail, count) {
         `${theme}: surface-edge on ${ground} steps ΔL ${edgeStep.toFixed(3)}, not lighter than the border hairline (${hairStep.toFixed(3)}) — a resting surface's edge must never read as a border`,
       );
   }
+
+  // 1b. COL-32: the presence glow is visible (non-text) on the tones it rests on.
+  if (vars["presence-glow"])
+    for (const tone of ["canvas", "surface", "raised"]) {
+      count();
+      const ground = solidLin(vars[tone]);
+      const [l1, a1, b1] = oklab(ground);
+      const [l2, a2, b2] = oklab(overLin(vars["presence-glow"], ground));
+      const dE = Math.hypot(l2 - l1, a2 - a1, b2 - b1);
+      if (dE < GLOW_STEP_MIN)
+        fail(
+          `${theme}: presence-glow over ${tone} moves ΔE_ok ${dE.toFixed(3)} (needs ${GLOW_STEP_MIN}; the glow would not show)`,
+        );
+    }
 
   // 2. State fills over each tone: a step from the tone, and hover < selected < pressed.
   for (const tone of SURFACE_TONES) {

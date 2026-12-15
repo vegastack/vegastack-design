@@ -14,7 +14,12 @@ test("the primary is first; Make primary and Remove are in the row's menu", asyn
   const screen = await render(
     <MultiValueField
       items={items}
-      renderValue={(item) => <span>{item.text}</span>}
+      renderValue={(item, end) => (
+        <span>
+          {item.text}
+          {end}
+        </span>
+      )}
       onAdd={() => {}}
       onRemove={onRemove}
       onMakePrimary={onMakePrimary}

@@ -1,12 +1,12 @@
 ---
 title: Typography
-description: Type with a voice — Geist Sans does the work, Geist Serif speaks for the person, Geist Mono carries code, Geist Pixel draws the machine.
+description: Type with a voice — Geist Sans does the work, Geist Serif is for Library documents, Geist Mono carries code, Geist Pixel draws the machine.
 audience: public
 ---
 
 The type system is **Geist** (sans UI and prose) and **Geist Mono** (code and identifiers),
 on **Tailwind's stock size scale**, with two voices rationed to named moments: **Geist Serif** for
-the person and the outcome, **Geist Pixel** for the machine (TYP-22). Hierarchy comes from size, weight and colour, and the utilities
+Library documents only, **Geist Pixel** for the machine (TYP-22, amended by R3). Hierarchy comes from size, weight and colour, and the utilities
 mean exactly what they mean everywhere else: `text-sm` is 14px, `text-base` is 16px.
 
 Sizes are stock; **the metrics on top of them are ours and are declared once**. Letter-spacing,
@@ -51,8 +51,8 @@ metrics declared as per-size `--text-*--line-height` and `--text-*--letter-spaci
 | `text-7xl`        | 72px | 72px        | −0.06em        |
 
 Sizes never move, so a pasted shadcn snippet still renders at the size shadcn drew it.
-`text-page-title` is one of three named steps (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
-only by `PageHeader`'s title; the other two are the serif steps below. Two of the
+`text-page-title` is the one named size step (TYP-21): 26px, between `text-2xl` and `text-3xl`, worn
+only by `PageHeader`'s title. Two of the
 line-heights get **looser**, not tighter: Tailwind's stock ratios collapse toward 1.0 at display
 sizes, which clips Geist's descenders once negative tracking pulls the glyphs together.
 
@@ -95,7 +95,7 @@ Only an identifier that happens to contain digits stays mono.
 
 ## Weight and roles
 
-There are no named role tokens but three (TYP-21): `text-page-title`, the size of a page's title, and the two serif steps below. `text-h1`…`text-h4`, `text-label`, `text-code`, `text-mono-label`
+There is one named role token (TYP-21): `text-page-title`, the size of a page's title. `text-h1`…`text-h4`, `text-label`, `text-code`, `text-mono-label`
 and the `text-display-*` tier were utilities that baked size, line-height, weight and tracking
 together; they are replaced by the two or three stock utilities each one stood for — a section
 title is `font-heading text-base font-medium`, a control label is `text-sm font-medium`, inline code is
@@ -135,40 +135,51 @@ A group label inside a list or a menu is `text-xs font-medium text-muted-foregro
 
 ## Voices: the four faces and their roles
 
-| Face        | Role                                                                                                    | Never                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                                       | —                                             |
-| Geist Serif | Moments about the person or the outcome: a greeting, a brief, a tier-1 empty headline, a document title | Controls, navigation, tables, tabs, badges    |
-| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                            | Section labels, sentences, counts and amounts |
-| Geist Pixel | The machine: an agent working or thinking, dot-matrix and ASCII marks, streaming placeholders           | Body copy, controls, navigation, settings     |
+| Face        | Role                                                                                          | Never                                         |
+| ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                             | —                                             |
+| Geist Serif | Library documents only: a page's title in its reading view, a generated report's title        | AI text, greetings, empty states, controls    |
+| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                  | Section labels, sentences, counts and amounts |
+| Geist Pixel | The machine: an agent working or thinking, dot-matrix and ASCII marks, streaming placeholders | Body copy, controls, navigation, settings     |
 
 ### The serif
 
-Geist Serif ships one weight, 400. Each step carries the serif family itself, so it is never worn
-in sans.
+**Amended 15-12-2026 (Regent operator, polish Amendment 5 R3):** "AI briefs, summaries and AI
+lines use Geist Sans at body size, normal tone. Serif is only for Library documents (titles and
+reading view) — not for AI text, greetings or empty states."
 
-| Step                 | Size / line | Tracking | Its use                                                                                         |
-| -------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `text-opening`       | 34/40       | −0.02em  | Home's opening (`HomeOpening`); 30/36 under 640px with `max-sm:` stock sizes                    |
-| `text-quote`         | 22/30       | 0        | The thought for the day on its card (`ForYouTodayCard`)                                         |
-| `text-hero`          | 28/34       | −0.02em  | A tier-1 empty state's headline (`EmptyHero`), a creation or onboarding hero, a brief's heading |
-| `text-reading-title` | 32/40       | −0.02em  | A Library page's title in its reading view, a generated report's title                          |
+Geist Serif ships one weight, 400, and has one step, which carries the family itself:
 
-Under 640px a hero steps down to 24/30 with stock sizes set by the part (`max-sm:text-2xl`).
+| Step                 | Size / line | Tracking | Its use                                                                |
+| -------------------- | ----------- | -------- | ---------------------------------------------------------------------- |
+| `text-reading-title` | 32/40       | −0.02em  | A Library page's title in its reading view, a generated report's title |
+
+Everything that used to wear the serif now speaks in Geist Sans:
+
+| Moment                        | Now                                                       |
+| ----------------------------- | --------------------------------------------------------- |
+| A record's AI brief           | `text-sm`, body ink (`RecordBrief`)                       |
+| Home's opening (AI-written)   | `text-base`, body ink, the airy body size (`HomeOpening`) |
+| A thought for the day         | `text-lg`                                                 |
+| A tier-1 empty headline       | `font-heading text-lg font-semibold` (`EmptyHero`)        |
+| A creation or onboarding hero | the page title or `SectionHeader size="lg"`               |
+
+`text-hero`, `text-opening` and `text-quote` are retired.
 
 <div className="not-prose flex flex-col gap-4 rounded-card bg-card p-6">
-  <div className="text-opening text-foreground">
+  <div className="text-reading-title text-foreground">
+    Site survey checklist
+  </div>
+  <div className="text-base text-foreground">
     Good morning. Three things need you today.
   </div>
-  <div className="text-quote text-muted-foreground">
-    Make it work, make it right, make it fast.
+  <div className="font-heading text-lg font-semibold text-foreground">
+    No projects yet
   </div>
-  <div className="text-hero text-foreground">No projects yet</div>
-  <div className="font-pixel text-sm text-presence-text">Reading 3 files…</div>
+  <div className="font-pixel text-sm text-muted-foreground">
+    Reading 3 files…
+  </div>
 </div>
-
-The thought for the day on its own page is `font-serif text-3xl leading-10` (30/40): stock sizes,
-no extra step.
 
 ### Pixel
 
@@ -178,7 +189,7 @@ stands in for streaming content. It is display type: never below `text-xs`, neve
 
 ### Reading
 
-Long-form prose — a Library page's body, a generated report, a brief — reads in
+Long-form prose — a Library page's body, a generated report — reads in
 `prose-reading`: Geist Sans **16/1.65** in the **720px** measure (`max-w-reading`, LAY-27). UI text
 stays 14/1.45. A reading view centres the column; its title is `text-reading-title`.
 
@@ -186,7 +197,7 @@ stays 14/1.45. A reading view centres the column; its title is `text-reading-tit
 
 - `--font-family-sans` → Geist (UI + prose)
 - `--font-family-mono` → Geist Mono (code and identifiers; numbers use `tabular-nums` in Geist)
-- `--font-family-serif` → **Geist Serif** (the person and the outcome; never running UI text)
+- `--font-family-serif` → **Geist Serif** (Library documents only; never UI, AI text, greetings or empty states)
 - `--font-family-pixel` → **Geist Pixel** (the machine; TYP-22)
 - `--font-family-display` → Geist display tier (a split token so a display face can be retuned independently)
 

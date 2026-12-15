@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk=
+// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
 
 import * as React from "react";
 import { CalendarClock, Circle } from "lucide-react";
@@ -50,8 +50,14 @@ export interface UpNextProps extends Omit<
   seeAllHref?: string;
   /** "See all"'s words. @default "See all" */
   seeAllLabel?: string;
-  /** The line shown when there is nothing next. @default "Nothing planned" */
+  /** The line shown when there is nothing next. @default "Nothing scheduled" */
   emptyLabel?: React.ReactNode;
+  /**
+   * The one starter after the empty line (R4): a small ghost `Button` ("Plan a follow-up"). Inside
+   * a `RecordOverviewSection`, pass the section `empty` instead, so no heading sits over the line.
+   * @default undefined
+   */
+  emptyStarter?: React.ReactNode;
   /** The list's accessible name. @default "Up next" */
   label?: string;
   /** Pin the clock (docs, tests). @default undefined */
@@ -76,7 +82,8 @@ export function UpNext({
   max = 5,
   seeAllHref,
   seeAllLabel = "See all",
-  emptyLabel = "Nothing planned",
+  emptyLabel = "Nothing scheduled",
+  emptyStarter,
   label = "Up next",
   now,
   className,
@@ -93,9 +100,10 @@ export function UpNext({
       {shown.length === 0 ? (
         <p
           data-slot="up-next-empty"
-          className="py-1 text-sm text-muted-foreground"
+          className="flex min-h-8 flex-wrap items-center gap-x-1 text-sm text-muted-foreground"
         >
           {emptyLabel}
+          {emptyStarter}
         </p>
       ) : (
         <ol aria-label={label} className="-mx-2 flex min-w-0 flex-col">
