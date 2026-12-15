@@ -32216,7 +32216,8 @@
         "@vegastack/info-hint",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",

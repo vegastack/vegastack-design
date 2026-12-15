@@ -41,9 +41,10 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 optional (i) hint right after its last word); the value with its muted `unit` ("h", "GB", "of 22")
 and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted); and
 the `basis` badge (none for Measured, the default) followed on the same line by a `notice` in place of a
-change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
-two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
-rather than truncate.
+change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: a tile is never narrower than 13.75rem (220px), so six tiles sit six
+across from 87.5rem, three and three below that, then two a row, then one a row on a phone, and it
+works inside a narrow settings column too. A label keeps one line, ending in an ellipsis with the full label in a
+tooltip; the unit always stays on the value's line.
 
 <ComponentPreview name="kpiCard" file="components/preview/kpi-card.tsx" />
 
@@ -64,12 +65,13 @@ value per cell, no card chrome — and for `Chart` when the trend itself is the 
 Group tiles: key numbers in one `KpiGrid`, secondary ones in another. Up to six tiles, a grid takes
 only column counts that fill every row (four: 4, then 2 × 2, then one a row; three: 3, then one a
 row; five: 5, then one a row, so prefer rows of four or six), measured from its own width, so a row never ends in an empty slot — with a side panel open
-too. Past six it fits as many 8.5rem tiles as there is room for.
+too. Past six it fits as many 13.75rem tiles as there is room for. Each row of tiles shares its own
+lines, so a tall tile in one row never stretches the next.
 
 <ComponentPreview name="kpiCardGrid" file="components/preview/kpi-card.tsx" />
 
-`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): from
-17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
+`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): 8.5rem
+tiles, from 17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
 fills every row fits, and tiles with no sparkline, 10px above and below and a 20px value.
 
 ### Change, notice and basis
@@ -101,6 +103,17 @@ Tiles in one row tell one story, so they share one set of rules:
   file="components/preview/kpi-card.tsx"
 />
 
+### A long row
+
+Six tiles too wide for one row take two rows of three, never a row of six cramped tiles. Here
+a label that runs long, a sub-cent cost with its unit and change, and an estimated overnight
+count each keep to one line.
+
+<ComponentPreview
+  name="kpiCardStorageRow"
+  file="components/preview/kpi-card.tsx"
+/>
+
 ### Tone and series
 
 `tone` (`neutral` · `success` · `warning` · `danger`) says what the number means, by a threshold you
@@ -124,11 +137,11 @@ the value, from zero, in the tile's tone or series; with no trend the value line
 ### Edge cases
 
 In a `KpiGrid` each tile's four lines share the row's lines, so the values in a row sit on one line
-whichever lines a neighbour leaves out. Nothing on a tile is cut: a long label wraps at its words
-(the row's label line grows, so the values still share one line), the notice and the freshness
-wrap under the badge, a big value wraps
-rather than truncating, a tile with no value keeps its size, and a narrow container stacks the
-tiles.
+whichever lines a neighbour leaves out. A long label keeps one line and ends in an ellipsis, with
+the full label in a tooltip on hover or focus (a linked tile names its link with the full label).
+Nothing else is cut: the unit stays on the value's line, the notice and the freshness wrap under
+the badge, a big text value wraps rather than truncating, a tile with no value keeps its size, and
+a narrow container stacks the tiles.
 
 <ComponentPreview name="kpiCardEdges" file="components/preview/kpi-card.tsx" />
 

@@ -3068,7 +3068,7 @@
         "version": "0.157.2",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-uxF5/hCxYTM8uT3eO3IEnU6xDskkoBSXSKlVYGXtmao="
+        "integrity": "sha256-XUmna1EEjsmKNKuvUc5NqTdYnoE8Rj8ErzCpJmfd1S0="
       }
     },
     {
@@ -19849,7 +19849,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.166.1",
-        "integrity": "sha256-tPZTivWtU1H61+Zq2lcDUTQ+oAblLVskYEY9wVSrQs8="
+        "integrity": "sha256-mMi8saoJVL6Cdym1QcbPxLxEJaDe7Se6fK3oDI8ZEcE="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19859,7 +19859,8 @@
         "@vegastack/info-hint",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/truncated-text"
       ]
     },
     {

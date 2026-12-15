@@ -1,10 +1,11 @@
-// @vegastack kpi-card@0.166.1 sha256-tPZTivWtU1H61+Zq2lcDUTQ+oAblLVskYEY9wVSrQs8=
+// @vegastack kpi-card@0.166.1 sha256-mMi8saoJVL6Cdym1QcbPxLxEJaDe7Se6fK3oDI8ZEcE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Card } from "@/components/ui/card";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TruncatedText } from "@/components/ui/truncated-text";
 import { BasisBadge } from "@/components/ui/basis-badge";
 import type { ChartBasis } from "@/lib/chart-spec";
 import { BASIS_LABELS } from "@/lib/chart-format";
@@ -70,17 +71,20 @@ export interface KpiCardProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** What the number counts ("Runs", "Cost", "p95 latency"). */
+  /**
+   * What the number counts ("Runs", "Cost", "p95 latency"). It keeps one line: a label longer than
+   * the tile ends in an ellipsis and shows in full in a tooltip.
+   */
   label: string;
   /**
-   * The value, already formatted — a number or a short figure ("1,284", "92%", "$4.10"). Put a
-   * unit in `unit`, so the number keeps the large size alone. `null` when there is none yet: the
+   * The value, already formatted — a number or a short figure ("1,284", "92%", "$4.10", "< $0.01").
+   * Put a unit or a qualifier in `unit` ("a month"), so the number keeps the large size alone. `null` when there is none yet: the
    * tile shows a muted "—" and the `empty` chip, never prose in the value's place.
    */
   value: React.ReactNode | null;
   /**
-   * The unit or qualifier after the value, smaller and muted, on its baseline ("h", "GB",
-   * "of 22", "a day").
+   * The unit or qualifier after the value, smaller and muted, on its baseline and always on the
+   * value's line ("h", "GB", "of 22", "a day", "a month").
    * @default undefined
    */
   unit?: React.ReactNode;
@@ -111,7 +115,7 @@ export interface KpiCardProps extends Omit<
   series?: KpiCardSeries;
   /**
    * The range the number counts, when it is not the page's filter range ("Last 7 days"): muted,
-   * after the label. Leave it out when the tile counts the filter's range, which the page states
+   * after the label, on the label's one line. Leave it out when the tile counts the filter's range, which the page states
    * once.
    * @default undefined
    */
@@ -206,9 +210,10 @@ const SPARK_SERIES: Record<KpiCardSeries, string> = {
 /**
  * A tile is four lines with 6px between them and 16px around: the label, the value (with its unit
  * and, beside it, the sparkline), the change (or, with no value, the reason chip), and the basis
- * with the notice and the freshness. In a `KpiGrid` a
- * tile lends those lines to the row's shared tracks (`grid-rows-subgrid`), so every value in a row
- * sits on one line whichever lines a neighbour leaves out.
+ * with the notice and the freshness. In a `KpiGrid` a tile lends those lines to its row's shared
+ * tracks (`grid-rows-subgrid`), so every value in a row sits on one line whichever lines a
+ * neighbour leaves out. Each row of tiles has tracks of its own, so a tall row never stretches the
+ * next, and the label and the value keep one line each, so a row is only as tall as its content.
  */
 const TILE_GRID =
   "grid content-start gap-1.5 px-4 [[data-slot=kpi-grid]>&]:row-span-4 [[data-slot=kpi-grid]>&]:grid-rows-subgrid";
@@ -451,13 +456,12 @@ export function KpiCard({
       {/* The wrappers lend their children to the tile's grid (`contents`), each on its own line. */}
       <div data-slot="kpi-card-content" className="contents">
         <Stat size="lg" className="contents">
-          {/* The label keeps its words. The hint flows inline after its last word, so it never
-              takes a line's width of its own, and its hit area hangs into the margins so a label
-              that fits keeps one line. In a KpiGrid a label that wraps grows the row's shared
-              first line, so every value in the row stays on one line. */}
+          {/* The label keeps one line: a long one ends in an ellipsis with the full label in a
+              tooltip, so one long label never makes its row taller. The hint follows the label's
+              last visible word, and its hit area hangs into the margins. */}
           <div
             className={cn(
-              "row-start-1 min-w-0 text-sm text-pretty wrap-break-word",
+              "row-start-1 flex min-w-0 items-center text-sm",
               part,
             )}
           >
@@ -466,30 +470,34 @@ export function KpiCard({
                 aria-hidden="true"
                 data-slot="kpi-card-swatch"
                 className={cn(
-                  "me-1.5 inline-block size-2 rounded-full align-middle",
+                  "me-1.5 size-2 shrink-0 rounded-full",
                   SWATCH_SERIES[slot],
                 )}
               />
             ) : null}
             <StatLabel
               id={`${id}-label`}
-              className="inline text-sm font-normal"
+              className="min-w-0 text-sm font-normal"
             >
-              {label}
+              {/* The truncation's 24px target floor hangs into the line gaps, so the line stays
+                  the label's own height. */}
+              <TruncatedText className="-my-0.5">
+                {label}
+                {range ? (
+                  <span
+                    data-slot="kpi-card-range"
+                    className="text-xs text-muted-foreground"
+                  >
+                    {"\u00a0· "}
+                    {range}
+                  </span>
+                ) : null}
+              </TruncatedText>
             </StatLabel>
-            {range ? (
-              <span
-                data-slot="kpi-card-range"
-                className="text-xs text-muted-foreground"
-              >
-                {"\u00a0· "}
-                {range}
-              </span>
-            ) : null}
             {hint ? (
               <InfoHint
                 label={`About ${label}`}
-                className="pointer-events-auto -my-1 ms-0.5 -me-1 inline-flex align-middle"
+                className="pointer-events-auto -my-1 ms-0.5 -me-1 inline-flex shrink-0"
               >
                 {hint}
               </InfoHint>
@@ -515,23 +523,24 @@ export function KpiCard({
                 <span className="sr-only">No value</span>
               </StatValue>
             ) : (
-              // A value never truncates: a long text value wraps; a number stays on its one line.
+              // A value never truncates, and its unit stays on its line: a long text value wraps
+              // inside its own span; a number stays on its one line.
               <StatValue
                 id={`${id}-value`}
                 data-tone={tone}
                 className={cn(
                   VALUE_CLASS,
-                  "flex min-w-0 flex-wrap items-baseline gap-x-1 wrap-break-word",
+                  "flex min-w-0 items-baseline gap-x-1",
                   // Beside a sparkline the figure keeps its line; the spark gives way first.
-                  spark && "shrink-0 flex-nowrap whitespace-nowrap",
+                  spark && "shrink-0 whitespace-nowrap",
                   VALUE_TONE[tone],
                 )}
               >
-                <span className="min-w-0">{value}</span>
+                <span className="min-w-0 wrap-break-word">{value}</span>
                 {unit != null ? (
                   <span
                     data-slot="kpi-card-unit"
-                    className="text-sm font-normal whitespace-nowrap text-muted-foreground"
+                    className="shrink-0 text-sm font-normal whitespace-nowrap text-muted-foreground"
                   >
                     {unit}
                   </span>
@@ -563,7 +572,8 @@ export function KpiCard({
                     id={`${id}-delta`}
                     intent={delta.direction}
                     goodDirection={delta.goodDirection}
-                    className="min-w-0 wrap-break-word"
+                    // The change is short ("↑ < $0.01"): it never breaks inside itself.
+                    className="min-w-0 whitespace-nowrap"
                   >
                     {delta.text}
                   </StatDelta>
@@ -629,9 +639,9 @@ export function KpiCard({
 /** Props for `KpiGrid`. */
 export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
   /**
-   * `compact` (a chart's stat cards): from 17rem two tiles a row for two to six tiles, an odd last
-   * tile spanning the row until a column count that fills every row fits, and three-line tiles
-   * without a sparkline row.
+   * `compact` (a chart's stat cards): 8.5rem tiles, from 17rem two tiles a row for two to six
+   * tiles, an odd last tile spanning the row until a column count that fills every row fits, and
+   * three-line tiles without a sparkline row.
    * @default "default"
    */
   density?: "default" | "compact";
@@ -639,10 +649,21 @@ export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
 
 /**
  * Columns a grid of `n` tiles may take, as container-query classes: only counts that fill every
- * row (the divisors of `n`), so a row never ends in a gap. Literal strings, so Tailwind generates each. A tile is at least 8.5rem; the gap 1rem.
+ * row (the divisors of `n`), so a row never ends in a gap. A tile is at least 13.75rem (220px,
+ * `--spacing(55)`), wide enough for a label, a value with its unit ("< $0.01 a month") and a
+ * change ("↑ < $0.01 vs previous") on one line each; each threshold is `c` tiles and `c − 1`
+ * 1rem gaps. Literal strings, so Tailwind generates each.
  */
 const KPI_COLUMNS: Record<number, string> = {
-  2: "@min-[18rem]/kpi-grid:grid-cols-2",
+  2: "@min-[28.5rem]/kpi-grid:grid-cols-2",
+  3: "@min-[43.25rem]/kpi-grid:grid-cols-3",
+  4: "@min-[58rem]/kpi-grid:grid-cols-4",
+  5: "@min-[72.75rem]/kpi-grid:grid-cols-5",
+  6: "@min-[87.5rem]/kpi-grid:grid-cols-6",
+};
+
+/** The same for a compact grid, whose tiles are at least 8.5rem. */
+const KPI_COMPACT_COLUMNS: Record<number, string> = {
   3: "@min-[27.5rem]/kpi-grid:grid-cols-3",
   4: "@min-[37rem]/kpi-grid:grid-cols-4",
   5: "@min-[46.5rem]/kpi-grid:grid-cols-5",
@@ -672,11 +693,11 @@ export function kpiGridCompactColumns(n: number): string[] | null {
       : []),
     ...[3, 4, 5, 6]
       .filter((c) => c <= n && n % c === 0)
-      .map((c) => KPI_COLUMNS[c] as string),
+      .map((c) => KPI_COMPACT_COLUMNS[c] as string),
   ];
 }
 
-/** The balanced column classes for `n` tiles, or `null` past six (then the grid auto-fills). */
+/** The balanced column classes for `n` tiles, or `null` past six (then the grid auto-fits). */
 export function kpiGridColumns(n: number): string[] | null {
   if (n > 6) return null;
   return [2, 3, 4, 5, 6]
@@ -699,11 +720,12 @@ function tileCount(children: React.ReactNode): number {
 
 /**
  * `KpiGrid` — a row of `KpiCard`s, sized by its own width rather than the viewport, and balanced:
- * up to six tiles take only column counts that fill every row (four tiles: 4, then 2 × 2, then
- * one per row; three: 3, then 1), so a row never ends in an empty slot. The columns and the gap
- * are the grid's own: `className` and `style` size the grid's box (its width is what the columns
- * measure), and nothing reaches inside to change the columns. Past six it fits as many
- * 8.5rem tiles as there is room for. Group tiles into rows of related numbers — key numbers in one
+ * a tile is never narrower than 13.75rem (220px), and up to six tiles take only column counts
+ * that fill every row (six: 6, then 3 × 2, then 2 × 3, then one per row; four: 4, then 2 × 2,
+ * then one per row), so a row never ends in an empty slot. The columns and the gap are the grid's
+ * own: `className` and `style` size the grid's box (its width is what the columns measure), and
+ * nothing reaches inside to change the columns. Past six it fits as many 13.75rem tiles as
+ * there is room for. Group tiles into rows of related numbers — key numbers in one
  * grid, secondary ones in another — rather than one long grid.
  *
  * @example
@@ -739,7 +761,9 @@ export function KpiGrid({
           "grid gap-4",
           columns
             ? ["grid-cols-1", ...columns]
-            : "grid-cols-[repeat(auto-fill,minmax(min(100%,--spacing(34)),1fr))]",
+            : density === "compact"
+              ? "grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(34)),1fr))]"
+              : "grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(55)),1fr))]",
         )}
         {...props}
       >
