@@ -788,14 +788,14 @@ const GUEST_COMMENTS: CommentData[] = [
     id: "g1",
     author: { name: "Priya Nair" },
     body: "The demo at 0:16 is exactly what we need for the Pune showroom.",
-    createdAt: Date.now() - 1000 * 60 * 42,
+    createdAt: NOW - 1000 * 60 * 42,
     guest: true,
   },
   {
     id: "g2",
     author: { name: "Rahul" },
     body: "Can you share the price list *before* Friday?",
-    createdAt: Date.now() - 1000 * 60 * 8,
+    createdAt: NOW - 1000 * 60 * 8,
     guest: true,
     reactions: [
       {

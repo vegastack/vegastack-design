@@ -9,6 +9,7 @@ import {
   type RecordFile,
   type RecordFileUpload,
 } from "@/components/ui/record-files";
+import { useDemoNow } from "@/lib/demo-now";
 
 const HOUR = 3_600_000;
 
@@ -57,8 +58,11 @@ function initialFiles(now: number): RecordFile[] {
 
 /** A record's files: list or grid, Upload, Remove with Undo, a click opens the viewer. */
 export function recordFiles(): ReactNode {
+  // The hydration-stable instant: `Date.now()` here differed between the server and the
+  // browser, and every file's `<time dateTime>` failed to hydrate.
+  const now = useDemoNow();
   const [files, setFiles] = React.useState<RecordFile[]>(() =>
-    initialFiles(Date.now()),
+    initialFiles(now),
   );
   const [uploads, setUploads] = React.useState<RecordFileUpload[]>([]);
   return (

@@ -29,8 +29,11 @@ import {
 } from "@/components/ui/inbox";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ListError } from "@/components/ui/list-error";
+import { DEMO_ANCHOR } from "@/lib/demo-now";
 
-const NOW = Date.now();
+// A fixed instant: a module-level `Date.now()` differs between the server and the browser, and
+// every row's `<time dateTime>` failed to hydrate.
+const NOW = DEMO_ANCHOR;
 const MIN = 60_000;
 
 function Frame({ children }: { children: ReactNode }) {
