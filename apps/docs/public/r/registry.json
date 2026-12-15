@@ -2714,7 +2714,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-d3+yXOZxfFVxcgc+7y8EHEVI7ByPZOj6k5RcNoCddlU="
+        "integrity": "sha256-xm0EbMBXat6OZa8TUKUFdHgfGBAXKf3WPz69QdgXIaQ="
       }
     },
     {
@@ -3534,7 +3534,7 @@
         "whenToUse": "A touch-first panel the user drags — a mobile action sheet, a half-height detail panel, a stack of nested steps.",
         "whenNotToUse": "A desktop side panel with no gesture (Sheet), or a centred modal (Dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-gb8mBc2RgSvQZ5Pen4RUX7EWFq1hQO/Hv3jt7Gz3/aU="
+        "integrity": "sha256-mPf/NAwVxbw0HKCqqZqNFjwwrYgWQfoNTAj1h4fBYFA="
       }
     },
     {
@@ -3673,7 +3673,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-x7+KTLAsKnYTzMTqagydbkH0ygq5sSMR6/vXbopzE+g="
+        "integrity": "sha256-ie4nmLs32vyoPxjfw+e0IddzPSD1PZf59ENwso2zG9k="
       }
     },
     {
@@ -3902,7 +3902,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.166.1",
-        "integrity": "sha256-Qb336Hjwf72q55NUlKTN/Zf0VbbZwq9awFyQ1ctZzgw="
+        "integrity": "sha256-xn0uXRR0S6UzLZO8rOEzGXUo0Kq1VfvRLcCF+1xd0TU="
       }
     },
     {
@@ -17279,7 +17279,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.166.1",
-        "integrity": "sha256-znaefKLGWQy6//+b1pPIsHM0X4CUCnLqEfStwF/CzPI="
+        "integrity": "sha256-9nQTzpizpgXcITznjHNDL39hReSja3bbUc44J0T87c8="
       }
     },
     {
@@ -18404,7 +18404,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-uc20ufbcDdcpXD2GGYA+Zt3fIt9q/LIUiyWBnF1D394="
+        "integrity": "sha256-skPYVMsG6bpuyAeK06t+AfHvx5SjDovDZUIRtLH3Ebo="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -19280,7 +19280,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.166.1",
-        "integrity": "sha256-Z/BQGvLJPvSAHbD6G1HkgQh+SeuhWZORaIVyGvsLXGg="
+        "integrity": "sha256-8VFWggpKsdzrw8q1++6Ez2uPKwYhKFchc1m0j6Q3y70="
       }
     },
     {
@@ -19375,7 +19375,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-J5TTc3JMbEoykASNQjwzBp4ZtcVXx8SeFSl/CUXgkpU="
+        "integrity": "sha256-FHJtVfrk9HpoXXbKTQCU1XjxnDHhlJU1mMA7T2utvK8="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-uc20ufbcDdcpXD2GGYA+Zt3fIt9q/LIUiyWBnF1D394=
+// @vegastack property-list@0.166.1 sha256-skPYVMsG6bpuyAeK06t+AfHvx5SjDovDZUIRtLH3Ebo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,7 +9,9 @@ import { CopyButton } from "@/components/ui/copy-button";
  * icon + muted 12/500 label column beside a 14/500 value column, one row per attribute. Built as
  * a definition list (`<dl>/<dt>/<dd>`) so the label→value relationship is announced without extra
  * wiring. Server-safe, purely presentational — values are whatever you compose (text, a link,
- * a `TagGroup`, a muted placeholder span). Verified NOT a `DataList` fit: DataList is a `<table>` renderer
+ * a `TagGroup`). A row with no value is not drawn (L21): leave it out, or keep it under
+ * `MoreDetails`; an editable empty value is the muted "Add …" prompt of its editor, never "—".
+ * Verified NOT a `DataList` fit: DataList is a `<table>` renderer
  * for homogeneous collections; PropertyList is the heterogeneous key→value pane.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -50,7 +52,7 @@ export interface PropertyListProps extends React.ComponentPropsWithRef<"dl"> {
  *   </PropertyRow>
  *   <PropertyRow>
  *     <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
- *     <PropertyValue><span className="text-sm text-muted-foreground">Set a value…</span></PropertyValue>
+ *     <PropertyValue>Enterprise</PropertyValue>
  *   </PropertyRow>
  * </PropertyList>
  */
@@ -283,33 +285,6 @@ export function PropertyValue({
         children
       )}
     </dd>
-  );
-}
-
-/** Props for `PropertyEmpty`. */
-export interface PropertyEmptyProps extends React.ComponentPropsWithRef<"span"> {
-  /**
-   * What an unset value shows. Pass a quiet "+ Add" picker trigger instead when the value is
-   * editable.
-   * @default "—"
-   */
-  children?: React.ReactNode;
-}
-
-/** `PropertyEmpty` — an unset value: a muted "—". @example <PropertyValue><PropertyEmpty /></PropertyValue> */
-export function PropertyEmpty({
-  className,
-  children = "—",
-  ...props
-}: PropertyEmptyProps) {
-  return (
-    <span
-      data-slot="property-empty"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    >
-      {children}
-    </span>
   );
 }
 

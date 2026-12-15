@@ -225,7 +225,7 @@ const ROWS = [
   { id: "d3", name: "Initech expansion", owner: "Asha Rao", amount: "$31,000" },
 ];
 
-/** Table cells: `variant="cell"` fills the cell; Enter or Tab saves and moves on (`onNavigate`). */
+/** Table cells: `variant="cell"` fills the cell; Enter or Tab saves and moves on (`onNavigate`); the amount sits at the end (`align="end"`). */
 export function editableCellTable(): ReactNode {
   const [rows, setRows] = useState(ROWS);
   const [active, setActive] = useState<string | null>(null);
@@ -240,6 +240,7 @@ export function editableCellTable(): ReactNode {
       <EditableCell
         variant="cell"
         flush
+        align={key === "amount" ? "end" : undefined}
         value={row[key]}
         label={key === "name" ? "Deal" : "Amount"}
         editing={active === cellId}
@@ -268,7 +269,7 @@ export function editableCellTable(): ReactNode {
           <TableRow>
             <TableHead>Deal</TableHead>
             <TableHead>Owner</TableHead>
-            <TableHead className="w-32">Amount</TableHead>
+            <TableHead className="w-32 text-end">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -276,9 +277,7 @@ export function editableCellTable(): ReactNode {
             <TableRow key={row.id}>
               <TableCell>{cell(row, "name")}</TableCell>
               <TableCell>{row.owner}</TableCell>
-              <TableCell className="tabular-nums">
-                {cell(row, "amount")}
-              </TableCell>
+              <TableCell>{cell(row, "amount")}</TableCell>
             </TableRow>
           ))}
         </TableBody>

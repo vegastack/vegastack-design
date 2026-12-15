@@ -1,4 +1,4 @@
-// @vegastack field@0.166.1 sha256-Qb336Hjwf72q55NUlKTN/Zf0VbbZwq9awFyQ1ctZzgw=
+// @vegastack field@0.166.1 sha256-xn0uXRR0S6UzLZO8rOEzGXUo0Kq1VfvRLcCF+1xd0TU=
 
 "use client";
 
@@ -67,7 +67,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "mb-1.5 font-medium data-[variant=label]:mb-2 data-[variant=label]:text-sm data-[variant=legend]:text-base",
         className,
       )}
       {...props}

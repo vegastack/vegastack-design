@@ -1,4 +1,4 @@
-// @vegastack select@0.166.1 sha256-J5TTc3JMbEoykASNQjwzBp4ZtcVXx8SeFSl/CUXgkpU=
+// @vegastack select@0.166.1 sha256-FHJtVfrk9HpoXXbKTQCU1XjxnDHhlJU1mMA7T2utvK8=
 
 "use client";
 
@@ -240,7 +240,7 @@ function SelectItem({
         )}
         {...props}
       >
-        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
+        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
           {children}
         </SelectPrimitive.ItemText>
         <SelectPrimitive.ItemIndicator
