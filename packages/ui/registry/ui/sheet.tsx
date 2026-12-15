@@ -1,4 +1,4 @@
-// @vegastack sheet@0.166.1 sha256-pCyconuQmYe7W7fZJKNFtSOSDN3074yYG/3ndvzLoPc=
+// @vegastack sheet@0.166.1 sha256-46igZ4iqCJuc/ztHP4AaRMOfn/029iWJ+7xqPDczzoo=
 
 "use client";
 
@@ -177,7 +177,12 @@ function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-body"
-      className={cn("relative min-h-0 flex-1 overflow-y-auto px-4", className)}
+      className={cn(
+        // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
+        // so content cut by the footer reads as "more", not a hard cut.
+        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
+        className,
+      )}
       {...props}
     />
   );

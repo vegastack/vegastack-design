@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.166.1 sha256-o/J7YhvFwKf5afMz90aFV9eVML+l4EeIaVN+Fmig0p8=
+// @vegastack multi-value-field@0.166.1 sha256-yisdNXCV+YaBAK8A7EC4vhWT9kiDHKJpk2rzYW+8dnY=
 
 "use client";
 
@@ -189,8 +189,8 @@ export function MultiValueField<T extends MultiValueItem>({
             }
             data-slot="multi-value-field-label"
             // The phone field's in-input button (InputGroupButton xs): 24px, segment corners. In a
-            // narrow field it tightens to its words, a star and a small chevron.
-            className="h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 @max-sm/multi-value-field:gap-0.5 @max-sm/multi-value-field:px-1 [&_svg:not([class*='size-'])]:size-3.5 @max-sm/multi-value-field:[&_svg:not([class*='size-'])]:size-3"
+            // narrow field it tightens to its words and a star, 4px apart, with no chevron.
+            className="h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 @max-sm/multi-value-field:px-1 [&_svg:not([class*='size-'])]:size-3.5 @max-sm/multi-value-field:[&_svg:not([class*='size-'])]:size-3"
           >
             <SelectValue />
             {primaryOf(item)}
@@ -212,6 +212,11 @@ export function MultiValueField<T extends MultiValueItem>({
       data-disabled={disabled || undefined}
       className={cn(
         "@container/multi-value-field flex min-w-0 flex-col gap-2",
+        // A narrow field gives the value its room before anything else (R11): the in-input pickers
+        // (the kind, a phone's country) drop their chevrons — each is still the button, its words
+        // and flag still say what it picks — a phone's country shows its flag alone (the dial code
+        // stays in its name), and the input's own padding tightens, so a number reads whole.
+        "@max-sm/multi-value-field:[&_[data-slot=phone-input-country]>span:not([data-slot])]:hidden @max-sm/multi-value-field:[&_[data-slot=multi-value-field-label]>svg:last-child]:hidden @max-sm/multi-value-field:[&_[data-slot=phone-input-country]>svg:last-child]:hidden @max-sm/multi-value-field:[&_[data-slot=input-group]>[data-slot=input-group-control]]:ps-1 @max-sm/multi-value-field:[&_[data-slot=input-group]>[data-slot=input-group-control]]:pe-1",
         className,
       )}
     >

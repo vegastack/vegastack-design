@@ -242,7 +242,8 @@ export function kpiCardLinked(): ReactNode {
         value="28"
         hint="Runs that ended in an error."
         delta={{
-          text: "↑ 9 vs last week",
+          text: "↑ 9",
+          vs: "vs last week",
           direction: "up",
           goodDirection: "down",
         }}

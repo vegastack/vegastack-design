@@ -1,6 +1,9 @@
 # component: badge
-# decisions: A11Y-13, A11Y-2, A11Y-8, API-16, API-25, COL-12, DOC-2, FOC-1, FOC-5, FOC-6, FOC-13, FOC-14, API-36, COL-24, INT-4, BRD-12, COL-27, API-46, MOT-16
+# decisions: A11Y-13, A11Y-2, A11Y-8, API-16, API-25, COL-12, DOC-2, FOC-1, FOC-5, FOC-6, FOC-13, FOC-14, API-36, COL-24, INT-4, BRD-12, COL-27, API-46, MOT-16, ICO-10
 # hunks:
+#   ICO-10 (operator 16-12-2026 via coordinator, MK item 19: "match the icon box"): `[&>svg]:size-3!`
+#     becomes `glyph-lead`, the one inline glyph box (C31): an icon is the box (14px at 12px text), an
+#     avatar or tile 87.5% of it, a stage dot 37.5% centred in its width.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): `transition-all` becomes `transition-colors` on
 #     `instant` with `standard`.
 #   API-46: two kinds of badge — `outline` says what a thing is, the tinted variants say its state, `default` is for counts; upstream's `ghost` and `link` variants are removed.
@@ -38,7 +41,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/badge.tsx b/badge.tsx
-index 92bd62f..4559b0c 100644
+index 92bd62f..3f58999 100644
 --- a/badge.tsx
 +++ b/badge.tsx
 @@ -1,30 +1,36 @@
@@ -55,7 +58,7 @@ index 92bd62f..4559b0c 100644
  
  const badgeVariants = cva(
 -  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
-+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-chip border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors duration-instant ease-standard has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3! [a,button]:relative [a,button]:cursor-pointer [a,button]:overflow-visible [a,button]:after:absolute [a,button]:after:-inset-y-1 [a,button]:after:inset-x-0 [a,button]:after:content-['']",
++  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-chip border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors duration-instant ease-standard has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive glyph-lead [&>svg]:pointer-events-none [a,button]:relative [a,button]:cursor-pointer [a,button]:overflow-visible [a,button]:after:absolute [a,button]:after:-inset-y-1 [a,button]:after:inset-x-0 [a,button]:after:content-['']",
    {
      variants: {
        variant: {

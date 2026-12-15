@@ -136,6 +136,26 @@ onto the drawer's widths: `sm` is `sm`, `default` is `md`, anything wider is `lg
   file="components/preview/responsive-dialog.tsx"
 />
 
+### Opened without a trigger
+
+When something else opens the dialog — a toolbar's "New" button that sets `open`, or a shortcut —
+the dialog has no trigger to return focus to. Pass that button as `finalFocus`, and focus goes back
+to it when the dialog closes.
+
+```tsx
+const newButton = React.useRef<HTMLButtonElement>(null);
+
+<Button ref={newButton} onClick={() => setOpen(true)}>New contact</Button>
+<FormDialog open={open} onOpenChange={setOpen} finalFocus={newButton} title="New contact" onSubmit={create}>
+  …
+</FormDialog>
+```
+
+<ComponentPreview
+  name="responsiveDialogFinalFocus"
+  file="components/preview/responsive-dialog.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

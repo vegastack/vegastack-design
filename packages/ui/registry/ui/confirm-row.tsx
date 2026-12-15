@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-9dxACLhT90DzsM7rc/0swqDAWgRVp2me7GaIKpbnxGA=
+// @vegastack confirm-row@0.170.0 sha256-agHHtNIk0pOMWp7CjJ6Ir05qD3ObY1nFPRY036Bsn7Q=
 
 "use client";
 
@@ -239,7 +239,7 @@ export interface ConfirmRowProps {
  *
  * @example
  * <ConfirmRow
- *   icon={<StageDot hue="green" />}
+ *   icon={<StageDot hue={stageColor("Won", { stages: pipeline }).hue} />}
  *   title="ABC Lighting"
  *   change={{ field: "Stage", before: "Proposal", after: "Won" }}
  *   source={{ label: "Call with Vikram", quote: "We're going ahead with the order." }}
@@ -374,12 +374,16 @@ export function ConfirmRow({
       data-actions={actionsOnHover ? "hover" : undefined}
       data-depth={depth > 0 ? depth : undefined}
       className={cn(
-        // The text keeps at least 12rem; below that the actions wrap under it, at the trailing edge.
+        // The text keeps at least 15rem; below that the actions wrap under it, at the trailing edge, so a
+        // phone row never squeezes its text around a status word (the states stack alike).
         "flex min-h-10 min-w-0 flex-wrap items-start gap-x-2 rounded-item px-2 py-1.5",
         depth > 0 && "ms-7",
         onOpen && "state-layer",
-        SETTLED.has(state) &&
-          "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground",
+        // The proposed value is a value, not an outcome: it stays in the ink (a stage's one hue is
+        // its icon's, R17), so "Won" is never green text beside a check-ink dot.
+        SETTLED.has(state)
+          ? "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground"
+          : "[&_[data-slot=value-change-after]]:text-foreground",
         className,
       )}
       onClick={
@@ -398,7 +402,7 @@ export function ConfirmRow({
       {/* The checkbox and icon stay on the text's first line: only the actions wrap (C1, C2). */}
       <div
         data-slot="confirm-row-main"
-        className="flex min-w-0 flex-1 basis-48 items-start gap-x-2"
+        className="flex min-w-0 flex-1 basis-60 items-start gap-x-2"
       >
         {selectable ? (
           <span

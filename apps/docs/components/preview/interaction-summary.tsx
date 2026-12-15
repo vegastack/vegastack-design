@@ -28,7 +28,7 @@ const CONNECTIONS: Connection[] = [
     person: { name: "Manoj K", hue: "green" },
     count: 6,
     lastAt: daysAgo(9),
-    strength: "Moderate",
+    strength: "Medium",
   },
   {
     id: "a",

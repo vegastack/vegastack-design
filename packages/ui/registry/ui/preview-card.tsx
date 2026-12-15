@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-QkyAfIhiM6ESPRwGl+qjKn6kKmxL9RqK6mLko3pmQuY=
+// @vegastack preview-card@0.173.0 sha256-hI9faeGEK/+wDCZ1nCpyPeho6VbLOf4Buu2Aa7U8e6g=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -67,8 +67,8 @@ export interface PreviewCardProps extends Omit<
   /**
    * An agent is at work on this card's thing: a presence dot (`bg-presence`, COL-32) beside the
    * title, with `liveLabel` for a screen reader. Every card keeps one anatomy — preview · title ·
-   * one line — so an agent's state goes here or into the preview (`MiniThread`), never a line of
-   * its own. @default false
+   * one line — so an agent's state goes here or into the preview (`MiniThread`, working faces),
+   * never both (one presence mark per card) and never a line of its own. @default false
    */
   live?: boolean;
   /** What a screen reader hears for `live`. @default "Working" */

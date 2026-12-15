@@ -1,4 +1,4 @@
-// @vegastack inbox@0.173.0 sha256-6zPGQeLtjIE48MAeuep1BLng2SmRzcfJebmOlcNu2f4=
+// @vegastack inbox@0.173.0 sha256-T89c9Oa92f1mBJc12FRguE/zlL4fHyhAzbOBYsMAzcE=
 
 "use client";
 
@@ -1275,7 +1275,9 @@ export function InboxRowTitle({
       aria-current={row.active ? "true" : undefined}
       onClick={row.open}
       className={cn(
-        "static inline h-auto rounded-none border-0 p-0 text-start text-sm font-normal whitespace-normal text-inherit select-text hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0",
+        // The row's menu opens from it (a long press, a right-click): the row shows that, so the
+        // title never takes a ghost button's open fill of its own.
+        "static inline h-auto rounded-none border-0 p-0 text-start text-sm font-normal whitespace-normal text-inherit select-text hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 [&&[aria-expanded=true]]:bg-transparent",
         className,
       )}
     >

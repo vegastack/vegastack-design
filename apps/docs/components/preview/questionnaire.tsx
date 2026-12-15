@@ -1631,9 +1631,17 @@ export function questionnaireDialog(): ReactNode {
               <QuestionnaireError />
             </QuestionnaireItem>
 
-            <DialogFooter>
+            {/* One row at every width: Cancel, then the questionnaire's own Previous · Next. */}
+            <DialogFooter className="flex-row items-center">
+              {/* As tall as the questionnaire's own 44px phone buttons beside it. */}
               <DialogClose
-                render={<Button type="button" variant="secondary" />}
+                render={
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="min-h-11 sm:min-h-0"
+                  />
+                }
               >
                 Cancel
               </DialogClose>

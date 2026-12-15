@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-v01z/LsbbQK+2zPejtx6q4YQkLnstDTMO2xn1ZWRdbk=
+// @vegastack for-you-card@0.166.1 sha256-P9g1ETGCBWdNezDbxVXgmpdJ5yOsBlWdpeAJSHDQlGM=
 
 "use client";
 
@@ -942,8 +942,8 @@ export function ForYouCard({
                       row.inInbox && row.active ? "true" : undefined
                     }
                     // The whole row is the trigger: its hit area covers the row (the row's own tint
-                    // is the cue, so the button draws none).
-                    className="static inline-flex min-h-6 h-auto items-center rounded-none border-0 p-0 text-start text-sm font-medium whitespace-normal text-inherit after:absolute after:inset-0 after:rounded-item hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100"
+                    // is the cue, so the button draws none — open included: the row shows its menu is open).
+                    className="static inline-flex min-h-6 h-auto items-center rounded-none border-0 p-0 text-start text-sm font-medium whitespace-normal text-inherit after:absolute after:inset-0 after:rounded-item hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 [&&[aria-expanded=true]]:bg-transparent"
                   />
                 }
               >
@@ -1122,7 +1122,7 @@ export function ForYouCard({
           <Verb.icon aria-hidden className="size-3.5 text-muted-foreground" />
           {Verb.label}
         </span>
-        <span className="flex min-w-24 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="flex min-w-24 flex-1 basis-24 items-center gap-1.5 text-xs text-muted-foreground">
           <span aria-hidden className="text-muted-foreground/60">
             ·
           </span>
@@ -1132,28 +1132,31 @@ export function ForYouCard({
             {from.onBehalfOf ? ` · ${from.onBehalfOf}` : null}
           </span>
         </span>
-        {deadline && live ? (
-          <span
-            data-slot="for-you-card-deadline"
-            data-urgent={deadline.urgent ? "" : undefined}
-            // Urgent: the words in the body ink and weight, never amber (COL-25).
-            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums data-urgent:font-medium data-urgent:text-foreground"
-          >
-            {deadline.label}
-          </span>
-        ) : time ? (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-            {time}
-          </span>
-        ) : null}
-        {unread ? (
-          <span
-            data-slot="for-you-card-unread"
-            aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-unread"
-          />
-        ) : null}
-        {more}
+        {/* The deadline, the unread dot and the ⋯ wrap as one, so the ⋯ never drops alone. */}
+        <span className="ms-auto flex shrink-0 items-center gap-2">
+          {deadline && live ? (
+            <span
+              data-slot="for-you-card-deadline"
+              data-urgent={deadline.urgent ? "" : undefined}
+              // Urgent: the words in the body ink and weight, never amber (COL-25).
+              className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums data-urgent:font-medium data-urgent:text-foreground"
+            >
+              {deadline.label}
+            </span>
+          ) : time ? (
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              {time}
+            </span>
+          ) : null}
+          {unread ? (
+            <span
+              data-slot="for-you-card-unread"
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full bg-unread"
+            />
+          ) : null}
+          {more}
+        </span>
       </header>
 
       <div className="flex min-w-0 flex-col gap-1">

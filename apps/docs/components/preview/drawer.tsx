@@ -120,7 +120,9 @@ function DrawerDemo(): ReactNode {
                         <FieldTitle className="flex items-center gap-2">
                           {time.label}
                           {time.badge ? (
-                            <Badge variant="secondary">{time.badge}</Badge>
+                            // Outline, not secondary: a secondary fill matches the chosen
+                            // card's own selected fill in dark and the chip disappears.
+                            <Badge variant="outline">{time.badge}</Badge>
                           ) : null}
                         </FieldTitle>
                         <FieldDescription>{time.description}</FieldDescription>
@@ -383,6 +385,9 @@ function DrawerNested(): ReactNode {
             <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
           </div>
           <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Close
+            </DrawerClose>
             <Drawer showSwipeHandle={isMobile} swipeDirection={swipeDirection}>
               <DrawerTrigger render={<Button variant="outline" />}>
                 Open Nested Drawer
@@ -398,6 +403,9 @@ function DrawerNested(): ReactNode {
                   <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
                 </div>
                 <DrawerFooter>
+                  <DrawerClose render={<Button variant="secondary" />}>
+                    Close
+                  </DrawerClose>
                   <Drawer
                     showSwipeHandle={isMobile}
                     swipeDirection={swipeDirection}
@@ -422,15 +430,9 @@ function DrawerNested(): ReactNode {
                       </DrawerFooter>
                     </DrawerContent>
                   </Drawer>
-                  <DrawerClose render={<Button variant="secondary" />}>
-                    Close
-                  </DrawerClose>
                 </DrawerFooter>
               </DrawerContent>
             </Drawer>
-            <DrawerClose render={<Button variant="secondary" />}>
-              Close
-            </DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

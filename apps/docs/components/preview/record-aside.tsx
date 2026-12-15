@@ -44,15 +44,16 @@ import { MembersStack } from "@/components/ui/members-stack";
 import { RecordChip } from "@/components/ui/record-chip";
 import { StatusIcon } from "@/components/ui/status-icon";
 
+// One person, one hue: Asha is blue wherever she appears (Created by, Participants).
 const PEOPLE = [
-  { name: "Asha Rao", email: "asha@acme.com" },
-  { name: "Dev Menon", email: "dev@acme.com" },
-  { name: "Lena Ortiz", email: "lena@acme.com" },
-  { name: "Northwind FM leads" },
-  { name: "Yuki Tan", email: "yuki@acme.com" },
-  { name: "Omar Haddad", email: "omar@acme.com" },
-  { name: "Ines Costa" },
-];
+  { name: "Asha Rao", email: "asha@acme.com", hue: "blue" },
+  { name: "Dev Menon", email: "dev@acme.com", hue: "green" },
+  { name: "Lena Ortiz", email: "lena@acme.com", hue: "orange" },
+  { name: "Northwind FM leads", hue: "purple" },
+  { name: "Yuki Tan", email: "yuki@acme.com", hue: "pink" },
+  { name: "Omar Haddad", email: "omar@acme.com", hue: "cyan" },
+  { name: "Ines Costa", hue: "red" },
+] as const;
 
 function Details() {
   return (

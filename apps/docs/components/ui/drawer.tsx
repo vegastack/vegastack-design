@@ -1,4 +1,4 @@
-// @vegastack drawer@0.166.1 sha256-YChKGceCuGuqoXvWbljxrm8OJUfBljqGYXq8kSVUJVE=
+// @vegastack drawer@0.166.1 sha256-tyKpl0easkqSrKc7UcFi2apORAcLr8HvAwRdGa6uNh0=
 
 "use client";
 
@@ -359,7 +359,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-footer"
       className={cn(
-        "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4 pt-0",
+        "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
         // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
         // (OVL-31); its phone form is the phone sheet's (L14), stacked in source order: Cancel a
         // quiet line on top, the action a full-width button last, clear of the home indicator.

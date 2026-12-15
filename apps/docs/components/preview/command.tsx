@@ -605,7 +605,9 @@ export function commandFooterHints(): ReactNode {
           <span className="flex items-center gap-1">
             <Kbd>↵</Kbd> to select
           </span>
-          <span className="ms-auto flex items-center gap-1">
+          {/* A phone-width palette keeps the hints to one line: Esc, the one a touch keyboard
+              lacks, goes first. */}
+          <span className="ms-auto flex items-center gap-1 max-sm:hidden">
             <Kbd>Esc</Kbd> to close
           </span>
         </CommandFooter>

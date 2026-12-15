@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { FileText, Zap } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
+import { StatusIcon } from "@/components/ui/status-icon";
 import { PersonName } from "@/components/ui/person-hover-card";
 import type { RequestAnswer } from "@/components/ui/respond";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
@@ -242,6 +243,7 @@ function Reports() {
               id: "r1",
               title: "Site survey for Rao Lighting",
               line: "Done · yesterday",
+              mark: <StatusIcon group="completed" size="xs" label="" />,
               onSelect: () => {},
             },
             {

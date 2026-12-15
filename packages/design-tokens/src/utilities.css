@@ -719,6 +719,33 @@
   }
 }
 
+/* glyph-lead — the same box and fill rule for a part that cannot wrap its glyph (a `Badge`, whose
+   children are the caller's): set on the row, it sizes each direct glyph child as if it sat in the
+   box. An icon is the box; a solid mark is 87.5% of it with the rest as inline margin; a dot is
+   37.5% of it, centred in the box's width. (ICO-10) */
+@utility glyph-lead {
+  --inline-glyph-box: round(down, calc(1em + 2px), 2px);
+  --inline-glyph-solid: calc(var(--inline-glyph-box) * 0.875);
+
+  & > svg:nth-child(n):not([data-glyph-free]) {
+    flex-shrink: 0;
+    inline-size: var(--inline-glyph-box);
+    block-size: var(--inline-glyph-box);
+  }
+  & > :nth-child(n):is([data-slot="avatar"], [data-slot="site-icon"], img) {
+    flex-shrink: 0;
+    inline-size: var(--inline-glyph-solid);
+    block-size: var(--inline-glyph-solid);
+    margin-inline: calc(var(--inline-glyph-box) * 0.0625);
+  }
+  & > :nth-child(n):is([data-slot="stage-dot"], [data-slot="presence-dot"]) {
+    flex-shrink: 0;
+    inline-size: calc(var(--inline-glyph-box) * 0.375);
+    block-size: calc(var(--inline-glyph-box) * 0.375);
+    margin-inline: calc(var(--inline-glyph-box) * 0.3125);
+  }
+}
+
 @utility inline-glyph {
   margin-inline-end: calc(var(--spacing) * 1);
   vertical-align: middle;
@@ -751,8 +778,10 @@
    linear two-stop mask, min(12%, 40px) deep, revealed over 96px of scroll, so a short overflow
    barely faded and a long fade read as a band. Here the ramp is eased (smoothstep: 16% / 50% / 84%
    at the quarter points), shorter (10% of the box, never under 12px or over 32px), and it reveals
-   over 16px of scroll or half the overflow, whichever is less, so a 20px overflow still fades in
-   full. `--scroll-fade-b-inset` (y axis) stops the bottom fade short of a sticky footer the list
+   over a fixed 16px of scroll, so a 20px overflow still fades in full. The reveal range is not
+   capped at the overflow: an overflow under 16px starts part-way through it, so the fade is in
+   proportion to what is hidden — a 2px spill shows ~1px, not a full 32px fade over content that
+   fits (Round 5). `--scroll-fade-b-inset` (y axis) stops the bottom fade short of a sticky footer the list
    keeps solid (CommandList's actions, LAY-28). */
 @property --scroll-fade-t {
   syntax: "<length-percentage>";
@@ -893,9 +922,8 @@
       scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y), scroll(self y);
     animation-range:
-      0 var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)),
-      calc(100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)))
-        100%;
+      0 var(--scroll-fade-reveal, calc(var(--spacing) * 4)),
+      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))) 100%;
     animation-fill-mode: both;
   }
 
@@ -960,9 +988,8 @@
       scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y), scroll(self y);
     animation-range:
-      0 var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)),
-      calc(100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)))
-        100%;
+      0 var(--scroll-fade-reveal, calc(var(--spacing) * 4)),
+      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))) 100%;
     animation-fill-mode: both;
   }
 
@@ -1028,9 +1055,8 @@
       scroll-fade-reveal-e 1ms ease-in-out;
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range:
-      0 var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)),
-      calc(100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%)))
-        100%;
+      0 var(--scroll-fade-reveal, calc(var(--spacing) * 4)),
+      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))) 100%;
     animation-fill-mode: both;
   }
 
@@ -1067,8 +1093,7 @@
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-reveal-t 1ms ease-in-out;
     animation-timeline: scroll(self y);
-    animation-range: 0
-      var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
+    animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 4));
     animation-fill-mode: both;
   }
 
@@ -1119,7 +1144,7 @@
     animation: scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%))
+        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))
       )
       100%;
     animation-fill-mode: both;
@@ -1157,8 +1182,7 @@
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-reveal-s 1ms ease-in-out;
     animation-timeline: scroll(self x);
-    animation-range: 0
-      var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
+    animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 4));
     animation-fill-mode: both;
   }
 
@@ -1195,7 +1219,7 @@
     animation: scroll-fade-reveal-e 1ms ease-in-out;
     animation-timeline: scroll(self x);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%))
+        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))
       )
       100%;
     animation-fill-mode: both;
@@ -1244,8 +1268,7 @@
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-reveal-s 1ms ease-in-out;
     animation-timeline: scroll(self inline);
-    animation-range: 0
-      var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
+    animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 4));
     animation-fill-mode: both;
   }
 
@@ -1293,7 +1316,7 @@
     animation: scroll-fade-reveal-e 1ms ease-in-out;
     animation-timeline: scroll(self inline);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%))
+        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))
       )
       100%;
     animation-fill-mode: both;
@@ -2982,8 +3005,7 @@
     &::after {
       animation: vs-sticky-fade 1ms linear both;
       animation-timeline: scroll(nearest inline);
-      animation-range: 0
-        var(--scroll-fade-reveal, min(calc(var(--spacing) * 4), 50%));
+      animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 4));
     }
   }
 }

@@ -344,3 +344,33 @@ export function responsiveDialogFormDrawer(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * Opened without a trigger: a toolbar's "New contact" sets `open`, and `finalFocus` returns focus
+ * to that button when the dialog closes.
+ */
+export function responsiveDialogFinalFocus(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  const newButton = React.useRef<HTMLButtonElement>(null);
+  return (
+    <Wrapper>
+      <Button ref={newButton} onClick={() => setOpen(true)}>
+        <Plus aria-hidden />
+        New contact
+      </Button>
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        finalFocus={newButton}
+        title="New contact"
+        size="sm"
+        onSubmit={() => setOpen(false)}
+      >
+        <Field>
+          <FieldLabel htmlFor="final-focus-name">Name</FieldLabel>
+          <Input id="final-focus-name" placeholder="Asha Rao" />
+        </Field>
+      </FormDialog>
+    </Wrapper>
+  );
+}

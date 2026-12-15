@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { DOCKED_BAR_FRAME, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-list` (dogfoods the registry) → auto-scanned.
 import {
   Building2,
@@ -620,8 +620,10 @@ export function dataListRowActions(): ReactNode {
               {
                 label: "Remove",
                 destructive: true,
-                disabled: p.status === "active",
-                disabledReason: "Active members can't be removed",
+                // The signed-in member (Cole) can't remove themself; every other row's Remove is
+                // live, so the menu the docs open shows the one destructive treatment.
+                disabled: p.id === "3",
+                disabledReason: "You can't remove yourself",
                 onSelect: () => {},
               },
             ],
@@ -814,9 +816,9 @@ export function dataListCustomEmpty(): ReactNode {
         data={[]}
         getRowId={(p) => p.id}
         emptyState={
-          <Empty className="border bg-card">
+          <Empty>
             <EmptyHeader>
-              <EmptyMedia>
+              <EmptyMedia variant="icon">
                 <Search />
               </EmptyMedia>
               <EmptyTitle>No people match your filters</EmptyTitle>
@@ -1697,7 +1699,7 @@ export function dataListSelectionBar(): ReactNode {
     new Set(["notes", "budget"]),
   );
   return (
-    <Wrapper className="block">
+    <Wrapper className={`block ${DOCKED_BAR_FRAME}`}>
       <DataList<LibraryRow>
         {...libraryCommon}
         data={rows}

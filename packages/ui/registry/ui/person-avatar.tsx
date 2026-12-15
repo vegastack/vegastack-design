@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-0h803tStVXF2MMdUc30s1Q9pJY8DJt//8era9PtI6uU=
+// @vegastack person-avatar@0.168.0 sha256-fFDr4+KizuCFWWMuwJDg9ZOlfct33oLP+KwsEmoH3No=
 
 "use client";
 
@@ -374,7 +374,9 @@ export interface PersonAvatarProps extends Omit<
   /**
    * A small indicator at the bottom-end corner — a presence dot or a state icon — sized to the
    * step, with a background-coloured gap. Decorative: say what it means in text too. With
-   * `actingFor` shown it moves to the top-end corner.
+   * `actingFor` shown it moves to the top-end corner. People only: an agent's face carries its
+   * own state (`faceState`; working and thinking draw the one presence dot), so an agent never
+   * shows a person's online or viewing mark (R14) and ignores this.
    * @default undefined
    */
   indicator?: React.ReactNode;
@@ -536,7 +538,6 @@ export function PersonAvatar({
           />
         </React.Suspense>
         {actingForNode}
-        {indicatorNode}
       </span>
     );
   }

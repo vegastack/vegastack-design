@@ -12,7 +12,7 @@ import {
   Table2,
   Type,
 } from "lucide-react";
-import { Wrapper } from "./wrapper";
+import { DOCKED_BAR_FRAME, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-grid` (dogfoods the registry) → auto-scanned.
 import {
   DataGrid,
@@ -746,7 +746,7 @@ export function dataGridRecords(): ReactNode {
     : rows;
   const openRow = open ? rows.find((row) => row.id === open) : undefined;
   return (
-    <Wrapper className="block space-y-3">
+    <Wrapper className={`block space-y-3 ${DOCKED_BAR_FRAME}`}>
       <DataGrid<Sample>
         aria-label="Sample requests"
         columns={columns}

@@ -1,4 +1,4 @@
-// @vegastack member-list@0.168.0 sha256-iHblmnFJRsAVnOdeDxslmw3AmWHGl7guLxT5ar5kVlY=
+// @vegastack member-list@0.168.0 sha256-R2Q0p2z4BGFyEG93R9nvnLhgCqo363FM//AvjrhegOI=
 
 "use client";
 
@@ -348,8 +348,10 @@ export function MemberList({
                     ) : null}
                   </DropdownMenuContent>
                 </DropdownMenu>
-              ) : hasMenu ? (
-                // Keeps the ⋯ column on a row without a menu, so every role chip lines up.
+              ) : hasMenu && !locked ? (
+                // Keeps the ⋯ column on a row without a menu, so every role chip lines up. A locked
+                // level is text with a lock, not a chip: it runs to the row's end instead, so a
+                // phone's owner row keeps its name whole ("Manoj Kumar (you)", C16).
                 <span
                   aria-hidden
                   data-slot="member-list-more-spacer"

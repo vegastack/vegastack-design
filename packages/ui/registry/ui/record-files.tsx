@@ -1,4 +1,4 @@
-// @vegastack record-files@0.173.0 sha256-5rNdiLOWwW+qNYP67pDraTjb5B62iAYqbX5Ewx2ykLE=
+// @vegastack record-files@0.173.0 sha256-Vs14BRwqV7cWZcKXWSApvx/QjFzoYJsP9up9FaOZ0Zs=
 
 "use client";
 
@@ -560,7 +560,7 @@ export function RecordFiles({
       data-slot="record-files"
       data-view={view}
       data-dragging={drop.isDragging ? "" : undefined}
-      className={cn("relative flex min-w-0 flex-col gap-1", className)}
+      className={cn("relative flex min-w-0 flex-col gap-2", className)}
     >
       {toolbar && count > 0 ? (
         <div

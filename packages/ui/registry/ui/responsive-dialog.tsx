@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-rKMgjHPk8OEEnJyIVRlEw6gMoYZ39yTXEwEhcHB7Ju0=
+// @vegastack responsive-dialog@0.166.1 sha256-VPQw5ndLPR2+SncA4/OScz2Ra1Cg64A4H/8IHUO1+I4=
 
 "use client";
 
@@ -291,9 +291,9 @@ export function ResponsiveDialogBody(props: React.ComponentProps<"div">) {
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the sheet's bottom and clears
- * the home indicator, in the phone sheet's one anatomy (L14): the primary a full-width pill on
- * top, the close below it as a quiet text action ("Cancel", "Not now"), whatever variant the
- * close was given for the dialog. The field above sits one header-step (12px) away.
+ * the home indicator, in the phone sheet's one anatomy (L14): the close a quiet text action
+ * ("Cancel", "Not now") on top, whatever variant it was given for the dialog, and the primary a
+ * full-width pill last (OVL-31). The field above sits one header-step (12px) away.
  *
  * @example
  * <ResponsiveDialogFooter><Button>Add</Button></ResponsiveDialogFooter>
@@ -305,8 +305,8 @@ export function ResponsiveDialogFooter({
   return useResponsiveMobile() ? (
     <SheetFooter
       className={cn(
-        "flex-col-reverse flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full",
-        "*:data-[slot=sheet-close]:border-transparent *:data-[slot=sheet-close]:bg-transparent *:data-[slot=sheet-close]:text-muted-foreground *:data-[slot=sheet-close]:shadow-none",
+        "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full",
+        "*:data-[slot=sheet-close]:border-transparent *:data-[slot=sheet-close]:bg-transparent *:data-[slot=sheet-close]:text-muted-foreground *:data-[slot=sheet-close]:shadow-none dark:*:data-[slot=sheet-close]:border-transparent dark:*:data-[slot=sheet-close]:bg-transparent",
         className,
       )}
       {...props}
@@ -372,6 +372,13 @@ export interface FormDialogProps extends Omit<
    * @default "dialog"
    */
   layout?: "dialog" | "drawer";
+  /**
+   * Where focus goes when it closes: the dialog's own (Base UI `finalFocus`). A dialog opened
+   * without a trigger (`open` from a toolbar's "New" button or a shortcut) passes that button, so
+   * focus returns to it. `false` leaves focus where it is.
+   * @default the trigger, else the element focused before it opened
+   */
+  finalFocus?: ResponsiveDialogContentProps["finalFocus"];
   /** The body: `FormDialogFields`, `MultiValueField`s, `FormDialogOptional`s. @default undefined */
   children?: React.ReactNode;
 }
@@ -399,6 +406,7 @@ export function FormDialog({
   footerStart,
   size = "lg",
   layout = "dialog",
+  finalFocus,
   children,
   ...props
 }: FormDialogProps) {
@@ -474,6 +482,7 @@ export function FormDialog({
         ) : null}
         <DrawerContent
           size={size === "sm" ? "sm" : size === "default" ? "md" : "lg"}
+          finalFocus={finalFocus}
           data-slot="form-dialog"
         >
           {form(DRAWER_PARTS)}
@@ -489,7 +498,11 @@ export function FormDialog({
           {triggerChildren}
         </ResponsiveDialogTrigger>
       ) : null}
-      <ResponsiveDialogContent size={size} data-slot="form-dialog">
+      <ResponsiveDialogContent
+        size={size}
+        finalFocus={finalFocus}
+        data-slot="form-dialog"
+      >
         {form(DIALOG_PARTS)}
       </ResponsiveDialogContent>
     </ResponsiveDialog>

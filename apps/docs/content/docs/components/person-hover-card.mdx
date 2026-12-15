@@ -170,9 +170,10 @@ hexagon. A raw `AvatarGroup` gets the same treatment.
 
 ### Indicators and agent state
 
-`indicator` puts a small presence dot or state icon at the bottom-end corner, sized to the step
-with a background-coloured gap, on a circle or a hexagon. `AgentStateRing` follows the hexagon
-around an agent. In a narrow row, `AgentStateBadge` gives way before the agent's name: its word
+`indicator` puts a small presence dot or state icon at a person's bottom-end corner, sized to the
+step with a background-coloured gap. An agent ignores it: its face draws its own state, and only a
+working or thinking face shows the one presence dot (`faceState`), never a person's green online
+dot. `AgentStateRing` sets the state for the faces inside it. In a narrow row, `AgentStateBadge` gives way before the agent's name: its word
 truncates, then drops out, leaving the icon. The name truncates only after that. For the densest
 rows, `iconOnly` keeps only the state's icon, with the word in a tooltip and for screen readers.
 

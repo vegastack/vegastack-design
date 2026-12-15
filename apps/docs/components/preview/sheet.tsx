@@ -233,8 +233,8 @@ export function sheetSizes(): ReactNode {
               <SheetHeader>
                 <SheetTitle>size=&quot;{size}&quot;</SheetTitle>
                 <SheetDescription>
-                  A side sheet steps Dialog&apos;s width scale from the sm
-                  breakpoint up; below it every size is full width.
+                  This size sets the sheet&apos;s width on a wide screen. On a
+                  phone, every size fills the screen.
                 </SheetDescription>
               </SheetHeader>
               <SheetFooter>
@@ -261,7 +261,7 @@ export function sheetScrollingBody(): ReactNode {
           <SheetHeader>
             <SheetTitle>Edit record</SheetTitle>
             <SheetDescription>
-              The body scrolls; the header and the footer stay put.
+              The body scrolls. The header and the footer stay put.
             </SheetDescription>
           </SheetHeader>
           {/* L17: the body fades at the edge its fields run past, so a cut field reads as "more". */}
@@ -323,7 +323,7 @@ const THREAD = Array.from({ length: 24 }, (_, index) => ({
   text:
     index % 3
       ? "Checked the hinge on site — it binds when the door is fully open."
-      : "Agreed. Ordering the replacement today; it should land by Friday.",
+      : "Agreed. Ordering the replacement today. It should land by Friday.",
 }));
 
 /**

@@ -1,4 +1,4 @@
-// @vegastack strength-bars@0.173.2 sha256-IWTw7TzemHVw/MTDS/XEQXJm7OlbvHSk2OnQDpXSwpY=
+// @vegastack strength-bars@0.173.2 sha256-+q23SkAVcDHRWxaQ+4xoeyTxk8RrQslYXQV40frOFDs=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -18,23 +18,23 @@ export type StrengthLevel = 0 | 1 | 2 | 3 | 4;
 
 /** The app's strength bands, plus `none` for nobody in touch yet. */
 export type StrengthBand =
-  "none" | "Very weak" | "Weak" | "Moderate" | "Strong" | "Very strong";
+  "none" | "Very weak" | "Weak" | "Medium" | "Strong" | "Very strong";
 
 const BAND_LEVEL: Record<StrengthBand, StrengthLevel> = {
   none: 0,
   "Very weak": 1,
   Weak: 2,
-  Moderate: 3,
+  Medium: 3,
   Strong: 4,
   "Very strong": 4,
 };
 
 /**
  * The one mapping from a band to the bars, shared by web and phone: none → 0, Very weak → 1, Weak →
- * 2, Moderate → 3, Strong and Very strong → 4. An unknown or missing band is 0.
+ * 2, Medium → 3, Strong and Very strong → 4. An unknown or missing band is 0.
  *
  * @example
- * strengthLevelFromBand("Moderate"); // 3
+ * strengthLevelFromBand("Medium"); // 3
  */
 export function strengthLevelFromBand(
   band: StrengthBand | null | undefined,
@@ -47,7 +47,7 @@ const LEVEL_WORDS = [
   "No touch",
   "Very weak",
   "Weak",
-  "Moderate",
+  "Medium",
   "Strong",
 ] as const;
 

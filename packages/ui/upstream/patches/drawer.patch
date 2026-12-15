@@ -16,9 +16,10 @@
 #     stacked footer in its phone form, Cancel above the action (OVL-31, L14); the swipe handle's
 #     bar reads `bg-drawer-handle` (the new token, gated at 1.5:1 on the drawer surface) in place of
 #     `bg-muted`. JSDoc on `Drawer` and `DrawerBody`.
-#   OVL-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Cancel first, action last (Recommended)"): `DrawerFooter`
-#     stacks `flex-col-reverse`, so a footer written Cancel, then the action, shows the action on top,
-#     as a stacked `DialogFooter` and `ResponsiveDialogFooter` do.
+#   OVL-31 (Regent operator 16-12-2026, fix round 5, via coordinator: "action last also when
+#     stacked"): stacked phone footers: Cancel above, action last (bottom), the action full width.
+#     `DrawerFooter` stacks `flex-col` in source order, as upstream does; a side drawer's phone
+#     footer (OVL-33) keeps that order, Cancel a quiet line above the full-width action.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): every duration and easing reads a token: the
 #     popup and backdrop move on `layout`/`enter` (upstream's `duration-450` and literal curves) and
 #     leave on `state-exit` with `exit` (upstream's 400ms scaled by `--drawer-swipe-strength`; the
@@ -56,7 +57,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..c4c964c 100644
+index 42d7186..fde79ea 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,98 @@
@@ -454,7 +455,7 @@ index 42d7186..c4c964c 100644
        data-slot="drawer-footer"
 -      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
 +      className={cn(
-+        "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4 pt-0",
++        "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
 +        // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
 +        // (OVL-31); its phone form is the phone sheet's (L14), stacked in source order: Cancel a
 +        // quiet line on top, the action a full-width button last, clear of the home indicator.

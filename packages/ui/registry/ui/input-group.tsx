@@ -1,4 +1,4 @@
-// @vegastack input-group@0.166.1 sha256-ECJNU8bsffEBs6Pf2+RC2+Ln5l839aA+APH3emf17RM=
+// @vegastack input-group@0.166.1 sha256-dn1o8WOVqMjt7hpj6AQOTz5Y6oJhOUiS+Ng1H7IjW3A=
 
 "use client";
 
@@ -143,7 +143,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none read-only:bg-transparent disabled:bg-transparent dark:bg-transparent dark:read-only:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 rounded-none border-0 bg-transparent shadow-none read-only:bg-transparent disabled:bg-transparent not-[[type=file]]:read-only:bg-transparent dark:bg-transparent dark:read-only:bg-transparent dark:disabled:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent",
         className,
       )}
       {...props}

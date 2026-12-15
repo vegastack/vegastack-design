@@ -38,7 +38,9 @@
 #     `ItemDescriptionContext`, and set `aria-describedby` on the row once an `ItemDescription`
 #     inside it registers. `MenubarItem` needs no hunk: it composes `DropdownMenuItem`, which
 #     carries the same hunk. Imports `ItemDescriptionContext` and `useItemDescriptionId` from
-#     `@/components/ui/item`.
+#     `@/components/ui/item`. Their check and dot indicators sit `top-1.5`, on the title's line
+#     (centred on its 20px line box), so a two-line row keeps its mark beside the title rather
+#     than centred between title and description (C1, polish round 5, 16-12-2026).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
@@ -47,7 +49,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/menubar.tsx b/menubar.tsx
-index de8698e..bb1b0d8 100644
+index de8698e..e00c52f 100644
 --- a/menubar.tsx
 +++ b/menubar.tsx
 @@ -1,9 +1,9 @@
@@ -203,7 +205,7 @@ index de8698e..bb1b0d8 100644
 +        checked={checked}
 +        {...props}
 +      >
-+        <span className="pointer-events-none absolute start-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
++        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
 +          <MenuPrimitive.CheckboxItemIndicator>
 +            <CheckIcon />
 +          </MenuPrimitive.CheckboxItemIndicator>
@@ -260,7 +262,7 @@ index de8698e..bb1b0d8 100644
 +        )}
 +        {...props}
 +      >
-+        <span className="pointer-events-none absolute start-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
++        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
 +          <MenuPrimitive.RadioItemIndicator>
 +            <CheckIcon />
 +          </MenuPrimitive.RadioItemIndicator>
