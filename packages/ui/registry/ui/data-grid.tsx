@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-CF4TfYgWHD93cEEtBKABXitc12Cj1XN58nfUDuE3DJM=
+// @vegastack data-grid@0.169.0 sha256-pCFf8X/muL4ybAS/iWP70YSuBiANwBZ4mrvZJl+liE8=
 
 "use client";
 
@@ -756,16 +756,11 @@ export interface DataGridProps<T> {
    */
   endSpacer?: boolean | number;
   /**
-   * A 1px line at the end of every column, including the frozen ones — a frozen cell's own border
-   * would hide under its sticky background once the grid scrolls, so those draw the line over it
-   * — and under the last frozen column's header, the only header with one.
-   * @default false
-   */
-  columnDividers?: boolean;
-  /**
    * Lines between columns. A table draws row hairlines only (polish L1: tone, not lines); turn
-   * column lines on for a dense spreadsheet where the eye follows a column down. The same lines
-   * as `columnDividers`, which it supersedes; when both are set, `columnLines` wins.
+   * column lines on for a dense spreadsheet where the eye follows a column down. A 1px line at the
+   * end of every column, including the frozen ones — a frozen cell's own border would hide under
+   * its sticky background once the grid scrolls, so those draw the line over it — and under the
+   * last frozen column's header, the only header with one.
    * @default false
    */
   columnLines?: boolean;
@@ -1155,7 +1150,7 @@ interface PlacedColumn<T> {
   dataIndex: number;
   /** Every body cell's class string, computed once. */
   cellClass: string;
-  /** `columnDividers`: the last frozen column's header draws the frozen divider. */
+  /** `columnLines`: the last frozen column's header draws the frozen divider. */
   dividers: boolean;
   /** `editing="floating"`: a `custom` editor floats over the cell. */
   floating: boolean;
@@ -1313,16 +1308,16 @@ const HEAD_BASE_CLASS =
 const FROZEN_CELL_CLASS = "sticky z-10 bg-background";
 /**
  * The frozen edge's cells while the viewport is scrolled sideways (`data-scrolled-x`): in dark,
- * where a shadow does not read, the edge's divider (`columnDividers`) is brighter than the rest.
+ * where a shadow does not read, the edge's divider (`columnLines`) is brighter than the rest.
  * Light theme's shadow is one strip in the scrolled content (`data-grid-frozen-edge`), not a cell shadow:
  * the grid's table collapses its borders, and browsers paint no outer box shadow on a cell then.
  */
 const FROZEN_EDGE_CLASS = "dark:in-data-scrolled-x:after:bg-foreground/20";
 
-/** `columnDividers`: a column's end line. */
+/** `columnLines`: a column's end line. */
 const DIVIDER_CLASS = "border-e border-border";
 /**
- * `columnDividers` on a frozen cell (and the last frozen header): a 1px line laid over the sticky
+ * `columnLines` on a frozen cell (and the last frozen header): a 1px line laid over the sticky
  * background, since the cell's own border would hide under it once the grid scrolls.
  */
 const FROZEN_DIVIDER_CLASS =
@@ -3293,8 +3288,7 @@ export function DataGrid<T>({
   maxHeight: maxHeightProp,
   fill = false,
   endSpacer = false,
-  columnDividers: columnDividersProp = false,
-  columnLines,
+  columnLines = false,
   frozenColumns: frozenColumnsProp,
   editOn = "click",
   editingTint = false,
@@ -3346,7 +3340,6 @@ export function DataGrid<T>({
   const onPasteOverflow = readOnly ? undefined : onPasteOverflowProp;
   const onUndo = readOnly ? undefined : onUndoProp;
   const onRedo = readOnly ? undefined : onRedoProp;
-  const columnDividers = columnLines ?? columnDividersProp;
   // A numeric column without an alignment of its own lines its figures — and its header — up at
   // the end (UX-12). Normalised once, so every part reads one `align`. A read-only grid's columns
   // lose their editors and paste parsers, so no cell edits, pastes, clears or fills.
@@ -3529,7 +3522,7 @@ export function DataGrid<T>({
         primary,
         ariaColIndex,
         dataIndex: index,
-        dividers: columnDividers,
+        dividers: columnLines,
         floating: editingMode === "floating",
         cellClass: fixed
           ? cn(
@@ -3544,7 +3537,7 @@ export function DataGrid<T>({
               column.numeric && "tabular-nums",
               frozen && FROZEN_CELL_CLASS,
               "focus-visible:-outline-offset-2",
-              columnDividers && (frozen ? FROZEN_DIVIDER_CLASS : DIVIDER_CLASS),
+              columnLines && (frozen ? FROZEN_DIVIDER_CLASS : DIVIDER_CLASS),
               editingTint && EDITING_TINT_CLASS,
             )
           : cn(
@@ -3553,7 +3546,7 @@ export function DataGrid<T>({
               // The roving cell lives inside the scroll viewport, which clips its overflow — an
               // outward focus outline would be cut off, so it is pulled inside (SP-03).
               "focus-visible:-outline-offset-2",
-              columnDividers && (frozen ? FROZEN_DIVIDER_CLASS : DIVIDER_CLASS),
+              columnLines && (frozen ? FROZEN_DIVIDER_CLASS : DIVIDER_CLASS),
               editingTint && EDITING_TINT_CLASS,
             ),
       });
@@ -3577,7 +3570,7 @@ export function DataGrid<T>({
     frozenColumns,
     selectable,
     rowHeight,
-    columnDividers,
+    columnLines,
     editingTint,
     editingMode,
   ]);

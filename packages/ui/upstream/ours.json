@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 173,
+    "total": 172,
     "fromExtras": 40
   },
   "items": {
@@ -229,7 +229,7 @@
       "disposition": "keep",
       "family": "navigation",
       "source": "Regent library plan 04 (folders, files and pages) \u2014 approved by MK 2026-09-29",
-      "rationale": "Upstream ships no tree. A navigation pattern (nav of nested lists, a link and a disclosure per row) over use-list-nav, use-drag-reorder's useDragInto and the file-kind icons, with lazy children and a picker mode; no ARIA tree engine and no patch."
+      "rationale": "Upstream ships no tree. A navigation pattern (nav of nested lists, a link and a disclosure per row) over use-roving-focus, use-drag-reorder's useDragInto and the file-kind icons, with lazy children and a picker mode; no ARIA tree engine and no patch."
     },
     "for-you-card": {
       "disposition": "keep",
@@ -584,7 +584,7 @@
       "disposition": "keep",
       "family": "navigation",
       "source": "Plan docs/plans/2026-09-30-toc-selection.md (Regent Library mandate phases 5, 7, 8) \u2014 standing approval MK 2026-09-30",
-      "rationale": "Upstream ships no table of contents. An outline nav with an activation-line scroll spy, a rail of ticks that opens on hover or focus, and a Sheet for narrow screens, composing our sheet, use-list-nav and use-media-query; no patch."
+      "rationale": "Upstream ships no table of contents. An outline nav with an activation-line scroll spy, a rail of ticks that opens on hover or focus, and a Sheet for narrow screens, composing our sheet, use-roving-focus and use-media-query; no patch."
     },
     "tag-group": {
       "disposition": "keep",
@@ -627,7 +627,7 @@
       "disposition": "keep",
       "family": "data",
       "source": "VegaStack AI teammates P4.2 \u2014 operator batch approval 19-11-2026 \"AI teammates Release 1\" (\"Approve, go dark\")",
-      "rationale": "Upstream ships no timeline or Gantt view. Dated rows against the calendar over upstream button and toggle-group, the shared load-more tail, use-list-nav and milestone-list's diamond: a sticky label column, status bars, a today line, Month/Quarter zoom and a vertical month list under the tablet container; no engine and no patch."
+      "rationale": "Upstream ships no timeline or Gantt view. Dated rows against the calendar over upstream button and toggle-group, the shared load-more tail, use-roving-focus and milestone-list's diamond: a sticky label column, status bars, a today line, Month/Quarter zoom and a vertical month list under the tablet container; no engine and no patch."
     },
     "tool-call-chip": {
       "disposition": "keep",
@@ -687,16 +687,11 @@
       "family": "hook",
       "source": "registry:hook \u2014 not a component, so extras.md does not list it"
     },
-    "use-list-nav": {
-      "disposition": "keep",
-      "family": "hook",
-      "source": "registry:hook \u2014 not a component, so extras.md does not list it"
-    },
     "use-roving-focus": {
       "disposition": "keep",
       "family": "hook",
       "source": "registry:hook \u2014 not a component, so extras.md does not list it",
-      "rationale": "Upstream ships no roving-focus hook. The engine use-list-nav now wraps (polish L16, API-50): orientation, loop, skip, typeahead and J/K over plain props and handlers; no patch."
+      "rationale": "Upstream ships no roving-focus hook. The one roving-focus engine (polish L16, API-50): orientation, loop, skip, typeahead and J/K over plain props and handlers; no patch."
     },
     "use-media-query": {
       "disposition": "keep",
@@ -737,7 +732,7 @@
       "disposition": "keep",
       "family": "display",
       "source": "Plan docs/plans/2026-09-29-collaboration.md (Regent Library comments and versions) \u2014 approved by MK 2026-09-29",
-      "rationale": "Upstream ships no version history. A listbox composed of upstream badge, button, switch and skeleton with our person-avatar, relative-time and use-list-nav; no patch."
+      "rationale": "Upstream ships no version history. A listbox composed of upstream badge, button, switch and skeleton with our person-avatar, relative-time and use-roving-focus; no patch."
     },
     "version-compare": {
       "disposition": "keep",
@@ -1399,7 +1394,7 @@
       "disposition": "keep",
       "family": "actions",
       "source": "Web app work-structure plan, package SDS-4 (requirements \u00a730.10, \u00a731.12; answers Q17, Q38) \u2014 operator program approval 12-12-2026",
-      "rationale": "Upstream ships no quick-action row. Ours: cards on our use-list-nav in a snap strip, and an editor composing upstream's sheet, switch and button with our sortable-list; no patch."
+      "rationale": "Upstream ships no quick-action row. Ours: cards on our use-roving-focus in a snap strip, and an editor composing upstream's sheet, switch and button with our sortable-list; no patch."
     },
     "streak-count": {
       "disposition": "keep",

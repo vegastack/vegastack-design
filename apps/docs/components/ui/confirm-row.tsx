@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-fWPHjeaggiKye4H+n6hizoxYgEwjqFMvFs5oQE6hV+Y=
+// @vegastack confirm-row@0.170.0 sha256-obgBjN5noDuYem3z0lpdgcOuTifdjVcOL2exWqQrz9E=
 
 "use client";
 
@@ -91,7 +91,11 @@ const DEFAULT_LABELS: ConfirmRowLabels = {
   confirmSelected: (n) => `Confirm selected (${n})`,
 };
 
-const DIMMED: ReadonlySet<ConfirmRowState> = new Set([
+/**
+ * Settled rows read in the muted ink, before → after included: readable on every surface (AA),
+ * never dimmed with opacity, and the state's word at the end says which way it settled.
+ */
+const SETTLED: ReadonlySet<ConfirmRowState> = new Set([
   "dismissed",
   "superseded",
   "already",
@@ -228,7 +232,7 @@ export interface ConfirmRowProps {
 /**
  * `ConfirmRow` — a proposed change: the icon, the title with its before → after and " · source",
  * the quote under it, and Dismiss · Confirm at the end. Confirmed reads "Confirmed" with Undo;
- * dismissed, replaced and already-confirmed rows dim. Tapping the row calls `onOpen`.
+ * dismissed, replaced and already-confirmed rows settle into the muted ink. Tapping the row calls `onOpen`.
  *
  * @example
  * <ConfirmRow
@@ -357,7 +361,8 @@ export function ConfirmRow({
         "flex min-h-10 min-w-0 items-start gap-2 rounded-item px-2 py-1.5",
         depth > 0 && "ms-7",
         onOpen && "state-layer",
-        DIMMED.has(state) && "opacity-60",
+        SETTLED.has(state) &&
+          "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground",
         className,
       )}
       onClick={

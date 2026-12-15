@@ -1,4 +1,4 @@
-// @vegastack folder-tree@0.166.1 sha256-+VABObs3xoMuY5qYmaF7GfdoevB5WVyLuXBFdoDZEjs=
+// @vegastack folder-tree@0.166.1 sha256-F19QD54DE3rfsz8ZCZrKXMku+nJ7J+yU6W+6dYNWvac=
 
 "use client";
 
@@ -20,7 +20,7 @@ import {
   useDragInto,
   type DragIntoFileEntry,
 } from "@/components/ui/use-drag-reorder";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { FileTypeIcon } from "@/lib/file-kind";
 
 /* ---
@@ -33,7 +33,7 @@ The system records a stance against `role="tree"` — editing controls inside tr
 screen reader (see `filter-bar-managed`) — and a row here carries a ⋯ menu.
 
 The keyboard model is still a tree's. The whole tree is ONE tab stop (a roving tab index over
-the visible rows, `useListNav`); ↑/↓ move, → opens a folder and then enters it, ← closes it and
+the visible rows, `useRovingFocus`); ↑/↓ move, → opens a folder and then enters it, ← closes it and
 then climbs to its parent, Home/End jump, `*` opens every folder beside the current one, a
 letter jumps to the next row starting with it, and Enter follows the link. The active row's ⋯
 button is the only other tab stop (`FolderTreeRowAction`).
@@ -548,7 +548,8 @@ function FolderTree({
           sectionList.some((s) => s.id === homeId && s.href !== undefined)
         ? sectionKey(homeId)
         : nodeKey(homeId);
-  const nav = useListNav({
+  const nav = useRovingFocus({
+    orientation: "both",
     count: rows.length,
     defaultActiveIndex: homeKey ? (indexOf.get(homeKey) ?? 0) : 0,
   });

@@ -1,4 +1,4 @@
-// @vegastack table-of-contents@0.166.1 sha256-OLIklXrsE30+F/vDKlR4DGp0Kj09PaKsIPITJ2bgCuk=
+// @vegastack table-of-contents@0.166.1 sha256-pR8ylH582cc5n8UvaVebdy65BIik9cpGL2CfThyVufU=
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 
 /* ---
@@ -34,7 +34,7 @@ labelled panel), rebuilt on this system's parts:
   takes no room and moves nothing. Its motion is plain `transition-*` utilities, which the global
   reduced-motion reset in base.css neutralises — no animation engine. The panel fades in whole,
   so no border ever changes colour (FOC-14).
-- The keyboard model is `useListNav`: the list is one tab stop, ↑/↓/Home/End move, Enter or Space
+- The keyboard model is `useRovingFocus`: the list is one tab stop, ↑/↓/Home/End move, Enter or Space
   navigates. Items are real `<a href="#id">` links, so copy-link and middle-click keep working; a
   plain click is intercepted and handed to `onNavigate`.
 --- */
@@ -459,7 +459,8 @@ function TableOfContentsNav({
   const activeId = activeIdProp !== undefined ? activeIdProp : spied;
   const activeIndex = items.findIndex((item) => item.id === activeId);
 
-  const listNav = useListNav({
+  const listNav = useRovingFocus({
+    orientation: "both",
     count: items.length,
     defaultActiveIndex: Math.max(activeIndex, 0),
   });

@@ -1,4 +1,4 @@
-// @vegastack use-roving-focus@0.1.0 sha256-2sQs3Ev0zYKbXXfbdj4menS5Q7FUrGGQ2KTc36ci+hI=
+// @vegastack use-roving-focus@0.1.0 sha256-sr6CmEr/LY2sSfyohh7AmqfVTd5fGgBkYxMP2Sa5ScY=
 
 "use client";
 
@@ -6,10 +6,10 @@ import * as React from "react";
 
 /* ---
 `useRovingFocus` is the one roving-tabindex engine (polish L16: "roving focus in lists, menus,
-tabs, grids"). It grew out of `useListNav`, which is now a thin wrapper over it with its shipped
-defaults, so the swatch, emoji, tree, timeline and card-strip callers keep their exact behaviour.
+tabs, grids"). The swatch, emoji, tree, timeline and card-strip callers take
+`orientation: "both"`: all four arrows, rows by `columns`, no wrap, no typeahead.
 
-What it adds over `useListNav`: an `orientation` (a tab strip answers only Left/Right, a list
+Beyond that grid: an `orientation` (a tab strip answers only Left/Right, a list
 only Up/Down), `loop` (wrap at the ends), `skip` (disabled items are stepped over), optional
 `typeahead` (type the start of an item's text to jump to it) and optional `jk` (J/K move in a
 record list, the L14 muscle-memory keys).

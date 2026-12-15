@@ -12,10 +12,10 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 905,
+    "totalRegistryItems": 904,
     "components": 301,
     "animatedIcons": 467,
-    "hooks": 17,
+    "hooks": 16,
     "blocks": 15,
     "libs": 37,
     "chartBlocks": 68
@@ -29,7 +29,7 @@
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 65,
-    "Hooks": 17,
+    "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
   },
@@ -357,7 +357,6 @@
       "use-inline-edit",
       "use-drag-reorder",
       "use-file-drop",
-      "use-list-nav",
       "use-media-query",
       "use-modal-inert",
       "use-mobile",
@@ -13996,7 +13995,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/popover",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -27262,7 +27261,7 @@
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -35038,7 +35037,7 @@
       "name": "members-stack",
       "registryType": "registry:ui",
       "title": "Members Stack",
-      "summary": "Who has access, drawn one way everywhere: 24px faces overlapped 6px, at most three and a \"+N\" pill of the same height, active people first; only you, everyone in a space and a team as their own forms; names on hover and one members popover. A compact viewers variant (22px faces, a hue ring for who is here, grouped Viewing now / Viewed popover).",
+      "summary": "Who has access, drawn one way everywhere: 24px faces overlapped 6px, at most three and a \"+N\" pill of the same height, active people first; only you, everyone in a space and a team as their own forms; names on hover and one members popover. mode=\"viewers\" (RecordViewers) shows who has looked: the same 24px faces, a hue ring for who is viewing now, a popover grouped Viewing now / Viewed.",
       "status": "stable",
       "since": "0.110.0",
       "family": "data",
@@ -35100,15 +35099,6 @@
           }
         },
         {
-          "name": "MembersStackVariant",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/members-stack.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "deriveAudience",
           "kind": "function",
           "source": "packages/ui/registry/ui/members-stack.tsx",
@@ -35140,16 +35130,16 @@
         "status": "observed",
         "dimensions": [
           {
-            "name": "variant",
-            "values": ["members", "viewers"],
-            "evidence": "packages/ui/registry/ui/members-stack.tsx: MembersStackVariant union"
+            "name": "mode",
+            "values": ["access", "viewers"],
+            "evidence": "packages/ui/registry/ui/members-stack.tsx: MembersStackProps.mode"
           }
         ]
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One size per variant: 24px faces on the 28px bar line (UI ground rules M2); viewers 22px faces."
+        "rationale": "One size: 24px faces on the 28px bar line in both modes (UI ground rules M2)."
       },
       "states": {
         "behavior": {
@@ -35240,6 +35230,10 @@
               "values": [""]
             },
             {
+              "name": "data-mode",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "avatar-group",
@@ -35250,10 +35244,6 @@
                 "members-stack-overflow",
                 "members-stack-popover"
               ]
-            },
-            {
-              "name": "data-variant",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -41807,7 +41797,7 @@
         "@vegastack/picker-search",
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -44401,7 +44391,7 @@
         "@vegastack/collapsible",
         "@vegastack/link-provider",
         "@vegastack/skeleton",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
@@ -45633,24 +45623,6 @@
           }
         },
         {
-          "name": "RecordPanelTrigger",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/record-layout-side.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "RecordPanelTriggerProps",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/record-layout-side.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "useRecordPanel",
           "kind": "hook",
           "source": "packages/ui/registry/ui/record-layout-side.tsx",
@@ -45868,19 +45840,6 @@
             {
               "name": "data-slot",
               "values": ["record-panel-toggle"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "RecordPanelTrigger": {
-          "attributes": [
-            {
-              "name": "data-panel",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["record-panel-trigger"]
             }
           ],
           "cssVariables": []
@@ -55201,7 +55160,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/sheet",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
@@ -57726,7 +57685,7 @@
         "@vegastack/load-more",
         "@vegastack/milestone-list",
         "@vegastack/toggle-group",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
@@ -60011,7 +59970,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -61579,7 +61538,7 @@
         "@vegastack/sortable-list",
         "@vegastack/switch",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-mobile"
       ],
       "npmDependencies": [
@@ -70415,114 +70374,10 @@
       }
     },
     {
-      "name": "use-list-nav",
-      "registryType": "registry:hook",
-      "title": "useListNav",
-      "summary": "Roving-tabindex keyboard navigation for a list or grid of focusable items — one Tab stop per collection, RTL-aware arrows, Home/End jumps scoped to the collection or the row.",
-      "family": "hook",
-      "wave": "Hooks",
-      "sourceFiles": ["packages/ui/registry/ui/use-list-nav.ts"],
-      "publicSymbols": [
-        {
-          "name": "useListNav",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/use-list-nav.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "This exported helper is not a rendered component root."
-          }
-        },
-        {
-          "name": "UseListNavItemProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/use-list-nav.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UseListNavOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/use-list-nav.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UseListNavReturn",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/use-list-nav.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default", "disabled"],
-          "evidence": "Observed in hook implementation and inline contract: disabled and shouldHandle both suppress key handling; the active index re-clamps on collection shrink."
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["roving-tabindex"],
-          "evidence": "The hook's entire purpose: one tabIndex=0 item per collection, arrow-key focus movement with preventDefault, RTL-aware horizontal arrows."
-        },
-        "visual": {
-          "status": "not-applicable",
-          "values": ["not-applicable"],
-          "evidence": "Pure hooks do not render visual states."
-        }
-      },
-      "responsive": {
-        "status": "not-applicable",
-        "risks": [],
-        "rationale": "No DOM of its own; consumers own layout."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism observed."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/guides/components",
-      "registryDependencies": ["@vegastack/use-roving-focus"],
-      "npmDependencies": [],
-      "invariants": [
-        "Exactly one roving tab stop; arrows, Home/End and rows move it with clamping, RTL-aware",
-        "Disabled and shouldHandle=false suppress navigation; unhandled keys pass through"
-      ],
-      "testFiles": ["packages/ui/registry/ui/use-list-nav.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "shared-guide-only",
-        "navigation": "exempt",
-        "preview": "exempt",
-        "vrt": "exempt"
-      }
-    },
-    {
       "name": "use-roving-focus",
       "registryType": "registry:hook",
       "title": "useRovingFocus",
-      "summary": "The one roving-tabindex engine for lists, menus, tab strips and grids we draw ourselves — orientation, loop, skip, Home/End, optional typeahead and J/K.",
+      "summary": "The one roving-tabindex engine for lists, menus, tab strips and grids we draw ourselves — orientation (both for a grid: all four arrows, rows by columns), loop, skip, Home/End, optional typeahead and J/K.",
       "family": "hook",
       "wave": "Hooks",
       "sourceFiles": ["packages/ui/registry/ui/use-roving-focus.ts"],
@@ -70620,7 +70475,9 @@
       "invariants": [
         "Vertical lists ignore Left/Right; loop wraps; disabled items are skipped",
         "Typeahead jumps by label and cycles; J/K move in record lists only when typeahead is off",
-        "The single tab stop is always on a non-skipped item, or none when every item is skipped"
+        "The single tab stop is always on a non-skipped item, or none when every item is skipped",
+        "Orientation both (the grid callers): exactly one roving tab stop; arrows, Home/End and rows move it with clamping, RTL-aware",
+        "Disabled and shouldHandle=false suppress navigation; unhandled keys pass through"
       ],
       "testFiles": ["packages/ui/registry/ui/use-roving-focus.test.tsx"],
       "coverage": {

@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.166.1 sha256-jRQUgAO9KPwTVecgEUC5qdj7+vA+NILY6k2POcMPW68=
+// @vegastack ask-card@0.166.1 sha256-jjT5ySm/Jcj2YfFZ1n4pyoyXc3EjemLwSiiTl23eamw=
 
 "use client";
 
@@ -614,7 +614,7 @@ function SettledLine({
             {" "}
             <a
               href={refusal.way.href}
-              className="whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+              className="whitespace-nowrap text-foreground underline underline-offset-2"
             >
               {refusal.way.label} ›
             </a>

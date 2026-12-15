@@ -4,7 +4,7 @@ import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { SideChat } from "./side-chat";
 
-test("Add to thread adds an agent reply; an added one reads Added", async () => {
+test("Add to main chat adds an agent reply; an added one reads Added", async () => {
   const onAddToThread = vi.fn();
   const onOpenChange = vi.fn();
   const screen = await render(
@@ -22,10 +22,10 @@ test("Add to thread adds an agent reply; an added one reads Added", async () => 
       />
     </div>,
   );
-  await screen.getByRole("button", { name: "Add to thread" }).click();
+  await screen.getByRole("button", { name: "Add to main chat" }).click();
   expect(onAddToThread).toHaveBeenCalledWith("m2");
   await expect
-    .element(screen.getByRole("button", { name: "Added to thread" }))
+    .element(screen.getByRole("button", { name: "Added to the main chat" }))
     .toBeInTheDocument();
   await screen.getByRole("button", { name: "Close side chat" }).click();
   expect(onOpenChange).toHaveBeenCalledWith(false);

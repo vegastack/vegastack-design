@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e429567d2e7572f18d89e8668aa064505ec7f75b4be9f7c3eb554cd265561eb4",
+  "contractSha256": "e14c292825da9f0ae83cc7d04012b0e24726fefe9e8be7b23feef651bbace406",
   "inventory": {
-    "expected": 905,
-    "actual": 905,
-    "unique": 905
+    "expected": 904,
+    "actual": 904,
+    "unique": 904
   },
   "classes": {
     "components": 301,
     "animatedIcons": 467,
-    "hooks": 17,
+    "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
     "libs": 37
@@ -366,8 +366,8 @@
       ]
     },
     "Hooks": {
-      "expected": 17,
-      "actual": 17,
+      "expected": 16,
+      "actual": 16,
       "members": [
         "use-announcer",
         "use-async-search",
@@ -375,7 +375,6 @@
         "use-file-drop",
         "use-grid-selection",
         "use-inline-edit",
-        "use-list-nav",
         "use-media-query",
         "use-mobile",
         "use-modal-inert",
