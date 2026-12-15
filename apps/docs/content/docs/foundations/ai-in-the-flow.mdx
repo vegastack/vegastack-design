@@ -41,6 +41,40 @@ strip above the header.
   file="components/preview/record-brief.tsx"
 />
 
+## Where agents show activity
+
+An agent working inside the product shows it, in one vocabulary
+([Agent Activity](/docs/components/agent-activity)) and in the agent-presence colour, small: Pulse
+while it thinks, Strike and the real step while it works ("Reading 3 files"), a still ⚠ and "Needs
+you" when it waits on a person, one settle when it finishes, a still ✗ when it couldn't. Its
+character is in timing and words, not in more colour.
+
+| Where                                           | How it shows                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------ |
+| A chat in a list (`ThreadRow`)                  | inline at the row's far right, with the step                             |
+| The message being written                       | the turn's live line: the bolt in the gutter and the step in Geist Pixel |
+| A grouped step summary, a request's result      | the working mark leading the line (`AgentActivityMark`)                  |
+| A run on a record (`RunTimeline`, `AgentPanel`) | inline in the run's header; the working mark in the agent's state badge  |
+| An agent's face in a list, card or sidebar      | `size="face-ring"`: a presence ring on the still face                    |
+| A card's preview of a chat (`MiniThread`)       | the dot on the running step                                              |
+| An agent with nothing yet                       | the still dot-matrix agent, one sentence, one action                     |
+
+The limits hold everywhere:
+
+- **One moving mark per row**, and none when idle. A face beside a moving bolt holds its still pose.
+- **Nothing moves without a real state behind it.** The words change when the step changes; a run
+  that ended is still.
+- **Presence stays small**: the mark only. The words are in the body or muted ink; rows, titles,
+  buttons and backgrounds never take the presence colour.
+- **Reduced motion** shows a still mark with the same words.
+- **The composer's Send** shows the bolt in the button's own ink while the message goes: it is the
+  person's action, not the agent's, so it is not an `AgentActivity`.
+
+<ComponentPreview
+  name="agentActivityInRows"
+  file="components/preview/agent-activity.tsx"
+/>
+
 <DoDont
   do="Put AI's help where the work is — the brief, a chip, a drafted reply — with a face and a source."
   dont="Add a chat box to a page, a “✨ Ask AI” button with no context, or an agent's edit as a tinted banner."

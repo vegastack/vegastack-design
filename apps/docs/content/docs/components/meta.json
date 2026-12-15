@@ -253,6 +253,7 @@
     "composer-chip",
     "context-ring",
     "context-panel",
+    "agent-activity",
     "text-spinner",
     "agent-face",
     "status-glyph",
