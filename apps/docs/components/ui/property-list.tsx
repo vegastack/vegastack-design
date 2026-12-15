@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-skPYVMsG6bpuyAeK06t+AfHvx5SjDovDZUIRtLH3Ebo=
+// @vegastack property-list@0.166.1 sha256-B02IlH6WQPzA2hlFEzIYHnDMwPYtfqOJtwfU11XmRFk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -115,6 +115,9 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
         // Inline and panel in one column: the row is a subgrid of the list's two tracks (the list's
         // shared key column), so every value starts at the same x.
         "group-data-[shared=true]/property-list:col-span-2 group-data-[shared=true]/property-list:grid-cols-subgrid",
+        // Below @2xs (288px) the shared key column would leave a value too little room, breaking an
+        // email or a code mid-token: the row stacks like the stacked variant, label over value.
+        "group-data-[shared=true]/property-list:@max-2xs/property-list:grid-cols-1 group-data-[shared=true]/property-list:@max-2xs/property-list:gap-y-0.5 group-data-[shared=true]/property-list:@max-2xs/property-list:not-first:mt-2",
         // Inline in two columns: a fixed 112px key column inside each column.
         "group-data-[variant=inline]/property-list:group-data-[columns=2]/property-list:grid-cols-[--spacing(28)_minmax(0,1fr)] group-data-[variant=inline]/property-list:gap-x-3",
         // Panel: a row at least 30px tall; the key and the value's first line share one 20px line
@@ -226,7 +229,7 @@ export function PropertyValue({
         copyValue != null && "flex items-start gap-1",
         // A 28px quiet control (picker button, select trigger) hangs 4px above and below the 20px
         // first line, so its text shares the label's centre like a plain value does.
-        "[&>[data-slot=button]]:-my-1 [&>[data-slot=select-trigger]]:-my-1",
+        "[&>[data-slot=button]]:-my-1 [&>[data-slot=select-trigger]]:-my-1 [&>[data-slot=popover-trigger]]:-my-1",
         // A tag group's 28px tags hang the same way, so its first row centres on the label.
         "[&>[data-slot=tag-group]]:-my-1",
         // A ghost RecordChip is a value that reads as plain text: its 24px box hangs 2px above and

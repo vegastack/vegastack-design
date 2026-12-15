@@ -66,7 +66,7 @@ function ChatRow({
       <Message align={sent ? "end" : "start"}>
         <MessageContent>
           <Bubble
-            variant={sent ? "default" : "muted"}
+            variant={sent ? "default" : "ghost"}
             align={sent ? "end" : "start"}
           >
             <BubbleContent>{text}</BubbleContent>
@@ -259,7 +259,7 @@ export function messageScrollerComposition(): ReactNode {
                     <Message align={i % 2 === 1 ? "end" : "start"}>
                       <MessageContent>
                         <Bubble
-                          variant={i % 2 === 1 ? "default" : "muted"}
+                          variant={i % 2 === 1 ? "default" : "ghost"}
                           align={i % 2 === 1 ? "end" : "start"}
                         >
                           <BubbleContent>
@@ -326,7 +326,7 @@ function TurnRow({
         <MessageContent>
           <MessageHeader>{sent ? "You" : "Assistant"}</MessageHeader>
           <Bubble
-            variant={sent ? "default" : "muted"}
+            variant={sent ? "default" : "ghost"}
             align={sent ? "end" : "start"}
           >
             <BubbleContent>{turn.text}</BubbleContent>
@@ -549,7 +549,7 @@ export function messageScrollerStreaming(): ReactNode {
                   <MessageScrollerItem messageId="typing">
                     <Message>
                       <MessageContent>
-                        <Bubble variant="muted">
+                        <Bubble variant="ghost">
                           <BubbleContent className="shimmer">
                             Assistant is typing…
                           </BubbleContent>
@@ -608,7 +608,7 @@ export function messageScrollerLastAnchor(): ReactNode {
                               ? "outline"
                               : i % 2 === 1
                                 ? "default"
-                                : "muted"
+                                : "ghost"
                           }
                           align={i % 2 === 1 ? "end" : "start"}
                         >
@@ -913,7 +913,7 @@ export function messageScrollerVisibility(): ReactNode {
                       <Message align={i % 2 === 1 ? "end" : "start"}>
                         <MessageContent>
                           <Bubble
-                            variant={i % 2 === 1 ? "default" : "muted"}
+                            variant={i % 2 === 1 ? "default" : "ghost"}
                             align={i % 2 === 1 ? "end" : "start"}
                           >
                             <BubbleContent>
@@ -1068,7 +1068,7 @@ export function messageScrollerVirtualized(): ReactNode {
                       >
                         <Message>
                           <MessageContent>
-                            <Bubble variant="muted">
+                            <Bubble variant="ghost">
                               <BubbleContent>{message.text}</BubbleContent>
                             </Bubble>
                           </MessageContent>

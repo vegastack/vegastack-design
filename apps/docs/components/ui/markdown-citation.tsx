@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-SZMdXcDsLaz56yis44UiRvHc05itSAjJiq8onAHIk64=
+// @vegastack markdown-view@0.166.1 sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw=
 
 "use client";
 
@@ -45,12 +45,15 @@ export interface MarkdownCitationMarkerProps extends MarkdownCitation {
 
 /**
  * How far to move a card that starts at the marker back inside the reading column (the
- * `MarkdownView` around it) so its end stays inside the column's, never past the column's start.
+ * `MarkdownView`, or a `RecordBrief`'s text, around it) so its end stays inside the column's, never past the column's start.
  * The offset is logical: negative moves the card toward its start side, so one sign serves a
  * left-to-right column (the card shifts left) and a right-to-left one (it shifts right).
  */
 function columnShift(trigger: HTMLElement | null, width: number): number {
-  const column = trigger?.closest<HTMLElement>("[data-slot=markdown-view]");
+  // A brief's text is a reading column too (RecordBrief renders its words without a MarkdownView).
+  const column = trigger?.closest<HTMLElement>(
+    "[data-slot=markdown-view], [data-slot=record-brief-text]",
+  );
   if (!trigger || !column) return 0;
   const marker = trigger.getBoundingClientRect();
   const bounds = column.getBoundingClientRect();
