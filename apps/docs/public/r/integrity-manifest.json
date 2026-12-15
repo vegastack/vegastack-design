@@ -781,7 +781,7 @@
   "record-aside": "sha256-ql9oKv0JD+anuMX4HR1apumpBfHPbMt3fYYCWrN7szA=",
   "record-brief": "sha256-3LSigadBFcV5HydYYAT4lK+Msmce8RJipV6zhwR+sEg=",
   "record-card": "sha256-nFOyPFFStQ0acFrdxlnA+LBJXEAK+FxNsnpJOUB3+2I=",
-  "record-chip": "sha256-KmUzUYlGa7gRkKajy/YN6KpchRUuPZLR7/uF1CRxitE=",
+  "record-chip": "sha256-71mvi9BF6t14jQVvm882xw7PHmszTfx9QVAH4MsVypc=",
   "record-files": "sha256-3ksdqtoC8AV6CHmsK4Wu+447NDlRSKaRFilD1RHY378=",
   "record-header": "sha256-/RACI6QB5Wh18yiaUcZsbX4L+QIRHIZtWRLJEhFOG8w=",
   "record-layout": "sha256-Sc69PhRMlIOqkNMoPdgEgKDa31URYDS34JgnZwYll7s=",
@@ -805,7 +805,7 @@
   "run-usage": "sha256-V3iBCQATbGsbSMu8asmGIpGKjSE4Zt3yN2bM/iqJKdw=",
   "scope-tabs": "sha256-OL1wOQ8tx3YUkGx/DXfe/fT9rucn2hvTWf8L/ZBbC+o=",
   "scroll-area": "sha256-9cuusKhk3buNvzP52qPKH2CZjaYYjbzshySUzzz4h9o=",
-  "search-input": "sha256-4uQGfRGfr0s9GRgCTkrI2KAvrhNILydHbBp0JbRXooQ=",
+  "search-input": "sha256-yTCqh2+iWRdtgwCv7j/aZtM/25V2NYJm+B4X4Ou3zpQ=",
   "searchable-select": "sha256-9FzSWWu8SFeAfd9K4gg7IYmFl17rejsoQVZG/Cyk4go=",
   "section-header": "sha256-qEZk5UEBA//NzBZ6DbBvAd2fbig43+7ljeLwdgi2tps=",
   "select": "sha256-u+/A55n3VmBSNejmuG5vFuj6gLgISHeppGNrKWf6y6I=",
@@ -904,6 +904,6 @@
   "vegastack-mark": "sha256-gENMMA+fPxXtSoXyRGqrrpBpSxsBvh0Yg65Xuklj3y8=",
   "version-compare": "sha256-JILrJkMQJ8Luwtb79K1+GAIApUKNUh+slBGMSY1O6PE=",
   "version-list": "sha256-dq8HW3upavQefrOaqpbOT3LdALVdmw/8DqKVqB5Quxo=",
-  "video-player": "sha256-dmITxW645GjdaAoEyS2B/y6BXAbkhXAph9+M7TnDUyY=",
+  "video-player": "sha256-PZ3Dg+KQ+kqGH1DPfKakx0CxV4C9YEuUWQh/O7/9RKc=",
   "view-tabs": "sha256-GohlyUO7nDi03xU4sLudCdztsEoCmsP9UvXbrD5jxrc="
 }

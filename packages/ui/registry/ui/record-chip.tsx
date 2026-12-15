@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.166.1 sha256-KmUzUYlGa7gRkKajy/YN6KpchRUuPZLR7/uF1CRxitE=
+// @vegastack record-chip@0.166.1 sha256-71mvi9BF6t14jQVvm882xw7PHmszTfx9QVAH4MsVypc=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -321,7 +321,10 @@ export function RecordChip({
                 // do and the row keeps its height. The ▾ is always laid out (only its opacity
                 // changes), so nothing moves on hover or open. Empty is the muted placeholder in
                 // the same box — no border, no pill (polish Sales feedback, 2026-12-15).
-                "h-6 gap-2 rounded-segment px-1.5 text-sm font-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+                // Like every other property value it wraps rather than truncate in a narrow
+                // column ("Manoj / Kumar", not "Manoj …"): the box grows from 24px, the face and
+                // the ▾ stay on the first line.
+                "h-auto min-h-6 items-start gap-2 rounded-segment px-1.5 py-0.5 text-start text-sm font-normal whitespace-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:mt-0.75",
               )
             : undefined
         }
@@ -345,7 +348,8 @@ export function RecordChip({
             ) : (
               <span
                 className={cn(
-                  "min-w-0 truncate",
+                  "min-w-0",
+                  ghost ? "wrap-break-word" : "truncate",
                   restricted && "text-muted-foreground",
                 )}
               >

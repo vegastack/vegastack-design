@@ -17890,7 +17890,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.166.1",
-        "integrity": "sha256-KmUzUYlGa7gRkKajy/YN6KpchRUuPZLR7/uF1CRxitE="
+        "integrity": "sha256-71mvi9BF6t14jQVvm882xw7PHmszTfx9QVAH4MsVypc="
       }
     },
     {
@@ -19314,7 +19314,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.166.1",
-        "integrity": "sha256-4uQGfRGfr0s9GRgCTkrI2KAvrhNILydHbBp0JbRXooQ="
+        "integrity": "sha256-yTCqh2+iWRdtgwCv7j/aZtM/25V2NYJm+B4X4Ou3zpQ="
       }
     },
     {
@@ -23027,7 +23027,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.166.1",
-        "integrity": "sha256-dmITxW645GjdaAoEyS2B/y6BXAbkhXAph9+M7TnDUyY="
+        "integrity": "sha256-PZ3Dg+KQ+kqGH1DPfKakx0CxV4C9YEuUWQh/O7/9RKc="
       }
     },
     {
