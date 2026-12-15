@@ -19413,7 +19413,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-tnbnXrP23o9H//LmYfl++LytTVh+s71bYe7VaTt7XKM="
+        "integrity": "sha256-V14UqmkQTE4HGN3mXMXeGErJoT5R37eKf2M85ak8BZA="
       }
     },
     {
@@ -22321,7 +22321,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-v0/tPAQcBUyMtKKHzhQswvP6YEBUf2CnMydFKDY/6Ds="
+        "integrity": "sha256-30B/X72TRWmZ4R7E7e9Bnox0epOaHliOFo/s8rjH8bg="
       }
     },
     {
