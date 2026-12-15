@@ -2,7 +2,7 @@
 
 Run 15-12-2026 · model: Claude Sonnet (fresh subagent per case, loaded only this skill: SKILL.md + references/, no evals/) · graded strictly by the coordinator agent (Opus 5.5) against `expectations[]`.
 
-**Pass rate: 5/5 after one skill fix (first run 4/5).**
+**Reference-adjacent (cases 1–5): 5/5 after one skill fix (first run 4/5). Held-out (cases 6–7): 2/2 after skill fixes (first run 0/2).**
 
 | #   | Case                      | Result          | Why                                                                                                                                                                                                                                                                                                   |
 | --- | ------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,3 +13,12 @@ Run 15-12-2026 · model: Claude Sonnet (fresh subagent per case, loaded only thi
 | 5   | recent-list-reorders      | pass            | order held while visible, applied next visit or out of view, pinned fixed, current item visible, state persists                                                                                                                                                                                       |
 
 Also fixed from run 1 of case 1 (not an expectation): it named a record tab "Files"; the canonical name is Library — now stated in "Words in patterns".
+
+## Held-out cases (15-12-2026, same method)
+
+Layouts taken from the operator's screenshots (the My connections page behind the drawer in `add-connection-mcp`, the For you list in `inbox-confirm-empty-detail`); grep confirmed none of their key strings appear in SKILL.md or references/.
+
+| #   | Case                         | Result                 | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6   | my-connections-settings-page | **fail → pass**        | Run 1 missed that provider headings repeat their only connection's name. Fix: a general "Say it once" section (row repeats, heading repeats, label repeats). Re-run found all three and laid the page out as SettingsRow sections at 720 with a tier-2 Empty                                                                                                                                                                                                  |
+| 7   | inbox-for-you-list           | **fail → fail → pass** | Run 1 missed the triple name per row, named no DS parts, and wrongly turned the canonical Approve kind into Confirm (my earlier "never Approve" wording overreached). Fix: Approve clarified as its own Inbox kind; a request-list anatomy in references/patterns.md. Run 2 still named no DS parts. Fix: a "Request list" row in the SKILL.md pattern table and a rule that every recommendation names its pattern's DS parts. Run 3 passed all expectations |

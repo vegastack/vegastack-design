@@ -40,6 +40,13 @@ its Never list, and a word that slips through twice becomes a guard line (L25).
 10. **Short labels never truncate.** If a label needs truncation to fit, the label or the layout is
     wrong.
 
+11. **Say each fact once.** Strings that sit together (a row's kind line, title and meta; a
+    heading and the item under it; a detail header and its breadcrumb) never repeat a name or
+    restate each other. The **title is the content** (what is asked, proposed or said), not the
+    name of whoever sent it; the source name appears once; the meta line adds something new (source,
+    time, scope) or is dropped. A line that only restates the kind (a "Needs you to …" under a kind that already says it) or
+    reports a bare event with no outcome is cut.
+
 ## The templates
 
 | State                  | Shape                                                                                    |

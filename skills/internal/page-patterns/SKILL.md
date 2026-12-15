@@ -12,28 +12,32 @@ layout (L5). The boards say which facts and actions exist; this skill says where
 
 ## The patterns
 
-| Pattern              | Anatomy (in order)                                                                                                                                            | DS parts                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Record page          | Title + one line (kind · place or key fact) + ≤4 tabs → Brief → Up next → related cards → People → Recent; side panel of essentials                           | `RecordLayout`, `RecordHeader`, `ScopeTabs`, `RecordAside`, `PropertyList`, `PreviewCard`, `MembersStack`, `ActivityFeed` |
-| List page            | Title (+ one line) → scope tabs → toolbar with search, view, filters and the one primary → your items as living cards → the rest as compact rows              | `ListPageHeader`, `ScopeTabs`, `ListToolbar`, `NewButton`, `PreviewCard` + minis, `DataList`                              |
-| Overview / Home      | Serif opening on grain → what matters today ranked for the person → living cards → recent                                                                     | `PreviewCard`, `MiniCalendar`, `MiniList`, `MiniFaces`, `RecentStrip`, `ForYouCard`                                       |
-| Settings page        | 720 wide; grouped sections (title, one line, rows); an overview of cards by area                                                                              | `SettingsRow` sections, `PreviewCard` overview                                                                            |
-| Form (create / edit) | In a `Drawer`: why-line → fastest path first → choice tiles → fields → live preview → sticky footer                                                           | `Drawer`, `ChoiceCard`, `Field`, `FieldGrid`, `SuggestionChip`                                                            |
-| Proposed change      | The proposed item itself (the task, the field values, the rows) with its source, then **Confirm** (primary) · **Dismiss**; nothing is created until confirmed | `ForYouCard`, `PreviewCard`, `PropertyList`                                                                               |
-| Confirmation         | "{Verb} {name}?" + consequence + same-verb button                                                                                                             | `ConfirmDialog` only                                                                                                      |
-| Create anywhere      | The global ⊕ opens one labelled Create sheet: every kind, icon, one line, plus "Ask an agent"                                                                 | `CreateSheet`                                                                                                             |
-| Empty, tier 1        | Grain canvas, dot-matrix mark, serif headline, one sentence, one primary, optional starters                                                                   | `EmptyHero`                                                                                                               |
-| Empty, tier 2        | Small pixel mark, one sentence of what arrives and why nothing is good news, ≤1 action                                                                        | `Empty`                                                                                                                   |
-| Failed to load       | "Couldn't load {things}" + Try again; never a header over nothing (L30)                                                                                       | `ListError`                                                                                                               |
+| Pattern                         | Anatomy (in order)                                                                                                                                            | DS parts                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Record page                     | Title + one line (kind · place or key fact) + ≤4 tabs → Brief → Up next → related cards → People → Recent; side panel of essentials                           | `RecordLayout`, `RecordHeader`, `ScopeTabs`, `RecordAside`, `PropertyList`, `PreviewCard`, `MembersStack`, `ActivityFeed` |
+| List page                       | Title (+ one line) → scope tabs → toolbar with search, view, filters and the one primary → your items as living cards → the rest as compact rows              | `ListPageHeader`, `ScopeTabs`, `ListToolbar`, `NewButton`, `PreviewCard` + minis, `DataList`                              |
+| Request list (Inbox, approvals) | One row per ask: identity mark, the ask as the title, one meta line of new information, kind once, time on the first line; ranked by what needs the person    | `Inbox`, `ForYouCard`, `DataList`                                                                                         |
+| Overview / Home                 | Serif opening on grain → what matters today ranked for the person → living cards → recent                                                                     | `PreviewCard`, `MiniCalendar`, `MiniList`, `MiniFaces`, `RecentStrip`, `ForYouCard`                                       |
+| Settings page                   | 720 wide; grouped sections (title, one line, rows); an overview of cards by area                                                                              | `SettingsRow` sections, `PreviewCard` overview                                                                            |
+| Form (create / edit)            | In a `Drawer`: why-line → fastest path first → choice tiles → fields → live preview → sticky footer                                                           | `Drawer`, `ChoiceCard`, `Field`, `FieldGrid`, `SuggestionChip`                                                            |
+| Proposed change                 | The proposed item itself (the task, the field values, the rows) with its source, then **Confirm** (primary) · **Dismiss**; nothing is created until confirmed | `ForYouCard`, `PreviewCard`, `PropertyList`                                                                               |
+| Confirmation                    | "{Verb} {name}?" + consequence + same-verb button                                                                                                             | `ConfirmDialog` only                                                                                                      |
+| Create anywhere                 | The global ⊕ opens one labelled Create sheet: every kind, icon, one line, plus "Ask an agent"                                                                 | `CreateSheet`                                                                                                             |
+| Empty, tier 1                   | Grain canvas, dot-matrix mark, serif headline, one sentence, one primary, optional starters                                                                   | `EmptyHero`                                                                                                               |
+| Empty, tier 2                   | Small pixel mark, one sentence of what arrives and why nothing is good news, ≤1 action                                                                        | `Empty`                                                                                                                   |
+| Failed to load                  | "Couldn't load {things}" + Try again; never a header over nothing (L30)                                                                                       | `ListError`                                                                                                               |
 
-Each pattern in full, with the rules that decide edge cases:
+When you judge or design a page, name the pattern you apply **and its DS parts** for every region;
+a recommendation without the part is incomplete. Each pattern in full, with the rules that decide
+edge cases:
 [references/patterns.md](references/patterns.md).
 
 ## Words in patterns
 
 Tab, section and action names are canonical (`ui-copy`): a record's files tab is **Library**, never
-"Files"; a proposed change is decided with **Confirm** and **Dismiss**, never Approve, Reject, Skip,
-Discard or "Create …"; creating is "New {thing}".
+"Files"; a proposed change is decided with **Confirm** and **Dismiss**, never Reject, Skip, Discard
+or "Create …"; creating is "New {thing}". **Approve** stays the Inbox kind for a request for your
+go-ahead; it is a different kind from Confirm, not a wrong word for it.
 
 ## Where actions go (L14)
 
@@ -52,6 +56,18 @@ Discard or "Create …"; creating is "New {thing}".
 Two only, one per region: **comfortable** (lists, tables, Inbox: 36–40px rows, 14px) and **airy**
 (Home, overviews, empty states, onboarding, settings landing: 24–32px section gaps, 16px body,
 cards). A page never mixes them in one region.
+
+## Say it once (C9, L21)
+
+Every pattern says each fact once on a screen. Check for the three common repeats:
+
+- **Row repeats**: a row's kind line, title and meta naming the same thing. The title is the content
+  (what is asked, proposed or said); the source appears once; the meta adds new information or goes.
+- **Heading repeats**: a section or group heading over a single item that carries the same name
+  (a provider heading over its only connection, a group of one). Drop the heading or merge the
+  group so the item's own name and mark identify it.
+- **Label repeats**: the same meta line or badge on every item ("Connected", a default access
+  level, a shared status). Show it only on the items where it differs.
 
 ## Identity, life and stability (L32–L34)
 

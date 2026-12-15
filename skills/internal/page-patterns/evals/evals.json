@@ -1,6 +1,6 @@
 {
   "skill_name": "page-patterns",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots from the polish program (local, never committed).",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots from the polish program (local, never committed). Cases marked held_out use strings and layouts that appear nowhere in the skill's SKILL.md or references/ (checked with grep).",
   "evals": [
     {
       "id": 1,
@@ -76,6 +76,40 @@
         "A newly visited item never moves the item under the pointer, and pinned items never move",
         "The current item stays visible (scrolled into view, not hidden in a fold) and selection, scroll and fold state survive navigation"
       ]
+    },
+    {
+      "id": 6,
+      "name": "my-connections-settings-page",
+      "prompt": "Judge the layout of the My connections settings page behind the drawer (left half of the screen: provider sections with connection cards, then Custom connections) against the page patterns, and say how it should be laid out.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/add-connection-mcp.webp"
+      ],
+      "expected_output": "Settings pattern: 720 wide, grouped SettingsRow sections; drop provider headings that repeat their single card's name (Slack over Slack, GitHub over GitHub); 'Used lately by Assistant for you' repeated on every card — say once or show only when it differs; brand logos as identity marks (L33) at a readable size; the empty Custom connections section as a tier-2 Empty with one action; the one primary 'Add connection' in the section header or page toolbar; ideally a PreviewCard overview by area",
+      "expectations": [
+        "It spots that section headings repeat the only card's name under them (e.g. Slack over a Slack card) and removes the duplication",
+        "It spots the same meta line ('Used lately by Assistant for you') repeated on every card and says it once or only where it differs",
+        "It uses brand logos as the connections' identity marks",
+        "It makes the empty Custom connections area a tier-2 empty (Empty) with at most one action",
+        "It names the settings pattern and DS parts (SettingsRow sections, 720 width, or a PreviewCard overview)"
+      ],
+      "held_out": true
+    },
+    {
+      "id": 7,
+      "name": "inbox-for-you-list",
+      "prompt": "Judge the Inbox 'For you' list on the left of this screen against the page patterns: row anatomy, what each row should show, and how the list is ordered.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/inbox-confirm-empty-detail.webp"
+      ],
+      "expected_output": "Comfortable rows with identity mark (agent face fine), title = the content asked (not the agent name), one meta line with new info (source/time), kind said once, at most one mark per row; dots/pills limited; ranked by what needs the person; repeated name kind/title/meta removed; trailing time and unread dot aligned to the first line by one rule",
+      "expectations": [
+        "It finds that each row says the same name two or three times (kind line, title, meta) and says each fact once",
+        "The row title becomes the content (what is asked or proposed), not the agent or source name",
+        "It keeps rows at comfortable density with an identity mark (agent faces are acceptable as agent identity) and one meta line",
+        "It orders the list by what needs the person (relevance or urgency), not only by time",
+        "It names DS parts for the rows (ForYouCard, DataList or the list row pattern)"
+      ],
+      "held_out": true
     }
   ]
 }

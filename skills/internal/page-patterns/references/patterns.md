@@ -43,6 +43,14 @@ fields, the same faces stack and the same button.
 
 **Card grid**: 2–4 columns, 16/24px gaps, surface tone, no borders, hover lifts one tone.
 
+**Inbox and request lists** (For you, approvals, mentions): one row per ask — the identity mark
+(agent face, person, record icon), the **title as the ask itself**, one meta line of new
+information (source · time), the kind said once (a small label or the mark, not a line of its own
+plus a meta that repeats it), the trailing time and unread dot aligned to the first line, the one-tap
+Respond on hover or focus. Rank by what needs the person (blocking and expiring first, then newest),
+not by time alone. Two asks from the same source must read differently (name what each is about).
+DS parts: `ForYouCard` for the For you item, `DataList` or the `Inbox` part for the list.
+
 **States**: loading uses skeletons in place of the real layout; empty uses `EmptyHero` (tier 1)
 with starters; filtered-empty says "No {things} match" with Clear filters; failure is `ListError`.
 

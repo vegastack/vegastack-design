@@ -28,6 +28,16 @@ an internal name (tables, code, routes). This overrides the catch-up file's olde
 "Session", "attempt" and "run" (for a conversation) are never shown; "Runs" survives only as a count
 in an agent's Activity ("Runs this month").
 
+## Inbox
+
+| Use                                                                           | Never                                         |
+| ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Kinds: Approve · Answer · Confirm · Reminder · Fix · Assigned · Mention · FYI | category names (assigned, mentions, updates…) |
+| Approve: someone or an agent asks for your go-ahead on an action              | Allow (that is a permission prompt's verb)    |
+| Confirm · Dismiss: a proposed change (suggested tasks, field values)          | Approve, Reject, Skip, Discard                |
+| Allow once · Always allow · Decline: an agent's permission prompt             | Don't allow, Reject                           |
+| Respond (the row's one-tap answer)                                            | More, Other answers                           |
+
 ## Agents
 
 | Use                                             | Never                                         |
