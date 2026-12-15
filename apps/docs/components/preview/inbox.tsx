@@ -433,6 +433,7 @@ const CALM_ROWS: {
   label: InboxLabel;
   kindLine: string;
   title: string;
+  at?: string;
   why?: string;
   dueAt?: string;
   overdue?: boolean;
@@ -456,6 +457,7 @@ const CALM_ROWS: {
     label: "answer",
     kindLine: "Answer · Ravi",
     title: "Which warehouse ships the Northwind order?",
+    at: at(NOW - 10 * MIN),
     why: "Ravi needs it before he books the truck",
     unread: true,
     via: "slack",

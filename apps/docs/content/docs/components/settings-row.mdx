@@ -77,7 +77,8 @@ element with a forwarded ref and a `data-slot` for styling and targeting:
   the left, the control `children` on the right, with a `border-b` divider. The row is its own named
   `@container` — it stacks or goes horizontal based on **its own measured width**, not the viewport,
   so a row placed in a narrow card (a settings panel in a split view, a dialog) stacks even on a wide
-  screen, while the same row in a full-width page goes horizontal. Works standalone; no `SettingsCard`
+  screen, while the same row in a full-width page goes horizontal. A row whose control is a `Switch`
+  stays side by side at every width (a phone's card included). Works standalone; no `SettingsCard`
   required.
 
 All three are flat named exports — there is no dotted namespace.
