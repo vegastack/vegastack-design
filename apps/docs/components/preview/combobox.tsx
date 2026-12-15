@@ -460,6 +460,7 @@ export function comboboxPopup(): ReactNode {
         }
       >
         <ComboboxTrigger
+          aria-label="Country"
           render={
             <Button
               variant="outline"

@@ -1,4 +1,4 @@
-// @vegastack code-block@0.166.1 sha256-O0NE71vczKmP77HTsCh1DzvgjVqZQwsHA2KjuHgT7nc=
+// @vegastack code-block@0.166.1 sha256-CaBU7hTQC8cuOQtGJDDgNdGpMU7D2zEkkbpT8gedSh8=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { createLowlight } from "lowlight";
 import { CopyButton } from "@/components/ui/copy-button";
 import { BlockToolbar } from "@/components/ui/block-toolbar";
+import { useOverflow } from "@/components/ui/use-overflow";
 import { cn } from "@vegastack/design";
 
 /* ------------------------------------------------------------------------------------------------
@@ -256,6 +257,10 @@ export function CodeBlock({
     typeof children === "string" && lowlight
       ? highlight(lowlight, children, grammar)
       : children;
+  // A11Y-6: a long line scrolls the `<pre>` sideways, and a scroller with nothing focusable in it
+  // is a tab stop only while it can actually scroll, so a keyboard can reach the rest of the line.
+  const [pre, setPre] = React.useState<HTMLPreElement | null>(null);
+  const scrollable = useOverflow(pre, { axis: "inline", paused: wrap });
   return (
     <figure
       ref={ref}
@@ -287,6 +292,8 @@ export function CodeBlock({
         </BlockToolbar>
       ) : null}
       <pre
+        ref={setPre}
+        tabIndex={scrollable && !wrap ? 0 : undefined}
         data-slot="code-block-pre"
         data-wrap={wrap ? "" : undefined}
         style={codeBlockWrapStyle(wrap)}

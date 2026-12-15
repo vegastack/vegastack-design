@@ -366,7 +366,6 @@ export function itemImage(): ReactNode {
             key={song.title}
             variant="outline"
             render={<a href="#item-image" />}
-            role="listitem"
           >
             <ItemMedia variant="image">
               <img src={THUMBNAIL} alt="" />

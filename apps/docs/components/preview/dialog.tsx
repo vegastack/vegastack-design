@@ -180,7 +180,10 @@ export function dialogStickyFooter(): ReactNode {
               content scrolls.
             </DialogDescription>
           </DialogHeader>
-          <div className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
+          <div
+            tabIndex={0}
+            className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4"
+          >
             {Array.from({ length: 10 }).map((_, index) => (
               <p key={index} className="mb-4 leading-normal">
                 {LOREM}
@@ -212,7 +215,10 @@ export function dialogScrollableContent(): ReactNode {
               This is a dialog with scrollable content.
             </DialogDescription>
           </DialogHeader>
-          <div className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
+          <div
+            tabIndex={0}
+            className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4"
+          >
             {Array.from({ length: 10 }).map((_, index) => (
               <p key={index} className="mb-4 leading-normal">
                 {LOREM}

@@ -13712,7 +13712,8 @@
       "registryDependencies": [
         "@vegastack/block-toolbar",
         "@vegastack/code-highlight",
-        "@vegastack/copy-button"
+        "@vegastack/copy-button",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -28184,7 +28185,8 @@
         "@vegastack/chart-spec",
         "@vegastack/date-time",
         "@vegastack/kpi-card",
-        "@vegastack/table"
+        "@vegastack/table",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -56767,7 +56769,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/use-file-drop",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",

@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-ZX1tPwH6sBowR668mqq2m9LuDO7EPbDPHFw1CpbNmYg=
+// @vegastack record-layout@0.166.1 sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c=
 
 "use client";
 
@@ -505,6 +505,13 @@ export function RecordPanelToggle({
   const ctx = usePanel("RecordPanelToggle");
   const { os } = usePlatform();
   const name = `${ctx.shown ? "Hide" : "Show"} ${ctx.label.toLowerCase()}`;
+  // `aria-controls` must name an element that exists (axe `aria-valid-attr-value`, critical): a
+  // toggle mounted before, or without, its panel points at nothing. Checked after every commit, when
+  // the panel's node is already in the document.
+  const [panelMounted, setPanelMounted] = React.useState(false);
+  React.useLayoutEffect(() => {
+    setPanelMounted(document.getElementById(ctx.id) !== null);
+  });
   return (
     <Tooltip>
       <TooltipTrigger
@@ -514,7 +521,7 @@ export function RecordPanelToggle({
             size="icon-sm"
             aria-label={name}
             aria-expanded={ctx.shown}
-            aria-controls={ctx.shown ? ctx.id : undefined}
+            aria-controls={ctx.shown && panelMounted ? ctx.id : undefined}
             aria-haspopup={ctx.mode === "sheet" ? "dialog" : undefined}
             data-slot="record-panel-toggle"
             data-panel={ctx.id}

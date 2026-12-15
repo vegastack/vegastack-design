@@ -5,8 +5,12 @@ Vitest browser mode (real Chromium), `vitest-browser-react`.
 ## What earns a test (DOC-13)
 
 Tests hold invariants only (Regent operator 2026-12-15: "no unit tests its a waste of time … focus on
-sonnet tests"). The look — renders, classes, data attributes, styling, geometry, per-variant smoke,
-axe — is the Sonnet preview pass's job over the docs previews, so none of it is a test. A test exists
+sonnet tests"). The look — renders, classes, data attributes, styling, geometry, per-variant smoke —
+is the Sonnet preview pass's job over the docs previews, so none of it is a test. Accessibility is
+checked by one sweep over every preview, not per component: `tooling/a11y-sweep.mjs` runs axe on each
+preview frame in light and dark, at rest and with its layers opened, and serious and critical
+findings fail. CI runs it in the docs job after the export; the Sonnet capture pass runs
+`pnpm a11y:sweep --base http://localhost:<port>` against its running dev server. A test exists
 only for a behaviour invariant that can break silently: an async confirm runs once per press, data
 is never lost (Undo, drafts, round-trips), sanitisation and URL safety, shortcuts never fire while
 typing, roving focus and list navigation, focus return, Escape closes the top layer. Name it in the

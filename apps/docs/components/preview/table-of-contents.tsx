@@ -76,6 +76,7 @@ function Article({
         className={toc.variant === "rail" ? undefined : "w-48 shrink-0"}
       />
       <div
+        tabIndex={0}
         ref={scroller}
         className="h-72 min-w-0 flex-1 overflow-y-auto rounded-card border border-border bg-background p-4 text-sm"
       >

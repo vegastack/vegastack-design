@@ -1470,7 +1470,8 @@
       "registryDependencies": [
         "@vegastack/copy-button",
         "@vegastack/code-highlight",
-        "@vegastack/block-toolbar"
+        "@vegastack/block-toolbar",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -16237,7 +16238,8 @@
         "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -16895,7 +16897,8 @@
         "@vegastack/task-inline",
         "@vegastack/block-toolbar",
         "@vegastack/use-platform",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {

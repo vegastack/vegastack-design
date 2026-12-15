@@ -108,7 +108,7 @@ export function sheetSide(): ReactNode {
                 done.
               </SheetDescription>
             </SheetHeader>
-            <div className="no-scrollbar overflow-y-auto px-4">
+            <div tabIndex={0} className="no-scrollbar overflow-y-auto px-4">
               {Array.from({ length: 10 }).map((_, index) => (
                 <p key={index} className="mb-2 leading-relaxed">
                   {LOREM}

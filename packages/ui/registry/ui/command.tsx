@@ -1,4 +1,4 @@
-// @vegastack command@0.166.1 sha256-wU714bU1fryXAQNUVHbHV+GDJBgzN/DiVmvih2YP8yE=
+// @vegastack command@0.166.1 sha256-StWJSks4pWkFyGa5aE577MOsbSDb9jcx/IWSYAdrRAg=
 
 "use client";
 
@@ -401,15 +401,27 @@ function CommandList({
   // this.
   // OVL-20: a `CommandActions` footer keeps its options while the search matches nothing, so the
   // list stays a listbox for as long as it holds ANY option, not only a filtered result.
+  // The list's `aria-label` goes with the role (a `<div>` with no role cannot be named: axe
+  // `aria-prohibited-attr`, serious) and is parked on `data-label` until the role comes back.
   React.useLayoutEffect(() => {
     const node = listRef.current;
     if (!node) return;
     if (
       count === 0 &&
       !node.querySelector("[data-slot=command-actions] [cmdk-item]")
-    )
+    ) {
       node.removeAttribute("role");
-    else node.setAttribute("role", "listbox");
+      const label = node.getAttribute("aria-label");
+      if (label !== null) {
+        node.setAttribute("data-label", label);
+        node.removeAttribute("aria-label");
+      }
+    } else {
+      node.setAttribute("role", "listbox");
+      const parked = node.getAttribute("data-label");
+      if (parked !== null && !node.hasAttribute("aria-label"))
+        node.setAttribute("aria-label", parked);
+    }
   });
 
   return (
@@ -641,11 +653,25 @@ function CommandGroup({
 
 function CommandSeparator({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
+  const setRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(nodeRef, ref),
+    [ref],
+  );
+  // A11Y-7 (a role only where the context licenses it): a listbox owns options and groups only, so
+  // a `separator` inside the list is a critical axe `aria-required-children` violation. cmdk writes
+  // `role="separator"` after spreading props, so the line is made presentational on the node, every
+  // render, as `CommandList` does with its own role.
+  React.useLayoutEffect(() => {
+    nodeRef.current?.setAttribute("role", "none");
+  });
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      ref={setRef}
       className={cn("-mx-1 h-px bg-border", className)}
       {...props}
     />

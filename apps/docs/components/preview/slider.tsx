@@ -88,6 +88,7 @@ export function sliderControlled(): ReactNode {
         </div>
         <Slider
           id="slider-demo-temperature"
+          aria-label="Temperature"
           value={value}
           onValueChange={(next) => setValue(next as number[])}
           min={0}
