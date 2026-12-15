@@ -43,17 +43,19 @@ steps and settles once when the answer arrives.
 
 ### States
 
-| State       | Mark                                      | Words                         |
-| ----------- | ----------------------------------------- | ----------------------------- |
-| `idle`      | nothing (a face shows on its own)         | none                          |
-| `thinking`  | the bolt's Pulse, in the presence colour  | "Thinking", in Geist Pixel    |
-| `working`   | the bolt's Strike, in the presence colour | the real step, in Geist Pixel |
-| `needs-you` | a still ⚠ in the warning ink              | "Needs you", in the body ink  |
-| `done`      | a muted ✓ that settles once               | "Done", muted                 |
-| `failed`    | a still muted ✗                           | "Couldn't finish", muted      |
+| State       | Mark                                      | Words                             |
+| ----------- | ----------------------------------------- | --------------------------------- |
+| `idle`      | nothing (a face shows on its own)         | none                              |
+| `thinking`  | the bolt's Pulse, in the presence colour  | "Thinking", muted                 |
+| `working`   | the bolt's Strike, in the presence colour | the real step, muted              |
+| `needs-you` | a still ✋ in the body ink                | "Needs you", in the body ink, 500 |
+| `done`      | a muted ✓ that settles once               | "Done", muted                     |
+| `failed`    | a still muted ✗                           | "Couldn't finish", muted          |
 
-"Needs you" keeps the warning ink it has everywhere in agent UI: it is the person's turn, not the
-agent's, so it never takes the presence colour. Done and failed are neutral (R10).
+"Needs you" is the person's turn: not an error, so not ⚠ or amber, and not the agent's presence.
+It is a still ✋ in the body ink, its emphasis in the words' weight (COL-25, amended 2026-12-15);
+the agent's face draws the same turn in ink. Done and failed are neutral (R10). The words are
+Geist Sans everywhere; Geist Pixel is only for a chat turn's live step line.
 
 <ComponentPreview
   name="agentActivityStates"
@@ -102,6 +104,108 @@ sentence and one action. It does not move: idle is still.
   name="agentActivityIdle"
   file="components/preview/agent-activity.tsx"
 />
+
+### Character
+
+Personality is in timing and words, never more colour (R15). Every piece below moves only on a real
+change, once, or for as long as the state lasts, and is still under reduced motion.
+
+#### In the sidebar
+
+A chat's face takes the presence ring while its run is live (`size="face-ring"`, `faceSize={16}`
+as a `NavTreeItem` icon); the ring hugs a 16px face so the row keeps its height.
+
+<ComponentPreview
+  name="characterSidebar"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### The live line moves on with the work
+
+`LiveLine`'s words fade in when the step changes (never per token), and `steps` rises once as each
+step lands (`motion-number`). `AgentActivity` does the same with its `label`.
+
+<ComponentPreview
+  name="characterLiveLine"
+  file="components/preview/agent-activity.tsx"
+/>
+
+After 45 seconds with no news, the second line says who waits on what: "Scout is waiting on Xero".
+
+<ComponentPreview
+  name="characterWaiting"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### What happened while you were away
+
+A row whose run finished, or started waiting on you, since you last looked arrives once on the
+first view (`ThreadRow fresh`, `AgentActivity arrived`): "Needs you" pops in, the unread dot pops
+in. An automation's row shows its agent's face asleep until the next run, in place of the repeat
+icon.
+
+<ComponentPreview
+  name="characterArrived"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### An agent's card
+
+While an agent has live work, its card's second line is its activity ("Working on 2 chats"); the
+avatar stays still. Idle shows the place again.
+
+<ComponentPreview
+  name="characterAgentCard"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### A record with a run
+
+While the agent is still changing the record, the brief's change line leads with the working bolt
+(`changes.live`); the face returns when it is done. The brief's loading and writing states use the
+same marks: Pulse while it reads, Strike while it writes.
+
+<ComponentPreview
+  name="characterRecordRun"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### The composer
+
+While the agent works, the box invites a steer (`workingPlaceholder="Steer Scout…"`), and
+reconnecting leads with the agent's Pulse — the mark the person already reads as "waiting".
+
+<ComponentPreview
+  name="characterComposer"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### The empty directory
+
+The dot-matrix agent draws itself in, row by row in about 300ms, on the person's first view ever
+(`EmptyHero drawIn`, read and written through the app's per-person store), then is still on every
+visit after.
+
+<ComponentPreview
+  name="characterEmptyDraw"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### A background tab
+
+`useAgentActivityTitle(state)` adds a word to the tab title while the page is hidden and its agent
+thinks, works or needs you ("Weekly sales summary · Needs you"). Words only, never an animated
+favicon; the title returns when the tab is shown.
+
+```tsx
+useAgentActivityTitle(turn.state);
+```
+
+#### On the phone
+
+The phone app draws the same vocabulary with its own motion tokens: the bolt's Strike and Pulse,
+the ✋ for Needs you, a still mark with the same words under reduced motion, and one light haptic
+on done only when that chat is open in the foreground.
 
 ## API Reference
 

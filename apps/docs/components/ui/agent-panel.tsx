@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-fAoKdexw6uifJWAtrf5MjzDt8hiGGddlBlSWhQ+GpBk=
+// @vegastack agent-panel@0.166.1 sha256-tN8vXFNsxUSqQEUM8JP/awp3GNnUTid5J4dHuGfhgDI=
 
 "use client";
 
@@ -7,7 +7,7 @@ import {
   ArrowUp,
   Bot,
   ChevronRight,
-  CircleAlert,
+  Hand,
   CircleCheck,
   Clock,
   Ellipsis,
@@ -76,7 +76,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  *   ("Delegate to an agent…") and its muted reason when the viewer can't delegate.
  * - `AgentChip` — the same, as a pill in a peek's pill row or a phone's facts row.
  * - `AgentStateBadge` — the state as an icon and a word; `AgentStateRing` — the avatar ring for
- *   lists and boards (amber: needs you); `mostUrgentAgentState` — the one state of several.
+ *   lists and boards (the ink ring: needs you); `mostUrgentAgentState` — the one state of several.
  * An agent's name and its card are `AgentName` and `AgentCard` (`person-hover-card`).
  *
  * Presentational: the host owns the delegation and passes its state, data and callbacks. Which
@@ -158,12 +158,12 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 
 /**
  * Each state's ink: queued muted, working the text colour (its bolt is `AgentActivityMark`, in the
- * presence colour), needs you the amber glyph, done the check ink (COL-25: never green).
+ * presence colour), needs you the ✋ in the body ink, done the check ink (COL-25: never green).
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
   working: "text-foreground",
-  "needs-you": "text-warning-text",
+  "needs-you": "text-foreground",
   done: "text-check",
 };
 
@@ -172,7 +172,7 @@ type NeedKind =
   "question" | "approval" | "failed" | "blocked" | "paused" | "stopped";
 
 /**
- * The state's glyph, always beside its word: a clock (queued), the bolt loader (working), "!"
+ * The state's glyph, always beside its word: a clock (queued), the bolt loader (working), ✋
  * (needs you) or ✓ (done).
  */
 function AgentStateIcon({
@@ -196,9 +196,7 @@ function AgentStateIcon({
         />
       );
     case "needs-you":
-      return (
-        <CircleAlert aria-hidden data-slot="agent-state-icon" className={cls} />
-      );
+      return <Hand aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "done":
       return (
         <CircleCheck aria-hidden data-slot="agent-state-icon" className={cls} />
@@ -251,7 +249,7 @@ export interface AgentStateBadgeProps extends Omit<
 
 /**
  * `AgentStateBadge` — an agent's state as its icon and word in the state's ink: ◷ Queued,
- * the bolt loader and Working, ! Needs you (amber glyph), ✓ Done (the check ink). In a narrow row
+ * the bolt loader and Working, ✋ Needs you (the body ink), ✓ Done (the check ink). In a narrow row
  * the word gives way before the name beside it: it truncates, then drops out, leaving the icon
  * whole. `iconOnly` shows only the icon, with the word in a tooltip.
  *
@@ -306,7 +304,7 @@ export function AgentStateBadge({
 
 /** Props for `AgentStateRing`. */
 export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span"> {
-  /** The state: an amber ring while it needs you, none otherwise. */
+  /** The state: an ink ring while it needs you, none otherwise. */
   state: AgentState;
   /**
    * Say the state to screen readers after the avatar ("Needs you"). Turn it off when the state's
@@ -317,7 +315,7 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
   /** Replace any state word (`AgentStateLabels`). @default undefined */
   stateLabels?: Partial<AgentStateLabels>;
   /**
-   * Badge the "!" of Needs you on the avatar's corner, so the state
+   * Badge the ✋ of Needs you on the avatar's corner, so the state
    * isn't told by colour alone where its word can't sit beside it — a grid's narrow name cell.
    * Leave it off where an `AgentStateBadge` stands next to the avatar.
    * @default false
@@ -328,7 +326,7 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
 /**
  * `AgentStateRing` — wraps an avatar in a list, a board card or a grid row header with its
  * agent's state. An agent's face shows the state itself (`faceStateOfAgentState`: its cue,
- * or its badge at the row steps), so no ring is drawn round a face; anyone else gets an amber
+ * or its badge at the row steps), so no ring is drawn round a face; anyone else gets an ink
  * ring while it needs you, and none in the other states. The colour is never
  * the only cue: the state is said to screen readers, and the host shows its word where there is
  * room, or badges the state's icon (`glyph`) on an avatar that isn't a face.
@@ -358,9 +356,9 @@ export function AgentStateRing({
       className={cn(
         "inline-flex shrink-0 rounded-full",
         badged && "relative",
-        needsYou && "ring-2 ring-warning",
+        needsYou && "outline-2 outline-foreground",
         // An agent's face shows its own state, so it takes no ring and no corner glyph.
-        "has-data-[kind=agent]:ring-0 has-data-[kind=agent]:[&>[data-slot=agent-state-ring-glyph]]:hidden",
+        "has-data-[kind=agent]:outline-0 has-data-[kind=agent]:[&>[data-slot=agent-state-ring-glyph]]:hidden",
         className,
       )}
       {...props}
@@ -1247,7 +1245,7 @@ function StateBlock({ p }: { p: ResolvedProps }) {
       className={cn(
         "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1 text-sm",
         // A question or an approval sits on the chat card surface (COL-25): it is what the card
-        // is for now. The ⚠ glyph carries the amber; the surface never does.
+        // is for now. The ✋ glyph and the words carry it; the surface never does.
         (question || kind === "approval") &&
           "rounded-card border border-chat-hairline bg-chat-card p-2",
       )}

@@ -1,9 +1,13 @@
-// @vegastack agent-directory-card@0.166.1 sha256-ZyvcKlB3WUXJgIn3reLN9toRN/cjFkaQeMG8tBOLf6M=
+// @vegastack agent-directory-card@0.166.1 sha256-D3rStf28BI+jfQaMs+HlKuOW/uRgIDT82OfMHb0htrM=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import {
+  AgentActivity,
+  type AgentActivityState,
+} from "@/components/ui/agent-activity";
 import { BadgeCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +62,12 @@ export interface AgentDirectoryCardProps {
     version?: number;
     changedSince?: boolean;
   };
+  /**
+   * What the agent is doing now, while it has live work: "Working on 2 chats". It takes the place
+   * line's spot (the row's second line) until the work ends; idle shows the place again. The
+   * avatar stays still: this is the card's one moving mark. @default undefined
+   */
+  activity?: { state: AgentActivityState; label?: string };
   /** A badge for `draft` and `paused`; paused mutes the card. @default "live" */
   status?: AgentDirectoryStatus;
   /** The Chat button: a link or a handler. @default undefined */
@@ -247,6 +257,7 @@ export function AgentDirectoryCard({
   examples,
   onExample,
   place,
+  activity,
   apps,
   verified,
   status = "live",
@@ -257,6 +268,15 @@ export function AgentDirectoryCard({
   className,
 }: AgentDirectoryCardProps) {
   const paused = status === "paused";
+  const active = activity && activity.state !== "idle" ? activity : null;
+  const activityLine = active ? (
+    <AgentActivity
+      data-slot="agent-directory-card-activity"
+      state={active.state}
+      label={active.label}
+      className="text-xs"
+    />
+  ) : null;
   const shownExamples = (examples ?? []).slice(0, 2);
   const examplesBlock = shownExamples.length ? (
     <ul
@@ -313,12 +333,14 @@ export function AgentDirectoryCard({
             <NameLink name={name} href={href} linkRender={linkRender} />
             <NameTags status={status} verified={verified} />
           </span>
-          <span
-            data-slot="agent-directory-card-job"
-            className="min-w-0 truncate text-xs text-muted-foreground"
-          >
-            {place ? `${place} · ${job}` : job}
-          </span>
+          {activityLine ?? (
+            <span
+              data-slot="agent-directory-card-job"
+              className="min-w-0 truncate text-xs text-muted-foreground"
+            >
+              {place ? `${place} · ${job}` : job}
+            </span>
+          )}
         </div>
         {apps?.length ? (
           <span className="max-sm:hidden">
@@ -355,14 +377,15 @@ export function AgentDirectoryCard({
             <NameLink name={name} href={href} linkRender={linkRender} />
             <NameTags status={status} verified={verified} />
           </span>
-          {place ? (
-            <span
-              data-slot="agent-directory-card-place"
-              className="truncate text-xs text-muted-foreground"
-            >
-              {place}
-            </span>
-          ) : null}
+          {activityLine ??
+            (place ? (
+              <span
+                data-slot="agent-directory-card-place"
+                className="truncate text-xs text-muted-foreground"
+              >
+                {place}
+              </span>
+            ) : null)}
         </div>
         {actions ? (
           <span className="relative z-10 -my-1 shrink-0">{actions}</span>

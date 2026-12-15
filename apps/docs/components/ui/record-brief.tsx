@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-3LSigadBFcV5HydYYAT4lK+Msmce8RJipV6zhwR+sEg=
+// @vegastack record-brief@0.173.0 sha256-69FTM6S6+VFqY6oGwSsY+yf+tpOH8cky144QW2PGyjs=
 
 "use client";
 
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { MarkdownCitationMarker } from "@/components/ui/markdown-citation";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import {
   Tooltip,
   TooltipContent,
@@ -79,6 +79,12 @@ export interface RecordBriefChanges {
   changesHref?: string;
   /** Hides the line. Without it there is no ×. @default undefined */
   onDismiss?: () => void;
+  /**
+   * The agent is still changing the record: the line leads with the working bolt instead of the
+   * face (R15, one vocabulary between chat and record), and the face returns when it is done.
+   * @default false
+   */
+  live?: boolean;
 }
 
 /** The words `RecordBrief` says. */
@@ -239,9 +245,10 @@ export function RecordBrief({
         // Two lines' room, held while it reads, so nothing moves when the words arrive.
         <p
           data-slot="record-brief-loading"
-          className="flex min-h-10 items-start gap-2 font-pixel text-sm text-muted-foreground"
+          className="flex min-h-10 items-start gap-2 text-sm text-muted-foreground"
         >
-          <TextSpinner variant="waiting" label="" />
+          {/* R15: reading is thinking — the bolt's Pulse in the presence colour. */}
+          <AgentActivityMark state="thinking" />
           {labels.loading}
         </p>
       ) : state === "failed" && !hasText ? (
@@ -273,10 +280,9 @@ export function RecordBrief({
           {state === "generating" ? (
             <>
               <StreamedWords text={text} />{" "}
-              <TextSpinner
-                label={labels.generating}
-                className="align-baseline"
-              />
+              {/* R15: writing is working — Strike, at the end of the words as they arrive. */}
+              <AgentActivityMark state="working" className="align-baseline" />
+              <span className="sr-only">{labels.generating}</span>
             </>
           ) : (
             text
@@ -385,6 +391,7 @@ function RecordBriefChangeLine({
     onRedo,
     changesHref,
     onDismiss,
+    live = false,
   } = changes;
   const reverse = undone ? onRedo : onUndo;
   return (
@@ -395,12 +402,16 @@ function RecordBriefChangeLine({
     >
       {/* The face sits on the first line (24px, the buttons' height); the words and their
           actions wrap together in a narrow brief, and × stays at the line's end. */}
-      <span className="flex h-6 shrink-0 items-center">
-        <PersonAvatar
-          person={{ ...agent, kind: "agent" }}
-          size="xs"
-          aria-hidden
-        />
+      <span className="flex h-6 min-w-5 shrink-0 items-center justify-center">
+        {live ? (
+          <AgentActivityMark state="working" />
+        ) : (
+          <PersonAvatar
+            person={{ ...agent, kind: "agent" }}
+            size="xs"
+            aria-hidden
+          />
+        )}
       </span>
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
         <span role="status" className="min-w-0 py-1">

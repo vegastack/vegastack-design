@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.166.1 sha256-yCrFFSI01dbhEWTgimEDMVSLIs2ddynfPJTY9LhGy4A=
+// @vegastack agent-activity@0.166.1 sha256-zaexQmJd3rj+NxSQw0Et86xiNGdX9RnJVPK3ux42370=
 
 "use client";
 
@@ -24,14 +24,14 @@ const AgentFace = React.lazy(() =>
  *   idle       nothing (or, on a face, the face alone)
  *   thinking   Pulse — before the first step, and while it works out a plan
  *   working    Strike, with the real step's words: "Reading 3 files"
- *   needs-you  a still ⚠ and "Needs you" — the person's turn, in the warning ink like every
- *              "needs you" in agent UI (COL-25), never the presence colour
+ *   needs-you  a still ✋ in the body ink and "Needs you" in weight — the person's turn, not an
+ *              error and not the agent's presence (COL-25 amended)
  *   done       a muted ✓ that settles once when the work finishes, then stays still
  *   failed     a muted ✗, still
  *
- * Presence stays small (R14): the mark is the only coloured thing, the words are muted ink, and a
- * row shows one of these at most. Only thinking and working move, and only while a real state is
- * behind them; reduced motion leaves a still mark with the same words.
+ * Presence stays small (R14): the mark is the only coloured thing, the words are ink or muted in
+ * Geist Sans, and a row shows one of these at most. Only thinking and working move, and only while
+ * a real state is behind them; reduced motion leaves a still mark with the same words.
  * ----------------------------------------------------------------------------------------------*/
 
 /** What an agent is doing, as `AgentActivity` shows it. */
@@ -61,21 +61,28 @@ const FACE_STATE: Record<AgentActivityState, FaceState> = {
   failed: "failed",
 };
 
+const isLive = (state: AgentActivityState) =>
+  state === "thinking" || state === "working";
+
 /**
- * Whether the mark should settle now: true for the render after a live state (thinking or
- * working) turned into `done`, never on mount — a run that was already done when the page opened
- * is simply still (auto-motion never fires on mount). Held in state, compared during render.
+ * What moves once, on this render: `settle` the done ✓ after live work turned into done, `step`
+ * the words after the step changed. Never on mount (auto-motion never fires on mount): held in
+ * state and compared during render.
  */
-function useSettle(state: AgentActivityState): boolean {
-  const [previous, setPrevious] = React.useState(state);
-  const [settle, setSettle] = React.useState(false);
-  if (previous !== state) {
-    setPrevious(state);
-    setSettle(
-      state === "done" && (previous === "working" || previous === "thinking"),
-    );
+function useChange(state: AgentActivityState, words: string) {
+  const [previous, setPrevious] = React.useState({ state, words });
+  const [change, setChange] = React.useState({ settle: false, step: 0 });
+  if (previous.state !== state || previous.words !== words) {
+    setPrevious({ state, words });
+    setChange((c) => ({
+      settle: state === "done" && isLive(previous.state),
+      step:
+        isLive(state) && isLive(previous.state) && previous.words !== words
+          ? c.step + 1
+          : c.step,
+    }));
   }
-  return settle && state === "done";
+  return { settle: change.settle && state === "done", step: change.step };
 }
 
 /** Props accepted by `AgentActivityMark`. */
@@ -86,12 +93,16 @@ export interface AgentActivityMarkProps extends Omit<
   /** The state to draw; `idle` draws nothing. */
   state: AgentActivityState;
   /**
-   * `inline` is the bolt at text height (14px glyphs); `dot` is a 6px presence dot for the
-   * tightest places (a sidebar item, a card's corner), with 12px glyphs for the still states.
+   * `inline` is the bolt at text height (never under 10px, so it reads in a 12px meta line);
+   * `dot` is a 6px presence dot for the tightest places (a sidebar item, a card's corner), with
+   * 12px glyphs for the still states.
    * @default "inline"
    */
   size?: "dot" | "inline";
-  /** Play the one settle on the done check. `AgentActivity` sets it on the change itself. @default false */
+  /**
+   * Play the one settle on the done ✓ (`motion-check`), or the one arrival of "needs you"
+   * (`motion-pop-in`). `AgentActivity` sets it on the change itself. @default false
+   */
   settle?: boolean;
 }
 
@@ -111,7 +122,6 @@ export function AgentActivityMark({
 }: AgentActivityMarkProps) {
   if (state === "idle") return null;
   const dot = size === "dot";
-  const live = state === "thinking" || state === "working";
   return (
     <span
       aria-hidden="true"
@@ -120,12 +130,15 @@ export function AgentActivityMark({
       data-size={size}
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
-        dot ? "size-3" : "h-lh",
+        dot
+          ? "size-3"
+          : // A step up from the bolt's 0.72em in a 12px line: never under 10px tall.
+            "h-lh min-w-2.5 [&_[data-slot=text-spinner-bolt]]:min-h-2.5 [&_[data-slot=text-spinner-bolt]]:min-w-2",
         className,
       )}
       {...props}
     >
-      {live ? (
+      {isLive(state) ? (
         dot ? (
           // One dot, on the bolt's own two rhythms: Strike's beat (lit, then a short dim) while
           // it works, Pulse's slow steps while it thinks. Both end lit, so reduced motion is a
@@ -151,9 +164,10 @@ export function AgentActivityMark({
           label={null}
           className={cn(
             dot && "size-3",
-            // R10: the finished and failed glyphs are neutral; only "needs you" keeps its ink.
-            state !== "needs-you" && "text-muted-foreground",
-            settle && "motion-check",
+            // R10: done and failed are muted; "needs you" is the body ink, its weight on the words.
+            state === "needs-you" ? "text-foreground" : "text-muted-foreground",
+            settle &&
+              (state === "needs-you" ? "motion-pop-in" : "motion-check"),
           )}
         />
       )}
@@ -171,7 +185,8 @@ export interface AgentActivityProps extends Omit<
   /**
    * The words. While it works, the real step as the server says it ("Reading 3 files",
    * "Searching the web"), never a made-up loop; without one, the state's own word
-   * (`AGENT_ACTIVITY_LABELS`). `dot` and `face-ring` read it to screen readers only.
+   * (`AGENT_ACTIVITY_LABELS`). `dot` and `face-ring` read it to screen readers only. When the step
+   * changes, the new words fade in once.
    * @default the state's word
    */
   label?: string;
@@ -186,11 +201,17 @@ export interface AgentActivityProps extends Omit<
   agent?: { name: string; face?: AgentFaceSpec | null };
   /** The face's size in CSS pixels, for `face-ring`. @default 24 */
   faceSize?: number;
+  /**
+   * The state arrived while the person was away (a run finished, or started waiting on them,
+   * since they last looked): the ✓ settles or "Needs you" arrives once, on this mount. Pass it
+   * only on the first view after the change; the host knows what was seen. @default false
+   */
+  arrived?: boolean;
 }
 
 /**
  * `AgentActivity` — the one way an agent shows it is alive (R15): Pulse while it thinks, Strike
- * and the real step while it works, a still ⚠ and "Needs you" when it waits on a person, one
+ * and the real step while it works, a still ✋ and "Needs you" when it waits on a person, one
  * settle when it finishes, a still ✗ when it couldn't. In the agent-presence colour, small: one per
  * row, nothing when idle, a still mark under reduced motion.
  *
@@ -209,14 +230,20 @@ export function AgentActivity({
   size = "inline",
   agent,
   faceSize = 24,
+  arrived = false,
   className,
   ...props
 }: AgentActivityProps) {
-  const settle = useSettle(state);
   const words = label || AGENT_ACTIVITY_LABELS[state];
-  const live = state === "thinking" || state === "working";
+  const change = useChange(state, words);
+  const settle =
+    change.settle || (arrived && (state === "done" || state === "needs-you"));
+  const live = isLive(state);
 
   if (size === "face-ring") {
+    // The ring is 1.5px, a step out from the face; under 24px it hugs closer so a 16px sidebar
+    // face keeps its row height.
+    const small = faceSize < 24;
     return (
       <span
         role="img"
@@ -226,7 +253,7 @@ export function AgentActivity({
         data-size={size}
         className={cn(
           "relative inline-flex shrink-0 items-center justify-center rounded-full",
-          settle && "motion-check",
+          settle && state === "done" && "motion-check",
           className,
         )}
         {...props}
@@ -254,7 +281,8 @@ export function AgentActivity({
             aria-hidden="true"
             data-slot="agent-activity-ring"
             className={cn(
-              "pointer-events-none absolute -inset-1 rounded-full border-2 border-presence",
+              "pointer-events-none absolute rounded-full border-[1.5px] border-presence",
+              small ? "-inset-0.5" : "-inset-1",
               state === "working" ? "motion-strike" : "motion-pulse",
             )}
           />
@@ -293,11 +321,15 @@ export function AgentActivity({
     >
       <AgentActivityMark state={state} settle={settle} />
       <span
+        // A new step's words fade in once (`quick`); the first words and every other state are
+        // simply there. Keyed so the fade replays per step, never per render.
+        key={change.step}
         data-slot="agent-activity-words"
         className={cn(
           "min-w-0 truncate",
-          // The machine's voice while it is busy (TYP-22, L3); the person's words otherwise.
-          live && "font-pixel",
+          change.step > 0 &&
+            live &&
+            "animate-in duration-quick ease-enter fade-in-0",
           state === "needs-you" && "font-medium text-foreground",
         )}
       >
@@ -305,4 +337,37 @@ export function AgentActivity({
       </span>
     </span>
   );
+}
+
+/**
+ * `useAgentActivityTitle` — while the page is in a background tab and its agent thinks, works or
+ * needs the person, the document title gains a word ("Weekly sales · Working", "… · Needs you"),
+ * so the person knows when to come back. Words only: no animated favicon. The title is restored
+ * when the tab is shown again or the state goes quiet.
+ *
+ * @example
+ * useAgentActivityTitle(turnState);
+ */
+export function useAgentActivityTitle(
+  state: AgentActivityState,
+  words?: Partial<Record<AgentActivityState, string>>,
+): void {
+  const word =
+    state === "idle" || state === "done" || state === "failed"
+      ? null
+      : (words?.[state] ?? AGENT_ACTIVITY_LABELS[state]);
+  React.useEffect(() => {
+    if (!word || typeof document === "undefined") return;
+    const base = document.title;
+    const suffix = ` · ${word}`;
+    const apply = () => {
+      document.title = document.hidden ? `${base}${suffix}` : base;
+    };
+    apply();
+    document.addEventListener("visibilitychange", apply);
+    return () => {
+      document.removeEventListener("visibilitychange", apply);
+      document.title = base;
+    };
+  }, [word]);
 }

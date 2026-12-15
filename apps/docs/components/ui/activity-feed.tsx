@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-SHRaXXWj98WFMEskG0/U67z6mKYcNEGPg1HPKVZ4wpg=
+// @vegastack activity-feed@0.166.1 sha256-SetmVlq4iT2iMrLDRgYGw5BR3+PhdSx5M+Uch3qs6ZM=
 
 "use client";
 
@@ -660,7 +660,7 @@ const KIND_TONES: Partial<Record<ActivityKind, string>> = {
   requested: "text-warning-text",
   delegated: "text-tag-purple-text",
   "agent-working": "text-info-text",
-  "agent-needs-you": "text-warning-text",
+  "agent-needs-you": "text-foreground",
   "agent-done": "text-check",
   "agent-failed": "text-muted-foreground",
 };

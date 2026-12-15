@@ -9,7 +9,21 @@ import {
 } from "@/components/ui/agent-activity";
 import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
-import { EmptyHeroMark } from "@/components/ui/empty-hero";
+import { AgentDirectoryCard } from "@/components/ui/agent-directory-card";
+import {
+  ChatComposer,
+  ChatComposerActions,
+  ChatComposerActionsEnd,
+  ChatComposerInput,
+  ChatComposerNotice,
+  ChatComposerSubmit,
+} from "@/components/ui/chat-composer";
+import { LiveLine } from "@/components/ui/chat-work-log";
+import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
+import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { RecordBrief } from "@/components/ui/record-brief";
+import { MessageSquare } from "lucide-react";
 import { ThreadRow } from "@/components/ui/thread-row";
 
 const scout = { name: "Scout" };
@@ -256,5 +270,325 @@ export function agentActivityIdle(): ReactNode {
         Give Scout a task
       </Button>
     </Wrapper>
+  );
+}
+
+/* The character pieces of R15, one preview each: every motion is tied to a real change, plays once
+ * (or loops only while the state lasts), and is still under reduced motion. */
+
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+/** The sidebar's chats: the busy chat's face wears the presence ring; the rest are plain. */
+export function characterSidebar(): ReactNode {
+  return (
+    <Wrapper className="items-start justify-start">
+      <div className="w-60">
+        <NavTree>
+          <NavTreeSection label="Chats">
+            <NavTreeItem
+              href="#"
+              label="Weekly sales summary"
+              icon={
+                <AgentActivity
+                  size="face-ring"
+                  state="working"
+                  agent={ledger}
+                  faceSize={16}
+                  label="Reading 2 sheets"
+                />
+              }
+            />
+            <NavTreeItem
+              href="#"
+              label="Marriott lobby quote"
+              icon={
+                <AgentActivity
+                  size="face-ring"
+                  state="needs-you"
+                  agent={scout}
+                  faceSize={16}
+                />
+              }
+            />
+            <NavTreeItem
+              href="#"
+              label="Pune site downlights"
+              icon={<MessageSquare strokeWidth={1.5} />}
+            />
+          </NavTreeSection>
+        </NavTree>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** The live line: new step words fade in, the step count rises as each step lands. */
+export function characterLiveLine(): ReactNode {
+  const STEPS = [
+    "Reading 3 files",
+    "Searching the web",
+    "Checking 14 line items",
+    "Writing the answer",
+  ];
+  function Demo(): ReactNode {
+    const [step, setStep] = useState(0);
+    const [started] = useState(() => ago(4_000));
+    useEffect(() => {
+      if (step >= STEPS.length - 1) return;
+      const t = setTimeout(() => setStep((s) => s + 1), 2000);
+      return () => clearTimeout(t);
+    }, [step]);
+    return (
+      <div className="flex w-full max-w-120 flex-col gap-3 ps-6">
+        <LiveLine
+          words={STEPS[step]!}
+          steps={step}
+          startedAt={started}
+          agentName="Scout"
+        />
+        <Button
+          size="xs"
+          variant="ghost"
+          className="-ms-2 w-fit"
+          onClick={() => setStep(0)}
+        >
+          Run again
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch">
+      <Demo />
+    </Wrapper>
+  );
+}
+
+/** A long wait names who waits on what. */
+export function characterWaiting(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <div className="w-full max-w-120 ps-6">
+        <LiveLine
+          words="Fetching invoices from Xero"
+          startedAt={ago(95_000)}
+          lastEventAt={ago(52_000)}
+          stuck
+          waitingOn="Xero"
+          agentName="Scout"
+          onStop={() => {}}
+          onKeepWaiting={() => {}}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Changes that happened while away arrive once on first view: Needs you, then the unread dot. */
+export function characterArrived(): ReactNode {
+  function Demo(): ReactNode {
+    const [view, setView] = useState(1);
+    return (
+      <div className="flex w-full max-w-160 flex-col gap-2">
+        <div key={view} className="flex flex-col">
+          <ThreadRow
+            title="Marriott lobby quote"
+            summary="Scout wants to email the quote to Priya"
+            time="2m"
+            href="#"
+            status={{ kind: "needs-you" }}
+            fresh
+          />
+          <ThreadRow
+            title="Weekly sales summary"
+            summary="Made the summary and updated 2 tasks"
+            time="8m"
+            href="#"
+            status={{ kind: "unread" }}
+            fresh
+          />
+          <ThreadRow
+            title="Daily digest"
+            time="9:00 AM"
+            href="#"
+            origin={{
+              kind: "automation",
+              name: "Daily digest",
+              lastRunAt: ago(3_600_000),
+              nextRunAt: new Date(Date.now() + 20 * 3_600_000).toISOString(),
+              agent: ledger,
+            }}
+          />
+        </div>
+        <Button
+          size="xs"
+          variant="ghost"
+          className="w-fit"
+          onClick={() => setView((v) => v + 1)}
+        >
+          Open the list again
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch p-2">
+      <Demo />
+    </Wrapper>
+  );
+}
+
+/** An agent's card while it has live work: one activity line, the avatar still. */
+export function characterAgentCard(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+      <AgentDirectoryCard
+        name="Expense checker"
+        href="#"
+        avatar={
+          <PersonAvatar
+            person={{ name: "Expense checker", kind: "agent" }}
+            size="lg"
+          />
+        }
+        job="Checks expense claims against the travel policy and flags what needs a receipt."
+        place="Workspace · Finance team"
+        activity={{ state: "working", label: "Working on 2 chats" }}
+        chat={{ href: "#" }}
+      />
+      <AgentDirectoryCard
+        name="Supplier follow-ups"
+        href="#"
+        avatar={
+          <PersonAvatar
+            person={{ name: "Supplier follow-ups", kind: "agent" }}
+            size="lg"
+          />
+        }
+        job="Chases suppliers for delivery dates every Monday and updates the order table."
+        place="Space · Bay 3"
+        activity={{ state: "idle" }}
+        chat={{ href: "#" }}
+      />
+    </Wrapper>
+  );
+}
+
+/** A record while its agent is still editing: the brief's change line leads with the bolt. */
+export function characterRecordRun(): ReactNode {
+  function Demo(): ReactNode {
+    const [live, setLive] = useState(true);
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => {
+      timer.current = setTimeout(() => setLive(false), 3000);
+      return () => clearTimeout(timer.current);
+    }, []);
+    return (
+      <div className="flex w-full max-w-reading flex-col gap-3">
+        <RecordBrief
+          state="ready"
+          now={Date.now()}
+          text="ABC Contractors is close to signing the lobby order; the spec check came back clean. Send the revised quote to Priya this week."
+          updatedAt={Date.now() - 20 * 60_000}
+          onRegenerate={() => undefined}
+          changes={{
+            agent: { name: "Sales agent", kind: "agent", face: ledger.face },
+            summary: live
+              ? "Sales agent is filling in 3 fields"
+              : "Sales agent filled in 3 fields",
+            live,
+            onUndo: live ? undefined : () => undefined,
+            changesHref: "#run",
+          }}
+        />
+        <Button
+          size="xs"
+          variant="ghost"
+          className="w-fit"
+          onClick={() => {
+            setLive(true);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setLive(false), 3000);
+          }}
+        >
+          Run again
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch">
+      <Demo />
+    </Wrapper>
+  );
+}
+
+/** While the agent works, the composer invites a steer; reconnecting is the agent's Pulse. */
+export function characterComposer(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <div className="w-full max-w-xl">
+        <ChatComposer state="running" onSubmit={() => {}} onStop={() => {}}>
+          <ChatComposerNotice tone="progress">
+            Reconnecting — Scout kept working
+          </ChatComposerNotice>
+          <ChatComposerInput
+            placeholder="Ask Scout anything…"
+            workingPlaceholder="Steer Scout…"
+          />
+          <ChatComposerActions>
+            <ChatComposerActionsEnd>
+              <ChatComposerSubmit />
+            </ChatComposerActionsEnd>
+          </ChatComposerActions>
+        </ChatComposer>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** The empty agent directory: the mark draws itself in on the first view ever, then is still. */
+export function characterEmptyDraw(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch gap-2">
+      <EmptyDrawDemo />
+    </Wrapper>
+  );
+}
+
+function EmptyDrawDemo(): ReactNode {
+  // Stands in for the app's per-person store (a user preference).
+  const store = useRef(new Set<string>());
+  const [view, setView] = useState(0);
+  return (
+    <>
+      <EmptyHero
+        key={view}
+        mark="agents"
+        title="No agents yet"
+        description="Agents take on the routine work in your spaces. Make one, or start from a template."
+        action={<Button size="sm">New agent</Button>}
+        drawIn={{
+          storageKey: "empty.agents.drawn",
+          seen: (key) => store.current.has(key),
+          markSeen: (key) => void store.current.add(key),
+        }}
+      />
+      <div className="flex gap-2">
+        <Button size="xs" variant="ghost" onClick={() => setView((v) => v + 1)}>
+          Visit again
+        </Button>
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={() => {
+            store.current.clear();
+            setView((v) => v + 1);
+          }}
+        >
+          Reset first view
+        </Button>
+      </div>
+    </>
   );
 }
