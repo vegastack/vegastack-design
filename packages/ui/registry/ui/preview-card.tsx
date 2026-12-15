@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-DMGlf4UkMzqvu6h1peRERY+fnfL6R2MB5SiVAhMVQ6M=
+// @vegastack preview-card@0.173.0 sha256-lD47ghxtVZAi6BLhd6FvlIY6ksEIhf3haveCRhWI7Jc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -76,6 +76,17 @@ export interface PreviewCardProps extends Omit<
   liveLabel?: string;
   /** The element the title renders as, continuing the page's outline. @default "h3" */
   titleAs?: PreviewCardTitleTag;
+  /**
+   * One short fact at the end of the title's line, muted with tabular figures (R7: meta sits on
+   * the title line): a deal's amount, a time. @default undefined
+   */
+  meta?: React.ReactNode;
+  /**
+   * A compact living line between the title and the description, for a card with no cover (a
+   * deal's `MiniStages` track): the card stays short instead of framing an empty preview area.
+   * Use `preview` or `inline`, not both. @default undefined
+   */
+  inline?: React.ReactNode;
 }
 
 const LINK_STRETCH =
@@ -111,6 +122,8 @@ export function PreviewCard({
   live = false,
   liveLabel = "Working",
   titleAs: TitleTag = "h3",
+  meta,
+  inline,
   className,
   ref,
   ...props
@@ -182,27 +195,37 @@ export function PreviewCard({
             side && "@md/preview-card:justify-center @md/preview-card:px-4",
           )}
         >
-          <TitleTag
-            data-slot="preview-card-title"
-            className={cn(
-              "min-w-0 text-foreground",
-              live && "flex items-center gap-2",
-              accent === "serif"
-                ? "font-serif text-lg leading-snug font-normal"
-                : "text-base leading-snug font-medium",
-            )}
-          >
-            {titleNode}
-            {live ? (
-              // R15: an agent at work on this card's thing is the presence dot on Strike's beat.
-              <AgentActivity
-                data-slot="preview-card-live"
-                size="dot"
-                state="working"
-                label={liveLabel}
+          {meta != null ? (
+            <div className="flex min-w-0 items-baseline gap-3">
+              <PreviewCardTitle
+                TitleTag={TitleTag}
+                titleNode={titleNode}
+                live={live}
+                liveLabel={liveLabel}
+                accent={accent}
+                className="flex-1"
               />
-            ) : null}
-          </TitleTag>
+              <span
+                data-slot="preview-card-meta"
+                className="shrink-0 text-sm text-muted-foreground tabular-nums"
+              >
+                {meta}
+              </span>
+            </div>
+          ) : (
+            <PreviewCardTitle
+              TitleTag={TitleTag}
+              titleNode={titleNode}
+              live={live}
+              liveLabel={liveLabel}
+              accent={accent}
+            />
+          )}
+          {inline != null ? (
+            <div data-slot="preview-card-inline" className="min-w-0 py-2">
+              {inline}
+            </div>
+          ) : null}
           {description != null && (
             <p
               data-slot="preview-card-description"
@@ -222,6 +245,48 @@ export function PreviewCard({
         </div>
       </div>
     </article>
+  );
+}
+
+/** The card's title: its heading, the stretched link, and the live dot. */
+function PreviewCardTitle({
+  TitleTag,
+  titleNode,
+  live,
+  liveLabel,
+  accent,
+  className,
+}: {
+  TitleTag: PreviewCardTitleTag;
+  titleNode: React.ReactNode;
+  live: boolean;
+  liveLabel: string;
+  accent: "none" | "serif";
+  className?: string;
+}) {
+  return (
+    <TitleTag
+      data-slot="preview-card-title"
+      className={cn(
+        "min-w-0 text-foreground",
+        live && "flex items-center gap-2",
+        accent === "serif"
+          ? "font-serif text-lg leading-snug font-normal"
+          : "text-base leading-snug font-medium",
+        className,
+      )}
+    >
+      {titleNode}
+      {live ? (
+        // R15: an agent at work on this card's thing is the presence dot on Strike's beat.
+        <AgentActivity
+          data-slot="preview-card-live"
+          size="dot"
+          state="working"
+          label={liveLabel}
+        />
+      ) : null}
+    </TitleTag>
   );
 }
 

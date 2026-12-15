@@ -121,7 +121,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.78, 0.13, 70],
+      "components": [0.68, 0.09, 276],
       "alpha": 1
     },
     "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
@@ -130,19 +130,10 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.78, 0.13, 70],
-      "alpha": 0.18
+      "components": [0.66, 0.1, 276],
+      "alpha": 0.22
     },
     "$description": "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
-  },
-  "presence-text": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.82, 0.12, 72],
-      "alpha": 1
-    },
-    "$description": "COL-32: agent presence as text (a working agent's live line, an agent's name in a live state): the readable ink, AA 4.5:1 on every surface. Black: a deeper amber; an accent: its `primary-text`."
   },
   "unread": {
     "$type": "color",

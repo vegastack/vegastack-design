@@ -65,7 +65,7 @@ function PresenceExample({ accent }: { accent: AccentId }) {
         </span>
         <span className="flex min-w-0 items-center gap-2">
           <TextSpinner label="" className="text-presence" />
-          <span className="min-w-0 truncate font-pixel text-presence-text">
+          <span className="min-w-0 truncate font-pixel text-muted-foreground">
             Searching the web
           </span>
         </span>

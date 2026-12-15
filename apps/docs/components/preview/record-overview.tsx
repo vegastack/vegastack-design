@@ -285,20 +285,26 @@ const STAGES = ["Lead", "Qualified", "Quote", "Negotiation", "Won"];
 
 function DealCard({
   title,
-  description,
+  amount,
+  closes,
   current,
 }: {
   title: string;
-  description: string;
+  amount: string;
+  closes: string;
   current: number;
 }) {
+  // A deal has no cover: the title and amount on one line, the stage track (which names the
+  // stage), then when it closes. Each fact once.
   return (
     <PreviewCard
       title={title}
-      description={description}
+      meta={amount}
+      description={closes}
       href="#deal"
-      preview={
+      inline={
         <MiniStages
+          className="px-0"
           stages={STAGES}
           current={current}
           label={`${STAGES[current]}, stage ${current + 1} of ${STAGES.length}`}
@@ -358,12 +364,14 @@ function CompanyOverview({
         <PreviewCardGrid columns={2} gap="md">
           <DealCard
             title="ABC – Metro Depot"
-            description={"₹8,40,000 · Negotiation · closes\u00a030\u00a0Dec"}
+            amount="₹8,40,000"
+            closes={"Closes\u00a030\u00a0Dec"}
             current={3}
           />
           <DealCard
             title="ABC – Airport T2 façade"
-            description={"₹19,20,000 · Quote · closes\u00a022\u00a0Jan"}
+            amount="₹19,20,000"
+            closes={"Closes\u00a022\u00a0Jan"}
             current={2}
           />
         </PreviewCardGrid>
@@ -717,22 +725,35 @@ export function peopleStripEmpty(): ReactNode {
 
 /** People as a team: small cards with face, name, role, last touch and strength; past `max`, "+n more". */
 export function peopleStrip(): ReactNode {
+  const more: PeopleStripPerson[] = [
+    {
+      id: "deepak",
+      person: { name: "Deepak Kulkarni", hue: "cyan" },
+      role: "Director",
+      lastTouch: at(-20, 12),
+      strength: 2,
+    },
+    {
+      id: "kunal",
+      person: { name: "Kunal Pawar" },
+      role: "Accounts",
+      lastTouch: at(-60, 10),
+      strength: 1,
+    },
+    {
+      id: "meera",
+      person: { name: "Meera Iyer", hue: "pink" },
+      role: "Procurement",
+    },
+  ];
   return (
     <Wrapper className="block p-6">
-      <div className="mx-auto flex max-w-reading flex-col gap-6">
+      <div className="mx-auto flex max-w-reading flex-col gap-8">
         <PeopleStrip people={PEOPLE} now={NOW} />
+        <PeopleStrip people={[...PEOPLE, more[0]!]} now={NOW} />
         <PeopleStrip
+          people={[...PEOPLE, ...more]}
           now={NOW}
-          people={[
-            ...PEOPLE,
-            {
-              id: "deepak",
-              person: { name: "Deepak Kulkarni", hue: "cyan" },
-              role: "Director",
-            },
-            { id: "kunal", person: { name: "Kunal Pawar" }, role: "Accounts" },
-          ]}
-          max={5}
           moreHref="#people"
         />
       </div>

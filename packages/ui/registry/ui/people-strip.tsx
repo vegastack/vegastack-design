@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
+// @vegastack record-overview@0.173.0 sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -44,7 +44,10 @@ export interface PeopleStripProps extends Omit<
 > {
   /** The people, strongest connection first. Six show. */
   people: readonly PeopleStripPerson[];
-  /** How many show; the rest are counted in a "+n more" card linked to `moreHref`. @default 6 */
+  /**
+   * How many cards show at most, the "+n more" card included: past it, `max - 1` people and one
+   * "+n more" card linked to `moreHref`, so the grid keeps an even count. @default 6
+   */
   max?: number;
   /** Where "+n more" goes. @default undefined */
   moreHref?: string;
@@ -154,104 +157,113 @@ export function PeopleStrip({
       </p>
     );
   }
-  const shown = people.slice(0, max);
+  const shown =
+    people.length > max ? people.slice(0, Math.max(max - 1, 1)) : people;
   const more = people.length - shown.length;
   return (
-    <ul
-      role="list"
-      aria-label={label}
-      data-slot="people-strip"
-      className={cn(
-        "grid min-w-0 grid-cols-[repeat(auto-fill,minmax(--spacing(56),1fr))] gap-2",
-        className,
-      )}
-      {...props}
+    // The grid reads its own width: one column, two from 488px (two 240px cards and the gap),
+    // three from 736px. In two columns an odd last card spans the row, so no card stands alone.
+    <div
+      data-slot="people-strip-frame"
+      className="@container/people-strip min-w-0"
     >
-      {shown.map((entry) => {
-        const body = (
-          <>
-            <PersonAvatar person={entry.person} aria-hidden />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span
-                  data-slot="people-strip-name"
-                  className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
-                >
-                  {entry.person.name}
-                </span>
-                {entry.lastTouch !== undefined ? (
+      <ul
+        role="list"
+        aria-label={label}
+        data-slot="people-strip"
+        className={cn(
+          "grid min-w-0 grid-cols-1 gap-2 @min-[30.5rem]/people-strip:grid-cols-2 @min-[46rem]/people-strip:grid-cols-3",
+          "@min-[30.5rem]/people-strip:[&>li:last-child:nth-child(odd)]:col-span-2 @min-[46rem]/people-strip:[&>li:last-child:nth-child(odd)]:col-span-1",
+          className,
+        )}
+        {...props}
+      >
+        {shown.map((entry) => {
+          const body = (
+            <>
+              <PersonAvatar person={entry.person} aria-hidden />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 items-baseline gap-2">
                   <span
-                    data-slot="people-strip-last-touch"
-                    className="shrink-0 text-xs text-muted-foreground tabular-nums"
+                    data-slot="people-strip-name"
+                    className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
                   >
-                    <span className="sr-only">{lastTouchLabel} </span>
-                    <RelativeTime
-                      date={entry.lastTouch}
-                      mode="ago"
-                      now={now}
-                      focusable={false}
-                    />
+                    {entry.person.name}
                   </span>
-                ) : null}
-              </span>
-              <span className="flex min-h-4 min-w-0 items-center gap-2">
-                <span
-                  data-slot="people-strip-role"
-                  className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-                >
-                  {entry.role}
+                  {entry.lastTouch !== undefined ? (
+                    <span
+                      data-slot="people-strip-last-touch"
+                      className="shrink-0 text-xs text-muted-foreground tabular-nums"
+                    >
+                      <span className="sr-only">{lastTouchLabel} </span>
+                      <RelativeTime
+                        date={entry.lastTouch}
+                        mode="ago"
+                        now={now}
+                        focusable={false}
+                      />
+                    </span>
+                  ) : null}
                 </span>
-                {entry.strength ? (
-                  <PeopleStripMeter
-                    strength={entry.strength}
-                    label={strengthLabels[entry.strength - 1] ?? ""}
-                    className="shrink-0"
-                  />
-                ) : null}
+                <span className="flex min-h-4 min-w-0 items-center gap-2">
+                  <span
+                    data-slot="people-strip-role"
+                    className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+                  >
+                    {entry.role}
+                  </span>
+                  {entry.strength ? (
+                    <PeopleStripMeter
+                      strength={entry.strength}
+                      label={strengthLabels[entry.strength - 1] ?? ""}
+                      className="shrink-0"
+                    />
+                  ) : null}
+                </span>
               </span>
-            </span>
-          </>
-        );
-        return (
-          <li
-            key={entry.id}
-            data-slot="people-strip-person"
-            className="min-w-0"
-          >
-            {entry.href ? (
+            </>
+          );
+          return (
+            <li
+              key={entry.id}
+              data-slot="people-strip-person"
+              className="min-w-0"
+            >
+              {entry.href ? (
+                <a
+                  href={entry.href}
+                  data-surface=""
+                  className={cn(CARD, "state-layer")}
+                >
+                  {body}
+                </a>
+              ) : (
+                <div data-surface="" className={CARD}>
+                  {body}
+                </div>
+              )}
+            </li>
+          );
+        })}
+        {more > 0 ? (
+          <li data-slot="people-strip-more" className="min-w-0">
+            {moreHref ? (
               <a
-                href={entry.href}
+                href={moreHref}
                 data-surface=""
-                className={cn(CARD, "state-layer")}
+                className={cn(CARD, "state-layer items-center")}
               >
-                {body}
+                <MoreBody more={more} />
               </a>
             ) : (
-              <div data-surface="" className={CARD}>
-                {body}
+              <div data-surface="" className={cn(CARD, "items-center")}>
+                <MoreBody more={more} />
               </div>
             )}
           </li>
-        );
-      })}
-      {more > 0 ? (
-        <li data-slot="people-strip-more" className="min-w-0">
-          {moreHref ? (
-            <a
-              href={moreHref}
-              data-surface=""
-              className={cn(CARD, "state-layer items-center")}
-            >
-              <MoreBody more={more} />
-            </a>
-          ) : (
-            <div data-surface="" className={cn(CARD, "items-center")}>
-              <MoreBody more={more} />
-            </div>
-          )}
-        </li>
-      ) : null}
-    </ul>
+        ) : null}
+      </ul>
+    </div>
   );
 }
 

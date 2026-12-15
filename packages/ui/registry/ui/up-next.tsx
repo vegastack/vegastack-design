@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI=
+// @vegastack record-overview@0.173.0 sha256-c49+wkHaXD47W6deafy/LuGi6vJx6mRQgJ0aU62mR1Q=
 
 import * as React from "react";
 import { CalendarClock, Circle } from "lucide-react";
@@ -29,7 +29,7 @@ export interface UpNextItem {
   at: Date | string | number;
   /** Past due: the date reads in the destructive ink. @default false */
   overdue?: boolean;
-  /** Who owns it, a 16px face after the date. @default undefined */
+  /** Who owns it, a 16px face before the date (its slot is held on every row). @default undefined */
   owner?: Pick<Person, "name" | "image" | "hue" | "kind" | "face">;
   /** Replaces the kind's mark: a task's `StatusIcon`. @default the kind's icon */
   icon?: React.ReactNode;
@@ -108,12 +108,7 @@ export function UpNext({
       ) : (
         <ol aria-label={label} className="-mx-2 flex min-w-0 flex-col">
           {shown.map((item) => (
-            <UpNextRow
-              key={item.id}
-              item={item}
-              now={now}
-              ownerSlot={shown.some((row) => row.owner)}
-            />
+            <UpNextRow key={item.id} item={item} now={now} />
           ))}
         </ol>
       )}
@@ -130,16 +125,7 @@ export function UpNext({
   );
 }
 
-function UpNextRow({
-  item,
-  now,
-  ownerSlot,
-}: {
-  item: UpNextItem;
-  now?: number;
-  /** Some row has an owner: every row keeps the face's room, so the dates line up. */
-  ownerSlot: boolean;
-}) {
+function UpNextRow({ item, now }: { item: UpNextItem; now?: number }) {
   const Mark = item.kind === "activity" ? CalendarClock : Circle;
   const body = (
     <>
@@ -172,12 +158,16 @@ function UpNextRow({
         data-overdue={item.overdue ? "" : undefined}
         className="flex h-5 shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums data-overdue:text-destructive-text"
       >
-        <RelativeTime date={item.at} now={now} focusable={false} />
+        {/* The owner's slot is always held, before the date, so the dates end on the row's edge
+            like every other list's times and the faces line up in their own column. */}
         {item.owner ? (
           <PersonAvatar person={item.owner} size="2xs" aria-hidden />
-        ) : ownerSlot ? (
-          <span aria-hidden className="size-4" />
-        ) : null}
+        ) : (
+          <span aria-hidden data-slot="up-next-owner-slot" className="size-4" />
+        )}
+        <span className="min-w-16 text-end">
+          <RelativeTime date={item.at} now={now} focusable={false} />
+        </span>
       </span>
     </>
   );

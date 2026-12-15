@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71642
-      sha256: "8624d8dec1133b8a5f46b7117ac170f54c8b392b33236f3e6c3c2b4a7780ddc6"
+      bytes: 71302
+      sha256: "7b549568569ee79c6a4d075b418aeac0868067d0d74e527e45c00bd3833387a0"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36421
-      sha256: "9d0d3115dca86a23af79042b98592ee57b9d93c81a75ff592399b2633dbcbf81"
+      bytes: 36051
+      sha256: "94d9282928de1346d743e80724ec72622822e6a525ea39225e87f7521e0d3e48"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -640,16 +640,12 @@ themes:
       description: "BRD-1 (ours, amended for Regent F32, 2026-11-20): the fill of an anchored popup or floating bar, one step above the surface it opens over. Never read directly: the `surface-popup` utility sets `--popover` to it on the popup, so the popup's own `bg-popover` and everything inside it that paints the popover surface follow, while a Dialog, Sheet or Drawer keeps `popover`. White in light (no change); 0.225 in dark over `popover`/`card` 0.205, because dark elevation is lightness. The lift is held to 0.02 L so every status `-text` stays at AA on its own 30% tint over it (4.53:1 at worst); with the shadow, the lift carries the boundary; the edge stays the hairline."
     presence:
       type: "color"
-      value: "oklch(0.6 0.15 52)"
-      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+      value: "oklch(0.56 0.095 276)"
+      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the 6px working dot, the thin ring or pulse on an agent face, the agent alert mark. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
     presence-glow:
       type: "color"
-      value: "oklch(0.72 0.14 62 / 0.16)"
-      description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
-    presence-text:
-      type: "color"
-      value: "oklch(0.5 0.13 50)"
-      description: "COL-32: agent presence as text (a working agent's live line, an agent's name in a live state): the readable ink, AA 4.5:1 on every surface. Black: a deeper amber; an accent: its `primary-text`."
+      value: "oklch(0.62 0.105 276 / 0.16)"
+      description: "COL-32 (R12/R14): the composer's faint focus glow and a working face's halo — the presence hue at low alpha, with the grain. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1518,16 +1514,12 @@ themes:
       value: "oklch(0.225 0 0)"
     presence:
       type: "color"
-      value: "oklch(0.78 0.13 70)"
+      value: "oklch(0.68 0.09 276)"
       description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
     presence-glow:
       type: "color"
-      value: "oklch(0.78 0.13 70 / 0.18)"
+      value: "oklch(0.66 0.1 276 / 0.22)"
       description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
-    presence-text:
-      type: "color"
-      value: "oklch(0.82 0.12 72)"
-      description: "COL-32: agent presence as text (a working agent's live line, an agent's name in a live state): the readable ink, AA 4.5:1 on every surface. Black: a deeper amber; an accent: its `primary-text`."
     primary:
       type: "color"
       value: "oklch(0.922 0 0)"

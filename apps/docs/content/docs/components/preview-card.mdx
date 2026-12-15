@@ -78,6 +78,14 @@ never as an extra line.
   file="components/preview/preview-card.tsx"
 />
 
+### Cards without a cover
+
+Some things have no cover: a deal is its name, its amount and where it stands. `meta` puts one short
+fact at the end of the title's line (the amount, tabular), and `inline` takes a compact living line
+under the title (a `MiniStages` track, which names the stage) instead of a framed preview area, so
+the card stays short and never frames an empty box. The description then says only what is left
+("Closes 30 Dec"). See [Record Overview](/docs/components/record-overview) for deal cards in place.
+
 ### Charts
 
 `MiniChart` draws a headline number over a sparkline, a few bars or a ring, in the single-series
