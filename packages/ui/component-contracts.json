@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 889,
-    "components": 286,
+    "totalRegistryItems": 896,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -21,11 +21,11 @@
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 24,
+    "Core controls": 25,
     "Forms/editing": 48,
-    "Navigation/layout": 27,
-    "Overlays": 26,
-    "Data display": 77,
+    "Navigation/layout": 29,
+    "Overlays": 28,
+    "Data display": 79,
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 63,
@@ -58,7 +58,8 @@
       "relative-time",
       "toggle",
       "toggle-group",
-      "stage-dot"
+      "stage-dot",
+      "new-button"
     ],
     "Forms/editing": [
       "auto-save-input",
@@ -137,7 +138,9 @@
       "tabs",
       "nav-tree",
       "global-bar",
-      "rail"
+      "rail",
+      "list-page-header",
+      "scope-tabs"
     ],
     "Overlays": [
       "action-bar",
@@ -165,7 +168,9 @@
       "tooltip",
       "option-merge-dialog",
       "respond",
-      "snooze-menu"
+      "snooze-menu",
+      "confirm-dialog",
+      "record-menu"
     ],
     "Data display": [
       "activity-feed",
@@ -244,7 +249,9 @@
       "activity-filters",
       "interaction-summary",
       "confirm-row",
-      "contact-menu"
+      "contact-menu",
+      "empty-hero",
+      "vegastack-mark"
     ],
     "Content/marketing": [
       "alert",
@@ -63370,6 +63377,921 @@
             {
               "name": "data-slot",
               "values": ["agent-name-lazy", "agent-name-lazy-box"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "list-page-header",
+      "registryType": "registry:ui",
+      "title": "List Page Header",
+      "summary": "A list page's head in its one order: the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "navigation",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/list-page-header.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ListPageHeaderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-page-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ListPageHeader",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-page-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ListPageHeader does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "described", "tabs", "toolbar"],
+          "evidence": "packages/ui/registry/ui/list-page-header.tsx + packages/ui/registry/ui/list-page-header.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/list-page-header.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "described", "tabs", "toolbar"],
+          "evidence": "packages/ui/registry/ui/list-page-header.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion; Retry's spinner is Button's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/list-page-header",
+      "registryDependencies": [
+        "@vegastack/list-toolbar",
+        "@vegastack/page-header"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/list-page-header.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "list-page-header",
+      "dataAttributes": {
+        "ListPageHeader": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-page-header", "list-page-header-tabs"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "scope-tabs",
+      "registryType": "registry:ui",
+      "title": "Scope Tabs",
+      "summary": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "navigation",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/scope-tabs.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ScopeTabsItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scope-tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ScopeTabsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scope-tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ScopeTabs",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/scope-tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ScopeTabs does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["state", "link", "counts", "icons", "folded"],
+          "evidence": "packages/ui/registry/ui/scope-tabs.tsx + packages/ui/registry/ui/scope-tabs.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/scope-tabs.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["state", "link", "counts", "icons", "folded"],
+          "evidence": "packages/ui/registry/ui/scope-tabs.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "inherited: Tabs and RouteTabs slide the indicator (motion-indicator)"
+        ],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "Inherited from Tabs and RouteTabs."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/scope-tabs",
+      "registryDependencies": ["@vegastack/route-tabs", "@vegastack/tabs"],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "scope-tabs",
+      "dataAttributes": {
+        "ScopeTabs": {
+          "attributes": [
+            {
+              "name": "data-scope-tabs",
+              "values": ["link", "state"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["scope-tabs-tab"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "new-button",
+      "registryType": "registry:ui",
+      "title": "New Button",
+      "summary": "The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "action",
+      "wave": "Core controls",
+      "sourceFiles": ["packages/ui/registry/ui/new-button.tsx"],
+      "publicSymbols": [
+        {
+          "name": "NewButtonKind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/new-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "NewButtonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/new-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "NewButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/new-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "NewButton does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "single",
+            "split",
+            "menu",
+            "compact",
+            "loading",
+            "disabled"
+          ],
+          "evidence": "packages/ui/registry/ui/new-button.tsx + packages/ui/registry/ui/new-button.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/new-button.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "single",
+            "split",
+            "menu",
+            "compact",
+            "loading",
+            "disabled"
+          ],
+          "evidence": "packages/ui/registry/ui/new-button.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion; Retry's spinner is Button's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/new-button",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/new-button.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "new-button",
+      "dataAttributes": {
+        "NewButton": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-end", "inline-start"]
+            },
+            {
+              "name": "data-kind",
+              "values": ["menu", "single", "split"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["new-button", "new-button-main", "new-button-menu"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "confirm-dialog",
+      "registryType": "registry:ui",
+      "title": "Confirm Dialog",
+      "summary": "The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/confirm-dialog.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ConfirmOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ConfirmDialogProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ConfirmDialog",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ConfirmDialog does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "UseConfirmResult",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "useConfirm",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "destructive", "pending", "error", "sheet"],
+          "evidence": "packages/ui/registry/ui/confirm-dialog.tsx + packages/ui/registry/ui/confirm-dialog.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/confirm-dialog.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "destructive", "pending", "error", "sheet"],
+          "evidence": "packages/ui/registry/ui/confirm-dialog.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "Base UI lifecycle: translate, scale and opacity on MOT-16 state timings"
+        ],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The global reduced-motion reset zeroes the state durations; the dialog shows and hides at once."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/confirm-dialog",
+      "registryDependencies": [
+        "@vegastack/alert-dialog",
+        "@vegastack/button",
+        "@vegastack/use-modal-inert"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/confirm-dialog.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "confirm-dialog",
+      "dataAttributes": {
+        "ConfirmDialog": {
+          "attributes": [
+            {
+              "name": "data-destructive",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "confirm-dialog",
+                "confirm-dialog-confirm",
+                "confirm-dialog-error",
+                "confirm-dialog-footer",
+                "confirm-dialog-header"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "record-menu",
+      "registryType": "registry:ui",
+      "title": "Record Menu",
+      "summary": "A row's or record's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more; destructive actions confirm; hover-revealed on fine pointers.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/record-menu.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordMenuItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordMenuProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordMenu",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "RecordMenu does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "empty",
+            "single",
+            "menu",
+            "destructive",
+            "confirming",
+            "hover-reveal"
+          ],
+          "evidence": "packages/ui/registry/ui/record-menu.tsx + packages/ui/registry/ui/record-menu.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/record-menu.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "empty",
+            "single",
+            "menu",
+            "destructive",
+            "confirming",
+            "hover-reveal"
+          ],
+          "evidence": "packages/ui/registry/ui/record-menu.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "css-transition (hover reveal opacity on duration-quick)"
+        ],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The reset collapses the fade; the trigger shows at once."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/record-menu",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/confirm-dialog",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-menu.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "record-menu",
+      "dataAttributes": {
+        "RecordMenu": {
+          "attributes": [
+            {
+              "name": "data-single",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["record-menu", "record-menu-item"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "empty-hero",
+      "registryType": "registry:ui",
+      "title": "Empty Hero",
+      "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "feedback",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/empty-hero.tsx"],
+      "publicSymbols": [
+        {
+          "name": "EmptyHeroMarkName",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/empty-hero.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmptyHeroMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/empty-hero.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmptyHeroMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/empty-hero.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "EmptyHeroMark does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "EmptyHeroStarter",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/empty-hero.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmptyHeroProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/empty-hero.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmptyHero",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/empty-hero.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "EmptyHero does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default", "starters", "custom-mark", "no-mark"],
+          "evidence": "packages/ui/registry/ui/empty-hero.tsx + packages/ui/registry/ui/empty-hero.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/empty-hero.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "starters", "custom-mark", "no-mark"],
+          "evidence": "packages/ui/registry/ui/empty-hero.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["keyed presence: motion-stagger on the column (MOT-16)"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "base.css zeroes the stagger delays and durations; the hero shows at rest."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/empty-hero",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/empty-hero.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "empty-hero",
+      "dataAttributes": {
+        "EmptyHeroMark": {
+          "attributes": [
+            {
+              "name": "data-lit",
+              "values": [""]
+            },
+            {
+              "name": "data-mark",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["empty-hero-mark"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "EmptyHero": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "empty-hero",
+                "empty-hero-action",
+                "empty-hero-description",
+                "empty-hero-media",
+                "empty-hero-starter",
+                "empty-hero-starters",
+                "empty-hero-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "vegastack-mark",
+      "registryType": "registry:ui",
+      "title": "VegaStack Mark",
+      "summary": "The canonical VegaStack V (or the wordmark) in currentColor, shared by web, desktop and phone, with an optional quiet arrival.",
+      "status": "beta",
+      "since": "0.174.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/vegastack-mark.tsx"],
+      "publicSymbols": [
+        {
+          "name": "VEGASTACK_MARK_PATH",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/vegastack-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "VEGASTACK_MARK_VIEWBOX",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/vegastack-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "VegaStackMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/vegastack-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "VegaStackMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/vegastack-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "VegaStackMark does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["mark", "wordmark", "labelled", "animated"],
+          "evidence": "packages/ui/registry/ui/vegastack-mark.tsx + packages/ui/registry/ui/vegastack-mark.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/vegastack-mark.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["mark", "wordmark", "labelled", "animated"],
+          "evidence": "packages/ui/registry/ui/vegastack-mark.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["keyed presence: motion-pop-in when animated"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The pop-in keyframe ends on the resting style, so the reset shows the mark at rest."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/vegastack-mark",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/vegastack-mark.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "vegastack-mark",
+      "dataAttributes": {
+        "VegaStackMark": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["vegastack-mark"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []

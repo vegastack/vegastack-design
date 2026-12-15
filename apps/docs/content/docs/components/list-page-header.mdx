@@ -1,0 +1,102 @@
+---
+title: List Page Header
+description: A list page's head in its one order — the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.
+audience: public
+registry: list-page-header
+status: beta
+since: 0.174.0
+a11y: the title is the page's h1; tabs and toolbar keep their own roles
+preview: listPageHeader
+---
+
+## Install
+
+<InstallSteps name="list-page-header" />
+
+## Usage
+
+```tsx
+import { ListPageHeader } from "@/components/ui/list-page-header";
+import { NewButton } from "@/components/ui/new-button";
+import { ScopeTabs } from "@/components/ui/scope-tabs";
+
+<ListPageHeader
+  title="Tasks"
+  tabs={<ScopeTabs value={scope} onValueChange={setScope} items={scopes} />}
+  toolbar={{
+    search: {
+      value: query,
+      onValueChange: setQuery,
+      placeholder: "Search tasks",
+    },
+    display: <DisplayMenu toggles={toggles} />,
+    primary: <NewButton thing="task" onClick={createTask} />,
+  }}
+/>;
+```
+
+Every list page — Tasks, Library, Projects, Members, Search — starts the same way (UI ground rules
+P4): the title as the page's `<h1>` (26/600), an optional sentence under it, the `ScopeTabs`, then the
+`ListToolbar` row. The order is fixed by the component. The page's one primary action is the
+toolbar's `primary` (a `NewButton`, P1a); there is no actions slot beside the title, so a list page
+never grows a second place for it.
+
+Tabs and toolbar keep the list rhythm: 24px under the title block (16px on a phone) and 12px from
+the tabs to the toolbar row. On a narrow screen the title stays one line with an ellipsis and its
+full text in a tooltip, the tabs fold into one menu and the toolbar folds its tools — nothing wraps
+into a second toolbar line.
+
+<ComponentPreview
+  name="listPageHeader"
+  file="components/preview/list-page-header.tsx"
+/>
+
+## Examples
+
+### Description
+
+One sentence, when the title alone doesn't say what the list holds.
+
+<ComponentPreview
+  name="listPageHeaderDescription"
+  file="components/preview/list-page-header.tsx"
+/>
+
+### Phone width
+
+<ComponentPreview
+  name="listPageHeaderPhone"
+  file="components/preview/list-page-header.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/list-page-header.tsx"
+  name="ListPageHeaderProps"
+/>
+
+## Accessibility
+
+- The title is the page's only `<h1>`.
+- The tabs are a named `tablist` or `nav` (`ScopeTabs`); the toolbar is a named `toolbar`
+  (`ListToolbar`), with `/` to search and `F` to filter.
+
+| Key          | Action                     |
+| ------------ | -------------------------- |
+| <kbd>/</kbd> | Focus the toolbar's search |
+| <kbd>F</kbd> | Open the filter row        |
+
+<StatesTested name="list-page-header" />
+
+## Do / Don't
+
+<DoDont
+  do="Render every list page's head with ListPageHeader."
+  dont="Put the toolbar above the title, a card between the title and the toolbar, or a second primary beside the title."
+/>
+
+<DoDont
+  do="Write the description as one plain sentence about what the list holds."
+  dont="Add a Learn more link or an info icon in place of the sentence."
+/>

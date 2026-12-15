@@ -1,0 +1,308 @@
+// @vegastack empty-hero@0.166.1 sha256-NdJA7/NwWiNLrw9L6wizVlkkutwpvhMm3fOSbni7q5A=
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+import { Button } from "@/components/ui/button";
+
+/* ---
+`EmptyHero` is tier 1 of the empty states (L8, API-50): a whole view with nothing in it yet — no
+tasks, no chats, no pages. It is the one place an empty state gets a moment of its own: the canvas
+takes the grain (COL-31), a dot-matrix mark draws the thing in the machine's voice (Geist Pixel's
+idiom, TYP-22), a serif headline speaks to the person (`text-hero`), one sentence says what goes
+here, and there is one primary action. Where it helps, a few one-tap `starters` (an agent prompt, a
+template) sit under it.
+
+It arrives once, quietly — the mark, the headline and the rest rise in a short stagger (MOT-16) — and
+then holds still. Nothing loops. Reduced motion shows it at rest.
+
+Every other tier (a panel, a value, no matches, couldn't load) stays the quiet `Empty`.
+--- */
+
+/** The built-in dot-matrix marks. */
+export type EmptyHeroMarkName =
+  "tasks" | "chats" | "pages" | "files" | "agents" | "people" | "search";
+
+/** 11 × 11 dot matrices: `#` lit, `.` unlit. */
+const MARKS: Record<EmptyHeroMarkName, readonly string[]> = {
+  tasks: [
+    ".#########.",
+    "#.........#",
+    "#.........#",
+    "#.......#.#",
+    "#......#..#",
+    "#.#...#...#",
+    "#..#.#....#",
+    "#...#.....#",
+    "#.........#",
+    "#.........#",
+    ".#########.",
+  ],
+  chats: [
+    "...........",
+    ".#########.",
+    "#.........#",
+    "#.........#",
+    "#..#.#.#..#",
+    "#.........#",
+    "#.........#",
+    ".#.#######.",
+    ".##........",
+    ".#.........",
+    "...........",
+  ],
+  pages: [
+    ".######....",
+    ".#....##...",
+    ".#....#.#..",
+    ".#....####.",
+    ".#.......#.",
+    ".#.####..#.",
+    ".#.......#.",
+    ".#.#####.#.",
+    ".#.......#.",
+    ".#.###...#.",
+    ".#########.",
+  ],
+  files: [
+    "...........",
+    "####.......",
+    "#...#......",
+    "#....######",
+    "#.........#",
+    "###########",
+    "#.........#",
+    "#.........#",
+    "#.........#",
+    "###########",
+    "...........",
+  ],
+  agents: [
+    ".....#.....",
+    ".....#.....",
+    ".#########.",
+    "#.........#",
+    "#..##.##..#",
+    "#..##.##..#",
+    "#.........#",
+    "#...###...#",
+    "#.........#",
+    ".#########.",
+    "...........",
+  ],
+  people: [
+    "....###....",
+    "...#...#...",
+    "...#...#...",
+    "...#...#...",
+    "....###....",
+    "...........",
+    "..#######..",
+    ".#.......#.",
+    "#.........#",
+    "#.........#",
+    "###########",
+  ],
+  search: [
+    "..#####....",
+    ".#.....#...",
+    "#.......#..",
+    "#.......#..",
+    "#.......#..",
+    "#.......#..",
+    ".#.....#...",
+    "..#####.#..",
+    "........##.",
+    ".........##",
+    "..........#",
+  ],
+};
+
+/** Props accepted by `EmptyHeroMark`. */
+export interface EmptyHeroMarkProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** Which mark to draw. */
+  mark: EmptyHeroMarkName;
+}
+
+/**
+ * `EmptyHeroMark` — one of `EmptyHero`'s dot-matrix marks on its own (decorative): 11 × 11 dots, the
+ * lit ones in ink, the rest a faint grid.
+ *
+ * @example
+ * <EmptyHeroMark mark="tasks" />
+ */
+export function EmptyHeroMark({
+  mark,
+  className,
+  ...props
+}: EmptyHeroMarkProps) {
+  const rows = MARKS[mark];
+  return (
+    <div
+      aria-hidden
+      data-slot="empty-hero-mark"
+      data-mark={mark}
+      className={cn("grid w-fit grid-cols-11 gap-1", className)}
+      {...props}
+    >
+      {rows.flatMap((row, y) =>
+        Array.from(row).map((dot, x) => (
+          <span
+            key={`${y}-${x}`}
+            data-lit={dot === "#" ? "" : undefined}
+            className="size-1.5 rounded-full bg-foreground/8 data-lit:bg-foreground/85"
+          />
+        )),
+      )}
+    </div>
+  );
+}
+
+/** A one-tap starter under the action: an agent prompt or a template. */
+export interface EmptyHeroStarter {
+  /** Stable id. */
+  id: string;
+  /** What it starts, short ("Plan my week"). */
+  label: string;
+  /**
+   * A 16px icon.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
+  /** Starts it. */
+  onSelect: () => void;
+}
+
+/** Props accepted by `EmptyHero`. */
+export interface EmptyHeroProps extends Omit<
+  React.ComponentPropsWithRef<"section">,
+  "title" | "children"
+> {
+  /** The headline, in Geist Serif: "No tasks yet". */
+  title: React.ReactNode;
+  /**
+   * One sentence on what goes here and why it is worth starting.
+   * @default undefined
+   */
+  description?: React.ReactNode;
+  /**
+   * The mark: a built-in dot-matrix mark of the thing, or your own node (a `font-pixel` line, an
+   * illustration). `null` for none.
+   * @default undefined
+   */
+  mark?: EmptyHeroMarkName | React.ReactNode;
+  /**
+   * The one primary action — usually the page's `NewButton`.
+   * @default undefined
+   */
+  action?: React.ReactNode;
+  /**
+   * A few one-tap starters under the action (at most four).
+   * @default undefined
+   */
+  starters?: readonly EmptyHeroStarter[];
+  /**
+   * The starters' group name.
+   * @default "Start with"
+   */
+  startersLabel?: string;
+  /**
+   * The headline's element, for the page outline.
+   * @default "h2"
+   */
+  headingLevel?: "h1" | "h2" | "h3";
+}
+
+/**
+ * `EmptyHero` — the immersive tier-1 empty state: grain canvas, a dot-matrix mark, a serif headline,
+ * one sentence, one primary action and optional starters, arriving once in a quiet stagger.
+ *
+ * @example
+ * <EmptyHero
+ *   mark="tasks"
+ *   title="No tasks yet"
+ *   description="Tasks you create or that agents hand you land here."
+ *   action={<NewButton thing="task" onClick={createTask} />}
+ *   starters={[{ id: "week", label: "Plan my week", onSelect: () => ask("Plan my week") }]}
+ * />
+ */
+export function EmptyHero({
+  title,
+  description,
+  mark,
+  action,
+  starters,
+  startersLabel = "Start with",
+  headingLevel: Heading = "h2",
+  className,
+  ...props
+}: EmptyHeroProps) {
+  const markNode =
+    typeof mark === "string" && mark in MARKS ? (
+      <EmptyHeroMark mark={mark as EmptyHeroMarkName} className="mb-2" />
+    ) : (
+      (mark as React.ReactNode)
+    );
+  return (
+    <section
+      data-slot="empty-hero"
+      className={cn(
+        "surface-grain flex w-full min-w-0 flex-1 flex-col items-center justify-center rounded-card bg-canvas px-6 py-16 text-center max-md:py-12",
+        className,
+      )}
+      {...props}
+    >
+      <div className="motion-stagger flex max-w-md flex-col items-center gap-3">
+        {markNode != null ? (
+          <div data-slot="empty-hero-media">{markNode}</div>
+        ) : null}
+        <Heading
+          data-slot="empty-hero-title"
+          className="text-hero text-balance text-foreground max-sm:text-2xl"
+        >
+          {title}
+        </Heading>
+        {description ? (
+          <p
+            data-slot="empty-hero-description"
+            className="text-sm text-pretty text-muted-foreground"
+          >
+            {description}
+          </p>
+        ) : null}
+        {action ? (
+          <div
+            data-slot="empty-hero-action"
+            className="mt-3 flex justify-center"
+          >
+            {action}
+          </div>
+        ) : null}
+        {starters && starters.length > 0 ? (
+          <div
+            role="group"
+            aria-label={startersLabel}
+            data-slot="empty-hero-starters"
+            className="mt-2 flex flex-wrap justify-center gap-2"
+          >
+            {starters.slice(0, 4).map((starter) => (
+              <Button
+                key={starter.id}
+                variant="secondary"
+                size="sm"
+                shape="pill"
+                data-slot="empty-hero-starter"
+                onClick={starter.onSelect}
+              >
+                {starter.icon}
+                {starter.label}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

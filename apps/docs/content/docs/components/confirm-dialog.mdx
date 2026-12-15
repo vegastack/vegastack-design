@@ -1,0 +1,118 @@
+---
+title: Confirm Dialog
+description: The one confirmation — "{Verb} {name}?", the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones.
+audience: public
+registry: confirm-dialog
+status: beta
+since: 0.174.0
+a11y: an alertdialog at every width; busy while running; the error is an alert
+preview: confirmDialog
+---
+
+## Install
+
+<InstallSteps name="confirm-dialog" />
+
+## Usage
+
+```tsx
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+
+<ConfirmDialog
+  trigger={<Button variant="ghost">Delete</Button>}
+  verb="Delete"
+  name="Q3 plan"
+  description="It moves to Trash for 30 days."
+  destructive
+  onConfirm={() => deletePage(id)}
+/>;
+```
+
+Every "are you sure" in the product is `ConfirmDialog`, so they all read and behave the same. The
+title asks `{Verb} {name}?`, one sentence says what happens, and the confirm button repeats the verb —
+"Delete" under "Delete Q3 plan?", never "OK" or "Yes". Cancel is always there.
+
+`onConfirm` may return a promise. While it runs the confirm button shows a spinner in place, the
+dialog can't be dismissed and a second press does nothing; if it rejects, the dialog stays open and
+says what failed under the consequence ("Couldn’t delete Q3 plan. Try again."); on success it closes.
+It is an alert dialog at every width: centred from 768px up, a bottom sheet below it with full-width
+buttons, the confirm on top.
+
+<ComponentPreview
+  name="confirmDialog"
+  file="components/preview/confirm-dialog.tsx"
+/>
+
+## Examples
+
+### Not destructive
+
+<ComponentPreview
+  name="confirmDialogDefault"
+  file="components/preview/confirm-dialog.tsx"
+/>
+
+### Error in place
+
+<ComponentPreview
+  name="confirmDialogError"
+  file="components/preview/confirm-dialog.tsx"
+/>
+
+### useConfirm
+
+For a handler that needs a yes before it acts: render `dialog` once, then `await confirm({ … })`. It
+resolves `true` once confirmed (and `onConfirm`, if given, succeeded) and `false` on Cancel.
+
+```tsx
+const { confirm, dialog } = useConfirm();
+async function leave() {
+  if (
+    await confirm({
+      verb: "Leave",
+      name: space.name,
+      description: "You stop seeing its pages.",
+    })
+  )
+    router.push("/spaces");
+}
+```
+
+<ComponentPreview
+  name="confirmDialogHook"
+  file="components/preview/confirm-dialog.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/confirm-dialog.tsx"
+  name="ConfirmDialogProps"
+/>
+
+## Accessibility
+
+- An `alertdialog` named by its title and described by the consequence, in both the dialog and the
+  sheet; focus is trapped inside and returns to the trigger.
+- While `onConfirm` runs the dialog is `aria-busy` and the confirm button is busy.
+- A failure is a `role="alert"` line, announced when it appears.
+
+| Key                                 | Action                              |
+| ----------------------------------- | ----------------------------------- |
+| <kbd>Tab</kbd>                      | Move between Cancel and the confirm |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Press the focused button            |
+| <kbd>Esc</kbd>                      | Cancel (not while the action runs)  |
+
+<StatesTested name="confirm-dialog" />
+
+## Do / Don't
+
+<DoDont
+  do="Ask with the verb and the name, and repeat the verb on the button: Delete Q3 plan? · Delete."
+  dont="Ask Are you sure? and answer with OK or Yes."
+/>
+
+<DoDont
+  do="Confirm only what can't be undone; for the rest, act and offer Undo."
+  dont="Confirm an archive, a move or anything Undo can take back."
+/>

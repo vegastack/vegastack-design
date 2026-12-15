@@ -1,0 +1,112 @@
+---
+title: Scope Tabs
+description: The one segmented control for scope and record tabs — links or state, a sliding indicator, tabular counts, a menu when it does not fit.
+audience: public
+registry: scope-tabs
+status: beta
+since: 0.174.0
+a11y: a tablist in state mode, a named nav of links in link mode; folds to one named menu
+preview: scopeTabs
+---
+
+## Install
+
+<InstallSteps name="scope-tabs" />
+
+## Usage
+
+```tsx
+import { ScopeTabs } from "@/components/ui/scope-tabs";
+
+<ScopeTabs
+  value={scope}
+  onValueChange={setScope}
+  items={[
+    { value: "mine", label: "My tasks", count: 12 },
+    { value: "created", label: "Created by me" },
+    { value: "team", label: "Team" },
+  ]}
+/>;
+```
+
+`ScopeTabs` is the one tab control for pages: the scope or view tabs over a list (between the title
+and the toolbar, UI ground rules P4) and a record's own tabs. The phone draws the same control from
+the same props. It replaces the mix of `Tabs`, `RouteTabs`, pill `ToggleGroup`s and segmented
+toolbar controls pages used for the same job.
+
+Give every item an `href` and the tabs are links — a named `nav`, the current tab marked
+`aria-current="page"`, rendered through `linkRender` (your router's `Link`). Leave `href` out and
+they are state: controlled with `value` / `onValueChange`, or uncontrolled with `defaultValue`, and
+optional `TabsContent` panels as children. Either way one indicator slides under the current tab,
+counts sit in muted tabular figures, and when the row does not fit the room it is given (measured,
+not a breakpoint) it folds into one menu showing the current tab and ▾ — never clipped, never
+scrolled.
+
+<ComponentPreview name="scopeTabs" file="components/preview/scope-tabs.tsx" />
+
+## Examples
+
+### Links
+
+Each tab is a page; the current one follows the pathname (`currentHref`).
+
+<ComponentPreview
+  name="scopeTabsLinks"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+### Icons and panels
+
+A record's tabs that switch content in place. Give an icon to every tab or to none.
+
+<ComponentPreview
+  name="scopeTabsPanels"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+### Folded
+
+In a narrow room the row becomes one menu.
+
+<ComponentPreview
+  name="scopeTabsFolded"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/scope-tabs.tsx"
+  name="ScopeTabsProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/scope-tabs.tsx"
+  name="ScopeTabsItem"
+/>
+
+## Accessibility
+
+- State mode is a `tablist` named by `label`; each tab is a `tab` and its count is read with it.
+- Link mode is a `nav` named by `label`; the current link carries `aria-current="page"`.
+- Folded, the row is one menu button named `{label}: {current tab}`.
+
+| Key                                 | Action                                 |
+| ----------------------------------- | -------------------------------------- |
+| <kbd>←</kbd> / <kbd>→</kbd>         | Move between tabs (state mode)         |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Pick the focused tab, or open the fold |
+| <kbd>Tab</kbd>                      | Move into and out of the row           |
+
+<StatesTested name="scope-tabs" />
+
+## Do / Don't
+
+<DoDont
+  do="Use ScopeTabs for every page's scope tabs and every record's tabs."
+  dont="Build a page's tabs from ToggleGroup, a segmented control in the toolbar or a hand-made strip."
+/>
+
+<DoDont
+  do="Name a scope with a short noun phrase in sentence case: My tasks, Created by me."
+  dont="Repeat a sidebar view as a tab, or switch the list's layout here (that is the toolbar's Layout tool)."
+/>

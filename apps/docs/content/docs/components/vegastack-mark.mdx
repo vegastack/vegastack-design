@@ -1,0 +1,80 @@
+---
+title: VegaStack Mark
+description: The canonical VegaStack V (or the wordmark) in currentColor — one mark for web, desktop and phone, with an optional quiet arrival.
+audience: public
+registry: vegastack-mark
+status: beta
+since: 0.174.0
+a11y: decorative by default; named with label when it stands alone
+preview: vegastackMark
+---
+
+## Install
+
+<InstallSteps name="vegastack-mark" />
+
+## Usage
+
+```tsx
+import { VegaStackMark } from "@/components/ui/vegastack-mark";
+
+<VegaStackMark size="xl" label="VegaStack" />;
+```
+
+`VegaStackMark` is the one VegaStack V every surface draws — the app frame, sign-in, a splash, the
+download page, the docs chrome, the desktop app. Its geometry is the high-precision master adopted on
+14-11-2026 (the same path as the web app's `icon.svg` and this site's `brand/vegastack-mark.svg`),
+in an optical box with 8% clear space. `variant="wordmark"` is the V with "VegaStack" beside it.
+
+It is drawn in `currentColor`, so it takes the ink around it in either theme. It is decorative by
+default; give it a `label` when it stands alone. `animated` lets it arrive once with a quiet settle —
+for a splash or sign-in — and never loops. `VEGASTACK_MARK_PATH` and `VEGASTACK_MARK_VIEWBOX` are
+exported for places that draw it without the DOM (an Open Graph image).
+
+<ComponentPreview
+  name="vegastackMark"
+  file="components/preview/vegastack-mark.tsx"
+/>
+
+## Examples
+
+### Wordmark
+
+<ComponentPreview
+  name="vegastackMarkWordmark"
+  file="components/preview/vegastack-mark.tsx"
+/>
+
+### Animated
+
+<ComponentPreview
+  name="vegastackMarkAnimated"
+  file="components/preview/vegastack-mark.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/vegastack-mark.tsx"
+  name="VegaStackMarkProps"
+/>
+
+## Accessibility
+
+- Without `label` the mark is `aria-hidden`: the product's name is in text beside it.
+- With `label` it is an `img` named by the label.
+- The arrival is a one-shot fade and settle; reduced motion shows the mark at rest.
+
+<StatesTested name="vegastack-mark" />
+
+## Do / Don't
+
+<DoDont
+  do="Draw the product's mark with VegaStackMark, in the ink around it."
+  dont="Paste the V's SVG into an app, recolour it with a brand fill or stretch it."
+/>
+
+<DoDont
+  do="Animate it once, on a splash or sign-in."
+  dont="Loop it or use it as a loading spinner (that is TextSpinner's bolt)."
+/>

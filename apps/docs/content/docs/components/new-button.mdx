@@ -1,0 +1,95 @@
+---
+title: New Button
+description: The page's one create button — "New {thing}"; a split button or one New menu only when the page creates more than one kind; a compact pill on phones.
+audience: public
+registry: new-button
+status: beta
+since: 0.174.0
+a11y: a named button; a split's menu half is named; kinds are menu items
+preview: newButton
+---
+
+## Install
+
+<InstallSteps name="new-button" />
+
+## Usage
+
+```tsx
+import { NewButton } from "@/components/ui/new-button";
+
+<NewButton thing="task" onClick={createTask} />;
+```
+
+`NewButton` is how a page creates (UI ground rules P1a, P2, C2): a filled button that always reads
+`New {thing}` — never a bare "+", never "Add" or "Create". It is the `ListToolbar`'s `primary`, so
+it sits rightmost in the toolbar row, and the action an `EmptyHero` offers.
+
+When the page creates more than one kind, pass `kinds`. With an `onClick` (or `href`) for the main
+kind it is a split button: "New page" does the main thing and ▾ lists every kind. Without one it is
+a single "New ▾" menu — the Library's page, table, folder, skill and upload. `compact` is the phone's
+pill: the same label at 28px, and a split folds into the one menu so the pill stays one target.
+
+<ComponentPreview name="newButton" file="components/preview/new-button.tsx" />
+
+## Examples
+
+### Split
+
+<ComponentPreview
+  name="newButtonSplit"
+  file="components/preview/new-button.tsx"
+/>
+
+### One menu
+
+<ComponentPreview
+  name="newButtonMenu"
+  file="components/preview/new-button.tsx"
+/>
+
+### States
+
+Compact (the phone's pill), creating, and unavailable.
+
+<ComponentPreview
+  name="newButtonStates"
+  file="components/preview/new-button.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/new-button.tsx"
+  name="NewButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/new-button.tsx"
+  name="NewButtonKind"
+/>
+
+## Accessibility
+
+- The button's name is its label, "New task"; the + icon is hidden.
+- A split's ▾ half is its own button named by `menuLabel` ("More to create").
+- While `loading`, the button is busy and keeps its width and name.
+
+| Key                                 | Action                         |
+| ----------------------------------- | ------------------------------ |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Create, or open the kinds menu |
+| <kbd>↑</kbd> / <kbd>↓</kbd>         | Move between kinds in the menu |
+
+<StatesTested name="new-button" />
+
+## Do / Don't
+
+<DoDont
+  do="Say what it creates: New task, New page."
+  dont="Show a bare + or write Add, Create or New item."
+/>
+
+<DoDont
+  do="Offer a menu only when the page creates more than one kind."
+  dont="Put a second create button on the page, or repeat it in the page bar."
+/>

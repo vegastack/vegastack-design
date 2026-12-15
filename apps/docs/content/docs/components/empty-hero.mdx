@@ -1,0 +1,109 @@
+---
+title: Empty Hero
+description: The immersive tier-1 empty state — a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters.
+audience: public
+registry: empty-hero
+status: beta
+since: 0.174.0
+a11y: a section with a heading; the mark is decorative; starters are a named group
+preview: emptyHero
+---
+
+## Install
+
+<InstallSteps name="empty-hero" />
+
+## Usage
+
+```tsx
+import { EmptyHero } from "@/components/ui/empty-hero";
+import { NewButton } from "@/components/ui/new-button";
+
+<EmptyHero
+  mark="tasks"
+  title="No tasks yet"
+  description="Tasks you create, and the ones agents hand you, land here."
+  action={<NewButton thing="task" onClick={createTask} />}
+/>;
+```
+
+`EmptyHero` is tier 1 of the empty states: a whole view with nothing in it yet. It is the one empty
+state that gets a moment of its own — the canvas takes the grain (`surface-grain`), a dot-matrix mark
+draws the thing in the machine's voice, a Geist Serif headline (`text-hero`) speaks to the person,
+one sentence says what goes here, and there is one primary action, usually the page's `NewButton`.
+Where it helps, up to four one-tap `starters` (an agent prompt, a template) sit under it.
+
+It arrives once, quietly — the mark, the headline and the rest rise in a short stagger — and then
+holds still. Nothing loops; reduced motion shows it at rest. `mark` takes a built-in mark (`tasks`,
+`chats`, `pages`, `files`, `agents`, `people`, `search`) or your own node, such as a `font-pixel` line.
+
+<ComponentPreview name="emptyHero" file="components/preview/empty-hero.tsx" />
+
+## Anatomy
+
+<Anatomy name="empty-hero" />
+
+## Examples
+
+### Without starters
+
+<ComponentPreview
+  name="emptyHeroPlain"
+  file="components/preview/empty-hero.tsx"
+/>
+
+### Marks
+
+<ComponentPreview
+  name="emptyHeroMarks"
+  file="components/preview/empty-hero.tsx"
+/>
+
+### Which tier
+
+`EmptyHero` is tier 1 only. Every other tier stays quiet (see Foundations › Empty states):
+
+| #   | Tier            | Part                                                       |
+| --- | --------------- | ---------------------------------------------------------- |
+| 1   | Page            | `EmptyHero` — `No {things} yet`, one sentence, `NewButton` |
+| 2   | Panel           | `Empty size="sm"` inside the card                          |
+| 3   | Inline value    | a muted placeholder                                        |
+| 4   | Stat            | `StatEmpty`                                                |
+| 5   | Well            | `Empty` with a dashed border                               |
+| 6   | Blocked         | `Empty` with an icon in `text-destructive-text`            |
+| 7   | Not found       | `Empty` with a `SearchX` icon                              |
+| 8   | Loading → empty | the page's skeleton, then tier 1 or 2                      |
+| 9   | No matches      | `Empty` — `No {things} match` and Clear filters            |
+| 10  | Couldn't load   | `ListError` — `Couldn't load {things}` and Try again       |
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/empty-hero.tsx"
+  name="EmptyHeroProps"
+/>
+
+## Accessibility
+
+- A `section` whose heading is the headline (`h2` by default; `headingLevel` fits the outline).
+- The mark is decorative (`aria-hidden`).
+- Starters are a `group` named by `startersLabel`, each a button.
+
+| Key                                 | Action                                |
+| ----------------------------------- | ------------------------------------- |
+| <kbd>Tab</kbd>                      | Move to the action, then the starters |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Press the focused button              |
+
+<StatesTested name="empty-hero" />
+
+## Do / Don't
+
+<DoDont
+  do="Use EmptyHero only when a whole view has nothing yet, with one action."
+  dont="Put an EmptyHero in a card, a side panel, a no-matches state or a failed load."
+/>
+
+<DoDont
+  do="Write the headline as No {things} yet and one plain sentence under it."
+  dont="Add a second button, a Learn more link and an illustration all at once."
+/>
