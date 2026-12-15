@@ -1,4 +1,4 @@
-// @vegastack board-card@0.166.1 sha256-GftRc9gJjKPnDlb7DPEy8F/78NP/vgU/c7N1mr9L05w=
+// @vegastack board-card@0.166.1 sha256-ctcCqkC3Jn9RKZCDva/ig6At3y3sUSRtADGhGA/TJzU=
 
 "use client";
 
@@ -410,7 +410,8 @@ export function BoardCard({
               data-slot="board-card-title"
               data-weight={weight}
               className={cn(
-                "line-clamp-2 min-w-0 flex-1 text-sm leading-5 break-words",
+                // `text-pretty`: a wrapped title never leaves one word ("3") alone on its last line.
+                "line-clamp-2 min-w-0 flex-1 text-sm leading-5 text-pretty break-words",
                 weight === "medium" ? "font-medium" : "font-normal",
                 done && "text-muted-foreground",
               )}

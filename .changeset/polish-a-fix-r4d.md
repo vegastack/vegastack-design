@@ -11,6 +11,8 @@
   column the header wraps instead of cutting the live item mid-phrase, and its count never splits.
 - **PersonAgentLabel**: the "Agent" label is a neutral outline chip like `PersonBadge`, not violet
   text on a violet tint (presence colour is never text or a fill).
+- **BoardCard**: a wrapped title balances its lines, so a lone word ("3") never sits on the last
+  line.
 - **ShareDialog**: the space-access hint truncates before the level chip instead of running under
   it.
 - **ThreadRow**: on a phone the faces stack gives its room to the summary, like the produced and
