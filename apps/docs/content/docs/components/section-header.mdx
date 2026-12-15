@@ -45,8 +45,8 @@ and its one primary (if its type has one) on the `RecordHeader` title row — se
 - Owns: the title row — the heading, the count in tabular figures, the action slot.
 - Does not own: the `section` element, folding or a frame. A side panel's folding sections are
   `RecordAsideSection` and `RecordPanelSection`; an embedded block's header is `BlockHeader`.
-- Should replace: the hand-rolled title rows in `SheetSectionHeader`/`SheetSectionTitle` and
-  `DocumentLayoutSectionHeader`/`DocumentLayoutSectionTitle`, which draw the same row.
+- Used by: `SheetSection` and `DocumentLayoutSection` draw their title rows with it (their
+  `title`, `count` and `action` props).
 
 ## Examples
 

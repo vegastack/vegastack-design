@@ -1,4 +1,4 @@
-// @vegastack sheet@0.166.1 sha256-ZpzscExErbbxQ8DwFlV0AEJ+r+5/xraeNEqb3Adla40=
+// @vegastack sheet@0.166.1 sha256-9NJOpOlqJgUzpesMOOhJibtT9JIozSaK+LLDKFSFTfY=
 
 "use client";
 
@@ -9,6 +9,7 @@ import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
 
 import { Button } from "@/components/ui/button";
+import { SectionHeader } from "@/components/ui/section-header";
 import { XIcon } from "lucide-react";
 
 const SheetModalContext =
@@ -215,58 +216,57 @@ function SheetDescription({
   );
 }
 
+/** Props accepted by `SheetSection`. */
+interface SheetSectionProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /** The section's title; with it, the shared `SectionHeader` (`sm`, an `h3`) names the section. */
+  title?: React.ReactNode;
+  /** How many the section holds, after the title in the muted ink. */
+  count?: React.ReactNode;
+  /** The section's action at the end of its title row. */
+  action?: React.ReactNode;
+}
+
 /**
- * `SheetSection` — one part of a sheet's body: a header (`SheetSectionHeader`, holding a
- * `SheetSectionTitle` and an action at its end) over its content, 8px apart. Space a body's
- * sections with the body's own gap.
+ * `SheetSection` — one part of a sheet's body: with a `title`, its title row is the shared
+ * `SectionHeader` (title, `count`, `action` at the end) over its content, 8px apart. Space a
+ * body's sections with the body's own gap.
  *
  * @example
- * <SheetSection>
- *   <SheetSectionHeader><SheetSectionTitle>Open comments</SheetSectionTitle></SheetSectionHeader>
+ * <SheetSection title="Open comments" action={<Button variant="ghost" size="xs">Resolve all</Button>}>
  *   <SheetSectionDescription>No open comments.</SheetSectionDescription>
  * </SheetSection>
  */
 function SheetSection({
+  title,
+  count,
+  action,
   className,
+  children,
   ...props
-}: React.ComponentProps<"section">) {
+}: SheetSectionProps) {
+  const id = React.useId();
   return (
     <section
       data-slot="sheet-section"
+      aria-labelledby={title == null ? undefined : id}
       className={cn("flex min-w-0 flex-col gap-2", className)}
       {...props}
-    />
-  );
-}
-
-/** `SheetSectionHeader` — a section's title row: the title, then an action pushed to its end. */
-function SheetSectionHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-section-header"
-      className={cn(
-        "flex min-w-0 items-center gap-2 *:data-[slot=button]:ms-auto",
-        className,
+    >
+      {title == null ? null : (
+        <SectionHeader
+          size="sm"
+          headingLevel="h3"
+          titleId={id}
+          title={title}
+          count={count}
+          action={action}
+        />
       )}
-      {...props}
-    />
-  );
-}
-
-/** `SheetSectionTitle` — a section's heading: 14px medium, in the foreground ink. */
-function SheetSectionTitle({
-  className,
-  ...props
-}: React.ComponentProps<"h3">) {
-  return (
-    <h3
-      data-slot="sheet-section-title"
-      className={cn("text-sm font-medium text-foreground", className)}
-      {...props}
-    />
+      {children}
+    </section>
   );
 }
 
@@ -313,8 +313,7 @@ export {
   SheetTitle,
   SheetDescription,
   SheetSection,
-  SheetSectionHeader,
-  SheetSectionTitle,
+  type SheetSectionProps,
   SheetSectionLabel,
   SheetSectionDescription,
 };

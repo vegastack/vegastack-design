@@ -19,8 +19,9 @@
 #   OVL-22 (MK 2026-10-26, Regent product-cohesion W1-DS2): below the `tablet` tier (40rem, `sm`)
 #     a side sheet is the whole screen — full width (already, OVL-16), no side border, its panel
 #     padded by the top and bottom safe-area insets, and its corner close moved below the top inset.
-#   API-36: section parts for a sheet's body — `SheetSection`, `SheetSectionHeader`,
-#     `SheetSectionTitle`, `SheetSectionLabel`, `SheetSectionDescription`.
+#   API-36: section parts for a sheet's body — `SheetSection` (its `title`, `count` and `action`
+#     draw the shared `SectionHeader` title row, 2026-12-15, which replaced `SheetSectionHeader`
+#     and `SheetSectionTitle`), `SheetSectionLabel`, `SheetSectionDescription`.
 #   LAY-10: a bottom sheet pads its panel by `env(safe-area-inset-bottom)`, so its footer and last
 #     row clear a phone's home indicator (zero where there is none).
 #   FOC-13: `SheetContent` passes `initialFocus` (overridable), which picks the first field or
@@ -59,10 +60,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/sheet.tsx b/sheet.tsx
-index 1972cc1..6af49bb 100644
+index 1972cc1..abe02de 100644
 --- a/sheet.tsx
 +++ b/sheet.tsx
-@@ -1,26 +1,41 @@
+@@ -1,26 +1,42 @@
 -"use client"
 +"use client";
  
@@ -78,6 +79,7 @@ index 1972cc1..6af49bb 100644
 -import { Button } from "@/components/ui/button"
 -import { XIcon } from "lucide-react"
 +import { Button } from "@/components/ui/button";
++import { SectionHeader } from "@/components/ui/section-header";
 +import { XIcon } from "lucide-react";
  
 -function Sheet({ ...props }: SheetPrimitive.Root.Props) {
@@ -116,7 +118,7 @@ index 1972cc1..6af49bb 100644
  }
  
  function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
-@@ -28,33 +43,77 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+@@ -28,33 +44,77 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
      <SheetPrimitive.Backdrop
        data-slot="sheet-overlay"
        className={cn(
@@ -202,7 +204,7 @@ index 1972cc1..6af49bb 100644
          )}
          {...props}
        >
-@@ -65,39 +124,67 @@ function SheetContent({
+@@ -65,39 +125,67 @@ function SheetContent({
              render={
                <Button
                  variant="ghost"
@@ -279,7 +281,7 @@ index 1972cc1..6af49bb 100644
  }
  
  function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-@@ -106,11 +193,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+@@ -106,11 +194,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
        data-slot="sheet-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -293,7 +295,7 @@ index 1972cc1..6af49bb 100644
  }
  
  function SheetDescription({
-@@ -123,7 +210,93 @@ function SheetDescription({
+@@ -123,7 +211,92 @@ function SheetDescription({
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -301,58 +303,57 @@ index 1972cc1..6af49bb 100644
 +  );
 +}
 +
++/** Props accepted by `SheetSection`. */
++interface SheetSectionProps extends Omit<
++  React.ComponentProps<"section">,
++  "title"
++> {
++  /** The section's title; with it, the shared `SectionHeader` (`sm`, an `h3`) names the section. */
++  title?: React.ReactNode;
++  /** How many the section holds, after the title in the muted ink. */
++  count?: React.ReactNode;
++  /** The section's action at the end of its title row. */
++  action?: React.ReactNode;
++}
++
 +/**
-+ * `SheetSection` — one part of a sheet's body: a header (`SheetSectionHeader`, holding a
-+ * `SheetSectionTitle` and an action at its end) over its content, 8px apart. Space a body's
-+ * sections with the body's own gap.
++ * `SheetSection` — one part of a sheet's body: with a `title`, its title row is the shared
++ * `SectionHeader` (title, `count`, `action` at the end) over its content, 8px apart. Space a
++ * body's sections with the body's own gap.
 + *
 + * @example
-+ * <SheetSection>
-+ *   <SheetSectionHeader><SheetSectionTitle>Open comments</SheetSectionTitle></SheetSectionHeader>
++ * <SheetSection title="Open comments" action={<Button variant="ghost" size="xs">Resolve all</Button>}>
 + *   <SheetSectionDescription>No open comments.</SheetSectionDescription>
 + * </SheetSection>
 + */
 +function SheetSection({
++  title,
++  count,
++  action,
 +  className,
++  children,
 +  ...props
-+}: React.ComponentProps<"section">) {
++}: SheetSectionProps) {
++  const id = React.useId();
 +  return (
 +    <section
 +      data-slot="sheet-section"
++      aria-labelledby={title == null ? undefined : id}
 +      className={cn("flex min-w-0 flex-col gap-2", className)}
 +      {...props}
-+    />
-+  );
-+}
-+
-+/** `SheetSectionHeader` — a section's title row: the title, then an action pushed to its end. */
-+function SheetSectionHeader({
-+  className,
-+  ...props
-+}: React.ComponentProps<"div">) {
-+  return (
-+    <div
-+      data-slot="sheet-section-header"
-+      className={cn(
-+        "flex min-w-0 items-center gap-2 *:data-[slot=button]:ms-auto",
-+        className,
++    >
++      {title == null ? null : (
++        <SectionHeader
++          size="sm"
++          headingLevel="h3"
++          titleId={id}
++          title={title}
++          count={count}
++          action={action}
++        />
 +      )}
-+      {...props}
-+    />
-+  );
-+}
-+
-+/** `SheetSectionTitle` — a section's heading: 14px medium, in the foreground ink. */
-+function SheetSectionTitle({
-+  className,
-+  ...props
-+}: React.ComponentProps<"h3">) {
-+  return (
-+    <h3
-+      data-slot="sheet-section-title"
-+      className={cn("text-sm font-medium text-foreground", className)}
-+      {...props}
-+    />
++      {children}
++    </section>
 +  );
 +}
 +
@@ -388,7 +389,7 @@ index 1972cc1..6af49bb 100644
  }
  
  export {
-@@ -132,7 +305,14 @@ export {
+@@ -132,7 +305,13 @@ export {
    SheetClose,
    SheetContent,
    SheetHeader,
@@ -399,8 +400,7 @@ index 1972cc1..6af49bb 100644
    SheetDescription,
 -}
 +  SheetSection,
-+  SheetSectionHeader,
-+  SheetSectionTitle,
++  type SheetSectionProps,
 +  SheetSectionLabel,
 +  SheetSectionDescription,
 +};

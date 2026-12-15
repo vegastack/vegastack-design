@@ -281,8 +281,9 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/input-group",
-        "@vegastack/skeleton",
         "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/skeleton",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -15982,6 +15983,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/section-header",
         "@vegastack/use-modal-inert"
       ],
       "files": [
@@ -22401,10 +22403,10 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select",
-        "@vegastack/toggle"
+        "@vegastack/select"
       ],
       "files": [
         {

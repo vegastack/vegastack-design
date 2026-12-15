@@ -84,6 +84,7 @@ function Phones({ disabled = false }: { disabled?: boolean }) {
       {...phones.props}
       disabled={disabled}
       labelOptions={LABEL_OPTIONS}
+      itemLabel={(item) => item.value.text || "new phone"}
       addLabel="Add phone"
       className="w-full max-w-lg"
       renderValue={(item) => (
@@ -110,6 +111,7 @@ export function multiValueFieldEmails(): ReactNode {
     <Wrapper className="flex-col items-stretch">
       <MultiValueField
         {...emails.props}
+        itemLabel={(item) => item.value || "new email"}
         addLabel="Add email"
         className="w-full max-w-lg"
         renderValue={(item) => (
@@ -133,6 +135,7 @@ export function multiValueFieldDomains(): ReactNode {
     <Wrapper className="flex-col items-stretch">
       <MultiValueField
         {...domains.props}
+        itemLabel={(item) => item.value || "new domain"}
         addLabel="Add domain"
         className="w-full max-w-lg"
         renderValue={(item) => (
