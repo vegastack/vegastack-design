@@ -19449,7 +19449,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-lOX812OS1um2oiNuk8BXAWTuG3I0GxVXlMlPTnOrHEY="
+        "integrity": "sha256-1a5K4ovCdbbfqg8JRHGPJYi4386DGscrP5FEXsBoJZ4="
       }
     },
     {
@@ -19471,13 +19471,16 @@
         "@vegastack/button",
         "@vegastack/empty-hero",
         "@vegastack/icon-data",
+        "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
+        "@vegastack/image",
         "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
+        "@vegastack/status-icon",
         "@vegastack/toast"
       ],
       "files": [
@@ -19496,7 +19499,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.173.0",
-        "integrity": "sha256-eNqkv1qt3en9TkNOoTPl7sh0W48y6b61po+LMGZFsYo="
+        "integrity": "sha256-SPRNcvdmcy6ID7UF48txOEgQ5np371al3L2xUdb5maU="
       }
     },
     {

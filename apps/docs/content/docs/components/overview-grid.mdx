@@ -81,11 +81,12 @@ faces show only who is working now; the one line is what is going on, not a desc
 
 ### Projects
 
-The preview shows who is working now; when nobody is, it shows the open work (`work`). With
-neither the card is quiet: no preview, just its mark, name, AI line and one Geist Pixel line
-("Quiet · active 2d ago"), so it is visibly shorter. `needs` takes a count or the one thing to
-do. Cards take their own height; the grid follows its own width: one column, two from 520px,
-three once each card gets about 260px.
+Every card keeps one order (R7): an optional cover band, the title line (mark, name, a lock when
+private, the presence dot while an agent works, and when it last changed at its end), the AI line,
+who is working now — or the next open thing (`next`), or a quiet line — and what needs you at the
+foot. Cards in a row share one height. `cover={{ kind: "generated" }}` washes the band in the
+mark's hue with its icon large and faint; `cover={{ kind: "image", src }}` shows an uploaded
+picture. When any card in a grid has a cover, every card does: the rest take the generated band.
 
 <ComponentPreview
   name="overviewGridProjects"
@@ -94,10 +95,9 @@ three once each card gets about 260px.
 
 ### Agents
 
-An agent's card says its state once (L21): the preview shows the work (its chat's steps), the AI
-line the outcome so far, and the needs line the ask. A running step lights the presence dot.
-Marks are `IdentityMark` for spaces and projects and the agent's own face for agents. Agents you
-don't work with yet sit in rows with Add.
+An agent's card says its state once, on the same anatomy: its band is its face (glowing while it
+works) and what it is doing now (`now`); the AI line is its last result; the foot is the ask. Agents
+you don't work with yet sit in rows with Add.
 
 <ComponentPreview
   name="overviewGridAgents"
@@ -106,8 +106,8 @@ don't work with yet sit in rows with Add.
 
 ### Loading
 
-`state="loading"` shows skeletons the size of a live card and a row, so the layout holds when
-the data arrives (L36).
+`state="loading"` shows skeletons in the cards' fixed order (with the band for agents) and the
+rows' exact height, so the layout holds when the data arrives (L36).
 
 <ComponentPreview
   name="overviewGridLoading"

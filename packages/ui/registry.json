@@ -15956,13 +15956,16 @@
         "@vegastack/button",
         "@vegastack/empty-hero",
         "@vegastack/icon-data",
+        "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
+        "@vegastack/image",
         "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
+        "@vegastack/status-icon",
         "@vegastack/toast"
       ],
       "files": [

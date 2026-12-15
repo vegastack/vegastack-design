@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-lOX812OS1um2oiNuk8BXAWTuG3I0GxVXlMlPTnOrHEY=
+// @vegastack preview-card@0.173.0 sha256-1a5K4ovCdbbfqg8JRHGPJYi4386DGscrP5FEXsBoJZ4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -77,6 +77,11 @@ export interface PreviewCardProps extends Omit<
   live?: boolean;
   /** What a screen reader hears for `live`. @default "Working" */
   liveLabel?: string;
+  /**
+   * A short meta on the title's line, at its end (R7): when it last changed ("3h"). It sits
+   * outside the title's link. @default undefined
+   */
+  meta?: React.ReactNode;
   /** The element the title renders as, continuing the page's outline. @default "h3" */
   titleAs?: PreviewCardTitleTag;
 }
@@ -112,6 +117,7 @@ export function PreviewCard({
   span = 1,
   accent = "none",
   live = false,
+  meta,
   liveLabel = "Working",
   titleAs: TitleTag = "h3",
   className,
@@ -185,28 +191,65 @@ export function PreviewCard({
             side && "@md/preview-card:justify-center @md/preview-card:px-4",
           )}
         >
-          <TitleTag
-            data-slot="preview-card-title"
-            className={cn(
-              "min-w-0 text-foreground",
-              live && "flex items-center gap-2",
-              accent === "serif"
-                ? "font-serif text-lg leading-snug font-normal"
-                : size === "sm"
-                  ? "text-base leading-snug font-semibold"
-                  : "text-base leading-snug font-medium",
-            )}
-          >
-            {titleNode}
-            {live ? (
-              <span
-                data-slot="preview-card-live"
-                className="size-2 shrink-0 rounded-full bg-presence"
+          {meta != null ? (
+            <div
+              data-slot="preview-card-heading"
+              className="flex min-w-0 items-center gap-3"
+            >
+              <TitleTag
+                data-slot="preview-card-title"
+                className={cn(
+                  "min-w-0 text-foreground",
+                  meta != null && "flex-1",
+                  live && "flex items-center gap-2",
+                  accent === "serif"
+                    ? "font-serif text-lg leading-snug font-normal"
+                    : size === "sm"
+                      ? "text-base leading-snug font-semibold"
+                      : "text-base leading-snug font-medium",
+                )}
               >
-                <span className="sr-only">{liveLabel}</span>
+                {titleNode}
+                {live ? (
+                  <span
+                    data-slot="preview-card-live"
+                    className="size-2 shrink-0 rounded-full bg-presence"
+                  >
+                    <span className="sr-only">{liveLabel}</span>
+                  </span>
+                ) : null}
+              </TitleTag>
+              <span
+                data-slot="preview-card-meta"
+                className="relative z-10 shrink-0 text-xs text-muted-foreground tabular-nums"
+              >
+                {meta}
               </span>
-            ) : null}
-          </TitleTag>
+            </div>
+          ) : (
+            <TitleTag
+              data-slot="preview-card-title"
+              className={cn(
+                "min-w-0 text-foreground",
+                live && "flex items-center gap-2",
+                accent === "serif"
+                  ? "font-serif text-lg leading-snug font-normal"
+                  : size === "sm"
+                    ? "text-base leading-snug font-semibold"
+                    : "text-base leading-snug font-medium",
+              )}
+            >
+              {titleNode}
+              {live ? (
+                <span
+                  data-slot="preview-card-live"
+                  className="size-2 shrink-0 rounded-full bg-presence"
+                >
+                  <span className="sr-only">{liveLabel}</span>
+                </span>
+              ) : null}
+            </TitleTag>
+          )}
           {description != null && (
             <p
               data-slot="preview-card-description"

@@ -50204,7 +50204,9 @@
                 "preview-card-action",
                 "preview-card-body",
                 "preview-card-description",
+                "preview-card-heading",
                 "preview-card-live",
+                "preview-card-meta",
                 "preview-card-preview",
                 "preview-card-title"
               ]
@@ -50494,6 +50496,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "LivingCardCover",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardPerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -50576,13 +50605,16 @@
         "@vegastack/button",
         "@vegastack/empty-hero",
         "@vegastack/icon-data",
+        "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
+        "@vegastack/image",
         "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
+        "@vegastack/status-icon",
         "@vegastack/toast"
       ],
       "npmDependencies": [
@@ -50602,16 +50634,14 @@
               "values": [""]
             },
             {
-              "name": "data-quiet",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": [
-                "living-card-meta",
+                "living-card-foot",
                 "living-card-needs",
+                "living-card-next",
                 "living-card-quiet",
-                "living-card-title"
+                "living-card-title",
+                "living-card-working"
               ]
             }
           ],

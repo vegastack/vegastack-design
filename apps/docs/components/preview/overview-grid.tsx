@@ -25,9 +25,10 @@ const yourSpaces: Space[] = [
     name: "Product",
     icon: { kind: "icon", name: "package" },
     hue: "orange",
+    cover: { kind: "generated" },
     brief: "Launch moved to Thursday; release notes are drafted.",
     working: [
-      { name: "Scout", kind: "agent", state: "working" },
+      { name: "Scout", kind: "agent" },
       { name: "Asha Rao", hue: "green" },
       { name: "Daniel Moss", hue: "blue" },
     ],
@@ -40,11 +41,8 @@ const yourSpaces: Space[] = [
     hue: "blue",
     private: true,
     brief: "Two renewals close this week; Northwind waits on legal.",
-    work: [
-      { title: "Northwind redlines", done: false, meta: "Today" },
-      { title: "Halcyon renewal call", done: false, meta: "Thu" },
-      { title: "Update the Q1 forecast", done: true },
-    ],
+    next: { title: "Northwind redlines", due: "Today" },
+    cover: { kind: "generated" },
     needs: "Approve the Halcyon discount",
     activeAt: ago(55),
   },
@@ -52,8 +50,9 @@ const yourSpaces: Space[] = [
     name: "Everyone",
     icon: { kind: "icon", name: "building-complex" },
     hue: "purple",
+    cover: { kind: "generated" },
     brief: "The all-hands agenda is up, with 14 questions so far.",
-    working: [{ name: "Ledger", kind: "agent", state: "working" }],
+    working: [{ name: "Ledger", kind: "agent" }],
     activeAt: ago(180),
   },
   {
@@ -61,10 +60,8 @@ const yourSpaces: Space[] = [
     icon: { kind: "icon", name: "palette" },
     hue: "magenta",
     brief: "Icons are signed off; onboarding screens are next.",
-    work: [
-      { title: "Onboarding screens", done: false, meta: "Fri" },
-      { title: "Icon set review", done: true },
-    ],
+    next: { title: "Onboarding screens", due: "Fri" },
+    cover: { kind: "image", src: "/preview/landscape.svg" },
     activeAt: ago(60 * 26),
   },
 ];
@@ -176,9 +173,10 @@ export function overviewGridProjects(): ReactNode {
           name="Tower B fit-out"
           href="#tower-b"
           hue="orange"
+          cover={{ kind: "generated" }}
           brief="Electrical is two days behind; the lighting order ships Monday."
           working={[
-            { name: "Foreman", kind: "agent", state: "working" },
+            { name: "Foreman", kind: "agent" },
             { name: "Priya Shah", hue: "purple" },
           ]}
           needs={2}
@@ -190,11 +188,7 @@ export function overviewGridProjects(): ReactNode {
           href="#website"
           hue="cyan"
           brief="Copy is final for four of six pages. Design review is tomorrow at 11."
-          work={[
-            { title: "Review the pricing page", done: false, meta: "Today" },
-            { title: "Swap the hero photo", done: false, meta: "Wed" },
-            { title: "Approve the nav labels", done: true },
-          ]}
+          next={{ title: "Swap the hero photo", due: "Wed" }}
           needs="Review the pricing page"
           activeAt={ago(240)}
         />
@@ -223,18 +217,7 @@ export function overviewGridAgents(): ReactNode {
             name="Scout"
             href="#scout"
             brief="Two of three write-ups done; Acme cut its price 20%."
-            thread={[
-              {
-                from: "person",
-                text: "Compare our pricing with the top three",
-              },
-              { from: "step", text: "Read 14 pricing pages" },
-              {
-                from: "step",
-                text: "Reading Halcyon",
-                state: "running",
-              },
-            ]}
+            now="Reading Halcyon's pricing page"
             needs="Approve the brief for Priya"
             activeAt={ago(1)}
           />
@@ -243,11 +226,7 @@ export function overviewGridAgents(): ReactNode {
             name="Ledger"
             href="#ledger"
             brief="Filed ₹48,300 of expenses to Xero this week."
-            thread={[
-              { from: "person", text: "File this week's receipts" },
-              { from: "step", text: "Read 44 receipts · Gmail" },
-              { from: "step", text: "Matched 41 to cards · Xero" },
-            ]}
+            now="Matching 44 receipts · Xero"
             needs="Pick categories for 3 receipts"
             activeAt={ago(35)}
           />
@@ -325,7 +304,7 @@ const many: Space[] = [
     hue: "cyan",
     brief: "Release 2.4 is frozen; two fixes are waiting on review.",
     working: [
-      { name: "Patch", kind: "agent", state: "working" },
+      { name: "Patch", kind: "agent" },
       { name: "Tomás Lee", hue: "yellow" },
       { name: "Mei Chen", hue: "pink" },
       { name: "Omar Haddad", hue: "red" },
