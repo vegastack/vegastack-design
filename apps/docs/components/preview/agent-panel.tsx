@@ -28,7 +28,7 @@ const claude = {
   name: "Claude Code",
   for: "Priya",
   access: "Read & write",
-  provider: "Claude Code",
+  provider: "claude.ai",
 };
 const longName = {
   name: "QA agent for the Meridian proposal in Claude Code",

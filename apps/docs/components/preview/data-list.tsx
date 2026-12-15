@@ -934,8 +934,9 @@ const COLUMNS: DataListColumn<Family>[] = [
     minWidth: 200,
     thumbnail: (f) => f.image,
     render: (f) => (
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate">{f.name}</span>
+      // The name keeps its width; on a narrow row the pill wraps under it rather than squeezing it.
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="max-w-full truncate">{f.name}</span>
         <MissingPill n={f.missing} />
       </span>
     ),

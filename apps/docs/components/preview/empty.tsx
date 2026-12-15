@@ -51,7 +51,7 @@ export function empty(): ReactNode {
           <EmptyMedia variant="icon">
             <FolderCodeIcon />
           </EmptyMedia>
-          <EmptyTitle>No Projects Yet</EmptyTitle>
+          <EmptyTitle>No projects yet</EmptyTitle>
           <EmptyDescription>
             You haven&apos;t created any projects yet. Get started by creating
             your first project.
@@ -91,8 +91,8 @@ export function emptyComposition(): ReactNode {
           </EmptyMedia>
           <EmptyTitle>No data</EmptyTitle>
           <EmptyDescription>
-            EmptyHeader holds the media, the title and the description;
-            EmptyContent holds whatever the reader does next.
+            Add a source to see your figures here. Data from connected apps
+            arrives within a few minutes.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -252,7 +252,7 @@ export function emptyRtl(): ReactNode {
           <EmptyMedia variant="icon">
             <FolderCodeIcon />
           </EmptyMedia>
-          <EmptyTitle>No Projects Yet</EmptyTitle>
+          <EmptyTitle>No projects yet</EmptyTitle>
           <EmptyDescription>
             You haven&apos;t created any projects yet.
           </EmptyDescription>

@@ -1,4 +1,4 @@
-// @vegastack change-line@0.166.1 sha256-zllwBNcxU0mNcz1QxyjgutWBsWPD2iQUlXgNzria0yA=
+// @vegastack change-line@0.166.1 sha256-xsaA2+qZXT9j9EquRvrYrM5W3m+IDRblfoJXsMlQk60=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -104,7 +104,7 @@ export function ChangeLine({
         className="flex min-w-0 flex-col gap-3 text-sm @[36rem]/change-line:flex-row @[36rem]/change-line:items-center @[36rem]/change-line:gap-4"
         {...props}
       >
-        <p className="flex min-w-0 flex-1 flex-col gap-1 @[36rem]/change-line:flex-row @[36rem]/change-line:flex-wrap @[36rem]/change-line:items-baseline @[36rem]/change-line:gap-x-1.5 @[36rem]/change-line:gap-y-1">
+        <p className="flex min-w-0 flex-1 flex-col gap-1 @[36rem]/change-line:flex-row @[36rem]/change-line:flex-wrap @[36rem]/change-line:items-baseline @[36rem]/change-line:gap-x-4 @[36rem]/change-line:gap-y-1 @[36rem]/change-line:overflow-hidden">
           <span data-slot="change-line-lead" className="font-semibold">
             {lead}
           </span>
@@ -114,12 +114,15 @@ export function ChangeLine({
                 item.key ?? (typeof item.label === "string" ? item.label : i)
               }
               data-slot="change-line-item"
-              className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 @[36rem]/change-line:flex-nowrap @[36rem]/change-line:whitespace-nowrap"
+              className="relative inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 @[36rem]/change-line:flex-nowrap @[36rem]/change-line:whitespace-nowrap"
             >
+              {/* The dot sits in the gap before its item, outside the item's box: an item that
+                  wraps to the start of a line has its dot beyond the line's clipped edge, so a
+                  wrapped line never starts with "·". */}
               {i > 0 ? (
                 <span
                   aria-hidden
-                  className="hidden text-muted-foreground @[36rem]/change-line:inline"
+                  className="absolute end-full hidden w-4 text-center text-muted-foreground @[36rem]/change-line:inline"
                 >
                   ·
                 </span>

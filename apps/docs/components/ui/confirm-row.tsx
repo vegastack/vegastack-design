@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-obgBjN5noDuYem3z0lpdgcOuTifdjVcOL2exWqQrz9E=
+// @vegastack confirm-row@0.170.0 sha256-zKskN30P+AT61NZTbHqsEhl/gGd4g0ABJa60xwtNFeA=
 
 "use client";
 
@@ -288,6 +288,7 @@ export function ConfirmRow({
   const titleId = boxTitleId ?? (selectable ? ownTitleId : undefined);
   const metaNode = typeof meta === "function" ? meta({ readOnly }) : meta;
   const hasChanges = changes != null && changes.length > 0;
+  const nested = hasChanges || metaNode != null;
   const body = (
     <div
       data-slot="confirm-row-body"
@@ -305,7 +306,10 @@ export function ConfirmRow({
             },
           }
         : {})}
-      className="flex min-h-7 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-block py-1"
+      className={cn(
+        "flex min-h-7 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-block py-1",
+        !nested && "basis-48",
+      )}
     >
       <p className="min-w-0 text-sm">
         <span
@@ -319,7 +323,16 @@ export function ConfirmRow({
           <>
             {" "}
             <span className="text-muted-foreground">{change.field}</span>{" "}
-            <ValueChange before={change.before} after={change.after} />
+            {/* The change is an inline box, which a line may break after whatever follows it, so
+                the source's dot rides in one unbreakable span with it. */}
+            <span className="whitespace-nowrap">
+              <ValueChange before={change.before} after={change.after} />
+              {source ? (
+                <span aria-hidden className="text-muted-foreground">
+                  {"\u00a0·"}
+                </span>
+              ) : null}
+            </span>
           </>
         ) : null}
         {source ? (
@@ -327,7 +340,8 @@ export function ConfirmRow({
             data-slot="confirm-row-source"
             className="text-muted-foreground"
           >
-            {" · "}
+            {/* The dot binds to the word before it, so a wrap never starts a line with "·". */}
+            {change ? " " : "\u00a0· "}
             {source.label}
           </span>
         ) : null}
@@ -358,7 +372,8 @@ export function ConfirmRow({
       data-actions={actionsOnHover ? "hover" : undefined}
       data-depth={depth > 0 ? depth : undefined}
       className={cn(
-        "flex min-h-10 min-w-0 items-start gap-2 rounded-item px-2 py-1.5",
+        // The text keeps at least 12rem; below that the actions wrap under it, at the trailing edge.
+        "flex min-h-10 min-w-0 flex-wrap items-start gap-x-2 rounded-item px-2 py-1.5",
         depth > 0 && "ms-7",
         onOpen && "state-layer",
         SETTLED.has(state) &&
@@ -400,10 +415,10 @@ export function ConfirmRow({
           {icon}
         </span>
       ) : null}
-      {hasChanges || metaNode != null ? (
+      {nested ? (
         <div
           data-slot="confirm-row-content"
-          className="flex min-w-0 flex-1 flex-col gap-0.5"
+          className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5"
         >
           {body}
           {hasChanges ? (
@@ -458,7 +473,7 @@ export function ConfirmRow({
       <div
         data-slot="confirm-row-actions"
         className={cn(
-          "flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground",
+          "ms-auto flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground",
           buttons && actionsOnHover && HOVER_ACTIONS,
         )}
       >

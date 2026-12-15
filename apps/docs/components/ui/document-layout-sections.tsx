@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-GcvC/J35nThttR9P2hPAwwZ4O1AyMiblb1kKKri7bzc=
+// @vegastack document-layout@0.166.1 sha256-RR6iAH+zsFqpctaThR55n+GBrr6iauoqqXNkuzaP1zg=
 
 "use client";
 
@@ -540,7 +540,7 @@ export interface DocumentLayoutBlockTableProps extends React.ComponentPropsWithR
  * `DocumentLayoutBlockTable` — a block's rows as a quiet read-only table (a live view of a table's
  * records): a `role="table"` with a `DocumentLayoutBlockTableHead` and a
  * `DocumentLayoutBlockTableBody`. The first of its `columns` is the rows' name column, twice as
- * wide as the others and at least 10rem; the others are at least 7rem, and the table scrolls
+ * wide as the others and at least 8rem; the others are at least 5rem, and the table scrolls
  * sideways when they don't fit. Not a `table` element, so a host editor's table styles never
  * reach it. Nothing in it is editable.
  *
@@ -585,8 +585,9 @@ export function DocumentLayoutBlockTable({
       className={cn("relative grid w-full overflow-x-auto text-sm", className)}
       style={{
         gridTemplateColumns: [
-          "minmax(10rem, 2fr)",
-          ...Array.from({ length: rest }, () => "minmax(7rem, 1fr)"),
+          // Narrow enough that a three-column block fits a phone (18rem) before it scrolls.
+          "minmax(8rem, 2fr)",
+          ...Array.from({ length: rest }, () => "minmax(5rem, 1fr)"),
         ].join(" "),
         ...style,
       }}

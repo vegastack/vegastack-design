@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.166.1 sha256-8vgS7RWBiMOH4paSKREC+Ru/li7DKqHBNby30CFPKIw=
+// @vegastack chat-request-card@0.166.1 sha256-HSfkUuNKpovNl8y7lHxcl7YwjggMZKJW+F+TlnECm7I=
 
 "use client";
 
@@ -317,7 +317,9 @@ function RequestChoices({
             variant="ghost"
             disabled={busy}
             data-choice="decline"
-            className="text-muted-foreground"
+            // Quiet split: the word and its arrow read as one control, so the gap between them
+            // is the word's own end padding, not two button paddings.
+            className="pe-1 text-muted-foreground"
             onClick={() => void onAnswer("decline")}
           >
             {declineLabel ?? decline.label}
@@ -332,7 +334,7 @@ function RequestChoices({
                 disabled={busy}
                 data-choice="decline-more"
                 aria-label={MORE_DECLINE}
-                className="text-muted-foreground"
+                className="w-6 text-muted-foreground"
               >
                 <ChevronDown aria-hidden="true" strokeWidth={1.5} />
               </Button>

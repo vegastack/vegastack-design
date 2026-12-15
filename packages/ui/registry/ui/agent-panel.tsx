@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-n8W/Kvh54/213Vj8W2+qdoNnRdyZxTWJK9x7cdU9MHc=
+// @vegastack agent-panel@0.166.1 sha256-n3VcgECHWa+GViE/8MCXhN0s84BfOZV8OPlAtKbU/dM=
 
 "use client";
 
@@ -1335,7 +1335,9 @@ function PanelIdentity({
 }) {
   const Name = heading ? "h2" : "span";
   const { agent, labels } = p;
-  const facts = [agent.for ? labels.forOwner(agent.for) : null, agent.provider]
+  // A provider that is the agent's own name ("Claude Code" by Claude Code) would repeat the title.
+  const provider = agent.provider !== agent.name ? agent.provider : null;
+  const facts = [agent.for ? labels.forOwner(agent.for) : null, provider]
     .filter(Boolean)
     .join(" · ");
   return (

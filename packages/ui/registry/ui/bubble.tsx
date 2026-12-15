@@ -1,4 +1,4 @@
-// @vegastack bubble@0.166.1 sha256-YUpkfLR+7UF0Woo8ixiIOzH287vEzvyJjJ5qpE1aq5I=
+// @vegastack bubble@0.166.1 sha256-88LryMKkSOhAQuCg4f/zsVS1rEt56d3eFYzLEVeE5W8=
 
 "use client";
 
@@ -34,7 +34,7 @@ const bubbleVariants = cva(
         outline:
           "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
         ghost:
-          "border-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
+          "border-none *:data-[slot=bubble-content]:overflow-visible *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
         // A11Y-13: upstream writes `text-destructive` here, which on its own `/10` tint measures
         // 3.987:1 in light — under the AA floor A11Y-1 enforces as a fail-closed gate. The family's
         // `-text` ink is the one A11Y-13 adds for exactly this pair, and it reads 6.966:1 on the

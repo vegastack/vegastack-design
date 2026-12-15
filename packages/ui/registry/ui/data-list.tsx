@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-oh1RYdgKDcTq0ArZemHmfLtqXXVoxdx5zoB4JZg5cag=
+// @vegastack data-list@0.169.0 sha256-nRv+RYDjujR3hzyAA4hCrj+BkUJBNsseslo+bfga01o=
 
 "use client";
 
@@ -2356,7 +2356,9 @@ export function DataList<T>({
                   // (its contained inline size gives it no width of its own, so it takes a fixed
                   // share): the values start at one x on every row and truncate there, and the
                   // title truncates in the first half.
-                  compactLine ? "shrink-0 basis-1/2" : "mt-1",
+                  compactLine
+                    ? "shrink-0 basis-1/2 @max-xs/compact:basis-full"
+                    : "mt-1",
                   lineLayout === "line"
                     ? // `line`: ONE text line that truncates — never a second or third line,
                       // never an avatar (a picture in a meta line breaks its rhythm). Its
@@ -2449,7 +2451,9 @@ export function DataList<T>({
               // Compact: one line — the primary value, then its merged values on the same line.
               <span
                 data-slot="data-list-compact-line"
-                className="flex min-w-0 items-center gap-2"
+                // A cell narrower than 20rem has no half to spare: the merged values take their
+                // own line under the title instead of collapsing to one-glyph slivers beside it.
+                className="@container/compact flex min-w-0 flex-wrap items-center gap-x-2"
               >
                 <span className="flex min-w-0 flex-1 items-center">
                   {primaryCell}
