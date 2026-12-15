@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71302
-      sha256: "7b549568569ee79c6a4d075b418aeac0868067d0d74e527e45c00bd3833387a0"
+      bytes: 71678
+      sha256: "81470956757ca89dffa3e806bee852f90d0bcd369f88d72ccbee00850975c648"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36051
-      sha256: "94d9282928de1346d743e80724ec72622822e6a525ea39225e87f7521e0d3e48"
+      bytes: 36206
+      sha256: "fefd98e0f7e27398f0509ac3803586579d31bfe3ce30df1fee8ccb27b76947ff"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -810,6 +810,10 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.06)"
       description: "COL-24: inner tiles (an icon tile in a row, a count chip) — translucent, so a tile stays one step above its row in every row state and never inverts on hover."
+    strength-track:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.22)"
+      description: "R16 (operator 15-12-2026): the empty bars of StrengthBars — the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
     success:
       type: "color"
       value: "oklch(0.53 0.15 150)"
@@ -1670,6 +1674,9 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.985 0 0 / 0.07)"
+    strength-track:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.22)"
     success:
       type: "color"
       value: "oklch(0.72 0.17 150)"
@@ -2495,7 +2502,7 @@ card, muted and surface steps.
 
 **Relationship strength is signal bars (R16; operator 15-12-2026: "signals for people can be shown in
 mobile network signal bars kind of type … that's more evident").** One `StrengthBars` mark: four
-ascending bars, `level` 0–4 filled in the ink and the rest a faint `state-tile` track, named in words
+ascending bars, `level` 0–4 filled in the ink and the rest the `strength-track` (1.5:1 on every surface), named in words
 for a screen reader and the hover ("Strong · last touch 1d ago"), never a printed word and never a
 traffic-light colour. `strengthLevelFromBand` maps the app's bands once for web and phone (none 0,
 Very weak 1, Weak 2, Moderate 3, Strong and Very strong 4). It is the only strength display.

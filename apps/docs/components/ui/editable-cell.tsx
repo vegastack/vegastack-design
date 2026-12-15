@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-njzOriWCpG2l/DRTSzcBk46l9ux7yEuCHBbak225vgo=
+// @vegastack editable-cell@0.166.1 sha256-pCNP4D8oeyfVM8fh1W17x3emoa9ciGY6Aney/uHjZXY=
 
 "use client";
 
@@ -236,7 +236,15 @@ export type EditableCellEditor =
     }
   | {
       type: "select";
-      options: readonly { value: string; label: string }[];
+      /**
+       * The choices. `icon` leads the option in the list and the trigger: a deal stage passes
+       * its `StageDot` with `stageColor(stage, { stages }).hue` (R17).
+       */
+      options: readonly {
+        value: string;
+        label: string;
+        icon?: React.ReactNode;
+      }[];
       placeholder?: string;
     }
   | {
@@ -1176,6 +1184,7 @@ export function EditableCell({
 
   let editorSurface: React.ReactNode;
   if (editor.type === "select" && !readOnly) {
+    const selectHasIcons = editor.options.some((o) => o.icon != null);
     // The Select popover IS the editor. Commit fires on selection; the popover's open state
     // reports through `onEditingChange`, and a controlled `editing` opens it.
     editorSurface = (
@@ -1206,13 +1215,33 @@ export function EditableCell({
                   typeof selected === "string" && selected
                     ? renderValue(selected)
                     : null
-              : undefined}
+              : selectHasIcons
+                ? (selected: unknown) => {
+                    const option = editor.options.find(
+                      (o) => o.value === selected,
+                    );
+                    return option ? (
+                      <span className="flex min-w-0 items-center gap-2">
+                        {option.icon}
+                        <span className="min-w-0 truncate">{option.label}</span>
+                      </span>
+                    ) : null;
+                  }
+                : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {editor.options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              {option.icon != null ? (
+                // The icon centres on the label's line (C1), not the item's top edge.
+                <span className="flex min-w-0 items-center gap-2">
+                  {option.icon}
+                  {option.label}
+                </span>
+              ) : (
+                option.label
+              )}
             </SelectItem>
           ))}
         </SelectContent>

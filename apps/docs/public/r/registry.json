@@ -3614,7 +3614,7 @@
       "name": "editable-cell",
       "type": "registry:ui",
       "title": "Editable Cell",
-      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry.",
+      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
       "categories": [
         "form"
       ],
@@ -3646,7 +3646,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-njzOriWCpG2l/DRTSzcBk46l9ux7yEuCHBbak225vgo="
+        "integrity": "sha256-pCNP4D8oeyfVM8fh1W17x3emoa9ciGY6Aney/uHjZXY="
       }
     },
     {
@@ -20388,7 +20388,7 @@
         "whenToUse": "How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers.",
         "whenNotToUse": "A value against a limit (Meter), progress (Progress), or a score that is not a relationship.",
         "version": "0.173.2",
-        "integrity": "sha256-P1LDrT820VPQ6ww153s46dNvb4A+8uRyPTYVIWPT12I="
+        "integrity": "sha256-IWTw7TzemHVw/MTDS/XEQXJm7OlbvHSk2OnQDpXSwpY="
       }
     },
     {

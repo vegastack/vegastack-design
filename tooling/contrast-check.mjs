@@ -44,6 +44,7 @@ import { join } from "node:path";
 
 const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
+const STRENGTH_TRACK_FLOOR = 1.5; // R16: the empty signal bar, decoration that carries the scale
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -835,6 +836,36 @@ export function checkTheme(css) {
           const surface = need(theme, vars, name, "brand-text");
           if (surface)
             gate(theme, ink, surface, AA_NORMAL, `brand-text on ${name}`);
+        }
+      }
+    }
+
+    // 6b. R16: StrengthBars' empty bars are decoration that carries the scale ("3 of 4"), so the
+    //     `strength-track`, composited at its own alpha, clears 1.5:1 on every neutral surface, and
+    //     the filled ink clears 3:1 against the track it sits beside.
+    {
+      const track = need(theme, vars, "strength-track", "R16 strength bars");
+      const ink = need(theme, vars, "foreground", "R16 strength bars");
+      if (track && ink) {
+        for (const name of new Set([
+          ...NEUTRAL_SURFACES,
+          "surface",
+          "raised",
+        ])) {
+          const surface = need(theme, vars, name, "strength-track");
+          if (!surface) continue;
+          checked += 2;
+          const ground = compositeLinear(track, track[3] ?? 1, surface);
+          const onSurface = contrastCompositeBg(surface, ground);
+          if (onSurface < STRENGTH_TRACK_FLOOR)
+            fail(
+              `${theme}: strength-track on ${name} = ${onSurface.toFixed(2)}:1 (needs ${STRENGTH_TRACK_FLOOR}:1, R16)`,
+            );
+          const inkOnTrack = contrastCompositeBg(ink, ground);
+          if (inkOnTrack < AA_NONTEXT)
+            fail(
+              `${theme}: foreground bar beside strength-track on ${name} = ${inkOnTrack.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, R16)`,
+            );
         }
       }
     }

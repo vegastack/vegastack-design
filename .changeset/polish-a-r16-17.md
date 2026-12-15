@@ -1,4 +1,5 @@
 ---
+"@vegastack/design-tokens": minor
 "@vegastack/ui": minor
 ---
 
@@ -6,7 +7,7 @@
 R16, R17; operator 15-12-2026).
 
 - **StrengthBars** (new, `strength-bars`): four ascending bars, `level` 0–4 filled in the ink and
-  the rest a faint `state-tile` track, sizes `sm` and `default`, one `img` named by the `band` and
+  the rest the new `strength-track` token (the foreground at 22%, gated at 1.5:1 on every surface), sizes `sm` and `default`, one `img` named by the `band` and
   `lastTouch` ("Very strong · last touch 1d ago"). `strengthLevelFromBand` is the one band mapping
   for web and phone: none 0, Very weak 1, Weak 2, Moderate 3, Strong 4, Very strong 4.
 - **Removed, no alias:** `PeopleStripMeter` and `PeopleStripStrength` (the four-dot meter) and
@@ -25,4 +26,5 @@ R16, R17; operator 15-12-2026).
 - **StageDot**, **StatusIcon** and **StatusPicker**'s `StatusOption.hue` take a `StageHue` (tag
   hues, the palette hues, `won`, `lost`), so board lanes, list cells, chips, the stage picker and
   the deal header show the stage's colour. **FunnelChart** steps take an optional `color` for a
-  stage's series.
+  stage's series. **EditableCell**'s `select` options take an optional leading `icon` (a stage's
+  `StageDot`), shown in the list and the trigger.

@@ -407,6 +407,15 @@
     },
     "$description": "COL-24: inner tiles (an icon tile in a row, a count chip) \u2014 translucent, so a tile stays one step above its row in every row state and never inverts on hover."
   },
+  "strength-track": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.22
+    },
+    "$description": "R16 (operator 15-12-2026): the empty bars of StrengthBars \u2014 the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
+  },
   "chat-card": {
     "$type": "color",
     "$value": {

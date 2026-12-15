@@ -188,7 +188,9 @@ a plain value where the viewer may not edit.
 
 Real inline editors are per-type: a stage field edits with a popover list, not a text box. The
 `select` editor renders a [`Select`](/docs/components/select) whose popover is the editor; the save
-fires on selection.
+fires on selection. An option's optional `icon` leads it in the list and in the trigger: a deal
+stage passes its `StageDot` in `stageColor(stage, { stages })`'s colour (R17), so the stage reads in
+the same colour as its board lane and chips.
 
 <ComponentPreview
   name="editableCellSelect"

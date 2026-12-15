@@ -1,4 +1,4 @@
-// @vegastack strength-bars@0.173.2 sha256-P1LDrT820VPQ6ww153s46dNvb4A+8uRyPTYVIWPT12I=
+// @vegastack strength-bars@0.173.2 sha256-IWTw7TzemHVw/MTDS/XEQXJm7OlbvHSk2OnQDpXSwpY=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -126,7 +126,7 @@ export function StrengthBars({
           aria-hidden
           data-filled={index < at ? "" : undefined}
           className={cn(
-            "w-0.75 rounded-full bg-state-tile data-filled:bg-foreground",
+            "w-0.75 rounded-full bg-strength-track data-filled:bg-foreground",
             height,
           )}
         />
