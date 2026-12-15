@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-nqtztpDpNO6VTwgfVCBuZ6l8BxGpd2TZi81+AFI0edk=
+// @vegastack for-you-card@0.166.1 sha256-cUt5wiKu/+dKxnZ6Qv+uto3+dKQpvZ5GlrJnxT9em0M=
 
 "use client";
 
@@ -841,6 +841,7 @@ export function ForYouCard({
     };
     return asRow(
       <article
+        data-surface={compact ? undefined : ""}
         data-slot="for-you-card"
         data-state={state}
         data-verb={verb}
@@ -1235,6 +1236,7 @@ export function ForYouCard({
 export function ForYouCardSkeleton({ className }: { className?: string }) {
   return (
     <div
+      data-surface=""
       data-slot="for-you-card-skeleton"
       aria-hidden
       className={cn(

@@ -318,6 +318,7 @@ writeFileSync(
 const surfaceRows = [
   ["canvas", "canvas"],
   ["surface", "surface"],
+  ["surfaceEdge", "surface-edge"],
   ["raised", "raised"],
   ["card", "card"],
   ["presence", "presence"],
@@ -336,7 +337,8 @@ writeFileSync(
   "dist/surfaces.dart",
   dartHeader("BRD-14, COL-32") +
     `import 'dart:ui' show Color;\n\n` +
-    `/// The tonal steps (canvas, surface, raised; card = surface, no border) and Black's agent\n` +
+    `/// The tonal steps (canvas, surface, raised; card = surface, no border), the resting surface's\n` +
+    `/// own 1px edge (surfaceEdge, drawn inside the box) and Black's agent\n` +
     `/// presence. An accent's presence is in accents.dart.\n` +
     `abstract final class DesignSurfaces {\n` +
     `  static const light = ${surfaceSet("light")};\n\n` +

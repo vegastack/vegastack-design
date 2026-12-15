@@ -1059,6 +1059,62 @@ export function Good({ done }: { done: boolean }) {
     );
   }
 
+  // BRD-14 (amended 2026-12-15): a borderless resting surface declares `data-surface`, and nesting
+  // shifts one step (`nested` on `bg-raised`) and stops two deep. A bordered card, a tile or mark
+  // in the card tone, a sticky cover with no surface corner, a tone overlaid by a later fill and a
+  // surface inside a structural panel all pass.
+  const surfaceDir = groupDir("surface-levels");
+  mkdirSync(surfaceDir, { recursive: true });
+  writeFileSync(
+    join(surfaceDir, "surface-levels.tsx"),
+    `export function Surfaces() {
+  return (
+    <div>
+      <div className="rounded-card bg-card p-3" />
+      <div data-surface="" className="rounded-card bg-card p-3">
+        <div data-surface="" className="rounded-block bg-card p-3" />
+        <div data-surface="nested" className="rounded-block bg-card p-3" />
+        <div data-surface="nested" className="rounded-block bg-raised p-3">
+          <div data-surface="" className="rounded-block bg-card p-3" />
+        </div>
+      </div>
+      <div className="rounded-card border border-border bg-card p-3" />
+      <span className="rounded-tile bg-card" />
+      <div className="sticky top-0 bg-card" />
+      <div className={cn("rounded-card bg-card", "bg-state-tile")} />
+      <aside data-surface="docked" className="bg-card">
+        <div data-surface="" className="rounded-card bg-card p-3" />
+      </aside>
+    </div>
+  );
+}
+`,
+  );
+  const surfaceRun = run(surfaceDir);
+  const surfaceFound = surfaceRun.output
+    .split("\n")
+    .filter((l) => /\[surface-(?:edge|depth)\]/.test(l));
+  const surfaceExpected = [
+    ["surface-edge", "surface-levels.tsx:4 "],
+    ["surface-depth", "surface-levels.tsx:6 "],
+    ["surface-depth", "surface-levels.tsx:7 "],
+    ["surface-depth", "surface-levels.tsx:9 "],
+  ];
+  const surfaceMissing = surfaceExpected.filter(
+    ([id, at]) =>
+      !surfaceFound.some((l) => l.includes(`[${id}]`) && l.includes(at)),
+  );
+  if (
+    surfaceRun.status !== 1 ||
+    surfaceMissing.length > 0 ||
+    surfaceFound.length !== surfaceExpected.length
+  ) {
+    fail(
+      `design-lint surface levels: expected exactly ${surfaceExpected.length} findings (missing: ${surfaceMissing.map(([id, at]) => `${id} ${at}`).join("; ") || "none"})`,
+      surfaceRun.output,
+    );
+  }
+
   console.log(
     `✓ design-lint structural specimens: ${requiredIds.length} structural + ${vocabularyIds.length} ` +
       `token-vocabulary rules fail closed, all 5 focus-ring-glow forms and all 5 loader-circle ` +
@@ -1076,7 +1132,9 @@ export function Good({ done }: { done: boolean }) {
       `rejected while the primary check, a comparison operand, a keyed map entry, the chat card surface ` +
       `and the chat motion set pass (COL-25, MOT-14); the polish guards warn on raw motion (5 forms), ` +
       `AvatarGroup, a hand-made confirm and a share fork outside their canonical homes, and fail under ` +
-      `DESIGN_LINT_POLISH=fail`,
+      `DESIGN_LINT_POLISH=fail; a borderless resting surface without \`data-surface\` and three ` +
+      `nesting faults (same level, a nested surface in its parent's tone, a third level) are rejected ` +
+      `while five look-alikes pass (BRD-14)`,
   );
 } finally {
   rmSync(scratch, { recursive: true, force: true });

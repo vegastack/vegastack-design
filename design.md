@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 70363
-      sha256: "d4570d9f49bfb1b181862949778a09e9bd4bf634f462572c4ac046252231e596"
+      bytes: 71580
+      sha256: "0def1b45c8e2ca54172df9a44c4ff4f06469991a986bb96553d3bd0c2651cb8e"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36268
-      sha256: "e6c4ec5c466a85f8271a54873f85ddac7ddafd1107f7b1dbd8efc7a6c8110300"
+      bytes: 36421
+      sha256: "9d0d3115dca86a23af79042b98592ee57b9d93c81a75ff592399b2633dbcbf81"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -796,8 +796,8 @@ themes:
       value: "oklch(0.205 0 0)"
     state-focus:
       type: "color"
-      value: "oklch(0.55 0.19 256 / 0.18)"
-      description: "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue — a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused."
+      value: "oklch(0.55 0.19 256 / 0.13)"
+      description: "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue — a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused. BRD-14 amended (2026-12-15): 13% light, 18% dark (from 18% and 24%), the strongest wash at which every ink (secondary, status, accent and presence text) still holds AA and the control boundary 3:1 on it over every surface tone; it still steps ΔL 0.059 or more from each tone, more than the selected fill, and differs by hue."
     state-hover:
       type: "color"
       value: "oklch(0.145 0 0 / 0.05)"
@@ -828,6 +828,10 @@ themes:
       type: "color"
       value: "oklch(0.982 0 0)"
       description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
+    surface-edge:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.06)"
+      description: "BRD-14 (amended 2026-12-15, Regent operator: “when you're going for borderless … the foreground and background colour, it shouldn't just get mixed”): the resting surface's own edge, the foreground at a low alpha (6% light, 4% dark). Light's page-to-surface step (ΔL 0.018) cannot reach the 0.03 a surface needs to read by tone alone without dropping status text under AA, so every `data-surface` part draws this 1px edge inside its box (base.css, an outline, so it costs no layout and never stacks with a shadow). contrast-check gates its line at ΔL 0.025 or more from both the parent and the surface, and lighter than the `border` hairline. Never read it directly: set `data-surface`."
     tag-blue:
       type: "color"
       value: "oklch(0.6 0.16 256)"
@@ -1661,7 +1665,7 @@ themes:
       value: "oklch(0.922 0 0)"
     state-focus:
       type: "color"
-      value: "oklch(0.72 0.15 256 / 0.24)"
+      value: "oklch(0.72 0.15 256 / 0.18)"
     state-hover:
       type: "color"
       value: "oklch(0.985 0 0 / 0.04)"
@@ -1687,6 +1691,9 @@ themes:
       type: "color"
       value: "oklch(0.178 0 0)"
       description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
+    surface-edge:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.04)"
     tag-blue:
       type: "color"
       value: "oklch(0.72 0.14 256)"
@@ -1947,8 +1954,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 282 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 177 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 283 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 178 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2194,12 +2201,27 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
   targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
   `design-lint`'s `no-surface-ring` keeps the ring from returning.
+- **Surface steps** (BRD-14 amended, 2026-12-15) — every adjacent tone pair is measured in OKLCH
+  lightness by `contrast-check`, both themes, all seven accents: ΔL 0.03 separates by tone alone;
+  below it a resting surface draws `--surface-edge` (6% light, 4% dark, a 1px outline that
+  `data-surface` applies in base.css; light's 0.018 cannot rise without status text losing AA) and a
+  floating one its hairline, each line ΔL ≥ 0.025 from both sides. State fills step ≥ 0.03 over
+  every tone, in order, and every ink holds AA on every tone and fill (the focus wash is 13%/18%
+  for it). Nesting is two levels: `data-surface="nested"` on `bg-raised`, nothing tonal inside
+  (`design-lint` `surface-edge`, `surface-depth`).
 - **Settings and designed cards** (BRD-14, API-50, polish L12) — `SettingsSection` groups
   `SettingsRow`s in a borderless `SettingsCard` (the tonal card; rows part by space, no dividers),
   720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·
   one line · a living preview drawn with real data in the mini parts — `MiniCalendar`, `MiniList`,
   `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute`, `MiniFaces` — · one action) in a
   `PreviewCardGrid`, never a list of fields; hover lifts its tone one step.
+- **One record anatomy** (API-51, polish L19–L21) — every record type is a header (title, one
+  line, at most four tabs), an Overview in the reading width that answers the record's one question
+  first — `RecordBrief`, two serif sentences with sources, at most two suggested actions and an
+  agent's change with Undo — then `UpNext`, related `PreviewCard`s, `PeopleStrip` (faces with one
+  quiet four-dot meter) and Recent, all in `RecordOverview`; and a side panel of essentials with
+  the rest under `MoreDetails`, empty fields left out, never "—". Each fact is said once per
+  screen; where a board is denser, the fact moves (Foundations › Record anatomy).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
   what something is before any label: a circle is a person, a rounded square a team or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all

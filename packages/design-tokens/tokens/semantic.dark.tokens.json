@@ -23,6 +23,14 @@
     },
     "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
   },
+  "surface-edge": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.985, 0, 0],
+      "alpha": 0.04
+    }
+  },
   "raised": {
     "$type": "color",
     "$value": "{color.neutral.900}",
@@ -384,7 +392,7 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.72, 0.15, 256],
-      "alpha": 0.24
+      "alpha": 0.18
     }
   },
   "input-hover": {

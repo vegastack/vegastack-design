@@ -1,4 +1,4 @@
-// @vegastack section-header@0.166.1 sha256-rdR2oow/ZVKa0HWg5L6kdDtmF6bSSCYNvpzxTYWzT9c=
+// @vegastack section-header@0.166.1 sha256-QSN5y5DsaVl4YK+0SOzWvuXQGRFqGdWn2PMKeCjyMow=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -39,11 +39,12 @@ export interface SectionHeaderProps extends Omit<
    */
   headingLevel?: "h2" | "h3";
   /**
-   * `default` — a section of a page's content, 16/600. `sm` — a section of a side panel or a
-   * card, 14/500.
+   * `lg` — a page-level section that heads a grid of cards ("Your spaces"), 18/600, one step
+   * above the cards' 16/600 titles. `default` — a section of a record's content, 16/600. `sm` — a
+   * section of a side panel or a card, 14/500.
    * @default "default"
    */
-  size?: "default" | "sm";
+  size?: "lg" | "default" | "sm";
   /**
    * The heading's id, so the host's `section` can name itself with `aria-labelledby`.
    * @default undefined
@@ -91,7 +92,11 @@ export function SectionHeader({
         data-slot="section-header-title"
         className={cn(
           "min-w-0 text-foreground wrap-break-word",
-          size === "sm" ? "text-sm font-medium" : "text-base font-semibold",
+          size === "sm"
+            ? "text-sm font-medium"
+            : size === "lg"
+              ? "text-lg font-semibold"
+              : "text-base font-semibold",
         )}
       >
         {title}
