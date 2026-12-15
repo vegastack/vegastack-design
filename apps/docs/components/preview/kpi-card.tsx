@@ -52,6 +52,7 @@ export function kpiCardChange(): ReactNode {
         />
         <KpiCard
           label="Up, bad"
+          metric="failures"
           value="37"
           delta={{
             text: "↑ 6",
@@ -64,6 +65,7 @@ export function kpiCardChange(): ReactNode {
         />
         <KpiCard
           label="No better way"
+          metric="tasks-completed"
           value="304"
           delta={{
             text: "↑ 17",
@@ -75,6 +77,7 @@ export function kpiCardChange(): ReactNode {
         />
         <KpiCard
           label="Storage used"
+          metric="workspace-storage"
           value="4.82"
           unit="GB"
           delta={{
@@ -87,6 +90,7 @@ export function kpiCardChange(): ReactNode {
         />
         <KpiCard
           label="Active spaces"
+          metric="spaces"
           value="15"
           unit="of 22"
           notice="No comparison before 2 Dec"
@@ -94,6 +98,7 @@ export function kpiCardChange(): ReactNode {
         />
         <KpiCard
           label="Helpful"
+          metric="helpful-rate"
           value={null}
           empty="Too few views"
           basis="measured"
@@ -133,9 +138,18 @@ export function kpiCardGrid(): ReactNode {
         <KpiCard label="Median run" metric="run-time" value="4.2 s" />
       </KpiGrid>
       <KpiGrid className="w-full">
-        <KpiCard label="Slowest runs (p95)" value="12 s" />
-        <KpiCard label="Waiting on you" value="3" />
-        <KpiCard label="Helpful" value={null} empty="Needs 5 ratings" />
+        <KpiCard
+          label="Slowest runs (p95)"
+          metric="slowest-runs"
+          value="12 s"
+        />
+        <KpiCard label="Waiting on you" metric="waiting-on-you" value="3" />
+        <KpiCard
+          label="Helpful"
+          metric="helpful-rate"
+          value={null}
+          empty="Needs 5 ratings"
+        />
       </KpiGrid>
     </Wrapper>
   );
@@ -147,7 +161,7 @@ export function kpiCardGrid(): ReactNode {
  */
 export function kpiCardTones(): ReactNode {
   return (
-    <Wrapper className="items-start gap-3">
+    <Wrapper className="items-stretch gap-3">
       <KpiCard
         className="w-56"
         label="Success rate"
@@ -186,29 +200,31 @@ export function kpiCardTones(): ReactNode {
 export function kpiCardEdges(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-3">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="flex flex-wrap items-stretch gap-3">
         <KpiCard
           className="w-40"
           label="Median time to decide on an approval request"
+          metric="decision-time"
           value="1 h 12 min"
         />
         <KpiCard
           className="w-40"
           label="Tokens"
           value="1,284,903,112"
-          series={3}
+          metric="tokens"
         />
         <KpiCard
           className="w-40"
           label="Helpful"
+          metric="helpful-rate"
           value={null}
           empty="Needs 5 ratings"
         />
       </div>
       <div className="w-36">
         <KpiGrid>
-          <KpiCard label="Runs" value="12" />
-          <KpiCard label="Waiting" value="0" />
+          <KpiCard label="Runs" metric="runs" value="12" />
+          <KpiCard label="Waiting" metric="waiting-on-you" value="0" />
         </KpiGrid>
       </div>
     </Wrapper>
@@ -218,10 +234,11 @@ export function kpiCardEdges(): ReactNode {
 /** The whole tile is a link to the list behind the number; the hint stays its own button. */
 export function kpiCardLinked(): ReactNode {
   return (
-    <Wrapper className="items-start gap-3">
+    <Wrapper className="items-stretch gap-3">
       <KpiCard
         className="w-56"
         label="Failures"
+        metric="failures"
         value="28"
         hint="Runs that ended in an error."
         delta={{
@@ -235,6 +252,7 @@ export function kpiCardLinked(): ReactNode {
       <KpiCard
         className="w-56"
         label="Approvals waiting"
+        metric="approvals"
         value="3"
         linkRender={<a href="#approvals" />}
       />
@@ -245,9 +263,21 @@ export function kpiCardLinked(): ReactNode {
 /** Loading and empty: the skeleton holds the tile's height; a missing value is a muted dash. */
 export function kpiCardStates(): ReactNode {
   return (
-    <Wrapper className="items-start gap-3">
-      <KpiCard className="w-56" label="Runs" value="1,284" loading />
-      <KpiCard className="w-56" label="Runs" value={null} empty="No runs yet" />
+    <Wrapper className="items-stretch gap-3">
+      <KpiCard
+        className="w-56"
+        label="Runs"
+        metric="runs"
+        value="1,284"
+        loading
+      />
+      <KpiCard
+        className="w-56"
+        label="Runs"
+        metric="runs"
+        value={null}
+        empty="No runs yet"
+      />
     </Wrapper>
   );
 }
@@ -262,6 +292,7 @@ export function kpiCardDashboard(): ReactNode {
       <KpiGrid className="w-full">
         <KpiCard
           label="Active people"
+          metric="active-people"
           value="25"
           hint="People who used the workspace in the range."
           delta={{
@@ -274,6 +305,7 @@ export function kpiCardDashboard(): ReactNode {
         />
         <KpiCard
           label="Active spaces"
+          metric="spaces"
           value="8"
           delta={{
             text: "↑ 2",
@@ -285,6 +317,7 @@ export function kpiCardDashboard(): ReactNode {
         />
         <KpiCard
           label="Tasks completed"
+          metric="tasks-completed"
           value="151"
           range="Last 7 days"
           delta={{
@@ -310,6 +343,7 @@ export function kpiCardDashboard(): ReactNode {
         />
         <KpiCard
           label="Storage"
+          metric="workspace-storage"
           value="4.3"
           unit="GB"
           delta={{
@@ -324,6 +358,7 @@ export function kpiCardDashboard(): ReactNode {
         />
         <KpiCard
           label="Failed runs"
+          metric="failures"
           value="3"
           delta={{
             text: "↓ 4",

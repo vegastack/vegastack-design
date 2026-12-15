@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.166.1 sha256-4kzgRCa7YCMtfKEf6aS52u/zOxMcIl4hKZNTADoTn/w=
+// @vegastack plan-card@0.166.1 sha256-bvv4sVL4qygjmOlGFoPGK/aPXnKvfS1pHsp2QKD8hx8=
 
 "use client";
 
@@ -752,9 +752,10 @@ export function PlanCard({
   ) : (
     <p
       data-slot="plan-card-status"
-      className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
+      // The icon holds the first line (a 20px box); a long status wraps beside it, never under it.
+      className="flex min-w-0 items-start gap-1.5"
     >
-      {line.icon}
+      <span className="flex h-5 shrink-0 items-center">{line.icon}</span>
       <span className="min-w-0 wrap-anywhere">{statusText ?? line.text}</span>
     </p>
   );

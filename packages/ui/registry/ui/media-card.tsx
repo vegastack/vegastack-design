@@ -1,4 +1,4 @@
-// @vegastack media-card@0.166.1 sha256-krOjOsQctu0KmHk4R+sDoDsQczrcDKP2+oDwTpqjPyg=
+// @vegastack media-card@0.166.1 sha256-7GO5Fumuzed/TXncsToL8YuOoht5ehj96blmpLrs3fA=
 
 "use client";
 
@@ -224,10 +224,12 @@ export function MediaCard({
     meta != null || timestamp != null ? (
       <div
         data-slot="media-card-meta"
-        className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+        // A narrow card wraps the line at a word, never cutting a phrase: the time moves under
+        // the meta, and a meta longer than two lines ends in an ellipsis.
+        className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
       >
         {meta != null ? (
-          <span className="min-w-0 truncate tabular-nums">{meta}</span>
+          <span className="line-clamp-2 min-w-0 tabular-nums">{meta}</span>
         ) : null}
         {timestamp != null ? (
           <span className="shrink-0">{timestamp}</span>
