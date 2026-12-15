@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-Z6ccKWVDMF7ek+not/LS+8a4c+jmX9V9wM6F4lxgSYQ=
+// @vegastack chat-composer@0.166.1 sha256-v0/tPAQcBUyMtKKHzhQswvP6YEBUf2CnMydFKDY/6Ds=
 
 "use client";
 
@@ -243,10 +243,6 @@ function holdsOpen(node: React.ReactNode): boolean {
   });
 }
 
-/** How long the card takes to grow or rest (`--duration-layout`, `--motion-ease-emphasized`). */
-const REST_MOTION =
-  "height var(--duration-layout, 280ms) var(--motion-ease-emphasized, ease)";
-
 /** A press on the card's own chrome (not a control, not the text) puts the caret in the text. */
 const CHROME_SLOTS = new Set([
   "chat-composer-box",
@@ -263,9 +259,11 @@ const CHROME_SLOTS = new Set([
 
 /**
  * Where the composer stands (API-50: the one composer). `chat` — a thread, an agent's page, the
- * desktop's quick ask; `hero` — the point of the screen (Home's ask, a new chat): three lines at
- * rest and never resting to a line; `comment` — a task's or record's comments: it rests at one line
- * until focused, then opens to the same card.
+ * desktop's quick ask — and `comment` — a task's or record's comments — rest at one line
+ * (placeholder · Send) until focused or given something to send, then open to the full card with
+ * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new chat) — is three
+ * lines with its pickers in view and never rests: there the composer IS the next step, it is
+ * usually focused already, and choosing the agent or model is part of starting.
  */
 export type ChatComposerVariant = "chat" | "hero" | "comment";
 
@@ -359,20 +357,21 @@ export interface ChatComposerProps extends Omit<
   /** The composer's words. @default undefined */
   labels?: ChatComposerLabels;
   /**
-   * The card may rest at one 48px line while nothing in it has focus and it holds nothing to keep
-   * in view (files, a notice, steers, an error, an open menu, `holdOpen`): the agent's avatar, the
-   * first line of the text (a draft leads with a dot) and Send or Stop. Focus, a click on it or a
-   * key that the host sends to the box opens it. Leave it off where the box is the point of the
-   * screen (a new chat, Home) or autofocuses. The `comment` composer rests unless told not to;
-   * the `hero` one never does. @default false (true for `variant="comment"`)
+   * The card rests at one 48px line — the placeholder and Send (or Stop) — while it is empty,
+   * nothing in it has focus and it holds nothing to keep in view (files, a notice, steers, an
+   * error, an open menu, `holdOpen`). Focus, a click on it or a key the host sends to the box opens
+   * it and reveals the pickers (polish L15) without moving focus; it rests again on blur only when
+   * empty, so a draft stays open. Its height eases on `duration-layout ease-enter` (CSS
+   * `interpolate-size`; browsers without it switch at once). The `hero` composer never rests.
+   * @default true (false for `variant="hero"`)
    */
   rest?: boolean;
   /** Keep a resting card open for the host's own reason. @default false */
   holdOpen?: boolean;
   /**
-   * Which composer this is: `chat` (a thread, an agent page, quick ask), `hero` (Home's ask, a
-   * new chat: three lines, never at rest) or `comment` (a record's comments: rests at one line
-   * until focused). @default "chat"
+   * Which composer this is: `chat` (a thread, an agent page, quick ask) or `comment` (a record's
+   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new chat:
+   * three lines with the pickers in view, never at rest). @default "chat"
    */
   variant?: ChatComposerVariant;
   /**
@@ -440,8 +439,8 @@ export function ChatComposer({
   className,
   ...props
 }: ChatComposerProps) {
-  // A comment box rests by default; the hero never does.
-  const rest = variant === "hero" ? false : (restProp ?? variant === "comment");
+  // The chat and comment boxes rest by default; the hero never does.
+  const rest = variant === "hero" ? false : (restProp ?? true);
   const [body, setBody] = React.useState(defaultValue ?? "");
   const [pending, setPending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
@@ -547,11 +546,13 @@ export function ChatComposer({
     onValueChange?.(value);
   };
 
-  // At rest: nothing in the card has focus and nothing in it is to be kept in view. Nothing is
-  // focused as it mounts, and what keeps it open is read from its parts as given, so the first
-  // frame (the server's too) already has the right shape.
+  // At rest: the card is empty, nothing in it has focus and nothing in it is to be kept in view.
+  // A draft keeps it open (non-empty → expanded). Nothing is focused as it mounts, and what keeps
+  // it open is read from its parts as given, so the first frame (the server's too) already has the
+  // right shape.
   const mayRest =
     rest &&
+    !sendable(body) &&
     !holdOpen &&
     !error &&
     !steers?.length &&
@@ -599,62 +600,7 @@ export function ChatComposer({
     });
     return () => observer.disconnect();
   }, [rest]);
-  // Growing and resting move the card's height, not the page under it in one jump: the card
-  // eases from the height it had (or has, mid-move) to its new natural height.
-  const height = React.useRef(0);
-  const moving = React.useRef<(() => void) | null>(null);
-  React.useEffect(() => {
-    const el = card.current;
-    if (!rest || !el || typeof ResizeObserver === "undefined") return;
-    height.current = el.offsetHeight;
-    const observer = new ResizeObserver(() => {
-      if (!moving.current) height.current = el.offsetHeight;
-    });
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      moving.current?.();
-    };
-  }, [rest]);
-  const firstRest = React.useRef(true);
-  React.useLayoutEffect(() => {
-    const el = card.current;
-    if (firstRest.current || !el) {
-      firstRest.current = false;
-      return;
-    }
-    // Mid-move, start from where it is now; the old move's styles go before measuring the new end.
-    const from = moving.current
-      ? el.getBoundingClientRect().height
-      : height.current;
-    moving.current?.();
-    const to = el.offsetHeight;
-    if (
-      !from ||
-      Math.abs(from - to) < 1 ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    el.style.height = `${from}px`;
-    void el.offsetHeight;
-    el.style.transition = REST_MOTION;
-    el.style.height = `${to}px`;
-    const stop = () => {
-      window.clearTimeout(timer);
-      el.removeEventListener("transitionend", onEnd);
-      el.style.height = "";
-      el.style.transition = "";
-      moving.current = null;
-      height.current = el.offsetHeight;
-    };
-    const onEnd = (event: TransitionEvent) => {
-      if (event.target === el && event.propertyName === "height") stop();
-    };
-    const timer = window.setTimeout(stop, 400);
-    el.addEventListener("transitionend", onEnd);
-    moving.current = stop;
-  }, [resting]);
-  const restKind = resting ? (sendable(body) ? "draft" : "empty") : undefined;
+  const restKind = resting ? "empty" : undefined;
 
   // Enter and leave fire for every child the drag crosses, so count them.
   const drags = React.useRef(0);
@@ -740,8 +686,12 @@ export function ChatComposer({
             // turns red: a failed send says so under it.
             "group/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay capsule-scope",
             composerSurfaceVariants(),
-            // At rest: one row, 7px in, so its 32px controls make it 48px tall.
-            "data-rest:flex-row data-rest:items-center data-rest:p-[7px]",
+            // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
+            // ease the card's height between 48px and its natural height on the layout motion —
+            // CSS only (`interpolate-size`), never a measured height; the focus tone rides along.
+            rest &&
+              "transition-[border-color,background-color,box-shadow,height] duration-layout ease-enter [interpolate-size:allow-keywords]",
+            "data-rest:h-12 data-rest:flex-row data-rest:items-center data-rest:p-[7px]",
             disabled && "bg-muted/40 focus-within:bg-muted/40",
           )}
           onFocus={rest ? () => evaluateLatest.current() : undefined}
@@ -1020,8 +970,8 @@ export interface ChatComposerAgentProps extends Omit<
 /**
  * `ChatComposerAgent` — who the message goes to, first in `ChatComposerActionsStart` after +: the
  * agent's avatar, its name and ▾, as one round ghost button. A long name truncates (the whole name
- * stays in its accessible name and its hover title). At rest the card keeps only its avatar, a 32px
- * circle. It spreads every prop onto its button, so a picker can render it
+ * stays in its accessible name and its hover title). A resting card hides it with the other
+ * pickers; focus reveals it (polish L15). It spreads every prop onto its button, so a picker can render it
  * (`<PopoverTrigger render={<ChatComposerAgent …/>} />`).
  *
  * @example
@@ -1052,12 +1002,9 @@ export function ChatComposerAgent({
       aria-label={label}
       title={label}
       data-slot="chat-composer-agent"
-      data-rest-keep=""
       disabled={disabled || composer.disabled}
       className={cn(
         "h-8 min-w-0 shrink justify-start gap-1.5 ps-1.5 pe-2.5 text-xs font-medium text-foreground",
-        // At rest: the avatar alone, a circle the size of Send.
-        "group-data-rest/composer:size-8 group-data-rest/composer:justify-center group-data-rest/composer:p-0",
         className,
       )}
       {...props}
@@ -1069,13 +1016,11 @@ export function ChatComposerAgent({
       >
         {media}
       </span>
-      <span className="max-w-40 min-w-6 truncate group-data-rest/composer:hidden">
-        {children}
-      </span>
+      <span className="max-w-40 min-w-6 truncate">{children}</span>
       {chevron ? (
         <ChevronDown
           aria-hidden
-          className="-ms-0.5 size-3.5 shrink-0 text-muted-foreground group-data-rest/composer:hidden"
+          className="-ms-0.5 size-3.5 shrink-0 text-muted-foreground"
         />
       ) : null}
     </Button>
@@ -1371,47 +1316,6 @@ export function ChatComposerAttachments({
 /** Markdown's escapable punctuation: `\\*` is a literal `*`. */
 const ESCAPED = /\\([!-/:-@[-`{-~])/gu;
 
-/**
- * A draft's first line as plain words, for the resting line: the first line with text. Inside a
- * code fence (``` or ~~~) the line shows as written; elsewhere its block marks (heading, quote,
- * list, task) go, links and mentions show their words, and emphasis marks and code ticks go while
- * escaped punctuation stays.
- */
-function firstLine(markdown: string): string {
-  let fenced = false;
-  for (const raw of sendable(markdown).split("\n")) {
-    if (/^\s*(?:`{3,}|~{3,})/u.test(raw)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) {
-      const code = raw.trim();
-      if (code) return code;
-      continue;
-    }
-    // Escapes become placeholders first, so stripping marks never touches a literal one.
-    const kept: string[] = [];
-    const line = raw
-      .replace(ESCAPED, (_, ch: string) => `\u0000${kept.push(ch) - 1}\u0000`)
-      .replace(/&#32;/gu, " ")
-      .replace(
-        /^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)/u,
-        "",
-      )
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/gu, "$1")
-      .replace(/`([^`]*)`/gu, "$1")
-      .replace(/(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1/gu, "$2")
-      .replace(
-        /(^|[^\p{L}\p{N}])([*_])(?=\S)(.+?)(?<=\S)\2(?![\p{L}\p{N}])/gu,
-        "$1$3",
-      )
-      .replace(/\u0000(\d+)\u0000/gu, (_, n: string) => kept[Number(n)] ?? "")
-      .trim();
-    if (line) return line;
-  }
-  return "";
-}
-
 /** Props accepted by `ChatComposerInput`. */
 export interface ChatComposerInputProps {
   /** Shown while the box is empty: "Ask William anything…", "Type to steer, or wait…". @default undefined */
@@ -1461,18 +1365,10 @@ export function ChatComposerInput({
       data-slot="chat-composer-input"
       className={cn(
         "min-w-0",
-        // At rest: one line on the controls' centre line; a draft shows its first line, with a dot.
+        // At rest: one line on the controls' centre line (a resting card is always empty).
         "group-data-rest/composer:flex group-data-rest/composer:flex-1 group-data-rest/composer:items-center group-data-rest/composer:[--chat-composer-max-h:1.5rem] group-data-rest/composer:[--chat-composer-min-h:1.5rem]",
       )}
     >
-      <span
-        aria-hidden
-        data-slot="chat-composer-draft-dot"
-        className="hidden size-1.5 shrink-0 rounded-full bg-info group-data-[rest=draft]/composer:ms-2 group-data-[rest=draft]/composer:block"
-      />
-      {/* A resting draft shows its first line as plain words over the text (which stays the one
-          textbox, unseen, so a click lands in it): a list, a quote or a code block keeps its
-          words on the line. */}
       <div className="relative min-w-0 group-data-rest/composer:flex-1">
         <TextEdit
           key={composer.draft.generation}
@@ -1507,24 +1403,12 @@ export function ChatComposerInput({
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
             "px-3.5 pt-2.5 pb-0.5 text-sm",
-            // At rest: 4px + the 24px field (a 20px line, 2px above and below) + 4px matches the 32px
-            // controls, so the text sits on their centre line; one line, ellipsis.
-            // A resting draft keeps the text as the one textbox, unseen; its rich parts' own
-            // controls (a code block's Copy) leave the Tab order and the pointer while it rests.
-            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]_button]:hidden group-data-[rest=draft]/composer:opacity-0",
+            // At rest (always empty): 4px + the 24px field (a 20px line, 2px above and below) + 4px
+            // matches the 32px controls, so the placeholder sits on their centre line.
+            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
             className,
           )}
         />
-        <span
-          aria-hidden
-          data-slot="chat-composer-draft-preview"
-          // Presses fall through to the text under it, which takes the caret and opens the card.
-          className="pointer-events-none absolute inset-0 hidden items-center px-[7px] text-sm text-foreground group-data-[rest=draft]/composer:flex"
-        >
-          <span className="min-w-0 truncate">
-            {composer.resting ? firstLine(composer.body) : null}
-          </span>
-        </span>
       </div>
     </div>
   );
@@ -1587,7 +1471,7 @@ export function ChatComposerActionsStart({
       className={cn(
         // On a narrow card the model gives way first: this group shrinks a quarter as fast.
         "flex min-w-0 shrink-[0.25] items-center gap-1",
-        // At rest: only what it keeps (the agent's avatar), before the text; nothing kept, nothing.
+        // At rest: only what it keeps (a live mic), before the text; nothing kept, nothing.
         "group-data-rest/composer:-order-1 group-data-rest/composer:shrink-0 group-data-rest/composer:*:not-data-rest-keep:hidden group-data-rest/composer:not-has-data-rest-keep:hidden",
         className,
       )}

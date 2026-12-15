@@ -612,7 +612,10 @@ export function chatComposerRtl(): ReactNode {
   );
 }
 
-/** At rest: one line until focused — empty, holding a draft, and while the agent works. */
+/**
+ * At rest: one line (placeholder · Send) until focused — empty, and while the agent works (Stop).
+ * Focus reveals + · agent · model; a draft keeps the card open.
+ */
 export function chatComposerRest(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch justify-start gap-4">
@@ -624,6 +627,7 @@ export function chatComposerRest(): ReactNode {
         />
       </div>
       <div className="w-full max-w-xl">
+        {/* A draft: never at rest, so the words and the pickers stay in view. */}
         <Composer
           rest
           placeholder="Ask a follow-up…"
@@ -656,7 +660,9 @@ export function chatComposerRest(): ReactNode {
 export function chatComposerAgentName(): ReactNode {
   return (
     <Column width="max-w-sm">
+      {/* Open, to show the agent chip (it rests to one line until focused). */}
       <Composer
+        rest={false}
         agentName="Regional distributor pricing reconciliation agent"
         placeholder="Ask anything…"
       />

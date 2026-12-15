@@ -204,11 +204,13 @@ export function scrollRegion(): ReactNode {
   return (
     <Wrapper className="block p-0">
       <div className="flex h-64 flex-col">
-        <div className="flex h-11 flex-none items-center border-b border-border px-4 text-sm font-medium">
+        {/* No border under the header (rule 6): the list fades under it once scrolled. */}
+        <div className="flex h-11 flex-none items-center px-4 text-sm font-medium">
           Tasks
         </div>
         <ScrollArea
           aria-label="Tasks"
+          fade="y"
           className="min-h-0 flex-1"
           viewportClassName="px-2 py-1"
         >

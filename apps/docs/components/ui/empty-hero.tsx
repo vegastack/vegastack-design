@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.166.1 sha256-cqXXtQBrV5pqGNvC++F0BVJUs7pwJGt5ZQW+yvx3JzY=
+// @vegastack empty-hero@0.166.1 sha256-ktXJfeMSMSlC2r7/VpfkzHu8ER56Ui99sqMMc+8qPso=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -250,6 +250,10 @@ export function EmptyHero({
       data-slot="empty-hero"
       className={cn(
         "surface-grain flex w-full min-w-0 flex-1 flex-col items-center justify-center rounded-card bg-canvas px-6 py-16 text-center max-md:py-12",
+        // The default 3.5% grain is lost on the light canvas (multiply on near-white) and faint
+        // on the dark one; the hero is the grain's showcase moment (COL-31), so it reads stronger
+        // here only (its own data-slot outranks the utility's default). Text sits above it.
+        "data-[slot=empty-hero]:[--grain-opacity:0.16] dark:data-[slot=empty-hero]:[--grain-opacity:0.1]",
         className,
       )}
       {...props}

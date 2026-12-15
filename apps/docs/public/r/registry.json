@@ -19413,7 +19413,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-f3lgl+poWDvSwFK0DsjlbyGMah7VgAMsKZNSYwPoH08="
+        "integrity": "sha256-tnbnXrP23o9H//LmYfl++LytTVh+s71bYe7VaTt7XKM="
       }
     },
     {
@@ -19448,7 +19448,7 @@
         "whenToUse": "The global ⊕ and ⌘N: making any kind of thing from anywhere, and the phone's create button.",
         "whenNotToUse": "A New {thing} button on a list (NewButton), or a menu of actions on one record (RecordMenu).",
         "version": "0.173.0",
-        "integrity": "sha256-TBiCkzoJave4sEF0nI7IQ3cjBTU2zCrrZDxiMc5kC3w="
+        "integrity": "sha256-Czz5kdbreFGHDybepOSSGWZjkEd/CGbAh3vsqhi1Nfs="
       }
     },
     {
@@ -21677,7 +21677,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-brHg8UyzdiSsD9J8Td0nE9X7eXX1msSPS7861MWO9aM="
+        "integrity": "sha256-WptIz9/flPYZLlZxAobdhCPlKBjyqEcYzWBAP/sXEvA="
       }
     },
     {
@@ -22321,7 +22321,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-Z6ccKWVDMF7ek+not/LS+8a4c+jmX9V9wM6F4lxgSYQ="
+        "integrity": "sha256-v0/tPAQcBUyMtKKHzhQswvP6YEBUf2CnMydFKDY/6Ds="
       }
     },
     {
@@ -27471,7 +27471,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.166.1",
-        "integrity": "sha256-cqXXtQBrV5pqGNvC++F0BVJUs7pwJGt5ZQW+yvx3JzY="
+        "integrity": "sha256-ktXJfeMSMSlC2r7/VpfkzHu8ER56Ui99sqMMc+8qPso="
       }
     },
     {

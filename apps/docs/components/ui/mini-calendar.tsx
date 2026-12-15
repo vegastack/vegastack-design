@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-f3lgl+poWDvSwFK0DsjlbyGMah7VgAMsKZNSYwPoH08=
+// @vegastack preview-card@0.173.0 sha256-tnbnXrP23o9H//LmYfl++LytTVh+s71bYe7VaTt7XKM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -48,7 +48,9 @@ export interface MiniCalendarProps extends Omit<
   /** The last hour shown. @default 17 */
   to?: number;
   /**
-   * Now, in hours, drawn as a line across the `nowDay` column; omit for none.
+   * Now, in hours, drawn as a hairline with a dot across the `nowDay` column; omit for none. It
+   * never crosses an event's words: inside an event it sits on that event's nearer edge, between
+   * the rows.
    * @default undefined
    */
   now?: number;
@@ -116,6 +118,18 @@ export function MiniCalendar({
 }: MiniCalendarProps) {
   const span = Math.max(1, to - from);
   const at = (hour: number) => ((hour - from) / span) * 100;
+  // Now between the rows: inside an event, the event's nearer edge (in the 2px gap between blocks).
+  const nowRow = (() => {
+    if (now === undefined || now < from || now > to) return undefined;
+    const inside = events.find(
+      (event) =>
+        (event.day ?? 0) === nowDay && event.start < now && now < event.end,
+    );
+    if (!inside) return { hour: now, edge: 0 };
+    return now - inside.start <= inside.end - now
+      ? { hour: inside.start, edge: -1 }
+      : { hour: inside.end, edge: -1 };
+  })();
   return (
     <div
       ref={ref}
@@ -176,16 +190,16 @@ export function MiniCalendar({
                 </div>
               ) : null,
             )}
-            {now !== undefined &&
-            column === nowDay &&
-            now >= from &&
-            now <= to ? (
+            {nowRow && column === nowDay ? (
               <div
                 data-slot="mini-calendar-now"
-                className="absolute inset-x-0 h-px bg-primary-text"
-                style={{ top: pct(at(now)) }}
+                className="pointer-events-none absolute inset-x-0 z-10 h-px bg-primary-text"
+                style={{
+                  // On an event's edge it sits in the 2px gap under the block above.
+                  top: `calc(${pct(at(nowRow.hour))} + var(--spacing) * ${nowRow.edge * 0.25})`,
+                }}
               >
-                <span className="absolute -top-0.75 -left-0.75 size-1.75 rounded-full bg-primary-text" />
+                <span className="absolute -top-0.75 start-0 size-1.75 rounded-full bg-primary-text" />
               </div>
             ) : null}
           </div>

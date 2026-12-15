@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-f3lgl+poWDvSwFK0DsjlbyGMah7VgAMsKZNSYwPoH08=
+// @vegastack preview-card@0.173.0 sha256-tnbnXrP23o9H//LmYfl++LytTVh+s71bYe7VaTt7XKM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -60,13 +60,19 @@ export interface PreviewCardProps extends Omit<
   /** In a `PreviewCardGrid`, how many columns it spans once the grid has two or more. @default 1 */
   span?: 1 | 2;
   /**
-   * The personality accent (L11): `serif` sets the title in Geist Serif (an intro or a document);
-   * `pixel` sets the eyebrow in Geist Pixel (an agent or a machine at work). Use one sparingly.
-   * @default "none"
+   * The personality accent (L11): `serif` sets the title in Geist Serif (an intro or a document).
+   * Use it sparingly. @default "none"
    */
-  accent?: "none" | "serif" | "pixel";
-  /** A small line above the title ("Agent", "Template", "Running"). @default undefined */
-  eyebrow?: React.ReactNode;
+  accent?: "none" | "serif";
+  /**
+   * An agent is at work on this card's thing: a presence dot (`bg-presence`, COL-32) beside the
+   * title, with `liveLabel` for a screen reader. Every card keeps one anatomy — preview · title ·
+   * one line — so an agent's state goes here or into the preview (`MiniThread`), never a line of
+   * its own. @default false
+   */
+  live?: boolean;
+  /** What a screen reader hears for `live`. @default "Working" */
+  liveLabel?: string;
   /** The element the title renders as, continuing the page's outline. @default "h3" */
   titleAs?: PreviewCardTitleTag;
 }
@@ -101,7 +107,8 @@ export function PreviewCard({
   size = "md",
   span = 1,
   accent = "none",
-  eyebrow,
+  live = false,
+  liveLabel = "Working",
   titleAs: TitleTag = "h3",
   className,
   ref,
@@ -174,27 +181,25 @@ export function PreviewCard({
             side && "@md/preview-card:justify-center @md/preview-card:px-4",
           )}
         >
-          {eyebrow != null && (
-            <p
-              data-slot="preview-card-eyebrow"
-              className={cn(
-                "text-xs text-muted-foreground",
-                accent === "pixel" && "font-pixel",
-              )}
-            >
-              {eyebrow}
-            </p>
-          )}
           <TitleTag
             data-slot="preview-card-title"
             className={cn(
               "min-w-0 text-foreground",
+              live && "flex items-center gap-2",
               accent === "serif"
                 ? "font-serif text-lg leading-snug font-normal"
                 : "text-base leading-snug font-medium",
             )}
           >
             {titleNode}
+            {live ? (
+              <span
+                data-slot="preview-card-live"
+                className="size-2 shrink-0 rounded-full bg-presence"
+              >
+                <span className="sr-only">{liveLabel}</span>
+              </span>
+            ) : null}
           </TitleTag>
           {description != null && (
             <p

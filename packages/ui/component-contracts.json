@@ -9107,10 +9107,6 @@
         "ChatComposerAgent": {
           "attributes": [
             {
-              "name": "data-rest-keep",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": ["chat-composer-agent", "chat-composer-agent-media"]
             }
@@ -9138,11 +9134,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": [
-                "chat-composer-draft-dot",
-                "chat-composer-draft-preview",
-                "chat-composer-input"
-              ]
+              "values": ["chat-composer-input"]
             }
           ],
           "cssVariables": []
@@ -12865,6 +12857,7 @@
               "name": "data-slot",
               "values": [
                 "live-line",
+                "live-line-gutter",
                 "live-line-stuck",
                 "live-line-trigger",
                 "live-line-words"
@@ -49699,7 +49692,7 @@
                 "preview-card-action",
                 "preview-card-body",
                 "preview-card-description",
-                "preview-card-eyebrow",
+                "preview-card-live",
                 "preview-card-preview",
                 "preview-card-title"
               ]
@@ -49866,9 +49859,10 @@
               "name": "data-slot",
               "values": [
                 "mini-faces",
+                "mini-faces-agents",
                 "mini-faces-caption",
                 "mini-faces-more",
-                "mini-faces-seat"
+                "mini-faces-people"
               ]
             }
           ],

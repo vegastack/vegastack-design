@@ -37,7 +37,12 @@ export function dialog(): ReactNode {
           Open Dialog
         </DialogTrigger>
         <DialogContent className="sm:max-w-sm">
-          <form onSubmit={(event) => event.preventDefault()}>
+          {/* `contents`: the form is no box of its own, so its header, fields and footer stay
+              children of the dialog's grid and keep its 16px gap. */}
+          <form
+            className="contents"
+            onSubmit={(event) => event.preventDefault()}
+          >
             <DialogHeader>
               <DialogTitle>Edit profile</DialogTitle>
               <DialogDescription>
