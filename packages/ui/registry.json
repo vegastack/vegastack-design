@@ -22655,6 +22655,195 @@
         "whenNotToUse": "One value's own actions (ContactValue).",
         "version": "0.166.1"
       }
+    },
+    {
+      "name": "list-page-header",
+      "type": "registry:ui",
+      "title": "List Page Header",
+      "description": "A list page's head in its one order: the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.",
+      "categories": ["navigation"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/list-toolbar",
+        "@vegastack/page-header"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/list-page-header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/list-page-header.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The head of every list page — Tasks, Library, Projects, Members, Search.",
+        "whenNotToUse": "A record page (RecordHeader) or a settings page (PageHeader).",
+        "version": "0.166.1"
+      }
+    },
+    {
+      "name": "scope-tabs",
+      "type": "registry:ui",
+      "title": "Scope Tabs",
+      "description": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
+      "categories": ["navigation"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": ["@vegastack/route-tabs", "@vegastack/tabs"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/scope-tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/scope-tabs.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
+        "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
+        "version": "0.166.1"
+      }
+    },
+    {
+      "name": "new-button",
+      "type": "registry:ui",
+      "title": "New Button",
+      "description": "The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.",
+      "categories": ["action"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/new-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/new-button.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A page's primary create action — ListToolbar's primary, an EmptyHero's action.",
+        "whenNotToUse": "Adding an existing thing (Add {thing}), inviting someone (Invite), any secondary action.",
+        "version": "0.166.1"
+      }
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.",
+      "categories": ["overlay"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/alert-dialog",
+        "@vegastack/button",
+        "@vegastack/use-modal-inert"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-dialog.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
+        "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
+        "version": "0.166.1"
+      }
+    },
+    {
+      "name": "record-menu",
+      "type": "registry:ui",
+      "title": "Record Menu",
+      "description": "A row's or record's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more; destructive actions confirm; hover-revealed on fine pointers.",
+      "categories": ["overlay"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/confirm-dialog",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-menu.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The ⋯ at the end of a list row, a card or a record's page bar.",
+        "whenNotToUse": "A list's ⋯ on the view (ListToolbarMenu), a chat composer's pickers (ChatMenu).",
+        "version": "0.166.1"
+      }
+    },
+    {
+      "name": "empty-hero",
+      "type": "registry:ui",
+      "title": "Empty Hero",
+      "description": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
+      "categories": ["feedback"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": ["@vegastack/button"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/empty-hero.tsx",
+          "type": "registry:ui",
+          "target": "@ui/empty-hero.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
+        "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
+        "version": "0.166.1"
+      }
+    },
+    {
+      "name": "vegastack-mark",
+      "type": "registry:ui",
+      "title": "VegaStack Mark",
+      "description": "The canonical VegaStack V (or the wordmark) in currentColor, shared by web, desktop and phone, with an optional quiet arrival.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/vegastack-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/vegastack-mark.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The product's own mark: the app frame, sign-in, a splash, the download page, docs chrome.",
+        "whenNotToUse": "A provider or tool's logo (BrandLogo), an agent (AgentFace).",
+        "version": "0.166.1"
+      }
     }
   ]
 }

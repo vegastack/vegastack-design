@@ -1,0 +1,110 @@
+---
+title: Record Menu
+description: A row's or record's ⋯ from a list of actions — nothing with none, an icon button with one, a menu with two or more; destructive actions confirm first.
+audience: public
+registry: record-menu
+status: preview
+since: 0.174.0
+a11y: a named menu button; one action is its own button
+preview: recordMenu
+---
+
+## Install
+
+<InstallSteps name="record-menu" />
+
+## Usage
+
+```tsx
+import { RecordMenu } from "@/components/ui/record-menu";
+
+<li className="group/record-row flex items-center">
+  …
+  <RecordMenu
+    name="Q3 plan"
+    items={[
+      { id: "rename", label: "Rename", icon: <Pencil />, onSelect: rename },
+      { id: "copy", label: "Copy link", icon: <Link2 />, onSelect: copyLink },
+      "separator",
+      {
+        id: "delete",
+        label: "Delete",
+        icon: <Trash2 />,
+        destructive: true,
+        confirm: { description: "It moves to Trash for 30 days." },
+        onSelect: remove,
+      },
+    ]}
+  />
+</li>;
+```
+
+`RecordMenu` is the ⋯ on every row, card and record: hand it the actions and it draws the trigger
+and the menu, so every row's actions open, read and confirm the same way.
+
+The ⋯ rule (UI ground rules P3) is built in: no actions renders nothing, one action renders that
+action as its own icon button with its name in a tooltip, and only two or more open a ⋯ menu.
+`"separator"` splits groups. A destructive action asks first through `ConfirmDialog` — "Delete Q3
+plan?", its consequence, Delete — and runs only on the confirm; pass `confirm: { title }` when the
+verb doesn't read well before the name ("Move Q3 plan to Trash?"). On a fine pointer the trigger
+stays out of sight until its row is hovered or holds focus (mark the row `group/record-row`; `Item`s
+and table rows work as they are); on touch it is always visible.
+
+<ComponentPreview name="recordMenu" file="components/preview/record-menu.tsx" />
+
+## Examples
+
+### One action, or none
+
+<ComponentPreview
+  name="recordMenuSingle"
+  file="components/preview/record-menu.tsx"
+/>
+
+### Always visible
+
+On a record's own page or a card, where there is no row to hover.
+
+<ComponentPreview
+  name="recordMenuAlways"
+  file="components/preview/record-menu.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-menu.tsx"
+  name="RecordMenuProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-menu.tsx"
+  name="RecordMenuItem"
+/>
+
+## Accessibility
+
+- The ⋯ is a menu button named `{name} actions` (or `label`); a hidden trigger still takes focus
+  and shows itself when focused.
+- A single action is a button named by its label, with the same name in a tooltip.
+- A destructive item opens a `ConfirmDialog`; focus moves into it.
+
+| Key                                 | Action                     |
+| ----------------------------------- | -------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the menu, run an item |
+| <kbd>↑</kbd> / <kbd>↓</kbd>         | Move between items         |
+| <kbd>Esc</kbd>                      | Close the menu             |
+
+<StatesTested name="record-menu" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass every row action through RecordMenu, with the destructive one last."
+  dont="Show a ⋯ that holds one action, or build a row's menu by hand."
+/>
+
+<DoDont
+  do="Start each label with a verb: Rename, Copy link, Move to Trash."
+  dont="Label an action with a noun or put Copy link alone in a page's ⋯."
+/>
