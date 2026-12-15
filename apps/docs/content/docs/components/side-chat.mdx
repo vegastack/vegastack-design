@@ -34,8 +34,8 @@ import { SideChat, SideChatLine } from "@/components/ui/side-chat";
 ```
 
 The side chat floats at the main chat's bottom right: "Side chat" and close, the messages and a
-compact composer. Your messages sit on the right; the agent's are plain text, each with Add to
-thread on hover, which reads Added once it is in the main chat. It does not stop the main chat: the work
+compact composer. Your messages sit on the right; the agent's are plain text, each with Add to main
+chat on hover, which reads Added once it is in the main chat. It does not stop the main chat: the work
 carries on under it. Closed, it leaves `SideChatLine` — "Side chat · 3 messages" — which reopens
 it. There are three ways in: `SideChatButton` beside the composer, Start side chat on the agent's
 `AgentPromptLine`, and Reply on a question; with no `onStart` the prompt line is the sentence
