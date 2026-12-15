@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.173.1 sha256-X4s6qtNoyKbT+3vlngtO6kk/jWz8n7jBGkiMjQ26Bww=
+// @vegastack side-chat@0.173.1 sha256-ld397++9SGDwAPIz5gfixcKNPjljffGLINOtkhLmqMU=
 
 "use client";
 
@@ -50,7 +50,7 @@ export interface SideChatMessage {
   role: "user" | "agent";
   /**
    * The message, as Markdown; an empty string draws no text, only `content`, and an agent reply
-   * with none has no Add to thread (it passes the words).
+   * with none has no Add to main chat (it passes the words).
    */
   text: string;
   /**
@@ -90,7 +90,7 @@ export interface SideChatProps extends Omit<
 /**
  * A floating panel over the thread, anchored to the thread view's bottom-right (put it in the
  * thread view's `relative` box): "Side chat" and close, the messages — the person's as
- * `ThreadMessage`, the agent's as plain text with Add to thread on hover — and a compact composer.
+ * `ThreadMessage`, the agent's as plain text with Add to main chat on hover — and a compact composer.
  * 384px wide and at most 480px (70% of the viewport) tall; on a phone it spans the width less the
  * margins. Non-modal: the thread keeps working under it. Esc closes it.
  *
@@ -153,13 +153,13 @@ function SideChat({
         }
       }}
       className={cn(
-        "absolute end-4 bottom-4 z-50 flex max-h-[min(480px,70dvh)] w-96 max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-overlay border border-border bg-popover text-popover-foreground shadow-lg",
+        "absolute end-4 bottom-4 z-50 flex max-h-[min(480px,70dvh)] w-96 max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-overlay border border-popover-border bg-popover text-popover-foreground shadow-lg surface-popup",
         "animate-in fade-in-0 slide-in-from-bottom-2 duration-state ease-enter",
         className,
       )}
       {...props}
     >
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border ps-4 pe-2">
+      <div className="flex h-11 shrink-0 items-center gap-2 ps-4 pe-2">
         <h2 id={titleId} className="flex-1 text-sm font-semibold">
           Side chat
         </h2>
@@ -226,7 +226,7 @@ function SideChat({
                 {message.content != null ? (
                   <SideChatContent>{message.content}</SideChatContent>
                 ) : null}
-                {/* Add to thread passes the reply's words: one with none (a card, a file) has nothing to pass. */}
+                {/* Add to main chat passes the reply's words: one with none (a card, a file) has nothing to pass. */}
                 {message.text.trim() ? (
                   <>
                     <Tooltip>
@@ -238,8 +238,8 @@ function SideChat({
                             data-added={message.added ? "" : undefined}
                             aria-label={
                               message.added
-                                ? "Added to thread"
-                                : "Add to thread"
+                                ? "Added to the main chat"
+                                : "Add to main chat"
                             }
                             aria-disabled={message.added || undefined}
                             onClick={() => {
@@ -263,7 +263,7 @@ function SideChat({
                         )}
                       </TooltipTrigger>
                       <TooltipContent>
-                        {message.added ? "Added" : "Add to thread"}
+                        {message.added ? "Added" : "Add to main chat"}
                       </TooltipContent>
                     </Tooltip>
                     {/* On touch there is no hover: the action lives in the message's menu. */}
@@ -294,7 +294,9 @@ function SideChat({
                               strokeWidth={1.5}
                             />
                           )}
-                          {message.added ? "Added to thread" : "Add to thread"}
+                          {message.added
+                            ? "Added to the main chat"
+                            : "Add to main chat"}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -457,7 +459,7 @@ function AgentPromptLine({
       data-slot="agent-prompt-line"
       data-state="open"
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-block border border-chat-hairline bg-chat-card px-3 py-2 text-sm",
+        "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-block bg-chat-card px-3 py-2 text-sm",
         className,
       )}
       {...props}

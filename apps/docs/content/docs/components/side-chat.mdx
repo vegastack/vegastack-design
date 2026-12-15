@@ -1,6 +1,6 @@
 ---
 title: Side Chat
-description: A short aside with the agent about a thread, over the thread while the work carries on.
+description: A short aside with the agent about a main chat, over the main chat while the work carries on.
 audience: public
 registry: side-chat
 status: stable
@@ -33,14 +33,14 @@ import { SideChat, SideChatLine } from "@/components/ui/side-chat";
 </div>;
 ```
 
-The side chat floats at the thread's bottom right: "Side chat" and close, the messages and a
+The side chat floats at the main chat's bottom right: "Side chat" and close, the messages and a
 compact composer. Your messages sit on the right; the agent's are plain text, each with Add to
-thread on hover, which reads Added once it is in the thread. It does not stop the thread: the work
+thread on hover, which reads Added once it is in the main chat. It does not stop the main chat: the work
 carries on under it. Closed, it leaves `SideChatLine` — "Side chat · 3 messages" — which reopens
 it. There are three ways in: `SideChatButton` beside the composer, Start side chat on the agent's
 `AgentPromptLine`, and Reply on a question; with no `onStart` the prompt line is the sentence
-alone, for a reader who can't write in the thread. It is at most the thread's width less 2rem, so a narrow
-thread or a phone gets a panel that fits. On touch, Add to thread is in each reply's ⋯ menu. An agent reply with no words (only a card or a file) has no Add to thread: what it adds to the thread is the reply's words.
+alone, for a reader who can't write in the main chat. It is at most the main chat's width less 2rem, so a narrow
+thread or a phone gets a panel that fits. On touch, Add to main chat is in each reply's ⋯ menu. An agent reply with no words (only a card or a file) has no Add to main chat: what it adds to the main chat is the reply's words.
 
 <ComponentPreview name="sideChat" file="components/preview/side-chat.tsx" />
 
@@ -92,7 +92,7 @@ scrolls inside it, never the panel.
 
 - The panel is a non-modal `dialog` named "Side chat"; focus moves to its composer, and when it
   closes focus goes back to what opened it (or to its closed line).
-- Its messages are a `log`; Add to thread is a named button.
+- Its messages are a `log`; Add to main chat is a named button.
 
 | Key            | Action              |
 | -------------- | ------------------- |
