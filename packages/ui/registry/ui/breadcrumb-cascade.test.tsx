@@ -2,6 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
+// Real layout: the compact back name is measured against the room it is given.
+import "../../test/geometry.css";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -269,6 +271,8 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and sho
   // Too tight for the whole name: ‹ alone, still named, never "Custo…".
   await screen.rerender(trail(60));
   await expect.element(back).toHaveAttribute("data-bare", "");
-  await expect.element(back).not.toHaveTextContent("Custo");
+  await expect
+    .element(back.element().querySelector("span[aria-hidden]") as HTMLElement)
+    .not.toBeVisible();
   await expect.element(back).toHaveAccessibleName("Up to Customers");
 });

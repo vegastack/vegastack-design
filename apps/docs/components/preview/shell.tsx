@@ -167,10 +167,10 @@ function PhoneRecordBar({ parent, width }: { parent: string; width: string }) {
     >
       <ShellTopBar className="rounded-block border border-border">
         <div className="order-1 flex min-w-0 flex-1 items-center">
-          {/* The way back takes its natural width; the title, not it, yields first. */}
+          {/* The way back takes its natural width, with no cap of its own: it shrinks only when
+              the bar is full, and then shows ‹ alone. */}
           <BreadcrumbTrail
             compact
-            className="flex-none"
             steps={[
               { label: parent, href: "#parent" },
               { label: "Phoenix Marketcity façade upgrade" },
@@ -214,16 +214,16 @@ function PhoneRecordBar({ parent, width }: { parent: string; width: string }) {
 
 /**
  * A phone's record bar with ▥: at 390px the way back keeps its whole name ("‹ Projects",
- * "‹ Companies", "‹ Assistant"), the bar draws no divider before ▥, and in a narrower bar the
+ * "‹ Companies", "‹ Assistant"), the bar draws no divider before ▥, and in a 240px bar the
  * link drops to ‹ alone, still named "Back to …", never a name cut mid-word.
  */
 export function shellPhoneRecordBar(): ReactNode {
   return (
     <Wrapper className="flex-col items-center gap-3">
-      <PhoneRecordBar parent="Projects" width="w-97.5" />
-      <PhoneRecordBar parent="Companies" width="w-97.5" />
-      <PhoneRecordBar parent="Assistant" width="w-97.5" />
-      <PhoneRecordBar parent="Purchase orders" width="w-80" />
+      <PhoneRecordBar parent="Projects" width="w-full max-w-97.5" />
+      <PhoneRecordBar parent="Companies" width="w-full max-w-97.5" />
+      <PhoneRecordBar parent="Assistant" width="w-full max-w-97.5" />
+      <PhoneRecordBar parent="Purchase orders" width="w-full max-w-60" />
     </Wrapper>
   );
 }
