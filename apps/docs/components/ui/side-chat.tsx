@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.171.0 sha256-ghul046vtXfxX+F3bWnfZEMbtJsymfQzw3BgTh/VUqI=
+// @vegastack side-chat@0.171.0 sha256-59moXaIs8bZeKzrrzSjTztfzQ4r6tYv3gbyEclQZyAA=
 
 "use client";
 
@@ -227,7 +227,7 @@ function SideChat({
                   <SideChatContent>{message.content}</SideChatContent>
                 ) : null}
                 {/* Add to thread passes the reply's words: one with none (a card, a file) has nothing to pass. */}
-                {message.text ? (
+                {message.text.trim() ? (
                   <>
                     <Tooltip>
                       <TooltipTrigger

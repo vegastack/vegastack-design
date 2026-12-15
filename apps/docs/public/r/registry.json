@@ -21856,7 +21856,7 @@
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
         "version": "0.171.0",
-        "integrity": "sha256-ghul046vtXfxX+F3bWnfZEMbtJsymfQzw3BgTh/VUqI="
+        "integrity": "sha256-59moXaIs8bZeKzrrzSjTztfzQ4r6tYv3gbyEclQZyAA="
       }
     },
     {
