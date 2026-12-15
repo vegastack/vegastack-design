@@ -1,0 +1,78 @@
+---
+title: Record anatomy
+description: One anatomy for every record — a header that names it, an Overview that answers its one question, and a side panel of essentials.
+audience: public
+full: true
+---
+
+Every record type — a company, a contact, a deal, a project, a task — is built the same way
+(decision **API-51**, 15-12-2026). The approved boards say which facts, states and actions a record
+has; this anatomy says where they go. Where a board is denser than this allows, the anatomy wins and
+the fact moves: into "More details", a tab, or a hover (L19).
+
+<ComponentPreview
+  name="recordOverviewCompany"
+  file="components/preview/record-overview.tsx"
+/>
+
+## The one question
+
+A page answers its one question before anything else (L20). A record's is **where do we stand, and
+what next?** The answer is the Overview's first block, the [Record Brief](/docs/components/record-brief):
+two sentences in Geist Serif written from the record's activity, with sources and at most two
+suggested next actions.
+
+## Header
+
+- The title, then **one line**: the kind and a place or a key fact ("Contractor · Pune").
+- At most **four tabs** (Overview, Activity, Work, Files), one `ScopeTabs`.
+- No status, owner, chips or counters in the header: facts live in the side panel. The record's
+  verbs live in the page bar's ⋯, its one primary beside the title.
+
+## Overview
+
+One column in the reading width (720px), in this order, each block at most once:
+
+1. **Brief** — `RecordBrief`.
+2. **Up next** — the next activity and open work as one short timeline, at most five rows
+   (`UpNext`).
+3. **Related records** — deals, projects — as `PreviewCard`s with a living preview.
+4. **People** — faces with one quiet strength meter (`PeopleStrip`).
+5. **Recent** — three entries and "See all activity".
+
+Sections part by space, never by boxes or lines. An empty section is left out or shows one quiet
+line with a starter.
+
+## Side panel
+
+Essentials only: owner, status and the three to five facts people use every day. Everything else
+waits under **More details** (`MoreDetails`). A field with no value is left out everywhere, never
+drawn as "—". On a phone the panel is a sheet behind ▥.
+
+## One way to say each fact
+
+Nothing appears twice on one screen. If the header's line says "Contractor", the panel does not
+list Types; if People shows Priya as the strongest contact, the panel does not repeat a Contacts
+list.
+
+## Before and after
+
+The company page as it shipped, and the same record to this anatomy. Gone: the counter strip, the
+two summary boxes, strength bars with words, flags, the panel's empty fields and its second
+Contacts list.
+
+<ComponentPreview
+  name="recordOverviewBeforeAfter"
+  file="components/preview/record-overview.tsx"
+/>
+
+<DoDont
+  do="Build every record from RecordHeader, RecordOverview and a panel of essentials with MoreDetails."
+  dont="Add a strip, a summary box or a counter row because a board shows one; move the fact instead."
+/>
+
+## Related
+
+- [Record Overview](/docs/components/record-overview) and [Record Brief](/docs/components/record-brief)
+- [Density and quiet colour](/docs/foundations/density-and-quiet-colour)
+- [Page layout](/docs/foundations/page-layout) — the reading width and the side panel.

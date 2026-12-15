@@ -1,0 +1,49 @@
+---
+title: Density and quiet colour
+description: Two densities, colour only for meaning, and few marks — at most one pill-like mark per row.
+audience: public
+---
+
+A calm page is mostly words and space. Colour and marks are spent only where they carry meaning
+(L22), and a page picks one [density](/docs/utilities/density) for each region (L13).
+
+## Two densities
+
+- **Comfortable** — lists, tables and Inbox: 36–40px rows, 14px text.
+- **Airy** — Home, a record's Overview, empty states, onboarding, settings landings: 24–40px between
+  sections, cards, the reading width.
+
+A region never mixes the two. A record's Overview is airy; its Activity tab is comfortable.
+
+## Colour only for meaning
+
+- **Status**: a dot and the word ("● Active"). Red means bad or destructive, green good; no change
+  is neutral.
+- **Presence**: the accent marks an agent at work, nothing else.
+- Everything else is ink: the foreground, the muted ink and the faint ink. No hue for decoration,
+  no tinted section, no coloured icon tile in a row.
+
+## Few marks
+
+- **No counter strips** (📞 12 · 💬 9 · ✉ 8). A count belongs to the thing it counts, once.
+- **No icon soups.** One leading mark per row, at most.
+- **No bars plus a word.** A strength or a level is one quiet meter, named for a screen reader:
+
+<ComponentPreview
+  name="peopleStrip"
+  file="components/preview/record-overview.tsx"
+/>
+
+- **No flags**, except in a phone number field where the country is the input.
+- **At most one pill-like mark per row**: a status chip or a kind badge, not both.
+
+<DoDont
+  do="Say a status with a dot and a word, and a level with one quiet meter."
+  dont="Colour a value because it looks better, or pair five bars with “Very strong”."
+/>
+
+## Related
+
+- [Density](/docs/utilities/density) — the two densities as variables.
+- [Colors](/docs/foundations/colors) — the status families and their inks.
+- [Record anatomy](/docs/foundations/record-anatomy)

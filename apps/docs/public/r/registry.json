@@ -19452,6 +19452,90 @@
       }
     },
     {
+      "name": "record-brief",
+      "type": "registry:ui",
+      "title": "Record Brief",
+      "description": "A record's AI brief: two Geist Serif sentences on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
+      "categories": [
+        "ai"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/markdown-view",
+        "@vegastack/person-avatar",
+        "@vegastack/relative-time",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-brief.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-brief.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
+        "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
+        "version": "0.173.0",
+        "integrity": "sha256-Cn2b8Oo8DL2bUOMhk6Qy1XO4fCrSeWscLIM6YIhkDSg="
+      }
+    },
+    {
+      "name": "record-overview",
+      "type": "registry:ui",
+      "title": "Record Overview",
+      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/person-avatar",
+        "@vegastack/property-list",
+        "@vegastack/relative-time",
+        "@vegastack/section-header"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-overview.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-overview.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/up-next.tsx",
+          "type": "registry:ui",
+          "target": "@ui/up-next.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/people-strip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/people-strip.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/more-details.tsx",
+          "type": "registry:ui",
+          "target": "@ui/more-details.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
+        "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
+        "version": "0.173.0",
+        "integrity": "sha256-9Mac7Vz4nhIdV60Y/dSWafwrUoJhfi+zS5YYOaiLRhk="
+      }
+    },
+    {
       "name": "create-sheet",
       "type": "registry:ui",
       "title": "Create Sheet",

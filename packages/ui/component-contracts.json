@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 904,
-    "components": 301,
+    "totalRegistryItems": 906,
+    "components": 303,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,10 +25,10 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 82,
+    "Data display": 83,
     "Content/marketing": 14,
     "Shared internals": 7,
-    "AI/chat": 65,
+    "AI/chat": 66,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -257,7 +257,8 @@
       "preview-card",
       "record-files",
       "empty-hero",
-      "vegastack-mark"
+      "vegastack-mark",
+      "record-overview"
     ],
     "Content/marketing": [
       "alert",
@@ -349,7 +350,8 @@
       "svg-block",
       "side-chat",
       "message-media",
-      "record-card"
+      "record-card",
+      "record-brief"
     ],
     "Hooks": [
       "use-announcer",
@@ -50265,6 +50267,532 @@
                 "mini-faces-caption",
                 "mini-faces-more",
                 "mini-faces-people"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.174.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "record-brief",
+      "title": "Record Brief",
+      "summary": "A record's AI brief: two Geist Serif sentences on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
+      "family": "ai",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/record-brief.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordBrief",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "RecordBrief forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "RecordBriefProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefAction",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefChanges",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "state",
+            "values": [
+              "loading",
+              "generating",
+              "ready",
+              "stale",
+              "failed",
+              "none"
+            ]
+          }
+        ],
+        "rationale": "One brief, six states: it reads, streams, rests, goes stale, fails quietly or is absent."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size: two serif lines in the reading column."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "loading",
+            "generating",
+            "ready",
+            "stale",
+            "failed",
+            "none",
+            "sources-on-hover",
+            "actions",
+            "changes",
+            "changes-undone"
+          ],
+          "evidence": "packages/ui/registry/ui/record-brief.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "labelled-region",
+            "aria-busy",
+            "sources-focus-reveal",
+            "status-change-line",
+            "named-icon-buttons"
+          ],
+          "evidence": "packages/ui/registry/ui/record-brief.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "stale", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/record-brief.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The text wraps; the meta and change lines truncate; the actions wrap."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "tw-animate-css keyed presence on each streamed word (duration-stream-word)",
+          "css-transition (hover reveal opacity on duration-state)"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset in base.css neutralises it (MOT-5); duration-stream-word is 0ms there."
+        }
+      },
+      "docsSlug": "/docs/components/record-brief",
+      "previewModule": "record-brief",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/markdown-view",
+        "@vegastack/person-avatar",
+        "@vegastack/relative-time",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "RecordBrief": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "record-brief",
+                "record-brief-action",
+                "record-brief-actions",
+                "record-brief-failed",
+                "record-brief-loading",
+                "record-brief-meta",
+                "record-brief-regenerate",
+                "record-brief-sources",
+                "record-brief-text"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.174.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "record-overview",
+      "title": "Record Overview",
+      "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-overview.tsx",
+        "packages/ui/registry/ui/up-next.tsx",
+        "packages/ui/registry/ui/people-strip.tsx",
+        "packages/ui/registry/ui/more-details.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "RecordOverview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-overview.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "RecordOverview forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "RecordOverviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-overview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordOverviewSection",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-overview.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "RecordOverviewSection forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "RecordOverviewSectionProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-overview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpNext",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/up-next.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "UpNext forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "UpNextProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/up-next.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpNextItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/up-next.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PeopleStrip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/people-strip.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "PeopleStrip forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "PeopleStripProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PeopleStripPerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PeopleStripStrength",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/people-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PeopleStripMeter",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/people-strip.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "PeopleStripMeter forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MoreDetails",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/more-details.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MoreDetails forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MoreDetailsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/more-details.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MoreDetailsField",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/more-details.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "up-next-kind",
+            "values": ["activity", "task"]
+          },
+          {
+            "name": "strength",
+            "values": ["1", "2", "3", "4"]
+          }
+        ],
+        "rationale": "An Up next row is an activity or a task; the meter lights one to four dots."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "The column is the reading width; the parts follow it."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "settle",
+            "still",
+            "overdue",
+            "see-all",
+            "more-faces",
+            "fold-closed",
+            "fold-open",
+            "empty-hidden",
+            "empty"
+          ],
+          "evidence": "packages/ui/registry/ui/record-overview.tsx + packages/ui/registry/ui/up-next.tsx + packages/ui/registry/ui/people-strip.tsx + packages/ui/registry/ui/more-details.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "labelled-sections",
+            "ordered-list",
+            "meter-named",
+            "disclosure"
+          ],
+          "evidence": "packages/ui/registry/ui/record-overview.tsx + packages/ui/registry/ui/up-next.tsx + packages/ui/registry/ui/people-strip.tsx + packages/ui/registry/ui/more-details.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "hover", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/record-overview.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The faces fill as many 128px columns as fit; rows truncate their title and detail."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "keyed presence: motion-stagger on the column (MOT-16)",
+          "Base UI lifecycle transition on the panel height",
+          "tokenized CSS transition (fold chevron)"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset in base.css neutralises it (MOT-5)."
+        }
+      },
+      "docsSlug": "/docs/components/record-overview",
+      "previewModule": "record-overview",
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/person-avatar",
+        "@vegastack/property-list",
+        "@vegastack/relative-time",
+        "@vegastack/section-header"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "RecordOverview": {
+          "attributes": [
+            {
+              "name": "data-settle",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["record-overview"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "RecordOverviewSection": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["record-overview-section"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "UpNext": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["up-next", "up-next-empty", "up-next-see-all"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PeopleStripMeter": {
+          "attributes": [
+            {
+              "name": "data-lit",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["people-strip-meter"]
+            },
+            {
+              "name": "data-strength",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "PeopleStrip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "people-strip",
+                "people-strip-more",
+                "people-strip-name",
+                "people-strip-person",
+                "people-strip-role"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MoreDetails": {
+          "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "more-details",
+                "more-details-content",
+                "more-details-trigger"
               ]
             }
           ],

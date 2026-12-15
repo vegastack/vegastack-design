@@ -1,0 +1,52 @@
+---
+title: AI in the flow
+description: AI where it removes work — briefs, suggested next steps, drafts, filled fields and summaries, in place and with a face, never a chatbot pasted on a page.
+audience: public
+---
+
+Every module names where AI saves effort and puts it in the flow of the page, not behind a button
+(L24). It always speaks as the Assistant or the record's agent, with its face.
+
+## Where it goes
+
+- **Briefs on records** — two sentences that answer the record's one question
+  ([Record Brief](/docs/components/record-brief)).
+- **Suggested next actions** — at most two quiet chips, each runnable with one tap: draft, prepare,
+  schedule, follow up.
+- **Drafts** — replies and follow-ups written for review, never sent on their own.
+- **Filled fields** — marked "filled by AI" with their source ([Source Mark](/docs/components/source-mark))
+  and one-tap undo.
+- **Summaries of long lists** — one line over the list: "12 tasks overdue, mostly in Purchase".
+- **Natural-language filters** in search.
+
+<ComponentPreview
+  name="recordBrief"
+  file="components/preview/record-brief.tsx"
+/>
+
+## Honesty
+
+- **Never invent a fact.** Every claim has a source a person can open.
+- **Say when.** "Updated 2h ago", and offer to regenerate; a brief with newer activity says so.
+- **Fail quietly.** "Couldn't write the brief." and Try again, never a red banner.
+
+## Undo what an agent did
+
+An agent's change to a record is reported once, where the record's story is told: a quiet line
+under the brief with the agent's face, what it did, Undo (then Redo) and its run. No banner, no
+strip above the header.
+
+<ComponentPreview
+  name="recordBriefChanges"
+  file="components/preview/record-brief.tsx"
+/>
+
+<DoDont
+  do="Put AI's help where the work is — the brief, a chip, a drafted reply — with a face and a source."
+  dont="Add a chat box to a page, a “✨ Ask AI” button with no context, or an agent's edit as a tinted banner."
+/>
+
+## Related
+
+- [Record anatomy](/docs/foundations/record-anatomy)
+- [Choreography](/docs/foundations/choreography) — how a brief arrives.
