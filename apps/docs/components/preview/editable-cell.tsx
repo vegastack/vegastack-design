@@ -3,7 +3,8 @@
 import { type ReactNode, useCallback, useState } from "react";
 import { Wrapper } from "./wrapper";
 import { StageDot } from "@/components/ui/stage-dot";
-import { stageColor, type StageInput } from "@/lib/stage-color";
+import { stageColor } from "@/lib/stage-color";
+import { DEMO_PIPELINE } from "@/lib/demo-pipeline";
 // Copied INTO apps/docs via `shadcn add @vegastack/editable-cell` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import {
@@ -90,13 +91,10 @@ export function editableCellConflict(): ReactNode {
   );
 }
 
-/** A deal pipeline: Proposal configured purple, Won the check ink, the rest by place. */
-const PIPELINE = [
-  { id: "lead", name: "Lead" },
-  { id: "qualified", name: "Qualified" },
-  { id: "proposal", name: "Proposal", hue: "purple" },
-  { id: "won", name: "Won", outcome: "won" },
-] satisfies StageInput[];
+/** The stages this picker offers, from the docs' one pipeline, so each keeps its colour (R17). */
+const PICKER_STAGES = DEMO_PIPELINE.filter((stage) =>
+  ["lead", "qualified", "proposal", "won"].includes(stage.id),
+);
 
 export function editableCellSelect(): ReactNode {
   const [stage, setStage] = useState("qualified");
@@ -111,11 +109,13 @@ export function editableCellSelect(): ReactNode {
           editor={{
             type: "select",
             // Each stage leads with its StageDot in its one colour (R17).
-            options: PIPELINE.map((stage) => ({
+            options: PICKER_STAGES.map((stage) => ({
               value: stage.id,
               label: stage.name,
               icon: (
-                <StageDot hue={stageColor(stage, { stages: PIPELINE }).hue} />
+                <StageDot
+                  hue={stageColor(stage, { stages: DEMO_PIPELINE }).hue}
+                />
               ),
             })),
           }}

@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 908,
+    "totalRegistryItems": 909,
     "components": 304,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 38,
+    "libs": 39,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -6117,6 +6117,7 @@
                 "board-drag-overlay",
                 "board-hidden-column",
                 "board-hidden-columns",
+                "board-lane-tab-icon",
                 "board-lane-tabs",
                 "board-scroller",
                 "board-trailing"

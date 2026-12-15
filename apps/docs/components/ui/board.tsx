@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-rpAFfzWUTI7Tx4F2vZxFmydTrdnAL0+rjo97XfSsWvo=
+// @vegastack board@0.166.1 sha256-zNNp0v1n6e3bj8bDq5cjd+zHx2oEDUlyke3VJin879M=
 
 "use client";
 
@@ -1680,6 +1680,15 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-expand-icon"
                 />
+                {column.icon != null ? (
+                  <span
+                    aria-hidden="true"
+                    data-slot="board-column-icon"
+                    className="flex shrink-0 items-center [&>svg]:size-4"
+                  >
+                    {column.icon}
+                  </span>
+                ) : null}
                 {countPending ? null : (
                   <span
                     aria-hidden="true"
@@ -2071,6 +2080,16 @@ export function Board<T>({
               onClick={() => showLane(index)}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
+              {/* The lane's icon rides on its tab (a deal stage's dot, R17), so the strip that
+                  replaces the header keeps what the header showed. */}
+              {column.icon != null ? (
+                <span
+                  data-slot="board-lane-tab-icon"
+                  className="flex shrink-0 items-center [&>svg]:size-4"
+                >
+                  {column.icon}
+                </span>
+              ) : null}
               {laneLabel(column)}
               <span
                 aria-hidden="true"

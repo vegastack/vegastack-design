@@ -32,25 +32,31 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { StageDot } from "@/components/ui/stage-dot";
-import { stageColor, type StageInput } from "@/lib/stage-color";
-
-/** The deal pipeline: a stage cell is an outline chip with the stage's one colour (R17). */
-const PIPELINE: StageInput[] = [
-  { name: "Lead" },
-  { name: "Qualified" },
-  { name: "Proposal", hue: "purple" },
-  { name: "Won", outcome: "won" },
-];
+import { stageColor } from "@/lib/stage-color";
+import { DEMO_PIPELINE } from "@/lib/demo-pipeline";
 
 /** A stage as a list cell: the outline chip with its `StageDot`; the name stays ink. */
 function StageCell({ stage }: { stage: string }) {
   return (
     <Badge variant="outline">
-      <StageDot hue={stageColor(stage, { stages: PIPELINE }).hue} />
+      <StageDot hue={stageColor(stage, { stages: DEMO_PIPELINE }).hue} />
       {stage}
     </Badge>
   );
 }
+
+/** A stage as a group header shows it: its `StageDot`, then the name. */
+function StageLabel({ stage }: { stage: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <StageDot hue={stageColor(stage, { stages: DEMO_PIPELINE }).hue} />
+      {stage}
+    </span>
+  );
+}
+
+const stageCell = (deal: { stage: string }) => <StageCell stage={deal.stage} />;
+const stageLabel = (stage: string) => <StageLabel stage={stage} />;
 
 interface Deal {
   id: string;
@@ -167,7 +173,14 @@ export function dataGridGrouped(): ReactNode {
       minWidth: 160,
       mobile: "visible",
     },
-    { key: "stage", header: "Stage", minWidth: 110, group: true },
+    {
+      key: "stage",
+      header: "Stage",
+      minWidth: 110,
+      group: true,
+      groupLabel: stageLabel,
+      render: stageCell,
+    },
     {
       key: "amount",
       header: "Amount",
@@ -203,11 +216,15 @@ export function dataGridEditable(): ReactNode {
       key: "stage",
       header: "Stage",
       minWidth: 130,
+      render: stageCell,
       editable: {
         type: "select",
         options: ["Qualified", "Proposal", "Won"].map((value) => ({
           value,
           label: value,
+          icon: (
+            <StageDot hue={stageColor(value, { stages: DEMO_PIPELINE }).hue} />
+          ),
         })),
       },
     },
@@ -252,7 +269,7 @@ export function dataGridLoadMore(): ReactNode {
         aria-label="Paged deals"
         columns={[
           { key: "name", header: "Name", minWidth: 160, mobile: "visible" },
-          { key: "stage", header: "Stage", minWidth: 110 },
+          { key: "stage", header: "Stage", minWidth: 110, render: stageCell },
         ]}
         data={rows}
         getRowId={(deal) => deal.id}
@@ -280,7 +297,7 @@ export function dataGridNarrow(): ReactNode {
   // toolbar instead.
   const columns: DataGridColumn<Deal>[] = [
     { key: "name", header: "Deal", minWidth: 160, mobile: "visible" },
-    { key: "stage", header: "Stage", minWidth: 140 },
+    { key: "stage", header: "Stage", minWidth: 140, render: stageCell },
     {
       key: "amount",
       header: "Amount",
@@ -447,7 +464,7 @@ export function dataGridServerGroups(): ReactNode {
         maxHeight="360px"
         sections={GROUP_STAGES.map((stage) => ({
           id: stage,
-          label: stage,
+          label: <StageLabel stage={stage} />,
           count: 200,
           rowIds: rows
             .filter((row) => row.stage === stage)
@@ -485,7 +502,7 @@ export function dataGridPaged(): ReactNode {
         aria-label="Deals, paged"
         columns={[
           { key: "name", header: "Name" },
-          { key: "stage", header: "Stage" },
+          { key: "stage", header: "Stage", render: stageCell },
           {
             key: "amount",
             header: "Amount",

@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-g0kXybieDc/AB0TyaNqZi6lYiXrDW/oSnnmgr++ZVVw=
+// @vegastack home@0.166.1 sha256-xyKfuvgpGFRH+/cNj4A/G/DRMjN74C7YDQWtw253ybQ=
 
 "use client";
 
@@ -983,13 +983,13 @@ export interface CheckInCardProps extends React.ComponentProps<"div"> {
   pending?: boolean;
   /** Offline: the row cannot start one. @default false */
   disabled?: boolean;
-  /** A skeleton on the gradient. @default false */
+  /** A skeleton in the card. @default false */
   loading?: boolean;
 }
 
 /**
- * CheckInCard — the one highlighted card on Home, the only way into the day's check-in: the
- * gradient (`bg-check-in`, worn by nothing else), "Check-in" with the streak at the end, what it is
+ * CheckInCard — the only way into the day's check-in on Home: a tile on the normal surface tone
+ * with ink text (R14: no gradient, no presence violet), "Check-in" with the streak at the end, what it is
  * for (or a moment's question with its context), and the Speak or type row: a field-like capsule
  * that opens it to type and a round mic that opens it speaking.
  *
@@ -1018,12 +1018,12 @@ export function CheckInCard({
       data-moment={moment ? "" : undefined}
       aria-busy={pending || loading || undefined}
       className={cn(
-        "flex flex-col gap-3 rounded-card border border-check-in-border bg-check-in p-4 text-check-in-foreground",
+        "flex flex-col gap-3 rounded-card bg-state-tile p-4 text-foreground",
         className,
       )}
       {...props}
     >
-      <div className="flex min-h-7 items-center gap-1.5 text-xs font-medium text-check-in-muted-foreground">
+      <div className="flex min-h-7 items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <TimeIcon aria-hidden className="size-3.5" />
         <span>Check-in</span>
         {streak != null || moment ? (
@@ -1034,7 +1034,7 @@ export function CheckInCard({
             {moment ? (
               <HomeMenu
                 label="Check-in actions"
-                className="-me-1.5 text-check-in-muted-foreground"
+                className="-me-1.5 text-muted-foreground"
               >
                 <DropdownMenuItem onClick={moment.onDismiss}>
                   Dismiss
@@ -1046,8 +1046,8 @@ export function CheckInCard({
       </div>
       {loading ? (
         <div aria-hidden className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-3/4 bg-check-in-border" />
-          <Skeleton className="h-10 w-full rounded-capsule bg-check-in-border" />
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-10 w-full rounded-capsule" />
         </div>
       ) : (
         <>
@@ -1055,7 +1055,7 @@ export function CheckInCard({
             <div className="flex flex-col gap-1">
               <p className="text-base font-medium">{moment.question}</p>
               {moment.context ? (
-                <div className="text-sm text-check-in-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   {moment.context}
                 </div>
               ) : null}
@@ -1072,7 +1072,7 @@ export function CheckInCard({
               data-slot="check-in-card-type"
               disabled={disabled || pending}
               onClick={onType}
-              className="h-10 min-w-0 flex-1 justify-start rounded-capsule border-check-in-border bg-card px-4 font-normal text-muted-foreground hover:bg-card dark:bg-card"
+              className="h-10 min-w-0 flex-1 justify-start rounded-capsule bg-card px-4 font-normal text-muted-foreground hover:bg-card dark:bg-card"
             >
               <span className="truncate">Speak or type</span>
             </Button>
@@ -1089,7 +1089,7 @@ export function CheckInCard({
             </Button>
           </div>
           {lastCheckIn ? (
-            <p className="text-xs text-check-in-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Last check-in {lastCheckIn}
             </p>
           ) : null}

@@ -2232,17 +2232,6 @@
   }
 }
 
-/* COL-28: the Check-in card's soft gradient, light and dark from the `check-in-*` stops. Only the
- * Check-in card on Home wears it. */
-@utility bg-check-in {
-  background-image: linear-gradient(
-    135deg,
-    var(--check-in-from) 0%,
-    var(--check-in-via) 58%,
-    var(--check-in-to) 100%
-  );
-}
-
 /* ---------------------------------------------------------------------------------------------
  * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
  *

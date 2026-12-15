@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71712
-      sha256: "8cee4b3630c0983a1f0647472c35acac7d9c4f1be9511cc69ac0baef763f2048"
+      bytes: 70200
+      sha256: "7eede196ad9fea6392d60e7b2a0138f423403e2c7b6d842211a95949789a1027"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36344
-      sha256: "3cf845a8c61f048bf6d9df45849b7cc1d594fea13d17f09661571d26d24e5bc1"
+      bytes: 35388
+      sha256: "13fecf7d1562363989c5e03e0453cd9b0767967d8192aebf4442cce8492d16c5"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -177,30 +177,6 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: a done or success check. The ink `primary` had before accents; no accent ever changes it."
-    check-in-border:
-      type: "color"
-      value: "oklch(0.53 0.21 293 / 0.18)"
-      description: "COL-28: the Check-in card's edge."
-    check-in-foreground:
-      type: "color"
-      value: "oklch(0.252 0.05 292.6)"
-      description: "COL-28: text on the Check-in gradient."
-    check-in-from:
-      type: "color"
-      value: "oklch(0.96 0.022 297.4)"
-      description: "COL-28 (ours): the first stop of the Check-in card's gradient (about #f3efff in light, #231d38 in dark). Read the gradient as `bg-check-in`, never a stop on its own; only the Check-in card on Home uses it."
-    check-in-muted-foreground:
-      type: "color"
-      value: "oklch(0.408 0.094 291.4)"
-      description: "COL-28: secondary text on the Check-in gradient."
-    check-in-to:
-      type: "color"
-      value: "oklch(0.843 0.084 295.2)"
-      description: "COL-28: the gradient's last stop."
-    check-in-via:
-      type: "color"
-      value: "oklch(0.906 0.049 295.6)"
-      description: "COL-28: the gradient's middle stop, at 58%."
     control-boundary:
       type: "color"
       value: "oklch(0.145 0 0 / 0.46)"
@@ -1079,24 +1055,6 @@ themes:
     check:
       type: "color"
       value: "oklch(0.922 0 0)"
-    check-in-border:
-      type: "color"
-      value: "oklch(0.7 0.15 293 / 0.26)"
-    check-in-foreground:
-      type: "color"
-      value: "oklch(1 0 0)"
-    check-in-from:
-      type: "color"
-      value: "oklch(0.252 0.05 292.6)"
-    check-in-muted-foreground:
-      type: "color"
-      value: "oklch(0.906 0.049 295.6)"
-    check-in-to:
-      type: "color"
-      value: "oklch(0.376 0.126 290.2)"
-    check-in-via:
-      type: "color"
-      value: "oklch(0.301 0.079 291.1)"
     control-boundary:
       type: "color"
       value: "oklch(0.985 0 0 / 0.37)"
@@ -2167,7 +2125,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
 - **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — no serif since R3 (2026-12-15):
-  the AI-written opening reads in body text (16/24), a thought a step up; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
+  the AI-written opening reads in body text (16/24), a thought a step up; the Check-in card is a tile on the normal surface tone with ink text, no gradient and no agent violet (R14, 2026-12-15); Your work is one
   list with one card open, so Your work shows one filled answer button at a time. The frame reads its own width (a container
   query): two columns with a right column that stays over 860px, one column below.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant

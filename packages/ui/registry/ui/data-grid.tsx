@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-7+KzdsBx9p/lQBmf3cbDyqmAZeX7kBFJaHLD9UPXQHA=
+// @vegastack data-grid@0.169.0 sha256-JWBlhL8Oc6clffm14LI2ibqFdJR5LdJOfWCn9Jn7PzA=
 
 "use client";
 
@@ -347,6 +347,12 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    * @default false
    */
   group?: boolean;
+  /**
+   * What a `group` column's group header shows for a value: a deal stage leads with its
+   * `StageDot` (R17). The header keeps the plain value as the group's id and accessible text.
+   * @default the value as text
+   */
+  groupLabel?: (value: string) => React.ReactNode;
   /**
    * Width in pixels. Declaring it switches the grid to the fixed layout.
    * @default 240 for the primary (first) column, 160 for the others
@@ -3756,7 +3762,12 @@ export function DataGrid<T>({
         const id = String(readValue(groupColumn, row.original) ?? "—");
         const bucket = map.get(id);
         if (bucket) bucket.rows.push(row);
-        else map.set(id, { id, label: id, rows: [row] });
+        else
+          map.set(id, {
+            id,
+            label: groupColumn.groupLabel?.(id) ?? id,
+            rows: [row],
+          });
       }
       sectionList = [...map.values()];
     }

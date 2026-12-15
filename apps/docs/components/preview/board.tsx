@@ -10,7 +10,8 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StageDot } from "@/components/ui/stage-dot";
-import { stageColor, type StageInput } from "@/lib/stage-color";
+import { stageColor } from "@/lib/stage-color";
+import { DEMO_PIPELINE } from "@/lib/demo-pipeline";
 
 /** Each status of this demo as its group and semantic key. */
 const STATUS_ICON = {
@@ -33,18 +34,9 @@ interface Deal {
   owner: string;
 }
 
-/** The deal pipeline: each lane header carries its stage's one colour (R17). */
-const PIPELINE: StageInput[] = [
-  { id: "qualified", name: "Qualified" },
-  { id: "proposal", name: "Proposal", hue: "purple" },
-  { id: "parked", name: "Parked" },
-  { id: "won", name: "Won", outcome: "won" },
-  { id: "lost", name: "Lost", outcome: "lost" },
-];
-
 /** A lane's stage dot, from `stageColor`. */
 const stageIcon = (id: string, name: string) => (
-  <StageDot hue={stageColor({ id, name }, { stages: PIPELINE }).hue} />
+  <StageDot hue={stageColor({ id, name }, { stages: DEMO_PIPELINE }).hue} />
 );
 
 const INITIAL: BoardColumn<Deal>[] = [

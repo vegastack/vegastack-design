@@ -1205,7 +1205,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-rpAFfzWUTI7Tx4F2vZxFmydTrdnAL0+rjo97XfSsWvo="
+        "integrity": "sha256-zNNp0v1n6e3bj8bDq5cjd+zHx2oEDUlyke3VJin879M="
       }
     },
     {
@@ -1918,7 +1918,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-7+KzdsBx9p/lQBmf3cbDyqmAZeX7kBFJaHLD9UPXQHA="
+        "integrity": "sha256-JWBlhL8Oc6clffm14LI2ibqFdJR5LdJOfWCn9Jn7PzA="
       }
     },
     {
@@ -26934,7 +26934,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-g0kXybieDc/AB0TyaNqZi6lYiXrDW/oSnnmgr++ZVVw="
+        "integrity": "sha256-xyKfuvgpGFRH+/cNj4A/G/DRMjN74C7YDQWtw253ybQ="
       }
     },
     {
