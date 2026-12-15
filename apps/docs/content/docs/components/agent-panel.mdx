@@ -56,7 +56,7 @@ empty state.
 
 An agent on a record is in one of **four states**, and nothing else: **Queued** (◷, muted: it waits
 its turn), **Working** (the bolt loader, `TextSpinner variant="working"`, in the text colour),
-**Needs you** (!, amber: it can't go on without someone, and its sentence says why) and **Done**
+**Needs you** (✋ in the body ink: it can't go on without someone, and its sentence says why) and **Done**
 (✓, the check ink). Where several agents share a record, `mostUrgentAgentState(states)` picks the
 one to show — Needs you, then Working, then Queued, then Done.
 
@@ -135,8 +135,8 @@ quick action. It opens unless it is Done. Stop sits on the header, so it stays i
 `AgentSlot` is the Delegate property's value on one line — the agent's name truncates, its state
 word never does — with the ghost "Delegate to an agent…" when empty and the muted reason when the
 viewer can't delegate. `AgentChip` is the same as a pill; `AgentStateBadge` the state as icon and
-word; `AgentStateRing` rings an avatar amber while it needs you, and no other state rings,
-and with `glyph` badges the "!" on the avatar's corner where no word sits beside it (a
+word; `AgentStateRing` rings an avatar in ink while it needs you, and no other state rings,
+and with `glyph` badges the ✋ on the avatar's corner where no word sits beside it (a
 grid's narrow name cell), so the state is never told by colour alone.
 The agent's card — its face, name, what it does, its Maintainers and Open agent — is `AgentCard`
 in [`person-hover-card`](/docs/components/person-hover-card#the-agent-card); put what this record knows about its work (its

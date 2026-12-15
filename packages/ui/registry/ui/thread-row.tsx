@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-A2IzqyzFxJT9abE1eMpNpTffxHG5X92+4xHO6useq58=
+// @vegastack thread-row@0.170.0 sha256-oYsaM1kHN5W8pPGM6nYBmzicEIRDgjX+64VGKPwYwzM=
 
 "use client";
 
@@ -221,12 +221,12 @@ function StatusSlot({
 }) {
   switch (status.kind) {
     case "needs-you":
-      // COL-25: a status hue is a glyph and words, never a fill.
+      // COL-25: the person's turn is a ✋ and words in the body ink, never amber.
       return (
         <span
           data-slot="thread-row-status"
           data-status="needs-you"
-          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-warning-text"
+          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-foreground"
         >
           <StatusGlyph status="needs-you" size={14} label={null} />
           Needs you
@@ -403,7 +403,9 @@ function ThreadRow({
             ) : null}
           </AppLink>
         </div>
-        <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+        {/* One text line high, like the status beside it: a taller faces stack hangs over the
+            line instead of pushing the summary below the status's baseline. */}
+        <div className="flex h-5 min-w-0 items-center gap-2 text-sm text-muted-foreground">
           {second ? (
             <span
               data-slot="thread-row-summary"

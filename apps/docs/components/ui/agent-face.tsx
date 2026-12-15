@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-+YFPR8FgcR+ISXz6Szg4y+HynOYiA+gStqS29U6tcF8=
+// @vegastack agent-face@0.166.1 sha256-vTGKEkxLLIF06H+EsVCVqmM6eE0JiEbPdX6yhMV3eiM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -764,12 +764,12 @@ function Shade({
           <radialGradient id={`${id}-w`}>
             <stop
               offset="0"
-              stopColor="color-mix(in oklab, var(--warning), var(--face-highlight) 45%)"
+              stopColor="var(--face-highlight)"
               stopOpacity={dark ? 0.24 : 0.45}
             />
             <stop
               offset="1"
-              stopColor="color-mix(in oklab, var(--warning), var(--face-highlight) 45%)"
+              stopColor="var(--face-highlight)"
               stopOpacity="0"
             />
           </radialGradient>
@@ -1241,7 +1241,7 @@ function Cue({
           strokeLinecap="round"
         >
           <path d={d} stroke={ring} strokeWidth={n2(R * 0.085 + hw * 1.2)} />
-          <path d={d} stroke="var(--warning)" strokeWidth={n2(R * 0.085)} />
+          <path d={d} stroke="var(--foreground)" strokeWidth={n2(R * 0.085)} />
         </g>
       );
     }
@@ -1383,7 +1383,7 @@ function Badge({
   const y = 100 - r - 3;
   const fill =
     state === "needs-you"
-      ? "var(--warning)"
+      ? "var(--foreground)"
       : state === "replied"
         ? "var(--unread)"
         : "var(--destructive)";
@@ -1394,7 +1394,7 @@ function Badge({
           cx={n2(x)}
           cy={n2(y)}
           r={n2(r)}
-          fill="var(--warning)"
+          fill="var(--foreground)"
           opacity={0}
           className="motion-face-ping"
           style={{ transformOrigin: `${n2(x)}px ${n2(y)}px` }}
@@ -1776,7 +1776,7 @@ function Mini({
  * **Pebble**, a soft character with eyes, a mouth and a cue beside its head; below 40px it is the
  * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder,
  * and a badge for the states that need a person. The face shows nine states (`FaceState`): motion means busy, the cue's
- * colour says who acts next (the agent's colour: it's busy; amber: you; blue: something new;
+ * colour says who acts next (the agent's colour: it's busy; ink: you — COL-25 amended, never amber; blue: something new;
  * red: it's stuck; grey: not running), and grey means it can't act.
  *
  * Server-safe and CSS only: every animation is a `motion-face-*` utility that starts and ends on

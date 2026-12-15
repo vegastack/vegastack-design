@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-SHRaXXWj98WFMEskG0/U67z6mKYcNEGPg1HPKVZ4wpg=
+// @vegastack activity-feed@0.166.1 sha256-8CiHGV7LA/fCfVPETvq3vh/m+8lAe67JJcklWtyPJVA=
 
 "use client";
 
@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  CircleAlert,
   CircleCheck,
   CirclePlay,
   CirclePlus,
@@ -27,6 +26,7 @@ import {
   CornerDownRight,
   Flag,
   FolderInput,
+  Hand,
   HardHat,
   Link2,
   ListTodo,
@@ -635,7 +635,8 @@ const KIND_ICONS: Record<
   "agent-queued": Clock,
   // Started, not spinning: a history line never stops loading.
   "agent-working": CirclePlay,
-  "agent-needs-you": CircleAlert,
+  // ✋ the person's turn, in the body ink (COL-25 amended 2026-12-15).
+  "agent-needs-you": Hand,
   "agent-done": CircleCheck,
   "agent-failed": CircleX,
   "agent-step": CornerDownRight,
@@ -660,7 +661,7 @@ const KIND_TONES: Partial<Record<ActivityKind, string>> = {
   requested: "text-warning-text",
   delegated: "text-tag-purple-text",
   "agent-working": "text-info-text",
-  "agent-needs-you": "text-warning-text",
+  "agent-needs-you": "text-foreground",
   "agent-done": "text-check",
   "agent-failed": "text-muted-foreground",
 };

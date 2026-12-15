@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.166.1 sha256-scv+kiNfjVoHDTlFl6E2M8Vucr5p3ngLdZdJqyJEnQk=
+// @vegastack status-glyph@0.166.1 sha256-yvu06tNjDwfOKbwMSWXG0nP3B+fzm8zfhz99EKG7mkY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -7,7 +7,7 @@ import {
   CircleDashed,
   CircleSlash,
   Contrast,
-  TriangleAlert,
+  Hand,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -23,7 +23,8 @@ const GLYPH: Record<ChatStatus, LucideIcon> = {
   done: Check,
   skipped: CircleSlash,
   failed: X,
-  "needs-you": TriangleAlert,
+  // ✋ the person's turn: not an error, so not ⚠ (COL-25 amended 2026-12-15).
+  "needs-you": Hand,
 };
 
 // COL-25: checks are `check` ink, never green; status hues are a glyph, never a fill.
@@ -33,7 +34,7 @@ const INK: Record<ChatStatus, string> = {
   done: "text-check",
   skipped: "text-muted-foreground",
   failed: "text-muted-foreground",
-  "needs-you": "text-warning-text",
+  "needs-you": "text-foreground",
 };
 
 const LABEL: Record<ChatStatus, string> = {
@@ -65,7 +66,7 @@ export interface StatusGlyphProps extends Omit<
 /**
  * One glyph per state, the same everywhere in agent UI (COL-25): ✓ done in the check ink, ◌ not
  * started and ⊘ skipped muted, ◐ running in the blue accent and still, ✗ failed muted (always with
- * words beside it), ⚠ needs you in the warning ink. Lucide outline at stroke 1.5.
+ * words beside it), ✋ needs you in the body ink (the person's turn, not an error). Lucide outline at stroke 1.5.
  *
  * @example
  * <StatusGlyph status="done" />
