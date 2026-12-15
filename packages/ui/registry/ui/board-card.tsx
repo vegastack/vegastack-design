@@ -1,4 +1,4 @@
-// @vegastack board-card@0.166.1 sha256-DpBbIe4cB6B5tEgnDurHBEcKzcYE5eUAI8lfrHuJb7I=
+// @vegastack board-card@0.166.1 sha256-VNOHYtJr1LvULLjaXOJ2HmgoJsbqnRBOf1WAZOzqRfA=
 
 "use client";
 
@@ -465,33 +465,44 @@ export function BoardCard({
               className="flex min-w-0 flex-wrap items-center gap-1.5"
             >
               {renderField ? (
-                <>
-                  {editableField(
-                    renderField,
-                    "assignee",
-                    assignee ? (
-                      <>
-                        <PersonAvatar person={assignee} />
-                        <span className="sr-only">{assignee.name}</span>
-                      </>
-                    ) : (
-                      <UserRound aria-hidden />
-                    ),
-                    !assignee,
-                  )}
-                  {editableField(
-                    renderField,
-                    "due",
-                    dueBadge ?? <CalendarDays aria-hidden />,
-                    !dueBadge,
-                  )}
-                  {editableField(
-                    renderField,
-                    "priority",
-                    priorityBadge ?? <Flag aria-hidden />,
-                    !priorityBadge,
-                  )}
-                </>
+                // Set fields first, empty ones after: an empty field waits unseen until hover,
+                // and leading the row it left a blank gap before the first chip (C2).
+                (
+                  [
+                    {
+                      field: "assignee",
+                      empty: !assignee,
+                      face: assignee ? (
+                        <>
+                          <PersonAvatar person={assignee} />
+                          <span className="sr-only">{assignee.name}</span>
+                        </>
+                      ) : (
+                        <UserRound aria-hidden />
+                      ),
+                    },
+                    {
+                      field: "due",
+                      empty: !dueBadge,
+                      face: dueBadge ?? <CalendarDays aria-hidden />,
+                    },
+                    {
+                      field: "priority",
+                      empty: !priorityBadge,
+                      face: priorityBadge ?? <Flag aria-hidden />,
+                    },
+                  ] satisfies {
+                    field: BoardCardField;
+                    empty: boolean;
+                    face: React.ReactNode;
+                  }[]
+                )
+                  .sort((x, y) => Number(x.empty) - Number(y.empty))
+                  .map(({ field, face, empty }) => (
+                    <React.Fragment key={field}>
+                      {editableField(renderField, field, face, empty)}
+                    </React.Fragment>
+                  ))
               ) : (
                 <>
                   {assignee ? (

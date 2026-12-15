@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.166.1 sha256-K2nLoeJGICpZehiuwo9BdxbIscIzNJhTfCX8WaRj85Q=
+// @vegastack ask-card@0.166.1 sha256-d2+gu3+I3kyPanoW8XN9HUPUVRswjMXZ1Yr6Fhjo00Y=
 
 "use client";
 
@@ -223,7 +223,7 @@ function choiceLook(kind: AskChoice["kind"]): {
   if (kind === "once")
     return {
       variant: "secondary",
-      className: "bg-foreground/8 hover:bg-foreground/12",
+      className: "bg-foreground/10 hover:bg-foreground/14",
     };
   if (kind === "never")
     return { variant: "outline", className: "text-destructive-text" };
@@ -666,22 +666,27 @@ function ActionTitle({
   toolClass: ToolClass;
 }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+    // One line of text: the class rides after the title's last word, joined by a no-break space
+    // and kept whole, so it reads as the title's qualifier and a wrapped line never starts with
+    // its dot (C2).
+    <p className="min-w-0 text-pretty wrap-anywhere">
       <span
         id={id}
         data-slot="ask-card-title"
-        className="min-w-0 font-medium wrap-anywhere text-foreground"
+        className="font-medium text-foreground"
       >
         {title}
       </span>
+      {"\u00a0"}
       <span
         data-slot="ask-card-class"
         data-class={toolClass}
-        className="shrink-0 text-xs text-muted-foreground"
+        className="text-xs whitespace-nowrap text-muted-foreground"
       >
+        <span aria-hidden>· </span>
         {CLASS_LABEL[toolClass]}
       </span>
-    </div>
+    </p>
   );
 }
 

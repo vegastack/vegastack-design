@@ -59,8 +59,8 @@ export function buttonCursor(): ReactNode {
 
 export function buttonSize(): ReactNode {
   return (
-    <Wrapper className="flex-col items-start sm:flex-row sm:gap-8">
-      <div className="flex items-start gap-2">
+    <Wrapper className="flex-col items-start sm:flex-row sm:items-center sm:gap-8">
+      <div className="flex items-center gap-2">
         <Button size="xs" variant="outline">
           Extra Small
         </Button>
@@ -68,7 +68,7 @@ export function buttonSize(): ReactNode {
           <ArrowUpRightIcon />
         </Button>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-center gap-2">
         <Button size="sm" variant="outline">
           Small
         </Button>
@@ -76,13 +76,13 @@ export function buttonSize(): ReactNode {
           <ArrowUpRightIcon />
         </Button>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-center gap-2">
         <Button variant="outline">Default</Button>
         <Button size="icon" aria-label="Submit" variant="outline">
           <ArrowUpRightIcon />
         </Button>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-center gap-2">
         <Button variant="outline" size="lg">
           Large
         </Button>

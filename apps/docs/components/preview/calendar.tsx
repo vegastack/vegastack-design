@@ -199,6 +199,9 @@ export function calendarPresets(): ReactNode {
             onMonthChange={setMonth}
             selected={date}
             onSelect={setDate}
+            // Cells wide enough that the grid, not the presets, sets the card's width: no
+            // empty strip beside the month (C21).
+            className="[--cell-size:--spacing(9)]"
           />
         </CardContent>
         <CardFooter className="flex flex-wrap gap-2 border-t bg-card pt-3">

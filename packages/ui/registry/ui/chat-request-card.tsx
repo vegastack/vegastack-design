@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.166.1 sha256-fTsuJnhODWIW/VrjJkZBOAgs+3N75gOvpWavwTSxafg=
+// @vegastack chat-request-card@0.166.1 sha256-M2Uu4peQNbgxEP9uo3Dqdy7Tq5wi0tCp4o8ql5dpla4=
 
 "use client";
 
@@ -406,6 +406,16 @@ function useAnswer(onAnswer: Answer) {
 const FAILED = "Couldn't send your answer. Try again.";
 const SETTLE = "animate-in fade-in-0 duration-state ease-enter";
 
+/** A card title that asks for the person: the still ✋ in the body ink before the words (COL-25). */
+function NeedsYouTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1">
+      <StatusGlyph status="needs-you" label={null} />
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}
+
 /** Props accepted by `RequestLine`. */
 export interface RequestLineProps extends Omit<
   React.ComponentProps<"div">,
@@ -438,7 +448,15 @@ function settledWords(data: RequestData): {
     return { status: "skipped", words: `Never allowed · ${data.title}` };
   if (choiceId?.startsWith("always:")) {
     const choice = data.offer.choices.find((c) => c.id === choiceId);
-    const scope = choice && "scope" in choice ? ` ${choice.scope.label}` : "";
+    // The scope is said once (C22): a title that already names it ("Email sm@vegastack.com")
+    // reads "Always allowed · Email sm@vegastack.com"; a scope the title doesn't name stays.
+    const scope =
+      choice &&
+      "scope" in choice &&
+      choice.scope.label &&
+      !(choice.scope.value && data.title.includes(choice.scope.value))
+        ? ` ${choice.scope.label}`
+        : "";
     return { status: "done", words: `Always allowed${scope} · ${data.title}` };
   }
   return { status: "done", words: `Allowed once · ${data.title}` };
@@ -590,7 +608,7 @@ function OpenRequestCard({
       {...props}
     >
       <ChatCard
-        title={`${agent.name} needs your OK`}
+        title={<NeedsYouTitle>{`${agent.name} needs your OK`}</NeedsYouTitle>}
         actions={
           <RequestChoices
             choices={data.offer.choices}
@@ -711,9 +729,11 @@ function RequestBundleCard({
       {open.length > 0 ? (
         <ChatCard
           title={
-            open.length === 1
-              ? `${agent.name} needs your OK`
-              : `${agent.name} needs ${open.length} answers`
+            <NeedsYouTitle>
+              {open.length === 1
+                ? `${agent.name} needs your OK`
+                : `${agent.name} needs ${open.length} answers`}
+            </NeedsYouTitle>
           }
           footnote={all.failed ? FAILED : undefined}
           actions={

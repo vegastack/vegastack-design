@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Asterisk,
   AtSign,
   Clock,
   FolderOpen,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/chat-composer` (dogfoods the registry) → auto-scanned.
+import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
 import {
   ChatComposer,
@@ -230,7 +230,7 @@ function Agent({ name = "William" }: { name?: string }): ReactNode {
     <ChatMenu
       trigger={
         <ChatComposerAgent
-          media={<Asterisk className="text-primary-text" />}
+          media={<AgentFace name={name} size={20} label="" />}
           description="Chief of staff"
         >
           {name}
@@ -791,7 +791,10 @@ export function chatComposerMicStates(): ReactNode {
         {states.map(({ caption, state, level, disabled }, index) => (
           <div key={index} className="flex flex-col gap-1.5">
             <p className="text-xs text-muted-foreground">{caption}</p>
+            {/* Awake, so the idle, connecting and turned-off mics show too (at rest only a
+                listening one stays in reach). */}
             <Composer
+              rest={false}
               placeholder="Ask William anything…"
               agent={false}
               mic={

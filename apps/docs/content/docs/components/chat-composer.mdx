@@ -45,7 +45,10 @@ import {
   <ChatComposerActions>
     <ChatComposerActionsStart>
       <ChatComposerAddButton menu={addItems} />
-      <ChatComposerAgent media={<Asterisk />} description="Chief of staff">
+      <ChatComposerAgent
+        media={<AgentFace name="William" size={20} label="" />}
+        description="Chief of staff"
+      >
         William
       </ChatComposerAgent>
       {plan ? (

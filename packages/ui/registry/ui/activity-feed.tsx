@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-ZCjyXji70vB3S+Vy3K06wiGBwvziVNawSmiCkQNJJXs=
+// @vegastack activity-feed@0.166.1 sha256-Doo7A2JnzNPtyOg+bc8pHnKBXg7NU3yvP6Y01QAm6WU=
 
 "use client";
 
@@ -51,7 +51,7 @@ import {
   type Person,
 } from "@/components/ui/person-avatar";
 import { PersonName } from "@/components/ui/person-hover-card";
-import { RelativeTime } from "@/components/ui/relative-time";
+import { DateTime, RelativeTime } from "@/components/ui/relative-time";
 import {
   Select,
   SelectContent,
@@ -107,7 +107,7 @@ export interface ActivityFeedProps extends Omit<
 > {
   /** The heading (an `h2`). @default "Activity" */
   title?: string;
-  /** The number of comments, after the heading through `countLabel`; hidden at zero. @default undefined */
+  /** The number of comments, after the heading through `countLabel`; hidden at zero and while the filter shows only activity. @default undefined */
   count?: number;
   /**
    * The count's words, so the number says what it counts ("Activity · 2 comments").
@@ -436,7 +436,9 @@ export function ActivityFeed({
         >
           {title}
           {/* A space keeps the name "Activity 3 comments", not "Activity3 comments". */}{" "}
-          {count ? (
+          {/* The count says what the list shows: with only changes shown, a comment count
+              described nothing on screen (C15). */}
+          {count && filter !== "activity" ? (
             <span
               data-slot="activity-feed-count"
               className="font-normal whitespace-nowrap text-muted-foreground tabular-nums"
@@ -733,6 +735,11 @@ export interface ActivityEventProps {
   date: Date | string | number;
   /** Pin the clock (docs, tests). @default undefined */
   now?: number;
+  /**
+   * How the time reads: `relative` ("2h", "Yesterday") or `clock` ("4:12 PM") for an event under
+   * a day divider that already names its day, so the day isn't said twice. @default "relative"
+   */
+  time?: "relative" | "clock";
   /** Classes for the row. @default undefined */
   className?: string;
 }
@@ -754,6 +761,7 @@ export function ActivityEvent({
   children,
   date,
   now,
+  time = "relative",
   className,
 }: ActivityEventProps) {
   // An agent is its actor's `kind`.
@@ -784,7 +792,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-muted-foreground">
+      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-pretty text-muted-foreground">
         {who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (
@@ -805,11 +813,20 @@ export function ActivityEvent({
         <span className="whitespace-nowrap">
           <span aria-hidden>·</span>{" "}
           {/* Its 24px target overhangs the 20px line (-my-0.5) instead of opening the line. */}
-          <RelativeTime
-            date={date}
-            now={now}
-            className="-my-0.5 justify-start"
-          />
+          {time === "clock" ? (
+            <DateTime
+              date={date}
+              variant="time"
+              options={now !== undefined ? { now } : undefined}
+              className="-my-0.5 justify-start"
+            />
+          ) : (
+            <RelativeTime
+              date={date}
+              now={now}
+              className="-my-0.5 justify-start"
+            />
+          )}
         </span>
       </p>
     </div>
@@ -950,6 +967,7 @@ export function ActivityEventGroup({
       actor: first.actor,
       date: latest.date,
       now: latest.now ?? first.now,
+      time: latest.time ?? first.time,
     };
     if (folds) {
       const summary = summarizeRun?.(combined) ?? changesLabel(combined.length);
@@ -973,7 +991,8 @@ export function ActivityEventGroup({
                 aria-controls={listId}
                 data-slot="activity-run-toggle"
                 onClick={() => setOpen((o) => !o)}
-                className="-my-1 -ms-1 h-auto min-h-6 gap-0.5 px-1 py-0.5 text-xs font-normal whitespace-normal text-muted-foreground hover:text-foreground"
+                // Its padding overhangs both ends, so "made 3 changes ⌄ · 10m" keeps the line's own spacing (C6).
+                className="-my-1 -ms-1 -me-1 h-auto min-h-6 gap-0.5 px-1 py-0.5 text-xs font-normal whitespace-normal text-muted-foreground hover:text-foreground"
               >
                 {summary}
                 <ChevronDown

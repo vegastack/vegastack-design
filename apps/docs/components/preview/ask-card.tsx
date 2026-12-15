@@ -29,8 +29,9 @@ const CHOICES: AskChoice[] = [
   { id: "decline", label: "Decline", kind: "decline", needsNote: true },
 ];
 
+// The title names the act, the facts name who and what: the address says once (C22).
 const SEND = {
-  title: "Email sm@vegastack.com",
+  title: "Email the weekly summary",
   toolClass: "delete_send" as const,
   facts: [
     { label: "To", value: "sm@vegastack.com" },
@@ -335,8 +336,16 @@ export function askCardNarrow(): ReactNode {
         agent={agent}
         action={{
           ...SEND,
-          title:
-            "Email sm@vegastack.com, ravi@acme.com and the supplier list about the revised delivery dates",
+          title: "Email the supplier list about the revised delivery dates",
+          facts: [
+            {
+              label: "To",
+              value: "sm@vegastack.com, ravi@acme.com and 14 suppliers",
+            },
+            { label: "Subject", value: "Revised delivery dates" },
+          ],
+          preview:
+            "Hi all,\n\nThe March order now ships on the 18th, a week later than planned.\n\nDonna",
         }}
         state="pending"
         choices={ALWAYS_MANY}

@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-n3VcgECHWa+GViE/8MCXhN0s84BfOZV8OPlAtKbU/dM=
+// @vegastack agent-panel@0.166.1 sha256-ZR6RyY6EX3g2DU8suTey9l4lqUbC8/N5M4XC73uLiXQ=
 
 "use client";
 
@@ -1727,6 +1727,8 @@ function RunTime({
       date={at}
       variant={sameDay ? "time" : "date"}
       focusable={false}
+      // Its 24px tooltip box overhangs the 16px line instead of opening it (and being clipped).
+      className="-my-1"
       options={nowMs !== undefined ? { now: nowMs } : undefined}
     />
   );
@@ -1749,7 +1751,7 @@ function RunFacts({
   children: React.ReactNode;
 }) {
   return (
-    <span className="flex h-5 min-w-0 grow basis-0 flex-wrap items-baseline gap-x-1 overflow-hidden text-muted-foreground">
+    <span className="flex h-4 min-w-0 grow basis-0 flex-wrap items-baseline gap-x-1 overflow-hidden text-muted-foreground">
       {/* The lead, the count and what changed hold the first line: what changed is cut short
           (never the count); the time, with its dot, drops out whole before it is. */}
       <span className="flex max-w-full min-w-0 items-baseline gap-x-1">
@@ -1806,9 +1808,9 @@ function RunRow({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   return (
     <li
       data-slot="agent-panel-run"
-      className="flex min-w-0 items-center justify-between gap-x-2 text-sm"
+      className="flex min-w-0 items-center justify-between gap-x-2 text-xs"
     >
-      {/* One line, the buttons always whole: the count never truncates; the time, with its dot,
+      {/* One line in the 12px of its View and Undo, the buttons always whole: the count never truncates; the time, with its dot,
           drops out whole (it wraps onto the clipped second line) before anything is cut. */}
       <RunFacts count={labels.run(run.changeCount)} summary={run.summary}>
         <RunTime at={run.at} nowMs={p.nowMs} />
@@ -1858,7 +1860,7 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   return (
     <div
       data-slot="agent-panel-runs-line"
-      className="flex min-w-0 items-center justify-between gap-x-2 text-sm"
+      className="flex min-w-0 items-center justify-between gap-x-2 text-xs"
     >
       <RunFacts
         lead={labels.history}
@@ -1870,7 +1872,7 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
           now={p.nowMs}
           focusable={false}
           aria-live="off"
-          className="tabular-nums"
+          className="-my-1 tabular-nums"
         />
       </RunFacts>
       <span className="-me-2 flex shrink-0 items-center">
@@ -1974,26 +1976,31 @@ function SectionSummary({ p }: { p: ResolvedProps }) {
     state === "working" || needKind(p) === "question"
       ? (stateSentence(p)?.text ?? null)
       : null;
+  // A row on the label's baseline: the state word and its facts ("· 4 min") stay whole, and only
+  // the detail is cut short at a phone's width (C16). The state's text is the row's baseline, so
+  // its glyph centres on it and the word sits on the "Agent" beside it (C31).
   return (
     <span
       data-slot="agent-panel-summary"
-      className="min-w-0 flex-1 truncate text-start font-normal text-muted-foreground"
+      className="flex min-w-0 flex-1 items-baseline text-start font-normal whitespace-nowrap text-muted-foreground"
     >
       <span
         className={cn(
-          "inline-flex items-center gap-1 align-[-0.125em] font-medium",
+          "inline-flex shrink-0 items-center gap-1 font-medium",
           STATE_TEXT[state],
         )}
       >
         <AgentStateIcon state={state} />
-        {stateTitle(p)}
+        <span className="self-baseline">{stateTitle(p)}</span>
       </span>
-      <StateFacts p={p} />
+      <span className="shrink-0 whitespace-pre">
+        <StateFacts p={p} />
+      </span>
       {detail ? (
-        <>
+        <span className="min-w-0 truncate whitespace-pre">
           <Dot />
           {detail}
-        </>
+        </span>
       ) : null}
     </span>
   );

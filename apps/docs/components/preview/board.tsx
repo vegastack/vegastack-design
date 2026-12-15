@@ -4,10 +4,9 @@ import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/board` (dogfoods the registry) → auto-scanned.
 import { Board, type BoardColumn } from "@/components/ui/board";
-import { BoardCard, BoardCardChip } from "@/components/ui/board-card";
+import { BoardCard } from "@/components/ui/board-card";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { StatusIcon } from "@/components/ui/status-icon";
-import { CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StageDot } from "@/components/ui/stage-dot";
 import { stageColor } from "@/lib/stage-color";
@@ -142,6 +141,9 @@ export function boardGated(): ReactNode {
         columns={columns}
         getItemId={(deal) => deal.id}
         renderCard={dealCard}
+        // An empty lane offers the next step, not only "Nothing here" (R4).
+        onAdd={() => {}}
+        addLabel="Add deal"
         onMove={() =>
           new Promise<void>((_, reject) =>
             setTimeout(() => reject(new Error("stage gate")), 800),
@@ -705,13 +707,9 @@ export function boardHeaderAdd(): ReactNode {
                 person={{ name: OWNERS[task.owner] ?? task.owner }}
               />
             }
-            chips={
-              <BoardCardChip>
-                <CalendarDays />
-                {task.due < 0 ? "Overdue" : `In ${task.due}d`}
-              </BoardCardChip>
-            }
-            footnote="Created 9 Oct"
+            // The system's due words ("Due today", "Overdue 2d"), never a hand-made "In 0d"; no
+            // footnote, so no line repeats on every card (C22).
+            due={new Date(Date.now() + task.due * DAY)}
           />
         )}
         onMove={({ id, to }) =>
