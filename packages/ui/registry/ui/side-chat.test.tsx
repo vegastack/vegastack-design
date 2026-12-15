@@ -223,12 +223,11 @@ test("a message's content draws under its text; a wide card stays inside a 320px
     expect(content.getBoundingClientRect().right).toBeLessThanOrEqual(
       panel.getBoundingClientRect().right,
     );
-  // An agent reply with no text draws no empty Markdown, only its card and Add to thread.
+  // An agent reply with no text draws no empty Markdown, only its card: no words, no Add to thread.
   const reply = panel.querySelector('[data-slot="side-chat-reply"]')!;
   expect(reply.querySelector('[data-slot="markdown-view"]')).toBeNull();
-  await expect
-    .element(screen.getByRole("button", { name: "Add to thread" }))
-    .toBeInTheDocument();
+  expect(reply.querySelector('button[aria-label="Add to thread"]')).toBeNull();
+  expect(reply.querySelector('[data-slot="side-chat-reply-menu"]')).toBeNull();
   await expect.element(screen.getByText("Draft the reply")).toBeVisible();
   await expect.element(screen.getByTestId("user-file")).toBeVisible();
   await expectNoA11yViolations(screen.container);

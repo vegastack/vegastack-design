@@ -9,6 +9,37 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.173.2] — December 15, 2026
+
+<!-- assembled from 1 changeset: 13fec6336b41 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.173.1 → 0.173.2.
+
+### 🐛 Fixed
+
+- `OptionListEditor` page rows: under 28rem an option's `note` and usage move under its name, so a tag such as "Default on create" never squeezes the name out on a phone (`StatusGroupEditor` at 390).
+  [`f371bb2`](https://github.com/VegaStack/vegastack-design/commit/f371bb2)
+
+## [0.173.1] — December 15, 2026
+
+<!-- assembled from 2 changesets: 6d03b1797dd8 -->
+
+### 🔧 Changed components
+
+- `InteractionSummary` and `InteractionTiles`: Next activity's `title` takes a node, so a host can link the activity (a task's peek).
+  [`c595866`](https://github.com/VegaStack/vegastack-design/commit/c595866)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.173.0 → 0.173.1.
+
+### 🐛 Fixed
+
+- `SideChat`: an agent reply with no words (only its `content`, a card or a file) has no Add to thread, which passes a reply's words.
+  [`a6ca84b`](https://github.com/VegaStack/vegastack-design/commit/a6ca84b)
+
 ## [0.173.0] — December 15, 2026
 
 <!-- assembled from 1 changeset: 29e14232435b -->

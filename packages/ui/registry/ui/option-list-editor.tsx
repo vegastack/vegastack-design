@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.173.0 sha256-BWArrDlv2wJZU6k/B2rNIXPE9GXwwSNE5pEu4xwcWY0=
+// @vegastack option-list-editor@0.173.2 sha256-jnW9jEGDCjfeOu/Enb/BCuykKzkaQ3oZpJ0GtjyKNaw=
 
 "use client";
 
@@ -489,21 +489,46 @@ export function OptionListEditor({
     );
   };
 
-  const usageOf = (option: OptionListOption) =>
+  /** The row's usage; on a page row under 28rem it moves under the name with the note. */
+  const usageOf = (
+    option: OptionListOption,
+    place: "inline" | "below" = "inline",
+  ) =>
     option.usage == null ? null : (
       <span
         data-slot="option-list-editor-usage"
-        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+        className={cn(
+          "text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+          place === "inline" ? "shrink-0" : "min-w-0 truncate",
+          page &&
+            (place === "inline"
+              ? "hidden @md/option-list-editor:block"
+              : "@md/option-list-editor:hidden"),
+        )}
       >
         {option.usage}
       </span>
     );
 
-  const noteOf = (option: OptionListOption) =>
+  /**
+   * The row's tag. On a page row it sits before the usage while the editor is 28rem or wider, and
+   * under the name when narrower (a phone), so the name always keeps its room.
+   */
+  const noteOf = (
+    option: OptionListOption,
+    place: "inline" | "below" = "inline",
+  ) =>
     option.note == null ? null : (
       <span
         data-slot="option-list-editor-note"
-        className="min-w-0 max-w-2/5 shrink truncate text-xs whitespace-nowrap text-muted-foreground"
+        className={cn(
+          "min-w-0 truncate text-xs whitespace-nowrap text-muted-foreground",
+          place === "inline" && "max-w-2/5 shrink",
+          page &&
+            (place === "inline"
+              ? "hidden @md/option-list-editor:block"
+              : "@md/option-list-editor:hidden"),
+        )}
       >
         {option.note}
       </span>
@@ -727,7 +752,7 @@ export function OptionListEditor({
     return (
       <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
         {colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {editing ? (
             nameField(option, index)
           ) : (
@@ -741,6 +766,13 @@ export function OptionListEditor({
               {option.label}
             </span>
           )}
+          {option.note != null || option.usage != null ? (
+            // Under 28rem the tag and the usage are the name's second line.
+            <span className="flex min-w-0 gap-1.5 @md/option-list-editor:hidden">
+              {noteOf(option, "below")}
+              {usageOf(option, "below")}
+            </span>
+          ) : null}
           {errorOf(option)}
         </div>
         {badgeOf(option)}
@@ -879,7 +911,13 @@ export function OptionListEditor({
       data-variant={variant}
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
-      className={cn("flex flex-col gap-2", inMenu && "w-70", className)}
+      className={cn(
+        "flex flex-col gap-2",
+        // Page rows lay out by the editor's own width (a phone's card, a split pane).
+        page && "@container/option-list-editor",
+        inMenu && "w-70",
+        className,
+      )}
     >
       {body}
       {showFooter ? (
