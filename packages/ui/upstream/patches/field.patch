@@ -48,7 +48,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..0c983aa 100644
+index 8bb6199..a7b3c0a 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,11 +1,46 @@
@@ -210,7 +210,7 @@ index 8bb6199..0c983aa 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +134,232 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +134,234 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -273,14 +273,16 @@ index 8bb6199..0c983aa 100644
 +/**
 + * The trailing action of a `FieldHeader` — a small button or link that acts on the whole field.
 + * Its negative block margin lets a `size="sm"` button sit on the label row without making the
-+ * row taller than the label.
++ * row taller than the label. It centres on that row rather than sharing the label's baseline: a
++ * button that leads with an icon takes its baseline from the icon's bottom edge, which lifted
++ * "+ Add more" 2.5px above the label.
 + */
 +function FieldAction({ className, ...props }: React.ComponentProps<"div">) {
 +  return (
 +    <div
 +      data-slot="field-action"
 +      className={cn(
-+        "-my-1 ms-auto flex shrink-0 items-center gap-2",
++        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center",
 +        className,
        )}
        {...props}
@@ -457,7 +459,7 @@ index 8bb6199..0c983aa 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +367,7 @@ function FieldSeparator({
+@@ -148,7 +369,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -466,7 +468,7 @@ index 8bb6199..0c983aa 100644
  }) {
    return (
      <div
-@@ -156,7 +375,7 @@ function FieldSeparator({
+@@ -156,7 +377,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -475,7 +477,7 @@ index 8bb6199..0c983aa 100644
        )}
        {...props}
      >
-@@ -170,7 +389,7 @@ function FieldSeparator({
+@@ -170,7 +391,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -484,7 +486,7 @@ index 8bb6199..0c983aa 100644
  }
  
  function FieldError({
-@@ -179,49 +398,54 @@ function FieldError({
+@@ -179,49 +400,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -554,7 +556,7 @@ index 8bb6199..0c983aa 100644
  }
  
  export {
-@@ -235,4 +459,9 @@ export {
+@@ -235,4 +461,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

@@ -195,7 +195,7 @@ export function uploadCard(): ReactNode {
 export function fileCardRow(): ReactNode {
   return (
     <Wrapper className="items-start">
-      <div className="w-80 border-s bg-background px-4 py-3">
+      <div className="w-80 rounded-card border bg-background px-4 py-3">
         <AttachmentPreview>
           <ul role="list" className="-mx-2 flex min-w-0 flex-col gap-0.5">
             <FileCard

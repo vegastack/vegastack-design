@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-nbnmj1cjAEuoUcIws/DcaDbfcyM3z2R5V/lRndCn+Sc=
+// @vegastack editable-cell@0.166.1 sha256-YdJG9XmitR0775wM0gRayDjG18z1h46KvA9h2QIx75o=
 
 "use client";
 
@@ -539,6 +539,12 @@ interface InlineTextEditorProps {
  * tint (FOC-13). No focus ring or outline.
  */
 const boxClasses = "rounded-item px-2.5 py-1.5";
+/**
+ * `flush` for the `select` and `date` editors: their ghost trigger starts one padding-width and its
+ * 1px border before its slot, so the value's text starts on the label above it, as the text box's does.
+ */
+const FLUSH_TRIGGER =
+  "-ms-[calc(var(--spacing)*2.5+1px)] max-w-[calc(100%+var(--spacing)*2.5+1px)]";
 /** The `heading` box: no padding, so a title is edited exactly where it is rendered. */
 const bareBoxClasses = "rounded-item";
 
@@ -1199,6 +1205,7 @@ export function EditableCell({
             INLINE_EDIT_TINT,
             variant === "cell" ? "w-full" : "w-fit",
             "min-w-0",
+            flush && FLUSH_TRIGGER,
           )}
         >
           <SelectValue placeholder={editor.placeholder}>
@@ -1242,6 +1249,7 @@ export function EditableCell({
           variant === "cell" && !editor.clearable ? "w-full" : "w-fit",
           // Shrinks so a slow save's spinner fits beside a full-width trigger.
           "min-w-0 shrink",
+          flush && FLUSH_TRIGGER,
         )}
       />
     );

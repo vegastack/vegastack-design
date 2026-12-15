@@ -48,6 +48,7 @@ export function editableCell(): ReactNode {
           Account name
         </span>
         <EditableCell
+          flush
           value={name}
           label="Account name"
           onSave={async (next) => {
@@ -73,6 +74,7 @@ export function editableCellConflict(): ReactNode {
           Deal amount (the server always rejects)
         </span>
         <EditableCell
+          flush
           value={amount}
           label="Deal amount"
           onSave={() => fakeSave(true, 600)}
@@ -93,6 +95,7 @@ export function editableCellSelect(): ReactNode {
       <div className="mx-auto flex w-full max-w-sm flex-col gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">Stage</span>
         <EditableCell
+          flush
           value={stage}
           label="Stage"
           editor={{
@@ -224,6 +227,7 @@ export function editableCellTable(): ReactNode {
     return (
       <EditableCell
         variant="cell"
+        flush
         value={row[key]}
         label={key === "name" ? "Deal" : "Amount"}
         editing={active === cellId}
@@ -260,7 +264,9 @@ export function editableCellTable(): ReactNode {
             <TableRow key={row.id}>
               <TableCell>{cell(row, "name")}</TableCell>
               <TableCell>{row.owner}</TableCell>
-              <TableCell>{cell(row, "amount")}</TableCell>
+              <TableCell className="tabular-nums">
+                {cell(row, "amount")}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -279,6 +285,7 @@ export function editableCellMultiline(): ReactNode {
       <div className="mx-auto flex w-full max-w-sm flex-col gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">Notes</span>
         <EditableCell
+          flush
           multiline
           value={notes}
           label="Notes"
@@ -303,6 +310,7 @@ export function editableCellRequired(): ReactNode {
           Company (required)
         </span>
         <EditableCell
+          flush
           required
           value={name}
           label="Company"
@@ -329,6 +337,7 @@ export function editableCellSlow(): ReactNode {
           Project (2s save)
         </span>
         <EditableCell
+          flush
           value={name}
           label="Project"
           onSave={async (next) => {
@@ -342,8 +351,8 @@ export function editableCellSlow(): ReactNode {
 }
 
 /**
- * Parity: one cell over a 20px baseline grid. Toggle edit mode and watch the box readout — the
- * width, height and text position do not change.
+ * Parity: toggle edit mode and watch the box readout — the width, height and text position do
+ * not change.
  */
 export function editableCellParity(): ReactNode {
   const [editing, setEditing] = useState(false);
@@ -364,15 +373,13 @@ export function editableCellParity(): ReactNode {
   return (
     <Wrapper className="block">
       <div className="mx-auto flex w-full max-w-md flex-col items-start gap-3 text-sm">
-        <span className="bg-[repeating-linear-gradient(to_bottom,transparent_0_19px,var(--border)_19px_20px)]">
-          <EditableCell
-            ref={measure}
-            value="Quarterly business review"
-            label="Title"
-            editing={editing}
-            onEditingChange={setEditing}
-          />
-        </span>
+        <EditableCell
+          ref={measure}
+          value="Quarterly business review"
+          label="Title"
+          editing={editing}
+          onEditingChange={setEditing}
+        />
         <div className="flex items-center gap-3">
           <Button
             size="sm"
@@ -557,7 +564,7 @@ export function editableCellReadOnlyHint(): ReactNode {
 export function editableCellWholeCell(): ReactNode {
   const [due, setDue] = useState("2026-10-14");
   return (
-    <Wrapper className="block w-full max-w-lg">
+    <Wrapper className="block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -575,6 +582,7 @@ export function editableCellWholeCell(): ReactNode {
             <TableCell>
               <EditableCell
                 variant="cell"
+                flush
                 label="Due date"
                 value={due}
                 onSave={(next) => fakeSave().then(() => setDue(next))}

@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-gKfCfd5ESnopgWDKGVg1KVJUR6vgsB0svwqtPMJ+CCI=
+// @vegastack for-you-card@0.166.1 sha256-v01z/LsbbQK+2zPejtx6q4YQkLnstDTMO2xn1ZWRdbk=
 
 "use client";
 
@@ -118,7 +118,7 @@ export interface ForYouCardProps {
   facts?: ForYouFact[];
   /** The source's evidence: a diff, a quote, a link. @default undefined */
   evidence?: React.ReactNode;
-  /** When it's due; `urgent` marks it. @default undefined */
+  /** When it's due; `urgent` sets the words in the body ink and weight (never amber). @default undefined */
   deadline?: { label: string; urgent?: boolean };
   /** What happens if nobody answers. Every card says it. */
   ifNobodyAnswers: string;
@@ -730,9 +730,22 @@ export function ForYouCard({
       </div>
     ) : null;
 
+  // One question that only repeats the card's title: the card's title already asks it, so the
+  // form drops its chip and keeps the question for screen readers only (it names the options).
+  const echoesTitle =
+    sourceBody?.kind === "question_form" &&
+    sourceBody.questions.length === 1 &&
+    sourceBody.questions[0]!.question.trim() === title.trim();
   const body =
     sourceBody && live ? (
-      <div data-slot="for-you-card-body" className="min-w-0">
+      <div
+        data-slot="for-you-card-body"
+        className={cn(
+          "min-w-0",
+          echoesTitle &&
+            "[&_[data-slot=agent-question-form-header]]:hidden [&_[data-slot=agent-question-form-question]]:sr-only",
+        )}
+      >
         {sourceBody.kind === "question_form" ? (
           <AgentQuestionForm
             questions={sourceBody.questions}
@@ -894,15 +907,10 @@ export function ForYouCard({
               <span
                 data-slot="for-you-card-deadline"
                 data-urgent={deadline.urgent ? "" : undefined}
-                className="flex shrink-0 items-center gap-1 tabular-nums"
+                // An urgent deadline on a card that already needs you is its words in the body
+                // ink and weight: never amber, never a second mark on the row (COL-25).
+                className="flex shrink-0 items-center gap-1 tabular-nums data-urgent:font-medium data-urgent:text-foreground"
               >
-                {deadline.urgent ? (
-                  <TriangleAlert
-                    role="img"
-                    aria-label="Urgent"
-                    className="size-3.5 text-warning-text"
-                  />
-                ) : null}
                 {deadline.label}
               </span>
             ) : time ? (
@@ -1128,15 +1136,9 @@ export function ForYouCard({
           <span
             data-slot="for-you-card-deadline"
             data-urgent={deadline.urgent ? "" : undefined}
-            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums"
+            // Urgent: the words in the body ink and weight, never amber (COL-25).
+            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums data-urgent:font-medium data-urgent:text-foreground"
           >
-            {deadline.urgent ? (
-              <TriangleAlert
-                role="img"
-                aria-label="Urgent"
-                className="size-3.5 text-warning-text"
-              />
-            ) : null}
             {deadline.label}
           </span>
         ) : time ? (

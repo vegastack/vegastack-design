@@ -57,9 +57,7 @@ export function field(): ReactNode {
     <Wrapper className="items-stretch">
       <FieldSet className="mx-auto w-full max-w-sm">
         <FieldLegend>Profile</FieldLegend>
-        <FieldDescription>
-          This appears on invoices and emails.
-        </FieldDescription>
+        <FieldDescription>How you appear to your team.</FieldDescription>
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="field-name">Full name</FieldLabel>
@@ -96,14 +94,14 @@ export function fieldComposition(): ReactNode {
         <Field>
           <FieldLabel htmlFor="composition-email">Email</FieldLabel>
           <Input id="composition-email" placeholder="name@example.com" />
-          <FieldDescription>Field · FieldLabel · Input.</FieldDescription>
+          <FieldDescription>Receipts go to this address.</FieldDescription>
         </Field>
         <FieldSeparator />
         <Field>
           <FieldLabel htmlFor="composition-note">Note</FieldLabel>
           <Textarea id="composition-note" placeholder="Anything else?" />
           <FieldDescription>
-            FieldGroup · FieldSeparator · Field.
+            Shared with the person who reviews it.
           </FieldDescription>
         </Field>
       </FieldGroup>

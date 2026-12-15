@@ -151,7 +151,9 @@ export function forYouCardVerbs(): ReactNode {
         onFewerLikeThis={() => undefined}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 truncate text-sm">Create 3 tasks in Bay 3</p>
+          <p className="min-w-0 text-sm text-pretty text-muted-foreground">
+            Order the fittings, book the electrician, update the plan
+          </p>
           <Button size="sm" variant="secondary">
             Create 3 tasks
           </Button>

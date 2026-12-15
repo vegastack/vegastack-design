@@ -354,7 +354,10 @@ export function dialogScrollingBody(): ReactNode {
               ))}
             </FieldGroup>
           </DialogBody>
-          <DialogFooter showCloseButton closeLabel="Cancel">
+          <DialogFooter>
+            <DialogClose render={<Button variant="secondary" />}>
+              Cancel
+            </DialogClose>
             <Button type="submit">Save changes</Button>
           </DialogFooter>
         </DialogContent>

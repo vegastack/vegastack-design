@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-N2K+bSUsjTm9RMm/lrEp/OEU1ITbPBR2Z+sEnJhFFH0=
+// @vegastack date-picker@0.166.1 sha256-PTo5PJ/tVP89mSAtbkvfogj0fTHvlPeOJUQbQfS81I0=
 
 "use client";
 
@@ -554,11 +554,15 @@ export function formatChipDate(
  * calendar icon muted; tinted while open.
  */
 const CHIP_TRIGGER =
-  "h-7 w-fit gap-1.5 rounded-control border-transparent bg-transparent px-2 text-sm shadow-none hover:border-transparent aria-expanded:bg-state-selected dark:bg-transparent [&_svg:not([class*='size-'])]:size-3.5";
+  "h-7 w-fit gap-1.5 rounded-control border-transparent bg-transparent px-2 text-sm shadow-none hover:border-transparent aria-expanded:bg-state-selected dark:border-transparent dark:bg-transparent [&_svg:not([class*='size-'])]:size-3.5";
 
-/** The inline (`ghost`) trigger chrome shared with `Select variant="ghost"`. */
+/**
+ * The inline (`ghost`) trigger chrome shared with `Select variant="ghost"`. Its `dark:` border
+ * pair outranks the outline Button's own `dark:border-input`, which drew the border at rest in
+ * dark only.
+ */
 const GHOST_TRIGGER =
-  "border-transparent bg-transparent shadow-none hover:border-input dark:bg-transparent";
+  "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input";
 
 /**
  * The `flat` trigger: no border, fill or shadow in any state, and no open layer — for a surface
