@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { FileText, MoreHorizontal, Plus, Presentation } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
-import { MiniRoute } from "@/components/ui/mini-route";
+import { MembersStack } from "@/components/ui/members-stack";
+import { MiniStages } from "@/components/ui/mini-stages";
 import {
   MoreDetails,
   type MoreDetailsField,
@@ -200,7 +201,7 @@ function CompanyBrief() {
               undone,
               onUndo: () => setUndone(true),
               onRedo: () => setUndone(false),
-              runHref: "#run",
+              changesHref: "#run",
               onDismiss: () => setDismissed(true),
             }
       }
@@ -208,31 +209,27 @@ function CompanyBrief() {
   );
 }
 
+const STAGES = ["Lead", "Qualified", "Quote", "Negotiation", "Won"];
+
 function DealCard({
   title,
   description,
-  from,
-  to,
-  progress,
+  current,
 }: {
   title: string;
   description: string;
-  from: string;
-  to: string;
-  progress: number;
+  current: number;
 }) {
   return (
     <PreviewCard
       title={title}
       description={description}
       href="#deal"
-      layout="side"
       preview={
-        <MiniRoute
-          from={{ label: from }}
-          to={{ label: to }}
-          progress={progress}
-          label={`${from} to ${to}`}
+        <MiniStages
+          stages={STAGES}
+          current={current}
+          label={`${STAGES[current]}, stage ${current + 1} of ${STAGES.length}`}
         />
       }
     />
@@ -251,17 +248,13 @@ function CompanyOverview({ settle = true }: { settle?: boolean }) {
         <PreviewCardGrid columns={2} gap="md">
           <DealCard
             title="ABC – Metro Depot"
-            description="₹8,40,000 · Negotiation"
-            from="Quote"
-            to="Won"
-            progress={0.7}
+            description={"₹8,40,000 · Negotiation · closes\u00a030\u00a0Dec"}
+            current={3}
           />
           <DealCard
             title="ABC – Airport T2 façade"
-            description="₹19,20,000 · Quote sent"
-            from="Lead"
-            to="Won"
-            progress={0.45}
+            description={"₹19,20,000 · Quote · closes\u00a022\u00a0Jan"}
+            current={2}
           />
         </PreviewCardGrid>
       </RecordOverviewSection>
@@ -319,6 +312,7 @@ function CompanyOverview({ settle = true }: { settle?: boolean }) {
 
 /** The page bar: where the record lives, then its actions in the bar's fixed order, ▥ last. */
 function CompanyBar() {
+  const [starred, setStarred] = React.useState(false);
   return (
     <ShellTopBar data-slot="company-bar" className="border-b">
       <ShellTopBarTitle
@@ -334,8 +328,21 @@ function CompanyBar() {
         ABC Contractors
       </ShellTopBarTitle>
       <PageActions
+        members={
+          <MembersStack
+            mode="access"
+            label="Who can see this company"
+            people={[
+              { name: "Manoj Kumar", hue: "orange", you: true },
+              PRIYA,
+              RAVI,
+            ]}
+          />
+        }
         share={<PageShareButton access="shared" />}
-        favorite={<PageFavoriteToggle />}
+        favorite={
+          <PageFavoriteToggle pressed={starred} onPressedChange={setStarred} />
+        }
         menu={
           <Button variant="ghost" size="icon-sm" aria-label="More actions">
             <MoreHorizontal />

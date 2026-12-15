@@ -19386,7 +19386,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces).",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces, stages).",
       "categories": [
         "display"
       ],
@@ -19442,13 +19442,18 @@
           "path": "packages/ui/registry/ui/mini-faces.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-faces.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-stages.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-stages.tsx"
         }
       ],
       "meta": {
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-Lw8KbEBfE1pj4sevSaV6HsNWqJI4RKH7DG7lLHpww5w="
+        "integrity": "sha256-A0O8M7bZt7/eB/eJNrMgAnxWw1oFFcW10bfJLSsp5pw="
       }
     },
     {
@@ -19483,7 +19488,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.173.0",
-        "integrity": "sha256-Cn2b8Oo8DL2bUOMhk6Qy1XO4fCrSeWscLIM6YIhkDSg="
+        "integrity": "sha256-f/VZuzwgdLm79upzX76Pw6N7Cwg0uho4ql+RgTyMYVg="
       }
     },
     {
@@ -27248,7 +27253,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-zHc6wPHKwwzrKSHNqF2tRWOo7ftRgBALFDTRBAqU/TU="
+        "integrity": "sha256-YDxE2tt+b5mRuCYjD21lYMWDZgYqpY88lOkHjW4K3pc="
       }
     },
     {

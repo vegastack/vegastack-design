@@ -49740,7 +49740,8 @@
         "packages/ui/registry/ui/mini-doc.tsx",
         "packages/ui/registry/ui/mini-thread.tsx",
         "packages/ui/registry/ui/mini-route.tsx",
-        "packages/ui/registry/ui/mini-faces.tsx"
+        "packages/ui/registry/ui/mini-faces.tsx",
+        "packages/ui/registry/ui/mini-stages.tsx"
       ],
       "publicSymbols": [
         {
@@ -49976,6 +49977,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MiniStages",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-stages.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniStages forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniStagesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-stages.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -49998,7 +50017,8 @@
               "doc",
               "thread",
               "route",
-              "faces"
+              "faces",
+              "stages"
             ]
           }
         ],
@@ -50267,6 +50287,28 @@
                 "mini-faces-caption",
                 "mini-faces-more",
                 "mini-faces-people"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniStages": {
+          "attributes": [
+            {
+              "name": "data-current",
+              "values": [""]
+            },
+            {
+              "name": "data-done",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-stages",
+                "mini-stages-current",
+                "mini-stages-segment",
+                "mini-stages-track"
               ]
             }
           ],

@@ -15876,7 +15876,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces).",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces, stages).",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -15930,6 +15930,11 @@
           "path": "packages/ui/registry/ui/mini-faces.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-faces.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-stages.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-stages.tsx"
         }
       ],
       "meta": {
