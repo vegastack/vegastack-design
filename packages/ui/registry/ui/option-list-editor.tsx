@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.173.0 sha256-uB1YLpsV7t+pv584IzEd2uDIcyJeQcYIpmpYb9RphIk=
+// @vegastack option-list-editor@0.173.0 sha256-G5PdSTu72OyTWaqODq11qHy8Ci420K/N/LDPhWsnQJE=
 
 "use client";
 
@@ -489,11 +489,22 @@ export function OptionListEditor({
     );
   };
 
-  const usageOf = (option: OptionListOption) =>
+  /** The row's usage; on a page row under 28rem it moves under the name with the note. */
+  const usageOf = (
+    option: OptionListOption,
+    place: "inline" | "below" = "inline",
+  ) =>
     option.usage == null ? null : (
       <span
         data-slot="option-list-editor-usage"
-        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+        className={cn(
+          "text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+          place === "inline" ? "shrink-0" : "min-w-0 truncate",
+          page &&
+            (place === "inline"
+              ? "hidden @md/option-list-editor:block"
+              : "@md/option-list-editor:hidden"),
+        )}
       >
         {option.usage}
       </span>
@@ -741,7 +752,7 @@ export function OptionListEditor({
     return (
       <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
         {colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)}
-        <div className="flex min-w-16 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {editing ? (
             nameField(option, index)
           ) : (
@@ -755,7 +766,13 @@ export function OptionListEditor({
               {option.label}
             </span>
           )}
-          {noteOf(option, "below")}
+          {option.note != null || option.usage != null ? (
+            // Under 28rem the tag and the usage are the name's second line.
+            <span className="flex min-w-0 gap-1.5 @md/option-list-editor:hidden">
+              {noteOf(option, "below")}
+              {usageOf(option, "below")}
+            </span>
+          ) : null}
           {errorOf(option)}
         </div>
         {badgeOf(option)}
@@ -895,7 +912,9 @@ export function OptionListEditor({
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
       className={cn(
-        "@container/option-list-editor flex flex-col gap-2",
+        "flex flex-col gap-2",
+        // Page rows lay out by the editor's own width (a phone's card, a split pane).
+        page && "@container/option-list-editor",
         inMenu && "w-70",
         className,
       )}
