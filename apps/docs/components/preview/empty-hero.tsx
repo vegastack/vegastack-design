@@ -45,7 +45,7 @@ export function emptyHeroPlain(): ReactNode {
       <EmptyHero
         mark="chats"
         title="No chats yet"
-        description="Ask an agent anything about your work; your chats stay here."
+        description="Ask an agent anything about your work. Your chats stay here."
         action={<NewButton thing="chat" onClick={() => {}} />}
       />
     </Wrapper>

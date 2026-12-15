@@ -315,7 +315,9 @@ Upstream's file plus `packages/ui/upstream/patches/field.patch`. Every hunk:
 - **A11Y-8, A11Y-13, COL-12** — `FieldError` gains a leading `CircleAlertIcon` so the error is not
   signalled by colour alone, and its ink becomes `text-destructive-text`, the `destructive`
   family's text role. Upstream's `text-destructive` is the fill, which measures under AA as ink.
-  `Field`'s own `data-[invalid=true]:text-destructive` moves to the same role.
+  `Field`'s own `data-[invalid=true]:text-destructive` is dropped: an invalid field reds only the
+  control's border and the error, so the label and the typed value keep their ink. Several errors
+  stack as plain lines under the one mark, without bullets.
 - **API-26** — `Field`, `FieldLabel`, `FieldDescription` and `FieldError` render Base UI's
   `Field.Root`, `Field.Label`, `Field.Description` and `Field.Error` inside a `Field`, and
   `data-invalid` also sets Base UI's `invalid`, so the control reads its label, description ids and

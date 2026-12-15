@@ -325,7 +325,7 @@ export function calendarCustomCellSize(): ReactNode {
             onSelect={setRange}
             numberOfMonths={1}
             captionLayout="dropdown"
-            className="[--cell-size:--spacing(10)] md:[--cell-size:--spacing(12)]"
+            className="[--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10)] md:[--cell-size:--spacing(12)]"
             formatters={{
               formatMonthDropdown: (date) =>
                 date.toLocaleString("default", { month: "long" }),

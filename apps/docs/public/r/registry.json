@@ -351,7 +351,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.166.1",
-        "integrity": "sha256-GcvC/J35nThttR9P2hPAwwZ4O1AyMiblb1kKKri7bzc="
+        "integrity": "sha256-RR6iAH+zsFqpctaThR55n+GBrr6iauoqqXNkuzaP1zg="
       }
     },
     {
@@ -481,7 +481,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE="
+        "integrity": "sha256-4VxgT6y2ODLEAk5g9j6lAhkrFOz9cL9/GB1Mzb5UOdw="
       }
     },
     {
@@ -516,7 +516,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-SHRaXXWj98WFMEskG0/U67z6mKYcNEGPg1HPKVZ4wpg="
+        "integrity": "sha256-HhDaobBhbSUNvE1JBm/uJ3R4tQs+lzf5CrdRnT8AOxw="
       }
     },
     {
@@ -1341,7 +1341,7 @@
         "whenToUse": "The speech surface inside a Message - sent/received styling, reactions, interactive bubbles.",
         "whenNotToUse": "Non-conversational callouts - use Alert or Card.",
         "version": "0.166.1",
-        "integrity": "sha256-YUpkfLR+7UF0Woo8ixiIOzH287vEzvyJjJ5qpE1aq5I="
+        "integrity": "sha256-88LryMKkSOhAQuCg4f/zsVS1rEt56d3eFYzLEVeE5W8="
       }
     },
     {
@@ -1434,7 +1434,7 @@
         "whenToUse": "Choosing one or more dates from a month grid — a booking range, a report period, a due date inside a Popover.",
         "whenNotToUse": "A free-text date a user already knows (an input with a mask) or a time-only value.",
         "version": "0.166.1",
-        "integrity": "sha256-0ENCWiG0ahcv3ehyuUHvOYd3FDM633AHeqSIQK6sAYs="
+        "integrity": "sha256-wTZvKU0BEtYF8M91BQl6cxVxG2azj/MjrRFQ8cLG/jo="
       }
     },
     {
@@ -1581,7 +1581,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.166.1",
-        "integrity": "sha256-YtYvdbW6lHNjCz+2yiDZKcYYKkWTiXQpoWn1B19IIEg="
+        "integrity": "sha256-mGssolZXUkDrNt1oSP6cIqgi52DwX+m4y5pnnUshLOY="
       }
     },
     {
@@ -2136,7 +2136,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-oh1RYdgKDcTq0ArZemHmfLtqXXVoxdx5zoB4JZg5cag="
+        "integrity": "sha256-nRv+RYDjujR3hzyAA4hCrj+BkUJBNsseslo+bfga01o="
       }
     },
     {
@@ -2610,7 +2610,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.166.1",
-        "integrity": "sha256-A/35JUwYndBc52fcAuzFkzgpeXOv47KjGlgEw+jy5aw="
+        "integrity": "sha256-V/srcsDaZecaAJbRHx3HuqFkd2X/66ZkRI8mWLdEBWg="
       }
     },
     {
@@ -3875,7 +3875,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.166.1",
-        "integrity": "sha256-uGEyLjDlu1Q1LlAJX1xXDPTPIa3ltFaKSwJ/O5Sils8="
+        "integrity": "sha256-sW3fAJtdAjU1sabj3PzeqopIQinBVGAD/DojSDJuBHE="
       }
     },
     {
@@ -17284,7 +17284,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-Vdy9GuHOw5PVybYZQHPwLVjQfDXnqBYy+gkbnqlnlUc="
+        "integrity": "sha256-y0LTjLNnQzJbkB1I+w90AWHc10elp7VE7Th8Be4497c="
       }
     },
     {
@@ -17855,7 +17855,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-odGEYJ72V8gvFykZgEf3xpI1+HM3EkQcYZb8kLC1Qw0="
+        "integrity": "sha256-y+8AMbZK5nDLK4oDl5HGsIQiu2i7xVSO/M4WGUAmqWE="
       }
     },
     {
@@ -20116,7 +20116,7 @@
         "version": "0.166.1",
         "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
         "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
-        "integrity": "sha256-zllwBNcxU0mNcz1QxyjgutWBsWPD2iQUlXgNzria0yA="
+        "integrity": "sha256-xsaA2+qZXT9j9EquRvrYrM5W3m+IDRblfoJXsMlQk60="
       }
     },
     {
@@ -20954,7 +20954,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.166.1",
-        "integrity": "sha256-jjT5ySm/Jcj2YfFZ1n4pyoyXc3EjemLwSiiTl23eamw="
+        "integrity": "sha256-bRBrCs9nhfTjySXtNVm0+jF6HPPNnfE2Dt+7jL3bUG0="
       }
     },
     {
@@ -21065,7 +21065,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-cUt5wiKu/+dKxnZ6Qv+uto3+dKQpvZ5GlrJnxT9em0M="
+        "integrity": "sha256-gKfCfd5ESnopgWDKGVg1KVJUR6vgsB0svwqtPMJ+CCI="
       }
     },
     {
@@ -22002,7 +22002,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-8vgS7RWBiMOH4paSKREC+Ru/li7DKqHBNby30CFPKIw="
+        "integrity": "sha256-HSfkUuNKpovNl8y7lHxcl7YwjggMZKJW+F+TlnECm7I="
       }
     },
     {
@@ -26329,7 +26329,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-nwX9xgwq+WixgFKXIsvJfWn8hHI0cfvMLFTb7WW2TzE="
+        "integrity": "sha256-aMahd+v6jlGdGw6U+WyS1950lMAEDe+pDI29U6ENUIM="
       }
     },
     {
@@ -27389,7 +27389,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-obgBjN5noDuYem3z0lpdgcOuTifdjVcOL2exWqQrz9E="
+        "integrity": "sha256-zKskN30P+AT61NZTbHqsEhl/gGd4g0ABJa60xwtNFeA="
       }
     },
     {

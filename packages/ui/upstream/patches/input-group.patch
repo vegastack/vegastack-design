@@ -5,6 +5,8 @@
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
 #     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
+#     The group draws that border once: a button inside it (Combobox's chevron, which the field
+#     marks `aria-invalid` too) keeps a transparent edge rather than a second red box.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the colour/border transition is `duration-quick
 #     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -47,7 +49,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..3df9830 100644
+index 2e3e7cd..c38072a 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
 @@ -1,36 +1,51 @@
@@ -127,7 +129,7 @@ index 2e3e7cd..3df9830 100644
  
  function InputGroupAddon({
    className,
-@@ -56,13 +71,16 @@ function InputGroupAddon({
+@@ -56,32 +71,34 @@ function InputGroupAddon({
        className={cn(inputGroupAddonVariants({ align }), className)}
        onClick={(e) => {
          if ((e.target as HTMLElement).closest("button")) {
@@ -147,7 +149,8 @@ index 2e3e7cd..3df9830 100644
  }
  
  const inputGroupButtonVariants = cva(
-@@ -70,18 +88,17 @@ const inputGroupButtonVariants = cva(
+-  "flex items-center gap-2 text-sm shadow-none",
++  "flex items-center gap-2 text-sm shadow-none aria-invalid:border-transparent dark:aria-invalid:border-transparent",
    {
      variants: {
        size: {

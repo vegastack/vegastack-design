@@ -1,4 +1,4 @@
-// @vegastack chip@0.166.1 sha256-YtYvdbW6lHNjCz+2yiDZKcYYKkWTiXQpoWn1B19IIEg=
+// @vegastack chip@0.166.1 sha256-mGssolZXUkDrNt1oSP6cIqgi52DwX+m4y5pnnUshLOY=
 
 "use client";
 
@@ -76,9 +76,9 @@ const ACTIVE_NEUTRAL = "border-border bg-accent text-foreground";
  * values; `md` (32px) is the standalone control tier — a toolbar's applied filters, which sit in a
  * row of 32px controls and must line up with them.
  *
- * The end padding is asymmetric on purpose: the remove control is a real 24×24 box (WCAG 2.5.8),
- * so the trailing edge only needs the gap left over after it, while the leading edge carries the
- * label's own optical padding.
+ * With a remove control the end padding is asymmetric on purpose: the control is a real 24×24 box
+ * (WCAG 2.5.8), so the trailing edge only needs the gap left over after it, while the leading edge
+ * carries the label's own optical padding. Without one, both edges carry the label's padding.
  *
  * The height is a FLOOR (`min-h-*`), not a fixed box. A chip is one line by its own
  * `whitespace-nowrap`, so it measures exactly 28 / 32px — but a squeezed DataList releases the text
@@ -86,8 +86,8 @@ const ACTIVE_NEUTRAL = "border-border bg-accent text-foreground";
  * With a floor the pill grows around the wrapped label instead.
  */
 const SIZE_CLASSES: Record<ChipSize, string> = {
-  sm: "min-h-7 gap-1 ps-2 pe-0.5 text-xs font-medium [&_svg:not([class*='size-'])]:size-3",
-  md: "min-h-8 gap-1 ps-2.5 pe-1 text-sm font-medium [&_svg:not([class*='size-'])]:size-3.5",
+  sm: "min-h-7 gap-1 px-2 has-[>button:last-child]:pe-0.5 text-xs font-medium [&_svg:not([class*='size-'])]:size-3",
+  md: "min-h-8 gap-1 px-2.5 has-[>button:last-child]:pe-1 text-sm font-medium [&_svg:not([class*='size-'])]:size-3.5",
 };
 
 /** Props accepted by `Chip`. */

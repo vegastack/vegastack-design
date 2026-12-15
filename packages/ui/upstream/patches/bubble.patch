@@ -6,6 +6,9 @@
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #     Amended 2026-12-15 (polish Sales feedback): the reactions chip floats on the bubble's edge, so it
 #     stays a capsule (`rounded-capsule`) now that `chip` is a 6px rounded rectangle.
+#     Ghost drops upstream's `rounded-none` (not a role) and keeps the bubble radius for its hover
+#     layer, so its content shows `overflow-visible`: with no padding the radius would otherwise
+#     clip the first glyph of each line.
 #   FOC-1, FOC-6: `BubbleContent` drops `[button,a]:outline-none`,
 #     `[button,a]:focus-visible:border-ring`, `[button,a]:focus-visible:ring-3` and
 #     `[button,a]:focus-visible:ring-ring/50`. An interactive bubble takes `base.css`'s one 2px
@@ -40,7 +43,7 @@
 #     hover and press instead of an opaque `hover:bg-muted` / `color-mix` fill (operator, Regent,
 #     2026-10-31).
 diff --git a/bubble.tsx b/bubble.tsx
-index 639bba1..ba25f56 100644
+index 639bba1..5e06a68 100644
 --- a/bubble.tsx
 +++ b/bubble.tsx
 @@ -1,8 +1,10 @@
@@ -87,7 +90,7 @@ index 639bba1..ba25f56 100644
 +          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
          ghost:
 -          "border-none *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50",
-+          "border-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
++          "border-none *:data-[slot=bubble-content]:overflow-visible *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
 +        // A11Y-13: upstream writes `text-destructive` here, which on its own `/10` tint measures
 +        // 3.987:1 in light — under the AA floor A11Y-1 enforces as a fail-closed gate. The family's
 +        // `-text` ink is the one A11Y-13 adds for exactly this pair, and it reads 6.966:1 on the

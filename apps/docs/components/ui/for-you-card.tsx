@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-cUt5wiKu/+dKxnZ6Qv+uto3+dKQpvZ5GlrJnxT9em0M=
+// @vegastack for-you-card@0.166.1 sha256-gKfCfd5ESnopgWDKGVg1KVJUR6vgsB0svwqtPMJ+CCI=
 
 "use client";
 
@@ -542,6 +542,21 @@ export function ForYouCard({
     row.setMenuOpen(false);
     if (!menuOpenProp) onMenuOpenChange?.(true);
   }, [pressed, menuOpenProp, onMenuOpenChange, row]);
+  // The menu opens beside the row; where neither side has its 18rem (a phone, a narrow Inbox
+  // pane) it opens below the title instead of running off the screen.
+  const [menuSide, setMenuSide] = React.useState<"inline-end" | "bottom">(
+    "inline-end",
+  );
+  React.useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    if (!menuOpen || !trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const room = trigger.ownerDocument.documentElement.clientWidth;
+    const need = 18 * 16 + 16;
+    setMenuSide(
+      room - rect.right >= need || rect.left >= need ? "inline-end" : "bottom",
+    );
+  }, [menuOpen]);
   const setMenuOpen = (next: boolean) => {
     if (menuOpenProp === undefined) setMenuOwn(next);
     if (!next) row.setMenuOpen(false);
@@ -929,7 +944,7 @@ export function ForYouCard({
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                side="inline-end"
+                side={menuSide}
                 sideOffset={8}
                 data-slot="for-you-card-menu"
                 className="w-72"
@@ -1088,7 +1103,9 @@ export function ForYouCard({
     >
       <header
         data-slot="for-you-card-header"
-        className="flex min-w-0 items-center gap-2"
+        // Who it is from keeps at least 6rem; on a narrow card the deadline wraps under it
+        // rather than squeezing the agent's name to "Exp…".
+        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
       >
         <span
           data-slot="for-you-card-verb"
@@ -1097,7 +1114,7 @@ export function ForYouCard({
           <Verb.icon aria-hidden className="size-3.5 text-muted-foreground" />
           {Verb.label}
         </span>
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="flex min-w-24 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
           <span aria-hidden className="text-muted-foreground/60">
             ·
           </span>

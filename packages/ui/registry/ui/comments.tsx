@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE=
+// @vegastack comments@0.166.1 sha256-4VxgT6y2ODLEAk5g9j6lAhkrFOz9cL9/GB1Mzb5UOdw=
 
 "use client";
 
@@ -539,10 +539,12 @@ export function CommentItem({
           className="flex min-h-6 min-w-0 items-center gap-2"
         >
           <PersonAvatar person={author} className={AVATAR} />
-          <span className="flex min-w-0 flex-1 items-center gap-x-2">
+          {/* The name keeps at least 4rem (about 8 characters) and ends in an ellipsis; when the
+              badge and time don't fit beside it, they wrap to their own line. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <PersonName
               person={author}
-              className="-my-0.5 truncate py-1 text-sm font-medium text-foreground"
+              className="-my-0.5 flex max-w-full min-w-16 items-center gap-2 py-1 text-sm font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
             {question ? (
@@ -2535,19 +2537,29 @@ export function CommentThread({
             {resolved && resolvedLine ? (
               <p
                 data-slot="comment-thread-resolved"
-                className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
+                className="mt-1 text-xs text-muted-foreground"
               >
-                <Check aria-hidden className="size-3.5" />
-                {resolved.by ? (
-                  <>
-                    Resolved by {resolved.by.name}
-                    <PersonBadge badge={resolved.by.badge} />
-                  </>
-                ) : (
-                  "Resolved"
-                )}
-                <span aria-hidden>·</span>
-                <RelativeTime date={resolved.at} now={now} />
+                {/* One sentence that wraps at its words; the badge, dot and time travel with the
+                    name, so a wrap never strands "Inactive ·" or the time on a line of its own. */}
+                <Check
+                  aria-hidden
+                  className="me-1 inline-block size-3.5 align-middle"
+                />
+                {resolved.by ? `Resolved by ${resolved.by.name}` : "Resolved"}
+                {"\u00a0"}
+                <span className="whitespace-nowrap">
+                  {resolved.by?.badge ? (
+                    <>
+                      <PersonBadge badge={resolved.by.badge} />{" "}
+                    </>
+                  ) : null}
+                  <span aria-hidden>·</span>{" "}
+                  <RelativeTime
+                    date={resolved.at}
+                    now={now}
+                    className="justify-start"
+                  />
+                </span>
               </p>
             ) : null}
           </div>

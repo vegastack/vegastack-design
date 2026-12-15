@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-A/35JUwYndBc52fcAuzFkzgpeXOv47KjGlgEw+jy5aw=
+// @vegastack date-picker@0.166.1 sha256-V/srcsDaZecaAJbRHx3HuqFkd2X/66ZkRI8mWLdEBWg=
 
 "use client";
 
@@ -783,7 +783,12 @@ export function DatePicker({
   return (
     <div
       data-slot="date-picker"
-      className={cn("relative min-w-0", ghost || chip ? "w-fit" : "w-full")}
+      // The inline tiers are content-width and never give their value up to a row's title,
+      // like the unclearable inline trigger (a Button, `shrink-0`).
+      className={cn(
+        "relative min-w-0",
+        ghost || chip ? "w-fit shrink-0" : "w-full",
+      )}
     >
       {picker}
       {showClear ? (
@@ -1291,7 +1296,7 @@ export function DateTimePicker({
   return (
     <div
       data-slot="date-time-picker"
-      className={cn("relative min-w-0", ghost ? "w-fit" : "w-full")}
+      className={cn("relative min-w-0", ghost ? "w-fit shrink-0" : "w-full")}
     >
       {picker}
       {valid ? (

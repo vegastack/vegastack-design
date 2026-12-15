@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.166.1 sha256-jjT5ySm/Jcj2YfFZ1n4pyoyXc3EjemLwSiiTl23eamw=
+// @vegastack ask-card@0.166.1 sha256-bRBrCs9nhfTjySXtNVm0+jF6HPPNnfE2Dt+7jL3bUG0=
 
 "use client";
 
@@ -961,7 +961,8 @@ export function AskCard({
           data-slot="ask-card-deadline"
           className="min-w-0 text-xs text-muted-foreground"
         >
-          {footLines.join(" · ")}
+          {/* Non-breaking either side of the dot: a wrap never strands it at a line's start or end. */}
+          {footLines.join("\u00a0·\u00a0")}
         </p>
       ) : null}
     </section>

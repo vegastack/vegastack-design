@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-SHRaXXWj98WFMEskG0/U67z6mKYcNEGPg1HPKVZ4wpg=
+// @vegastack activity-feed@0.166.1 sha256-HhDaobBhbSUNvE1JBm/uJ3R4tQs+lzf5CrdRnT8AOxw=
 
 "use client";
 
@@ -796,10 +796,14 @@ export function ActivityEvent({
         ) : null}
         {/* Agent-first: "Claude Code for Manoj changed …" — its face says it is an agent, so
             the line carries no label. */}
-        {children}{" "}
-        {/* The dot travels with the time: a wrapped line never ends on it. */}
+        {/* The dot and the time travel with the last word: a wrapped line never ends on the dot
+            nor starts with it. In a sentence a short time ("1h") starts right after its dot;
+            its 24px target extends past it instead of leaving a gap before it. */}
+        {children}
+        {"\u00a0"}
         <span className="whitespace-nowrap">
-          <span aria-hidden>·</span> <RelativeTime date={date} now={now} />
+          <span aria-hidden>·</span>{" "}
+          <RelativeTime date={date} now={now} className="justify-start" />
         </span>
       </p>
     </div>

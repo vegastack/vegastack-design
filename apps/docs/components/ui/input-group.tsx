@@ -1,4 +1,4 @@
-// @vegastack input-group@0.166.1 sha256-Vdy9GuHOw5PVybYZQHPwLVjQfDXnqBYy+gkbnqlnlUc=
+// @vegastack input-group@0.166.1 sha256-y0LTjLNnQzJbkB1I+w90AWHc10elp7VE7Th8Be4497c=
 
 "use client";
 
@@ -86,7 +86,7 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 text-sm shadow-none",
+  "flex items-center gap-2 text-sm shadow-none aria-invalid:border-transparent dark:aria-invalid:border-transparent",
   {
     variants: {
       size: {

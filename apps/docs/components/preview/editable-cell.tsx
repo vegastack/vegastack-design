@@ -57,7 +57,7 @@ export function editableCell(): ReactNode {
         />
         <p className="text-xs text-muted-foreground">
           Click, or Tab then Enter or F2. Only the caret shows it is editing.
-          Enter or blur saves; Escape cancels.
+          Enter or blur saves, and Escape cancels.
         </p>
       </div>
     </Wrapper>
@@ -164,7 +164,7 @@ export function editableCellStates(): ReactNode {
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">
-            Saving (controlled status)
+            Saving
           </span>
           <EditableCell
             value="Renewal 2027"
