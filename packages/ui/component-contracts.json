@@ -15603,7 +15603,8 @@
         "@vegastack/agent-face",
         "@vegastack/badge",
         "@vegastack/chat-composer",
-        "@vegastack/input"
+        "@vegastack/input",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -54433,7 +54434,7 @@
       "name": "status-glyph",
       "registryType": "registry:ui",
       "title": "Status Glyph",
-      "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ⚠ needs you.",
+      "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",

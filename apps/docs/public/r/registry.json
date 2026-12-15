@@ -466,6 +466,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query"
@@ -481,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE="
+        "integrity": "sha256-ex8qIdbVkhFw5o6kX0mz812kTJAo8zaa7Ecal/lF2bI="
       }
     },
     {
@@ -516,7 +517,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-SHRaXXWj98WFMEskG0/U67z6mKYcNEGPg1HPKVZ4wpg="
+        "integrity": "sha256-8CiHGV7LA/fCfVPETvq3vh/m+8lAe67JJcklWtyPJVA="
       }
     },
     {
@@ -21483,7 +21484,7 @@
       "name": "status-glyph",
       "type": "registry:ui",
       "title": "Status Glyph",
-      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ⚠ needs you — never green, never a fill.",
+      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink — never green, never a fill.",
       "categories": [
         "chat"
       ],
@@ -21504,7 +21505,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (StatusIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-scv+kiNfjVoHDTlFl6E2M8Vucr5p3ngLdZdJqyJEnQk="
+        "integrity": "sha256-yvu06tNjDwfOKbwMSWXG0nP3B+fzm8zfhz99EKG7mkY="
       }
     },
     {
@@ -22085,7 +22086,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-A2IzqyzFxJT9abE1eMpNpTffxHG5X92+4xHO6useq58="
+        "integrity": "sha256-oYsaM1kHN5W8pPGM6nYBmzicEIRDgjX+64VGKPwYwzM="
       }
     },
     {
@@ -26329,7 +26330,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-nwX9xgwq+WixgFKXIsvJfWn8hHI0cfvMLFTb7WW2TzE="
+        "integrity": "sha256-n8W/Kvh54/213Vj8W2+qdoNnRdyZxTWJK9x7cdU9MHc="
       }
     },
     {

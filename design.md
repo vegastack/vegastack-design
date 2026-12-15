@@ -2470,7 +2470,9 @@ amended 2026-12-01).
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
 Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
 (`text-check`: a near-black circle-check in light, a near-white one in dark) and never green; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
-always with words; ⚠ (needs you, partial, a cost warning) is `warning-text` as a glyph only.
+always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
+person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
+(COL-25, amended 2026-12-15).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
 and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card

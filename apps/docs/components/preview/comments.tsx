@@ -642,8 +642,8 @@ export function commentsMentions(): ReactNode {
 
 /**
  * An agent's comment beside a person's: a violet bar at the row's start, the agent's face and
- * "Claude Code, for Arjun" — two names, each with its own card. Its question to Arjun has an amber
- * bar, "Needs your reply" and suggested answers. Every author's name opens their card.
+ * "Claude Code, for Arjun" — two names, each with its own card. Its question to Arjun has a ✋ and
+ * "Needs your reply" in ink, and suggested answers. Every author's name opens their card.
  */
 const CLAUDE = {
   name: "Claude Code",

@@ -423,6 +423,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query"
@@ -17749,7 +17750,7 @@
       "name": "status-glyph",
       "type": "registry:ui",
       "title": "Status Glyph",
-      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ⚠ needs you — never green, never a fill.",
+      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink — never green, never a fill.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",

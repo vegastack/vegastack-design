@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE=
+// @vegastack comments@0.166.1 sha256-ex8qIdbVkhFw5o6kX0mz812kTJAo8zaa7Ecal/lF2bI=
 
 "use client";
 
@@ -33,6 +33,7 @@ import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,8 +124,9 @@ export interface CommentData {
    */
   agentWritten?: boolean;
   /**
-   * `question` — an agent's question waiting on the viewer: an amber bar at the row's start and a
-   * "Needs your reply" label after the name, with the `choices` under the body. Set it back to
+   * `question` — an agent's question waiting on the viewer: a ✋ and "Needs your reply" in the
+   * body ink after the name (the person's turn, never amber: COL-25), with the `choices` under
+   * the body. Set it back to
    * `default` once answered. @default "default"
    */
   tone?: "default" | "question";
@@ -526,12 +528,13 @@ export function CommentItem({
         data-slot="comment-card"
         data-highlighted={highlighted ? "" : undefined}
         // 16px in from the card's sides, 12px above and below. An agent's comment has a violet
-        // bar at its start, a question an amber one — on this row only, never on its replies.
+        // bar at its start — on this row only, never on its replies. A question takes none: its
+        // ✋ and words are the one mark (C28).
         className={cn(
           "group/comment m-1.25 flex min-w-0 flex-col rounded-item px-3 py-2 transition-colors data-[highlighted]:bg-state-hover",
-          (agent || question) &&
-            "relative before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full",
-          question ? "before:bg-warning" : agent && "before:bg-tag-purple",
+          agent &&
+            !question &&
+            "relative before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-tag-purple",
         )}
       >
         <div
@@ -548,8 +551,9 @@ export function CommentItem({
             {question ? (
               <span
                 data-slot="comment-question"
-                className="shrink-0 rounded-chip bg-warning/10 px-1.5 text-xs font-medium whitespace-nowrap text-warning-text"
+                className="flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-foreground"
               >
+                <StatusGlyph status="needs-you" size={14} label={null} />
                 Needs your reply
               </span>
             ) : null}
