@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.173.1
+
+### Patch Changes
+
+- [#1192](https://github.com/vegastack/vegastack-design/pull/1192) [`c595866`](https://github.com/vegastack/vegastack-design/commit/c5958669e9177b6a6567d210602720e886f54107) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `InteractionSummary` and `InteractionTiles`: Next activity's `title` takes a node, so a host can link the activity (a task's peek).
+
+- [#1191](https://github.com/vegastack/vegastack-design/pull/1191) [`a6ca84b`](https://github.com/vegastack/vegastack-design/commit/a6ca84b7e0e3f5a1093e7258b6365a1240e00ff8) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `SideChat`: an agent reply with no words (only its `content`, a card or a file) has no Add to thread, which passes a reply's words.
+
 ## 0.173.0
 
 ### Minor Changes

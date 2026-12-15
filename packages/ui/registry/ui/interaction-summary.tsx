@@ -1,4 +1,4 @@
-// @vegastack interaction-summary@0.166.1 sha256-UOWOm99R2HaJm8TjYuKOFzuEyGDe22VoJ8Xi/nNANHo=
+// @vegastack interaction-summary@0.173.1 sha256-SZHzhv841M2+9lazJH0i0GXOuAZIGMyH4Mowc91WTTc=
 
 "use client";
 

@@ -10,6 +10,22 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.173.1] — December 15, 2026
+
+### 🔧 Changed components
+
+- `InteractionSummary` and `InteractionTiles`: Next activity's `title` takes a node, so a host can link the activity (a task's peek).
+  [`c595866`](https://github.com/VegaStack/vegastack-design/commit/c595866)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.173.0 → 0.173.1.
+
+### 🐛 Fixed
+
+- `SideChat`: an agent reply with no words (only its `content`, a card or a file) has no Add to thread, which passes a reply's words.
+  [`a6ca84b`](https://github.com/VegaStack/vegastack-design/commit/a6ca84b)
+
 ## [0.173.0] — December 15, 2026
 
 ### 🔧 Changed components
