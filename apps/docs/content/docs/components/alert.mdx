@@ -87,9 +87,9 @@ never the only signal.
 
 ### Agent
 
-Ours: `variant="agent"` is an agent speaking. It keeps the neutral ground, and its presence shows
-only in the mark (COL-32): pass the agent's `AgentFace` at 16px, or a glyph, which takes
-`presence-text`.
+Ours: `variant="agent"` is an agent speaking. It keeps the neutral ground and the ink of every
+other variant; its one presence mark is the agent's `AgentFace` at 16px, which the variant rings in
+the presence hue (COL-32). Never pass a sparkle or tint the words: agent text stays ink and muted.
 
 <ComponentPreview name="alertAgent" file="components/preview/alert.tsx" />
 
@@ -211,7 +211,7 @@ Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
   new part in the last column. `Alert` takes `layout` (`inline` | `banner`).
 - **API-29** — no hunk since R10: actions are neutral ghost buttons, ink and neutral hover in every
   variant.
-- **COL-32** — an `agent` variant: the neutral ground with its mark in `presence-text`.
+- **COL-32** — an `agent` variant: the neutral ground and ink, the agent's face ringed in the presence hue.
 - **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in
   every accent.
 - **COL-12** — `success`, `warning` and `info` beside upstream's `destructive`, in the same shape.

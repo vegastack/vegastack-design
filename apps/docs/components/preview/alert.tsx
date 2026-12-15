@@ -5,7 +5,6 @@ import {
   CircleCheckIcon,
   InfoIcon,
   OctagonXIcon,
-  SparklesIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -146,12 +145,12 @@ export function alertAgent(): ReactNode {
           <AlertDismiss />
         </Alert>
         <Alert variant="agent">
-          <SparklesIcon />
+          <AgentFace name="Atlas" size={16} aria-hidden="true" />
           <AlertDescription>
-            Your agents can read this space&apos;s files.
+            Atlas is waiting for your approval.
           </AlertDescription>
           <AlertAction>
-            <Button variant="ghost">Manage</Button>
+            <Button variant="ghost">Review</Button>
           </AlertAction>
         </Alert>
       </div>
@@ -365,7 +364,7 @@ const ALERT_MATRIX = [
   {
     variant: "agent",
     toastType: "agent",
-    icon: SparklesIcon,
+    icon: InfoIcon,
     title: "Scout drafted 3 follow-ups",
     description: "Review them before they go.",
     action: "Review drafts",
@@ -411,7 +410,7 @@ function ToastGlyph({ type }: { type: MatrixRow["toastType"] }): ReactNode {
     ) : type === "error" ? (
       <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
     ) : type === "agent" ? (
-      <AgentFace name="Scout" size={16} aria-hidden="true" />
+      <span className="size-2 rounded-full bg-presence" aria-hidden="true" />
     ) : (
       <InfoIcon className="text-muted-foreground" aria-hidden="true" />
     );

@@ -20,7 +20,6 @@ import {
   TriangleAlertIcon,
   OctagonXIcon,
   LoaderIcon,
-  SparklesIcon,
 } from "lucide-react";
 
 // Typed with `ToastData`, so `toast.add({ data: { actions, keepOpen, render } })` is checked.
@@ -405,7 +404,14 @@ function ToastIcon({
   }
 
   if (!icon && type === "agent") {
-    icon = <SparklesIcon className="text-presence-text" aria-hidden="true" />;
+    // The one presence mark (COL-32, R14): a small dot, never a tinted glyph.
+    icon = (
+      <span
+        data-slot="toast-presence"
+        className="size-2 rounded-full bg-presence"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "loading") {

@@ -1,4 +1,4 @@
-// @vegastack alert@0.166.1 sha256-OAzi5eMUBYwATiA5I/Gihcxrhjjo//pX092nMUOgQ7w=
+// @vegastack alert@0.166.1 sha256-KgnrTF/c4L61TcSgCF12BzGqZnNHx334l4P40cDV4WE=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -30,9 +30,10 @@ const alertVariants = cva(
         warning:
           "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
         info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
-        // An agent speaking: the neutral ground, its presence only in the mark (COL-32).
+        // An agent speaking: the neutral ground and ink; its one presence mark is the face's presence
+        // ring (COL-32, R14). Never a tinted glyph, never presence-coloured text.
         agent:
-          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--presence-text)] [--alert-accent:var(--presence)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] *:[svg]:rounded-full *:[svg]:outline-1 *:[svg]:outline-offset-1 *:[svg]:outline-presence dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
       },
       layout: {
         // In the reading flow: a block corner.
