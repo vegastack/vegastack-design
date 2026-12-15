@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.173.0 sha256-BWArrDlv2wJZU6k/B2rNIXPE9GXwwSNE5pEu4xwcWY0=
+// @vegastack option-list-editor@0.173.0 sha256-uB1YLpsV7t+pv584IzEd2uDIcyJeQcYIpmpYb9RphIk=
 
 "use client";
 
@@ -499,11 +499,25 @@ export function OptionListEditor({
       </span>
     );
 
-  const noteOf = (option: OptionListOption) =>
+  /**
+   * The row's tag. On a page row it sits before the usage while the editor is 28rem or wider, and
+   * under the name when narrower (a phone), so the name always keeps its room.
+   */
+  const noteOf = (
+    option: OptionListOption,
+    place: "inline" | "below" = "inline",
+  ) =>
     option.note == null ? null : (
       <span
         data-slot="option-list-editor-note"
-        className="min-w-0 max-w-2/5 shrink truncate text-xs whitespace-nowrap text-muted-foreground"
+        className={cn(
+          "min-w-0 truncate text-xs whitespace-nowrap text-muted-foreground",
+          place === "inline" && "max-w-2/5 shrink",
+          page &&
+            (place === "inline"
+              ? "hidden @md/option-list-editor:block"
+              : "@md/option-list-editor:hidden"),
+        )}
       >
         {option.note}
       </span>
@@ -727,7 +741,7 @@ export function OptionListEditor({
     return (
       <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
         {colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-16 flex-1 flex-col gap-0.5">
           {editing ? (
             nameField(option, index)
           ) : (
@@ -741,6 +755,7 @@ export function OptionListEditor({
               {option.label}
             </span>
           )}
+          {noteOf(option, "below")}
           {errorOf(option)}
         </div>
         {badgeOf(option)}
@@ -879,7 +894,11 @@ export function OptionListEditor({
       data-variant={variant}
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
-      className={cn("flex flex-col gap-2", inMenu && "w-70", className)}
+      className={cn(
+        "@container/option-list-editor flex flex-col gap-2",
+        inMenu && "w-70",
+        className,
+      )}
     >
       {body}
       {showFooter ? (
