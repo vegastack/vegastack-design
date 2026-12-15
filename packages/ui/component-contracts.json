@@ -56599,7 +56599,6 @@
       "engines": [],
       "docsSlug": "/docs/components/task-list",
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/date-time",
@@ -56662,10 +56661,6 @@
         },
         "TaskListProgress": {
           "attributes": [
-            {
-              "name": "data-icon-tone",
-              "values": [""]
-            },
             {
               "name": "data-slot",
               "values": ["task-list-progress", "task-list-progress-track"]

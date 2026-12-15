@@ -206,7 +206,7 @@ export interface StatusChipProps extends Omit<
  * no filled pills.
  *
  * @example
- * <StatusChip status={{ group: "started", semanticKey: "in_review", hue: "purple", label: "In review" }} />
+ * <StatusChip status={{ group: "started", semanticKey: "in_review", label: "In review" }} />
  * <StatusChip variant="chip" size="sm" status={{ group: "won", label: "Won" }} />
  */
 export function StatusChip({

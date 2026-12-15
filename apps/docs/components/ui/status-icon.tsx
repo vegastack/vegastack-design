@@ -325,7 +325,7 @@ export interface StatusIconProps
  * underlying `<svg>`.
  *
  * @example
- * <StatusIcon group="started" semanticKey="in_review" hue="purple" label="In review" />
+ * <StatusIcon group="started" semanticKey="in_review" label="In review" />
  */
 export function StatusIcon({
   className,

@@ -1,4 +1,4 @@
-// @vegastack touchpoint-item@0.166.1 sha256-wCfT7+tmEn0THcN8W8Qqcx6bx1K+9xPRwsa40vUxWMA=
+// @vegastack touchpoint-item@0.166.1 sha256-qXCLth+lLseFsTEkgE4dRmAYP2pBqra2USPwMSbjmlc=
 
 "use client";
 
@@ -85,7 +85,8 @@ export function TouchpointItem({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-2">
+        {/* The via badge wraps under the title on a narrow row instead of both cutting short. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span
             data-slot="touchpoint-item-title"
             className="min-w-0 truncate text-sm"

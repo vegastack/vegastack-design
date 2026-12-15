@@ -46,7 +46,6 @@ const TASK_GROUPS: StatusGroupEditorGroup[] = [
         id: "review",
         label: "In review",
         semanticKey: "in_review",
-        hue: "purple",
         locked: true,
         usage: "4",
       },

@@ -593,6 +593,8 @@ const EMPTY_FIELDS: MoreDetailsField[] = [
  * Lays a 1280px page out at its real width and scales it to the room it has, so the side panel
  * docks as it would on a laptop. Under 640px of room it is the phone layout, unscaled, unless
  * `alwaysScale` (a side-by-side comparison, where both pages must be drawn at the same width).
+ * A scaled page is a picture: inert, because its menus and popovers portal out at full size over
+ * a miniature. At phone width it is the real layout and stays live.
  */
 export function FitFrame({
   children,
@@ -620,6 +622,7 @@ export function FitFrame({
     <div ref={ref} className="w-full min-w-0">
       {room === null ? null : (
         <div
+          inert={zoom < 1}
           style={phone ? undefined : ({ width, zoom } as React.CSSProperties)}
         >
           {children}
@@ -668,12 +671,9 @@ export function recordOverviewBeforeAfter(): ReactNode {
         </figure>
         <figure className="flex min-w-0 flex-col gap-2">
           <figcaption className="text-sm font-medium">After</figcaption>
-          {/* A picture beside a picture: inert, so no menu opens full size over a miniature. */}
-          <div inert>
-            <FitFrame alwaysScale>
-              <CompanyRecord settle={false} />
-            </FitFrame>
-          </div>
+          <FitFrame alwaysScale>
+            <CompanyRecord settle={false} />
+          </FitFrame>
         </figure>
       </div>
     </Wrapper>

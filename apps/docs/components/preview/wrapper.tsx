@@ -58,7 +58,10 @@ export function ContextRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">{title}</span>
-        <span className="truncate text-xs text-muted-foreground">{meta}</span>
+        {/* The meta is a date and time: it wraps on a narrow row rather than cut the time. */}
+        <span className="text-xs text-pretty text-muted-foreground">
+          {meta}
+        </span>
       </span>
       <span className="flex shrink-0 items-center gap-1">{children}</span>
     </div>

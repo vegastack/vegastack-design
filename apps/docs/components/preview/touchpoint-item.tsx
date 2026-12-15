@@ -44,7 +44,7 @@ export function touchpointItem(): ReactNode {
             }
             secondary="Sent the revised quote"
             at={hoursAgo(26)}
-            via={{ label: "via Neha Joshi" }}
+            via={{ label: "via Metro Depot deal" }}
             now={NOW}
             onOpen={() => {}}
           />

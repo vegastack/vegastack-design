@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-oYsaM1kHN5W8pPGM6nYBmzicEIRDgjX+64VGKPwYwzM=
+// @vegastack thread-row@0.170.0 sha256-a6YJuX8eEPB/Vw7ErlulKCqyeDQFGqCCngoJViJorqU=
 
 "use client";
 
@@ -429,12 +429,13 @@ function ThreadRow({
             </span>
           ) : null}
           {faces ? (
-            // API-50: the one members stack; `relative` lifts it over the row's stretched link.
+            // API-50: the one members stack; `relative` lifts it over the row's stretched link. On a
+            // phone it gives its room to the summary, like the produced and by lines.
             <MembersStack
               people={faces}
               total={peopleCount}
               label="People"
-              className="relative shrink-0"
+              className="relative shrink-0 max-sm:hidden"
             />
           ) : null}
           {sharedBy || startedBy ? (
