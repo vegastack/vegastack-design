@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-V14UqmkQTE4HGN3mXMXeGErJoT5R37eKf2M85ak8BZA=
+// @vegastack preview-card@0.173.0 sha256-Lw8KbEBfE1pj4sevSaV6HsNWqJI4RKH7DG7lLHpww5w=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -83,7 +83,9 @@ const HUE: Record<ChipHue, string> = {
 
 const TONE = {
   default: "bg-surface text-foreground",
-  highlight: "bg-primary text-primary-foreground",
+  // A tint, not the solid fill: the slot that matters stands out by hue without being the loudest
+  // block on the card (a solid `primary` is near-white in dark under the Black accent).
+  highlight: "bg-primary/15 text-primary-text",
   muted: "bg-muted/60 text-muted-foreground",
 } as const;
 
@@ -138,13 +140,15 @@ export function MiniCalendar({
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
       className={cn(
-        "flex size-full min-w-0 flex-col gap-1.5 p-3 text-xs select-none",
+        // A container: under 320px the week shows its first three days, so every name stays whole
+        // instead of five columns of "Pla…".
+        "@container/mini-calendar flex size-full min-w-0 flex-col gap-1.5 p-3 text-xs select-none",
         className,
       )}
       {...props}
     >
       {!hideDays && (
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 @max-xs/mini-calendar:[&>*:nth-child(n+4)]:hidden">
           {days.map((day, index) => (
             <span
               key={index}
@@ -155,7 +159,7 @@ export function MiniCalendar({
           ))}
         </div>
       )}
-      <div className="relative flex min-h-0 flex-1 gap-1.5">
+      <div className="relative flex min-h-0 flex-1 gap-1.5 @max-xs/mini-calendar:[&>*:nth-child(n+4)]:hidden">
         {days.map((_, column) => (
           <div
             key={column}

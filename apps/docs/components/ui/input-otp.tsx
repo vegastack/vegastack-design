@@ -1,4 +1,4 @@
-// @vegastack input-otp@0.166.1 sha256-YEd4sdlxJsqdljyj7+q6OIWLOJKjxoyBsHswcX5BbmU=
+// @vegastack input-otp@0.166.1 sha256-Nfly2lauBu59Po4capLQBLUld8teVU5+jOb3ju2M5lk=
 
 "use client";
 
@@ -56,7 +56,7 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex size-8 items-center justify-center border-y border-e border-input text-sm transition-[color,background-color,border-color] duration-quick ease-standard outline-none first:rounded-s-control first:border-s last:rounded-e-control aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:not-aria-invalid:border-input-focus dark:bg-input/30",
+        "relative flex size-8 items-center justify-center border-y border-e border-control-boundary text-sm transition-[color,background-color,border-color] duration-quick ease-standard outline-none first:rounded-s-control first:border-s last:rounded-e-control aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:not-aria-invalid:border-input-focus dark:bg-input/30",
         className,
       )}
       {...props}

@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-30B/X72TRWmZ4R7E7e9Bnox0epOaHliOFo/s8rjH8bg=
+// @vegastack chat-composer@0.166.1 sha256-JZBVXpuWQe7xBenvalKfbo78stZt0rp5PxyxbnK/YvI=
 
 "use client";
 
@@ -684,7 +684,7 @@ export function ChatComposer({
             // text-entry cue), and the card rises a tone with the grain and the presence glow
             // while anything in it has focus (`composerSurfaceVariants`). Nothing on it ever
             // turns red: a failed send says so under it.
-            "group/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay capsule-scope",
+            "group/composer @container/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay capsule-scope",
             composerSurfaceVariants(),
             // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
             // ease the card's height between 48px and its natural height on the layout motion —
@@ -1016,7 +1016,14 @@ export function ChatComposerAgent({
       >
         {media}
       </span>
-      <span className="max-w-40 min-w-6 truncate">{children}</span>
+      {/* Under 384px the face stands for the agent: its name is already the placeholder's
+          ("Ask William anything…") and the button's label, and a half name ("Wil…") said less. */}
+      <span
+        data-slot="chat-composer-agent-name"
+        className="max-w-40 min-w-6 truncate @max-sm/composer:hidden"
+      >
+        {children}
+      </span>
       {chevron ? (
         <ChevronDown
           aria-hidden
@@ -1502,6 +1509,10 @@ export function ChatComposerActionsEnd({
       data-slot="chat-composer-actions-end"
       className={cn(
         "ms-auto flex min-w-0 items-center gap-1",
+        // A card under 384px (a phone) keeps every control whole and apart: the context ring
+        // drops its percentage (the ring stays, its name carries the number) and the model its
+        // effort word, so the agent's name, the model and Send never run into each other.
+        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
         // At rest: Send or Stop only.
         "group-data-rest/composer:*:not-data-rest-keep:hidden",
         className,

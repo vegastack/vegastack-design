@@ -1,6 +1,10 @@
 # component: tabs
-# decisions: A11Y-20, API-5, API-25, API-29, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-14, A11Y-24, COL-24, INT-4, BRD-12, MOT-16
+# decisions: A11Y-20, API-5, API-25, API-29, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-14, A11Y-24, COL-24, INT-4, BRD-12, MOT-16, BRD-14
 # hunks:
+#   LAY-14 (polish Phase A, 2026-12-15, L17): `overflow` defaults to `scroll` for the segmented list
+#     too (it was `visible`), so a list wider than its column scrolls with an edge fade.
+#   BRD-14 (Regent operator 2026-12-15, polish L1): the dark segmented thumb is tone only — the
+#     active trigger's and the indicator's `dark:border-input` outline is dropped.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): one sliding indicator: `TabsIndicator` (Base
 #     UI's `Tabs.Indicator`, `renderBeforeHydration`) is rendered first in every `TabsList` (the fold
 #     list too) and moves on `motion-indicator` over `--active-tab-*`; `default` draws the segmented
@@ -84,7 +88,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/tabs.tsx b/tabs.tsx
-index c3262d3..8ad69e6 100644
+index c3262d3..e51991a 100644
 --- a/tabs.tsx
 +++ b/tabs.tsx
 @@ -1,8 +1,19 @@
@@ -111,7 +115,7 @@ index c3262d3..8ad69e6 100644
  
  function Tabs({
    className,
-@@ -13,69 +24,402 @@ function Tabs({
+@@ -13,69 +24,403 @@ function Tabs({
      <TabsPrimitive.Root
        data-slot="tabs"
        data-orientation={orientation}
@@ -136,7 +140,7 @@ index c3262d3..8ad69e6 100644
 -        default: "bg-muted",
 -        line: "gap-1 bg-transparent",
 +        default:
-+          "bg-muted p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:border-input dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
++          "bg-muted p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
 +        line: "gap-1 bg-transparent p-[3px] [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
 +      },
 +      size: {
@@ -171,7 +175,7 @@ index c3262d3..8ad69e6 100644
 +    variants: {
 +      variant: {
 +        default:
-+          "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-segment bg-background shadow-sm data-[orientation=vertical]:rounded-item dark:border dark:border-input dark:bg-input/30",
++          "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-segment bg-background shadow-sm data-[orientation=vertical]:rounded-item dark:bg-input/30",
 +        line: "bg-foreground data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:translate-x-(--active-tab-left) data-[orientation=vertical]:end-0 data-[orientation=vertical]:top-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-y-(--active-tab-top)",
 +      },
      },
@@ -246,8 +250,9 @@ index c3262d3..8ad69e6 100644
 +  children,
    ...props
  }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-+  const resolvedOverflow =
-+    overflow ?? (variant === "line" ? "scroll" : "visible");
++  // Both variants scroll by default (L17): a segmented list wider than its column used to run
++  // past the edge with no cue; now it scrolls inside its own track with an edge fade.
++  const resolvedOverflow = overflow ?? "scroll";
 +  const [list, setList] = React.useState<HTMLDivElement | null>(null);
 +  const mergedRef = React.useMemo(() => mergeRefs(setList, ref), [ref]);
 +  useActiveTabInView(resolvedOverflow === "scroll" ? list : null);

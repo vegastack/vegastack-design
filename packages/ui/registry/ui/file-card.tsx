@@ -1,4 +1,4 @@
-// @vegastack file-card@0.166.1 sha256-l5dQ93o3KP/h5T1M3TmpKi5143/fNMzMzQSimC++hio=
+// @vegastack file-card@0.166.1 sha256-odGEYJ72V8gvFykZgEf3xpI1+HM3EkQcYZb8kLC1Qw0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -368,12 +368,10 @@ export function FileCard({
             row
               ? cn(
                   // A row's actions show on hover or focus, while their menu is open, and always
-                  // on touch.
+                  // on touch. Opacity only: the ⋯ keeps its box at rest, so every row's trigger
+                  // is the same reachable, measurable 24px target and the name never reflows
+                  // under the pointer as the row is entered.
                   "opacity-0 transition-opacity duration-state group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100",
-                  // And take no room until then, so the name runs to the row's end at rest —
-                  // where the row has a tab stop before them (its open button, its source), whose
-                  // focus brings them in. A row with neither keeps their room: Tab reaches them.
-                  "pointer-fine:group-has-[[data-slot=attachment-trigger],[data-slot=file-card-source]]/attachment:not-group-hover/attachment:not-group-focus-within/attachment:not-has-aria-expanded:hidden",
                 )
               : undefined
           }

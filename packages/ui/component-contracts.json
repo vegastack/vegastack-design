@@ -9017,7 +9017,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["chat-composer-agent", "chat-composer-agent-media"]
+              "values": [
+                "chat-composer-agent",
+                "chat-composer-agent-media",
+                "chat-composer-agent-name"
+              ]
             }
           ],
           "cssVariables": []
@@ -37614,6 +37618,7 @@
               "name": "data-slot",
               "values": [
                 "model-effort-menu",
+                "model-effort-menu-effort",
                 "model-effort-menu-recommended",
                 "model-effort-menu-warning"
               ]

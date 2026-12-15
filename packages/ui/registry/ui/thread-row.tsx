@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-sSMyJoEfdJb7TqR64w4gCWC8/s167gUTUeJKuuLmkys=
+// @vegastack thread-row@0.170.0 sha256-A2IzqyzFxJT9abE1eMpNpTffxHG5X92+4xHO6useq58=
 
 "use client";
 
@@ -36,6 +36,7 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import {
   dayDelta,
+  formatDate,
   formatDateTime,
   formatTimeOfDay,
   type DateTimeOptions,
@@ -249,10 +250,21 @@ function StatusSlot({
           data-status="waiting"
           className="min-w-0 truncate text-xs text-muted-foreground tabular-nums"
         >
-          Waiting until{" "}
-          {dayDelta(status.until, options) === 0
-            ? formatTimeOfDay(status.until, options)
-            : when(status.until, options)}
+          {/* A phone drops the time from a later day ("Until Dec 18"); the words stay whole. */}
+          <span className="max-sm:hidden">Waiting until </span>
+          <span className="sm:hidden">Until </span>
+          {dayDelta(status.until, options) === 0 ? (
+            formatTimeOfDay(status.until, options)
+          ) : (
+            <>
+              <span className="max-sm:hidden">
+                {when(status.until, options)}
+              </span>
+              <span className="sm:hidden">
+                {formatDate(status.until, options)}
+              </span>
+            </>
+          )}
         </span>
       );
     case "unread":
@@ -390,12 +402,6 @@ function ThreadRow({
               <span className="sr-only">, unread</span>
             ) : null}
           </AppLink>
-          <span
-            data-slot="thread-row-time"
-            className="shrink-0 text-xs text-muted-foreground tabular-nums"
-          >
-            {time}
-          </span>
         </div>
         <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
           {second ? (
@@ -453,50 +459,60 @@ function ThreadRow({
           ) : null}
         </div>
       </div>
-      {shown || ordered.length ? (
-        <div className="flex h-5 max-w-[45%] min-w-0 shrink-0 items-center gap-1 self-center">
-          {shown ? <StatusSlot status={shown} options={options} /> : null}
-          {ordered.length ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Actions for ${name}`}
-                    data-slot="thread-row-menu"
-                    className="relative z-10 opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-                  />
+      {/* One meta column at the row's end: the time over the status, both on the right edge, so
+          every row's meta lines up (it used to sit after a summary of any length). Each line is
+          the height of the text line beside it. */}
+      <div className="flex max-w-[45%] min-w-0 shrink-0 flex-col items-end gap-0.5">
+        <span
+          data-slot="thread-row-time"
+          className="flex h-5 shrink-0 items-center text-xs text-muted-foreground tabular-nums"
+        >
+          {time}
+        </span>
+        {shown ? (
+          <div className="flex h-5 max-w-full min-w-0 items-center">
+            <StatusSlot status={shown} options={options} />
+          </div>
+        ) : null}
+      </div>
+      {/* The ⋯ is its own column after the meta, so the time and the status share one edge. */}
+      {ordered.length ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Actions for ${name}`}
+                data-slot="thread-row-menu"
+                className="relative z-10 self-center opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+              />
+            }
+          >
+            <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-44">
+            {ordered.map((action) => (
+              <DropdownMenuItem
+                key={action.id}
+                data-action={action.id}
+                variant={action.id === "delete" ? "destructive" : "default"}
+                disabled={action.disabled}
+                aria-keyshortcuts={
+                  action.id === "delete" ? "Backspace" : ACTION_KEY[action.id]
                 }
+                onClick={action.onSelect}
               >
-                <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44">
-                {ordered.map((action) => (
-                  <DropdownMenuItem
-                    key={action.id}
-                    data-action={action.id}
-                    variant={action.id === "delete" ? "destructive" : "default"}
-                    disabled={action.disabled}
-                    aria-keyshortcuts={
-                      action.id === "delete"
-                        ? "Backspace"
-                        : ACTION_KEY[action.id]
-                    }
-                    onClick={action.onSelect}
-                  >
-                    {ACTION_LABEL[action.id]({ pinned, unread })}
-                    {ACTION_KEY[action.id] ? (
-                      <DropdownMenuShortcut aria-hidden="true">
-                        {ACTION_KEY[action.id]}
-                      </DropdownMenuShortcut>
-                    ) : null}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-        </div>
+                {ACTION_LABEL[action.id]({ pinned, unread })}
+                {ACTION_KEY[action.id] ? (
+                  <DropdownMenuShortcut aria-hidden="true">
+                    {ACTION_KEY[action.id]}
+                  </DropdownMenuShortcut>
+                ) : null}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
     </div>
   );

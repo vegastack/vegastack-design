@@ -1,6 +1,8 @@
 # component: card
 # decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14
 # hunks:
+#   BRD-14 (polish Phase A, 2026-12-15): the footer band is `bg-state-tile`, a translucent step that
+#     reads on the light card too (`bg-muted/50` measured 0.976 on a 0.982 card: no band at all).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   BRD-14 (Regent operator 2026-12-15, polish L1), amending BRD-1 for resting surfaces: the
@@ -21,7 +23,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..1d1e26a 100644
+index cf02f48..6b4f260 100644
 --- a/card.tsx
 +++ b/card.tsx
 @@ -1,22 +1,33 @@
@@ -152,7 +154,7 @@ index cf02f48..1d1e26a 100644
        className={cn(
 -        "flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
 -        className
-+        "flex items-center rounded-b-card bg-muted/50 p-(--card-spacing)",
++        "flex items-center rounded-b-card bg-state-tile p-(--card-spacing)",
 +        className,
        )}
        {...props}

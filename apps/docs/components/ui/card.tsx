@@ -1,4 +1,4 @@
-// @vegastack card@0.166.1 sha256-P21mh0RH4FXOIs4uYxWSXaqNsbosHVwFcdR4Axtoees=
+// @vegastack card@0.166.1 sha256-Hi7NOhVjCbcixPXjoK+3GX99wYlaa4BMVbPqCc7iO0A=
 
 "use client";
 
@@ -106,7 +106,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-card bg-muted/50 p-(--card-spacing)",
+        "flex items-center rounded-b-card bg-state-tile p-(--card-spacing)",
         className,
       )}
       {...props}

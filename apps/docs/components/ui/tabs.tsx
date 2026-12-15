@@ -1,4 +1,4 @@
-// @vegastack tabs@0.172.1 sha256-aspMdNPbn/6vNlSH6I55ABzj2BedLkyS3uZWE2JU0n8=
+// @vegastack tabs@0.172.1 sha256-X7YPnQnz5qPexmz/P1g6cufqeiiKh8bftOGpg74PzyM=
 
 "use client";
 
@@ -42,7 +42,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-muted p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:border-input dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
+          "bg-muted p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
         line: "gap-1 bg-transparent p-[3px] [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
       },
       size: {
@@ -77,7 +77,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-segment bg-background shadow-sm data-[orientation=vertical]:rounded-item dark:border dark:border-input dark:bg-input/30",
+          "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-segment bg-background shadow-sm data-[orientation=vertical]:rounded-item dark:bg-input/30",
         line: "bg-foreground data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:translate-x-(--active-tab-left) data-[orientation=vertical]:end-0 data-[orientation=vertical]:top-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-y-(--active-tab-top)",
       },
     },
@@ -150,8 +150,9 @@ function TabsList({
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-  const resolvedOverflow =
-    overflow ?? (variant === "line" ? "scroll" : "visible");
+  // Both variants scroll by default (L17): a segmented list wider than its column used to run
+  // past the edge with no cue; now it scrolls inside its own track with an edge fade.
+  const resolvedOverflow = overflow ?? "scroll";
   const [list, setList] = React.useState<HTMLDivElement | null>(null);
   const mergedRef = React.useMemo(() => mergeRefs(setList, ref), [ref]);
   useActiveTabInView(resolvedOverflow === "scroll" ? list : null);

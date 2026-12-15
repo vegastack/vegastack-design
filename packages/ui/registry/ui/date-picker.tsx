@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-biEpu8bPQPo5e2IJ2N9gg8mZoUm4wXxmH+mGeY8+cPg=
+// @vegastack date-picker@0.166.1 sha256-A/35JUwYndBc52fcAuzFkzgpeXOv47KjGlgEw+jy5aw=
 
 "use client";
 
@@ -1179,7 +1179,12 @@ export function DateTimePicker({
         data-slot="date-time-picker-content"
         side={side}
         align={align}
-        className={cn(POPUP_CLASSES, "flex-row max-sm:flex-col")}
+        // A phone stacks the time list under the calendar: the popup is capped at the room the
+        // positioner reports, and the list (not the popup) gives up height and scrolls inside.
+        className={cn(
+          POPUP_CLASSES,
+          "flex-row max-sm:max-h-(--available-height) max-sm:flex-col",
+        )}
       >
         <CalendarBody>
           {/* The time column comes with the calendar: rendered before it, it took the popup's
@@ -1203,7 +1208,7 @@ export function DateTimePicker({
               />
               <div
                 data-slot="date-time-picker-time"
-                className="flex w-36 shrink-0 flex-col border-s border-border max-sm:w-auto max-sm:border-s-0 max-sm:border-t"
+                className="flex w-36 shrink-0 flex-col border-s border-border max-sm:min-h-0 max-sm:w-auto max-sm:shrink max-sm:border-s-0 max-sm:border-t"
               >
                 <div className="p-2 pb-1">
                   <Input
@@ -1237,7 +1242,7 @@ export function DateTimePicker({
                 <div
                   ref={scrollToCurrent}
                   data-slot="date-time-picker-times"
-                  className="relative h-64 overflow-y-auto overscroll-contain p-1 pt-0 max-sm:h-40"
+                  className="relative h-64 overflow-y-auto overscroll-contain p-1 pt-0 max-sm:h-auto max-sm:max-h-40 max-sm:min-h-20"
                 >
                   <ToggleGroup
                     aria-label={labels.times}

@@ -1,4 +1,4 @@
-// @vegastack member-list@0.168.0 sha256-Nh4zDMcmQ3O3DoiD2DkPujLz/lDIhIUkVxp0OOd+AdU=
+// @vegastack member-list@0.168.0 sha256-/g64tVc15vGb6vfyBtxbgJkgTIBTSRkgXztJPjCSF5I=
 
 "use client";
 
@@ -28,7 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  * an item is shared with, an invite list. Rows are people, groups (`kind: "team"`) and agents
  * alike; each row's role is a chip menu of the list's `roles` (or its own, e.g. an agent's narrower
  * set), and the viewer's own row offers Leave (`onLeave`). An optional add row on top (a picker · an optional role · Add),
- * then 36px rows — avatar · name over a muted sub line ("2 people", "Creator") · the role as a
+ * then 40px rows — avatar · name over a muted sub line ("2 people", "Creator") · the role as a
  * chip menu or plain text · a ⋯ menu with Remove — that scroll inside the list after `maxRows`.
  *
  * Data-agnostic: rows, roles and labels come in through props and every change goes out through
@@ -138,12 +138,12 @@ export interface MemberListProps extends Omit<
   labels?: Partial<MemberListLabels>;
 }
 
-/** A row is 36px (`h-9`); the scroll cap is a whole number of rows. */
-const ROW_HEIGHT_SPACING = 9;
+/** A row is 40px (`h-10`); the scroll cap is a whole number of rows. */
+const ROW_HEIGHT_SPACING = 10;
 
 /**
  * `MemberList` — who is in a team, a space or an item's share list, with a role and Remove per
- * row. 36px rows (avatar · name over a muted sub line · role chip menu or text · ⋯
+ * row. 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯
  * menu); a long list scrolls inside itself after `maxRows`. Built-in rows are `locked`: the role
  * shows with a lock and a reason, and there is no ⋯. The ⋯ column keeps its width on every row,
  * so the role chips line up.
@@ -195,7 +195,7 @@ export function MemberList({
         className="flex flex-col"
       >
         {[0, 1, 2].map((i) => (
-          <li key={i} className="flex h-9 items-center gap-2">
+          <li key={i} className="flex h-10 items-center gap-2">
             <Skeleton className="size-6 rounded-full" />
             <Skeleton className={i === 1 ? "h-3 w-24" : "h-3 w-32"} />
           </li>
@@ -242,10 +242,10 @@ export function MemberList({
             <li
               key={member.id}
               data-slot="member-list-row"
-              className="flex h-9 min-w-0 items-center gap-2"
+              className="flex h-10 min-w-0 items-center gap-2"
             >
               <PersonAvatar person={member.person} size="sm" />
-              {/* Name over its sub line: 20px + 16px fill the 36px row exactly. */}
+              {/* Name over its sub line (20px + 16px) in a 40px row: one- and two-line rows share one rhythm. */}
               <span
                 data-slot="member-list-name"
                 className="flex min-w-0 flex-1 flex-col"

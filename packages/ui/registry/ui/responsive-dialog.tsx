@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-PUoH3VZq8+DtERHfWJWxpFylRmK2DvQHWLbKXaHhalc=
+// @vegastack responsive-dialog@0.166.1 sha256-QsCP+Jgb3FuIX3IM6fHMZyUZzcaD3fMI8jjuFKD8qc0=
 
 "use client";
 
@@ -272,7 +272,9 @@ export function ResponsiveDialogBody(props: React.ComponentProps<"div">) {
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the sheet's bottom and clears
- * the home indicator.
+ * the home indicator, in the phone sheet's one anatomy (L14): the primary a full-width pill on
+ * top, the close below it as a quiet text action ("Cancel", "Not now"), whatever variant the
+ * close was given for the dialog. The field above sits one header-step (12px) away.
  *
  * @example
  * <ResponsiveDialogFooter><Button>Add</Button></ResponsiveDialogFooter>
@@ -284,7 +286,8 @@ export function ResponsiveDialogFooter({
   return useResponsiveMobile() ? (
     <SheetFooter
       className={cn(
-        "pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
+        "flex-col-reverse flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full",
+        "*:data-[slot=sheet-close]:border-transparent *:data-[slot=sheet-close]:bg-transparent *:data-[slot=sheet-close]:text-muted-foreground *:data-[slot=sheet-close]:shadow-none",
         className,
       )}
       {...props}
