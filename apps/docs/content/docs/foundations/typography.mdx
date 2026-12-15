@@ -147,12 +147,14 @@ in sans.
 Under 640px a hero steps down to 24/30 with stock sizes set by the part (`max-sm:text-2xl`).
 
 <div className="not-prose flex flex-col gap-4 rounded-card bg-card p-6">
-  <p className="text-opening text-foreground">
+  <div className="text-opening text-foreground">
     Good morning. Three things need you today.
-  </p>
-  <p className="text-quote text-muted-foreground">
+  </div>
+  <div className="text-quote text-muted-foreground">
     Make it work, make it right, make it fast.
-  </p>
+  </div>
+  <div className="text-hero text-foreground">No projects yet</div>
+  <div className="font-pixel text-sm text-presence-text">Reading 3 files…</div>
 </div>
 
 The thought for the day on its own page is `font-serif text-3xl leading-10` (30/40): stock sizes,

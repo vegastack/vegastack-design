@@ -8,11 +8,19 @@ audience: public
 (decision **COL-31**, 15-12-2026). It gives a canvas-level moment a material feel without a colour
 or a line: about **3%** with `multiply` in light, about **5%** with `screen` in dark.
 
-<div className="not-prose surface-grain flex min-h-40 flex-col items-center justify-center gap-2 rounded-card bg-card p-8 text-center">
-  <p className="text-hero text-foreground">No projects yet</p>
-  <p className="text-sm text-muted-foreground">
-    Projects collect the tasks, files and chats for one piece of work.
-  </p>
+<div className="not-prose grid gap-4 sm:grid-cols-2">
+  <div className="surface-grain flex min-h-40 flex-col items-center justify-center gap-2 rounded-card bg-canvas p-8 text-center">
+    <div className="text-hero text-foreground">No projects yet</div>
+    <div className="text-sm text-muted-foreground">
+      At its real strength, as it ships.
+    </div>
+  </div>
+  <div className="surface-grain flex min-h-40 flex-col items-center justify-center gap-2 rounded-card bg-canvas p-8 text-center [--grain-opacity:0.18]">
+    <div className="text-hero text-foreground">Magnified</div>
+    <div className="text-sm text-muted-foreground">
+      The same texture at 18%, to show its shape. Never ship this.
+    </div>
+  </div>
 </div>
 
 ## Where it goes

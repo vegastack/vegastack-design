@@ -5,7 +5,7 @@ audience: public
 registry: status-picker
 status: stable
 since: 0.174.0
-a11y: named trigger; filterable listbox; keys 1–9; disabled rows say why; Esc closes
+a11y: named trigger; filterable listbox; keys 1–9; Esc closes
 preview: statusPicker
 ---
 
@@ -110,7 +110,7 @@ capsule for a status that stands alone on a card or in a header. `sm` for dense 
 
 ## Accessibility
 
-- The trigger is named "Status: In progress", and "— change status of {record}" with
+- The trigger is named "Status: In progress", and "— change status of \{record\}" with
   `recordLabel`; the icon trigger's glyph is decorative under that name.
 - The list is a filterable listbox; the current status carries `aria-current` and a check; a
   disabled row's reason is visible text at its end.
