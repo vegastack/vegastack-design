@@ -1298,15 +1298,15 @@
       "value": 9999,
       "unit": "px"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); also calendar days, colour swatches and the remove button inside a chip. Read it as `rounded-capsule`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes, and 2026-12-15, polish Sales feedback): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
   },
   "corner-chip": {
     "$type": "dimension",
     "$value": {
-      "value": 9999,
-      "unit": "px"
+      "value": 0.375,
+      "unit": "rem"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): chips, badges and counts are pills. Read it as `rounded-chip`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: \u201cgenerally we use squircles\u201d): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of \u201cCustomer\u201d, \u201cPrimary\u201d, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20\u201324px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
   },
   "corner-inline": {
     "$type": "dimension",

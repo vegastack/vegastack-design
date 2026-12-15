@@ -27,8 +27,6 @@ import {
   DocumentLayoutPageList,
   DocumentLayoutSection,
   DocumentLayoutSectionButton,
-  DocumentLayoutSectionHeader,
-  DocumentLayoutSectionTitle,
   DocumentLayoutBody,
   DocumentLayoutContents,
   DocumentLayoutFoot,
@@ -253,16 +251,16 @@ export function documentLayoutSections(): ReactNode {
           </DocumentLayoutBlock>
         </DocumentLayoutBody>
         <DocumentLayoutFoot>
-          <DocumentLayoutSection>
-            <DocumentLayoutSectionHeader>
-              <DocumentLayoutSectionTitle count={2}>
-                Pages inside
-              </DocumentLayoutSectionTitle>
+          <DocumentLayoutSection
+            title="Pages inside"
+            count={2}
+            action={
               <Button variant="ghost" size="sm">
                 <Plus aria-hidden />
                 Add page
               </Button>
-            </DocumentLayoutSectionHeader>
+            }
+          >
             <DocumentLayoutPageList>
               <DocumentLayoutPageItem>
                 <DocumentLayoutPageLink

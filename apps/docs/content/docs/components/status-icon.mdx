@@ -52,6 +52,20 @@ and working `warning-text`; `in_review` `info-text`; `paused` `muted-foreground`
   file="components/preview/status-icon.tsx"
 />
 
+### Fill by order
+
+A group whose statuses are steps in order (`started`, `working`, and `open` once it holds several
+statuses) fills each status's pie by its place in the group: pass the status's `index` and the
+group's `count`, or a precomputed `fraction`. Status `i` of `n` fills `(i + 1) / n`, and the last
+stops short of full at `1 − 1 / (2n)`, so it never reads as done; a group of one fills half. Three
+statuses fill ⅓, ⅔ and ⅚; adding a fourth recomputes every fill. Backlog, unstarted, completed and
+canceled keep their fixed glyphs. `StatusPicker` and `StatusGroupEditor` pass the place for you.
+
+<ComponentPreview
+  name="statusIconOrder"
+  file="components/preview/status-icon.tsx"
+/>
+
 ### In the status's colour
 
 With `hue`, the glyph takes the hue's tag ink, `text-tag-{hue}-text` (COL-30); `neutral` is

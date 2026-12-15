@@ -1,4 +1,4 @@
-// @vegastack status-icon@0.166.1 sha256-7xWL3sxgK/lPvk1MWb2YzcOcE9PsR0rjFv3QXPLQXyI=
+// @vegastack status-icon@0.166.1 sha256-QzRa2yPR8MIF5TVvtDIDlZg9Wa/JMmsm54McClA+TwI=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -231,6 +231,36 @@ const GLYPH: Record<Glyph, React.ReactNode> = {
   ),
 };
 
+/** The groups whose statuses are ordered steps: their pie fills by a status's place. */
+const ORDERED_GROUPS: ReadonlySet<StatusGroup> = new Set([
+  "started",
+  "working",
+  "open",
+]);
+
+/**
+ * How full an ordered status's pie is, by its place in its group: status `index` (0-based) of
+ * `count` fills `(index + 1) / count`, and the last stops short of full at `1 − 1 / (2 × count)`,
+ * so it never reads as done. A group of one fills half. Three statuses fill ⅓, ⅔ and ⅚; adding a
+ * fourth recomputes every fill (¼, ½, ¾, ⅞).
+ *
+ * @example statusFillFraction(0, 3) // 1 / 3
+ */
+export function statusFillFraction(index: number, count: number): number {
+  const n = Math.max(1, Math.floor(count));
+  const i = Math.min(Math.max(0, Math.floor(index)), n - 1);
+  return i === n - 1 ? 1 - 1 / (2 * n) : (i + 1) / n;
+}
+
+/** The pie of `fraction` of a 3.5-unit disc, clockwise from 12 o'clock. */
+function piePath(fraction: number): string {
+  const f = Math.min(Math.max(fraction, 0.02), 0.98);
+  const angle = 2 * Math.PI * f;
+  const x = Math.round((8 + 3.5 * Math.sin(angle)) * 1000) / 1000;
+  const y = Math.round((8 - 3.5 * Math.cos(angle)) * 1000) / 1000;
+  return `M8 8L8 4.5A3.5 3.5 0 ${f > 0.5 ? 1 : 0} 1 ${x} ${y}Z`;
+}
+
 /** Props accepted by `StatusIcon`. */
 export interface StatusIconProps
   extends
@@ -260,6 +290,23 @@ export interface StatusIconProps
    * @default undefined
    */
   hue?: ChipHue;
+  /**
+   * Its place in its group, 0-based, with `count`: an ordered group (`started`, `working`, and
+   * `open` once it holds several statuses) fills its pie by place (`statusFillFraction`). Other
+   * groups keep their fixed glyph.
+   * @default undefined
+   */
+  index?: number;
+  /**
+   * How many statuses its group holds, with `index`.
+   * @default undefined
+   */
+  count?: number;
+  /**
+   * A precomputed fill (0–1) for an ordered group's pie, in place of `index` and `count`.
+   * @default undefined
+   */
+  fraction?: number;
   /**
    * Started and working only: spin the glyph. Leave it off in lists and boards, where many rows
    * would spin at once; turn it on for a single live item.
@@ -303,11 +350,30 @@ export function StatusIcon({
   size = "md",
   label,
   animated = false,
+  index,
+  count,
+  fraction: fractionProp,
   ref,
   children,
   ...props
 }: StatusIconProps) {
-  const glyph = (semanticKey && KEY_GLYPH[semanticKey]) || GROUP_GLYPH[group];
+  // An ordered group's place, when the host knows it: `open` only once it holds several statuses.
+  const fraction =
+    fractionProp ??
+    (index !== undefined && count !== undefined
+      ? group !== "open" || count > 1
+        ? statusFillFraction(index, count)
+        : undefined
+      : undefined);
+  const byPlace =
+    fraction !== undefined &&
+    ORDERED_GROUPS.has(group) &&
+    semanticKey !== "paused" &&
+    semanticKey !== "duplicate";
+  const keyGlyph =
+    (semanticKey && KEY_GLYPH[semanticKey]) || GROUP_GLYPH[group];
+  // Drawn by place, a status keeps its own ink (In review stays `info-text`).
+  const glyph = byPlace ? "progress" : keyGlyph;
   const spinning = glyph === "progress" && animated;
   const resolvedLabel =
     label ?? (semanticKey && KEY_LABEL[semanticKey]) ?? GROUP_LABEL[group];
@@ -330,9 +396,10 @@ export function StatusIcon({
       data-semantic-key={semanticKey}
       data-hue={hue}
       data-size={size}
+      data-fill={byPlace ? fraction : undefined}
       className={cn(
         statusIconVariants({ size }),
-        hue ? HUE_INK[hue] : GLYPH_INK[glyph],
+        hue ? HUE_INK[hue] : GLYPH_INK[keyGlyph],
         spinning && "animate-spin",
         className,
       )}
@@ -341,7 +408,14 @@ export function StatusIcon({
         : { role: "img", "aria-label": resolvedLabel })}
       {...props}
     >
-      {GLYPH[glyph]}
+      {byPlace ? (
+        <>
+          {ring}
+          <path d={piePath(fraction!)} fill="currentColor" stroke="none" />
+        </>
+      ) : (
+        GLYPH[glyph]
+      )}
       {children}
     </svg>
   );

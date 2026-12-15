@@ -160,21 +160,22 @@ Pick the edge the panel pins to and whether it carries a close button, then copy
 
 ### Sections
 
-A sheet's body is usually a few sections. `SheetSection` holds a `SheetSectionHeader` — a
-`SheetSectionTitle` (14px medium) with an action pushed to its end — over its content, 8px apart;
-`SheetSectionDescription` is a section's muted line (its state, an empty note) and
-`SheetSectionLabel` a quiet 12px label over a run of cards ("Earlier"). Space the sections with a
-gap on `SheetBody`.
+A sheet's body is usually a few sections. `SheetSection` takes a `title`, a `count` and an
+`action`: its title row is the shared [Section Header](/docs/components/section-header) (`sm`, an
+`h3` that names the section) over its content, 8px apart. `SheetSectionDescription` is a section's
+muted line (its state, an empty note) and `SheetSectionLabel` a quiet 12px label over a run of
+cards ("Earlier"). Space the sections with a gap on `SheetBody`.
 
 ```tsx
 <SheetBody className="flex flex-col gap-6">
-  <SheetSection>
-    <SheetSectionHeader>
-      <SheetSectionTitle>Edits since you verified</SheetSectionTitle>
+  <SheetSection
+    title="Edits since you verified"
+    action={
       <Button variant="ghost" size="xs">
         Compare
       </Button>
-    </SheetSectionHeader>
+    }
+  >
     <SheetSectionDescription>No edits since.</SheetSectionDescription>
   </SheetSection>
 </SheetBody>

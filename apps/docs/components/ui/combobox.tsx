@@ -1,4 +1,4 @@
-// @vegastack combobox@0.166.1 sha256-rz0bq6WLZzRZrdcRLKOKywnHX1XSVO/FgNsiQqRrhl0=
+// @vegastack combobox@0.166.1 sha256-0A4J04WUZ9ZwhFkpx6sNa13QjY1sxSXU40128eJOF6s=
 
 "use client";
 
@@ -413,7 +413,7 @@ function ComboboxChip({
               variant="ghost"
               size="icon-xs"
               aria-label="Remove"
-              className="rounded-capsule active:not-aria-[haspopup]:translate-y-0"
+              className="rounded-chip active:not-aria-[haspopup]:translate-y-0"
             />
           }
           className="-ms-1 opacity-50 hover:opacity-100"

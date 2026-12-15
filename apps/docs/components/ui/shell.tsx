@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-e5bBxylTMLs+r2e45wh0qYZisVLojToQIDBWE8WSsD8=
+// @vegastack shell@0.166.1 sha256-R2FU/YRgEW0M0w/CLNx4S0qNgorOi3O1fpRPJkLT3Uo=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -812,8 +812,17 @@ export const ShellTopBarMore = topBarSlot(
 );
 
 /**
+ * The hairline before ▥ is structural (micro-craft 6): it is drawn only between two present groups,
+ * when the bar holds a control in a slot before ▥ and the panel slot holds ▥ itself. A slot that is
+ * empty, or whose portal target holds nothing, draws no divider, so no bar ends in an orphan "|".
+ */
+const PANEL_DIVIDER =
+  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(>:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:before:content-['']";
+
+/**
  * `ShellTopBarPanel` — a record page's ▥ (`RecordPanelToggle`), after ⋯ and a hairline divider:
- * the one control that follows the record's menu (record side panel R2). Empty, it takes no room.
+ * the one control that follows the record's menu (record side panel R2). Empty, it takes no room;
+ * the divider shows only when a control stands before ▥.
  *
  * @example
  * <ShellTopBarPanel><RecordPanelToggle /></ShellTopBarPanel>
@@ -821,12 +830,8 @@ export const ShellTopBarMore = topBarSlot(
 export const ShellTopBarPanel = topBarSlot(
   "shell-topbar-panel",
   "order-7",
-  cn(
-    // ▥ stays on a phone, where it opens the Details sheet.
-    "gap-1 before:mx-1 before:h-4.5 before:w-px before:bg-border",
-    BUTTON_SHAPE,
-    CONTROL_TYPE,
-  ),
+  // ▥ stays on a phone, where it opens the Details sheet.
+  cn("gap-1", PANEL_DIVIDER, BUTTON_SHAPE, CONTROL_TYPE),
 );
 
 /**
@@ -1125,7 +1130,7 @@ export function ShellBottomBarItem({
       <>
         <span
           aria-hidden="true"
-          className="relative grid h-6.5 w-11 place-items-center rounded-chip transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
+          className="relative grid h-6.5 w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
         >
           <span className="relative grid size-5 place-items-center">
             {icon}

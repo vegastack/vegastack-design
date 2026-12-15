@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.166.1 sha256-aefVQ6cB24qorx4rn8nQEGkGKW0lODCKzqudIW64A6w=
+// @vegastack composer-chip@0.166.1 sha256-u6QkwY+9JpePGfcoVPZFD0/yQVpCqOAFH/kxzCHfFPc=
 
 "use client";
 
@@ -95,7 +95,7 @@ export function ComposerChip({
         aria-label={props["aria-label"]}
         title={typeof tooltip === "string" ? tooltip : undefined}
         className={cn(
-          "inline-flex h-6 max-w-full min-w-0 items-center gap-1 rounded-chip bg-muted px-2 text-xs text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5",
+          "inline-flex h-6 max-w-full min-w-0 items-center gap-1 rounded-capsule bg-muted px-2 text-xs text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5",
           className,
         )}
       >

@@ -111,8 +111,9 @@ export function shapeTokens(): ReactNode {
     <Wrapper>
       <Chip>Lighting</Chip>
       <Chip hue="blue">Downlights</Chip>
-      <Badge>Processed</Badge>
-      <Badge variant="outline">Invited</Badge>
+      <Badge variant="outline">Customer</Badge>
+      <Badge variant="success">Active</Badge>
+      <Badge>12</Badge>
       <Switch aria-label="Record what I open" defaultChecked />
       <Avatar>
         <AvatarFallback>MK</AvatarFallback>

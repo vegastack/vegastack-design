@@ -6,6 +6,8 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   ExternalLinkIcon,
+  Building2Icon,
+  FlagIcon,
   InboxIcon,
   PlusIcon,
   ShieldAlertIcon,
@@ -702,6 +704,50 @@ export function itemGroupedWithLabels(): ReactNode {
           </Item>
         </ItemGroup>
       </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * Rows of three lines: the icon on the title's first line, the description and the meta line in
+ * one text column beside it, and the chevron on the first line.
+ */
+export function itemLines(): ReactNode {
+  const rows = [
+    {
+      title: "Companies",
+      description: "Businesses you work with",
+      meta: "4 built-in · 0 custom",
+      icon: <Building2Icon />,
+    },
+    {
+      title: "Projects",
+      description:
+        "Jobs with an end, from the first brief to the handover and the invoice",
+      meta: "9 built-in · 2 custom",
+      icon: <FlagIcon />,
+    },
+  ];
+  return (
+    <Wrapper className="block max-w-sm">
+      <ItemGroup aria-label="Kinds">
+        {rows.map((row) => (
+          <Item key={row.title} render={<a href={`#${row.title}`} />}>
+            <ItemMedia variant="icon">{row.icon}</ItemMedia>
+            <ItemContent>
+              <ItemTitle>{row.title}</ItemTitle>
+              <ItemDescription>{row.description}</ItemDescription>
+              <ItemDescription className="text-xs">{row.meta}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRightIcon
+                aria-hidden
+                className="size-4 text-muted-foreground"
+              />
+            </ItemActions>
+          </Item>
+        ))}
+      </ItemGroup>
     </Wrapper>
   );
 }

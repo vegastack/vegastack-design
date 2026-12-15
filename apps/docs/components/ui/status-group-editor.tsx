@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.173.0 sha256-Z7p7g9gBD6ZJhTIXAwYYX4rCVib/9at1hupOSrWL5LM=
+// @vegastack status-group-editor@0.173.0 sha256-WhZPtTP9gAeofMurA+UYzebl7ZECIWmlQDu1kac9PSw=
 
 "use client";
 
@@ -209,7 +209,16 @@ export function StatusGroupEditor({
   const statusById = new Map(
     groups.flatMap((group) =>
       group.statuses.map(
-        (status) => [status.id, { group: group.key, status }] as const,
+        (status, index) =>
+          [
+            status.id,
+            {
+              group: group.key,
+              status,
+              index,
+              count: group.statuses.length,
+            },
+          ] as const,
       ),
     ),
   );
@@ -218,6 +227,8 @@ export function StatusGroupEditor({
     return found ? (
       <StatusIcon
         group={found.group}
+        index={found.index}
+        count={found.count}
         semanticKey={found.status.semanticKey as StatusSemanticKey}
         hue={hues ? undefined : found.status.hue}
         size="sm"
@@ -319,6 +330,11 @@ export function StatusGroupEditor({
                   marker={(status) => (
                     <StatusIcon
                       group={group.key}
+                      // An ordered group fills by place, so adding a status recomputes every fill.
+                      index={group.statuses.findIndex(
+                        (s) => s.id === status.id,
+                      )}
+                      count={group.statuses.length}
                       semanticKey={status.semanticKey as StatusSemanticKey}
                       // Stages: the glyph says the group; the swatch carries the stage's hue.
                       hue={hues ? undefined : status.hue}

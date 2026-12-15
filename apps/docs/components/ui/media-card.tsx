@@ -1,4 +1,4 @@
-// @vegastack media-card@0.166.1 sha256-w1SxgRaUZyh1HXoT5wtPnBX8SQrDA9Q6U5HCuSLfxLg=
+// @vegastack media-card@0.166.1 sha256-EdPjVqSIbtvues8HY5bK6XsOSqqr4wnfPhtvsw0pQSw=
 
 "use client";
 
@@ -261,7 +261,7 @@ export function MediaCard({
               data-slot="media-card-image-badge"
               // `scrim/60`, not the tile scrim's `/40`: small text on `/40` over a light frame
               // measures under 3:1.
-              className="pointer-events-none absolute end-2 bottom-2 flex items-center gap-1 rounded-chip bg-scrim/60 px-1.5 py-0.5 text-xs font-medium text-scrim-foreground tabular-nums [&_svg]:size-3"
+              className="pointer-events-none absolute end-2 bottom-2 flex items-center gap-1 rounded-capsule bg-scrim/60 px-1.5 py-0.5 text-xs font-medium text-scrim-foreground tabular-nums [&_svg]:size-3"
             >
               {imageBadge}
             </span>

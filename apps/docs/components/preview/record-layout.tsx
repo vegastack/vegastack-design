@@ -21,6 +21,7 @@ import {
   RecordPanelSection,
   RecordPanelToggle,
   PageActions,
+  PageCopyLinkButton,
   PageFavoriteToggle,
   PageShareButton,
   PageWatchToggle,
@@ -280,6 +281,33 @@ export function recordLayoutPageActions(): ReactNode {
           />
         </ShellTopBar>
       </RecordPanelProvider>
+    </Wrapper>
+  );
+}
+
+/**
+ * Share honesty: a page with people to share with opens the Share dialog; a page that has only a
+ * link to give copies it with "Copy link", never a "Share" label that copies silently.
+ */
+export function recordLayoutCopyLink(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle parents={<a href="#projects">Projects</a>}>
+          Q4 range launch
+        </ShellTopBarTitle>
+        <PageActions share={<PageShareButton access="shared" />} />
+      </ShellTopBar>
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle parents={<a href="#settings">Settings</a>}>
+          Analytics
+        </ShellTopBarTitle>
+        <PageActions
+          share={
+            <PageCopyLinkButton href="https://example.com/settings/analytics" />
+          }
+        />
+      </ShellTopBar>
     </Wrapper>
   );
 }
