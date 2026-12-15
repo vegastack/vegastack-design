@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-V/srcsDaZecaAJbRHx3HuqFkd2X/66ZkRI8mWLdEBWg=
+// @vegastack date-picker@0.166.1 sha256-N2K+bSUsjTm9RMm/lrEp/OEU1ITbPBR2Z+sEnJhFFH0=
 
 "use client";
 
@@ -679,6 +679,13 @@ export function DatePicker({
                   // control takes its width from its parent. A fixed-width trigger overflowed a 320px
                   // content area and was the only fixed-width control in the system (audit B8-03).
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+                  // A field at rest looks like every other field (FOC-17): `border` in both
+                  // themes and no light fill; the outline Button's `bg-background` and dark
+                  // `border-input` would set it apart.
+                  !ghost &&
+                    !chip &&
+                    !flat &&
+                    "bg-transparent dark:border-border",
                   // The `sm` tier keeps 14px text, like `Select size="sm"`.
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
