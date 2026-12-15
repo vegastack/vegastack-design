@@ -156,6 +156,18 @@ what it has and can't pass a free-form cluster or reorder it. `PageShareButton`,
   file="components/preview/record-layout.tsx"
 />
 
+### Share or Copy link
+
+"Share" always opens the Share dialog (`ShareDialog`): who has access, invite, the link and its
+access. A page with nothing to share but its address (a settings page, a report) uses
+`PageCopyLinkButton` in the same slot instead: a 28px icon button named and tooltipped "Copy link"
+that copies the address and says so. Never give a button the "Share" label when all it does is copy.
+
+<ComponentPreview
+  name="recordLayoutCopyLink"
+  file="components/preview/record-layout.tsx"
+/>
+
 ### Remembered, open by default
 
 Every record type opens with its panel open (`RECORD_PANEL_DEFAULT_OPEN`), and the person's
@@ -255,6 +267,13 @@ panels under the tab row (spread `useTabsSwipe()` onto it), `RecordTabCount` put
 <ApiTable
   path="../../packages/ui/registry/ui/record-layout-side.tsx"
   name="PageActionsProps"
+/>
+
+### PageCopyLinkButton
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-layout-side.tsx"
+  name="PageCopyLinkButtonProps"
 />
 
 ### RecordPanelSection

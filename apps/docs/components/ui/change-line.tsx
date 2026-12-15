@@ -1,7 +1,12 @@
-// @vegastack change-line@0.166.1 sha256-YvHZjKzCSoReUgDzbhBcXq8Dy3jEQMJ3mKgqNRhpis4=
+// @vegastack change-line@0.166.1 sha256-zllwBNcxU0mNcz1QxyjgutWBsWPD2iQUlXgNzria0yA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import {
+  deltaTone,
+  type StatDeltaTone,
+  type StatGoodDirection,
+} from "@/components/ui/stat";
 
 /* ------------------------------------------------------------------------------------------------
  * ChangeLine — one plain line that says what changed in a period, worked out from the numbers
@@ -27,13 +32,16 @@ export interface ChangeLineItem {
   /** What it counts, muted after the value ("people active"). */
   label: React.ReactNode;
   /**
-   * The change after it, with its arrow ("↓ 2"), in its tone.
+   * The change after it, with its arrow ("↓ 2"), coloured by the metric's good direction: the
+   * good way success, the other way destructive, `none` or no change neutral.
    * @default undefined
    */
   change?: {
     text: string;
-    /** Good, bad, worth watching or neither. */
-    tone: "positive" | "negative" | "warning" | "neutral";
+    /** Which way the number moved. */
+    direction: "up" | "down" | "flat";
+    /** Which way is better for this metric. @default "none" */
+    goodDirection?: StatGoodDirection;
   };
 }
 
@@ -58,13 +66,9 @@ export interface ChangeLineProps extends Omit<
   action?: React.ReactNode;
 }
 
-const CHANGE_TONE: Record<
-  NonNullable<ChangeLineItem["change"]>["tone"],
-  string
-> = {
+const CHANGE_TONE: Record<StatDeltaTone, string> = {
   positive: "text-success-text",
   negative: "text-destructive-text",
-  warning: "text-warning-text",
   neutral: "text-muted-foreground",
 };
 
@@ -75,8 +79,8 @@ const CHANGE_TONE: Record<
  * <ChangeLine
  *   lead="This week"
  *   items={[
- *     { value: "9", label: "people active", change: { text: "↓ 2", tone: "negative" } },
- *     { value: "7", label: "tasks completed", change: { text: "↓ 3", tone: "negative" } },
+ *     { value: "9", label: "people active", change: { text: "↓ 2", direction: "down", goodDirection: "up" } },
+ *     { value: "7", label: "tasks completed", change: { text: "↓ 3", direction: "down", goodDirection: "up" } },
  *     { value: "+64 MB", label: "stored" },
  *   ]}
  *   action={<Button variant="secondary" size="sm">Ask AI</Button>}
@@ -128,10 +132,18 @@ export function ChangeLine({
               </span>
               {item.change ? (
                 <span
-                  data-tone={item.change.tone}
+                  data-tone={deltaTone(
+                    item.change.direction,
+                    item.change.goodDirection,
+                  )}
                   className={cn(
                     "text-xs font-medium whitespace-nowrap tabular-nums",
-                    CHANGE_TONE[item.change.tone],
+                    CHANGE_TONE[
+                      deltaTone(
+                        item.change.direction,
+                        item.change.goodDirection,
+                      )
+                    ],
                   )}
                 >
                   {item.change.text}

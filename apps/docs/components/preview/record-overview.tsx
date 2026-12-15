@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { FileText, MoreHorizontal, Presentation } from "lucide-react";
+import { FileText, MoreHorizontal, Plus, Presentation } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { MiniRoute } from "@/components/ui/mini-route";
@@ -365,6 +365,12 @@ export function CompanyRecord({ settle = true }: { settle?: boolean }) {
                 <RecordHeader
                   title="ABC Contractors"
                   description="Contractor · Pune"
+                  primary={
+                    <Button size="sm">
+                      <Plus />
+                      Log activity
+                    </Button>
+                  }
                   tabs={
                     <ScopeTabs
                       label="Company views"

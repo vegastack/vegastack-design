@@ -39,7 +39,10 @@ import { MultiValueField } from "@/components/ui/multi-value-field";
 />;
 ```
 
-The primary value is drawn first with "Primary". Make primary and Remove sit in each row's ⋯ menu;
+Each value is **one row** (in a field narrower than 20rem the value takes its own line): value ·
+kind (Mobile, Work…) · a quiet **Primary** tag on the primary row · ⋯. Primary is a state, not a
+control: the primary is drawn first with its tag, a single value is primary implicitly and shows
+none, and every other row has Make primary in its ⋯. Make primary and Remove sit in each row's ⋯ menu;
 "Add phone" adds a row. With no values one empty row is there, ready for typing (`onAdd` is called),
 so there is no separate empty state. The values, their checks and their order are the host's.
 
@@ -88,6 +91,7 @@ Read only: no menu, no label change and no Add.
 | Arrow keys       | Move through the menu's items |
 
 - Each row's menu is named "More actions", and each label select "Label".
+- Pass `itemLabel` so each row's menu names the value it acts on ("More actions for abc.in").
 
 <StatesTested name="multi-value-field" />
 

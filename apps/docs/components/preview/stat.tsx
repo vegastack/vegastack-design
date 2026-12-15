@@ -43,12 +43,16 @@ export function statTiles(): ReactNode {
       <Stat size="lg">
         <StatLabel>Active companies</StatLabel>
         <StatValue>1,284</StatValue>
-        <StatDelta intent="up">↑ 12% this month</StatDelta>
+        <StatDelta intent="up" goodDirection="up">
+          ↑ 12% this month
+        </StatDelta>
       </Stat>
       <Stat size="lg">
         <StatLabel>Churned</StatLabel>
         <StatValue>17</StatValue>
-        <StatDelta intent="down">↓ 3 vs last month</StatDelta>
+        <StatDelta intent="down" goodDirection="up">
+          ↓ 3 vs last month
+        </StatDelta>
       </Stat>
       <Stat size="lg">
         <StatLabel>Open deals</StatLabel>

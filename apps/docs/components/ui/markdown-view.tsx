@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-YifrerFcw/2pm5iwWbF3pmzo+Bs76w+Nui87u7EYJCc=
+// @vegastack markdown-view@0.166.1 sha256-+X5sf8ianoleAoS2z8+6EaF7ODGKhT8/GfeKfhxfhIY=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -1075,7 +1075,7 @@ export const annotationActiveClassName = "bg-warning/25 decoration-solid";
  * pointer or below the `lg` breakpoint, where a comment margin has no room — CSS alone.
  */
 export const annotationCountClassName =
-  "relative ms-0.5 h-4 min-w-4 select-none items-center justify-center rounded-chip bg-warning/10 px-1 align-middle font-sans text-xs leading-none font-medium text-warning-text tabular-nums transition-colors duration-quick ease-standard before:absolute before:-inset-1 before:content-[''] hover:bg-warning/20 data-active:bg-warning/30";
+  "relative ms-0.5 h-4 min-w-4 select-none items-center justify-center rounded-capsule bg-warning/10 px-1 align-middle font-sans text-xs leading-none font-medium text-warning-text tabular-nums transition-colors duration-quick ease-standard before:absolute before:-inset-1 before:content-[''] hover:bg-warning/20 data-active:bg-warning/30";
 /** Where a count pill shows: `auto` on a coarse pointer or below `lg`, `always` everywhere. */
 export const annotationCountVisibilityClassName = {
   auto: "hidden pointer-coarse:inline-flex max-lg:inline-flex",

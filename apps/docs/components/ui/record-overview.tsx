@@ -1,7 +1,9 @@
-// @vegastack record-overview@0.173.0 sha256-3E4HyG6QdswjuEppxLig08zst6kIwB9c18y6IvptduE=
+// @vegastack record-overview@0.173.0 sha256-GUx4AW1MsioZ1GLsmkwsZtQp5nLCj7ZatV1MtoXeeZA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+
+import { SectionHeader } from "@/components/ui/section-header";
 
 /* ------------------------------------------------------------------------------------------------
  * RecordOverview — a record's Overview tab, one column in the reading width (L21, API-51):
@@ -69,8 +71,8 @@ export interface RecordOverviewSectionProps extends Omit<
 }
 
 /**
- * `RecordOverviewSection` — one Overview section: a title row (title, muted count, one action at
- * the end) over its content, 12px below.
+ * `RecordOverviewSection` — one Overview section: a `SectionHeader` (title, muted count, one action
+ * at the end) over its content, 12px below.
  *
  * @example
  * <RecordOverviewSection title="Recent" action={<Button variant="ghost" size="sm" render={<a href="#activity" />} nativeButton={false}>See all activity</Button>}>
@@ -81,7 +83,7 @@ export function RecordOverviewSection({
   title,
   count,
   action,
-  headingLevel: Heading = "h2",
+  headingLevel = "h2",
   className,
   children,
   ...props
@@ -94,29 +96,13 @@ export function RecordOverviewSection({
       className={cn("flex min-w-0 flex-col gap-3", className)}
       {...props}
     >
-      {/* The section title row; it becomes `SectionHeader` once that part ships. */}
-      <div
-        data-slot="record-overview-section-header"
-        className="flex min-h-8 min-w-0 items-center justify-between gap-3"
-      >
-        <Heading
-          id={id}
-          className="min-w-0 text-base font-semibold text-foreground wrap-break-word"
-        >
-          {title}
-          {count == null ? null : (
-            <>
-              {" "}
-              <span className="ms-0.5 font-normal text-muted-foreground tabular-nums">
-                {count}
-              </span>
-            </>
-          )}
-        </Heading>
-        {action ? (
-          <div className="flex shrink-0 items-center gap-1">{action}</div>
-        ) : null}
-      </div>
+      <SectionHeader
+        titleId={id}
+        title={title}
+        count={count}
+        action={action}
+        headingLevel={headingLevel}
+      />
       {children}
     </section>
   );

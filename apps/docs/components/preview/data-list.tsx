@@ -5,10 +5,14 @@ import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-list` (dogfoods the registry) → auto-scanned.
 import {
+  Building2,
+  ChevronRight,
   FileText,
+  Flag,
   Folder,
   FolderInput,
   Lamp,
+  ListChecks,
   Search,
   Trash2,
   TriangleAlert,
@@ -258,6 +262,98 @@ const subtasks: Subtask[] = [
  * (RS-04): squeezed, the line stays ONE line and ends in an ellipsis — it never wraps over the
  * title.
  */
+interface FieldKind {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  builtIn: number;
+  custom: number;
+  lists: number;
+}
+
+const fieldKinds: FieldKind[] = [
+  {
+    id: "companies",
+    label: "Companies",
+    description: "Businesses you work with",
+    icon: Building2,
+    builtIn: 4,
+    custom: 0,
+    lists: 2,
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    description: "Every task, workspace-wide, across every space and project",
+    icon: ListChecks,
+    builtIn: 10,
+    custom: 3,
+    lists: 5,
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    description: "Jobs with an end",
+    icon: Flag,
+    builtIn: 9,
+    custom: 0,
+    lists: 1,
+  },
+];
+
+/** A settings list on a phone: the kind's icon, its name and line, its counts folded in, a chevron. */
+export function dataListLeading(): ReactNode {
+  const columns: DataListColumn<FieldKind>[] = [
+    {
+      key: "kind",
+      header: "Kind",
+      mobile: "visible",
+      leading: (k) => <k.icon aria-hidden />,
+      render: (k) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium">{k.label}</span>
+          <DataListSecondary className="text-xs text-muted-foreground">
+            {k.description}
+          </DataListSecondary>
+        </span>
+      ),
+    },
+    {
+      key: "fields",
+      header: "Fields",
+      minWidth: 160,
+      mergedRender: (k) => `${k.builtIn} built-in · ${k.custom} custom`,
+      render: (k) => `${k.builtIn} built-in · ${k.custom} custom`,
+    },
+    { key: "lists", header: "Lists", minWidth: 72, mobile: "hidden" },
+    {
+      key: "open",
+      header: <span className="sr-only">Open</span>,
+      align: "end",
+      minWidth: 32,
+      mobile: "visible",
+      render: () => (
+        <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+      ),
+      mergedRender: () => null,
+    },
+  ];
+  return (
+    <Wrapper className="justify-stretch">
+      <div className="w-full max-w-90">
+        <DataList
+          aria-label="Kinds"
+          columns={columns}
+          data={fieldKinds}
+          getRowId={(k) => k.id}
+          getRowHref={(k) => `#${k.id}`}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 export function dataListMetaLine(): ReactNode {
   const metaColumns: DataListColumn<Subtask>[] = [
     {

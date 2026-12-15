@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.166.1 sha256-86tArU8IdOQKtFBXJkHKpgumct7cXhrkVfomApJ7dSs=
+// @vegastack kpi-card@0.166.1 sha256-0xT6ChGeFCjSLLgNZLLqNeXL/Xrc0KMsQWRDWcqs1VU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -15,6 +15,7 @@ import {
   StatLabel,
   StatSkeleton,
   StatValue,
+  type StatGoodDirection,
 } from "@/components/ui/stat";
 
 /* ------------------------------------------------------------------------------------------------
@@ -44,10 +45,13 @@ export interface KpiCardDelta {
   /** Which way the number moved. Sets `data-intent` on the delta line. */
   direction: "up" | "down" | "flat";
   /**
-   * Whether the move is good, bad, worth watching or neither — up is not always good (errors,
-   * cost, latency).
+   * Which way is better for this metric: `up` (people, tasks done), `down` (failures, cost,
+   * latency) or `none` (storage, a count with no better way). It alone colours the change: the
+   * good way reads success, the other way destructive, and `none` or no change (`flat`) stays
+   * neutral, so "No change" is never red.
+   * @default "none"
    */
-  tone: "positive" | "negative" | "warning" | "neutral";
+  goodDirection?: StatGoodDirection;
 }
 
 /**
@@ -91,11 +95,19 @@ export interface KpiCardProps extends Omit<
    */
   tone?: KpiCardTone;
   /**
-   * The palette hue of a measure's sparkline (tokens, cost), so it matches that measure's charts.
-   * A `tone` other than `neutral` wins.
+   * The palette hue of a measure that has its own series colour in its charts (tokens, cost), so
+   * its sparkline matches them. Leave it out otherwise: every sparkline is `chart-single`, one hue
+   * for every tile in a row, never a hue per tile. A `tone` other than `neutral` wins.
    * @default undefined
    */
   series?: KpiCardSeries;
+  /**
+   * The range the number counts, when it is not the page's filter range ("Last 7 days"): muted,
+   * after the label. Leave it out when the tile counts the filter's range, which the page states
+   * once.
+   * @default undefined
+   */
+  range?: string;
   /**
    * One sentence explaining the KPI, opened from an (i) beside the label.
    * @default undefined
@@ -139,19 +151,14 @@ export interface KpiCardProps extends Omit<
    */
   basis?: ChartBasis;
   /**
-   * The freshness: "As of 02:10" (when a snapshot was observed). Muted, after the basis badge (and any notice chip) on the tile's last
-   * line.
+   * When this tile's number was counted, already formatted ("7:00 AM", "2 Dec"), shown as
+   * "As of 7:00 AM" on the tile's last line, after the basis badge and any notice. The page states
+   * its own freshness once ("Updated 3m ago"); give a tile `asOf` only when its number is a
+   * snapshot taken at another time (storage counted overnight). One prop, one place, every tile.
    * @default undefined
    */
-  note?: React.ReactNode;
+  asOf?: string;
 }
-
-const TONE_CLASSES: Record<KpiCardDelta["tone"], string> = {
-  positive: "text-success-text",
-  negative: "text-destructive-text",
-  warning: "text-warning-text",
-  neutral: "text-muted-foreground",
-};
 
 /** The value's ink per tone: the family's `-text` ink, which holds AA on the card (A11Y-13). */
 const VALUE_TONE: Record<KpiCardTone, string | undefined> = {
@@ -290,8 +297,9 @@ function valueText(value: React.ReactNode | null): string | null {
  *   value="9.6"
  *   unit="h"
  *   hint="Meeting and clip recording time in the period."
- *   delta={{ text: "↑ 2.1 h", vs: "vs previous", direction: "up", tone: "positive" }}
+ *   delta={{ text: "↑ 2.1 h", vs: "vs previous", direction: "up", goodDirection: "up" }}
  *   basis="estimated"
+ *   asOf="7:00 AM"
  *   spark={[3, 5, 4, 8, 6, 9, 12]}
  *   linkRender={<Link href="/settings/analytics/recordings" />}
  * />
@@ -306,13 +314,14 @@ export function KpiCard({
   empty,
   tone = "neutral",
   series,
+  range,
   delta,
   notice,
   spark,
   linkRender,
   loading = false,
   basis,
-  note,
+  asOf,
   className,
   ref,
   ...props
@@ -354,14 +363,15 @@ export function KpiCard({
   const lastLineNotice = value === null ? null : shownNotice;
   // Measured is the default: only another basis (Estimated, Sampled…) earns a badge.
   const shownBasis = basis === "measured" ? undefined : basis;
+  const note = asOf ? `As of ${asOf}` : null;
   const name = [
     text === null
-      ? label
-      : `${label}: ${text}${unitText && value !== null ? ` ${unitText}` : ""}`,
+      ? [label, range].filter(Boolean).join(", ")
+      : `${[label, range].filter(Boolean).join(", ")}: ${text}${unitText && value !== null ? ` ${unitText}` : ""}`,
     delta ? [delta.text, delta.vs].filter(Boolean).join(" ") : null,
     typeof shownNotice === "string" ? shownNotice : null,
     shownBasis ? BASIS_LABELS[shownBasis] : null,
-    typeof note === "string" ? note : null,
+    note,
   ]
     .filter(Boolean)
     .join(", ");
@@ -435,6 +445,15 @@ export function KpiCard({
             >
               {label}
             </StatLabel>
+            {range ? (
+              <span
+                data-slot="kpi-card-range"
+                className="text-xs text-muted-foreground"
+              >
+                {"\u00a0· "}
+                {range}
+              </span>
+            ) : null}
             {hint ? (
               <InfoHint
                 label={`About ${label}`}
@@ -511,11 +530,8 @@ export function KpiCard({
                   <StatDelta
                     id={`${id}-delta`}
                     intent={delta.direction}
-                    data-tone={delta.tone}
-                    className={cn(
-                      "min-w-0 wrap-break-word",
-                      TONE_CLASSES[delta.tone],
-                    )}
+                    goodDirection={delta.goodDirection}
+                    className="min-w-0 wrap-break-word"
                   >
                     {delta.text}
                   </StatDelta>
@@ -567,10 +583,7 @@ export function KpiCard({
                   // The freshness is never cut: it wraps under the badge when the tile is narrow.
                   className="min-w-0 text-xs text-pretty text-muted-foreground"
                 >
-                  {/* A " · " inside the note keeps its dot on the line before: no line starts with it. */}
-                  {typeof note === "string"
-                    ? note.replace(/ · /g, "\u00a0· ")
-                    : note}
+                  {note}
                 </span>
               ) : null}
             </div>

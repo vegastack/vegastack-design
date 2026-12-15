@@ -1,4 +1,4 @@
-// @vegastack bubble@0.166.1 sha256-62A/p7Oia0YAuzVbpfQ20mdhK3nC+4HNYiWv8bEYPZk=
+// @vegastack bubble@0.166.1 sha256-YUpkfLR+7UF0Woo8ixiIOzH287vEzvyJjJ5qpE1aq5I=
 
 "use client";
 
@@ -104,7 +104,7 @@ const bubbleReactionsVariants = cva(
   // `outline-3 outline-card` paints the identical 3px band in the identical colour, outside the
   // border box and following the radius, with no box-shadow — and the chip is a `<div>` that
   // never takes focus, so it cannot collide with `base.css`'s `:focus-visible` outline.
-  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-chip bg-muted px-1.5 py-0.5 text-sm outline-3 outline-card has-[button]:p-0",
+  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-capsule bg-muted px-1.5 py-0.5 text-sm outline-3 outline-card has-[button]:p-0",
   {
     variants: {
       side: {

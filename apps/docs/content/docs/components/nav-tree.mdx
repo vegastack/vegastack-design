@@ -52,6 +52,18 @@ its views tabs on the page.
 
 <ComponentPreview name="navTree" file="components/preview/nav-tree.tsx" />
 
+### Labels are never cut short
+
+The column's default width (`--shell-column-width`, 240px) holds every canonical label of the
+module it lists on one line: Settings' longest, "Calendar and availability", fits with its icon.
+A column dragged narrower never cuts a label to an ellipsis: the label wraps to a second line (two
+at most) and its row grows, with the icon, the count and the row's controls held on the first line.
+
+<ComponentPreview
+  name="navTreeSettings"
+  file="components/preview/nav-tree.tsx"
+/>
+
 ## Anatomy
 
 <Anatomy name="nav-tree" />

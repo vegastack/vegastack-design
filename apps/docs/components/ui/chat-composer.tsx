@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-lBMLJq3aDZV6d7JCO0U9glvzhS5yPeWfd/FG9T6HQns=
+// @vegastack chat-composer@0.166.1 sha256-KPninNTIlhbMwxpzJ5uplHVsU7H0hkZYtZhl8JoBdfM=
 
 "use client";
 
@@ -55,7 +55,7 @@ import {
  * One radius: the card is `rounded-overlay` (24px, the grown composer). Everything inside is
  * concentric with it: the actions row sits 7px in (1px border + 6px padding), so 24 − 7 leaves a full
  * circle on its 32px controls (`capsule-scope`: pills and circles), the attachments 10px in with
- * `rounded-tile` thumbnails and pill (`rounded-chip`) file chips. A `ChatComposerNotice` runs edge
+ * `rounded-tile` thumbnails and pill (`rounded-capsule`) file chips. A `ChatComposerNotice` runs edge
  * to edge on the top edge. Steers wait above the card, a failed send says so under it.
  *
  * At rest (`rest`, nothing in the card focused, nothing to keep in view) the same card is one 48px
@@ -1172,7 +1172,7 @@ function AttachmentItem({
       data-kind="file"
       data-state={state}
       title={error ? `${name} — ${error}` : name}
-      className="flex h-8 max-w-64 shrink-0 items-center gap-1.5 rounded-chip border border-chat-hairline bg-chat-card ps-2 pe-1 text-xs"
+      className="flex h-8 max-w-64 shrink-0 items-center gap-1.5 rounded-capsule border border-chat-hairline bg-chat-card ps-2 pe-1 text-xs"
     >
       <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
         {uploading ? (

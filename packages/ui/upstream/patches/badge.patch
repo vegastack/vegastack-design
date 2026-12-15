@@ -7,6 +7,8 @@
 #   COL-27: the default badge's link hover is `primary-hover` (a real shade; Black keeps `primary` at 80%).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
+#     Amended 2026-12-15 (polish Sales feedback): a badge is a 6px rounded rectangle (`rounded-chip`),
+#     the same family as the controls beside it; the `default` badge is a count, so it stays a capsule.
 #   API-36: an interactive badge (`[a]`/`[button]`) shows the pointer.
 #   A11Y-2: an interactive badge (`[a]`/`[button]`) gets an invisible `::after` hit area and drops
 #           `overflow-hidden`, so its pointer target clears 24px. Upstream's is 20px tall.
@@ -36,7 +38,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/badge.tsx b/badge.tsx
-index 92bd62f..9295eef 100644
+index 92bd62f..4559b0c 100644
 --- a/badge.tsx
 +++ b/badge.tsx
 @@ -1,30 +1,36 @@
@@ -61,7 +63,7 @@ index 92bd62f..9295eef 100644
 -        secondary:
 -          "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
 +        default:
-+          "bg-primary text-primary-foreground [a]:hover:bg-primary-hover [a,button]:focus-visible:bg-primary-focus [a,button]:focus-visible:bg-none",
++          "rounded-capsule bg-primary text-primary-foreground [a]:hover:bg-primary-hover [a,button]:focus-visible:bg-primary-focus [a,button]:focus-visible:bg-none",
 +        secondary: "bg-secondary text-secondary-foreground [a]:state-layer",
          destructive:
 -          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
