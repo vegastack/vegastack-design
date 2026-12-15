@@ -1,6 +1,10 @@
 # component: toast
-# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28, MOT-16
+# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28, MOT-16, OVL-29
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#     On the anchored-toast `ToastPositioner`, before the caller's props, so `positionerProps` can widen it.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the stack moves on `layout` with `enter`
 #     (upstream's 500ms literal `cubic-bezier`), its height on `quick`, and an ending toast leaves on
 #     `quick-exit` with `exit`; the content's fade is `state`/`enter` (upstream's `duration-250`
@@ -116,10 +120,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..e8b6cb2 100644
+index 325d01b..e4473d9 100644
 --- a/toast.tsx
 +++ b/toast.tsx
-@@ -1,60 +1,285 @@
+@@ -1,60 +1,286 @@
 -"use client"
 +"use client";
  
@@ -129,7 +133,7 @@ index 325d01b..e8b6cb2 100644
 +import * as React from "react";
 +import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 +import { cva, type VariantProps } from "class-variance-authority";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
 -import { Button } from "@/components/ui/button"
@@ -367,6 +371,7 @@ index 325d01b..e8b6cb2 100644
 +    <ToastAnchoredContext.Provider value={true}>
 +      <ToastPrimitive.Positioner
 +        data-slot="toast-positioner"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("z-60", className)}
 +        {...props}
 +      />
@@ -442,7 +447,7 @@ index 325d01b..e8b6cb2 100644
  }
  
  function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
-@@ -62,12 +287,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
+@@ -62,12 +288,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
      <ToastPrimitive.Content
        data-slot="toast-content"
        className={cn(
@@ -458,7 +463,7 @@ index 325d01b..e8b6cb2 100644
  }
  
  function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
-@@ -77,7 +302,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
+@@ -77,7 +303,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
        className={cn("text-sm font-medium", className)}
        {...props}
      />
@@ -467,7 +472,7 @@ index 325d01b..e8b6cb2 100644
  }
  
  function ToastDescription({
-@@ -87,10 +312,16 @@ function ToastDescription({
+@@ -87,10 +313,16 @@ function ToastDescription({
    return (
      <ToastPrimitive.Description
        data-slot="toast-description"
@@ -486,7 +491,7 @@ index 325d01b..e8b6cb2 100644
  }
  
  function ToastAction({
-@@ -98,14 +329,18 @@ function ToastAction({
+@@ -98,14 +330,18 @@ function ToastAction({
    render = <Button variant="outline" size="sm" />,
    ...props
  }: ToastPrimitive.Action.Props) {
@@ -506,7 +511,7 @@ index 325d01b..e8b6cb2 100644
  }
  
  function ToastClose({
-@@ -114,59 +349,55 @@ function ToastClose({
+@@ -114,59 +350,55 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {
@@ -582,7 +587,7 @@ index 325d01b..e8b6cb2 100644
    }
  
    return (
-@@ -176,59 +407,216 @@ function ToastIcon({ type }: { type: string | undefined }) {
+@@ -176,59 +408,216 @@ function ToastIcon({ type }: { type: string | undefined }) {
      >
        {icon}
      </span>

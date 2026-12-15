@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-JWBlhL8Oc6clffm14LI2ibqFdJR5LdJOfWCn9Jn7PzA=
+// @vegastack data-grid@0.169.0 sha256-n1wfyfjtm0tsZ42ga3mOJ67i/dmljZPIDvISZqc0Hqw=
 
 "use client";
 
@@ -5121,55 +5121,27 @@ export function DataGrid<T>({
     };
   }, [viewport, frozenPlaced.length, columnVirtualizer]);
 
-  // More columns past the end: a quiet trailing edge shadow on the frame while the viewport can
-  // still scroll sideways (an embedded block's wide table on a phone). The extent is read when the
-  // viewport or its content resizes, the offset once a frame from the column virtualiser — the
-  // scroll handler itself reads no layout, as above.
+  // The frozen edge's strip is exactly as tall as the table, so it ends at the summary row. More
+  // columns past the end are the viewport's own `scroll-fade-e` (LAY-29), so nothing here reads
+  // the scroll offset.
   const [frame, setFrame] = React.useState<HTMLDivElement | null>(null);
   const frozenEdgeRef = React.useRef<HTMLSpanElement>(null);
   const hasFrozen = frozenPlaced.length > 0;
   React.useEffect(() => {
-    if (!viewport || !frame) return;
-    let extent = 0;
-    let more: boolean | null = null;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const offset = Math.abs(
-        columnVirtualizer.scrollOffset ?? viewport.scrollLeft,
-      );
-      const next = extent - offset > 1;
-      if (next !== more) {
-        more = next;
-        frame.toggleAttribute("data-more-x", next);
-      }
-    };
+    if (!viewport || !frame || !hasFrozen) return;
     const measure = () => {
-      extent = viewport.scrollWidth - viewport.clientWidth;
-      // The frozen edge's strip is exactly as tall as the table, so it ends at the summary row.
       const table = viewport.querySelector<HTMLElement>(":scope > table");
       if (table && frozenEdgeRef.current)
         frozenEdgeRef.current.style.height = `${table.getBoundingClientRect().height}px`;
-      update();
-    };
-    const onScroll = () => {
-      if (raf === 0) raf = requestAnimationFrame(update);
     };
     measure();
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measure);
-    observer?.observe(viewport);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
     const observed = viewport.querySelector(":scope > table");
-    if (observed) observer?.observe(observed);
-    viewport.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      observer?.disconnect();
-      viewport.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [viewport, frame, columnVirtualizer, hasFrozen]);
+    if (observed) observer.observe(observed);
+    return () => observer.disconnect();
+  }, [viewport, frame, hasFrozen]);
 
   // ---- render --------------------------------------------------------------
   /** A closed function picker hands focus back to its cell, which roves. */
@@ -5554,8 +5526,9 @@ export function DataGrid<T>({
     "data-slot": "grid-viewport",
     className: cn(
       // `overscroll-x-contain`: a sideways pan that reaches the end stops there instead of moving
-      // the page (vertical pans still reach it).
-      "relative overflow-auto overscroll-x-contain",
+      // the page (vertical pans still reach it). LAY-29: columns past the end fade at that edge,
+      // the summary row's values included, only while more is past it.
+      "relative overflow-auto overscroll-x-contain scroll-fade-e",
       maxHeight != null && "max-h-[calc(var(--data-grid-max-height))]",
       // Filling: as tall as the room, however few the rows.
       fill && maxHeight != null && "min-h-[calc(var(--data-grid-max-height))]",
@@ -5755,12 +5728,6 @@ export function DataGrid<T>({
             ) : (
               <div {...viewportProps}>{viewportInner}</div>
             )}
-            {/* More columns past the end: a quiet edge shadow, like the frozen edge's. */}
-            <span
-              aria-hidden
-              data-slot="data-grid-more-x"
-              className="pointer-events-none absolute inset-y-0 end-0 z-30 w-3 bg-linear-to-l from-foreground/10 to-transparent opacity-0 transition-opacity duration-fast in-data-more-x:opacity-100 rtl:bg-linear-to-r"
-            />
           </div>
         )}
 

@@ -1,4 +1,4 @@
-// @vegastack command@0.166.1 sha256-WI1YwqoR3R1H2Ht5Nlp9FjNOBrsX+VqC0EfRqUdWVAA=
+// @vegastack command@0.166.1 sha256-u9kkC8oMtxKfAOSC5M9qAKB7ZKsFPUyr44n3DrSj3OE=
 
 "use client";
 
@@ -430,7 +430,7 @@ function CommandList({
       data-size={size}
       ref={setRef}
       className={cn(
-        "relative no-scrollbar max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
+        "relative no-scrollbar scroll-fade-y [--scroll-fade-b-inset:var(--command-actions-height)] max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
         className,
       )}
       {...props}

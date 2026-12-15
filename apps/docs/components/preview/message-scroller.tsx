@@ -110,10 +110,7 @@ export function messageScroller(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-3">
         <MessageScrollerProvider autoScroll defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {messages.map((text, i) => (
                   <ChatRow key={i} id={`m${i}`} index={i} text={text} />
@@ -161,10 +158,7 @@ export function messageScrollerStreamingExperience(): ReactNode {
           defaultScrollPosition="end"
         >
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {messages.map((text, i) => (
                   <ChatRow key={i} id={`e${i}`} index={i} text={text} />
@@ -217,10 +211,7 @@ export function messageScrollerFrame(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-2">
         <MessageScrollerProvider defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <ChatRow
@@ -257,10 +248,7 @@ export function messageScrollerComposition(): ReactNode {
           <Frame className="border-dashed">
             {/* No decorative `outline-*` here: the viewport is a tab stop, and a resting
                 outline would override the width of the one `:focus-visible` ring base.css owns. */}
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-3"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-3">
               <MessageScrollerContent className="gap-3">
                 {ids.map((id, i) => (
                   <MessageScrollerItem
@@ -377,10 +365,7 @@ export function messageScrollerAnchoring(): ReactNode {
           scrollPreviousItemPeek={48}
         >
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {turns.map((turn) => (
                   <TurnRow key={turn.id} turn={turn} anchorRole={anchorRole} />
@@ -428,10 +413,7 @@ export function messageScrollerGroupChat(): ReactNode {
           scrollPreviousItemPeek={40}
         >
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Team chat"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Team chat" className="p-4">
               <MessageScrollerContent>
                 <ChatRow id="g0" index={0} text="Standup in five." />
                 <ChatRow id="g1" index={1} text="On my way." />
@@ -489,10 +471,7 @@ export function messageScrollerContextPeek(): ReactNode {
           scrollPreviousItemPeek={peek}
         >
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <ChatRow
@@ -561,10 +540,7 @@ export function messageScrollerStreaming(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-3">
         <MessageScrollerProvider autoScroll defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent aria-busy={busy}>
                 {messages.map((text, i) => (
                   <ChatRow key={i} id={`m${i}`} index={i} text={text} />
@@ -616,10 +592,7 @@ export function messageScrollerLastAnchor(): ReactNode {
           scrollPreviousItemPeek={48}
         >
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <MessageScrollerItem
@@ -679,7 +652,7 @@ export function messageScrollerPendingScroll(): ReactNode {
             <MessageScrollerViewport
               id="pending-scroll-viewport"
               aria-label="Conversation"
-              className="scroll-fade-y p-4"
+              className="p-4"
               suppressHydrationWarning
             >
               <MessageScrollerContent>
@@ -737,10 +710,7 @@ export function messageScrollerPrepend(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-2">
         <MessageScrollerProvider defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 <MessageScrollerItem messageId="load-earlier">
                   <div className="flex justify-center">
@@ -787,10 +757,7 @@ export function messageScrollerAnimated(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-3">
         <MessageScrollerProvider autoScroll defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {turns.map((turn, i) => (
                   <TurnRow
@@ -870,10 +837,7 @@ export function messageScrollerCommands(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-3">
         <MessageScrollerProvider defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <ChatRow
@@ -941,7 +905,7 @@ export function messageScrollerVisibility(): ReactNode {
             <Frame className="flex-1">
               <MessageScrollerViewport
                 aria-label="Conversation"
-                className="scroll-fade-y p-4"
+                className="p-4"
               >
                 <MessageScrollerContent>
                   {ids.map((id, i) => (
@@ -993,10 +957,7 @@ export function messageScrollerScrollable(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-2">
         <MessageScrollerProvider defaultScrollPosition="start">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <ChatRow
@@ -1030,10 +991,7 @@ export function messageScrollerPerformance(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-2">
         <MessageScrollerProvider defaultScrollPosition="end">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <ChatRow
@@ -1088,7 +1046,7 @@ export function messageScrollerVirtualized(): ReactNode {
             <MessageScrollerViewport
               ref={viewportRef}
               aria-label="Conversation"
-              className="scroll-fade-y p-4"
+              className="p-4"
             >
               <MessageScrollerContent className="block min-h-full">
                 <div
@@ -1147,10 +1105,7 @@ export function messageScrollerAccessibility(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-3">
         <MessageScrollerProvider defaultScrollPosition="start">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent aria-busy={busy}>
                 {ids.map((id, i) => (
                   <ChatRow
@@ -1249,10 +1204,7 @@ export function messageScrollerButtonVariants(): ReactNode {
       <div className="flex w-full max-w-md flex-col gap-2">
         <MessageScrollerProvider defaultScrollPosition="start">
           <Frame>
-            <MessageScrollerViewport
-              aria-label="Conversation"
-              className="scroll-fade-y p-4"
-            >
+            <MessageScrollerViewport aria-label="Conversation" className="p-4">
               <MessageScrollerContent>
                 {ids.map((id, i) => (
                   <ChatRow

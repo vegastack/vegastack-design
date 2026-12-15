@@ -1,6 +1,11 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
+#     `scroll-fade-y`, so no call site adds it.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
@@ -112,7 +117,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..52ef99a 100644
+index 39e776a..9894f11 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,22 +1,29 @@
@@ -124,7 +129,7 @@ index 39e776a..52ef99a 100644
 -import { cn } from "cn"
 +import * as React from "react";
 +import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
 -import { Button } from "@/components/ui/button"
@@ -297,11 +302,12 @@ index 39e776a..52ef99a 100644
    return (
      <ComboboxPrimitive.Portal>
        <ComboboxPrimitive.Positioner
-@@ -105,17 +187,54 @@ function ComboboxContent({
+@@ -105,17 +187,55 @@ function ComboboxContent({
          align={align}
          alignOffset={alignOffset}
          anchor={anchor}
 -        className="isolate z-50"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
          <ComboboxPrimitive.Popup
@@ -356,13 +362,13 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
-@@ -123,12 +242,12 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+@@ -123,12 +243,12 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
      <ComboboxPrimitive.List
        data-slot="combobox-list"
        className={cn(
 -        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
 -        className
-+        "relative no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
++        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
 +        className,
        )}
        {...props}
@@ -372,7 +378,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxItem({
-@@ -136,25 +255,29 @@ function ComboboxItem({
+@@ -136,25 +256,29 @@ function ComboboxItem({
    children,
    ...props
  }: ComboboxPrimitive.Item.Props) {
@@ -419,7 +425,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
-@@ -164,7 +287,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
+@@ -164,7 +288,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
        className={cn(className)}
        {...props}
      />
@@ -428,7 +434,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxLabel({
-@@ -177,13 +300,13 @@ function ComboboxLabel({
+@@ -177,13 +301,13 @@ function ComboboxLabel({
        className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
        {...props}
      />
@@ -444,7 +450,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-@@ -191,12 +314,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+@@ -191,12 +315,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
      <ComboboxPrimitive.Empty
        data-slot="combobox-empty"
        className={cn(
@@ -480,7 +486,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +349,47 @@ function ComboboxSeparator({
+@@ -206,27 +350,47 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -535,7 +541,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxChip({
-@@ -235,21 +398,28 @@ function ComboboxChip({
+@@ -235,21 +399,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -568,7 +574,7 @@ index 39e776a..52ef99a 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,7 +427,7 @@ function ComboboxChip({
+@@ -257,7 +428,7 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -577,7 +583,7 @@ index 39e776a..52ef99a 100644
  }
  
  function ComboboxChipsInput({
-@@ -267,14 +437,14 @@ function ComboboxChipsInput({
+@@ -267,14 +438,14 @@ function ComboboxChipsInput({
    return (
      <ComboboxPrimitive.Input
        data-slot="combobox-chip-input"
@@ -595,7 +601,7 @@ index 39e776a..52ef99a 100644
  }
  
  export {
-@@ -287,6 +457,7 @@ export {
+@@ -287,6 +458,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -603,7 +609,7 @@ index 39e776a..52ef99a 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +465,4 @@ export {
+@@ -294,4 +466,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,

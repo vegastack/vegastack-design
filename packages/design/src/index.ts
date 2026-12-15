@@ -143,6 +143,9 @@ export const TIMINGS = {
  * - `sideOffsetDetached` (8): floating panels that read as detached (popover, hover-card,
  *   tooltip).
  * Submenus deliberately use 0 (flush) and are not part of this contract.
+ * - `collisionPadding` (8): OVL-29, the popup gutter. Every positioner (popover, menus, select,
+ *   combobox, tooltip, hover card, navigation menu, anchored toast, comment margin) keeps this
+ *   far from the viewport edge, so a popup never sits flush against the window.
  */
 export const FLOATING = {
   sideOffsetAttached: 4,

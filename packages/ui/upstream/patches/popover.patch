@@ -1,6 +1,10 @@
 # component: popover
-# decisions: BRD-1, DOC-1, DOC-2, OVL-13, LAY-17, API-36, BRD-12, MOT-16
+# decisions: BRD-1, DOC-1, DOC-2, OVL-13, LAY-17, API-36, BRD-12, MOT-16, OVL-29
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#     `PopoverContent`'s `collisionPadding` prop defaults to it.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
@@ -26,7 +30,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..c4e34a6 100644
+index 3e7ac5f..0dfd34d 100644
 --- a/popover.tsx
 +++ b/popover.tsx
 @@ -1,29 +1,59 @@
@@ -38,7 +42,7 @@ index 3e7ac5f..c4e34a6 100644
 -import { cn } from "cn"
 +import * as React from "react";
 +import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
  function Popover({ ...props }: PopoverPrimitive.Root.Props) {
@@ -69,7 +73,7 @@ index 3e7ac5f..c4e34a6 100644
 +  anchor,
 +  collisionAvoidance,
 +  collisionBoundary,
-+  collisionPadding,
++  collisionPadding = FLOATING.collisionPadding,
    ...props
  }: PopoverPrimitive.Popup.Props &
    Pick<

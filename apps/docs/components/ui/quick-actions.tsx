@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.166.1 sha256-uQqqLq1IhPKnc96STvw+XeasipoOfsvl0Q4vhy8fTZc=
+// @vegastack quick-actions@0.166.1 sha256-0zLLWryTnDe1NivMoA3UhY9Yx0hxcwXbfPfDv5rC3Yw=
 
 "use client";
 
@@ -236,10 +236,8 @@ export function QuickActionRow({
       onKeyDown={(event) => {
         if (ROW_KEYS.has(event.key)) nav.handleKeyDown(event);
       }}
-      // L17: the edge fade reaches full size within 16px of scroll, so a row that runs past by only
-      // a few px still fades instead of cutting its last tile hard.
       className={cn(
-        "relative flex w-full min-w-0 snap-x gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-fade-x [--scroll-fade-reveal:--spacing(4)] scrollbar-none",
+        "relative flex w-full min-w-0 snap-x gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-fade-x scrollbar-none",
         className,
       )}
     >

@@ -545,7 +545,7 @@
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (Sheet side=\"bottom\").",
         "version": "0.166.1",
-        "integrity": "sha256-ruhR9GQm8m3aTHB6IwCKP6mryxNtXHRKyznYYDubXAI="
+        "integrity": "sha256-aPGcp3Q08Gs4PjEgz+WZi9T1aTiBbTF/59ls4FpxmZ0="
       }
     },
     {
@@ -1205,7 +1205,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-zNNp0v1n6e3bj8bDq5cjd+zHx2oEDUlyke3VJin879M="
+        "integrity": "sha256-r/t6NxYPjD9PshHmReU4bDrQQRmPcss2H+NE4zKUu78="
       }
     },
     {
@@ -1766,7 +1766,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-gwO+sh9SDqIckseycMc46wNzQH+Wza7S5xDGG3BvoJI="
+        "integrity": "sha256-95wnKMpp5Lg40P0EjGSA8YZKJNwu20PYPktXYekWvlk="
       }
     },
     {
@@ -1803,7 +1803,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-WI1YwqoR3R1H2Ht5Nlp9FjNOBrsX+VqC0EfRqUdWVAA="
+        "integrity": "sha256-u9kkC8oMtxKfAOSC5M9qAKB7ZKsFPUyr44n3DrSj3OE="
       }
     },
     {
@@ -1836,7 +1836,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.166.1",
-        "integrity": "sha256-d/WPtIbwPKmzXvcbRSMxoRUA90YohPCik0N5dHgSFmA="
+        "integrity": "sha256-1gQA1kgtCLRfadexpxXx/wjWuf6wOSJUKdAU31ggl6s="
       }
     },
     {
@@ -1918,7 +1918,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-JWBlhL8Oc6clffm14LI2ibqFdJR5LdJOfWCn9Jn7PzA="
+        "integrity": "sha256-n1wfyfjtm0tsZ42ga3mOJ67i/dmljZPIDvISZqc0Hqw="
       }
     },
     {
@@ -3567,7 +3567,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.166.1",
-        "integrity": "sha256-FqMPiN9af2/v8i0zCa9+Yvy0Y4gV/urzxXBqVfzQnwo="
+        "integrity": "sha256-KSC7kPOHtZx9MBLH3o7mpkoRfY9SC9cRvlF1Yj1kj/8="
       }
     },
     {
@@ -4021,7 +4021,7 @@
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
         "version": "0.166.1",
-        "integrity": "sha256-GgdWLsazZbKC2F9mFOrHKkf5lC6R88WExxcFY/TCKhA="
+        "integrity": "sha256-bFLPgyG37K8CvuFMXKRS67/hpf4WvCF3Y7CplWNTQoY="
       }
     },
     {
@@ -17673,7 +17673,7 @@
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
         "version": "0.166.1",
-        "integrity": "sha256-IMvVA8kKPoTzlMrgTU2j+oeChmeC2sfGGVXqB0aXczk="
+        "integrity": "sha256-GUMhOm6bZX1/L5GQYB59L7t9UWsEx9hGs+4IS8R6wP4="
       }
     },
     {
@@ -17735,7 +17735,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-GvcvcCSZX8kFOmShpxVI6Oo712PoO2btWsl382UqS4c="
+        "integrity": "sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0="
       }
     },
     {
@@ -18130,7 +18130,7 @@
         "whenToUse": "Top-level site/product navigation with rich dropdown panels.",
         "whenNotToUse": "In-app action menus (DropdownMenu) or content tabs (Tabs).",
         "version": "0.166.1",
-        "integrity": "sha256-ITLoGJYeC6ks9F4kWSDxUHkCdZfeLo69o4JornWnWuE="
+        "integrity": "sha256-Mnv9OaMIfDjM7opBjp7UW5f976+dvFnJjwD/3HiEJOU="
       },
       "registryDependencies": []
     },
@@ -18318,7 +18318,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.169.0",
-        "integrity": "sha256-50fFsXs+CYlNqzXbN22RuQOFFZ4vPNfRC1V0sLl/o9c="
+        "integrity": "sha256-SZrKrwxUuhX7d87iY8qMdwVdfvM/1GDNTRkioVC/OCs="
       }
     },
     {
@@ -18555,7 +18555,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.169.0",
-        "integrity": "sha256-WtD4tLw/9j3CjUWRJgF52YqeIeb2cwUlf7M11rVijPs="
+        "integrity": "sha256-gW7TVaaKjPlg8pnbVjf4STp+IAugjNAyFKbhYONqWBI="
       }
     },
     {
@@ -19042,7 +19042,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-Q/PzfZnkNWFIHWkk2/E/IvlImu2Cm6tlh3vpiyti6cI="
+        "integrity": "sha256-Rz+QIE6CX2PyHs/ewXcT45NDYJd7r5/urM/rKC1EfwI="
       }
     },
     {
@@ -19375,7 +19375,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-FHJtVfrk9HpoXXbKTQCU1XjxnDHhlJU1mMA7T2utvK8="
+        "integrity": "sha256-P5wpQE/rlVQZPAxcltbXyFAQJFoA5k5cUD/0HnbII6M="
       }
     },
     {
@@ -19783,7 +19783,7 @@
         "whenToUse": "An imprecise value over a bounded range — volume, brightness, a price filter.",
         "whenNotToUse": "Exact values or large/open ranges (number input); on/off (Switch).",
         "version": "0.166.1",
-        "integrity": "sha256-2yEfS/h2p37xNQIXyftnHu1uG5onYZ0PkgRzGt7QNc8="
+        "integrity": "sha256-8by0/AV4kDbGB7ppdyYKLRc/mLWIrzjIUMkzYzstaEw="
       }
     },
     {
@@ -20538,7 +20538,7 @@
         "whenToUse": "Display tabular data with header/body/footer rows — lists, comparisons, summaries.",
         "whenNotToUse": "Page layout or non-tabular content — use a grid/flex layout.",
         "version": "0.166.1",
-        "integrity": "sha256-8u4cWSTmD+mwc5cYJfoXAn3yXW0dV/RXxwMGYZc8g7I="
+        "integrity": "sha256-xpQt4TCamAUHMlTOVM82VCekhoQOTuvLv3z/sNRG7hE="
       }
     },
     {
@@ -20762,7 +20762,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-VVkO+Dd6oPfN6y74jj5P6ZnqVmRMdLyGi6KH19HEJzg="
+        "integrity": "sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns="
       }
     },
     {
@@ -20823,7 +20823,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-VhDpUfAv8HMpuA56sivzgowmchb4E2hpvktmNgkM0XY="
+        "integrity": "sha256-xUza6O4YS65hZG2otnaWlSwzCmxJ+x/GoQJ+SHvV86I="
       }
     },
     {
@@ -22703,7 +22703,7 @@
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
         "version": "0.166.1",
-        "integrity": "sha256-fYTJuaKVIHV2wfiQl5WMNASwhTUHSIXjL9NYBrS/4LI="
+        "integrity": "sha256-bblRiqjelo7qBNQ2EwNl7JxcSxkjOkUfxhg3a/BUhfM="
       }
     },
     {
@@ -26632,7 +26632,7 @@
         "whenToUse": "A Recent row above a list (the Library home) or Home's Jump back in: up to six records to return to, one tap away, without pushing the main list down.",
         "whenNotToUse": "The main list of records (DataList), a grid of every item (DataList view=\"grid\"), or a record's own links (RecordChip).",
         "version": "0.166.1",
-        "integrity": "sha256-YNSIkO0FbQxAWOU5+sPqGzGAG8RbjvLIEXTNknYSTAA="
+        "integrity": "sha256-TgFJtdpi/LuyQoxq1J1TRqd1FAWT+pE2Lt94s3SUsd4="
       }
     },
     {
@@ -26672,7 +26672,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-uQqqLq1IhPKnc96STvw+XeasipoOfsvl0Q4vhy8fTZc="
+        "integrity": "sha256-0zLLWryTnDe1NivMoA3UhY9Yx0hxcwXbfPfDv5rC3Yw="
       }
     },
     {
