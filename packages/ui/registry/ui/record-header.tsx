@@ -1,4 +1,4 @@
-// @vegastack record-header@0.166.1 sha256-/RACI6QB5Wh18yiaUcZsbX4L+QIRHIZtWRLJEhFOG8w=
+// @vegastack record-header@0.166.1 sha256-SXBZoZUoM9HlUqiTLmPovPpDLRJr6Auxd9N+F67z4H4=
 
 "use client";
 
@@ -101,7 +101,11 @@ export interface RecordHeaderProps extends Omit<
    * @default undefined
    */
   eyebrow?: React.ReactNode;
-  /** One description line under the title (a project's brief, an agent's purpose); it truncates. @default undefined */
+  /**
+   * One description line under the title: what the record is for (a project's brief, an agent's
+   * purpose); it truncates. Never a fact the side panel shows — type, place, status, owner, source,
+   * dates — so nothing is said twice (C22). @default undefined
+   */
   description?: React.ReactNode;
   /** The record's view tabs under the description: one `ScopeTabs`. @default undefined */
   tabs?: React.ReactNode;
@@ -128,7 +132,6 @@ export interface RecordHeaderProps extends Omit<
  * @example
  * <RecordHeader
  *   title={company.name}
- *   description="Contractor · Pune"
  *   actions={<ContactMenu phones={company.phones} emails={company.emails} />}
  *   primary={<Button><Plus />Log activity</Button>}
  * />

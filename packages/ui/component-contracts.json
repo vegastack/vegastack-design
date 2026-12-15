@@ -6912,6 +6912,10 @@
         "BreadcrumbTrail": {
           "attributes": [
             {
+              "name": "data-bare",
+              "values": [""]
+            },
+            {
               "name": "data-compact",
               "values": [""]
             },

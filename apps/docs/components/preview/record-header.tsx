@@ -48,7 +48,6 @@ export function recordHeaderPrimary(): ReactNode {
       <RecordHeader
         keyBadge="LEAD-31"
         title="Maple & Hearth Furniture — showroom lighting"
-        description="Inbound from the website, 12 Dec."
         primary={<Button>Convert</Button>}
         tabs={<Views />}
       />
@@ -65,7 +64,6 @@ export function recordHeaderActions(): ReactNode {
     <Wrapper className="block">
       <RecordHeader
         title="ABC Contractors"
-        description="Contractor · Pune"
         actions={
           <ContactMenu
             phones={[

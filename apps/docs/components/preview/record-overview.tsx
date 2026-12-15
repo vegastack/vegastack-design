@@ -160,6 +160,7 @@ const FIELDS: MoreDetailsField[] = [
       </span>
     ),
   },
+  { id: "types", label: "Types", essential: true, value: "Contractor" },
   { id: "tier", label: "Tier", essential: true, value: "A" },
   {
     id: "phone",
@@ -512,7 +513,6 @@ export function CompanyRecord({
               <div className="mx-auto flex w-full max-w-reading flex-col gap-8">
                 <RecordHeader
                   title={empty ? "Shree Ganesh Electricals" : "ABC Contractors"}
-                  description={empty ? "Dealer · Nashik" : "Contractor · Pune"}
                   actions={
                     <ContactMenu
                       phones={empty ? EMPTY_PHONES : PHONES}
@@ -565,6 +565,8 @@ const EMPTY_PHONES = [
 const EMPTY_FIELDS: MoreDetailsField[] = [
   FIELDS[0]!,
   FIELDS[1]!,
+  { id: "types", label: "Types", essential: true, value: "Dealer" },
+  { id: "address", label: "Address", essential: true, value: "Nashik" },
   {
     id: "mobile",
     label: "Mobile",

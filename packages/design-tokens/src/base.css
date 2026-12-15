@@ -165,7 +165,8 @@
    `outline-none` must not be able to take a surface's edge away. Nesting stops at two levels: a
    surface inside a surface is `data-surface="nested"` on `bg-raised` (one step on), and nothing
    tonal goes inside that (design-lint `surface-depth`). Panels that carry their own structural
-   border (`docked`, `overlay`, `sheet`, `side`) do not draw it. */
+   border (`docked`: the record panel's `border-s` facing the work, none at the top bar, R1/R2;
+   `overlay`, `sheet`, `side`) do not draw it. */
 [data-surface=""],
 [data-surface="nested"] {
   outline: 1px solid var(--surface-edge);

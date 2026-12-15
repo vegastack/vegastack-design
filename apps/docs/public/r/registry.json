@@ -195,7 +195,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-R2FU/YRgEW0M0w/CLNx4S0qNgorOi3O1fpRPJkLT3Uo="
+        "integrity": "sha256-iIaaW31yB8ttbaNWE5mDgx4BLqq/5U1g9rdOY5uD5tQ="
       }
     },
     {
@@ -431,7 +431,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-Sc69PhRMlIOqkNMoPdgEgKDa31URYDS34JgnZwYll7s="
+        "integrity": "sha256-d7URADcxsX1hR4PWaK8S2sOSoTPGrxViroQtBjG9v8s="
       }
     },
     {
@@ -1312,7 +1312,7 @@
         "whenToUse": "A file browser's trail: drop rows onto a parent folder's crumb, or jump to a sibling folder from a segment's menu.",
         "whenNotToUse": "A plain location trail (Breadcrumb alone), or primary navigation.",
         "version": "0.166.1",
-        "integrity": "sha256-T3pMcM4Wb6loAl6NZWDKcLbfsmSFKODQWVayi9ULE88="
+        "integrity": "sha256-C/jTw6qmycGX2MWLEuutmc9nMzEmmM1EtEemReQ27Rs="
       }
     },
     {
@@ -18233,7 +18233,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.166.1",
-        "integrity": "sha256-YhB+7lwS6/xDPj47SJK9Y8FnW6ULbrQY1RxviflmaKM="
+        "integrity": "sha256-5wzMkwXuAnTOXCqeE+FrGuv8nEd89BRzSLAy0gByafU="
       }
     },
     {
@@ -18917,7 +18917,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-/RACI6QB5Wh18yiaUcZsbX4L+QIRHIZtWRLJEhFOG8w="
+        "integrity": "sha256-SXBZoZUoM9HlUqiTLmPovPpDLRJr6Auxd9N+F67z4H4="
       }
     },
     {

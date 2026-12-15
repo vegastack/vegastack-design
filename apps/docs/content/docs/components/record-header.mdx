@@ -33,7 +33,8 @@ Pass `titleMaxLength` (with `titleMaxLengthMessage`) with the limit the server h
 
 The title block, one anatomy for every record kind (L4, R5): where it lives and its id chip, an
 optional `leading` control and `icon`, the title (26/600, renamed in place with `onRename`), one
-`description` line and the record's `tabs` (`ScopeTabs`). That is all: there are no status, owner,
+`description` line of what the record is for (never a fact the panel shows: type, place, status,
+owner, source, dates) and the record's `tabs` (`ScopeTabs`). That is all: there are no status, owner,
 meta or chip slots, and two action slots on the title row: `primary`, the record's one primary
 ("Log activity", Convert on a lead), and `actions`, up to two everyday actions before it ("Contact
 ▾"). Every action a person needs stays one click away (R5). A record's facts live in its side panel's Details (`RecordPanelDetails`), its own verbs in
@@ -162,7 +163,7 @@ order and is centred on the title's first line.
 
 <DoDont
   do="Keep the header to the title, one description line and the tabs; put status, owner and dates in the side panel's Details."
-  dont="Add a meta line or chips under the title that repeat the panel (R5)."
+  dont="Add a meta line, chips or a 'Contractor · Pune' description under the title that repeat the panel, or a second New task beside the one in Up next (R5, C22)."
 />
 
 <DoDont

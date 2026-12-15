@@ -1,4 +1,4 @@
-// @vegastack breadcrumb-cascade@0.166.1 sha256-T3pMcM4Wb6loAl6NZWDKcLbfsmSFKODQWVayi9ULE88=
+// @vegastack breadcrumb-cascade@0.166.1 sha256-C/jTw6qmycGX2MWLEuutmc9nMzEmmM1EtEemReQ27Rs=
 
 "use client";
 
@@ -350,8 +350,9 @@ export interface BreadcrumbTrailProps extends Omit<
   collapsedLabel?: string;
   /**
    * The compact trail for a narrow header: `‹` and the parent's name, one link back to the
-   * parent — the nearest earlier step with an `href`. The name always shows; past the trail's
-   * room it is cut short, never to nothing. `true` always; `"auto"` while the trail's container is
+   * parent — the nearest earlier step with an `href`. The name shows whole or not at all: past the
+   * trail's room the link drops to `‹` alone (its accessible name still says where it goes), never
+   * a name cut mid-word ("Projec…"). `true` always; `"auto"` while the trail's container is
    * narrower than 40rem — a phone's header, a split view. The link renders `linkRender`;
    * `renderStep`, `renderCurrent` and drop targets belong to the full trail.
    * @default false
@@ -403,6 +404,10 @@ export function BreadcrumbTrail({
   const compactNow = compact === true || (compact === "auto" && narrow);
   const navRef = React.useRef<HTMLElement | null>(null);
   const measureRef = React.useRef<HTMLOListElement | null>(null);
+  // The compact link's name, and the room its container had when the name stopped fitting:
+  // bare (‹ alone) until the container grows past that, so it never flickers between the two.
+  const backNameRef = React.useRef<HTMLSpanElement | null>(null);
+  const [bareAt, setBareAt] = React.useState<number | null>(null);
   const mergedRef = React.useMemo(() => mergeRefs(navRef, ref), [ref]);
 
   React.useLayoutEffect(() => {
@@ -448,6 +453,26 @@ export function BreadcrumbTrail({
       observer.observe(nav.parentElement);
     return () => observer.disconnect();
   }, [foldable, steps, compact]);
+
+  // The compact name shows whole or not at all (polish Phase A: "Projec…" in a phone's bar).
+  React.useLayoutEffect(() => {
+    const nav = navRef.current;
+    const room = nav?.parentElement;
+    if (!compactNow || !nav || !room) return;
+    const fit = () => {
+      const width = room.clientWidth;
+      const name = backNameRef.current;
+      setBareAt((at) => {
+        if (at !== null) return width > at ? null : at;
+        return name && name.scrollWidth > name.clientWidth + 0.5 ? width : null;
+      });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(room);
+    if (backNameRef.current) observer.observe(backNameRef.current);
+    return () => observer.disconnect();
+  }, [compactNow, steps, bareAt]);
 
   const content = (step: BreadcrumbTrailStep, index: number) => {
     if (index === last) {
@@ -502,18 +527,27 @@ export function BreadcrumbTrail({
                 })}
                 aria-label={backLabel(parent.label)}
                 // A ghost button's shape on a real link. No negative margin: it would come off the
-                // trail's own width and clip the name it was sized to hold. At least ‹ and a few
-                // letters stay, however tight the bar.
+                // trail's own width and clip the name it was sized to hold. Too tight for the whole
+                // name, ‹ stays alone, a 36px target.
+                data-bare={bareAt !== null ? "" : undefined}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "lg" }),
-                  "max-w-full min-w-16 justify-start gap-0.5 ps-0.5 pe-2 text-base font-medium text-foreground hover:text-foreground",
+                  "max-w-full justify-start gap-0.5 ps-0.5 pe-2 text-base font-medium text-foreground hover:text-foreground data-bare:pe-0.5",
                 )}
               >
                 <ChevronLeft
                   aria-hidden
                   className="size-5.5 text-muted-foreground rtl:-scale-x-100"
                 />
-                <span className="min-w-0 truncate">{parent.label}</span>
+                {/* Whole or gone: clipped with no ellipsis while it is measured, never shown cut. */}
+                {bareAt !== null ? null : (
+                  <span
+                    ref={backNameRef}
+                    className="min-w-0 overflow-hidden whitespace-nowrap"
+                  >
+                    {parent.label}
+                  </span>
+                )}
               </BreadcrumbLink>
             ) : (
               <BreadcrumbPage className="block min-w-0">
