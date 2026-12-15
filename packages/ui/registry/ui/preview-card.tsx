@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-QkyAfIhiM6ESPRwGl+qjKn6kKmxL9RqK6mLko3pmQuY=
+// @vegastack preview-card@0.173.0 sha256-CU5L/nlxSz2RvOW51hGIA0QRFI4R0mhJTqg44rCC44s=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -86,6 +86,13 @@ export interface PreviewCardProps extends Omit<
    * Use `preview` or `inline`, not both. @default undefined
    */
   inline?: React.ReactNode;
+  /**
+   * The hover lift (MOT-20): on hover, or keyboard focus on its link, the card's surface widens
+   * 6px each side with one soft shadow step, and nothing else moves. For overview cards (Home, a
+   * space's overview) and template cards only; never a dense grid. Takes effect on a linked card.
+   * @default false
+   */
+  lift?: boolean;
 }
 
 const LINK_STRETCH =
@@ -123,11 +130,15 @@ export function PreviewCard({
   titleAs: TitleTag = "h3",
   meta,
   inline,
+  lift = false,
   className,
   ref,
   ...props
 }: PreviewCardProps) {
   const interactive = href !== undefined;
+  // MOT-20: the lifted card draws its surface on its own layer (`hover-lift`), which carries the
+  // fill and the edge, so the card's own fill, edge and hover layer stand down.
+  const lifted = lift && interactive;
   const side = layout === "side";
 
   let titleNode: React.ReactNode = title;
@@ -154,11 +165,17 @@ export function PreviewCard({
       data-span={span}
       data-accent={accent}
       data-interactive={interactive ? "" : undefined}
-      data-surface=""
+      data-lift={lifted ? "" : undefined}
+      data-surface={lifted ? undefined : ""}
       className={cn(
-        "@container/preview-card relative flex min-w-0 flex-col rounded-card bg-surface p-2 text-card-foreground",
-        interactive &&
-          "state-layer has-[[data-slot=preview-card-link]:focus-visible]:layer-focus",
+        "@container/preview-card relative flex min-w-0 flex-col rounded-card p-2 text-card-foreground",
+        lifted
+          ? "hover-lift"
+          : cn(
+              "bg-surface",
+              interactive &&
+                "state-layer has-[[data-slot=preview-card-link]:focus-visible]:layer-focus",
+            ),
         span === 2 && "@2xl/preview-card-grid:col-span-2",
         className,
       )}

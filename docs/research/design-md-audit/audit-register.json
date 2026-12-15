@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7de3be0bb0f6d67f6334d2f7a27bea36ffcd874dfece200d9450b2e6f8137970",
+  "contractSha256": "ad4d3347cd8c39f76c24fa87a3246f62b6b56697a68f0d46c1c9873be1cdcc4b",
   "expectedCounts": {
-    "totalRegistryItems": 909,
-    "components": 304,
+    "totalRegistryItems": 914,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
-    "blocks": 15,
+    "blocks": 18,
     "libs": 39,
     "chartBlocks": 68
   },
@@ -3392,6 +3392,28 @@
         "packages/ui/registry/ui/vegastack-mark.tsx"
       ],
       "docsSlug": "/docs/components/vegastack-mark",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "template-card",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/template-card.tsx"
+      ],
+      "docsSlug": "/docs/components/template-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "hero-panel",
+      "inventoryClass": "component",
+      "wave": "Content/marketing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/hero-panel.tsx"
+      ],
+      "docsSlug": "/docs/components/hero-panel",
       "contractStatus": "reconciled"
     },
     {
@@ -8897,6 +8919,46 @@
         "packages/ui/registry/blocks/share-01/page.tsx"
       ],
       "docsSlug": "/docs/blocks/share-01",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "make-01",
+      "inventoryClass": "block",
+      "wave": "Block",
+      "family": "starter-block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+        "packages/ui/registry/blocks/make-01/components/make-prompt.tsx",
+        "packages/ui/registry/blocks/make-01/components/template-scenes.tsx",
+        "packages/ui/registry/blocks/make-01/page.tsx"
+      ],
+      "docsSlug": "/docs/blocks/make-01",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "feature-intro-01",
+      "inventoryClass": "block",
+      "wave": "Block",
+      "family": "starter-block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+        "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
+        "packages/ui/registry/blocks/feature-intro-01/page.tsx"
+      ],
+      "docsSlug": "/docs/blocks/feature-intro-01",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "get-app-01",
+      "inventoryClass": "block",
+      "wave": "Block",
+      "family": "starter-block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+        "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
+        "packages/ui/registry/blocks/get-app-01/page.tsx"
+      ],
+      "docsSlug": "/docs/blocks/get-app-01",
       "contractStatus": "reconciled"
     },
     {

@@ -100,6 +100,18 @@ no chart engine, so a card stays server-rendered.
   file="components/preview/preview-card.tsx"
 />
 
+### Hover lift
+
+`lift` gives an overview card the hover lift (MOT-20): on hover, or keyboard focus on its link,
+its surface widens 6px each side with one soft shadow step (a raised tone in dark), while its
+height, its content and its neighbours stay exactly where they are. Use it on overview cards
+(Home, a space's overview) and template cards only, never a dense grid or a row.
+
+<ComponentPreview
+  name="previewCardLift"
+  file="components/preview/preview-card.tsx"
+/>
+
 ### Starters
 
 A template list is the same card with a list or a page as its preview. Without `href` the card is

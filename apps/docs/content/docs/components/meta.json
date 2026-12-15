@@ -191,6 +191,8 @@
     "stat",
     "kpi-card",
     "preview-card",
+    "template-card",
+    "hero-panel",
     "record-brief",
     "record-overview",
     "heatmap",

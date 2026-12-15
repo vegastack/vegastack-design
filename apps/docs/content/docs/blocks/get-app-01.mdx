@@ -1,0 +1,46 @@
+---
+title: get-app-01
+description: The download page — web, Mac and phone as three cards of real product slices on toned stages, one line through all three, icon buttons.
+audience: public
+registry: get-app-01
+preview: getApp01Demo
+---
+
+## What it is
+
+Where people get VegaStack. Three equal cards, never device frames: each is a toned grain stage
+holding a real slice of the product — the web app's URL bar over Home's greeting and prompt; the
+Mac's Quick ask panel with ⌥ Space and a call being recorded; a phone-shaped card with the QR code
+to scan — and one thin brand line runs through all three stages, one product everywhere. Under
+each stage, icon buttons in one style: Continue on the web, Download for Mac, iOS and Android. The
+button for the device the page is open on is the primary one (`usePlatform`). On hover the slice
+lifts 6px with a deeper shadow while the card and the stage stay put. Pass the store marks through
+`icons`; the preview uses `BrandIcon` with `thesvg`'s Apple and Android. It is a **block**: you
+pull it once with `shadcn add`, and then you own it.
+
+## Install
+
+```npm
+npx shadcn@latest add @vegastack/get-app-01
+```
+
+<RegistryInstallCallout />
+
+## Preview
+
+<ComponentPreview name="getApp01Demo" />
+
+## Files
+
+| File                                      | Registry type        | Target                                        |
+| ----------------------------------------- | -------------------- | --------------------------------------------- |
+| `get-app-01/components/get-app.tsx`       | `registry:component` | `app/get-app-01/components/get-app.tsx`       |
+| `get-app-01/components/app-fragments.tsx` | `registry:component` | `app/get-app-01/components/app-fragments.tsx` |
+| `get-app-01/page.tsx`                     | `registry:page`      | `app/get-app-01/page.tsx`                     |
+
+## Do / Don't
+
+<DoDont
+  do="Show real slices of the product, and make the current device's button primary."
+  dont="Draw laptops and phones as frames, or give one platform a different button style."
+/>

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7de3be0bb0f6d67f6334d2f7a27bea36ffcd874dfece200d9450b2e6f8137970",
+  "contractSha256": "ad4d3347cd8c39f76c24fa87a3246f62b6b56697a68f0d46c1c9873be1cdcc4b",
   "inventory": {
-    "expected": 909,
-    "actual": 909,
-    "unique": 909
+    "expected": 914,
+    "actual": 914,
+    "unique": 914
   },
   "classes": {
-    "components": 304,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
-    "blocks": 15,
+    "blocks": 18,
     "chartBlocks": 68,
     "libs": 39
   },
@@ -175,8 +175,8 @@
       ]
     },
     "Data display": {
-      "expected": 83,
-      "actual": 83,
+      "expected": 84,
+      "actual": 84,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -253,6 +253,7 @@
         "stat",
         "streak-count",
         "table",
+        "template-card",
         "thumbnail",
         "timeline",
         "touchpoint-item",
@@ -264,13 +265,14 @@
       ]
     },
     "Content/marketing": {
-      "expected": 14,
-      "actual": 14,
+      "expected": 15,
+      "actual": 15,
       "members": [
         "alert",
         "audio-player",
         "code-block",
         "empty",
+        "hero-panel",
         "image",
         "inline-chip",
         "item",
@@ -391,8 +393,8 @@
       ]
     },
     "Block": {
-      "expected": 15,
-      "actual": 83,
+      "expected": 18,
+      "actual": 86,
       "members": [
         "board-01",
         "chart-area-axes",
@@ -465,10 +467,13 @@
         "chart-tooltip-label-none",
         "command-search-01",
         "email-kit",
+        "feature-intro-01",
+        "get-app-01",
         "issue-detail-01",
         "library-01",
         "list-page-01",
         "login-01",
+        "make-01",
         "notifications-01",
         "page-editor-01",
         "review-split-01",
@@ -953,7 +958,7 @@
       ]
     }
   },
-  "componentRoutes": 297,
-  "blockRoutes": 22,
+  "componentRoutes": 299,
+  "blockRoutes": 25,
   "modeledExemptions": 3
 }

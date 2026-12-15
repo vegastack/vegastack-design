@@ -23027,6 +23027,186 @@
         "whenNotToUse": "A provider or tool's logo (BrandLogo), an agent (AgentFace).",
         "version": "0.166.1"
       }
+    },
+    {
+      "name": "template-card",
+      "type": "registry:ui",
+      "title": "Template Card",
+      "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
+      "categories": ["display"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/template-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/template-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Start from a template: a row of starters on Home, Make, or a module's new-item flow.",
+        "whenNotToUse": "A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).",
+        "version": "0.173.2"
+      }
+    },
+    {
+      "name": "hero-panel",
+      "type": "registry:ui",
+      "title": "Hero Panel",
+      "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain) or ink (a faint brand light from below), never violet. HeroArtifact is the card one artifact is drawn on.",
+      "categories": ["marketing", "layout"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/hero-panel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-panel.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home.",
+        "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
+        "version": "0.173.2"
+      }
+    },
+    {
+      "name": "make-01",
+      "type": "registry:block",
+      "title": "Make 01",
+      "description": "A Make start page: the hero with a pill prompt and five real artifacts (a quote, a deal, tasks, a Library page, a chart) over \"Start from a template\", four template cards whose scenes are drawn from real parts.",
+      "categories": ["start", "templates"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/chip",
+        "@vegastack/hero-panel",
+        "@vegastack/input-group",
+        "@vegastack/preview-card",
+        "@vegastack/template-card",
+        "@vegastack/file-kind"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "type": "registry:component",
+          "target": "app/make-01/components/make-artifacts.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/make-01/components/make-prompt.tsx",
+          "type": "registry:component",
+          "target": "app/make-01/components/make-prompt.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/make-01/components/template-scenes.tsx",
+          "type": "registry:component",
+          "target": "app/make-01/components/template-scenes.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/make-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/make-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A start page where people make something new from a prompt or a template.",
+        "whenNotToUse": "A record page or a list (list-page-01).",
+        "version": "0.173.2"
+      }
+    },
+    {
+      "name": "feature-intro-01",
+      "type": "registry:block",
+      "title": "Feature Intro 01",
+      "description": "A feature's first visit: one centred block with the title, a real Library page on a toned stage, a band of three features with identity marks, one primary pill and a quiet privacy line.",
+      "categories": ["onboarding", "marketing"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/thumbnail"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "type": "registry:component",
+          "target": "app/feature-intro-01/components/feature-intro.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
+          "type": "registry:component",
+          "target": "app/feature-intro-01/components/library-preview.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/feature-intro-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/feature-intro-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "version": "0.173.2"
+      }
+    },
+    {
+      "name": "get-app-01",
+      "type": "registry:block",
+      "title": "Get App 01",
+      "description": "The download page: web, Mac and phone as three equal cards, each a real slice of the product on a toned stage with one line through all three, and icon buttons; the button for the current device is primary.",
+      "categories": ["download", "marketing"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/kbd",
+        "@vegastack/qr-code",
+        "@vegastack/use-platform",
+        "@vegastack/vegastack-mark"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "type": "registry:component",
+          "target": "app/get-app-01/components/get-app.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
+          "type": "registry:component",
+          "target": "app/get-app-01/components/app-fragments.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/get-app-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/get-app-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
+        "whenNotToUse": "A store listing or release notes.",
+        "version": "0.173.2"
+      }
     }
   ]
 }

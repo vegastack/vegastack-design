@@ -1,0 +1,45 @@
+---
+title: make-01
+description: A Make start page — the hero with a pill prompt and five real artifacts, over "Start from a template" with four template cards drawn from real parts.
+audience: public
+registry: make-01
+preview: make01Demo
+---
+
+## What it is
+
+A start page for making something new. At the top, [`HeroPanel`](/docs/components/hero-panel):
+"Make something that works for you", a pill prompt with the chosen type as a removable chip, and
+five real artifacts — a quote PDF, a deal on its stage track, a task list, a Library page and a
+pipeline chart — rising from the panel's bottom edge. Below it, "Start from a template": four
+[`TemplateCard`](/docs/components/template-card)s whose scenes are drawn from real parts (a
+drafted reply, a meeting note under a sticky note, a week's free slots, deals on their stage
+tracks). It is a **block**: you pull it once with `shadcn add`, and then you own it.
+
+## Install
+
+```npm
+npx shadcn@latest add @vegastack/make-01
+```
+
+<RegistryInstallCallout />
+
+## Preview
+
+<ComponentPreview name="make01Demo" />
+
+## Files
+
+| File                                     | Registry type        | Target                                       |
+| ---------------------------------------- | -------------------- | -------------------------------------------- |
+| `make-01/components/make-artifacts.tsx`  | `registry:component` | `app/make-01/components/make-artifacts.tsx`  |
+| `make-01/components/make-prompt.tsx`     | `registry:component` | `app/make-01/components/make-prompt.tsx`     |
+| `make-01/components/template-scenes.tsx` | `registry:component` | `app/make-01/components/template-scenes.tsx` |
+| `make-01/page.tsx`                       | `registry:page`      | `app/make-01/page.tsx`                       |
+
+## Do / Don't
+
+<DoDont
+  do="Feed the artifacts and scenes from the workspace's own records once it has them."
+  dont="Add a second hero, or a template whose scene sits on a different stage."
+/>

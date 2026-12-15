@@ -12,11 +12,11 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 909,
-    "components": 304,
+    "totalRegistryItems": 914,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
-    "blocks": 15,
+    "blocks": 18,
     "libs": 39,
     "chartBlocks": 68
   },
@@ -25,12 +25,12 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 83,
-    "Content/marketing": 14,
+    "Data display": 84,
+    "Content/marketing": 15,
     "Shared internals": 7,
     "AI/chat": 66,
     "Hooks": 16,
-    "Block": 15,
+    "Block": 18,
     "Animated icons": 467
   },
   "expectedWaveMembers": {
@@ -259,7 +259,8 @@
       "record-files",
       "empty-hero",
       "vegastack-mark",
-      "record-overview"
+      "record-overview",
+      "template-card"
     ],
     "Content/marketing": [
       "alert",
@@ -275,7 +276,8 @@
       "status-line",
       "terminal",
       "truncated-text",
-      "video-player"
+      "video-player",
+      "hero-panel"
     ],
     "Shared internals": [
       "data-table-parts",
@@ -387,7 +389,10 @@
       "status-pages-01",
       "email-kit",
       "share-01",
-      "shell-01"
+      "shell-01",
+      "make-01",
+      "feature-intro-01",
+      "get-app-01"
     ],
     "Animated icons": "packages/ui/animated-icon-sources.json"
   },
@@ -50144,6 +50149,10 @@
               "values": []
             },
             {
+              "name": "data-lift",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -67732,6 +67741,301 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.173.2",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "template-card",
+      "title": "Template Card",
+      "summary": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/template-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "TemplateCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/template-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TemplateCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/template-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TemplateSheet",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/template-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TemplateSheetProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/template-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One shape; the scene is the caller's."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size; the stage and the artifacts are fixed so a row compares at a glance."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["link", "static", "action", "span-2", "skeleton"],
+          "evidence": "packages/ui/registry/ui/template-card.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "one-link",
+            "action-outside-link",
+            "decorative-preview",
+            "labelled-preview"
+          ],
+          "evidence": "packages/ui/registry/ui/template-card.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "hover-tone", "focus-tint", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/template-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The grid follows its own width (1 to 4 columns); a side card stacks under 28rem; titles and lines truncate or clamp."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "hover-lift-fill (MOT-20): the surface layer's inline insets widen on hover"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset makes the widening instant."
+        }
+      },
+      "docsSlug": "/docs/components/template-card",
+      "previewModule": "template-card",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "TemplateCard": {
+          "attributes": [
+            {
+              "name": "data-interactive",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "template-card",
+                "template-card-body",
+                "template-card-description",
+                "template-card-stage",
+                "template-card-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TemplateSheet": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["template-sheet"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.173.2",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "hero-panel",
+      "title": "Hero Panel",
+      "summary": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain) or ink (a faint brand light from below), never violet. HeroArtifact is the card one artifact is drawn on.",
+      "family": "display",
+      "wave": "Content/marketing",
+      "sourceFiles": ["packages/ui/registry/ui/hero-panel.tsx"],
+      "publicSymbols": [
+        {
+          "name": "HeroArtifact",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-panel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HeroArtifactProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/hero-panel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HeroPanel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-panel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HeroPanelProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-panel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["neutral", "ink"]
+          }
+        ],
+        "rationale": "The surface with grain, or ink with a faint brand light."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size; the stage and the artifacts are fixed so a row compares at a glance."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["link", "static", "action", "span-2", "skeleton"],
+          "evidence": "packages/ui/registry/ui/hero-panel.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "one-link",
+            "action-outside-link",
+            "decorative-preview",
+            "labelled-preview"
+          ],
+          "evidence": "packages/ui/registry/ui/hero-panel.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "hover-tone", "focus-tint", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/hero-panel.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The grid follows its own width (1 to 4 columns); a side card stacks under 28rem; titles and lines truncate or clamp."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Static."
+        }
+      },
+      "docsSlug": "/docs/components/hero-panel",
+      "previewModule": "hero-panel",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "HeroPanel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "hero-panel",
+                "hero-panel-artifact-place",
+                "hero-panel-artifacts",
+                "hero-panel-prompt",
+                "hero-panel-title"
+              ]
+            },
+            {
+              "name": "data-variant",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "HeroArtifact": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-artifact"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     }
   ],
   "animatedIcons": {
@@ -74557,6 +74861,480 @@
         "vrt": "required"
       },
       "previewModule": "share-01",
+      "dataAttributes": {}
+    },
+    {
+      "name": "make-01",
+      "registryType": "registry:block",
+      "title": "Make 01",
+      "summary": "A Make start page: the hero with a pill prompt and five real artifacts (a quote, a deal, tasks, a Library page, a chart) over \"Start from a template\", four template cards whose scenes are drawn from real parts.",
+      "family": "starter-block",
+      "wave": "Block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+        "packages/ui/registry/blocks/make-01/components/make-prompt.tsx",
+        "packages/ui/registry/blocks/make-01/components/template-scenes.tsx",
+        "packages/ui/registry/blocks/make-01/page.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "ChartArtifact",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DealArtifact",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailScene",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "makeArtifacts",
+          "kind": "function",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MakePrompt",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MeetingScene",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Page",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageArtifact",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "QuoteArtifact",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SAMPLE_PIPELINE",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SchedulerScene",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TasksArtifact",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TrackerScene",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A block is a copy-once composition with no prop surface of its own; every variant it shows belongs to a component it composes."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Sizing is the page layout's, and the composed components own their own scales."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "Observed from the block's own branches and the state its parts carry."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html"],
+          "evidence": "packages/ui/registry/blocks/make-01/page.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "Observed from the token classes the composition carries."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Stacks to one column under 768px; checked at 1440 and 390."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["the composed components' own transitions"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset in base.css neutralises every transition the composition inherits (MOT-5); the block adds none of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/blocks/make-01",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/chip",
+        "@vegastack/hero-panel",
+        "@vegastack/input-group",
+        "@vegastack/preview-card",
+        "@vegastack/template-card",
+        "@vegastack/file-kind"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "make-01",
+      "dataAttributes": {}
+    },
+    {
+      "name": "feature-intro-01",
+      "registryType": "registry:block",
+      "title": "Feature Intro 01",
+      "summary": "A feature's first visit: one centred block with the title, a real Library page on a toned stage, a band of three features with identity marks, one primary pill and a quiet privacy line.",
+      "family": "starter-block",
+      "wave": "Block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+        "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
+        "packages/ui/registry/blocks/feature-intro-01/page.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "FeatureHue",
+          "kind": "type",
+          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FeatureIntro",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FeatureIntroItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FeatureIntroProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LibraryPreview",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Page",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A block is a copy-once composition with no prop surface of its own; every variant it shows belongs to a component it composes."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Sizing is the page layout's, and the composed components own their own scales."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "Observed from the block's own branches and the state its parts carry."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html"],
+          "evidence": "packages/ui/registry/blocks/feature-intro-01/page.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "Observed from the token classes the composition carries."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Stacks to one column under 768px; checked at 1440 and 390."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["the composed components' own transitions"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset in base.css neutralises every transition the composition inherits (MOT-5); the block adds none of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/blocks/feature-intro-01",
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/thumbnail"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "feature-intro-01",
+      "dataAttributes": {}
+    },
+    {
+      "name": "get-app-01",
+      "registryType": "registry:block",
+      "title": "Get App 01",
+      "summary": "The download page: web, Mac and phone as three equal cards, each a real slice of the product on a toned stage with one line through all three, and icon buttons; the button for the current device is primary.",
+      "family": "starter-block",
+      "wave": "Block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+        "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
+        "packages/ui/registry/blocks/get-app-01/page.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "GetApp",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GetAppLinks",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GetAppProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MacFragment",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Page",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PhoneFragment",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WebFragment",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A block is a copy-once composition with no prop surface of its own; every variant it shows belongs to a component it composes."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Sizing is the page layout's, and the composed components own their own scales."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "Observed from the block's own branches and the state its parts carry."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html"],
+          "evidence": "packages/ui/registry/blocks/get-app-01/page.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "Observed from the token classes the composition carries."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "Stacks to one column under 768px; checked at 1440 and 390."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["the composed components' own transitions"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset in base.css neutralises every transition the composition inherits (MOT-5); the block adds none of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/blocks/get-app-01",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/kbd",
+        "@vegastack/qr-code",
+        "@vegastack/use-platform",
+        "@vegastack/vegastack-mark"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "get-app-01",
       "dataAttributes": {}
     }
   ],

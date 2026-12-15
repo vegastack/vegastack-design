@@ -1843,7 +1843,10 @@ code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) 
 when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
 only. Personality is spent in those named places: neutral ink, one muted blue-violet for agent presence (R14),
 generous space, a signature visual per module drawn from the same parts, and cards that show a
-living preview of their content rather than a list of fields. A thumbnail that has not loaded waits
+living preview of their content rather than a list of fields. An overview or template card lifts
+on hover by widening its surface on the inline axis only, never its height (MOT-20, `hover-lift`);
+starters, heroes, feature intros and the download page show real slices of the product on a toned
+stage (`stage-tone`), never device frames or clip-art (API-53 to API-56). A thumbnail that has not loaded waits
 in its type's colour, a flat tag-hue fill with the type's icon, never a grey box (COL-33, Regent
 operator 2026-12-16: `Thumbnail` and `MediaCard` `hue`, `FILE_KIND_HUE`).
 
@@ -1915,8 +1918,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 298 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 193 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 303 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 198 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
