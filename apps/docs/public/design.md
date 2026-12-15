@@ -1947,8 +1947,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 281 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 176 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 282 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 177 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2029,7 +2029,7 @@ press is the one thing a component can no longer forget.
 
 `A11Y-1 · A11Y-2 · A11Y-3 · A11Y-4 · A11Y-5 · A11Y-6 · A11Y-7 · A11Y-8 · A11Y-9 · A11Y-11 ·
 A11Y-12 · A11Y-13 · A11Y-16 · A11Y-17 · A11Y-18 · A11Y-19 · A11Y-20 · A11Y-22 · A11Y-23 · A11Y-24 ·
-FRM-4 · FRM-15`
+A11Y-26 · FRM-4 · FRM-15`
 
 - **A11Y-1** — WCAG 2.2 AA for every gated foreground/background pair in both themes, as a
   fail-closed gate (`tooling/contrast-check.mjs`, with its own `--self-test`).
@@ -2041,6 +2041,9 @@ FRM-4 · FRM-15`
   `pointer-coarse:` `::after` hit area, inset per size from the padding box, so nothing moves
   visually. It never grows into an interactive neighbour — beside a sibling control that side stays
   flush — so a dense row never overlaps; the geometry lane probes every pixel of a 2px-gap row.
+- **A11Y-26** (coordinator ruling, 2026-12-15) — a disabled or booked calendar day carries
+  `aria-disabled`, so it is announced as unavailable and its dimmed digits are an inactive
+  control's, not body text under the contrast floor.
 - **A11Y-3 / A11Y-4** — live regions are polite `status` by default; `alert` only for destructive or
   warning content rendered after mount; page chrome present at load gets no live role at all.
   `useAnnouncer` is the one implementation: one region per component, mounted empty from first paint,

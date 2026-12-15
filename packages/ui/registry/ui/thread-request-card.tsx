@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-Pdi6cfCU1qhbe49LE0VJHLFCqS4N170/+yw1SFLqHLQ=
+// @vegastack thread-request-card@0.166.1 sha256-p2/3YtvpqWs5aW+NThB2ipNP3g3ythCkrsA422NAn18=
 
 "use client";
 
@@ -125,7 +125,7 @@ function RequestLine({
               {" "}
               <AppLink
                 href={savedHref}
-                className="whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+                className="whitespace-nowrap text-foreground underline underline-offset-2"
               >
                 Agent permissions
               </AppLink>

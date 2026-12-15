@@ -1432,7 +1432,7 @@
         "whenToUse": "Choosing one or more dates from a month grid — a booking range, a report period, a due date inside a Popover.",
         "whenNotToUse": "A free-text date a user already knows (an input with a mask) or a time-only value.",
         "version": "0.166.1",
-        "integrity": "sha256-C7YOHm6xNiNFDPYFOpgX0nkRHYEv3PJG+pmB7qdTJXc="
+        "integrity": "sha256-0ENCWiG0ahcv3ehyuUHvOYd3FDM633AHeqSIQK6sAYs="
       }
     },
     {
@@ -1610,7 +1610,7 @@
         "whenToUse": "Entering an open set of short tokens — tags, e-mail recipients, domains, webhook events — where values are typed or pasted, not picked from a finite list.",
         "whenNotToUse": "Selection from a known item set (Combobox multiple), or a read-only label list (TagGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-1POemi0YgHDlKI7GEZUDHdMbqDM/ZP6Wg7R5+eF2OwU="
+        "integrity": "sha256-Y1tS/59ijayI80xfKQjgEw+WkXup1jCoheTNJsy+JG0="
       }
     },
     {
@@ -20797,7 +20797,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.166.1",
-        "integrity": "sha256-jRQUgAO9KPwTVecgEUC5qdj7+vA+NILY6k2POcMPW68="
+        "integrity": "sha256-jjT5ySm/Jcj2YfFZ1n4pyoyXc3EjemLwSiiTl23eamw="
       }
     },
     {
@@ -21844,7 +21844,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-z0Ms2D6AUBu1lr+W8mYM4E/2pVRE6eLWdBU1+Ti/hAQ="
+        "integrity": "sha256-8vgS7RWBiMOH4paSKREC+Ru/li7DKqHBNby30CFPKIw="
       }
     },
     {
@@ -22116,7 +22116,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-Pdi6cfCU1qhbe49LE0VJHLFCqS4N170/+yw1SFLqHLQ="
+        "integrity": "sha256-p2/3YtvpqWs5aW+NThB2ipNP3g3ythCkrsA422NAn18="
       }
     },
     {
@@ -22220,7 +22220,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-m4QuOGYYc6AKoI1/zFeooqFLc+SqQLNgmMepF2uPA1s="
+        "integrity": "sha256-2fiVPbjWGfi9hKsGvy63SP47ZsTe6Na/VlLmB90Lnb8="
       }
     },
     {
@@ -22324,7 +22324,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-JZBVXpuWQe7xBenvalKfbo78stZt0rp5PxyxbnK/YvI="
+        "integrity": "sha256-lBMLJq3aDZV6d7JCO0U9glvzhS5yPeWfd/FG9T6HQns="
       }
     },
     {
@@ -25484,7 +25484,7 @@
         "whenToUse": "Starting a preferences, profile or workspace-settings route — copy it once and wire each row to your own state.",
         "whenNotToUse": "One setting inside another page — compose settings-row directly.",
         "version": "0.166.1",
-        "integrity": "sha256-UV+XR0qYBQWAYKio8aoY4JeXUtz9rmGQFPiKR8DpHd0="
+        "integrity": "sha256-exhfp+taQCEB7WqeHZhFb/bynwd5Z5d+jfogEt6yVN4="
       }
     },
     {
@@ -27254,7 +27254,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-fWPHjeaggiKye4H+n6hizoxYgEwjqFMvFs5oQE6hV+Y="
+        "integrity": "sha256-obgBjN5noDuYem3z0lpdgcOuTifdjVcOL2exWqQrz9E="
       }
     },
     {

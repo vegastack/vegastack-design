@@ -1,4 +1,4 @@
-// @vegastack calendar@0.166.1 sha256-C7YOHm6xNiNFDPYFOpgX0nkRHYEv3PJG+pmB7qdTJXc=
+// @vegastack calendar@0.166.1 sha256-0ENCWiG0ahcv3ehyuUHvOYd3FDM633AHeqSIQK6sAYs=
 
 "use client";
 
@@ -227,6 +227,7 @@ function CalendarDayButton({
         className,
       )}
       {...props}
+      aria-disabled={modifiers.disabled || undefined}
     />
   );
 }

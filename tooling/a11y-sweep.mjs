@@ -31,7 +31,7 @@
 // No retries: a page that fails to load is itself a failure, so nothing is hidden by trying again.
 //
 // ALLOWLIST. Two short lists, each entry with its reason: `EXCLUDE` (nodes axe never scans: framework
-// machinery only, never a consumer-owned element) and `SKIP_NODES` (one rule dropped inside one
+// machinery only, never a consumer-owned element) and `SKIP_NODES` (one rule dropped inside, or around, one
 // context, where axe cannot see what makes the node pass). Add to either only with the same evidence.
 
 import { spawn } from "node:child_process";
@@ -69,14 +69,20 @@ const EXCLUDE = [
 ];
 
 /**
- * Rule-scoped exclusions: a finding of rule `<id>` on a node inside the selector is dropped. Only
- * where axe cannot see what makes the node pass.
+ * Rule-scoped exclusions: a finding of rule `<id>` is dropped when its node sits `within` the
+ * selector, or is `containing` it. Only where axe cannot see what makes the node pass.
  */
 const SKIP_NODES = {
-  // A scroller inside an editable rich-text root (Tiptap's `contenteditable="true"`) is reached by
-  // the text caret, which axe does not count as focusable content. Read-only, the same scroller is
-  // still checked, and must be a tab stop (A11Y-6).
-  "scrollable-region-focusable": '[contenteditable="true"]',
+  // A scroller inside an editable rich-text root (Tiptap's `contenteditable="true"`), or one that
+  // holds the editable root (TextEdit's `max-h` content box, the chat composer's), is reached by the
+  // text caret: moving it scrolls the box. axe counts an editable root as focusable only when it is
+  // the scroller itself, never as focusable content inside it (axe 4.13 `focusable-content` tests
+  // tab order alone). Read-only, the same scroller holds no editable root, is still checked, and
+  // must be a tab stop (A11Y-6).
+  "scrollable-region-focusable": {
+    within: '[contenteditable="true"]',
+    containing: '[contenteditable="true"]',
+  },
 };
 
 const FRAME = "[data-vrt-preview]";
@@ -295,7 +301,12 @@ async function axeRun(page, include) {
           nodes: v.nodes
             .filter((n) => {
               const skip = skipNodes[v.id];
-              return !(skip && nodeOf(n)?.closest(skip));
+              const node = nodeOf(n);
+              if (!skip || !node) return true;
+              return !(
+                (skip.within && node.closest(skip.within)) ||
+                (skip.containing && node.querySelector(skip.containing))
+              );
             })
             .map((n) => ({
               target: n.target.join(" > "),
