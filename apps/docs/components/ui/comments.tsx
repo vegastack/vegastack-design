@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-QrjbmHGh2q+X2+sdbtGKn2wz0dTtmYWNKz8kFIk/OUo=
+// @vegastack comments@0.166.1 sha256-gJDg5o6PXIBAnaaWlozignLl3+akBeDAmCtYOEzERHA=
 
 "use client";
 
@@ -339,6 +339,13 @@ export interface CommentItemProps {
 }
 
 /**
+ * True inside a thread card or a replies list: there a comment is a row of that card, not a
+ * resting surface of its own, so it draws no surface edge (BRD-14) — the edge would read as a
+ * second box inside the card and double every hairline between rows.
+ */
+const CommentRowContext = React.createContext(false);
+
+/**
  * `CommentItem` — one comment: a header row (avatar, name and badge, relative time, "(edited)")
  * with hover actions at its end (✓ Resolve with `onResolve`, add reaction, and a ⋯ menu — Reply on
  * a touch screen, Copy link, Copy text, Edit, Delete — for what the viewer may do), then the
@@ -384,6 +391,7 @@ export function CommentItem({
   const [editingState, setEditingState] = React.useState(editingProp ?? false);
   // A visitor's comment (guest mode) is never edited, replied to or copied as Markdown.
   const guest = comment.guest === true;
+  const asRow = React.useContext(CommentRowContext);
   const canEditThis =
     !!onEdit && !!comment.canEdit && !comment.deleted && !guest;
   const editingRequested = onEditingChange ? !!editingProp : editingState;
@@ -513,10 +521,10 @@ export function CommentItem({
       data-agent={agent ? "" : undefined}
       data-tone={question ? "question" : undefined}
       data-guest={guest ? "" : undefined}
-      data-surface=""
+      data-surface={asRow ? undefined : ""}
       className={cn(
-        // On its own (a `CommentList`), a comment is a resting card: one tone off the page, no
-        // border (BRD-14; `data-surface` draws its edge in forced colours). Inside a thread or a
+        // On its own (a `CommentList`), a comment is a resting card: one tone off the page and its
+        // surface edge (BRD-14). Inside a thread or a
         // replies list it is a row of that card, split from the row above by a hairline
         // (`comment-replies` / `CommentThread`). Only a `#comment-<id>` highlight tints a row.
         "flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface",
@@ -885,7 +893,9 @@ export function CommentItem({
           className="flex flex-col divide-y divide-border/50 border-t border-border/50"
           aria-label="Replies"
         >
-          {replies}
+          <CommentRowContext.Provider value>
+            {replies}
+          </CommentRowContext.Provider>
         </ul>
       ) : null}
     </li>
@@ -2584,31 +2594,33 @@ export function CommentThread({
       ) : null}
       {folded ? null : (
         <ul data-slot="comment-thread-comments" className="flex flex-col">
-          {item(root, true)}
-          {hiddenCount > 0 || (collapsed && thread.replies.length > 0) ? (
-            <RepliesToggle onClick={collapsed ? onExpand : onShowReplies}>
-              {collapsed
-                ? replyCount(thread.replies.length + hiddenReplies)
-                : `Show ${hiddenCount} more ${hiddenCount === 1 ? "reply" : "replies"}`}
-            </RepliesToggle>
-          ) : !collapsed && onHideReplies ? (
-            <RepliesToggle expanded onClick={onHideReplies}>
-              Show less
-            </RepliesToggle>
-          ) : null}
-          {shown.map((comment, i) => item(comment, false, i > 0))}
-          {working ? (
-            <li
-              data-slot="comment-thread-working"
-              className={
-                shown.length > 0
-                  ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
-                  : "border-t border-border/50"
-              }
-            >
-              {working}
-            </li>
-          ) : null}
+          <CommentRowContext.Provider value>
+            {item(root, true)}
+            {hiddenCount > 0 || (collapsed && thread.replies.length > 0) ? (
+              <RepliesToggle onClick={collapsed ? onExpand : onShowReplies}>
+                {collapsed
+                  ? replyCount(thread.replies.length + hiddenReplies)
+                  : `Show ${hiddenCount} more ${hiddenCount === 1 ? "reply" : "replies"}`}
+              </RepliesToggle>
+            ) : !collapsed && onHideReplies ? (
+              <RepliesToggle expanded onClick={onHideReplies}>
+                Show less
+              </RepliesToggle>
+            ) : null}
+            {shown.map((comment, i) => item(comment, false, i > 0))}
+            {working ? (
+              <li
+                data-slot="comment-thread-working"
+                className={
+                  shown.length > 0
+                    ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
+                    : "border-t border-border/50"
+                }
+              >
+                {working}
+              </li>
+            ) : null}
+          </CommentRowContext.Provider>
         </ul>
       )}
       {showReplyRow ? (

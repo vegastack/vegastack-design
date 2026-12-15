@@ -19,7 +19,8 @@
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #     Amended 2026-12-15 (polish Sales feedback): a chip is a 6px rounded rectangle (`rounded-chip`), and
-#     its remove × takes the chip's corner, not a circle.
+#     its remove × takes the chip's corner, not a circle. The chips field is a combobox field, so it
+#     takes `control` like the single-line input beside it (Round 5: `card` read as a capsule at 32px).
 #   API-38 (MK 2026-10-26, Regent product-cohesion W1-DS2): `ComboboxContent` takes `loading`, `error`,
 #     `onRetry` and their labels: a `combobox-status` row (`role="status"`) after the list — a spinner
 #     while loading, the error with a Try again button — so an async list never shows an empty popup.
@@ -117,7 +118,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..9894f11 100644
+index 39e776a..fdefe2d 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,22 +1,29 @@
@@ -519,7 +520,7 @@ index 39e776a..9894f11 100644
        className={cn(
 -        "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
 -        className
-+        "flex min-h-8 flex-wrap items-center gap-1 rounded-card border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
++        "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
 +        // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
 +        // field, so it never wraps alone onto a row of its own.
 +        showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",

@@ -116,7 +116,9 @@ function DrawerDemo(): ReactNode {
                         <FieldTitle className="flex items-center gap-2">
                           {time.label}
                           {time.badge ? (
-                            <Badge variant="secondary">{time.badge}</Badge>
+                            // Outline, not secondary: a secondary fill matches the chosen
+                            // card's own selected fill in dark and the chip disappears.
+                            <Badge variant="outline">{time.badge}</Badge>
                           ) : null}
                         </FieldTitle>
                         <FieldDescription>{time.description}</FieldDescription>

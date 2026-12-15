@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-PTo5PJ/tVP89mSAtbkvfogj0fTHvlPeOJUQbQfS81I0=
+// @vegastack date-picker@0.166.1 sha256-9WANmaNO6pQ7nUEvMl6E6iBKAj7yBz3/y9jHCBdjYRE=
 
 "use client";
 
@@ -1173,6 +1173,8 @@ export function DateTimePicker({
                 aria-label={ariaLabel}
                 className={cn(
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+                  // At rest like every other field (FOC-17), as the date-only trigger above.
+                  !ghost && !flat && "bg-transparent dark:border-border",
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
                   flat && FLAT_TRIGGER,
@@ -1258,7 +1260,9 @@ export function DateTimePicker({
                 <div
                   ref={scrollToCurrent}
                   data-slot="date-time-picker-times"
-                  className="relative h-64 overflow-y-auto overscroll-contain p-1 pt-0 max-sm:h-auto max-sm:max-h-40 max-sm:min-h-20"
+                  // A list it runs past fades at that edge (LAY-28), so a row half under the time box never
+                  // reads as stray marks.
+                  className="relative h-64 scroll-fade-y overflow-y-auto overscroll-contain p-1 pt-0 max-sm:h-auto max-sm:max-h-40 max-sm:min-h-20"
                 >
                   <ToggleGroup
                     aria-label={labels.times}

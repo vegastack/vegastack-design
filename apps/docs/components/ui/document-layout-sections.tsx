@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-RR6iAH+zsFqpctaThR55n+GBrr6iauoqqXNkuzaP1zg=
+// @vegastack document-layout@0.166.1 sha256-A2VT3+y52g5kxUfqHgPexVi3NNEn8Wobb88VJbfdQ2A=
 
 "use client";
 
@@ -114,8 +114,10 @@ export function DocumentLayoutSectionButton({
       data-look={look}
       className={cn(
         "text-muted-foreground",
+        // `more` hangs 6px of its padding, so its words start where the page rows' icons do
+        // (the link's 4px inset), not one button padding in.
         look === "more"
-          ? "self-start"
+          ? "-ms-1.5 self-start"
           : "h-8 justify-start px-0 hover:not-focus-visible:bg-none hover:text-foreground",
         className,
       )}
@@ -458,6 +460,8 @@ export function DocumentLayoutBlockRow({
       data-slot="document-layout-block-row"
       className={cn(
         "flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0.5 px-2 py-1.5 sm:flex-nowrap",
+        // Without a leading control the text starts on the block header's 12px, not 8px in.
+        "has-[>[data-slot=document-layout-block-row-main]:first-child]:ps-3",
         className,
       )}
       {...props}

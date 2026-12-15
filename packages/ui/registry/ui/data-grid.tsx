@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-n1wfyfjtm0tsZ42ga3mOJ67i/dmljZPIDvISZqc0Hqw=
+// @vegastack data-grid@0.169.0 sha256-TcK54vZNKRVGt9v1sWFqReQjUl1MIEzracw5H13VUAM=
 
 "use client";
 
@@ -1287,7 +1287,7 @@ const ROW_FILL_SLICE_CLASS =
 // hue the neutral hover and selected-row washes never have. (`data-current-cell`, not
 // `data-active-cell`: the tokens' `data-active` custom variant would swallow the latter.)
 const CELL_BASE_CLASS =
-  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--background))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--background))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info";
+  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info";
 /**
  * The header's and the summary row's rules, drawn inside their own cells (an inset shadow).
  * A row border would not
@@ -1312,7 +1312,7 @@ const HEAD_BASE_CLASS =
  * stacking context — the same rounded shape as the rest of the row (POL-13: the pinned column
  * never stays white in a ticked row).
  */
-const FROZEN_CELL_CLASS = "sticky z-10 bg-background";
+const FROZEN_CELL_CLASS = "sticky z-10 bg-(--data-grid-bg)";
 /**
  * The frozen edge's cells while the viewport is scrolled sideways (`data-scrolled-x`): in dark,
  * where a shadow does not read, the edge's divider (`columnLines`) is brighter than the rest.
@@ -1687,6 +1687,9 @@ function GridCellImpl<T>({
       value={persisted}
       label={placed.label}
       editor={shownEditor ?? editor}
+      // A select fills its cell, so every row's chevron sits at the column's end whatever the
+      // value's width ("Won" and "Qualified" share one edge).
+      variant={(shownEditor ?? editor).type === "select" ? "cell" : undefined}
       renderValue={renderValue}
       readOnlyHint={hinted}
       emptyText={untitledLabel ?? ""}
@@ -2311,7 +2314,7 @@ function GridHeadCellImpl<T>({
               alignClass(align),
               "relative",
               (sortable || column.headerMenu) && "group/sort-head px-0.5",
-              p.offset != null && "sticky z-30 bg-background",
+              p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
             )
           : cn(
@@ -2392,7 +2395,7 @@ function GridFooterCellImpl<T>({
     // Every footer cell paints its own background: rows scrolling under the sticky summary
     // row showed through the row group's. Its cells wash on hover, so the row itself stays plain.
     className: cn(
-      "bg-background",
+      "bg-(--data-grid-bg)",
       alignClass(p.column.align),
       p.offset != null && "sticky z-30",
       p.edge && FROZEN_EDGE_CLASS,
@@ -5231,7 +5234,9 @@ export function DataGrid<T>({
             api.register(HEADER, SELECT, node)
           }
           onFocus={() => api.focused(HEADER, SELECT)}
-          className={cn(selectOffset != null && "sticky z-30 bg-background")}
+          className={cn(
+            selectOffset != null && "sticky z-30 bg-(--data-grid-bg)",
+          )}
           style={stickyStyle(selectOffset)}
           checked={allSelected}
           indeterminate={indeterminate}
@@ -5278,7 +5283,7 @@ export function DataGrid<T>({
   const summary = summaryRow ? (
     <tfoot
       data-slot="data-grid-summary"
-      className="sticky bottom-0 z-20 bg-background"
+      className="sticky bottom-0 z-20 bg-(--data-grid-bg)"
     >
       <TableRow
         aria-rowindex={footerRowIndex}
@@ -5296,20 +5301,26 @@ export function DataGrid<T>({
             tabIndex={resolved.rowId === FOOTER && tabKey === SELECT ? 0 : -1}
             onFocus={() => api.focused(FOOTER, SELECT)}
             className={cn(
-              "bg-background",
+              "bg-(--data-grid-bg)",
               selectOffset != null && "sticky z-30",
             )}
             style={stickyStyle(selectOffset)}
           />
         ) : null}
         {w.frozen.map(footerCell)}
-        {fixed ? <td aria-hidden="true" className="bg-background p-0" /> : null}
-        {w.center.map(footerCell)}
-        {fixed ? <td aria-hidden="true" className="bg-background p-0" /> : null}
-        {headerTrailing ? (
-          <td aria-hidden="true" className="bg-background p-0" />
+        {fixed ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
         ) : null}
-        {fixed ? <td aria-hidden="true" className="bg-background p-0" /> : null}
+        {w.center.map(footerCell)}
+        {fixed ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
+        ) : null}
+        {headerTrailing ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
+        ) : null}
+        {fixed ? (
+          <td aria-hidden="true" className="bg-(--data-grid-bg) p-0" />
+        ) : null}
       </TableRow>
     </tfoot>
   ) : null;
@@ -5386,7 +5397,7 @@ export function DataGrid<T>({
           <thead
             data-slot="table-header"
             className={cn(
-              (bounded || fixed) && "sticky top-0 z-20 bg-background",
+              (bounded || fixed) && "sticky top-0 z-20 bg-(--data-grid-bg)",
             )}
           >
             {headerRow}
@@ -5562,7 +5573,11 @@ export function DataGrid<T>({
         // (an ActionBar at z-10) and must paint over every grid layer. The isolation lives on
         // the viewport frame, round the layers it contains (P-71 #1).
         className={cn(
-          "flex w-full min-w-0 flex-col",
+          // `--data-grid-bg`: the opaque fill of every sticky layer (frozen columns, header, footer,
+          // gutters) and of the cells a range tints. It is the page by default; a grid set on a
+          // card passes the card (`[--data-grid-bg:var(--card)]`), so the frozen parts never read
+          // as a second tone over the rows (C23).
+          "flex w-full min-w-0 flex-col [--data-grid-bg:var(--background)]",
           // Filling by layout: the grid takes what its flex-column parent leaves.
           flexFill && !cardMode && "flex-1",
           // Embedded: one framed block — header, rows and footer ruled from each other.

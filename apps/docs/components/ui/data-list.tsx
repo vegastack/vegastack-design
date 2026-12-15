@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-+aCjlppYDczldj14FtRkF/qMn+USnFG1ean8b00XbsE=
+// @vegastack data-list@0.169.0 sha256-L77QQB38Hu3LZENSTkMvTpNFR0gkiw0xYaW4wywZ2q0=
 
 "use client";
 
@@ -2410,10 +2410,11 @@ export function DataList<T>({
                       // stays on the line instead of breaking under its dot.
                       lineLayout === "line" &&
                         "flex shrink items-center overflow-hidden whitespace-nowrap wrap-normal",
-                      // A chip (a status word) gives up its width last: the text values beside
-                      // it take most of the squeeze ("Engi… · Acti… · $1,280", never "Ac…").
+                      // A chip gives up its width last: the text values beside it take most of
+                      // the squeeze ("Engi… · Acti… · $1,280", never "Ac…"). A status is one short
+                      // word and keeps all of it, like a figure ("En… · ✓ Active · $1,280").
                       lineLayout === "line" &&
-                        "has-[>span>[data-slot=badge]]:shrink-[0.2]",
+                        "has-[>span>[data-slot=badge]]:shrink-[0.2] has-[>span>[data-slot=status-chip]]:shrink-0",
                       // A figure (an end-aligned, mono or numeric column: a size, a count, an
                       // id, a date) keeps its whole width on a tight line; the text values
                       // beside it truncate first ("Produ… · 1w ago · K Manoj… · 25 MB", never
@@ -2443,8 +2444,9 @@ export function DataList<T>({
                       // as a flex item rather than sat on a baseline, and ellipsized. A Badge
                       // is a flex box, which never draws an ellipsis: on this line it is a
                       // shrinking block (`py-px` keeps its 16px line centred in its 20px box), so
-                      // a tight line reads "Suspen…", never a hard cut.
-                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px">
+                      // a tight line reads "Suspen…", never a hard cut. A status takes the meta
+                      // line's size (its small face: 12px words, the 14px glyph), not the cell's.
+                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=status-icon]]:size-3.5">
                         {node}
                       </span>
                     ) : (
