@@ -20,7 +20,7 @@
 //
 //   node tooling/check-retired-names.mjs
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const LIST = "tooling/retired-names.json";
 const ROOTS = ["packages/ui/registry", "apps/docs/content", "design.md"];
@@ -70,7 +70,7 @@ const pattern = (e) => {
       "gu",
     );
   if (e.match === "path")
-    return new RegExp(`(?<=/)${escape(e.name)}(?=$|[/?#"'\`).])`, "gu");
+    return new RegExp(`(?<=/)${escape(e.name)}(?=$|[/?#"'\`).])`, "gmu");
   const words = escape(e.name).replace(/\s+/gu, "\\s+");
   return new RegExp(`(?<![\\p{L}\\p{N}_])${words}(?![\\p{L}\\p{N}_])`, "giu");
 };
@@ -97,6 +97,7 @@ const hit = (file, line, entry) => {
   );
 };
 for (const file of files) {
+  if (!existsSync(file)) continue; // deleted in the working tree
   // A retired file name is a finding as a file, whatever it holds.
   for (const entry of entries) {
     if (entry.match !== "path") continue;
