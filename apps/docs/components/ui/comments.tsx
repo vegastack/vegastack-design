@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-ckL802LORDOANv7AxxPUIo/P3rAcc1iUsmYfeZFR4xc=
+// @vegastack comments@0.166.1 sha256-9XsxJ4AftGdyni0acazaOGwPFD+rlrsJqBfjf1haqJU=
 
 "use client";
 
@@ -14,7 +14,6 @@ import {
   Copy,
   Ellipsis,
   Link,
-  MessageSquarePlus,
   Paperclip,
   Pencil,
   Reply,
@@ -24,6 +23,9 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { composerSurfaceVariants } from "@/components/ui/chat-composer";
+import { Input } from "@/components/ui/input";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { NoNameCards } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
@@ -133,6 +135,12 @@ export interface CommentData {
   choices?: readonly CommentChoice[];
   /** Emoji reactions, shown as pills under the body. @default undefined */
   reactions?: ReactionData[];
+  /**
+   * A visitor wrote it from a public link (guest mode): "Guest" after the name, and the body is
+   * shown as the plain text it was typed — a visitor's words are untrusted, so no Markdown, links
+   * or mentions. It takes no edit or reply; delete still shows with `canDelete`. @default false
+   */
+  guest?: boolean;
 }
 
 /** A suggested answer to an agent's question (`CommentData.choices`). */
@@ -319,6 +327,11 @@ export interface CommentItemProps {
    * @default undefined
    */
   editHint?: (value: string) => React.ReactNode;
+  /**
+   * Quiet controls after the time in the header — a recording comment's moment ("0:16", a button
+   * that plays from there). @default undefined
+   */
+  meta?: React.ReactNode;
   /** Classes for the item. @default undefined */
   className?: string;
 }
@@ -363,10 +376,14 @@ export function CommentItem({
   fileContentType,
   agentMarkdown,
   editHint,
+  meta,
   className,
 }: CommentItemProps) {
   const [editingState, setEditingState] = React.useState(editingProp ?? false);
-  const canEditThis = !!onEdit && !!comment.canEdit && !comment.deleted;
+  // A visitor's comment (guest mode) is never edited, replied to or copied as Markdown.
+  const guest = comment.guest === true;
+  const canEditThis =
+    !!onEdit && !!comment.canEdit && !comment.deleted && !guest;
   const editingRequested = onEditingChange ? !!editingProp : editingState;
   const editing = canEditThis && editingRequested;
   React.useEffect(() => {
@@ -475,9 +492,10 @@ export function CommentItem({
 
   // A compact thread's Reply is a hover action on every pointer; otherwise a touch-screen menu item.
   // A deleted first comment keeps its thread's Reply: the host's `onReply` decides.
-  const canReplyAction = !!onReply && replyAction && !editing;
+  const canReplyAction = !!onReply && replyAction && !editing && !guest;
   const canResolve = !!onResolve && !editing;
-  const canReply = !!onReply && !replyAction && coarse && !comment.deleted;
+  const canReply =
+    !!onReply && !replyAction && coarse && !comment.deleted && !guest;
   const canCopy = !!onCopyLink && !comment.deleted;
   const canCopyText = !!onCopyText && !comment.deleted && !!comment.body.trim();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
@@ -492,12 +510,14 @@ export function CommentItem({
       data-deleted={comment.deleted ? "" : undefined}
       data-agent={agent ? "" : undefined}
       data-tone={question ? "question" : undefined}
+      data-guest={guest ? "" : undefined}
+      data-surface=""
       className={cn(
-        // On its own (a `CommentList`), a comment is a card: a hairline border, the light fill.
-        // Inside a thread or a replies list it is a row of that card, split from the row above by
-        // a hairline (`comment-replies` / `CommentThread`). The border never changes on hover,
-        // focus or edit (FOC-14); only a `#comment-<id>` highlight tints a row.
-        "flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-card border border-border bg-muted/30",
+        // On its own (a `CommentList`), a comment is a resting card: one tone off the page, no
+        // border (BRD-14; `data-surface` draws its edge in forced colours). Inside a thread or a
+        // replies list it is a row of that card, split from the row above by a hairline
+        // (`comment-replies` / `CommentThread`). Only a `#comment-<id>` highlight tints a row.
+        "flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface",
         "in-data-[slot=comment-replies]:overflow-visible in-data-[slot=comment-replies]:rounded-none in-data-[slot=comment-replies]:border-0 in-data-[slot=comment-replies]:bg-transparent",
         className,
       )}
@@ -533,7 +553,13 @@ export function CommentItem({
                 Needs your reply
               </span>
             ) : null}
-            <PersonBadge badge={author.badge} />
+            {guest ? (
+              <Badge variant="outline" data-slot="comment-guest">
+                Guest
+              </Badge>
+            ) : (
+              <PersonBadge badge={author.badge} />
+            )}
             <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
               <RelativeTime date={comment.createdAt} now={now} />
               {comment.editedAt && !comment.deleted ? (
@@ -556,6 +582,14 @@ export function CommentItem({
                 </Tooltip>
               ) : null}
             </span>
+            {meta != null ? (
+              <span
+                data-slot="comment-meta"
+                className="flex shrink-0 items-center text-xs text-muted-foreground"
+              >
+                {meta}
+              </span>
+            ) : null}
           </span>
           {editing ? (
             <span
@@ -769,6 +803,14 @@ export function CommentItem({
                 </p>
               ) : null}
             </>
+          ) : guest && comment.body.trim() ? (
+            // A visitor's words are untrusted: the plain text they typed, never Markdown.
+            <p
+              data-slot="comment-guest-body"
+              className="text-sm wrap-break-word whitespace-pre-wrap"
+            >
+              {comment.body}
+            </p>
           ) : comment.body.trim() ? (
             // A posted comment's images open in the `FileViewer`.
             <ImageViewerScope>
@@ -1011,6 +1053,8 @@ interface CommentBoxProps {
   onPick?: () => void;
   /** The editor's handle — the host checks `pendingUploads()` before it sends. */
   handleRef?: React.RefObject<TextEditHandle | null>;
+  /** Plain text only (a guest): no slash commands, mentions or uploads. */
+  plain?: boolean;
 }
 
 function CommentBox({
@@ -1044,6 +1088,7 @@ function CommentBox({
   onPendingUploadsChange,
   onPick,
   handleRef,
+  plain = false,
 }: CommentBoxProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   const ownHandle = React.useRef<TextEditHandle>(null);
@@ -1145,7 +1190,7 @@ function CommentBox({
   const shared = {
     handleRef: handle,
     format: "markdown" as const,
-    slashCommands: TEXT_EDIT_COMPACT_SLASH_COMMANDS,
+    slashCommands: plain ? [] : TEXT_EDIT_COMPACT_SLASH_COMMANDS,
     slashHint: false,
     defaultValue,
     placeholder,
@@ -1245,7 +1290,9 @@ function CommentBox({
           variant="boxed"
           className={cn(
             size === "sm" ? "px-3 pt-2 pb-1.5" : "px-4 pt-3 pb-2",
-            "dark:bg-transparent",
+            // The one composer surface (`ChatComposer`'s): `surface` at rest, `raised` with the
+            // grain and the presence glow while focused.
+            composerSurfaceVariants(),
           )}
           // Two 20px lines at rest; about twelve before it scrolls inside.
           minHeight="2.5rem"
@@ -1426,7 +1473,10 @@ export interface CommentComposerProps {
    * At rest, one quiet line ("Add a comment…") instead of the card: a click, a tap or Enter opens
    * the card with the caret in it, and it folds back to the line once it is empty and left — a
    * press elsewhere, focus moving on, Escape, or a comment sent. For a page's own comments under
-   * its text, where an open card would weigh more than the text. @default false
+   * its text, where an open card would weigh more than the text. The line is the same card, one
+   * line tall, so a page's comments and a task's read as one composer — use it on every record's
+   * comments (a page's, a task's, a customer's); leave it off where the composer is the point (a
+   * new thread in a comment margin). `autoFocus` or a restored draft starts it open. @default false
    */
   compact?: boolean;
   /**
@@ -1440,8 +1490,38 @@ export interface CommentComposerProps {
    * page yet". Not an error (that is `error`). @default undefined
    */
   hint?: React.ReactNode;
+  /**
+   * Guest mode: a visitor on a public link. The box takes plain text only (no mentions, slash
+   * commands or uploads), says "Commenting as {name}" under it, and asks for a name — inline
+   * (`onNameChange`) or through the host's own question (`onRequestName`) — before the first post.
+   * @default undefined
+   */
+  guest?: CommentGuest;
   /** Classes for the composer. @default undefined */
   className?: string;
+}
+
+/** `CommentComposer`'s guest mode: who a visitor is, and how they give a name. */
+export interface CommentGuest {
+  /** The name the visitor gave; `null` until they give one. */
+  name: string | null;
+  /**
+   * An inline "Your name" field over the box while `name` is empty: every change of it. Send stays
+   * off until it holds a name. @default undefined
+   */
+  onNameChange?: (name: string) => void;
+  /**
+   * Ask for a name the host's own way (a dialog) when Send is pressed without one; resolve `false`
+   * to keep the comment unsent. Used instead of the inline field. @default undefined
+   */
+  onRequestName?: () => boolean | Promise<boolean>;
+  /** Where a member signs in to comment as themselves; shown under the box. @default undefined */
+  signInHref?: string;
+}
+
+/** A guest's words as they typed them: the Markdown the editor writes, unescaped. */
+function plainText(markdown: string): string {
+  return markdown.replace(/\\([\\`*_{}\[\]()#+\-.!>|~<])/g, "$1");
 }
 
 /**
@@ -1480,6 +1560,7 @@ export function CommentComposer({
   compact = false,
   size = "default",
   hint,
+  guest,
   className,
 }: CommentComposerProps) {
   const [generation, setGeneration] = React.useState(0);
@@ -1493,7 +1574,13 @@ export function CommentComposer({
   // An empty controlled error is no error: the limit's message still shows.
   const error = (errorProp !== undefined ? errorProp : errorState) || overLimit;
   // `compact`: the card opens on demand, and a draft (a restored one too) keeps it open.
-  const [opened, setOpened] = React.useState(() => !!defaultValue?.trim());
+  const [opened, setOpened] = React.useState(
+    () => autoFocus || !!defaultValue?.trim(),
+  );
+  // Guest mode: an inline name field until the visitor gives one.
+  const askName = !!guest && !guest.name?.trim() && !!guest.onNameChange;
+  const [guestName, setGuestName] = React.useState("");
+  const nameMissing = askName && !guestName.trim();
   // Opened by the reader (not by a restored draft): the caret goes into the card.
   const [openedHere, setOpenedHere] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -1537,13 +1624,22 @@ export function CommentComposer({
   }, [folding, folded, idle, fold]);
 
   const submit = async (raw: string) => {
-    const value = postable(raw);
+    const value = guest ? plainText(postable(raw)) : postable(raw);
     if (
+      nameMissing ||
       (!value.trim() && !hasFiles) ||
       posting ||
       uploading > 0 ||
       (box.current?.pendingUploads() ?? 0) > 0 ||
       overLimitMessage(raw, maxLength, maxLengthMessage) !== null
+    )
+      return;
+    if (
+      guest &&
+      !guest.name?.trim() &&
+      !askName &&
+      guest.onRequestName &&
+      !(await guest.onRequestName())
     )
       return;
     setPending(true);
@@ -1568,6 +1664,8 @@ export function CommentComposer({
         data-folded=""
         className={cn("flex min-w-0 flex-col", className)}
       >
+        {/* At rest: the same card, one line tall — never a link row. A click, a tap or Enter
+            opens it with the caret in it. */}
         <Button
           ref={lineRef}
           type="button"
@@ -1578,10 +1676,15 @@ export function CommentComposer({
             setOpened(true);
             setOpenedHere(true);
           }}
-          className="w-full justify-start gap-2 px-0 font-normal text-muted-foreground hover:not-focus-visible:bg-none hover:text-foreground"
+          className={cn(
+            composerSurfaceVariants(),
+            "h-10 w-full min-w-0 cursor-text justify-start rounded-card text-start text-sm font-normal text-muted-foreground hover:not-focus-visible:bg-none hover:text-muted-foreground",
+            size === "sm" ? "px-3" : "px-4",
+          )}
         >
-          <MessageSquarePlus aria-hidden />
-          {placeholder ?? "Add a comment…"}
+          <span className="min-w-0 truncate">
+            {placeholder ?? "Add a comment…"}
+          </span>
         </Button>
       </div>
     );
@@ -1636,10 +1739,26 @@ export function CommentComposer({
           ) : null}
         </div>
       ) : null}
+      {askName ? (
+        <Input
+          data-slot="comment-composer-name"
+          aria-label="Your name"
+          placeholder="Your name"
+          autoComplete="name"
+          value={guestName}
+          disabled={disabled || posting}
+          onChange={(event) => {
+            setGuestName(event.currentTarget.value);
+            guest?.onNameChange?.(event.currentTarget.value);
+          }}
+          className="max-w-64"
+        />
+      ) : null}
       <CommentBox
         key={generation}
         layout="card"
         size={size}
+        plain={!!guest}
         label={replyingTo ? "Reply" : "Comment"}
         defaultValue={generation === 0 ? defaultValue : undefined}
         placeholder={
@@ -1664,13 +1783,13 @@ export function CommentComposer({
         maxLength={maxLength}
         value={body}
         extraActions={attachments}
-        mentions={mentions}
+        mentions={guest ? undefined : mentions}
         mentionHref={mentionHref}
         mentionImage={mentionImage}
-        onImageUpload={onImageUpload}
-        onFileUpload={onFileUpload}
+        onImageUpload={guest ? undefined : onImageUpload}
+        onFileUpload={guest ? undefined : onFileUpload}
         onUploadError={onUploadError}
-        onAttachFiles={onAttachFiles}
+        onAttachFiles={guest ? undefined : onAttachFiles}
         files={files}
         onPendingUploadsChange={setUploading}
         onPick={folding ? () => setPicked(true) : undefined}
@@ -1681,6 +1800,7 @@ export function CommentComposer({
             loading={posting}
             disabled={
               disabled ||
+              nameMissing ||
               uploading > 0 ||
               overLimit !== null ||
               (!postable(body).trim() && !hasFiles)
@@ -1701,6 +1821,26 @@ export function CommentComposer({
           className="text-xs text-muted-foreground"
         >
           {hint}
+        </p>
+      ) : null}
+      {guest && (guest.name?.trim() || guest.signInHref) ? (
+        <p
+          data-slot="comment-composer-guest"
+          className="text-xs text-muted-foreground"
+        >
+          {guest.name?.trim() ? `Commenting as ${guest.name.trim()}. ` : null}
+          {guest.signInHref ? (
+            <>
+              In the workspace?{" "}
+              <a
+                href={guest.signInHref}
+                className="text-primary-text underline-offset-4 hover:underline"
+              >
+                Sign in to comment
+              </a>{" "}
+              as yourself.
+            </>
+          ) : null}
         </p>
       ) : null}
     </div>
@@ -2747,6 +2887,14 @@ export interface CommentListProps {
   emptyText?: string;
   /** Pin the relative times' clock (docs, tests). @default undefined */
   now?: number;
+  /**
+   * Guest mode: the list as a visitor on a public link sees it — read-only. Nothing is edited,
+   * answered or reacted to (reaction pills still show), and the composer is a `CommentComposer`
+   * with `guest`. Each visitor's own comment is marked by `CommentData.guest`. @default false
+   */
+  guest?: boolean;
+  /** Quiet controls after a comment's time (see `CommentItem`'s `meta`): a moment to play from. @default undefined */
+  renderMeta?: (comment: CommentData) => React.ReactNode;
   /** Classes for the section. @default undefined */
   className?: string;
 }
@@ -2796,6 +2944,8 @@ export function CommentList({
   dayDividers = true,
   emptyText,
   now,
+  guest = false,
+  renderMeta,
   className,
 }: CommentListProps) {
   const editingProps = editingPropsFor(
@@ -2835,6 +2985,7 @@ export function CommentList({
   return (
     <section
       data-slot="comment-list"
+      data-guest={guest ? "" : undefined}
       aria-labelledby={headingId}
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
@@ -2881,13 +3032,17 @@ export function CommentList({
                         <CommentItem
                           comment={comment}
                           highlighted={comment.id === highlightedId}
-                          onEdit={onEdit}
-                          onDelete={onDelete}
+                          // Guest mode is read-only: no edits, answers or reactions.
+                          onEdit={guest ? undefined : onEdit}
+                          onDelete={guest ? undefined : onDelete}
                           onCopyLink={onCopyLink}
                           onCopyText={onCopyText}
-                          onChoose={onChoose}
-                          onReactionToggle={onReactionToggle}
+                          onChoose={guest ? undefined : onChoose}
+                          onReactionToggle={
+                            guest ? undefined : onReactionToggle
+                          }
                           onEditValueChange={onEditValueChange}
+                          meta={renderMeta?.(comment)}
                           {...editingProps(comment.id)}
                           maxLength={maxLength}
                           maxLengthMessage={maxLengthMessage}

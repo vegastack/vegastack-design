@@ -792,3 +792,63 @@ export function chatComposerMicStates(): ReactNode {
     </Column>
   );
 }
+
+/** The one composer in its three places: a thread, the point of the screen, a record's comments. */
+export function chatComposerVariants(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <div className="flex w-full max-w-180 flex-col gap-6">
+        <Composer
+          variant="hero"
+          placeholder="Ask William anything…"
+          agent={false}
+        />
+        <Composer variant="chat" placeholder="Ask a follow-up…" />
+        <ChatComposer variant="comment" onSubmit={() => {}}>
+          <ChatComposerInput placeholder="Add a comment…" mentions={mentions} />
+          <ChatComposerActions>
+            <ChatComposerActionsStart>
+              <ChatComposerAddButton onClick={() => {}} />
+            </ChatComposerActionsStart>
+            <ChatComposerActionsEnd>
+              <ChatComposerSubmit />
+            </ChatComposerActionsEnd>
+          </ChatComposerActions>
+        </ChatComposer>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Send: the message lifts out of the composer into the thread on `motion-send`. */
+export function chatComposerSendMotion(): ReactNode {
+  function Demo(): ReactNode {
+    const [sent, setSent] = useState<{ id: number; text: string }[]>([]);
+    return (
+      <div className="flex w-full max-w-180 flex-col gap-3">
+        <ol className="flex min-h-24 flex-col items-end justify-end gap-2">
+          {sent.map((message) => (
+            <li
+              key={message.id}
+              className="max-w-[80%] rounded-bubble bg-muted px-3 py-2 text-sm motion-send"
+            >
+              {message.text}
+            </li>
+          ))}
+        </ol>
+        <Composer
+          agent={false}
+          placeholder="Type and press Enter"
+          onSent={({ text }) =>
+            setSent((list) => [...list.slice(-2), { id: Date.now(), text }])
+          }
+        />
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch">
+      <Demo />
+    </Wrapper>
+  );
+}

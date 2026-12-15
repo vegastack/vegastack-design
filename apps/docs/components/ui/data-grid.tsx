@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-6g/6Y9FNRknlyFzFVs/iEYFvtuUxY8+irO9/M4OWM1M=
+// @vegastack data-grid@0.169.0 sha256-XTO0CugTR7huAcXQ0V6tO3O1pb0cPqIPtbYP/ruGDhE=
 
 "use client";
 
@@ -367,7 +367,8 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
   /**
    * Stick the column to the inline start while the grid scrolls sideways. Only
    * a LEADING run of frozen columns freezes — a frozen column after an
-   * unfrozen one scrolls. Switches the grid to the fixed layout.
+   * unfrozen one scrolls. Switches the grid to the fixed layout. `false` keeps a column the grid's
+   * `frozenColumns` would freeze scrolling (and ends the frozen run there).
    * @default false
    */
   frozen?: boolean;
@@ -522,7 +523,7 @@ export interface DataGridFocusProps {
 }
 
 /** Row height preset; each is an exact height, so the virtualiser never measures. */
-export type DataGridRowHeight = "short" | "medium" | "tall";
+export type DataGridRowHeight = "compact" | "short" | "medium" | "tall";
 
 /** The `loadMore` prop: the paging state plus the footer's own labels. */
 export type DataGridLoadMoreProps = Omit<LoadMoreProps, "className" | "ref">;
@@ -638,8 +639,9 @@ export interface DataGridProps<T> {
    */
   sections?: DataGridSection[];
   /**
-   * Fixed row height: `short` 36px, `medium` 40px, `tall` 80px (text wraps to
-   * three lines). Cells keep to one line otherwise. Omit for content-sized rows.
+   * Fixed row height: `compact` 32px (the table's own row, the list scale's compact step),
+   * `short` 36px, `medium` 40px, `tall` 80px (text wraps to three lines). Cells keep to one
+   * line otherwise. Omit for content-sized rows.
    * @default undefined
    */
   rowHeight?: DataGridRowHeight;
@@ -760,6 +762,30 @@ export interface DataGridProps<T> {
    * @default false
    */
   columnDividers?: boolean;
+  /**
+   * Lines between columns. A table draws row hairlines only (polish L1: tone, not lines); turn
+   * column lines on for a dense spreadsheet where the eye follows a column down. The same lines
+   * as `columnDividers`, which it supersedes; when both are set, `columnLines` wins.
+   * @default false
+   */
+  columnLines?: boolean;
+  /**
+   * How many leading columns (after the selection column) stay put while the grid scrolls
+   * sideways. A fixed-layout grid (widths, resizing, frozen or windowed columns) freezes its
+   * primary column by default; a shadow edge shows on the last frozen column only while the
+   * grid is scrolled sideways. `0` freezes none; a column's own `frozen` adds to the run, and its
+   * `frozen: false` ends it. A positive count switches the grid to the fixed layout.
+   * @default 1 in the fixed layout, 0 otherwise
+   */
+  frozenColumns?: number;
+  /**
+   * What starts an inline edit with the pointer on an editable `text`, `number` or `custom` cell:
+   * `click` — a click edits; `doubleClick` — a click only selects the cell (so a row reads and
+   * selects like a table's) and a double-click, or a tap, edits. The keyboard is the same either
+   * way: <kbd>Enter</kbd>, <kbd>F2</kbd> and typing edit. A column's own `readOnlyHint` wins.
+   * @default "click"
+   */
+  editOn?: "click" | "doubleClick";
   /**
    * Fill the cell being edited with the `accent` tint, so an editor floating over it (or an
    * inline one) reads as the cell's own.
@@ -1041,14 +1067,18 @@ const EMPTY_ROWS: EngineRow[] = [];
 
 /** Exact row heights, in pixels, and the classes that hold them (`h-8` = 32px). */
 const ROW_PX: Record<DataGridRowHeight, number> = {
+  compact: LIST_ROW_HEIGHT_PX.compact,
   short: 36,
   medium: LIST_ROW_HEIGHT_PX.comfortable,
   tall: 80,
 };
+// `compact` is the list density scale's 32px step — the table's own row (polish: 32px rows), where
+// an editable cell's 32px display box fills it exactly.
 // `medium` is the list density scale's comfortable step (`LIST_ROW_HEIGHT_*`). `short` is the
 // grid's own 36px: a cell's 24px value (a chip, an avatar, a clipped value's disclosure target)
 // sits in it with even padding, where the list's 32px compact step would crowd it.
 const ROW_CLASS: Record<DataGridRowHeight, string> = {
+  compact: LIST_ROW_HEIGHT_CLASS.compact,
   short: "h-9",
   medium: LIST_ROW_HEIGHT_CLASS.comfortable,
   tall: "h-20",
@@ -1058,6 +1088,7 @@ const ROW_CLASS: Record<DataGridRowHeight, string> = {
 // every element a scroll tick inserts pays the page's whole style sheet; `tall` wraps up to
 // three lines inside a clamped block.
 const CELL_PAD_CLASS: Record<DataGridRowHeight, string> = {
+  compact: "py-1.5",
   short: "py-1.5",
   medium: "py-2",
   tall: "py-2",
@@ -3261,7 +3292,10 @@ export function DataGrid<T>({
   maxHeight: maxHeightProp,
   fill = false,
   endSpacer = false,
-  columnDividers = false,
+  columnDividers: columnDividersProp = false,
+  columnLines,
+  frozenColumns: frozenColumnsProp,
+  editOn = "click",
   editingTint = false,
   editing: editingMode = "inline",
   headerAlign: gridHeaderAlign = "column",
@@ -3311,6 +3345,7 @@ export function DataGrid<T>({
   const onPasteOverflow = readOnly ? undefined : onPasteOverflowProp;
   const onUndo = readOnly ? undefined : onUndoProp;
   const onRedo = readOnly ? undefined : onRedoProp;
+  const columnDividers = columnLines ?? columnDividersProp;
   // A numeric column without an alignment of its own lines its figures — and its header — up at
   // the end (UX-12). Normalised once, so every part reads one `align`. A read-only grid's columns
   // lose their editors and paste parsers, so no cell edits, pastes, clears or fills.
@@ -3320,13 +3355,21 @@ export function DataGrid<T>({
         let next = column;
         if (next.numeric && next.align === undefined)
           next = { ...next, align: "end" as const };
+        // `editOn="doubleClick"`: every pointer-edited cell selects on a click and edits on a
+        // double-click (the column's `readOnlyHint` mode), unless the column says otherwise.
+        if (
+          editOn === "doubleClick" &&
+          next.editable != null &&
+          next.readOnlyHint === undefined
+        )
+          next = { ...next, readOnlyHint: true };
         if (gridHeaderAlign === "start" && next.headerAlign === undefined)
           next = { ...next, headerAlign: "start" as const };
         if (readOnly && (next.editable != null || next.parse != null))
           next = { ...next, editable: undefined, parse: undefined };
         return next;
       }),
-    [declaredColumns, readOnly, gridHeaderAlign],
+    [declaredColumns, readOnly, gridHeaderAlign, editOn],
   );
   // ---- controlled-optional state (the shared house idiom) ------------------
   const [activeSort, commitSort] = useControlledState<DataGridSort[]>(
@@ -3404,12 +3447,15 @@ export function DataGrid<T>({
     embedded ||
     virtualizeColumns ||
     onColumnResize != null ||
+    (frozenColumnsProp ?? 0) > 0 ||
     columns.some(
       (column) =>
         column.width != null ||
         column.frozen === true ||
         column.resizable === true,
     );
+  // The fixed layout scrolls sideways, so its primary column stays put unless told otherwise.
+  const frozenColumns = Math.max(0, frozenColumnsProp ?? (fixed ? 1 : 0));
 
   /**
    * AUTO layout — the platform-harvested revelation (`revealColumns`): `visible` always stays,
@@ -3465,7 +3511,10 @@ export function DataGrid<T>({
         widthOverrides[column.key]?.width ??
         column.width ??
         (primary ? PRIMARY_WIDTH : DEFAULT_WIDTH);
-      const frozen = frozenRun && column.frozen === true;
+      const frozen =
+        frozenRun &&
+        column.frozen !== false &&
+        (column.frozen === true || index < frozenColumns);
       if (!frozen) frozenRun = false;
       const ariaColIndex =
         ordered.findIndex((c) => c.key === column.key) + (selectable ? 2 : 1);
@@ -3524,6 +3573,7 @@ export function DataGrid<T>({
     ordered,
     widthOverrides,
     fixed,
+    frozenColumns,
     selectable,
     rowHeight,
     columnDividers,

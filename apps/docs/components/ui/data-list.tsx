@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-OSOQxd0KB2crsBYHGZqKdPLicuvg3MnSjy6Q7QTQROw=
+// @vegastack data-list@0.169.0 sha256-iyK//PzGVrZ8QZ1l+Pxy0Oy9ZFWg5WAkcP0uYQ5yhlo=
 
 "use client";
 
@@ -24,6 +24,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import {
+  columnAlignOf,
   columnCellClass,
   DEFAULT_COLUMN_MIN_WIDTH,
   displayCount,
@@ -2396,7 +2397,7 @@ export function DataList<T>({
                         // beside it truncate first ("Produ… · 1w ago · K Manoj… · 25 MB", never
                         // "25 M…" or "w ag").
                         lineLayout === "line" &&
-                          (merged.align === "end" ||
+                          (columnAlignOf(merged) === "end" ||
                             merged.mono ||
                             merged.numeric) &&
                           "shrink-0",

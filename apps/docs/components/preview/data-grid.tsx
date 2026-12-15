@@ -875,3 +875,98 @@ export function dataGridEmbedded(): ReactNode {
     </Wrapper>
   );
 }
+
+interface Account {
+  id: string;
+  name: string;
+  region: string;
+  owner: string;
+  seats: number;
+  revenue: number;
+  renewal: string;
+}
+
+const ACCOUNTS: Account[] = [
+  ["Acme Lighting", "West", "Priya", 48, 124000, "12 Mar"],
+  ["Globex Retail", "North", "Mel", 12, 38000, "2 Apr"],
+  ["Initech Projects", "South", "Ada", 120, 412500, "19 Jun"],
+  ["Umbrella Homes", "East", "Priya", 7, 9800, "28 Jan"],
+  ["Northwind Hotels", "West", "Dev", 64, 210300, "5 Sep"],
+  ["Soylent Offices", "North", "Ada", 22, 56400, "14 Nov"],
+].map(([name, region, owner, seats, revenue, renewal], index) => ({
+  id: `a${index}`,
+  name: name as string,
+  region: region as string,
+  owner: owner as string,
+  seats: seats as number,
+  revenue: revenue as number,
+  renewal: renewal as string,
+}));
+
+/**
+ * The table defaults: 32px rows, the first column frozen (a shadow edge only while scrolled
+ * sideways), numeric columns at the end in tabular figures, row hairlines only, a double-click
+ * to edit, and the row's open icon.
+ */
+export function dataGridTable(): ReactNode {
+  const [rows, setRows] = useState(ACCOUNTS);
+  const [lines, setLines] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const columns: DataGridColumn<Account>[] = [
+    { key: "name", header: "Account", width: 220, editable: { type: "text" } },
+    { key: "region", header: "Region", width: 140 },
+    { key: "owner", header: "Owner", width: 160, editable: { type: "text" } },
+    {
+      key: "seats",
+      header: "Seats",
+      width: 120,
+      numeric: true,
+      editable: { type: "number" },
+    },
+    {
+      key: "revenue",
+      header: "Revenue",
+      width: 160,
+      numeric: true,
+      render: (row) => money(row.revenue),
+    },
+    { key: "renewal", header: "Renewal", width: 140, numeric: true },
+  ];
+  return (
+    <Wrapper className="block">
+      <div className="mb-3 flex items-center gap-2">
+        <Switch id="grid-lines" checked={lines} onCheckedChange={setLines} />
+        <Label htmlFor="grid-lines">Column lines</Label>
+        {open ? (
+          <span className="ms-auto text-xs text-muted-foreground">
+            Opened {rows.find((row) => row.id === open)?.name}
+          </span>
+        ) : null}
+      </div>
+      <div className="max-w-xl">
+        <DataGrid<Account>
+          aria-label="Accounts"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.id}
+          rowHeight="compact"
+          frozenColumns={1}
+          editOn="doubleClick"
+          columnLines={lines}
+          maxHeight="16rem"
+          onRowOpen={(id) => setOpen(id)}
+          activeRowId={open}
+          onCellCommit={(edited, key, value) =>
+            setRows((all) =>
+              all.map((row) =>
+                row.id === edited.id
+                  ? { ...row, [key]: key === "seats" ? Number(value) : value }
+                  : row,
+              ),
+            )
+          }
+        />
+      </div>
+    </Wrapper>
+  );
+}

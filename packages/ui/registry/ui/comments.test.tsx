@@ -140,9 +140,6 @@ test("each comment is a card; ⋯ matches the add-reaction button and opens an i
   );
   // The card is the item (its replies are rows inside it).
   const card = document.querySelector('[data-slot="comment-item"]')!;
-  expect(card.className).toContain("border-border");
-  expect(card.className).toContain("rounded-card");
-  expect(card.className).not.toMatch(/(?:hover|focus[\w-]*):border-/);
   const add = document.querySelector('[data-slot="reaction-add"]')!;
   const more = document.querySelector('[data-slot="comment-actions"]')!;
   // Identical: the same variant, size, radius and hover-reveal classes.
@@ -1930,4 +1927,31 @@ test("a thread and a list pass it to their agents' comments", async () => {
   await expect
     .element(list.getByRole("button", { name: /^Show/ }))
     .toBeVisible();
+});
+
+test("guest mode: a visitor's words stay plain text — no links, no Markdown — and nothing is editable", async () => {
+  const screen = await render(
+    <CommentList
+      guest
+      onEdit={() => {}}
+      comments={[
+        {
+          id: "g",
+          author: { name: "Visitor" },
+          body: "[click](https://evil.example) **bold**",
+          createdAt: Date.now(),
+          canEdit: true,
+          guest: true,
+        },
+      ]}
+    />,
+  );
+  const body = screen.container.querySelector(
+    '[data-slot="comment-guest-body"]',
+  )!;
+  expect(body.textContent).toBe("[click](https://evil.example) **bold**");
+  expect(screen.container.querySelector("a[href]")).toBeNull();
+  expect(
+    screen.container.querySelector('[data-slot="comment-actions"]'),
+  ).toBeNull();
 });

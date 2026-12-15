@@ -1,6 +1,6 @@
 ---
 title: Responsive Dialog
-description: One overlay API — a centred Dialog from 768px up, a bottom sheet with a drag handle below it.
+description: The default dialog — a centred Dialog from sm (640px) up, a bottom sheet with a drag handle on phones.
 audience: public
 registry: responsive-dialog
 status: stable
@@ -38,7 +38,12 @@ import {
 </ResponsiveDialog>;
 ```
 
-Write the dialog once. From 768px up it is a `Dialog` of the `size` you pass (`md` for share,
+**This is the dialog to use.** Every dialog a person can open on a phone — create, move, rename,
+share, members, settings — is a `ResponsiveDialog`, so the phone always gets a sheet it can reach
+with a thumb (API-50, one component per job). A plain `Dialog` is for the rare surface no phone can
+open; a confirmation is `ConfirmDialog`.
+
+Write the dialog once. From `sm` (640px) up it is a `Dialog` of the `size` you pass (`md` for share,
 members and settings dialogs); below that it is a bottom `Sheet`: full width, as tall as its content
 up to 85% of the screen, a drag handle at the top, the same header and body, and a footer that stays
 at the bottom and clears the home indicator. The consumer writes no `useIsMobile` branch and no
@@ -54,8 +59,10 @@ form applies the next time it opens.
 ## Scope
 
 - Owns: the switch between `Dialog` and a bottom `Sheet`, the handle and the safe-area footer.
-- Does not own: the dialog's content, its sizes (they are `Dialog`'s) or the sheet's motion (it is
-  `Sheet`'s).
+- Does not own: the dialog's content or its sizes (they are `Dialog`'s).
+- Motion (MOT-16): the dialog form scales in on `duration-quick` with `ease-enter` and leaves on
+  `duration-quick-exit` with `ease-exit`; the sheet form rises on `duration-layout` and drops on
+  `duration-state-exit`. Exits are faster than entries; reduced motion keeps no movement.
 - Compose with: anything a `Dialog` holds — `share-01` uses it for Share.
 
 ## Anatomy
@@ -103,4 +110,9 @@ form applies the next time it opens.
 <DoDont
   do="Use it for any dialog a phone user can open: share, members, move, create."
   dont="Branch on useIsMobile to mount a Dialog or a Sheet yourself."
+/>
+
+<DoDont
+  do="Start every new dialog as a ResponsiveDialog; pass breakpoint only when a layout truly needs a wider sheet range."
+  dont="Reach for a plain Dialog that stays a small centred box on a phone."
 />

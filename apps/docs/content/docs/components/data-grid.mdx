@@ -143,6 +143,22 @@ all.
 
 ## Examples
 
+### The table
+
+The table's own shape (polish: tone, not lines): **32px rows** (`rowHeight="compact"`), the
+**first column frozen** — a fixed-layout grid freezes it by default, `frozenColumns` freezes more
+(or `0` none) — with a shadow edge on the last frozen column only while the grid is scrolled
+sideways, a **sticky header** in a bounded viewport (`maxHeight` or `fill`), **numeric** columns
+at the end in tabular figures, header included (`numeric: true`), **row hairlines only** (column
+lines with `columnLines`), editing on a **double-click** (`editOn="doubleClick"`: a click selects,
+a double-click or a tap edits, <kbd>Enter</kbd>/<kbd>F2</kbd>/typing as ever) and the row's
+**open** icon (`onRowOpen`), which opens its page or peek.
+
+<ComponentPreview
+  name="dataGridTable"
+  file="components/preview/data-grid.tsx"
+/>
+
 ### Opening rows
 
 A grid row opens its record — a peek beside the grid — without fighting cell selection or

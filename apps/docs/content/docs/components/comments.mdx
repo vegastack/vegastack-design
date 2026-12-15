@@ -181,6 +181,32 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
 yet"); a failed send is `error`, not a hint. A trailing lone "@" — a mention started and then
 left — is dropped as a comment, reply or edit posts, so "Thanks @" sends "Thanks".
 
+### Compact
+
+`compact` rests the composer at one line — the same card, one line tall, never a link row — and
+opens it with the caret in it on a click, a tap or <kbd>Enter</kbd>; an empty card folds back when
+it is left. Use it on every record's comments (a page's, a task's, a customer's), so they read as
+one composer. Its surface is `ChatComposer`'s (`composerSurfaceVariants`): `surface` at rest,
+`raised` with the grain and the presence glow while focused.
+
+<ComponentPreview
+  name="commentsCompactComposer"
+  file="components/preview/comments.tsx"
+/>
+
+### Guest mode
+
+For a public link's comments (a recording's, a moment's popover): `CommentList` with `guest` is
+read-only — no edits, answers or new reactions (the pills still show) — and its composer is the
+same `CommentComposer` with `guest`: plain text only (no mentions, slash commands or uploads), an
+inline "Your name" field until the visitor gives one (`onNameChange`, or `onRequestName` to ask
+your own way when they send), "Commenting as {name}" under the box and a sign-in line
+(`signInHref`). A visitor's comment carries `guest: true`: "Guest" after the name, its body shown
+as the plain text they typed, never Markdown. `renderMeta` puts a moment to play from after the
+time. This replaces the public, guest and moment comment forks.
+
+<ComponentPreview name="commentsGuest" file="components/preview/comments.tsx" />
+
 ### Posting and error
 
 `posting` and `error` are controlled overrides. Without them the composer follows `onSubmit`'s
