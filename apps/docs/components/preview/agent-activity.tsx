@@ -18,7 +18,7 @@ import {
   ChatComposerNotice,
   ChatComposerSubmit,
 } from "@/components/ui/chat-composer";
-import { LiveLine } from "@/components/ui/chat-work-log";
+import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
 import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -113,15 +113,17 @@ export function agentActivity(): ReactNode {
             </li>
           ) : null}
         </ol>
-        <Button
-          size="sm"
-          variant="outline"
-          className="self-start"
-          disabled={sent && run.state !== "done"}
-          onClick={() => setStart((n) => n + 1)}
-        >
-          {sent ? "Send again" : "Send"}
-        </Button>
+        {/* Offered only when nothing is running: before the first send, and once it is done. */}
+        {!sent || run.state === "done" ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className="self-start"
+            onClick={() => setStart((n) => n + 1)}
+          >
+            {sent ? "Send again" : "Send"}
+          </Button>
+        ) : null}
       </div>
     );
   }
@@ -342,36 +344,53 @@ export function characterSidebar(): ReactNode {
 
 /** The live line: new step words fade in, the step count rises as each step lands. */
 export function characterLiveLine(): ReactNode {
+  // Each step's live words and the finished summary's past tense: the line shows the live words
+  // while the run lasts, and only a finished run offers "Run again".
   const STEPS = [
     "Reading 3 files",
     "Searching the web",
     "Checking 14 line items",
     "Writing the answer",
   ];
+  const DONE = "Searched the web, checked 14 line items";
   function Demo(): ReactNode {
     const [step, setStep] = useState(0);
-    const [started] = useState(() => ago(4_000));
+    const [started, setStarted] = useState(() => ago(4_000));
+    const done = step >= STEPS.length;
     useEffect(() => {
-      if (step >= STEPS.length - 1) return;
+      if (done) return;
       const t = setTimeout(() => setStep((s) => s + 1), 2000);
       return () => clearTimeout(t);
-    }, [step]);
+    }, [step, done]);
     return (
       <div className="flex w-full max-w-120 flex-col gap-3 ps-6">
-        <LiveLine
-          words={STEPS[step]!}
-          steps={step}
-          startedAt={started}
-          agentName="Scout"
-        />
-        <Button
-          size="xs"
-          variant="ghost"
-          className="-ms-2 w-fit"
-          onClick={() => setStep(0)}
-        >
-          Run again
-        </Button>
+        {done ? (
+          <WorkSummary
+            summary={`${DONE} · ${STEPS.length} steps · 0:12`}
+            open={false}
+            animate
+          />
+        ) : (
+          <LiveLine
+            words={STEPS[step]!}
+            steps={step}
+            startedAt={started}
+            agentName="Scout"
+          />
+        )}
+        {done ? (
+          <Button
+            size="xs"
+            variant="ghost"
+            className="-ms-2 w-fit"
+            onClick={() => {
+              setStarted(ago(0));
+              setStep(0);
+            }}
+          >
+            Run again
+          </Button>
+        ) : null}
       </div>
     );
   }
@@ -519,18 +538,20 @@ export function characterRecordRun(): ReactNode {
             changesHref: "#run",
           }}
         />
-        <Button
-          size="xs"
-          variant="ghost"
-          className="w-fit"
-          onClick={() => {
-            setLive(true);
-            clearTimeout(timer.current);
-            timer.current = setTimeout(() => setLive(false), 3000);
-          }}
-        >
-          Run again
-        </Button>
+        {live ? null : (
+          <Button
+            size="xs"
+            variant="ghost"
+            className="w-fit"
+            onClick={() => {
+              setLive(true);
+              clearTimeout(timer.current);
+              timer.current = setTimeout(() => setLive(false), 3000);
+            }}
+          >
+            Run again
+          </Button>
+        )}
       </div>
     );
   }

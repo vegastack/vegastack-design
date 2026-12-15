@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-tN8vXFNsxUSqQEUM8JP/awp3GNnUTid5J4dHuGfhgDI=
+// @vegastack agent-panel@0.166.1 sha256-IIxPJDg9iXQGGCa6viz5ykza/leMLy4hvHXSo9QC2Jc=
 
 "use client";
 
@@ -1068,7 +1068,8 @@ function stateSentence(p: ResolvedProps): {
         : { slot: "agent-panel-sentence", text: labels.waiting(agent.name) };
     case "working":
       return p.progress != null
-        ? { slot: "agent-panel-progress", text: <q>{p.progress}</q> }
+        ? // The live step is plain muted words, like every live line: never quoted.
+          { slot: "agent-panel-progress", text: p.progress }
         : null;
     case "done":
       return p.summary != null
@@ -1328,7 +1329,14 @@ function PanelIdentity({
 }) {
   const Name = heading ? "h2" : "span";
   const { agent, labels } = p;
-  const facts = [agent.for ? labels.forOwner(agent.for) : null, agent.provider]
+  // Only what the title doesn't say: a provider named like the agent ("Claude Code" on Claude
+  // Code) is dropped, so the line reads "For Priya", never the name again.
+  const provider =
+    agent.provider &&
+    agent.provider.trim().toLowerCase() !== agent.name.trim().toLowerCase()
+      ? agent.provider
+      : null;
+  const facts = [agent.for ? labels.forOwner(agent.for) : null, provider]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -1745,7 +1753,7 @@ function RunFacts({
           (never the count); the time, with its dot, drops out whole before it is. */}
       <span className="flex max-w-full min-w-0 items-baseline gap-x-1">
         {lead ? (
-          <span className="shrink-0 font-medium whitespace-nowrap">
+          <span className="shrink-0 whitespace-nowrap">
             {lead}
             <span aria-hidden> ·</span>
           </span>
@@ -1768,8 +1776,8 @@ function RunFacts({
           </>
         ) : null}
       </span>
-      <span className="shrink-0 whitespace-nowrap">
-        <span aria-hidden>· </span>
+      <span className="inline-flex shrink-0 items-baseline gap-x-1 whitespace-nowrap">
+        <span aria-hidden>·</span>
         {children}
       </span>
     </span>
@@ -1849,7 +1857,8 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   return (
     <div
       data-slot="agent-panel-runs-line"
-      className="flex min-w-0 items-center justify-between gap-x-2 text-sm"
+      // Meta (12px, muted): the change count is its one emphasis, in the body ink.
+      className="flex min-w-0 items-center justify-between gap-x-2 text-xs"
     >
       <RunFacts
         lead={labels.history}
@@ -1861,7 +1870,8 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
           now={p.nowMs}
           focusable={false}
           aria-live="off"
-          className="tabular-nums"
+          // Not a tap target here (focusable off): no 24px floor, so "4m" sits right after its dot.
+          className="min-w-0 tabular-nums"
         />
       </RunFacts>
       <span className="-me-2 flex shrink-0 items-center">
@@ -1957,7 +1967,7 @@ function PanelMenu({ p }: { p: ResolvedProps }) {
   );
 }
 
-/** The one-line summary in the section's header: "◌ Working · 4 min · “Reading…”". */
+/** The one-line summary in the section's header: "◌ Working · 4 min · Reading…". */
 function SectionSummary({ p }: { p: ResolvedProps }) {
   const { state } = p;
   // Working says everything on the line; the other states keep their sentence in the body.
