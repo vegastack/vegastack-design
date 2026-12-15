@@ -249,6 +249,14 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
   }
 }
 
+/* BRD-14 (amended 2026-12-15): the resting surface's own edge (mirror of base.css — keep in sync).
+   Outside `@layer`, like base.css, so a part's `outline-none` cannot take it away. */
+[data-surface=""],
+[data-surface="nested"] {
+  outline: 1px solid var(--surface-edge);
+  outline-offset: -1px;
+}
+
 /* a11y: forced-colors focus (mirror of base.css — keep in sync). When the OS replaces authored
    colors, any focus affordance expressed as a COLOUR change disappears: TextEdit, Input, Textarea
    and Select signal focus with a border tint, and forced-colors overrides border-color, leaving no
@@ -275,6 +283,11 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
   [data-field-group] input:focus,
   [data-field-group] textarea:focus {
     outline: none;
+  }
+  /* A borderless tonal surface gets the system edge back (mirror of the base.css BRD-14 block). */
+  [data-surface] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }
 

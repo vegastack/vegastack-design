@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fail-closed WCAG contrast gate for the generated token theme (A11Y-1).
 //
-//   node tooling/contrast-check.mjs [theme.css]
+//   node tooling/contrast-check.mjs [theme.css] [--steps]   (--steps prints the measured ΔL table)
 //   node tooling/contrast-check.mjs --self-test
 //
 // Runs AFTER `build-tokens.mjs` and asserts that every canonical foreground/background token pair
@@ -21,7 +21,10 @@
 //     * the focus ring and the checked-control fill as non-text graphics (1.4.11);
 //     * the 8 categorical chart hues and the 11-hue tag palette (ten hues and gray);
 //     * the brand pair and the theme-invariant media chrome;
-//     * the desktop glass inks, on the opaque fallback and on a modelled worst-case native backdrop.
+//     * the desktop glass inks, on the opaque fallback and on a modelled worst-case native backdrop;
+//     * the surface steps (BRD-14 amended, 2026-12-15): every adjacent tone pair separates by an
+//       OKLCH lightness step or by its edge, every state fill steps from every tone, and every ink
+//       holds AA (non-text parts 3:1) on every tone and every fill over it, in all seven accents.
 //
 // WHAT THIS GATE DOES NOT CLAIM, stated so the absence is a decision rather than an oversight.
 //   It gates the TOKEN CONTRACT, not every composition a component can build from it. Upstream's
@@ -198,6 +201,81 @@ const GLASS_HOSTILE_CONTENT = {
   dark: [1, 0, 0], // white content behind dark glass
 };
 
+// ── Surface steps (BRD-14, amended 2026-12-15) ──────────────────────────────────────────────────
+// Regent operator, 15-12-2026: "when you're going for borderless … the foreground and background
+// colour, it shouldn't just get mixed … some things might look fine in the design system, but when
+// you integrate it into the app … it doesn't add up." Contrast alone cannot see that: two grounds can
+// both carry AA text and still melt into each other. So every adjacent pair of tones is measured as a
+// step in OKLCH lightness (ΔL), the perceptual axis, and every pair must separate by rule.
+//
+// THE NUMBERS (from the measured table, `--steps` prints it):
+//   * TONE_STEP_MIN 0.03 — a resting surface separates from its parent by tone ALONE only at this
+//     step. The smallest step the system already relies on being seen is the hover fill (COL-24,
+//     measured 0.034–0.045 over every tone); a whole surface sits just under it, so a hovered row
+//     still reads as a change on it. Dark's page-to-card step (0.033) clears it; light's (0.018) does
+//     not, and cannot: a light `surface` past 0.979 drops shadcn's verbatim `destructive` as text,
+//     every status `-text` on its 30% tint and secondary ink on the pressed row under AA (measured).
+//   * EDGE_STEP_MIN 0.025 — below that tonal step the pair leans on an edge, by rule rather than
+//     taste: a resting surface draws `surface-edge` (base.css, through `data-surface`), the frame and
+//     every floating surface draw the `border` hairline under their shadow. The edge's 1px line,
+//     composited over the surface it bounds, must step at least this far from BOTH sides — the
+//     parent it sits on and its own fill — so it is a seen boundary and not a smudge.
+//   * EDGE_MAX — the resting edge must stay LIGHTER than the hairline (a smaller step from its own
+//     fill than `border` makes): it delimits a surface, it never reads as a border.
+//   * STATE_STEP_MIN 0.03 — hover, selected, pressed, the inner tile, focus and the nav selection
+//     each step from every tone they paint over, and hover < selected < pressed on each.
+const TONE_STEP_MIN = 0.03;
+const EDGE_STEP_MIN = 0.025;
+const STATE_STEP_MIN = 0.03;
+// The tones a person sees a surface on. `surface-nested` is not a token: a nested surface (the
+// second and last level, `data-surface="nested"`) paints `raised`.
+const SURFACE_TONES = [
+  "canvas",
+  "surface",
+  "raised",
+  "popover-raised",
+  "shell-canvas",
+  "shell-column",
+];
+// [parent, child, edge] — `edge` is what carries the pair below TONE_STEP_MIN:
+//   "surface-edge" a resting surface's own edge (`data-surface`), "border" the hairline the frame and
+//   floating surfaces draw, null nothing (the pair must separate by tone alone).
+const SURFACE_PAIRS = [
+  ["canvas", "surface", "surface-edge"], // a resting card, panel or section on the page
+  ["surface", "raised", "surface-edge"], // a nested surface (level 2) inside a card
+  ["shell-column", "surface", "surface-edge"], // a card in the module column
+  ["canvas", "raised", "border"], // a dialog, sheet or drawer over the page (+ scrim, shadow)
+  ["surface", "popover-raised", "border"], // a menu or popover over a card
+  ["raised", "popover-raised", "border"], // a popup over a dialog (BRD-1, F32)
+  ["shell-canvas", "shell-column", "border"], // the frame: canvas to the card's column
+  ["shell-column", "shell-card", "border"], // the column to the page (the column's divider)
+  ["shell-canvas", "shell-card", "border"], // the canvas to the page card (its 1px border)
+];
+// The fills that paint over a tone. `nav-selected` is re-pointed by every accent, so the accent
+// pass measures it again.
+const STATE_FILLS = [
+  "state-hover",
+  "state-selected",
+  "state-pressed",
+  "state-tile",
+  "state-focus",
+  "nav-selected",
+];
+// Inks that carry text on any tone and any fill over it (AA), and the non-text parts (3:1).
+const SURFACE_TEXT_INKS = [
+  "foreground",
+  "muted-foreground",
+  "destructive-text",
+  "success-text",
+  "warning-text",
+  "info-text",
+  "brand-text",
+  "primary-text",
+  "link",
+  "presence-text",
+];
+const SURFACE_NONTEXT_INKS = ["control-boundary", "unread", "presence"];
+
 // ── colour maths ────────────────────────────────────────────────────────────────────────────────
 
 function oklchToLinearSrgb(L, C, H) {
@@ -240,6 +318,159 @@ function contrastCompositeBg(fgOklch, compositeLin) {
   const a = relLum(oklchToLinearSrgb(...fgOklch)) + 0.05;
   const b = relLum(compositeLin) + 0.05;
   return Math.max(a, b) / Math.min(a, b);
+}
+
+// OKLab lightness of a linear-sRGB colour (clipped to the gamut the screen shows).
+function oklabL(lin) {
+  const [r, g, b] = lin.map(clamp);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+const solidLin = (color) => oklchToLinearSrgb(color[0], color[1], color[2]);
+// A token laid over a ground (linear sRGB in, linear sRGB out), at the token's own alpha.
+function overLin(token, groundLin) {
+  const fg = solidLin(token).map(clamp).map(lin2gam);
+  const bg = groundLin.map(clamp).map(lin2gam);
+  const a = token[3] ?? 1;
+  return fg.map((c, i) => gam2lin(a * c + (1 - a) * bg[i]));
+}
+const ratioLin = (a, b) => {
+  const x = relLum(a) + 0.05;
+  const y = relLum(b) + 0.05;
+  return Math.max(x, y) / Math.min(x, y);
+};
+
+/**
+ * The surface-step gate (BRD-14 amended) over one resolved set of values — a theme, or a theme with
+ * an accent over it. Returns the measured rows so `--steps` can print them; misses go to `fail`.
+ */
+function surfaceSteps(theme, vars, fail, count) {
+  const rows = { pairs: [], fills: [] };
+  const missing = [
+    ...SURFACE_TONES,
+    ...STATE_FILLS,
+    ...SURFACE_TEXT_INKS,
+    ...SURFACE_NONTEXT_INKS,
+    "surface-edge",
+    "border",
+  ].filter((name) => !vars[name]);
+  for (const name of missing)
+    fail(`${theme}: ${name} is missing (the surface-step gate) — fail-closed`);
+  if (missing.length) return rows;
+  const L = (name) => oklabL(solidLin(vars[name]));
+
+  // 1. Adjacent tones: a tonal step, or an edge that steps from both sides.
+  for (const [parent, child, edge] of SURFACE_PAIRS) {
+    count();
+    const tone = Math.abs(L(child) - L(parent));
+    let line = null;
+    if (edge) {
+      const lineLin = overLin(vars[edge], solidLin(vars[child]));
+      line = {
+        parent: Math.abs(oklabL(lineLin) - L(parent)),
+        own: Math.abs(oklabL(lineLin) - L(child)),
+      };
+    }
+    rows.pairs.push({ parent, child, tone, edge, line });
+    if (tone >= TONE_STEP_MIN) continue;
+    if (!edge) {
+      fail(
+        `${theme}: ${parent} → ${child} steps ΔL ${tone.toFixed(3)} with no edge (needs ${TONE_STEP_MIN} by tone, or an edge)`,
+      );
+      continue;
+    }
+    if (Math.min(line.parent, line.own) < EDGE_STEP_MIN)
+      fail(
+        `${theme}: ${parent} → ${child} steps ΔL ${tone.toFixed(3)} and its ${edge} line steps only ${line.parent.toFixed(3)} from ${parent} / ${line.own.toFixed(3)} from ${child} (needs ${EDGE_STEP_MIN} from both)`,
+      );
+  }
+  // The resting edge is lighter than the hairline on every resting ground: it delimits, it is not a border.
+  for (const ground of ["surface", "raised"]) {
+    count();
+    const own = solidLin(vars[ground]);
+    const edgeStep = Math.abs(
+      oklabL(overLin(vars["surface-edge"], own)) - oklabL(own),
+    );
+    const hairStep = Math.abs(oklabL(overLin(vars.border, own)) - oklabL(own));
+    if (!(edgeStep < hairStep))
+      fail(
+        `${theme}: surface-edge on ${ground} steps ΔL ${edgeStep.toFixed(3)}, not lighter than the border hairline (${hairStep.toFixed(3)}) — a resting surface's edge must never read as a border`,
+      );
+  }
+
+  // 2. State fills over each tone: a step from the tone, and hover < selected < pressed.
+  for (const tone of SURFACE_TONES) {
+    const ground = solidLin(vars[tone]);
+    const step = Object.fromEntries(
+      STATE_FILLS.map((fill) => [
+        fill,
+        Math.abs(oklabL(overLin(vars[fill], ground)) - L(tone)),
+      ]),
+    );
+    rows.fills.push({ tone, step });
+    for (const fill of STATE_FILLS) {
+      count();
+      if (step[fill] < STATE_STEP_MIN)
+        fail(
+          `${theme}: ${fill} over ${tone} steps ΔL ${step[fill].toFixed(3)} (needs ${STATE_STEP_MIN})`,
+        );
+    }
+    count();
+    if (!(
+      step["state-hover"] < step["state-selected"] &&
+      step["state-selected"] < step["state-pressed"]
+    ))
+      fail(
+        `${theme}: state steps over ${tone} are out of order (hover ${step["state-hover"].toFixed(3)}, selected ${step["state-selected"].toFixed(3)}, pressed ${step["state-pressed"].toFixed(3)})`,
+      );
+
+    // 3. Inks on the tone and on every fill composited over it. The pressed step lasts one click,
+    //    and the window canvas is a `muted`-lightness ground; COL-24 already exempts that frame.
+    const grounds = [
+      ["rest", ground],
+      ...STATE_FILLS.filter((fill) => fill !== "nav-selected")
+        .filter(
+          (fill) => !(fill === "state-pressed" && tone === "shell-canvas"),
+        )
+        .map((fill) => [fill, overLin(vars[fill], ground)]),
+    ];
+    for (const [fillName, lin] of grounds) {
+      const where = fillName === "rest" ? tone : `${fillName} over ${tone}`;
+      for (const ink of SURFACE_TEXT_INKS) {
+        count();
+        const ratio = ratioLin(solidLin(vars[ink]), lin);
+        if (ratio < AA_NORMAL)
+          fail(
+            `${theme}: ${ink} on ${where} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+          );
+      }
+      for (const part of SURFACE_NONTEXT_INKS) {
+        count();
+        const ratio = ratioLin(overLin(vars[part], lin), lin);
+        if (ratio < AA_NONTEXT)
+          fail(
+            `${theme}: ${part} on ${where} = ${ratio.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
+          );
+      }
+    }
+    // The nav selection carries its own label and icon.
+    const nav = overLin(vars["nav-selected"], ground);
+    for (const [ink, floor] of [
+      ["nav-selected-foreground", AA_NORMAL],
+      ["nav-selected-icon", AA_NORMAL],
+    ]) {
+      if (!vars[ink]) continue;
+      count();
+      const ratio = ratioLin(solidLin(vars[ink]), nav);
+      if (ratio < floor)
+        fail(
+          `${theme}: ${ink} on nav-selected over ${tone} = ${ratio.toFixed(2)}:1 (needs ${floor}:1)`,
+        );
+    }
+  }
+  return rows;
 }
 
 export function parseBlock(css, selector) {
@@ -302,6 +533,8 @@ export function checkTheme(css) {
   const failures = [];
   let checked = 0;
   const fail = (msg) => failures.push(msg);
+  const count = () => checked++;
+  const steps = {};
 
   const need = (theme, vars, name, why) => {
     if (!vars[name]) {
@@ -666,9 +899,12 @@ export function checkTheme(css) {
         }
       }
     }
+
+    // 10. Surface steps (BRD-14 amended): tones, edges, state fills and every ink on them.
+    steps[theme] = surfaceSteps(theme, vars, fail, count);
   }
 
-  // 10. The accent themes (COL-27): seven accents × two modes, each resolved the way the browser
+  // 11. The accent themes (COL-27): seven accents × two modes, each resolved the way the browser
   //     does — the theme's own values with that accent's block over them. Black has a block too (a
   //     Black card inside a violet page), so it is measured like the rest.
   for (const id of ACCENT_IDS) {
@@ -771,10 +1007,12 @@ export function checkTheme(css) {
             `${ink} on nav-selected over ${name}`,
           );
       }
+      // The surface-step gate again under the accent: it re-points nav-selected and the accent inks.
+      surfaceSteps(theme, vars, fail, count);
     }
   }
 
-  return { failures, checked, clipped };
+  return { failures, checked, clipped, steps };
 }
 
 // ── self-test ───────────────────────────────────────────────────────────────────────────────────
@@ -910,6 +1148,34 @@ function selfTest(themePath) {
     "a missing token is rejected rather than skipped",
     failsWith(drop("brand-text")),
   );
+  claim(
+    "a light surface with no edge, melting into the page (ΔL 0.018), is rejected",
+    failsWith(swap("surface-edge", "oklch(0.145 0 0 / 0)")),
+  );
+  claim(
+    "a dark nested surface whose edge is too faint is rejected",
+    failsWith(swap("surface-edge", "oklch(0.985 0 0 / 0.01)", ".dark")),
+  );
+  claim(
+    "a resting edge as heavy as the hairline (a border by another name) is rejected",
+    failsWith(swap("surface-edge", "oklch(0.145 0 0 / 0.12)")),
+  );
+  claim(
+    "a hover fill too faint to step from its surface is rejected",
+    failsWith(swap("state-hover", "oklch(0.145 0 0 / 0.02)")),
+  );
+  claim(
+    "a selected fill lighter than hover (steps out of order) is rejected",
+    failsWith(swap("state-selected", "oklch(0.145 0 0 / 0.045)")),
+  );
+  claim(
+    "a focus wash too strong for secondary text on a surface is rejected",
+    failsWith(swap("state-focus", "oklch(0.55 0.19 256 / 0.18)")),
+  );
+  claim(
+    "a missing surface edge is rejected rather than skipped",
+    failsWith(drop("surface-edge")),
+  );
 
   const accentSwap = (id, mode, name, value) => (css) => {
     const start = css.indexOf(`${accentSelectors(id)[mode]} {`);
@@ -982,9 +1248,29 @@ if (argv.includes("--self-test")) {
   process.exit(selfTest(themePath));
 }
 
-const { failures, checked, clipped } = checkTheme(
+const { failures, checked, clipped, steps } = checkTheme(
   readFileSync(themePath, "utf8"),
 );
+// `--steps` prints the measured surface table (ΔL in OKLCH lightness), both themes.
+if (argv.includes("--steps")) {
+  for (const [theme, rows] of Object.entries(steps)) {
+    console.log(
+      `\nsurface steps — ${theme} (ΔL; tone min ${TONE_STEP_MIN}, edge min ${EDGE_STEP_MIN}, state min ${STATE_STEP_MIN})`,
+    );
+    for (const { parent, child, tone, edge, line } of rows.pairs)
+      console.log(
+        `  ${`${parent} → ${child}`.padEnd(30)} tone ${tone.toFixed(3)}${tone >= TONE_STEP_MIN ? " (tone)" : ""}${line ? `  ${edge} line ${line.parent.toFixed(3)} / ${line.own.toFixed(3)}` : ""}`,
+      );
+    console.log(
+      `  ${"fill over tone".padEnd(30)} ${STATE_FILLS.map((f) => f.replace("state-", "").padStart(9)).join("")}`,
+    );
+    for (const { tone, step } of rows.fills)
+      console.log(
+        `  ${tone.padEnd(30)} ${STATE_FILLS.map((f) => step[f].toFixed(3).padStart(9)).join("")}`,
+      );
+  }
+  console.log("");
+}
 for (const failure of failures) console.error(`✗ ${failure}`);
 if (failures.length) {
   console.error(
@@ -1002,5 +1288,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the control boundary and text-entry border steps (FOC-17), the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the control boundary and text-entry border steps (FOC-17), the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

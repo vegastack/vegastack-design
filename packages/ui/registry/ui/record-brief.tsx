@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-f/VZuzwgdLm79upzX76Pw6N7Cwg0uho4ql+RgTyMYVg=
+// @vegastack record-brief@0.173.0 sha256-0+3CvmF5sjHLsqeotqpQw+8p4AGS/mqEkQzL+WsJOWw=
 
 "use client";
 
@@ -218,6 +218,7 @@ export function RecordBrief({
 
   return (
     <section
+      data-surface=""
       data-slot="record-brief"
       data-state={state}
       aria-labelledby={headingId}

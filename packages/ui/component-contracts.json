@@ -1479,6 +1479,10 @@
             {
               "name": "data-slot",
               "values": ["activity-feed-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -17954,6 +17958,10 @@
               "values": [""]
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-view",
               "values": []
             }
@@ -27604,6 +27612,10 @@
             {
               "name": "data-slot",
               "values": ["for-you-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -33812,6 +33824,10 @@
                 "markdown-bookmark-text",
                 "markdown-bookmark-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -50158,6 +50174,10 @@
             {
               "name": "data-slot",
               "values": ["preview-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -50507,6 +50527,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
