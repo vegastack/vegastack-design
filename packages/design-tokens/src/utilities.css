@@ -647,6 +647,96 @@
   }
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * glyph-box + inline-glyph — the one glyph box beside a label: every kind of `InlineChip` in
+ * running text (`glyph-box inline-glyph`), and the leading glyph of every chip that lays out as a
+ * flex row (`glyph-box` alone: ChatChip, ComposerChip, FileChip, RecordChip, StatusChip,
+ * ToolCallChip, SourceMark), where the row's own centre line is the label's cap-height centre in
+ * Geist (within 0.1px). One anatomy for every kind (operator, 16-12-2026: "consistent through all
+ * mention types"):
+ *
+ *   - the box is `1em + 2px`, snapped down to an even pixel: 14px at 12–13px text, 16px at
+ *     14–15px, 18px at 16px. `--inline-glyph-box` is registered as a length, so it computes once
+ *     here and children read pixels, not an `em` of their own font;
+ *   - in running text (`inline-glyph`) it is centred on the label's cap height: `middle` puts its
+ *     centre at baseline + ½ex, the translate moves it up to baseline + ½cap of the same font. No per-kind offsets, and never an
+ *     icon's own baseline (an inline-flex box takes its baseline from its bottom edge);
+ *   - 4px to the label, at every size (`inline-glyph`; a flex chip's own gap token otherwise);
+ *   - what fills it: an outline icon or status ring fills the box (its own artboard padding leaves
+ *     the ink at about 82%); an avatar, agent face, tile or favicon fills 87.5%, so a solid mark is
+ *     never larger than an outline icon's ink box; a stage or presence dot is 37.5%, centred.
+ *
+ * The child rules weigh two attributes so they win over an avatar's own size step.
+ *
+ * inline-glyph-key — a record's key before its label (`#889`): Geist Mono at 0.88em, muted, 4px
+ * to the label. */
+@property --inline-glyph-box {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@utility glyph-box {
+  --inline-glyph-box: round(down, calc(1em + 2px), 2px);
+  /* A solid mark's size (avatar, agent face, tile, favicon); an agent face reads it as its own
+     inline size. */
+  --inline-glyph-solid: calc(var(--inline-glyph-box) * 0.875);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: var(--inline-glyph-box);
+  block-size: var(--inline-glyph-box);
+
+  /* `:nth-child(n)` matches every child and weighs one class, so these out-weigh a mark's own
+     size step (`data-[size=sm]:size-6`) without `!important`. */
+  & > :nth-child(n) {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+  & > :nth-child(n):not(svg) {
+    inline-size: var(--inline-glyph-solid);
+    block-size: var(--inline-glyph-solid);
+  }
+  /* A chip's own `[&_svg:not([class*='size-'])]:size-3.5` weighs the same as `svg:nth-child(n)`:
+     the extra `:not([data-glyph-free])` (never set) carries the box's rule past it. */
+  & > svg:nth-child(n):not([data-glyph-free]),
+  & > :nth-child(n):is([data-slot="status-icon"], [data-fallback]) {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  & > :nth-child(n):is([data-slot="stage-dot"], [data-slot="presence-dot"]) {
+    inline-size: 37.5%;
+    block-size: 37.5%;
+  }
+  & > :nth-child(n) > :is(img, svg):only-child {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  & [data-slot="person-avatar-initials"] {
+    font-size: calc(var(--inline-glyph-box) * 0.5);
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+@utility inline-glyph {
+  margin-inline-end: calc(var(--spacing) * 1);
+  vertical-align: middle;
+  /* Without `cap` (pre-2023 engines), Geist's own (x-height − cap height) / 2. */
+  translate: 0 -0.09em;
+  @supports (top: 1cap) {
+    translate: 0 calc((1ex - 1cap) / 2);
+  }
+}
+
+@utility inline-glyph-key {
+  @apply font-mono;
+  font-size: 0.88em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  margin-inline-end: calc(var(--spacing) * 1);
+}
+
 /* Upstream's one scrollbar utility, which `sidebar` and `command` reach for. */
 @utility no-scrollbar {
   -ms-overflow-style: none;

@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-jHKbSLy3/zepvUjlubY+5qt/lpFF1oeX0Xfol+ElPpY="
+        "integrity": "sha256-QrjbmHGh2q+X2+sdbtGKn2wz0dTtmYWNKz8kFIk/OUo="
       }
     },
     {
@@ -861,7 +861,7 @@
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
         "version": "0.166.1",
-        "integrity": "sha256-aPmloZaf8XbxYuqs4/CSiWwmSNblRPcqlCo6K6krFWk="
+        "integrity": "sha256-jSZQH1Ek9MovWlk5R/WSaFYjx8KFgJyGfJVnXG4+h4I="
       }
     },
     {
@@ -17461,7 +17461,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-egzxADxRDUCG/xUUercU7hU67gGGO1967L7rDYjfC/g="
+        "integrity": "sha256-uV+Y7gWzpjI2CyxHgmXORhE4gxU2KjvzFcKzdYa/wr4="
       }
     },
     {
@@ -17917,7 +17917,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.166.1",
-        "integrity": "sha256-71mvi9BF6t14jQVvm882xw7PHmszTfx9QVAH4MsVypc="
+        "integrity": "sha256-X9a1vu4LDTF2m8taQgQx6tCQRqV/+UNHlWNEjdICbDg="
       }
     },
     {
@@ -19042,7 +19042,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-Rz+QIE6CX2PyHs/ewXcT45NDYJd7r5/urM/rKC1EfwI="
+        "integrity": "sha256-N10G5WQhYw1dlzIMxLqvcplwNgOkfQFl10iUyUrPwm4="
       }
     },
     {
@@ -20912,7 +20912,7 @@
         "whenToUse": "Tool invocations in an agent/chat transcript (searched, executed, created).",
         "whenNotToUse": "Status badges (Badge) or long-running task rows (Marker + Spinner).",
         "version": "0.166.1",
-        "integrity": "sha256-tslYVUiKZGpOFwMpxhTwRnUWANICKDVCmgdr81qw8ik="
+        "integrity": "sha256-B3rhfkaZVXW1HK1Ny6iRCEYp+DU+q/tfBhaDqbape3c="
       },
       "registryDependencies": [
         "@vegastack/badge"
@@ -21474,7 +21474,7 @@
         "whenToUse": "A mode or a choice in ChatComposer: Plan after ChatComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.166.1",
-        "integrity": "sha256-u6QkwY+9JpePGfcoVPZFD0/yQVpCqOAFH/kxzCHfFPc="
+        "integrity": "sha256-S+9195usAFiuGaKgZoEXky2n+F2BM9pD48VQafZmNaU="
       }
     },
     {
@@ -21925,7 +21925,7 @@
         "whenToUse": "Live or partly failed background work, Subagents running, or a count that opens a panel.",
         "whenNotToUse": "Settled work (a muted line), a person's own things such as a Doc or a PR (a resource pill), or a filter or tag (Chip).",
         "version": "0.166.1",
-        "integrity": "sha256-B6MPuBh7k2pfSZzdQ+OB/FFuT5V7pwOwtVxdMgcTG94="
+        "integrity": "sha256-B9j23EOXH2ZrmE+l9Ch0uKSSzG49BdTXNvHJDlgyjuY="
       }
     },
     {
@@ -27312,7 +27312,7 @@
         "whenToUse": "A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources.",
         "whenNotToUse": "A value a person typed (no mark), or an answer's web citations (SourceList).",
         "version": "0.166.1",
-        "integrity": "sha256-W74r8mY88twfXCcmrOfrZnmZjU1+v7BIfNo3q7Iz7eg="
+        "integrity": "sha256-U5t7qcsW5om4nYGbOteTkOVhYK0FtwzVTF8+zujKFhg="
       }
     },
     {

@@ -8522,7 +8522,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["chat-chip-label", "chat-chip-meta"]
+              "values": ["chat-chip-glyph", "chat-chip-label", "chat-chip-meta"]
             }
           ],
           "cssVariables": []
@@ -15655,6 +15655,7 @@
                 "comment-actions",
                 "comment-actions-content",
                 "comment-attachments",
+                "comment-avatar",
                 "comment-body",
                 "comment-card",
                 "comment-choices",
@@ -15943,7 +15944,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["composer-chip"]
+              "values": ["composer-chip", "composer-chip-glyph"]
             }
           ],
           "cssVariables": []
@@ -31130,7 +31131,9 @@
               "values": [
                 "inline-chip-avatar",
                 "inline-chip-badge",
+                "inline-chip-glyph",
                 "inline-chip-icon",
+                "inline-chip-key",
                 "inline-chip-label",
                 "inline-chip-person",
                 "inline-chip-preview",
@@ -45111,6 +45114,7 @@
                 "record-chip-avatar",
                 "record-chip-badge",
                 "record-chip-chevron",
+                "record-chip-glyph",
                 "record-chip-icon",
                 "record-chip-skeleton",
                 "record-chip-trigger"
@@ -59143,7 +59147,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["tool-call-chip", "tool-call-chip-meta"]
+              "values": [
+                "tool-call-chip",
+                "tool-call-chip-glyph",
+                "tool-call-chip-meta"
+              ]
             }
           ],
           "cssVariables": []
@@ -61449,7 +61457,11 @@
             },
             {
               "name": "data-slot",
-              "values": ["file-chip-icon", "file-chip-thumbnail"]
+              "values": [
+                "file-chip-glyph",
+                "file-chip-icon",
+                "file-chip-thumbnail"
+              ]
             }
           ],
           "cssVariables": []
@@ -64902,7 +64914,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["source-mark", "source-mark-popover"]
+              "values": [
+                "source-mark",
+                "source-mark-glyph",
+                "source-mark-popover"
+              ]
             }
           ],
           "cssVariables": []
@@ -66279,7 +66295,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["status-chip"]
+              "values": ["status-chip", "status-chip-glyph"]
             },
             {
               "name": "data-variant",
