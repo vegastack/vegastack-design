@@ -113,6 +113,24 @@
     },
     "$description": "COL-27: a text link under the pointer. Black: `link` at 88%, as before. An accent: `primary-hover` in light, `primary-text` in dark, so it never falls under AA."
   },
+  "presence": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.6, 0.15, 52],
+      "alpha": 1
+    },
+    "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+  },
+  "presence-glow": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.72, 0.14, 62],
+      "alpha": 0.16
+    },
+    "$description": "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
+  },
   "unread": {
     "$type": "color",
     "$value": "{info}",
