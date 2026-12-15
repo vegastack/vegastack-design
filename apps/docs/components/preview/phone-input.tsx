@@ -38,7 +38,7 @@ export function phoneInput(): ReactNode {
 export function phoneInputStates(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch">
-      <Demo initial={{ text: "098220 41234", country: "IN" }} disabled />
+      <Demo initial={{ text: "98220 41234", country: "IN" }} disabled />
       <Demo
         initial={{ text: "12", country: "IN" }}
         error="This number is too short for India."

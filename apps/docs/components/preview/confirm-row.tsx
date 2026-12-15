@@ -69,7 +69,7 @@ export function confirmRowStates(): ReactNode {
   const base = {
     icon: <Phone />,
     title: "Vikram Rao",
-    change: { field: "Phone", after: "098765 43210" },
+    change: { field: "Phone", after: "98765 43210" },
     source: { label: "Business card" },
     onConfirm: noop,
     onDismiss: noop,
@@ -85,7 +85,7 @@ export function confirmRowStates(): ReactNode {
         <ConfirmRow
           {...base}
           state="changed"
-          note="The number was edited since: 098765 43211."
+          note="The number was edited since: 98765 43211."
         />
         <ConfirmRow {...base} state="gone" note="Vikram Rao was deleted." />
         <ConfirmRow {...base} state="superseded" />

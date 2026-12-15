@@ -1,4 +1,4 @@
-// @vegastack contact-menu@0.166.1 sha256-0QALyLvcgfDhKycR0s/SZlLnyQ6jNlLRw18rdnA2cPU=
+// @vegastack contact-menu@0.166.1 sha256-G3HZtLvuPSjSMQVNCjBn+hKADa/RKqT2P5iw/uH5etc=
 
 "use client";
 
@@ -119,7 +119,7 @@ function whatsappHref(e164: string): string {
 
 /**
  * `ContactMenu` — the header's "Contact ▾": one number gives Call and WhatsApp, several give a
- * group per number headed "Mobile · 098765 43210"; one address gives Email, several an Email per
+ * group per number headed "Mobile · 98765 43210"; one address gives Email, several an Email per
  * address; then a Copy item per value. Do not contact leaves only Copy; nothing to show, no button.
  *
  * @example
