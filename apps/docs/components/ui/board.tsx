@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-r/t6NxYPjD9PshHmReU4bDrQQRmPcss2H+NE4zKUu78=
+// @vegastack board@0.166.1 sha256-aGs/WcS20Cy8k9FrakeKTiZZ4VNwZlcqn+7zxwsXQro=
 
 "use client";
 
@@ -1143,6 +1143,7 @@ export function Board<T>({
     isEmptyLane(column);
   const laneColumns = columns.filter((column) => !isAutoHidden(column));
   const autoHiddenColumns = columns.filter(isAutoHidden);
+  const hiddenCount = (hiddenColumns?.length ?? 0) + autoHiddenColumns.length;
   const visibleColumns = laneColumns.filter((column) => !isCollapsed(column));
   const firstCardId = visibleColumns.flatMap(
     (column) => display[column.id] ?? [],
@@ -2100,6 +2101,40 @@ export function Board<T>({
               <span className="sr-only">, {countLabel(laneCount(column))}</span>
             </Button>
           ))}
+          {/* The hidden lanes sit after the last lane; on a phone the strip names them too, so
+              they're one tap away rather than a swipe nobody knows to make. */}
+          {hiddenCount > 0 ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="board-lane-tab-hidden"
+              aria-current={
+                activeLane >= laneColumns.length ? "true" : undefined
+              }
+              data-active={activeLane >= laneColumns.length ? "" : undefined}
+              onClick={() =>
+                scrollerRef.current
+                  ?.querySelector<HTMLElement>(
+                    "[data-slot=board-hidden-columns]",
+                  )
+                  ?.scrollIntoView({
+                    behavior: reducedMotion ? "auto" : "smooth",
+                    block: "nearest",
+                    inline: "start",
+                  })
+              }
+              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
+            >
+              {hiddenColumnsLabel}
+              <span
+                aria-hidden="true"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {hiddenCount}
+              </span>
+              <span className="sr-only">, {hiddenCount}</span>
+            </Button>
+          ) : null}
         </div>
       ) : null}
       <div className="relative flex min-h-0 min-w-0 flex-1">
@@ -2136,6 +2171,16 @@ export function Board<T>({
                     <Skeleton
                       className={cn("h-3.5", index % 2 ? "w-16" : "w-24")}
                     />
+                  </div>
+                  {/* Card placeholders under the header, so a loading lane reads as a lane of
+                      cards, not an empty one (C21); lanes differ in length like real ones. */}
+                  <div className="mt-3 flex flex-col gap-2">
+                    {Array.from({ length: index % 2 ? 1 : 2 }, (_, card) => (
+                      <Skeleton
+                        key={card}
+                        className="h-16 w-full rounded-card"
+                      />
+                    ))}
                   </div>
                 </div>
               ))

@@ -47,7 +47,7 @@ export function bubble(): ReactNode {
     <Wrapper className="justify-stretch bg-background">
       <div className="flex w-full max-w-sm flex-col gap-8 py-12">
         <Bubble align="end">
-          <BubbleContent>Hey there! what&apos;s up?</BubbleContent>
+          <BubbleContent>Hey there! What&apos;s up?</BubbleContent>
         </Bubble>
         <BubbleGroup>
           <Bubble variant="muted">

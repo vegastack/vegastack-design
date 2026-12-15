@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-x5k3xDYSKlDrGCbMcoFHRw6DQ0tMZB2rUl1geNEr8YA=
+// @vegastack chat-work-log@0.166.1 sha256-bRiFJ6/VIOYaRQvomNfZS9IdSNmZPRAZNg3QZGP//6w=
 
 "use client";
 
@@ -288,14 +288,21 @@ export interface LiveLineProps {
 const LINE =
   "-mx-2 flex h-7 w-fit max-w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground";
 
-function Chevron({ open }: { open?: boolean }) {
+// The summary wraps rather than cut its counts at a phone's width (C16): the line grows, and its
+// chevron stays on the first line.
+const WRAP = "h-auto min-h-7 items-start py-1 whitespace-normal text-pretty";
+
+function Chevron({ open, className }: { open?: boolean; className?: string }) {
   return (
     <ChevronRight
       aria-hidden="true"
       strokeWidth={1.5}
       data-open={open ? "" : undefined}
       data-icon-tone="muted"
-      className="size-3.5 shrink-0 transition-transform duration-state ease-enter data-open:rotate-90 rtl:rotate-180 rtl:data-open:rotate-90"
+      className={cn(
+        "size-3.5 shrink-0 transition-transform duration-state ease-enter data-open:rotate-90 rtl:rotate-180 rtl:data-open:rotate-90",
+        className,
+      )}
     />
   );
 }
@@ -532,11 +539,12 @@ function WorkSummary({
         data-slot="work-summary"
         className={cn(
           LINE,
+          WRAP,
           animate && "animate-in duration-quick fade-in-0",
           className,
         )}
       >
-        <span className="min-w-0 truncate">{summary}</span>
+        <span className="min-w-0">{summary}</span>
       </p>
     );
   return (
@@ -548,13 +556,15 @@ function WorkSummary({
       data-disclosure=""
       className={cn(
         LINE,
+        WRAP,
         "border-0 font-normal hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
         animate && "animate-in duration-quick fade-in-0",
         className,
       )}
     >
-      <span className="min-w-0 truncate">{summary}</span>
-      <Chevron open={open} />
+      <span className="min-w-0">{summary}</span>
+      {/* On the first line's centre: 14px on a 20px line. */}
+      <Chevron open={open} className="mt-0.75" />
     </Button>
   );
 }

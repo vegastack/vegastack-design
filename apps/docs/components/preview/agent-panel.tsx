@@ -56,7 +56,8 @@ const runs: AgentPanelRun[] = [
   {
     id: "r1",
     changeCount: 3,
-    at: NOW - 4 * MINUTE,
+    // An earlier run, finished: the working one isn't in Runs yet, so its "4 min" says once (C22).
+    at: NOW - 2 * 60 * MINUTE,
     onView: () => {},
     onUndo: () => {},
   },

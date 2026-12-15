@@ -1,4 +1,4 @@
-// @vegastack chat-card@0.166.1 sha256-7/TnAAQAYhm1waFcDrcKTfn2OtW8KwpyMx9zagbbFYg=
+// @vegastack chat-card@0.166.1 sha256-FrYJf3TO8QKo6zZnA75T3GQ1QAtxJayi99ERzx3PkOQ=
 
 "use client";
 
@@ -190,6 +190,9 @@ function ChatRow({
   className,
   ...props
 }: ChatRowProps) {
+  // A short outcome ("12 results", "Running") is one fact and stays whole, so the subject
+  // truncates instead; a long one (an error's words) still yields to the subject (C16).
+  const shortMeta = typeof meta === "string" && meta.length <= 16;
   const content = (
     <>
       {status ? <StatusGlyph status={status} /> : null}
@@ -215,7 +218,10 @@ function ChatRow({
           // The subject comes first: meta takes only the room it leaves (a zero basis that grows),
           // never under 4rem, and truncates its words before the duration. (`min()` can't take
           // `max-content`, so a floor on the subject itself would pad a short one.)
-          className="flex min-w-16 flex-[1_1_0%] items-center gap-2 text-xs text-muted-foreground tabular-nums"
+          className={cn(
+            "flex items-center gap-2 text-xs text-muted-foreground tabular-nums",
+            shortMeta ? "shrink-0" : "min-w-16 flex-[1_1_0%]",
+          )}
         >
           {meta != null ? <span className="truncate">{meta}</span> : null}{" "}
           {durationMs != null ? (

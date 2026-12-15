@@ -47,11 +47,11 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border — on the GROUP, so a read-only field and its addons are one
 #     surface (2026-12-15, #1193 rerun: the input alone took the fill and left a seam at the addon).
-#     The control clears `Input`'s own read-only fill at its specificity (`not-[[type=file]]:read-only`,
-#     which a disabled input matches too), so neither state stacks a second fill over the group's
-#     (16-12-2026, round 5: a 3% patch with square corners beside the addon).
+#     The control clears `Input`'s own `not-[[type=file]]:read-only:bg-readonly` with the same
+#     variant, so `cn` drops it: a disabled input is `:read-only` too, and that fill drew a second
+#     band inside a disabled group (polish final5, chip-input-5).
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..7cba4e3 100644
+index 2e3e7cd..be640af 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
 @@ -1,36 +1,51 @@
@@ -218,7 +218,7 @@ index 2e3e7cd..7cba4e3 100644
        className={cn(
 -        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
 -        className
-+        "flex-1 rounded-none border-0 bg-transparent shadow-none read-only:bg-transparent disabled:bg-transparent not-[[type=file]]:read-only:bg-transparent dark:bg-transparent dark:read-only:bg-transparent dark:disabled:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent",
++        "flex-1 rounded-none border-0 bg-transparent shadow-none not-[[type=file]]:read-only:bg-transparent disabled:bg-transparent dark:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent dark:disabled:bg-transparent",
 +        className,
        )}
        {...props}

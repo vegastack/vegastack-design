@@ -517,7 +517,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-ZCjyXji70vB3S+Vy3K06wiGBwvziVNawSmiCkQNJJXs="
+        "integrity": "sha256-Doo7A2JnzNPtyOg+bc8pHnKBXg7NU3yvP6Y01QAm6WU="
       }
     },
     {
@@ -1132,7 +1132,7 @@
         "whenToUse": "A profile or member settings row where someone sets their own photo.",
         "whenNotToUse": "Attaching files to a record (Dropzone / Attachment) or picking a person (SearchableSelect).",
         "version": "0.166.1",
-        "integrity": "sha256-OxAYqY1cdhN1/WB5e519sKXn4hrm7oj36rPYXz3wtqE="
+        "integrity": "sha256-pxPNppqf+c/wvoFJSjFQDHyl0l+eFcvPPbSseheYbLI="
       }
     },
     {
@@ -1205,7 +1205,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-r/t6NxYPjD9PshHmReU4bDrQQRmPcss2H+NE4zKUu78="
+        "integrity": "sha256-aGs/WcS20Cy8k9FrakeKTiZZ4VNwZlcqn+7zxwsXQro="
       }
     },
     {
@@ -1243,7 +1243,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-DpBbIe4cB6B5tEgnDurHBEcKzcYE5eUAI8lfrHuJb7I="
+        "integrity": "sha256-VNOHYtJr1LvULLjaXOJ2HmgoJsbqnRBOf1WAZOzqRfA="
       }
     },
     {
@@ -1551,7 +1551,7 @@
         "whenToUse": "Toggle a single option on/off, accept terms, or drive a 'select all' parent with indeterminate.",
         "whenNotToUse": "Mutually-exclusive choices (RadioGroup); instant self-saving settings (Switch).",
         "version": "0.166.1",
-        "integrity": "sha256-mwplTtlPUapgHbPBwUT8YagZcmsmZDrWREWSu3phTF4="
+        "integrity": "sha256-iVixVA3352cM36uLmApBJaPVTcL8gnVJbCq6R/D9eBk="
       }
     },
     {
@@ -1673,7 +1673,7 @@
         "whenToUse": "Fenced/source code that deserves a labelled, copyable panel.",
         "whenNotToUse": "Inline code (a mono chip) or terminal output theatre (Terminal).",
         "version": "0.166.1",
-        "integrity": "sha256-wpnN4jhx0Jv/P3jt61hg1PPE5hk92OCtai70ge4OfJ4="
+        "integrity": "sha256-fuD7IdwBg5wdabl2EZh+Z8QASchbSMu2oB2Paz6Jr0Y="
       }
     },
     {
@@ -17311,7 +17311,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-dn1o8WOVqMjt7hpj6AQOTz5Y6oJhOUiS+Ng1H7IjW3A="
+        "integrity": "sha256-EqQexTZjY5F1M3rUpDz3zrM3c559lj4jUz9h6fd+nmo="
       }
     },
     {
@@ -19946,7 +19946,7 @@
         "version": "0.166.1",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-VTjGOPe3tXe5mnIzYegz9DNC69PtZhmnegmj7WFgbIo="
+        "integrity": "sha256-3GJLFn6VJI4NGkzhH/pnCq7GX2ymkTrk584/vnrr50o="
       }
     },
     {
@@ -20145,7 +20145,7 @@
         "version": "0.166.1",
         "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
         "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
-        "integrity": "sha256-xsaA2+qZXT9j9EquRvrYrM5W3m+IDRblfoJXsMlQk60="
+        "integrity": "sha256-hY9YQzJhBlnNzHwKnR+94TlpnDmQ34rmug5ZGR/7XbQ="
       }
     },
     {
@@ -21011,7 +21011,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.166.1",
-        "integrity": "sha256-K2nLoeJGICpZehiuwo9BdxbIscIzNJhTfCX8WaRj85Q="
+        "integrity": "sha256-d2+gu3+I3kyPanoW8XN9HUPUVRswjMXZ1Yr6Fhjo00Y="
       }
     },
     {
@@ -21594,7 +21594,7 @@
         "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-7/TnAAQAYhm1waFcDrcKTfn2OtW8KwpyMx9zagbbFYg="
+        "integrity": "sha256-FrYJf3TO8QKo6zZnA75T3GQ1QAtxJayi99ERzx3PkOQ="
       }
     },
     {
@@ -21895,7 +21895,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-x5k3xDYSKlDrGCbMcoFHRw6DQ0tMZB2rUl1geNEr8YA="
+        "integrity": "sha256-bRiFJ6/VIOYaRQvomNfZS9IdSNmZPRAZNg3QZGP//6w="
       }
     },
     {
@@ -22059,7 +22059,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-fTsuJnhODWIW/VrjJkZBOAgs+3N75gOvpWavwTSxafg="
+        "integrity": "sha256-M2Uu4peQNbgxEP9uo3Dqdy7Tq5wi0tCp4o8ql5dpla4="
       }
     },
     {
@@ -22538,7 +22538,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-YDYu+PqN1c45Fy9G35PwG3Wt+W4vkqjmMsXEvo/uQHE="
+        "integrity": "sha256-zSwQVpHwPPVBVpP3YfeGcJ/HoKa68hZ9tDY+rbSaxhU="
       }
     },
     {
@@ -26385,7 +26385,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-n3VcgECHWa+GViE/8MCXhN0s84BfOZV8OPlAtKbU/dM="
+        "integrity": "sha256-ZR6RyY6EX3g2DU8suTey9l4lqUbC8/N5M4XC73uLiXQ="
       }
     },
     {

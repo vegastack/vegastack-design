@@ -61,7 +61,7 @@ const ASSIGNED: ChartPayload = {
     assigned: [2, 0, 0, 2, 1, 6, 1, 2, 0, 0, 0, 0, 0, 0][i]!,
   })),
   meta: {
-    basis: "agent",
+    basis: "measured",
     source: "Tasks · Assigned to you",
     range: { from: DAYS[0]!, to: DAYS[13]! },
   },
@@ -147,7 +147,8 @@ const PRICES: ChartPayload = {
     { tool: "Linear", price: 10_000_000 },
     { tool: "Asana", price: 10_990_000 },
   ],
-  meta: { basis: "agent", source: "notion.com, linear.app and 1 more" },
+  // The source list under the chart names the sites, so no one-line source repeats them (C22).
+  meta: { basis: "agent" },
 };
 
 export function chartCardProvenance(): ReactNode {
@@ -161,18 +162,13 @@ export function chartCardProvenance(): ReactNode {
         generatedByAi
         onAskAi={() => undefined}
         provenance={
-          <div className="flex flex-col gap-1">
-            <p className="text-xs text-muted-foreground">
-              Values written by the agent
-            </p>
-            <SourceList
-              sources={[
-                { href: "https://www.notion.com/pricing", title: "Pricing" },
-                { href: "https://linear.app/pricing", title: "Pricing" },
-                { href: "https://asana.com/pricing", title: "Pricing" },
-              ]}
-            />
-          </div>
+          <SourceList
+            sources={[
+              { href: "https://www.notion.com/pricing", title: "Pricing" },
+              { href: "https://linear.app/pricing", title: "Pricing" },
+              { href: "https://asana.com/pricing", title: "Pricing" },
+            ]}
+          />
         }
       />
     </Wrapper>

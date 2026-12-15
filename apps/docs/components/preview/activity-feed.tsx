@@ -16,6 +16,8 @@ import {
   ActivityValue,
   groupActivityRuns,
   useActivityFeedKeyboard,
+  type ActivityEventGroupProps,
+  type ActivityEventProps,
   type ActivityFilter,
   type ActivityKind,
   type ActivityOrder,
@@ -228,6 +230,26 @@ const ENTRIES: Entry[] = [
 /** The id of the first entry the viewer hasn't seen. */
 const FIRST_UNREAD = "e5";
 
+/** An event (or a run of them) on an earlier day reads its clock time under that day's divider. */
+function clockIfEarlier(node: ReactNode, day: string): ReactNode {
+  if (day === new Date(NOW).toDateString() || !React.isValidElement(node))
+    return node;
+  if (node.type === ActivityEvent)
+    return React.cloneElement(node as React.ReactElement<ActivityEventProps>, {
+      time: "clock",
+    });
+  if (node.type === ActivityEventGroup) {
+    const group = node as React.ReactElement<ActivityEventGroupProps>;
+    return React.cloneElement(group, {
+      events: group.props.events?.map((event) => ({
+        ...event,
+        time: "clock" as const,
+      })),
+    });
+  }
+  return node;
+}
+
 function FeedEntries({
   entries,
   unreadId,
@@ -253,9 +275,13 @@ function FeedEntries({
           <ActivityUnreadDivider />
         </ActivityFeedItem>,
       );
+    // Under a day divider that names an earlier day, an event reads its clock time: the divider
+    // already says "Yesterday" (C22).
+    const node =
+      entry.type === "event" ? clockIfEarlier(entry.node, day) : null;
     rows.push(
       entry.type === "event" ? (
-        <ActivityFeedItem key={entry.id}>{entry.node}</ActivityFeedItem>
+        <ActivityFeedItem key={entry.id}>{node}</ActivityFeedItem>
       ) : (
         <ActivityFeedItem key={entry.id} kind="thread">
           <CommentThread
@@ -659,7 +685,8 @@ export function activityFeedGroups(): ReactNode {
           <ActivityEventGroup events={groupEvents()} />
         </ActivityFeedItem>
         <ActivityFeedItem>
-          <ActivityEventGroup defaultOpen>
+          {/* Closed, as it rests: one row and "2 more changes", not the sentence above again. */}
+          <ActivityEventGroup>
             {groupEvents().map((event, index) => (
               <ActivityEvent key={index} {...event} />
             ))}

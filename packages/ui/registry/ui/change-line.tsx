@@ -1,4 +1,4 @@
-// @vegastack change-line@0.166.1 sha256-xsaA2+qZXT9j9EquRvrYrM5W3m+IDRblfoJXsMlQk60=
+// @vegastack change-line@0.166.1 sha256-hY9YQzJhBlnNzHwKnR+94TlpnDmQ34rmug5ZGR/7XbQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -104,64 +104,68 @@ export function ChangeLine({
         className="flex min-w-0 flex-col gap-3 text-sm @[36rem]/change-line:flex-row @[36rem]/change-line:items-center @[36rem]/change-line:gap-4"
         {...props}
       >
-        <p className="flex min-w-0 flex-1 flex-col gap-1 @[36rem]/change-line:flex-row @[36rem]/change-line:flex-wrap @[36rem]/change-line:items-baseline @[36rem]/change-line:gap-x-4 @[36rem]/change-line:gap-y-1 @[36rem]/change-line:overflow-hidden">
-          <span data-slot="change-line-lead" className="font-semibold">
+        <p className="flex min-w-0 flex-1 flex-col gap-1 @[36rem]/change-line:flex-row @[36rem]/change-line:items-baseline @[36rem]/change-line:gap-x-4">
+          <span data-slot="change-line-lead" className="shrink-0 font-semibold">
             {lead}
           </span>
-          {items.map((item, i) => (
-            <span
-              key={
-                item.key ?? (typeof item.label === "string" ? item.label : i)
-              }
-              data-slot="change-line-item"
-              className="relative inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 @[36rem]/change-line:flex-nowrap @[36rem]/change-line:whitespace-nowrap"
-            >
-              {/* The dot sits in the gap before its item, outside the item's box: an item that
+          {/* The items wrap in their own column, so a second line starts under the first item,
+              never under the lead (C9). */}
+          <span className="flex min-w-0 flex-1 flex-col gap-1 @[36rem]/change-line:flex-row @[36rem]/change-line:flex-wrap @[36rem]/change-line:items-baseline @[36rem]/change-line:gap-x-4 @[36rem]/change-line:gap-y-1 @[36rem]/change-line:overflow-hidden">
+            {items.map((item, i) => (
+              <span
+                key={
+                  item.key ?? (typeof item.label === "string" ? item.label : i)
+                }
+                data-slot="change-line-item"
+                className="relative inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 @[36rem]/change-line:flex-nowrap @[36rem]/change-line:whitespace-nowrap"
+              >
+                {/* The dot sits in the gap before its item, outside the item's box: an item that
                   wraps to the start of a line has its dot beyond the line's clipped edge, so a
                   wrapped line never starts with "·". */}
-              {i > 0 ? (
-                <span
-                  aria-hidden
-                  className="absolute end-full hidden w-4 text-center text-muted-foreground @[36rem]/change-line:inline"
-                >
-                  ·
+                {i > 0 ? (
+                  <span
+                    aria-hidden
+                    className="absolute end-full hidden w-4 text-center text-muted-foreground @[36rem]/change-line:inline"
+                  >
+                    ·
+                  </span>
+                ) : null}
+                <span className="font-semibold whitespace-nowrap tabular-nums">
+                  {item.value}
                 </span>
-              ) : null}
-              <span className="font-semibold whitespace-nowrap tabular-nums">
-                {item.value}
-              </span>
-              <span className="min-w-0 wrap-break-word text-muted-foreground">
-                {item.label}
-              </span>
-              {item.change ? (
-                <span
-                  data-tone={deltaTone(
-                    item.change.direction,
-                    item.change.goodDirection,
-                  )}
-                  className={cn(
-                    "text-xs font-medium whitespace-nowrap tabular-nums",
-                    CHANGE_TONE[
-                      deltaTone(
-                        item.change.direction,
-                        item.change.goodDirection,
-                      )
-                    ],
-                  )}
-                >
-                  {item.change.text}
+                <span className="min-w-0 wrap-break-word text-muted-foreground">
+                  {item.label}
                 </span>
-              ) : null}
-            </span>
-          ))}
-          {tail ? (
-            <span
-              data-slot="change-line-tail"
-              className="text-pretty text-muted-foreground"
-            >
-              {tail}
-            </span>
-          ) : null}
+                {item.change ? (
+                  <span
+                    data-tone={deltaTone(
+                      item.change.direction,
+                      item.change.goodDirection,
+                    )}
+                    className={cn(
+                      "text-xs font-medium whitespace-nowrap tabular-nums",
+                      CHANGE_TONE[
+                        deltaTone(
+                          item.change.direction,
+                          item.change.goodDirection,
+                        )
+                      ],
+                    )}
+                  >
+                    {item.change.text}
+                  </span>
+                ) : null}
+              </span>
+            ))}
+            {tail ? (
+              <span
+                data-slot="change-line-tail"
+                className="text-pretty text-muted-foreground"
+              >
+                {tail}
+              </span>
+            ) : null}
+          </span>
         </p>
         {action ? (
           <div
