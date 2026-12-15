@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.173.2
+
+### Patch Changes
+
+- [#1194](https://github.com/vegastack/vegastack-design/pull/1194) [`f371bb2`](https://github.com/vegastack/vegastack-design/commit/f371bb2002e202a91d748a7c04040931101b18cf) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `OptionListEditor` page rows: under 28rem an option's `note` and usage move under its name, so a tag such as "Default on create" never squeezes the name out on a phone (`StatusGroupEditor` at 390).
+
 ## 0.173.1
 
 ### Patch Changes

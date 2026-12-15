@@ -2004,8 +2004,8 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.173.0",
-        "integrity": "sha256-G5PdSTu72OyTWaqODq11qHy8Ci420K/N/LDPhWsnQJE="
+        "version": "0.173.2",
+        "integrity": "sha256-jnW9jEGDCjfeOu/Enb/BCuykKzkaQ3oZpJ0GtjyKNaw="
       }
     },
     {
