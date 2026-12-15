@@ -274,7 +274,12 @@ writeFileSync(
     `abstract final class DesignType {\n` +
     `  static const sansFamily = '${firstFamily(light["font-family-sans"])}';\n` +
     `  static const monoFamily = '${firstFamily(light["font-family-mono"])}';\n` +
-    `  static const serifFamily = '${firstFamily(light["font-family-serif"])}';\n\n` +
+    `  static const serifFamily = '${firstFamily(light["font-family-serif"])}';\n` +
+    `  static const pixelFamily = '${firstFamily(light["font-family-pixel"])}';\n\n` +
+    `  /// TYP-22: a tier-1 empty headline, a creation or onboarding hero, a brief's heading.\n  static const serifHero = (size: 28.0, line: 34.0, weight: 400, tracking: -0.02);\n\n` +
+    `  /// TYP-22: the hero under 640 wide.\n  static const serifHeroCompact = (size: 24.0, line: 30.0, weight: 400, tracking: -0.02);\n\n` +
+    `  /// TYP-22: a Library page's title in its reading view, a report.\n  static const serifReadingTitle = (size: 32.0, line: 40.0, weight: 400, tracking: -0.02);\n\n` +
+    `  /// TYP-22: long-form reading prose, line height as a multiple.\n  static const prose = (size: 16.0, height: 1.65);\n\n` +
     `  /// Home's opening.\n  static const serifOpening = ${step(SERIF_STEPS.opening)};\n\n` +
     `  /// Home's opening on a phone.\n  static const serifOpeningPhone = ${step(SERIF_STEPS.openingPhone)};\n\n` +
     `  /// The thought for the day on its card.\n  static const serifQuote = ${step(SERIF_STEPS.quote)};\n}\n`,
@@ -309,6 +314,64 @@ writeFileSync(
     `  static const dark = ${checkIn("dark")};\n}\n`,
 );
 
+// 8. BRD-14, COL-32, LAY-27 and the motion durations (MOT-14/16) for the Flutter app.
+const surfaceRows = [
+  ["canvas", "canvas"],
+  ["surface", "surface"],
+  ["raised", "raised"],
+  ["card", "card"],
+  ["presence", "presence"],
+  ["presenceGlow", "presence-glow"],
+];
+const surfaceSet = (mode) =>
+  `(\n` +
+  surfaceRows
+    .map(
+      ([field, token]) => `    ${field}: ${argb(compactModel[mode][token])},`,
+    )
+    .join("\n") +
+  `\n  )`;
+writeFileSync(
+  "dist/surfaces.dart",
+  dartHeader("BRD-14, COL-32") +
+    `import 'dart:ui' show Color;\n\n` +
+    `/// The tonal steps (canvas, surface, raised; card = surface, no border) and Black's agent\n` +
+    `/// presence. An accent's presence is in accents.dart.\n` +
+    `abstract final class DesignSurfaces {\n` +
+    `  static const light = ${surfaceSet("light")};\n\n` +
+    `  static const dark = ${surfaceSet("dark")};\n}\n`,
+);
+const ms = (token) => parseInt(String(light[token]), 10);
+const curve = (token) => {
+  const m = /cubic-bezier\(([^)]+)\)/.exec(String(light[token]));
+  return m ? `Cubic(${m[1]})` : null;
+};
+const motionRows = [
+  "instant",
+  "quick",
+  "quick-exit",
+  "state",
+  "state-exit",
+  "layout",
+  "panel",
+  "stream-word",
+];
+writeFileSync(
+  "dist/motion.dart",
+  dartHeader("MOT-14, MOT-16, LAY-27") +
+    `import 'package:flutter/animation.dart' show Cubic;\n\n` +
+    `/// The motion durations (milliseconds) and easings, and the layout measures (logical pixels).\n` +
+    `abstract final class DesignMotion {\n` +
+    motionRows
+      .map((r) => `  static const ${camel(r)}Ms = ${ms(`duration-${r}`)};`)
+      .join("\n") +
+    `\n\n` +
+    ["standard", "enter", "exit", "emphasized"]
+      .map((e) => `  static const ${e} = ${curve(`motion-ease-${e}`)};`)
+      .join("\n") +
+    `\n}\n\nabstract final class DesignLayout {\n  static const readingWidth = 720.0;\n  static const panelWidth = 320.0;\n  static const pageBarHeight = 48.0;\n}\n`,
+);
+
 console.log(
-  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/checkin_gradient.dart, src/tokens.ts, src/accents.ts",
+  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/checkin_gradient.dart, dist/surfaces.dart, dist/motion.dart, src/tokens.ts, src/accents.ts",
 );
