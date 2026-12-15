@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-ddt0HFm+zsNM/s2MwBchLjpbytv2sz4ge4vVp2OVmtE=
+// @vegastack text-edit@0.170.0 sha256-VVkO+Dd6oPfN6y74jj5P6ZnqVmRMdLyGi6KH19HEJzg=
 
 "use client";
 
@@ -833,7 +833,7 @@ const COMPOSER_ROOT = "grid min-h-8 items-end gap-x-1 bg-muted/30 p-[3px]";
 const COMPOSER_LEADING =
   "col-start-1 row-start-1 flex shrink-0 items-center gap-1 self-end";
 const COMPOSER_CONTENT =
-  "relative row-start-1 max-h-[calc(10*1.5rem)] overflow-y-auto md:max-h-[calc(10*1.25rem+0.25rem)] [&>*]:py-0 [&>*]:text-base [&>*]:leading-6 md:[&>*]:text-sm md:[&>*]:leading-5 md:[&_[role=textbox]]:py-0.5 [&>*>*:first-child]:mt-0 [&>*>*:last-child]:mb-0 [&_[data-slot=inline-chip]]:before:hidden";
+  "relative row-start-1 max-h-[calc(10*1.5rem)] scroll-fade-y overflow-y-auto md:max-h-[calc(10*1.25rem+0.25rem)] [&>*]:py-0 [&>*]:text-base [&>*]:leading-6 md:[&>*]:text-sm md:[&>*]:leading-5 md:[&_[role=textbox]]:py-0.5 [&>*>*:first-child]:mt-0 [&>*>*:last-child]:mb-0 [&_[data-slot=inline-chip]]:before:hidden";
 const COMPOSER_ACTIONS =
   "row-start-1 flex shrink-0 items-center gap-1 self-end";
 // An empty footer (a host passing a wrapper with no files in it) takes no room.
@@ -2620,7 +2620,9 @@ export function TextEdit(props: TextEditProps) {
     // and end at the same place.
     "relative flow-root min-w-0 max-w-full",
     minCss != null && "min-h-[var(--te-min-h)]",
-    maxCss != null && "relative max-h-[var(--te-max-h)] overflow-y-auto",
+    // A capped area fades only at the edge where content runs past (L17).
+    maxCss != null &&
+      "relative max-h-[var(--te-max-h)] scroll-fade-y overflow-y-auto print:mask-none",
     composer && COMPOSER_CONTENT,
     composer && (leading ? "col-start-2" : "col-start-1"),
   );
@@ -2797,7 +2799,10 @@ export function TextEdit(props: TextEditProps) {
             <div {...surface}>
               <p
                 className="is-empty is-editor-empty"
-                data-placeholder={editable ? placeholder : undefined}
+                // A disabled field still says what goes in it; a read-only one says nothing.
+                data-placeholder={
+                  editable || disabled ? placeholder : undefined
+                }
               >
                 <br />
               </p>

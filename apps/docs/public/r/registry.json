@@ -18404,7 +18404,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-dXH6GLwCIl6wKFtydA9+UurLbaba8yVY8OrNBOVCQcU="
+        "integrity": "sha256-uc20ufbcDdcpXD2GGYA+Zt3fIt9q/LIUiyWBnF1D394="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -20762,7 +20762,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-ddt0HFm+zsNM/s2MwBchLjpbytv2sz4ge4vVp2OVmtE="
+        "integrity": "sha256-VVkO+Dd6oPfN6y74jj5P6ZnqVmRMdLyGi6KH19HEJzg="
       }
     },
     {
@@ -21594,7 +21594,7 @@
         "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-nwt9jWNDpei+UqB339Q2B1rif+t0wvZDYyCIWin4G0I="
+        "integrity": "sha256-7/TnAAQAYhm1waFcDrcKTfn2OtW8KwpyMx9zagbbFYg="
       }
     },
     {
@@ -22099,7 +22099,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-GjF5hjGYdmTm7CdR29OlBdnfNTygQHXd+Rzwoo79uC8="
+        "integrity": "sha256-2ZWT4r5fF6uHB5A+FbuSCed6TR2O79nIxGwPRTKVxfY="
       }
     },
     {

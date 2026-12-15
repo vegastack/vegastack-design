@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-dXH6GLwCIl6wKFtydA9+UurLbaba8yVY8OrNBOVCQcU=
+// @vegastack property-list@0.166.1 sha256-uc20ufbcDdcpXD2GGYA+Zt3fIt9q/LIUiyWBnF1D394=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -102,6 +102,9 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
         // Below @xs the pane is too narrow for two tracks: the row stacks, so the
         // value gets the full width instead of being squeezed into a sliver.
         "grid min-h-7 items-start gap-x-2 gap-y-0.5 group-data-[shared=false]/property-list:grid-cols-1",
+        // Stacked, each label sits 2px over its value, so the groups part by a clear 12px (4px gap
+        // plus 8px) — a label reads as the start of the next pair, never the end of the last.
+        "group-data-[shared=false]/property-list:@max-xs/property-list:not-first:mt-2",
         // At @xs and up the label track SHRINKS TO ITS CONTENT above a 20-unit
         // (80px) floor, instead of the old fixed 112px: short labels stop wasting
         // the value column's width, and long ones are no longer clipped by a
