@@ -41,6 +41,7 @@ export function relativeTime(): ReactNode {
         <RelativeTime
           date={offset(-2 * HOUR)}
           now={NOW}
+          mode="ago"
           className="text-foreground"
         />
       </div>
