@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 891,
-    "components": 287,
+    "totalRegistryItems": 897,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -22,13 +22,13 @@
   },
   "expectedWaveCounts": {
     "Core controls": 24,
-    "Forms/editing": 48,
+    "Forms/editing": 49,
     "Navigation/layout": 27,
-    "Overlays": 27,
-    "Data display": 77,
+    "Overlays": 28,
+    "Data display": 79,
     "Content/marketing": 14,
     "Shared internals": 7,
-    "AI/chat": 63,
+    "AI/chat": 65,
     "Hooks": 17,
     "Block": 15,
     "Animated icons": 467
@@ -108,7 +108,8 @@
       "email-input",
       "domain-input",
       "multi-value-field",
-      "address-input"
+      "address-input",
+      "status-picker"
     ],
     "Navigation/layout": [
       "accordion",
@@ -166,7 +167,8 @@
       "option-merge-dialog",
       "respond",
       "snooze-menu",
-      "shortcuts"
+      "shortcuts",
+      "create-sheet"
     ],
     "Data display": [
       "activity-feed",
@@ -245,7 +247,9 @@
       "activity-filters",
       "interaction-summary",
       "confirm-row",
-      "contact-menu"
+      "contact-menu",
+      "preview-card",
+      "record-files"
     ],
     "Content/marketing": [
       "alert",
@@ -335,7 +339,9 @@
       "draft-block",
       "review-block",
       "svg-block",
-      "side-chat"
+      "side-chat",
+      "message-media",
+      "record-card"
     ],
     "Hooks": [
       "use-announcer",
@@ -46581,6 +46587,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "formatRelativeLadder",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FormatRelativeLadderOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -49230,6 +49254,10 @@
             {
               "name": "data-slot",
               "values": ["settings-card"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -49265,9 +49293,728 @@
                 "settings-matrix-label",
                 "settings-matrix-row"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": ["--settings-matrix-columns"]
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.174.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "preview-card",
+      "title": "Preview Card",
+      "summary": "A designed card — title, one line, a living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; PreviewCardGrid, PreviewCardSkeleton and the mini previews.",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/preview-card.tsx",
+        "packages/ui/registry/ui/mini-calendar.tsx",
+        "packages/ui/registry/ui/mini-list.tsx",
+        "packages/ui/registry/ui/mini-chart.tsx",
+        "packages/ui/registry/ui/mini-doc.tsx",
+        "packages/ui/registry/ui/mini-thread.tsx",
+        "packages/ui/registry/ui/mini-route.tsx",
+        "packages/ui/registry/ui/mini-faces.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "PreviewCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "PreviewCard forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "PreviewCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PreviewCardTitleTag",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PreviewCardGrid",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "PreviewCardGrid forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "PreviewCardGridProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PreviewCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "PreviewCardSkeleton forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "PreviewCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniCalendar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-calendar.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniCalendar forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniCalendarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-calendar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniCalendarEvent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-calendar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-list.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniList forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniListItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniChart",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-chart.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniChart forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniChartProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-chart.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniDoc",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-doc.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniDoc forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniDocProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-doc.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniThread",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-thread.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniThread forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniThreadProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-thread.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniThreadTurn",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/mini-thread.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniRoute",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-route.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniRoute forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniRouteProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-route.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniRouteEnd",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-route.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniFaces",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mini-faces.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "MiniFaces forwards its ref to its root element."
+          }
+        },
+        {
+          "name": "MiniFacesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-faces.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MiniFacesPerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mini-faces.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "layout",
+            "values": ["stacked", "side"]
+          },
+          {
+            "name": "accent",
+            "values": ["none", "serif", "pixel"]
+          },
+          {
+            "name": "mini",
+            "values": [
+              "calendar",
+              "list",
+              "chart",
+              "doc",
+              "thread",
+              "route",
+              "faces"
+            ]
+          }
+        ],
+        "rationale": "A card stacks its preview over its words or sets them side by side; one personality accent at most; seven mini previews."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["md", "lg"]
+          },
+          {
+            "name": "columns",
+            "values": ["2", "3", "4"]
+          }
+        ],
+        "rationale": "The preview area is 144 or 208px tall; the grid reaches two to four columns by its own width."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["link", "static", "action", "span-2", "skeleton"],
+          "evidence": "packages/ui/registry/ui/preview-card.tsx + packages/ui/registry/ui/preview-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "one-link",
+            "action-outside-link",
+            "decorative-preview",
+            "labelled-preview",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/preview-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "hover-tone", "focus-tint", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/preview-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The grid follows its own width (1 to 4 columns); a side card stacks under 28rem; titles and lines truncate or clamp."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion: hover is a tone step, the previews are static."
+        }
+      },
+      "docsSlug": "/docs/components/preview-card",
+      "testFiles": ["packages/ui/registry/ui/preview-card.test.tsx"],
+      "previewModule": "preview-card",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/chip",
+        "@vegastack/person-avatar",
+        "@vegastack/skeleton",
+        "@vegastack/status-icon"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "PreviewCard": {
+          "attributes": [
+            {
+              "name": "data-accent",
+              "values": []
+            },
+            {
+              "name": "data-interactive",
+              "values": [""]
+            },
+            {
+              "name": "data-layout",
+              "values": []
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "preview-card",
+                "preview-card-action",
+                "preview-card-body",
+                "preview-card-description",
+                "preview-card-eyebrow",
+                "preview-card-preview",
+                "preview-card-title"
+              ]
+            },
+            {
+              "name": "data-span",
+              "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PreviewCardGrid": {
+          "attributes": [
+            {
+              "name": "data-columns",
+              "values": []
+            },
+            {
+              "name": "data-gap",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["preview-card-grid"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PreviewCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["preview-card-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniCalendar": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-calendar",
+                "mini-calendar-day",
+                "mini-calendar-event",
+                "mini-calendar-now"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": ["default"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniList": {
+          "attributes": [
+            {
+              "name": "data-done",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-list",
+                "mini-list-behind",
+                "mini-list-row",
+                "mini-list-top"
+              ]
+            },
+            {
+              "name": "data-variant",
+              "values": ["rows", "stack"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniChart": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-chart",
+                "mini-chart-area",
+                "mini-chart-bar",
+                "mini-chart-end",
+                "mini-chart-line",
+                "mini-chart-ring",
+                "mini-chart-words"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            },
+            {
+              "name": "data-type",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniDoc": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-doc",
+                "mini-doc-excerpt",
+                "mini-doc-page",
+                "mini-doc-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniThread": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-thread",
+                "mini-thread-agent",
+                "mini-thread-person",
+                "mini-thread-step"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniRoute": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-route",
+                "mini-route-ahead",
+                "mini-route-marker",
+                "mini-route-travelled"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniFaces": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-faces",
+                "mini-faces-caption",
+                "mini-faces-more",
+                "mini-faces-seat"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.174.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "create-sheet",
+      "title": "Create Sheet",
+      "summary": "Create anywhere: every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/create-sheet.tsx"],
+      "publicSymbols": [
+        {
+          "name": "CreateSheet",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/create-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "CreateSheet takes no ref; it composes other parts."
+          }
+        },
+        {
+          "name": "CreateSheetProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/create-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "CreateSheetKind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/create-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "form",
+            "values": ["dialog", "sheet"]
+          }
+        ],
+        "rationale": "A dialog from 768px, a bottom sheet below it (ResponsiveDialog)."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "The dialog is ResponsiveDialog's md; the sheet is full width."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "filtered",
+            "no-match",
+            "pick-callback",
+            "pick-href",
+            "ask",
+            "disabled-kind"
+          ],
+          "evidence": "packages/ui/registry/ui/create-sheet.tsx + packages/ui/registry/ui/create-sheet.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "dialog-title",
+            "listbox-options",
+            "arrow-keys",
+            "focus-return",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/create-sheet.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["dialog", "sheet", "selected-row"],
+          "evidence": "packages/ui/registry/ui/create-sheet.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "A dialog from 768px, a bottom sheet below with a full-width pill ask; labels truncate, lines clamp to one."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion; the dialog and sheet carry their own."
+        }
+      },
+      "docsSlug": "/docs/components/create-sheet",
+      "testFiles": ["packages/ui/registry/ui/create-sheet.test.tsx"],
+      "previewModule": "create-sheet",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/command",
+        "@vegastack/kbd",
+        "@vegastack/link-provider",
+        "@vegastack/responsive-dialog"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "CreateSheet": {
+          "attributes": [
+            {
+              "name": "data-create-sheet",
+              "values": [""]
+            },
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "create-sheet-ask",
+                "create-sheet-command",
+                "create-sheet-footer",
+                "create-sheet-kind"
+              ]
+            }
+          ],
+          "cssVariables": []
         }
       }
     },
@@ -64025,6 +64772,727 @@
             {
               "name": "data-slot",
               "values": ["person-name-lazy", "person-name-lazy-box"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "status-picker",
+      "registryType": "registry:ui",
+      "title": "Status Picker",
+      "summary": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/status-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "StatusChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "StatusChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "statusChipVariants",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusPicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "StatusPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusPickerGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusPickerLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "trigger",
+            "values": ["chip", "inline", "icon"]
+          },
+          {
+            "name": "variant",
+            "values": ["plain", "chip"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "default"]
+          }
+        ],
+        "rationale": "The part's own size axis, in upstream's names."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "closed",
+            "open",
+            "checked",
+            "disabled-reason",
+            "filtered",
+            "empty",
+            "read-only",
+            "unset",
+            "shortcut",
+            "quick-pick"
+          ],
+          "evidence": "packages/ui/registry/ui/status-picker.tsx + packages/ui/registry/ui/status-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/status-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/status-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/status-picker",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chip",
+        "@vegastack/command",
+        "@vegastack/editable-cell",
+        "@vegastack/popover",
+        "@vegastack/record-chip",
+        "@vegastack/status-icon"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/status-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "status-picker",
+      "dataAttributes": {
+        "StatusChip": {
+          "attributes": [
+            {
+              "name": "data-group",
+              "values": []
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["status-chip"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "StatusPicker": {
+          "attributes": [
+            {
+              "name": "data-readonly",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "status-picker",
+                "status-picker-check",
+                "status-picker-item",
+                "status-picker-trigger"
+              ]
+            },
+            {
+              "name": "data-trigger",
+              "values": ["custom"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "record-files",
+      "registryType": "registry:ui",
+      "title": "Record Files",
+      "summary": "One files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the file viewer, and the quiet No files yet line.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "media",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/record-files.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordFiles",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "RecordFilesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFile",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFileUpload",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFilesLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordFilesHandle",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-files.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "view",
+            "values": ["list", "grid"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "No size axis of its own."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "loading",
+            "failed",
+            "empty",
+            "uploading",
+            "upload-error",
+            "dragging",
+            "removed-undo",
+            "read-only",
+            "list",
+            "grid"
+          ],
+          "evidence": "packages/ui/registry/ui/record-files.tsx + packages/ui/registry/ui/record-files.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/record-files.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/record-files.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/record-files",
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/data-table-parts",
+        "@vegastack/dropzone",
+        "@vegastack/file-card",
+        "@vegastack/file-kind",
+        "@vegastack/file-viewer",
+        "@vegastack/list-error",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/toast",
+        "@vegastack/toggle-group",
+        "@vegastack/use-file-drop"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-files.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "record-files",
+      "dataAttributes": {
+        "RecordFiles": {
+          "attributes": [
+            {
+              "name": "data-dragging",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "record-files",
+                "record-files-drop",
+                "record-files-empty",
+                "record-files-grid",
+                "record-files-list",
+                "record-files-toolbar",
+                "record-files-uploads"
+              ]
+            },
+            {
+              "name": "data-view",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "message-media",
+      "registryType": "registry:ui",
+      "title": "Message Media",
+      "summary": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/message-media.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MessageMedia",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "MessageMediaProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageMediaItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageMediaFrame",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageMediaLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatMediaMoment",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/message-media.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "kind",
+            "values": ["image", "video", "frames", "file"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "No size axis of its own."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "one-image",
+            "two-images",
+            "three-images",
+            "four-images",
+            "more-images",
+            "frames",
+            "video",
+            "file",
+            "pending",
+            "lightbox"
+          ],
+          "evidence": "packages/ui/registry/ui/message-media.tsx + packages/ui/registry/ui/message-media.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "browser-accessibility-test"],
+          "evidence": "packages/ui/registry/ui/message-media.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/message-media.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/message-media",
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/file-kind",
+        "@vegastack/file-preview",
+        "@vegastack/file-viewer",
+        "@vegastack/image",
+        "@vegastack/skeleton",
+        "@vegastack/tile-overlay",
+        "@vegastack/video-player"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/message-media.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "message-media",
+      "dataAttributes": {
+        "MessageMedia": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["message-media", "message-media-video"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "record-card",
+      "registryType": "registry:ui",
+      "title": "Record Card",
+      "summary": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/record-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "RecordCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "recordCardVariants",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/record-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "state",
+            "values": ["ready", "loading", "unavailable"]
+          }
+        ],
+        "rationale": "The axes the part's props expose."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["default", "compact"]
+          }
+        ],
+        "rationale": "The part's own size axis, in upstream's names."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "ready",
+            "link",
+            "button",
+            "loading",
+            "unavailable",
+            "status"
+          ],
+          "evidence": "packages/ui/registry/ui/record-card.tsx + packages/ui/registry/ui/record-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "link-named-by-title",
+            "keyboard",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/record-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/record-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/record-card",
+      "registryDependencies": [
+        "@vegastack/skeleton",
+        "@vegastack/status-picker"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "record-card",
+      "dataAttributes": {
+        "RecordCard": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["record-card", "record-card-icon", "record-card-meta"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []

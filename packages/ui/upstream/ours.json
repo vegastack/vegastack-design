@@ -1543,6 +1543,77 @@
       "family": "data",
       "source": "Catch-up program package DS-7 (thread parts) \u2014 operator approved 12-12-2026: \"Approve, go dark to end\"",
       "rationale": "Upstream ships no agent names. FileCard shows \"Made by\" an agent on every page that lists files, and a static AgentName costs ~8.5 KB gzipped up front for a card that is rarely opened; this keeps the name as text until the first hover or focus loads AgentName. Composes person-hover-card (AgentName); no patch."
+    },
+    "create-sheet": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\"",
+      "rationale": "Upstream ships Command and Sheet but no create launcher. A recipe over upstream command and our responsive-dialog; no patch."
+    },
+    "mini-calendar": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-chart": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-doc": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-faces": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-list": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-route": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "mini-thread": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\""
+    },
+    "preview-card": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program Phase A, amendment 1 (L12/L14, API-50) \u2014 operator 15-12-2026 \"go dark\"",
+      "rationale": "Upstream ships Card but no designed card with a living preview. A borderless tonal surface (BRD-14) with a stretched title link and one action over upstream skeleton; no patch."
+    },
+    "status-picker": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Status (StatusPicker + StatusChip) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no status concept. One look (StatusIcon + name) and one picker over upstream command and popover plus our record-chip and editable-cell triggers; replaces five web pickers (API-50); no patch."
+    },
+    "record-files": {
+      "disposition": "keep",
+      "family": "media",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Files (RecordFiles) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no record files section. Composes our file-card, attachment, dropzone and use-file-drop with an Undo toast; replaces six web file sections (API-50); no patch."
+    },
+    "message-media": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Message media (L7) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no chat media layout. Composes our image, attachment trigger, file-preview, file-viewer and video-player over AI SDK file parts (API-50); no patch."
+    },
+    "record-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Polish program Phase A, 07-component-map.md \u203a Record card (L7) \u2014 operator 15-12-2026, \"go ahead, plan it and go dark\"",
+      "rationale": "Upstream has no chat record card. A tonal card (BRD-14) whose title link covers it, over our status-picker's StatusChip (API-50); no patch."
     }
   }
 }

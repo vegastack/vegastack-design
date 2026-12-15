@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "5a7899c38884bd18a158e9c5a86eb8bfcd8d0ea41145fcbb67b66d7a08aaf55d",
+  "contractSha256": "7e7696aa7c65a576965c8df0a3d3cce27f889295290238d0584d8ce7ff48713a",
   "inventory": {
-    "expected": 891,
-    "actual": 891,
-    "unique": 891
+    "expected": 897,
+    "actual": 897,
+    "unique": 897
   },
   "classes": {
-    "components": 287,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -47,8 +47,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 48,
-      "actual": 48,
+      "expected": 49,
+      "actual": 49,
       "members": [
         "accent",
         "activity-type-chips",
@@ -91,6 +91,7 @@
         "sortable-list",
         "space-picker",
         "status-group-editor",
+        "status-picker",
         "suggestion-chip",
         "tag-group",
         "task-inline",
@@ -134,13 +135,14 @@
       ]
     },
     "Overlays": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 28,
+      "actual": 28,
       "members": [
         "action-bar",
         "alert-dialog",
         "command-search",
         "context-menu",
+        "create-sheet",
         "dialog",
         "drawer",
         "dropdown-menu",
@@ -167,8 +169,8 @@
       ]
     },
     "Data display": {
-      "expected": 77,
-      "actual": 77,
+      "expected": 79,
+      "actual": 79,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -226,12 +228,14 @@
         "milestone-list",
         "permission-table",
         "person-hover-card",
+        "preview-card",
         "property-list",
         "qr-code",
         "quick-actions",
         "reactions",
         "recent-strip",
         "record-aside",
+        "record-files",
         "record-header",
         "record-list",
         "sort-menu",
@@ -283,8 +287,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 63,
-      "actual": 63,
+      "expected": 65,
+      "actual": 65,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -324,11 +328,13 @@
         "marker",
         "memory-group",
         "message",
+        "message-media",
         "message-parts",
         "message-scroller",
         "model-effort-menu",
         "plan-card",
         "questionnaire",
+        "record-card",
         "request-status-chip",
         "resource-pill",
         "review-block",
@@ -937,7 +943,7 @@
       ]
     }
   },
-  "componentRoutes": 280,
+  "componentRoutes": 286,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "5a7899c38884bd18a158e9c5a86eb8bfcd8d0ea41145fcbb67b66d7a08aaf55d",
+  "contractSha256": "7e7696aa7c65a576965c8df0a3d3cce27f889295290238d0584d8ce7ff48713a",
   "expectedCounts": {
-    "totalRegistryItems": 891,
-    "components": 287,
+    "totalRegistryItems": 897,
+    "components": 293,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 15,
@@ -2356,6 +2356,35 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "preview-card",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/preview-card.tsx",
+        "packages/ui/registry/ui/mini-calendar.tsx",
+        "packages/ui/registry/ui/mini-list.tsx",
+        "packages/ui/registry/ui/mini-chart.tsx",
+        "packages/ui/registry/ui/mini-doc.tsx",
+        "packages/ui/registry/ui/mini-thread.tsx",
+        "packages/ui/registry/ui/mini-route.tsx",
+        "packages/ui/registry/ui/mini-faces.tsx"
+      ],
+      "docsSlug": "/docs/components/preview-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "create-sheet",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/create-sheet.tsx"
+      ],
+      "docsSlug": "/docs/components/create-sheet",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "share-dialog",
       "inventoryClass": "component",
       "wave": "Overlays",
@@ -3194,6 +3223,50 @@
         "packages/ui/registry/ui/agent-name-lazy.tsx"
       ],
       "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "status-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/status-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/status-picker",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-files",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-files.tsx"
+      ],
+      "docsSlug": "/docs/components/record-files",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "message-media",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/message-media.tsx"
+      ],
+      "docsSlug": "/docs/components/message-media",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "record-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/record-card.tsx"
+      ],
+      "docsSlug": "/docs/components/record-card",
       "contractStatus": "reconciled"
     },
     {
