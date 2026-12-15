@@ -1,4 +1,4 @@
-# Micro-craft checklist (C1–C30, R1–R14)
+# Micro-craft checklist (C1–C31, R1–R14)
 
 Every crop, every element. These came from defects the operator found that rule-list passes missed:
 icons centred on multi-line rows, meta wrapping under the icon column, an orphan "|" in the page bar,
@@ -69,6 +69,9 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
   trailing action) so a row without one does not shift its text.
 - **C30 One initials rule.** Initials are always two letters, everywhere (avatars, chips, faces
   without photos). One, three or mixed-case initials are a defect.
+- **C31 Inline glyph alignment.** A glyph beside text inline (avatar, face, favicon, tile, icon,
+  dot) sits in one box centred on the label's x-height (±0.5px), same box size per text size, same
+  gap; tiles never larger than outline icons.
 
 ## Surfaces and layers
 
