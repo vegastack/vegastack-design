@@ -64,9 +64,7 @@ export function alertComposition(): ReactNode {
           Sync pauses between 02:00 and 04:00 UTC.
         </AlertDescription>
         <AlertAction>
-          <Button size="sm" variant="ghost">
-            View details
-          </Button>
+          <Button variant="ghost">View details</Button>
         </AlertAction>
         <AlertDismiss />
       </Alert>
@@ -137,15 +135,13 @@ export function alertAgent(): ReactNode {
     <Wrapper>
       <div className="grid w-full max-w-lg items-start gap-3">
         <Alert variant="agent">
-          <AgentFace name="Claude" size={16} aria-hidden="true" />
-          <AlertTitle>Claude drafted 3 follow-ups</AlertTitle>
+          <AgentFace name="Scout" size={16} aria-hidden="true" />
+          <AlertTitle>Scout drafted 3 follow-ups</AlertTitle>
           <AlertDescription>
             From this morning&apos;s call with Acme. Review them before they go.
           </AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              Review drafts
-            </Button>
+            <Button variant="ghost">Review drafts</Button>
           </AlertAction>
           <AlertDismiss />
         </Alert>
@@ -155,9 +151,7 @@ export function alertAgent(): ReactNode {
             Your agents can read this space&apos;s files.
           </AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              Manage
-            </Button>
+            <Button variant="ghost">Manage</Button>
           </AlertAction>
         </Alert>
       </div>
@@ -175,9 +169,7 @@ export function alertAction(): ReactNode {
           Turn it on in your profile settings.
         </AlertDescription>
         <AlertAction>
-          <Button size="sm" variant="ghost">
-            Turn on
-          </Button>
+          <Button variant="ghost">Turn on</Button>
         </AlertAction>
       </Alert>
     </Wrapper>
@@ -214,9 +206,7 @@ export function alertRtl(): ReactNode {
           <AlertTitle>Payment received</AlertTitle>
           <AlertDescription>$29.99 was charged to your card.</AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              View
-            </Button>
+            <Button variant="ghost">View</Button>
           </AlertAction>
           <AlertDismiss />
         </Alert>
@@ -227,9 +217,7 @@ export function alertRtl(): ReactNode {
           <AlertTitle>تم استلام الدفعة</AlertTitle>
           <AlertDescription>تم خصم 29.99 دولارًا من بطاقتك.</AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              عرض
-            </Button>
+            <Button variant="ghost">عرض</Button>
           </AlertAction>
           <AlertDismiss aria-label="إغلاق" />
         </Alert>
@@ -283,9 +271,7 @@ export function alertActionWidth(): ReactNode {
             Pick a plan to keep your workspace and its history.
           </AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              Choose a plan
-            </Button>
+            <Button variant="ghost">Choose a plan</Button>
           </AlertAction>
           <AlertDismiss />
         </Alert>
@@ -296,9 +282,7 @@ export function alertActionWidth(): ReactNode {
             In a narrow alert the action drops below.
           </AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              Choose a plan
-            </Button>
+            <Button variant="ghost">Choose a plan</Button>
           </AlertAction>
           <AlertDismiss />
         </Alert>
@@ -318,12 +302,8 @@ export function alertActions(): ReactNode {
             Sent to ada@example.com. The link expires in 7 days.
           </AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              Resend
-            </Button>
-            <Button size="sm" variant="ghost">
-              Revoke
-            </Button>
+            <Button variant="ghost">Resend</Button>
+            <Button variant="ghost">Revoke</Button>
           </AlertAction>
         </Alert>
         <Alert variant="info" className="max-w-xs">
@@ -331,12 +311,8 @@ export function alertActions(): ReactNode {
           <AlertTitle>Invitation pending</AlertTitle>
           <AlertDescription>The link expires in 7 days.</AlertDescription>
           <AlertAction>
-            <Button size="sm" variant="ghost">
-              Resend
-            </Button>
-            <Button size="sm" variant="ghost">
-              Revoke
-            </Button>
+            <Button variant="ghost">Resend</Button>
+            <Button variant="ghost">Revoke</Button>
           </AlertAction>
         </Alert>
       </div>
@@ -351,54 +327,48 @@ const ALERT_MATRIX = [
     toastType: undefined,
     icon: InfoIcon,
     title: "Sales is shared with 4 people",
-    description: "Everyone in the space can see its deals and contacts.",
+    description: "They can see its deals and contacts.",
     action: "Manage access",
-    toastAction: "Manage",
   },
   {
     variant: "info",
     toastType: "info",
     icon: InfoIcon,
     title: "Maintenance on Sunday",
-    description: "Sync pauses between 02:00 and 04:00 UTC.",
+    description: "Sync pauses from 02:00 to 04:00 UTC.",
     action: "View details",
-    toastAction: "View",
   },
   {
     variant: "success",
     toastType: "success",
     icon: CircleCheckIcon,
     title: "Import finished",
-    description: "1,284 contacts were added to Sales.",
+    description: "1,284 contacts were added.",
     action: "Open Sales",
-    toastAction: "Open",
   },
   {
     variant: "warning",
     toastType: "warning",
     icon: TriangleAlertIcon,
     title: "Your trial ends in 3 days",
-    description: "Pick a plan to keep your workspace and its history.",
+    description: "Pick a plan to keep your history.",
     action: "Choose a plan",
-    toastAction: "Plans",
   },
   {
     variant: "destructive",
     toastType: "error",
     icon: OctagonXIcon,
     title: "Your changes weren't saved",
-    description: "The server didn't respond. Check your connection.",
+    description: "Check your connection.",
     action: "Try again",
-    toastAction: "Retry",
   },
   {
     variant: "agent",
     toastType: "agent",
     icon: SparklesIcon,
-    title: "Claude drafted 3 follow-ups",
-    description: "From this morning's call with Acme. Review before they go.",
+    title: "Scout drafted 3 follow-ups",
+    description: "Review them before they go.",
     action: "Review drafts",
-    toastAction: "Review",
   },
 ] as const;
 
@@ -415,16 +385,14 @@ function MatrixAlert({
   return (
     <Alert variant={row.variant} layout={layout}>
       {row.variant === "agent" ? (
-        <AgentFace name="Claude" size={16} aria-hidden="true" />
+        <AgentFace name="Scout" size={16} aria-hidden="true" />
       ) : (
         <Icon />
       )}
       <AlertTitle>{row.title}</AlertTitle>
       <AlertDescription>{row.description}</AlertDescription>
       <AlertAction>
-        <Button variant="ghost" size="sm">
-          {row.action}
-        </Button>
+        <Button variant="ghost">{row.action}</Button>
       </AlertAction>
       <AlertDismiss />
     </Alert>
@@ -443,9 +411,10 @@ function ToastGlyph({ type }: { type: MatrixRow["toastType"] }): ReactNode {
     ) : type === "error" ? (
       <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
     ) : type === "agent" ? (
-      <AgentFace name="Claude" size={16} aria-hidden="true" />
-    ) : null;
-  if (!icon) return null;
+      <AgentFace name="Scout" size={16} aria-hidden="true" />
+    ) : (
+      <InfoIcon className="text-muted-foreground" aria-hidden="true" />
+    );
   return (
     <span
       data-slot="toast-icon"
@@ -481,14 +450,10 @@ function MatrixToast({ row }: { row: MatrixRow }): ReactNode {
         </div>
         <div
           data-slot="toast-actions"
-          className="-my-1 flex shrink-0 items-center gap-1 @max-sm/toast:order-last @max-sm/toast:basis-full @max-sm/toast:-ms-2.5 @max-sm/toast:[[data-slot=toast-icon]~&]:ms-4"
+          className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
         >
-          <Button
-            variant="ghost"
-            size="sm"
-            className="shrink-0 text-(--toast-ink)"
-          >
-            {row.toastAction}
+          <Button variant="ghost" className="shrink-0 text-(--toast-ink)">
+            {row.action}
           </Button>
         </div>
         <ToastClose />

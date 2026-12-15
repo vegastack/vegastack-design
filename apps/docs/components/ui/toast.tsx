@@ -1,4 +1,4 @@
-// @vegastack toast@0.166.1 sha256-cLcRUmjUucQc8iOacSHIngrvsQc3/3gAQJJUAO+grPU=
+// @vegastack toast@0.166.1 sha256-XmJqtbOWPyNebq7LWF5bj7a185qIhwU9Oz23c368EL0=
 
 "use client";
 
@@ -127,12 +127,13 @@ const TOAST_STACK = [
 
 const toastVariants = cva(
   [
-    "group/toast @container/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
+    "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
     // L28: the alert's anatomy and tone rules — the actions take the type's ink, and their hover and
-    // pressed layers its own tint, never the neutral grey. Success stays ink (COL-25).
+    // pressed layers its own tint, never the neutral grey.
     "[--toast-ink:var(--popover-foreground)]",
     "data-[type=error]:[--toast-ink:var(--destructive-text)] data-[type=error]:[--state-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] data-[type=error]:[--state-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)]",
     "data-[type=warning]:[--toast-ink:var(--warning-text)] data-[type=warning]:[--state-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] data-[type=warning]:[--state-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)]",
+    "data-[type=success]:[--toast-ink:var(--success-text)] data-[type=success]:[--state-hover:color-mix(in_oklab,var(--success)_10%,transparent)] data-[type=success]:[--state-pressed:color-mix(in_oklab,var(--success)_18%,transparent)]",
     "data-[type=info]:[--toast-ink:var(--info-text)] data-[type=info]:[--state-hover:color-mix(in_oklab,var(--info)_10%,transparent)] data-[type=info]:[--state-pressed:color-mix(in_oklab,var(--info)_18%,transparent)]",
   ].join(" "),
   {
@@ -342,7 +343,7 @@ function ToastDescription({
 
 function ToastAction({
   className,
-  render = <Button variant="ghost" size="sm" />,
+  render = <Button variant="ghost" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
@@ -353,7 +354,7 @@ function ToastAction({
       render={render}
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
-      className={cn("-my-1 shrink-0 text-(--toast-ink)", className)}
+      className={cn("shrink-0 text-(--toast-ink)", className)}
       {...props}
     />
   );
@@ -422,6 +423,11 @@ function ToastIcon({
     icon = <LoaderIcon className="animate-spin" aria-hidden="true" />;
   }
 
+  // L28: every toast shows its glyph; one with no type is the neutral notice.
+  if (!icon && (type === undefined || type === "" || type === "default")) {
+    icon = <InfoIcon className="text-muted-foreground" aria-hidden="true" />;
+  }
+
   if (!icon) {
     return null;
   }
@@ -449,7 +455,6 @@ function ToastActionButtons({
     const button = (
       <Button
         variant="ghost"
-        size="sm"
         data-slot="toast-action"
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
@@ -559,12 +564,17 @@ function ToastList({
               {data?.actions?.length ? (
                 <div
                   data-slot="toast-actions"
-                  className="-my-1 flex shrink-0 items-center gap-1 @max-sm/toast:order-last @max-sm/toast:basis-full @max-sm/toast:-ms-2.5 @max-sm/toast:[[data-slot=toast-icon]~&]:ms-4"
+                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
                 >
                   <ToastActionButtons actions={data.actions} onTaken={taken} />
                 </div>
               ) : (
-                <ToastAction onClick={taken} />
+                <div
+                  data-slot="toast-actions"
+                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
+                >
+                  <ToastAction onClick={taken} />
+                </div>
               )}
               <ToastClose />
             </>

@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.167.0 sha256-/TE5BU/orlCaX4VKDMqXryg2ozIQeI/OHfHPPC3Ytas=
+// @vegastack agent-edit-banner@0.167.0 sha256-LEkhgYn9JEAo1kVlML/vF9XLRzEy6cWnLdc/x1m43G8=
 
 "use client";
 
@@ -19,14 +19,14 @@ import { RelativeTime } from "@/components/ui/relative-time";
 
 /* ------------------------------------------------------------------------------------------------
  * AgentEditBanner — the strip pinned under a document's header after an agent changed it: the
- * agent's face, "Edited by Claude, for Manoj · 3 changes · 2m ago" (each name opens its card),
+ * agent's face, "Edited by Scout, for Manoj · 3 changes · 2m ago" (each name opens its card),
  * View changes, Approve, Undo this agent's changes and a dismiss ✕. Presentational: the host owns the runs, the undo, the
  * approval, the refusal and the dismiss memory, and passes the state back. Which buttons show is decided by the
  * callbacks passed, so a read-only viewer (no callbacks) gets the words and the ✕ only.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * The agent a banner names: `name` is the short form ("Claude"), `forPerson` its owner ("Manoj").
+ * The agent a banner names: `name` is the short form ("Scout"), `forPerson` its owner ("Manoj").
  * With an `id` its name opens its card (`AgentName`); `status: "inactive"` reads Removed.
  */
 export type AgentEditBannerAgent = Pick<
@@ -49,33 +49,33 @@ export type AgentEditBannerKind = "edited" | "created";
 /** Every string the banner renders or names a control with. */
 export interface AgentEditBannerLabels {
   /**
-   * The lead of an edit: "Edited by Claude, for Manoj". `agent` is the agent's name as a node
+   * The lead of an edit: "Edited by Scout, for Manoj". `agent` is the agent's name as a node
    * (`AgentName`, opening its card); place it in the sentence.
    */
   editedBy: (agent: React.ReactNode) => React.ReactNode;
-  /** The lead of a creation: "Created by Claude, for Manoj"; `agent` as in `editedBy`. */
+  /** The lead of a creation: "Created by Scout, for Manoj"; `agent` as in `editedBy`. */
   createdBy: (agent: React.ReactNode) => React.ReactNode;
   /** The change count: "3 changes". */
   changes: (count: number) => string;
   /** The View changes button. */
   viewChanges: string;
-  /** View changes' accessible name: "View Claude, for Manoj's changes". */
+  /** View changes' accessible name: "View Scout, for Manoj's changes". */
   viewChangesName: (agent: string) => string;
   /** The Undo button. */
   undo: string;
   /** The Undo button in a narrow banner (under a 24rem container). */
   undoShort: string;
-  /** Undo's accessible name: "Undo Claude, for Manoj's changes". */
+  /** Undo's accessible name: "Undo Scout, for Manoj's changes". */
   undoName: (agent: string) => string;
   /** The Approve button (the banner's and each row's in "+N more agents"). */
   approve: string;
-  /** Approve's accessible name: "Approve Claude, for Manoj's changes". */
+  /** Approve's accessible name: "Approve Scout, for Manoj's changes". */
   approveName: (agent: string) => string;
   /** The Open versions button (refused). */
   openVersions: string;
   /** The ✕ button's accessible name. */
   dismiss: string;
-  /** The refused line; `agentShort` is the agent's `name` ("Claude"). */
+  /** The refused line; `agentShort` is the agent's `name` ("Scout"). */
   refused: (agentShort: string) => string;
   /** The trigger that lists the other agents: "+1 more agent". */
   moreAgents: (count: number) => string;
@@ -140,7 +140,7 @@ export interface AgentEditBannerProps extends Omit<
   "children"
 > {
   /**
-   * The agent: `{ id: "a1", name: "Claude", forPerson: manoj }` reads "Claude, for Manoj", each
+   * The agent: `{ id: "a1", name: "Scout", forPerson: manoj }` reads "Scout, for Manoj", each
    * name opening its card; without `id` the agent's name has no card.
    */
   agent: AgentEditBannerAgent;
@@ -153,7 +153,7 @@ export interface AgentEditBannerProps extends Omit<
   /** Where the actions stand (`AgentEditBannerStatus`). @default "idle" */
   status?: AgentEditBannerStatus;
   /**
-   * The line `refused` shows, in place of "Couldn't undo only Claude's changes because people
+   * The line `refused` shows, in place of "Couldn't undo only Scout's changes because people
    * edited the page since." — for another reason, such as a restore. @default labels.refused(agent.name)
    */
   refusedReason?: React.ReactNode;
@@ -184,12 +184,12 @@ function asPerson(agent: AgentEditBannerAgent) {
   return { ...agent, kind: "agent" as const };
 }
 
-/** The agent in plain text, for accessible names: "Claude, for Manoj", "Claude (Removed)". */
+/** The agent in plain text, for accessible names: "Scout, for Manoj", "Scout (Removed)". */
 function agentText(agent: AgentEditBannerAgent) {
   return plainAgentName(agentOf(asPerson(agent)), agent.forPerson);
 }
 
-/** "Edited by Claude, for Manoj · 3 changes · 2m ago". */
+/** "Edited by Scout, for Manoj · 3 changes · 2m ago". */
 function Summary({
   agent,
   kind,
@@ -236,17 +236,17 @@ function Summary({
 
 /**
  * `AgentEditBanner` — the strip under a document's header after an agent changed it: the agent's
- * purple bot, "Edited by Claude, for Manoj · 3 changes · 2m ago", View changes, Approve and "Undo
+ * purple bot, "Edited by Scout, for Manoj · 3 changes · 2m ago", View changes, Approve and "Undo
  * this agent's changes", and a ✕. `status="undoing"` spins Undo and `"approving"` spins Approve,
  * each disabling every action; `refused` adds the reason line and swaps Undo for Open versions. The callbacks decide which buttons show: none for
  * a read-only viewer, no Undo or View changes when the agent's checkpoint is gone. `kind="created"`
- * reads "Created by Claude, for Manoj · 5m ago". `moreAgents` ends the line with "+1 more agent",
+ * reads "Created by Scout, for Manoj · 5m ago". `moreAgents` ends the line with "+1 more agent",
  * a popover listing the rest, each with its own Undo. Under a 42rem container the buttons move to
  * their own row; the banner is a polite live region.
  *
  * @example
  * <AgentEditBanner
- *   agent={{ id: run.agentId, name: "Claude", status: "active", forPerson: manoj }}
+ *   agent={{ id: run.agentId, name: "Scout", status: "active", forPerson: manoj }}
  *   changeCount={3}
  *   at={run.lastWriteAt}
  *   status={undoing ? "undoing" : "idle"}
@@ -306,7 +306,7 @@ export function AgentEditBanner({
       </span>
       <div
         data-slot="agent-edit-banner-body"
-        className="col-start-2 flex min-w-0 flex-col gap-0.5"
+        className="col-start-2 col-end-4 flex min-w-0 flex-col gap-0.5"
       >
         <p
           data-slot="agent-edit-banner-summary"
@@ -343,7 +343,6 @@ export function AgentEditBanner({
           {onViewChanges ? (
             <Button
               variant="ghost"
-              size="sm"
               aria-label={labels.viewChangesName(label)}
               disabled={busy}
               onClick={onViewChanges}
@@ -355,7 +354,6 @@ export function AgentEditBanner({
             <Button
               data-slot="agent-edit-banner-approve"
               variant="ghost"
-              size="sm"
               aria-label={labels.approveName(label)}
               loading={approving}
               disabled={undoing}
@@ -367,7 +365,6 @@ export function AgentEditBanner({
           {showUndo ? (
             <Button
               variant="ghost"
-              size="sm"
               aria-label={labels.undoName(label)}
               loading={undoing}
               disabled={approving}
@@ -378,7 +375,7 @@ export function AgentEditBanner({
             </Button>
           ) : null}
           {showOpenVersions ? (
-            <Button variant="ghost" size="sm" onClick={onOpenVersions}>
+            <Button variant="ghost" onClick={onOpenVersions}>
               {labels.openVersions}
             </Button>
           ) : null}

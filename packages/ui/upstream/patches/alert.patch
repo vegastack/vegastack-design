@@ -3,19 +3,22 @@
 # hunks:
 #   COL-27: `AlertAction` is `data-accent="black"`, so a filled button on a status ground is ink in every accent (Black is unchanged).
 #   BRD-12: corners are roles, not sizes — `layout="inline"` (the default) is `rounded-block`; `layout="banner"`
-#     runs edge to edge across the top of a region and is square (the region draws the edge).
+#     runs edge to edge across the top of a region, square, with a 2px leading accent in the family
+#     (`--alert-accent`), and from `@2xl` puts the title and description on one line.
 #   BRD-14 (Regent operator 2026-12-15, polish L1/L22/L28: "alerts … their hover colours are off, spacing
 #     surround is off, or with icons they look off … beautifully design all variants"): no border in any
-#     variant; depth is the tint. Each variant sets `--alert-tint`: the family at 8% (12% in dark), the
+#     variant; depth is the tint, and colour stays quiet (L22): the title and description are the
+#     foreground and muted inks in every variant; the tone shows on the icon, the action labels, the
+#     fill and the banner's accent. Each variant sets `--alert-tint`: the family at 8% (12% in dark), the
 #     foreground at 4% (6% in dark) for `default` and `agent`. Padding is 12/16 (`py-3 px-4`).
 #   API-29 (amended, L28): every non-primary button inside takes the variant's ink (`--alert-ink`), and
 #     the alert sets `--state-hover`/`--state-pressed` to the family at 10%/18%, so a ghost or outline
 #     button's own `state-layer` paints the variant's tint on hover and press, never the neutral grey.
-#     Actions are ghost buttons. `contrast-check.mjs` gates `<family>-text` on the family at 10–30%.
-#   LAY-15 (amended, L28): one anatomy in every form — a four-track grid, icon · text · actions ·
+#     Actions are ghost buttons at the default size, so their 14px label sits on the text's baseline. `contrast-check.mjs` gates `<family>-text` on the family at 10–30%.
+#   LAY-15 (amended, L28): one anatomy in every form — a five-track grid, icon · title · text · actions ·
 #     dismiss, whose spacing lives on the parts so an absent part takes no room. The icon sits on the
 #     first text line (16px on a 20px line) and spans the title and description rows. `AlertAction`
-#     is its own column from `@md` up, centred on the first line (`-mt-1 -mb-1` on a 28px button);
+#     is its own column from `@md` up, centred on the first line (`-mt-1.5 -mb-1.5` on a 32px button);
 #     below `@md` it drops under the text with the first ghost label on the text column (`-ms-2.5`).
 #     `AlertDismiss` (new part, a ghost `icon-sm` Button named "Dismiss") sits in the last column,
 #     centred on the first line, its glyph on the padding edge (`-me-1.5`), in the variant's quieter
@@ -23,7 +26,7 @@
 #   COL-32 (L28): an `agent` variant — the neutral ground with the mark (a face or glyph) in
 #     `presence-text`, the one place the presence hue shows.
 #   COL-12: `success`, `warning` and `info` variants beside upstream's `destructive`, each with the
-#     family's tint and `-text` ink, the description in the same ink (amended 2026-12-15: no border).
+#     family's tint and its `-text` ink on the icon and actions (amended 2026-12-15: no border, quiet text).
 #   A11Y-13: every status variant takes the family's `-text` ink rather than the fill. Upstream's
 #     `text-destructive` on card measures 3.98:1 in light, under the AA floor A11Y-1 enforces.
 #   A11Y-8: status is never colour alone — the docs page requires an icon and a title beside the
@@ -37,10 +40,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/alert.tsx b/alert.tsx
-index babd454..6f0a6ed 100644
+index babd454..be17aa6 100644
 --- a/alert.tsx
 +++ b/alert.tsx
-@@ -1,36 +1,79 @@
+@@ -1,36 +1,82 @@
 -import * as React from "react"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
@@ -54,17 +57,18 @@ index babd454..6f0a6ed 100644
  const alertVariants = cva(
 -  "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-start text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
 +  [
-+    // One anatomy in every form: icon · text · actions · dismiss, four tracks. An empty `auto`
++    // One anatomy in every form: icon · title · text · actions · dismiss, five tracks (a banner puts
++    // the title and the description on one line). An empty `auto`
 +    // track takes no room because the spacing lives on the parts, not in a column gap.
-+    "group/alert @container/alert relative outline-none grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-start px-4 py-3 text-start text-sm",
-+    "bg-(--alert-tint) text-(--alert-ink)",
++    "group/alert @container/alert relative outline-none grid w-full grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-start px-4 py-3 text-start text-sm",
++    "bg-(--alert-tint) text-foreground",
 +    // The icon sits on the first text line (a 16px glyph on a 20px line), never centred on the block.
 +    "*:[svg]:col-start-1 *:[svg]:row-span-2 *:[svg]:me-2.5 *:[svg]:translate-y-0.5 *:[svg]:text-(--alert-icon) *:[svg:not([class*='size-'])]:size-4",
 +    // Every non-primary button inside takes the variant's ink, and its hover and pressed layers
 +    // are the variant's own tint, never the neutral grey.
 +    "[&_[data-slot=button]:not([data-variant=default])]:text-(--alert-ink) [&_[data-slot=button]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
 +    // The dismiss is the quieter ink of the two.
-+    "[&_[data-slot=alert-dismiss]:not([data-variant=default])]:text-(--alert-muted) [&_[data-slot=alert-dismiss]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
++    "[&_[data-slot=alert-dismiss]:not([data-variant=default])]:text-muted-foreground [&_[data-slot=alert-dismiss]:not([data-variant=default])_svg:not([data-icon-tone])]:text-current",
 +    "[--state-hover:var(--alert-hover)] [--state-pressed:var(--alert-pressed)]",
 +  ],
    {
@@ -72,24 +76,26 @@ index babd454..6f0a6ed 100644
        variant: {
 -        default: "bg-card text-card-foreground",
 +        default:
-+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-muted:var(--muted-foreground)] [--alert-icon:var(--muted-foreground)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-icon:var(--muted-foreground)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
          destructive:
 -          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
-+          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-ink:var(--destructive-text)] [--alert-muted:var(--destructive-text)] [--alert-icon:var(--destructive-text)] [--alert-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-ink:var(--destructive-text)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] [--alert-hover:color-mix(in_oklab,var(--destructive)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--destructive)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
 +        success:
-+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-muted:var(--success-text)] [--alert-icon:var(--success-text)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-ink:var(--success-text)] [--alert-icon:var(--success-text)] [--alert-accent:var(--success)] [--alert-hover:color-mix(in_oklab,var(--success)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--success)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
 +        warning:
-+          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-ink:var(--warning-text)] [--alert-muted:var(--warning-text)] [--alert-icon:var(--warning-text)] [--alert-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
-+        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-ink:var(--info-text)] [--alert-muted:var(--info-text)] [--alert-icon:var(--info-text)] [--alert-hover:color-mix(in_oklab,var(--info)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--info)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-ink:var(--warning-text)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] [--alert-hover:color-mix(in_oklab,var(--warning)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--warning)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
++        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-ink:var(--info-text)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] [--alert-hover:color-mix(in_oklab,var(--info)_10%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--info)_18%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
 +        // An agent speaking: the neutral ground, its presence only in the mark (COL-32).
 +        agent:
-+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-muted:var(--muted-foreground)] [--alert-icon:var(--presence-text)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
++          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-ink:var(--foreground)] [--alert-icon:var(--presence-text)] [--alert-accent:var(--presence)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-pressed:color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
 +      },
 +      layout: {
 +        // In the reading flow: a block corner.
 +        inline: "rounded-block",
-+        // Across the top of a region, edge to edge: square; the region draws the edge.
-+        banner: "rounded-none",
++        // Across the top of a region, edge to edge: square, one line where it fits, and a 2px leading
++        // accent in the family so a row of banners scans by tone.
++        banner:
++          "rounded-none before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-(--alert-accent,transparent)",
        },
      },
      defaultVariants: {
@@ -132,13 +138,13 @@ index babd454..6f0a6ed 100644
  }
  
  function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-@@ -38,12 +81,12 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+@@ -38,12 +84,12 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="alert-title"
        className={cn(
 -        "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
 -        className
-+        "col-start-2 font-medium [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
++        "col-start-2 col-end-4 font-medium text-foreground @2xl/alert:group-data-[layout=banner]/alert:col-end-3 @2xl/alert:group-data-[layout=banner]/alert:me-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
 +        className,
        )}
        {...props}
@@ -148,13 +154,13 @@ index babd454..6f0a6ed 100644
  }
  
  function AlertDescription({
-@@ -54,22 +97,54 @@ function AlertDescription({
+@@ -54,22 +100,55 @@ function AlertDescription({
      <div
        data-slot="alert-description"
        className={cn(
 -        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
 -        className
-+        "col-start-2 text-sm text-pretty text-(--alert-muted) group-has-data-[slot=alert-title]/alert:mt-0.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
++        "col-start-2 col-end-4 text-sm text-pretty text-muted-foreground group-has-data-[slot=alert-title]/alert:mt-0.5 @2xl/alert:group-data-[layout=banner]/alert:col-start-3 @2xl/alert:group-data-[layout=banner]/alert:row-start-1 @2xl/alert:group-data-[layout=banner]/alert:mt-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
 +        className,
        )}
        {...props}
@@ -172,9 +178,10 @@ index babd454..6f0a6ed 100644
 +      data-accent="black"
 +      className={cn(
 +        // Narrow: a row under the text, the first ghost label on the text column.
-+        "col-start-2 mt-2 -ms-2.5 flex flex-wrap items-center gap-1",
-+        // Wide: its own column, centred on the first text line (a 28px button on a 20px line).
-+        "@md/alert:col-start-3 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:-mt-1 @md/alert:-mb-1 @md/alert:ms-4 @md/alert:flex-nowrap",
++        "col-start-2 col-end-4 mt-2 -ms-2.5 flex flex-wrap items-center gap-1",
++        // Wide: its own column, centred on the first text line (a 32px button on a 20px line, its
++        // 14px label on the text's baseline).
++        "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:-mt-1.5 @md/alert:-mb-1.5 @md/alert:ms-4 @md/alert:flex-nowrap",
 +        className,
 +      )}
        {...props}
@@ -197,7 +204,7 @@ index babd454..6f0a6ed 100644
 +      aria-label={ariaLabel}
 +      className={cn(
 +        // The corner of the first line: centred on it, the glyph on the padding edge.
-+        "col-start-4 row-start-1 -my-1 ms-2 -me-1.5",
++        "col-start-5 row-start-1 -my-1 ms-2 -me-1.5",
 +        className,
 +      )}
 +      {...props}

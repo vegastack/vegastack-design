@@ -29,9 +29,7 @@ import {
   <AlertTitle>Maintenance on Sunday</AlertTitle>
   <AlertDescription>Sync pauses between 02:00 and 04:00 UTC.</AlertDescription>
   <AlertAction>
-    <Button size="sm" variant="ghost">
-      View details
-    </Button>
+    <Button variant="ghost">View details</Button>
   </AlertAction>
   <AlertDismiss onClick={dismiss} />
 </Alert>;
@@ -49,10 +47,12 @@ import {
 
 One anatomy in all three forms (L28): the icon sits on the first text line, then the title and one
 line of description, the actions as ghost buttons, and the dismiss in the corner of the first line.
-Padding is 12/16 everywhere. No variant draws a border: depth is a low-alpha tint of the family
-under its `-text` ink (BRD-14, A11Y-13), and the neutral and agent variants tint the foreground.
-Inline sits in the reading flow with a block corner; banner runs edge to edge across the top of a
-region and is square; the toast is the same anatomy on the raised surface ([Toast](/docs/components/toast)).
+Padding is 12/16 everywhere. Colour stays quiet (L22): the title and description are always the
+foreground and muted inks; the tone shows only on the icon, the action labels and a faint fill of
+the family (BRD-14: no border), and a banner adds a 2px leading accent so a stack of them scans by
+tone. Inline sits in the reading flow with a block corner; a banner runs edge to edge across the
+top of a region, square, with the title and description on one line where they fit; the toast is
+the same anatomy on the raised surface ([Toast](/docs/components/toast)).
 
 <ComponentPreview name="alertMatrix" file="components/preview/alert.tsx" />
 
@@ -79,8 +79,9 @@ Use `variant="destructive"` for a failure the user has to act on.
 ### Status
 
 Ours: `success`, `warning` and `info` complete the four chromatic families (COL-12). Each paints
-its family at 8% (12% in dark) under the family's `-text` ink. Give every one an icon, so the hue
-is never the only signal.
+a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon and
+action labels; the words stay foreground. Give every one an icon, so the hue is never the only
+signal.
 
 <ComponentPreview name="alertStatus" file="components/preview/alert.tsx" />
 
@@ -94,7 +95,7 @@ only in the mark (COL-32): pass the agent's `AgentFace` at 16px, or a glyph, whi
 
 ### Action
 
-Use `AlertAction` for the alert's actions, as `Button size="sm" variant="ghost"`. A ghost button
+Use `AlertAction` for the alert's actions, as `Button variant="ghost"` (its 14px label sits on the text's baseline). A ghost button
 inside an alert takes the variant's ink, and its hover and pressed layers are the variant's own
 tint, never the neutral grey (API-29). A filled `default` button stays ink (COL-27) for the rare
 alert whose action is the page's next step.
@@ -184,9 +185,10 @@ A ghost `icon-sm` `Button` named "Dismiss" with an ✕; it takes every `Button` 
   caused, and render it when that happens. A `role` you pass yourself still wins.
 - Status is never colour alone (A11Y-8): every variant takes an icon, and the title carries the
   words. The icon is decorative — the sentence is what gets read.
-- Each status variant takes its family's `-text` ink over its own tint (A11Y-13), which clears the
-  AA contrast floor in both themes, at rest and under a button's hover and pressed layers
-  (`contrast-check.mjs` gates the family at 10–30%).
+- The words are the foreground and muted inks on a faint tint; the action labels take the
+  family's `-text` ink (A11Y-13), which clears the AA floor in both themes at rest and under a
+  button's hover and pressed layers (`contrast-check.mjs` gates the family at 10–30%; the sweep
+  checks the rendered pairs).
 - `AlertDismiss` is a real button with an accessible name ("Dismiss"); the host removes the alert
   and moves focus to a sensible place.
 - `AlertAction` holds a real control. Keep it a `Button` so it is reachable by keyboard in the
@@ -207,7 +209,7 @@ Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
 
 - **BRD-14** — no border in any variant; depth is the tint (`--alert-tint`: the family at 8%, 12%
   in dark; the foreground at 4%/6% for `default` and `agent`). Padding is 12/16.
-- **LAY-15** — one anatomy in every form: a four-track grid (icon · text · actions · dismiss) whose
+- **LAY-15** — one anatomy in every form: a five-track grid (icon · title · text · actions · dismiss; a banner puts the title and description on one line) whose
   spacing lives on the parts. The icon sits on the first line; `AlertAction` is its own column
   centred on the first line from `@md` up and drops below the text under it; `AlertDismiss` is a
   new part in the last column. `Alert` takes `layout` (`inline` | `banner`).
@@ -218,11 +220,11 @@ Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
 - **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in
   every accent.
 - **COL-12** — `success`, `warning` and `info` beside upstream's `destructive`, in the same shape.
-- **A11Y-13** — every status variant takes the family's `-text` ink rather than the fill. Upstream's
+- **A11Y-13** — the icon and action labels take the family's `-text` ink rather than the fill. Upstream's
   `text-destructive` on card measures 3.98:1 in light, under the AA floor A11Y-1 enforces.
 - **A11Y-8** — status is never colour alone: every variant takes an icon and a title.
 - **A11Y-3** — `Alert` takes `live?: boolean`. The root is a polite `role="status"` for every
   variant, and takes upstream's assertive `role="alert"` only with `live` on a `destructive` or
   `warning` alert; a caller's own `role` still wins.
-- **BRD-12** — `inline` takes the `block` corner; `banner` is square.
+- **BRD-12** — `inline` takes the `block` corner; `banner` is square, with a 2px leading accent in the family.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.

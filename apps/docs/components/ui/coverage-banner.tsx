@@ -1,4 +1,4 @@
-// @vegastack coverage-banner@0.166.1 sha256-8tTHkN9Wx/yOZ3U3wkQgT35Z6BgmIqN0scpkvdgAfx4=
+// @vegastack coverage-banner@0.166.1 sha256-42cF7lBj1MauroMQLCU0EePcTKI5iLXlZet6gB8wx1A=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -94,7 +94,7 @@ export function CoverageBanner({
       </AlertDescription>
       {action ? (
         <AlertAction>
-          <Button size="sm" variant="ghost" onClick={action.onClick}>
+          <Button variant="ghost" onClick={action.onClick}>
             {action.label}
           </Button>
         </AlertAction>

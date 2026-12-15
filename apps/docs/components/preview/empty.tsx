@@ -356,13 +356,11 @@ export function emptySection(): ReactNode {
           <EmptyHeader>
             <EmptyTitle>Nothing left to confirm</EmptyTitle>
             <EmptyDescription>
-              Every suggestion from this run was handled.
+              Every suggestion from this chat was handled.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="ghost" size="sm">
-              Open the run
-            </Button>
+            <Button variant="ghost">Open the chat</Button>
           </EmptyContent>
         </Empty>
       </section>

@@ -92,7 +92,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.166.1",
-        "integrity": "sha256-86rrbHxt9wptuJPMQ2x8zYKElhDbW1sqAxM71dP9ieo="
+        "integrity": "sha256-CFgty6nwcsiZBQLs4dlF3L2mCSroMTqf4kYIHU/OJIQ="
       }
     },
     {
@@ -20612,7 +20612,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-cLcRUmjUucQc8iOacSHIngrvsQc3/3gAQJJUAO+grPU="
+        "integrity": "sha256-XmJqtbOWPyNebq7LWF5bj7a185qIhwU9Oz23c368EL0="
       }
     },
     {
@@ -21072,7 +21072,7 @@
         "whenToUse": "Saying that a delegate covers a step: on an approval page, under a name in a picker.",
         "whenNotToUse": "A list of delegates (DelegateRow), or a general notice (Alert).",
         "version": "0.166.1",
-        "integrity": "sha256-8tTHkN9Wx/yOZ3U3wkQgT35Z6BgmIqN0scpkvdgAfx4="
+        "integrity": "sha256-42cF7lBj1MauroMQLCU0EePcTKI5iLXlZet6gB8wx1A="
       }
     },
     {
@@ -26127,7 +26127,7 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.167.0",
-        "integrity": "sha256-/TE5BU/orlCaX4VKDMqXryg2ozIQeI/OHfHPPC3Ytas="
+        "integrity": "sha256-LEkhgYn9JEAo1kVlML/vF9XLRzEy6cWnLdc/x1m43G8="
       }
     },
     {

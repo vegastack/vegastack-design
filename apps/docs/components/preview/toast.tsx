@@ -133,7 +133,7 @@ export function toastTypes(): ReactNode {
           onClick={() =>
             typesToast.add({
               type: "agent",
-              title: "Claude drafted 3 follow-ups",
+              title: "Scout drafted 3 follow-ups",
               description: "Review them before they go.",
             })
           }
