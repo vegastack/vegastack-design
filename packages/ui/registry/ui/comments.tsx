@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-jOGW8qfhZImx+IMFLZJiSwpAT6v0YQD7/B0J2naBUHA=
+// @vegastack comments@0.166.1 sha256-jHKbSLy3/zepvUjlubY+5qt/lpFF1oeX0Xfol+ElPpY=
 
 "use client";
 
@@ -537,12 +537,12 @@ export function CommentItem({
           className="flex min-h-6 min-w-0 items-center gap-2"
         >
           <PersonAvatar person={author} className={AVATAR} />
-          {/* The name keeps at least 4rem (about 8 characters), or its own width when shorter, and ends in an ellipsis; when the
-              badge and time don't fit beside it, they wrap to their own line. */}
+          {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
+              don't fit beside it; the name ends in an ellipsis only when it alone is wider than the row. */}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <PersonName
               person={author}
-              className="-my-0.5 flex max-w-full min-w-[min(4rem,max-content)] items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
+              className="-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate"
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
             {question ? (
