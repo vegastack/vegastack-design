@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-WLVDRA1b5Zpbli6OoMkbg4m2q4NU8S5nZ6RPaGQb2WM=
+// @vegastack chat-composer@0.166.1 sha256-zSwQVpHwPPVBVpP3YfeGcJ/HoKa68hZ9tDY+rbSaxhU=
 
 "use client";
 
@@ -1021,7 +1021,7 @@ export function ChatComposerAgent({
           name truncates, never below a few letters, and the whole name stays in the label. */}
       <span
         data-slot="chat-composer-agent-name"
-        className="max-w-40 min-w-12 truncate @max-sm/composer:max-w-24"
+        className="max-w-40 min-w-12 truncate @max-sm/composer:max-w-16"
       >
         {children}
       </span>
