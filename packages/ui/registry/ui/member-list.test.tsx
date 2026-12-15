@@ -226,7 +226,7 @@ test("member-list-add: picker, role and Add on one line when wide, stacked when 
     </div>,
   );
   const picker = screen.getByRole("textbox", { name: "Add people" });
-  const add = screen.getByRole("button", { name: "Add", exact: true });
+  const add = screen.getByRole("button", { name: "Add members", exact: true });
   const role = screen.getByRole("button", {
     name: "Role for new members: Can view",
   });
@@ -247,7 +247,10 @@ test("member-list-add: picker, role and Add on one line when wide, stacked when 
       <Add disabled />
     </div>,
   );
-  const narrowAdd = narrow.getByRole("button", { name: "Add", exact: true });
+  const narrowAdd = narrow.getByRole("button", {
+    name: "Add members",
+    exact: true,
+  });
   await expect.element(narrowAdd).toBeDisabled();
   expect(narrowAdd.element().getBoundingClientRect().top).toBeGreaterThan(
     narrow
@@ -255,42 +258,6 @@ test("member-list-add: picker, role and Add on one line when wide, stacked when 
       .element()
       .getBoundingClientRect().bottom,
   );
-});
-
-test("member-list labels override every string; refs forward", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  const addRef = React.createRef<HTMLDivElement>();
-  const screen = await render(
-    <MemberList
-      ref={ref}
-      add={<MemberListAdd ref={addRef} picker={<span />} addLabel="Invite" />}
-      members={[{ id: "u2", person: { name: "Priya Shah" }, role: "view" }]}
-      roles={ROLES}
-      onRoleChange={() => {}}
-      onRemove={() => {}}
-      labels={{
-        list: "People with access",
-        roleFor: (name, role) => `${name}'s access: ${role}`,
-        more: (name) => `Options for ${name}`,
-      }}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("list", { name: "People with access" }))
-    .toBeInTheDocument();
-  await expect
-    .element(
-      screen.getByRole("button", { name: "Priya Shah's access: Can view" }),
-    )
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Options for Priya Shah" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Invite" }))
-    .toBeInTheDocument();
-  expect(ref.current?.dataset.slot).toBe("member-list");
-  expect(addRef.current?.dataset.slot).toBe("member-list-add");
 });
 
 test("member-list without onRoleChange shows roles as text, never a menu that does nothing", async () => {

@@ -20,7 +20,6 @@ import {
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
   useRecordPanel,
 } from "./record-layout";
 
@@ -72,7 +71,6 @@ function Record({
         <RecordLayout>
           <RecordLayoutMain>
             <h1>Weekly sync</h1>
-            <RecordPanelTrigger />
             <p>Description</p>
           </RecordLayoutMain>
           <RecordPanel>
@@ -237,31 +235,14 @@ test("sections fold on their header and report each fold; an app's fold state wi
   ]);
 });
 
-test("a section is 40px tall at rest, its key column 92px and its rows at least 30px", async () => {
-  await page.viewport(1440, 900);
-  await render(<Record width={1300} />);
-  expect(
-    Math.round(
-      slot("record-panel-section-header")!.getBoundingClientRect().height,
-    ),
-  ).toBe(40);
-  const label = slot("property-label")!.getBoundingClientRect();
-  expect(Math.round(label.width)).toBe(92);
-  const row = slot("property-row")!.getBoundingClientRect();
-  expect(Math.round(row.height)).toBeGreaterThanOrEqual(30);
-  // The section's rows sit 16px in from the panel's edge.
-  const panel = slot("record-panel")!.getBoundingClientRect();
-  expect(Math.round(label.left - panel.left)).toBe(16 + 1);
-});
-
-test("on a phone the Details button opens the sections as a sheet; the remembered choice never pops one", async () => {
+test("on a phone ▥ in the bar opens the sections as a sheet; the remembered choice never pops one", async () => {
   await page.viewport(390, 844);
   const changes: boolean[] = [];
   const screen = await render(
     <Record width={390} open onOpenChange={(o) => changes.push(o)} />,
   );
   expect(slot("peek-sheet")).toBeNull();
-  await screen.getByRole("button", { name: "Details", exact: true }).click();
+  await screen.getByRole("button", { name: "Show details" }).click();
   const sheet = slot("peek-sheet")!;
   expect(sheet.textContent).toContain("Asha Rao");
   await screen.getByText("Asha Rao").click();

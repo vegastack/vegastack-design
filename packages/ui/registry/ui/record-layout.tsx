@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-cwvHuLLmAcz5Bc+c+3zeYFF2Vipart05xJcT1188OJU=
+// @vegastack record-layout@0.166.1 sha256-ZX1tPwH6sBowR668mqq2m9LuDO7EPbDPHFw1CpbNmYg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,8 +6,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 // The side panel is the one client part; it lives in its own file so this one stays server-safe.
 export {
+  PageActions,
+  PageFavoriteToggle,
+  PageShareButton,
+  PageWatchToggle,
+  RECORD_PANEL_DEFAULT_OPEN,
   RecordPanel,
   RecordPanelAction,
+  RecordPanelDetails,
   RecordPanelEmpty,
   RecordPanelItem,
   RecordPanelList,
@@ -15,8 +21,13 @@ export {
   RecordPanelSection,
   RecordPanelToggle,
   RecordPanelTrigger,
+  recordPanelStorageKey,
   useRecordPanel,
+  type PageActionsProps,
+  type PageShareButtonProps,
+  type PageToggleProps,
   type RecordPanelActionProps,
+  type RecordPanelDetailsProps,
   type RecordPanelControls,
   type RecordPanelDock,
   type RecordPanelEmptyProps,
@@ -41,7 +52,7 @@ export {
  *   record width     side panel                                    content
  *   ≥ dockAt         docks beside the main column (open on load)  keeps its width, re-centred
  *   below it         ▥ floats it over the page, edge to edge      stays where it was
- *   < 640px window   a bottom sheet from the "Details" button     full width
+ *   < 640px window   a bottom sheet from ▥ in the page bar          full width
  *
  * `RecordPanelProvider`'s `dockAt` (69rem by default; 74, 75 or 95 for wider pages) is the record
  * width the main column's measure and the panel need side by side.

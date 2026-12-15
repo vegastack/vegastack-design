@@ -392,7 +392,7 @@
       "name": "record-layout",
       "type": "registry:ui",
       "title": "Record Layout",
-      "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone.",
+      "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone — and the page bar's typed actions (members · Share · Watch · ☆ · ⋯ · ▥).",
       "categories": [
         "layout"
       ],
@@ -406,7 +406,9 @@
         "@vegastack/collapsible",
         "@vegastack/kbd",
         "@vegastack/peek",
+        "@vegastack/shell",
         "@vegastack/skeleton",
+        "@vegastack/toggle",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/use-platform"
@@ -427,7 +429,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-cwvHuLLmAcz5Bc+c+3zeYFF2Vipart05xJcT1188OJU="
+        "integrity": "sha256-ZX1tPwH6sBowR668mqq2m9LuDO7EPbDPHFw1CpbNmYg="
       }
     },
     {
@@ -2597,7 +2599,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.166.1",
-        "integrity": "sha256-pQY/JW7USuoqbemMiCMIhFdfRSoCNkDfn5dRqM0OZGw="
+        "integrity": "sha256-biEpu8bPQPo5e2IJ2N9gg8mZoUm4wXxmH+mGeY8+cPg="
       }
     },
     {
@@ -2779,7 +2781,7 @@
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
         "version": "0.165.0",
-        "integrity": "sha256-fEB6up0uUoaxnU4ypgLWKvKFZpFVZPgvQDQvU06kpVo="
+        "integrity": "sha256-ftp+P4q3uwUI39511gA8wmGY065DbByjo+M2iTRAmsM="
       }
     },
     {
@@ -18347,7 +18349,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-5P3KOL+oSbCRIIKzlNV+6QnywsbPxV4cGj8wSzXjwdI="
+        "integrity": "sha256-9iidrdUXSUhadMemi1C7qNyLsiV8i+lcbqRyC1ohSzM="
       }
     },
     {
@@ -18391,7 +18393,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.168.0",
-        "integrity": "sha256-w5eOaifRnSCUlBRuCuflbYYYdJg4jTIWG4QoBqlJXw4="
+        "integrity": "sha256-yu+xMam/yFcQsBsKLfjR2QX1Yuq20R9C4bqWvB5WmXs="
       }
     },
     {
@@ -18420,7 +18422,7 @@
         "whenToUse": "Installed with FileCard; use it for an agent's name on a surface many pages render but whose name card is rarely opened.",
         "whenNotToUse": "An agent's name in a thread, a picker or a list row — that is AgentName, whose card is part of the surface. A name inside a link or button is plain text (NoNameCards).",
         "version": "0.166.1",
-        "integrity": "sha256-WG/OCwQN1LEeCtAUf5J8cpw3MVyszpehWPFc0Tgl84s="
+        "integrity": "sha256-ETu9WA8K63s7ARDZlao02AAlq+m/aKo9pNlI2wu9kXQ="
       }
     },
     {
@@ -18813,7 +18815,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-6AS6yx3P8G56EXj254x0RegHon/kStfXmhiJNP6EPx8="
+        "integrity": "sha256-duqdGRbPu+lHGz2SdFb8qs1cpVz4oWL/N1ltH2yytVk="
       }
     },
     {
@@ -18845,7 +18847,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-AQfC1K8U4orkegEZKHDl45ORumgIASO1OKQUdwAurng="
+        "integrity": "sha256-rhPPCA8mq6FAl87KXLiUULILFGjel3o3R67A9E0NflU="
       }
     },
     {
@@ -22792,7 +22794,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.168.0",
-        "integrity": "sha256-GJvwI1qDq5aHaiWf0ddOlfM+N4BG1Bcpt6uRIzJczpw="
+        "integrity": "sha256-Nh4zDMcmQ3O3DoiD2DkPujLz/lDIhIUkVxp0OOd+AdU="
       }
     },
     {
@@ -22843,7 +22845,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-L7V/Xx9C0ufJO8iWXPrELsrV0xqFMw/2ILYWYZUZSCo="
+        "integrity": "sha256-3uozA2+K+2jWiw5tSZ3sZLSz1zTm3S3aupCttTj1rSA="
       }
     },
     {

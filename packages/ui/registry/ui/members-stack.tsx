@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-5P3KOL+oSbCRIIKzlNV+6QnywsbPxV4cGj8wSzXjwdI=
+// @vegastack members-stack@0.168.0 sha256-9iidrdUXSUhadMemi1C7qNyLsiV8i+lcbqRyC1ohSzM=
 
 "use client";
 
@@ -35,8 +35,11 @@ import {
  *   muted fill), overlapped the same way and never larger than a face. "+N" caps at "99+".
  * - Order: people active now first (a green dot on the face), then the order given (most recent
  *   editors first, then by name). You are never the first face unless you are alone.
- * - The combinations: only you → a lock and "Only you"; a whole space or workspace → its tile and
- *   "Everyone in <name>"; a team → its tile and "<name> · <count>"; nobody → nothing.
+ * - The combinations (M3), derived from the props unless `audience` names one: the whole space or
+ *   workspace can open it (`everyone`) → its tile and "Everyone in <name>", whoever the members
+ *   are; only the viewer → a lock and "Only you"; you and one other → both faces; 2–3 → all faces;
+ *   4+ → three faces and "+N"; a team (`audience="team"`) → its tile and "<name> · <count>";
+ *   nobody → nothing.
  * - Hover names them (up to ten, then "and N more"); a click opens the one members popover, which
  *   lists everyone and ends in the host's `footer` (Manage access, Manage members).
  *
@@ -104,10 +107,22 @@ export interface MembersStackProps {
    * @default people.length
    */
   total?: number;
-  /** Who the stack stands for. @default "people" */
+  /**
+   * Who the stack stands for. Omit it and the stack derives it (M3): `everyone` when `everyone` is
+   * set, `only-you` when the only person is the viewer, else `people`.
+   * @default derived
+   */
   audience?: MembersStackAudience;
   /** The space, workspace or team for `everyone` and `team`, drawn as its tile. @default undefined */
   group?: Person;
+  /**
+   * The space or workspace whose every member can open it (an Open project, a workspace-wide
+   * space): the stack is its tile and "Everyone in <name>" — never "Only you", however few explicit
+   * members there are — and the popover still lists `people`. Sets `group` and the `everyone`
+   * audience in one prop.
+   * @default undefined
+   */
+  everyone?: Person | null;
   /** The stack's accessible name and the popover list's title. @default "Members" (`viewers`: "Viewers") */
   label?: string;
   /**
@@ -151,6 +166,21 @@ export function orderMembers<T extends MembersStackPerson>(
   return ordered;
 }
 
+/**
+ * The M3 audience a stack's props describe: a workspace-wide place is `everyone`; a list holding
+ * only the viewer is `only-you`; anything else shows its faces.
+ */
+export function deriveAudience(
+  people: readonly MembersStackPerson[],
+  total: number | undefined,
+  everyone?: Person | null,
+): MembersStackAudience {
+  if (everyone) return "everyone";
+  if (people.length === 1 && people[0]!.you && (total ?? 1) <= 1)
+    return "only-you";
+  return "people";
+}
+
 /** The hover text: up to ten names, then "and N more". */
 function namesLine(people: readonly Person[], total: number): string {
   const names = people.slice(0, MAX_NAMES).map(personAccessibleName);
@@ -170,7 +200,9 @@ function defaultCount(total: number): string {
  * @example
  * <MembersStack audience="only-you" />
  * @example
- * <MembersStack audience="everyone" group={{ name: "General", kind: "workspace", hue: "blue" }} />
+ * <MembersStack everyone={{ name: "Acme", kind: "workspace", hue: "blue" }} people={members} />
+ * @example
+ * <MembersStack people={[{ name: "Manoj Kumar", you: true }]} /> // a lock and "Only you"
  * @example
  * <MembersStack people={members} total={23} count />
  * @example
@@ -179,8 +211,9 @@ function defaultCount(total: number): string {
 export function MembersStack({
   people = [],
   total,
-  audience: audienceProp = "people",
-  group,
+  audience: audienceProp,
+  group: groupProp,
+  everyone,
   label: labelProp,
   count: countProp = false,
   footer,
@@ -189,7 +222,10 @@ export function MembersStack({
   className,
 }: MembersStackProps) {
   const viewers = variant === "viewers";
-  const audience = viewers ? "people" : audienceProp;
+  const group = groupProp ?? everyone ?? undefined;
+  const audience: MembersStackAudience = viewers
+    ? "people"
+    : (audienceProp ?? deriveAudience(people, total, everyone));
   const count = viewers ? false : countProp;
   const label = labelProp ?? (viewers ? "Viewers" : "Members");
   const all = Math.max(total ?? people.length, people.length);
