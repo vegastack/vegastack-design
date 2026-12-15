@@ -2261,7 +2261,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-krOjOsQctu0KmHk4R+sDoDsQczrcDKP2+oDwTpqjPyg="
+        "integrity": "sha256-7GO5Fumuzed/TXncsToL8YuOoht5ehj96blmpLrs3fA="
       }
     },
     {
@@ -18886,7 +18886,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-ql9oKv0JD+anuMX4HR1apumpBfHPbMt3fYYCWrN7szA="
+        "integrity": "sha256-wG5ej21D7qOG6ABjynrtAeAd6dezGWZ9pIzqnfhky9M="
       }
     },
     {
@@ -18979,7 +18979,7 @@
         "whenToUse": "A form value from 2–5 mutually-exclusive choices, all visible at once.",
         "whenNotToUse": "An immediate view or scope switch over the same content (ToggleGroup), many options (Select), or non-exclusive multi-select (Checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-fsMvVo/6LBMC0i111Ic/O3Q0umBp9iEwuMaRdi22ncE="
+        "integrity": "sha256-+8RijMTArCw6X7Z8TzQhePbqEpphIaFDV7gBsxJzymo="
       }
     },
     {
@@ -19058,7 +19058,7 @@
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.173.0",
-        "integrity": "sha256-3ksdqtoC8AV6CHmsK4Wu+447NDlRSKaRFilD1RHY378="
+        "integrity": "sha256-5rNdiLOWwW+qNYP67pDraTjb5B62iAYqbX5Ewx2ykLE="
       }
     },
     {
@@ -22379,7 +22379,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-4kzgRCa7YCMtfKEf6aS52u/zOxMcIl4hKZNTADoTn/w="
+        "integrity": "sha256-bvv4sVL4qygjmOlGFoPGK/aPXnKvfS1pHsp2QKD8hx8="
       }
     },
     {
@@ -23248,7 +23248,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.168.0",
-        "integrity": "sha256-/g64tVc15vGb6vfyBtxbgJkgTIBTSRkgXztJPjCSF5I="
+        "integrity": "sha256-iHblmnFJRsAVnOdeDxslmw3AmWHGl7guLxT5ar5kVlY="
       }
     },
     {

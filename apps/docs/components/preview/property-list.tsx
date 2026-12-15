@@ -15,7 +15,6 @@ import {
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/property-list` (dogfoods the registry) → auto-scanned.
 import {
-  PropertyEmpty,
   PropertySection,
   PropertyLabel,
   PropertyList,
@@ -151,12 +150,6 @@ export function propertyListInline(): ReactNode {
               <DateTime date={CREATED} variant="datetime" />
             </PropertyValue>
           </PropertyRow>
-          <PropertyRow>
-            <PropertyLabel icon={<Globe />}>Region</PropertyLabel>
-            <PropertyValue>
-              <PropertyEmpty />
-            </PropertyValue>
-          </PropertyRow>
         </PropertyList>
         <PropertySection title="Linked to">
           <RecordChip
@@ -238,7 +231,7 @@ function PanelText({
 export function propertyListPanel(): ReactNode {
   return (
     <Wrapper>
-      <div className="w-80 rounded-card border border-border p-4">
+      <div className="w-full max-w-80">
         <PropertyList variant="panel" aria-label="Contact details">
           <PropertyRow>
             <PropertyLabel>Email address</PropertyLabel>

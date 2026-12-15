@@ -701,7 +701,7 @@ export function questionnaireValidation(): ReactNode {
                 </QuestionnaireDescription>
                 {/* On the title's first line, and only there: the description below takes the
                     full width. */}
-                <CardAction className="row-span-1 self-baseline">
+                <CardAction className="row-span-1 self-baseline ps-4">
                   <ValidationProgress />
                 </CardAction>
               </CardHeader>
@@ -738,7 +738,7 @@ export function questionnaireValidation(): ReactNode {
                 </QuestionnaireDescription>
                 {/* On the title's first line, and only there: the description below takes the
                     full width. */}
-                <CardAction className="row-span-1 self-baseline">
+                <CardAction className="row-span-1 self-baseline ps-4">
                   <ValidationProgress />
                 </CardAction>
               </CardHeader>
@@ -1477,7 +1477,7 @@ export function questionnaireCard(): ReactNode {
                 </QuestionnaireDescription>
                 {/* On the title's first line, and only there: the description below takes the
                     full width. */}
-                <CardAction className="row-span-1 self-baseline">
+                <CardAction className="row-span-1 self-baseline ps-4">
                   <QuestionnaireProgress />
                 </CardAction>
               </CardHeader>
@@ -1517,7 +1517,7 @@ export function questionnaireCard(): ReactNode {
                 </QuestionnaireDescription>
                 {/* On the title's first line, and only there: the description below takes the
                     full width. */}
-                <CardAction className="row-span-1 self-baseline">
+                <CardAction className="row-span-1 self-baseline ps-4">
                   <QuestionnaireProgress />
                 </CardAction>
               </CardHeader>

@@ -1,4 +1,4 @@
-// @vegastack member-list@0.168.0 sha256-/g64tVc15vGb6vfyBtxbgJkgTIBTSRkgXztJPjCSF5I=
+// @vegastack member-list@0.168.0 sha256-iHblmnFJRsAVnOdeDxslmw3AmWHGl7guLxT5ar5kVlY=
 
 "use client";
 
@@ -250,15 +250,22 @@ export function MemberList({
                 data-slot="member-list-name"
                 className="flex min-w-0 flex-1 flex-col"
               >
-                <span className="truncate text-sm">
-                  <PersonName person={member.person} />
+                {/* The name gives way first: "(you)" and the tag stay whole. */}
+                <span className="flex min-w-0 items-baseline gap-1 text-sm whitespace-nowrap">
+                  {/* The name's card trigger is a button, so the ellipsis is drawn on it. */}
+                  <span className="flex min-w-0 [&_[data-slot=name-card-trigger]]:truncate [&>[data-slot=person-name]]:flex [&>[data-slot=person-name]]:truncate">
+                    <PersonName person={member.person} />
+                  </span>
                   {member.you ? (
-                    <span className="text-muted-foreground"> {labels.you}</span>
+                    <span className="shrink-0 text-muted-foreground">
+                      {" "}
+                      {labels.you}
+                    </span>
                   ) : null}
                   {member.tag != null ? (
                     <span
                       data-slot="member-list-tag"
-                      className="text-xs text-muted-foreground"
+                      className="shrink-0 text-xs text-muted-foreground"
                     >
                       {" · "}
                       {member.tag}

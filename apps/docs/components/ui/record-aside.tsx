@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.166.1 sha256-ql9oKv0JD+anuMX4HR1apumpBfHPbMt3fYYCWrN7szA=
+// @vegastack record-aside@0.166.1 sha256-wG5ej21D7qOG6ABjynrtAeAd6dezGWZ9pIzqnfhky9M=
 
 "use client";
 
@@ -83,8 +83,8 @@ export interface RecordAsideSectionProps extends Omit<
   /** The header's trailing control: a `RecordAsideAction`, or a small `Button`. @default undefined */
   action?: React.ReactNode;
   /**
-   * The title folds the section open and shut (a chevron after the count). A collapsible section
-   * whose `count` is 0 shows its header alone — nothing to open — and keeps its `action`.
+   * The title folds the section open and shut (a chevron after the count). Any section whose
+   * `count` is 0 is its header alone, as one quiet line — nothing to open — and keeps its `action`.
    * @default false
    */
   collapsible?: boolean;
@@ -109,7 +109,8 @@ export interface RecordAsideSectionProps extends Omit<
 /**
  * `RecordAsideSection` — a titled block inside a `RecordAsideCard` or a peek body: its title with a
  * muted `count` and an `action` at the end. `collapsible` turns the title into a disclosure that
- * folds the section; a collapsible section with nothing in it (`count` 0) is the header alone.
+ * folds the section; a section with nothing in it (`count` 0) is one quiet line: its muted title
+ * and its action, no "0" and no empty-state line under it (R4).
  *
  * @example
  * <RecordAsideSection title="Action items" count={3} action={<Button size="xs">Create 3 tasks</Button>}>
@@ -143,8 +144,11 @@ export function RecordAsideSection({
 }: RecordAsideSectionProps) {
   const id = React.useId();
   const Heading = headingLevel;
+  // R4: a section with nothing in it (`count` 0) is one quiet line — its title, muted, and its
+  // action — never a heading over an empty line or a "0".
+  const empty = count === 0;
   const counted =
-    count !== undefined ? (
+    count !== undefined && !empty ? (
       <>
         {/* A real space, so the accessible name reads "Tasks 3", not "Tasks3". */}{" "}
         <span className="ms-1 text-muted-foreground tabular-nums">{count}</span>
@@ -222,13 +226,19 @@ export function RecordAsideSection({
       {...props}
     >
       {header(
-        <Heading id={id} className="min-w-0 text-sm font-medium">
+        <Heading
+          id={id}
+          className={cn(
+            "min-w-0 text-sm font-medium",
+            empty && "font-normal text-muted-foreground",
+          )}
+        >
           {title}
           {counted}
         </Heading>,
       )}
       {notice}
-      {collapsible ? null : children}
+      {collapsible || empty ? null : children}
     </section>
   );
 }

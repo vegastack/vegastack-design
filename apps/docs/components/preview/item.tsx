@@ -665,10 +665,12 @@ export function itemLinkRowsInGroup(): ReactNode {
                 <ItemTitle>{meeting.title}</ItemTitle>
                 <ItemDescription>{meeting.kind}</ItemDescription>
               </ItemContent>
-              <RelativeTime
-                date={meeting.at}
-                className="text-xs text-muted-foreground"
-              />
+              <ItemActions>
+                <RelativeTime
+                  date={meeting.at}
+                  className="text-xs text-muted-foreground"
+                />
+              </ItemActions>
             </Item>
           ))}
         </ItemGroup>

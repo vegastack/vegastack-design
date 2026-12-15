@@ -29,7 +29,6 @@ import {
 import {
   ActionList,
   ActionListChips,
-  ActionListEmpty,
   ActionListItem,
   ActionListSkeleton,
   PropertyClamp,
@@ -217,12 +216,13 @@ export function recordAsideEmpty(): ReactNode {
     <Wrapper>
       <div className="w-80">
         <RecordAsideCard>
-          <RecordAsideSection title="Tasks from this meeting" count={0}>
-            <ActionListEmpty>No tasks yet</ActionListEmpty>
-          </RecordAsideSection>
-          <RecordAsideSection title="Action items" count={0}>
-            <ActionListEmpty>No suggestions</ActionListEmpty>
-          </RecordAsideSection>
+          {/* Nothing in a section: one quiet line, its title and its action (R4). */}
+          <RecordAsideSection
+            title="Tasks from this meeting"
+            count={0}
+            action={<RecordAsideAction label="Add task" icon={<Plus />} />}
+          />
+          <RecordAsideSection title="Action items" count={0} />
         </RecordAsideCard>
       </div>
     </Wrapper>

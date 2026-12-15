@@ -1,4 +1,4 @@
-// @vegastack record-files@0.173.0 sha256-3ksdqtoC8AV6CHmsK4Wu+447NDlRSKaRFilD1RHY378=
+// @vegastack record-files@0.173.0 sha256-5rNdiLOWwW+qNYP67pDraTjb5B62iAYqbX5Ewx2ykLE=
 
 "use client";
 
@@ -543,7 +543,8 @@ export function RecordFiles({
             <AttachmentPreview>
               <ul
                 data-slot="record-files-list"
-                className="flex min-w-0 flex-col"
+                // Two-line rows need air between them (C29).
+                className="flex min-w-0 flex-col gap-1"
               >
                 {shown.map((file) => card(file, "row"))}
               </ul>
