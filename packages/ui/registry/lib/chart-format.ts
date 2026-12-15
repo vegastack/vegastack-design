@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.157.2 sha256-XUmna1EEjsmKNKuvUc5NqTdYnoE8Rj8ErzCpJmfd1S0=
+// @vegastack chart-format@0.157.2 sha256-Ejd9W+2dhx31bq6DbhTV/OxQ7M4MTgbV1YjXlAmW1p0=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -304,7 +304,7 @@ export interface ChartChange {
   tone: "positive" | "negative" | "neutral";
   /** Which way is better for the measure, as `KpiCard`'s `goodDirection` reads it. */
   better: "up" | "down";
-  /** "↑ 9", "↓ $1.20", "↑ 0.31 GB", "–" (no change), or "" when there is nothing to compare. */
+  /** "↑ 9", "↓ $1.20", "↑ 0.31 GB", "No change", or "" when there is nothing to compare. */
   text: string;
 }
 
@@ -326,15 +326,27 @@ export function chartChange(
   )
     return { direction: "flat", tone: "neutral", better, text: "" };
   const diff = current - previous;
-  if (diff === 0)
-    return { direction: "flat", tone: "neutral", better, text: "–" };
+  const none: ChartChange = {
+    direction: "flat",
+    tone: "neutral",
+    better,
+    text: "No change",
+  };
+  if (diff === 0) return none;
   const direction = diff > 0 ? "up" : "down";
-  // A percentage's change is in points; anything else in the values' own unit.
-  // A percentage's change is in points, from the exact decimals written, rounded once.
+  // A percentage's change is in points, from the exact decimals written, rounded once; anything
+  // else in the values' own unit.
   const amount =
     format === "percent"
       ? `${formatNumber(pointsBetween(current, previous))} pts`
       : formatChartValue(Math.abs(diff), format);
+  // Below the display precision is no change: the two figures read the same, or the amount reads
+  // as a bound ("< $0.01") or as zero ("0", "0 B", "0 pts"). Never an arrow and a tone for it.
+  if (
+    formatChartValue(current, format) === formatChartValue(previous, format) ||
+    /^(?:[<>]|0(?![.,\d]))/.test(amount)
+  )
+    return none;
   return {
     direction,
     tone: direction === better ? "positive" : "negative",

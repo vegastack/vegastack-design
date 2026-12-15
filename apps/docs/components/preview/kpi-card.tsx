@@ -325,17 +325,18 @@ export function kpiCardDashboard(): ReactNode {
 }
 
 /**
- * The Storage row as Settings › Analytics draws it with a small workspace's data: six tiles, a
- * label that runs long, a sub-cent monthly cost and its change, and an estimated, overnight count.
- * Each tile keeps one line per row line; six tiles too wide for one row take two rows of three.
+ * The Storage row as Settings › Analytics draws it with a small workspace's data: six tiles, each
+ * in its metric's hue (the sparkline's line where there is one, else a swatch), a label that runs
+ * long, a sub-cent monthly cost whose change is below a cent, and one estimate and one count time
+ * said once for the row. The Database tile was counted at another time, so it says its own.
  */
 export function kpiCardStorageRow(): ReactNode {
-  // 100 micro-USD a month, up from 0: a real, sub-cent charge.
+  // 100 micro-USD a month, up from 0: a real, sub-cent charge, and a change below a cent.
   const cost = formatUsd(100);
   const change = chartChange(100, 0, "usd", "down");
   return (
     <Wrapper className="block bg-background p-4">
-      <KpiGrid className="w-full">
+      <KpiGrid className="w-full" note="Estimated · as of 7:00 AM">
         <KpiCard
           label="Files and recordings"
           metric="storage-total"
@@ -348,12 +349,11 @@ export function kpiCardStorageRow(): ReactNode {
             direction: "up",
             goodDirection: "none",
           }}
-          basis="estimated"
-          asOf="7:00 AM"
           spark={[8.1, 8.4, 9.2, 9.9, 10.6, 11.8, 12.4]}
         />
         <KpiCard
           label="Database"
+          metric="storage-database"
           value="3.1"
           unit="MB"
           hint="The workspace’s share of the database, estimated from the size of its rows."
@@ -362,32 +362,28 @@ export function kpiCardStorageRow(): ReactNode {
             vs: "vs previous",
             direction: "flat",
           }}
-          basis="estimated"
-          asOf="7:00 AM"
+          asOf="2:00 AM"
         />
         <KpiCard
           label="Growth"
+          metric="storage-growth"
           value="310"
           unit="KB a day"
           hint="How much files and recordings grew each day on average over the range."
-          basis="estimated"
-          asOf="7:00 AM"
         />
         <KpiCard
           label="In Trash"
+          series={8}
           value="0"
           unit="B"
           hint="Deleted items’ files and recordings in shared spaces, removed for good after 30 days."
-          basis="estimated"
-          asOf="7:00 AM"
         />
         <KpiCard
           label="Pending uploads"
+          metric="storage-pending"
           value="0"
           unit="B"
           hint="Uploads still in progress in shared spaces and outside any space."
-          basis="estimated"
-          asOf="7:00 AM"
         />
         <KpiCard
           label="Storage cost"
@@ -401,8 +397,6 @@ export function kpiCardStorageRow(): ReactNode {
             direction: change.direction,
             goodDirection: "down",
           }}
-          basis="estimated"
-          asOf="7:00 AM"
         />
       </KpiGrid>
     </Wrapper>

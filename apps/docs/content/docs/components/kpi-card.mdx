@@ -86,14 +86,21 @@ Tiles in one row tell one story, so they share one set of rules:
   (people, tasks done), `"down"` (failures, cost, latency) or `"none"` (storage, a count with no
   better way). A move the right way is green, the wrong way red, and `"none"` or no change
   (`direction: "flat"`) is always neutral: "No change" is never red.
-- **Each metric in its own hue (R8).** Give every analytics tile a `metric` key: a swatch before the
-  label and the sparkline take that metric's identity hue (`metricTone`), the same as its charts
-  and its tiles on every other page. The hue says _which metric_, never good or bad: the delta's
-  `goodDirection` alone carries that, and a status `tone` still wins for the sparkline. A tile with
-  no `metric` keeps the one neutral ink (`chart-single`).
-- **One freshness rule.** The page states when its numbers were counted, once. A tile states
-  `asOf` only when its own number is a snapshot taken at another time (storage counted overnight),
-  always on its last line, after the basis badge.
+- **Each metric in its own hue, once per tile (R8).** Give every analytics tile a `metric` key; its
+  identity hue (`metricTone`) is the same as its charts and its tiles on every other page. Every
+  tile carries it, every time, in one place: a tile with a sparkline draws the line and its soft
+  fill in it and has no swatch; a tile without one shows an 8px squircle swatch before the label,
+  on its baseline. Never both, and text stays ink. A tile with no `metric` or `series` takes the
+  palette by its place in the `KpiGrid` (the calm order 1, 2, 7, 3, 8, 4). The hue says _which
+  metric_, never good or bad: the delta's `goodDirection` alone carries that, and a status `tone`
+  wins for the sparkline (the swatch then names the metric).
+- **One freshness rule.** The page states when its numbers were counted, once. When every tile in a
+  grid shares a basis or a count time, the grid says it once with `note` ("Estimated · as of
+  7:00 AM", a muted line above the tiles) and the tiles leave out `basis` and `asOf`. A tile states
+  its own only where it differs, always on its last line, after the basis badge.
+- **No change below the display precision.** A change too small to show ("↑ < $0.01", "↑ 0 B")
+  reads "No change", neutral, with no arrow: `chartChange` returns it so, and `KpiCard` treats a
+  delta whose amount reads as a bound or as zero the same way.
 - **Ranges agree.** A tile counts the page's filter range. A tile that counts another range states
   it with `range` ("Last 7 days"), beside its label.
 - Tiles are borderless tonal surfaces (`data-surface`), and Estimated is a squircle tag.
@@ -105,9 +112,10 @@ Tiles in one row tell one story, so they share one set of rules:
 
 ### A long row
 
-Six tiles too wide for one row take two rows of three, never a row of six cramped tiles. Here
-a label that runs long, a sub-cent cost with its unit and change, and an estimated overnight
-count each keep to one line.
+Six tiles too wide for one row take two rows of three, never a row of six cramped tiles. Each
+tile keeps to one line per row line, carries its metric's hue once, and the estimate and count
+time the row shares sit once in the grid's `note`; the Database tile, counted at another time,
+says its own. The cost's change is under a cent, so it reads "No change".
 
 <ComponentPreview
   name="kpiCardStorageRow"

@@ -32276,7 +32276,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["kpi-grid", "kpi-grid-frame"]
+              "values": ["kpi-grid", "kpi-grid-frame", "kpi-grid-note"]
             }
           ],
           "cssVariables": []
