@@ -2261,7 +2261,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-7GO5Fumuzed/TXncsToL8YuOoht5ehj96blmpLrs3fA="
+        "integrity": "sha256-Y7Ej0LQaioiGjcqIzasJBfpfwQz51N+OOK6hwmjgDbA="
       }
     },
     {
