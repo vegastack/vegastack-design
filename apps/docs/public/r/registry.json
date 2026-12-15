@@ -1243,7 +1243,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-GftRc9gJjKPnDlb7DPEy8F/78NP/vgU/c7N1mr9L05w="
+        "integrity": "sha256-ctcCqkC3Jn9RKZCDva/ig6At3y3sUSRtADGhGA/TJzU="
       }
     },
     {
