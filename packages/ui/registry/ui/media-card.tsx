@@ -1,4 +1,4 @@
-// @vegastack media-card@0.166.1 sha256-7GO5Fumuzed/TXncsToL8YuOoht5ehj96blmpLrs3fA=
+// @vegastack media-card@0.166.1 sha256-Y7Ej0LQaioiGjcqIzasJBfpfwQz51N+OOK6hwmjgDbA=
 
 "use client";
 
@@ -220,20 +220,17 @@ export function MediaCard({
       )}
     />
   ) : null;
+  // One muted line, "·" between its parts ("8 products · 3 sub-families · 2h ago"). It wraps at a
+  // word, never cutting a phrase, and a meta longer than two lines ends in an ellipsis.
   const metaLine =
     meta != null || timestamp != null ? (
       <div
         data-slot="media-card-meta"
-        // A narrow card wraps the line at a word, never cutting a phrase: the time moves under
-        // the meta, and a meta longer than two lines ends in an ellipsis.
-        className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+        className="line-clamp-2 min-w-0 text-xs text-muted-foreground tabular-nums"
       >
-        {meta != null ? (
-          <span className="line-clamp-2 min-w-0 tabular-nums">{meta}</span>
-        ) : null}
-        {timestamp != null ? (
-          <span className="shrink-0">{timestamp}</span>
-        ) : null}
+        {meta}
+        {meta != null && timestamp != null ? " · " : null}
+        {timestamp}
       </div>
     ) : null;
   return (
@@ -282,18 +279,23 @@ export function MediaCard({
         )}
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {titleLine}
+          {/* The ⋯ shares the title's line only: the meta line below keeps the card's full width. */}
+          <div className="flex min-w-0 items-start">
+            <div className="min-w-0 flex-1">{titleLine}</div>
+            {actions != null ? (
+              <div
+                data-slot="media-card-actions"
+                // Centred on the title's first line. On a fine pointer it takes no width until it
+                // shows (hover, keyboard focus, its menu open), so the title keeps the line at rest;
+                // on touch it is always there.
+                className="relative z-10 -my-1.5 w-0 shrink-0 overflow-hidden opacity-0 transition-opacity group-hover/media-card:ms-2 group-hover/media-card:w-auto group-hover/media-card:opacity-100 focus-within:ms-2 focus-within:w-auto focus-within:opacity-100 has-data-popup-open:ms-2 has-data-popup-open:w-auto has-data-popup-open:opacity-100 pointer-coarse:ms-2 pointer-coarse:w-auto pointer-coarse:opacity-100"
+              >
+                {actions}
+              </div>
+            ) : null}
+          </div>
           {metaLine}
         </div>
-        {actions != null ? (
-          <div
-            data-slot="media-card-actions"
-            // Top-aligned: the ⋯ centres on the title's first line, never on the whole text block.
-            className="relative z-10 -mt-1.5 shrink-0 self-start opacity-0 transition-opacity group-hover/media-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
-          >
-            {actions}
-          </div>
-        ) : null}
       </div>
     </div>
   );
