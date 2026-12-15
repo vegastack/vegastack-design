@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-ZNX3sSg9CJtJQJbBI+Coqx6BE/pTrZnIdQ+xP8sq7cw=
+// @vegastack record-layout@0.166.1 sha256-Sc69PhRMlIOqkNMoPdgEgKDa31URYDS34JgnZwYll7s=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // The side panel is the one client part; it lives in its own file so this one stays server-safe.
 export {
   PageActions,
+  PageCopyLinkButton,
   PageFavoriteToggle,
   PageShareButton,
   PageWatchToggle,
@@ -23,6 +24,7 @@ export {
   recordPanelStorageKey,
   useRecordPanel,
   type PageActionsProps,
+  type PageCopyLinkButtonProps,
   type PageShareButtonProps,
   type PageToggleProps,
   type RecordPanelActionProps,

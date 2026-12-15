@@ -2212,6 +2212,17 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   looking at that agent (MOT-15). On the Pebble each busy state has its own cue: a thought cloud
   (thinking), a turning gear (working), a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
   `AgentStateRing` hands its state to the face instead of ringing it.
+- **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line, every
+  line of text (title, description, meta) starts in one text column beside it, and trailing parts
+  (chevron, count, actions) align to the first line too: `Item`, `DataList` (`leading`), `NavTree`.
+  A list folded to one column drops its column header and row hairlines. A label is never cut short
+  in a nav column; it wraps to a second line. A separator renders only between two present groups
+  (the page bar's divider before ▥ is drawn by `:has()`, never a fixed element). "Share" always
+  opens the Share dialog; a page with only a link uses `PageCopyLinkButton` ("Copy link"). A change
+  is coloured by the metric's `goodDirection` (`deltaTone`), never by its direction alone: no change
+  is neutral. A row of tiles shares one sparkline hue, one `asOf` rule and states any `range` that
+  differs from the filter. An ordered status group fills each pie by place
+  (`statusFillFraction`: `(i + 1) / n`, the last `1 − 1/(2n)`).
 - **Layout** (LAY-9…LAY-16) — container queries first, then viewport breakpoints, then
   `useMediaQuery` last, and a JS branch must declare its `serverFallback`; safe-area insets on
   edge-pinned surfaces, `dvh` over `vh`; truncation is `min-w-0` on the flex child with `truncate`

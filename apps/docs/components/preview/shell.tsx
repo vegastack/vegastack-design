@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Bell, Lock, MoreHorizontal, Star } from "lucide-react";
+import { Bell, Lock, MoreHorizontal, PanelRight, Star } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import Shell01Page from "../../../../packages/ui/registry/blocks/shell-01/page";
 // Copied INTO apps/docs via `shadcn add @vegastack/shell` (dogfoods the registry) → auto-scanned.
@@ -13,6 +13,7 @@ import {
   ShellTopBarLabel,
   ShellTopBarMore,
   ShellTopBarMembers,
+  ShellTopBarPanel,
   ShellTopBarShare,
   ShellTopBarTitle,
   ShellTopBarWatch,
@@ -98,6 +99,50 @@ export function shellTopBar(): ReactNode {
       <div className="max-w-sm">
         <Bar />
       </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * The divider before ▥ is drawn only between two present groups: Share and ▥ (top), Share alone
+ * with an empty panel slot (no divider), and ▥ alone (no divider).
+ */
+export function shellTopBarDivider(): ReactNode {
+  const share = (
+    <ShellTopBarShare>
+      <Button variant="ghost" size="sm">
+        <Lock />
+        <ShellTopBarLabel>Share</ShellTopBarLabel>
+      </Button>
+    </ShellTopBarShare>
+  );
+  const panel = (
+    <ShellTopBarPanel>
+      <Button variant="ghost" size="icon-sm" aria-label="Show details">
+        <PanelRight />
+      </Button>
+    </ShellTopBarPanel>
+  );
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle>Share and ▥</ShellTopBarTitle>
+        {share}
+        {panel}
+      </ShellTopBar>
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle>Share, an empty panel slot</ShellTopBarTitle>
+        {share}
+        <ShellTopBarPanel>
+          <div className="flex items-center">
+            <span />
+          </div>
+        </ShellTopBarPanel>
+      </ShellTopBar>
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle>▥ alone</ShellTopBarTitle>
+        {panel}
+      </ShellTopBar>
     </Wrapper>
   );
 }

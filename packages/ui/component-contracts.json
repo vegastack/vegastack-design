@@ -17924,6 +17924,8 @@
                 "data-list-grid-skeleton-card",
                 "data-list-head",
                 "data-list-hidden-hint",
+                "data-list-leading",
+                "data-list-media-cell",
                 "data-list-merged",
                 "data-list-more",
                 "data-list-root",
@@ -28912,7 +28914,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/change-line",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/stat"],
       "npmDependencies": ["@vegastack/design@^0.41.0"],
       "coverage": {
         "source": "required",
@@ -32283,6 +32285,7 @@
                 "kpi-card-meta",
                 "kpi-card-note",
                 "kpi-card-notice",
+                "kpi-card-range",
                 "kpi-card-unit"
               ]
             },
@@ -45585,6 +45588,24 @@
             "status": "not-applicable",
             "rationale": "A plain function; renders nothing."
           }
+        },
+        {
+          "name": "PageCopyLinkButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageCopyLinkButtonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -45654,7 +45675,8 @@
         "@vegastack/use-media-query",
         "@vegastack/use-platform",
         "@vegastack/shell",
-        "@vegastack/toggle"
+        "@vegastack/toggle",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.41.0",
@@ -45793,6 +45815,19 @@
             {
               "name": "data-slot",
               "values": ["page-share-button"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PageCopyLinkButton": {
+          "attributes": [
+            {
+              "name": "data-copied",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["page-copy-link"]
             }
           ],
           "cssVariables": []
@@ -53390,6 +53425,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "deltaTone",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/stat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatDeltaTone",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/stat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatGoodDirection",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/stat.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -53525,6 +53587,10 @@
             {
               "name": "data-slot",
               "values": ["stat-delta"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -53758,6 +53824,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "statusFillFraction",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/status-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -53831,9 +53906,13 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
+      "invariants": [
+        "An ordered status fills its pie by its place: status i of n fills (i + 1) / n, the last stops short of full at 1 - 1/(2n), a group of one fills half, and adding a status recomputes every fill"
+      ],
+      "testFiles": ["packages/ui/registry/ui/status-icon.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -53843,6 +53922,10 @@
       "dataAttributes": {
         "StatusIcon": {
           "attributes": [
+            {
+              "name": "data-fill",
+              "values": []
+            },
             {
               "name": "data-group",
               "values": []

@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.166.1 sha256-847VgrmnSo02SVIDUbhsrv8/Wgv3+rUkdWCpXAy4sy4=
+// @vegastack chart-view@0.166.1 sha256-BuxLoEd7gJ3xJ8XUUFjYB/i0LlME138nVDFHFyR7j1w=
 
 "use client";
 
@@ -939,7 +939,7 @@ export function Chart({
                   ? {
                       text: c.change.text,
                       direction: c.change.direction,
-                      tone: c.change.tone,
+                      goodDirection: c.change.better,
                     }
                   : undefined
               }

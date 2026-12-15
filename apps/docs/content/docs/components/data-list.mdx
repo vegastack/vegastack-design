@@ -903,6 +903,21 @@ meta line of a fixed height never spills over the title beside it.
   file="components/preview/data-list.tsx"
 />
 
+### Leading icon and one text column
+
+A row that opens a kind, a place or a setting leads with its icon (`leading` on the first column).
+The icon sits on the title's first line, and every line after it (the description, then the values
+folded in from narrow columns) starts in one text column beside the icon, never under it. Trailing
+controls (a chevron, a count) align to the first line too, so a three-line row reads like a
+one-line row with detail under its title. When a narrow list folds down to one visible column, its
+column header leaves: a phone never shows "Kind" over a single list (the header stays for screen
+readers).
+
+<ComponentPreview
+  name="dataListLeading"
+  file="components/preview/data-list.tsx"
+/>
+
 Parts that are text grow taller to hold a wrapped label: a `Badge` (and `badgeVariants()` on your own element, and
 `ToolCallChip`), a `Chip` or `Tag`, a link-variant `Button` (or `buttonVariants({ variant: "link" })`)
 and `EditableCell`'s value.

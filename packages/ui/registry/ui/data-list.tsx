@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-c7VJjAZKQVMC2gjPmHqvHmziZR8JdAzpcGrL6nZm3iw=
+// @vegastack data-list@0.169.0 sha256-aOJC1GdA3DdvWYajIDeFBSJ8pYBFOHfFYMW3dnSHs/Q=
 
 "use client";
 
@@ -291,6 +291,14 @@ export interface DataListColumn<T> extends DataTableColumnLayout {
    * @default undefined
    */
   thumbnail?: (row: T) => DataListThumbnail | null | undefined;
+  /**
+   * The first column's leading icon (a kind's or a place's 16px lucide icon, an avatar), before
+   * the value. It sits on the first line, and every line after it (a `DataListSecondary`, the
+   * values folded in from narrow columns) starts in one text column beside it, never under it.
+   * Put the icon here rather than in `render`, which cannot reach the folded lines.
+   * @default undefined
+   */
+  leading?: (row: T) => React.ReactNode;
   /** Extra className applied to every body cell in this column. */
   className?: string;
   /**
@@ -2279,24 +2287,29 @@ export function DataList<T>({
               {raw}
             </TruncatedText>
           );
-          const content = col.thumbnail ? (
-            <span
-              data-slot="data-list-thumbnail-cell"
-              className="flex min-w-0 items-center gap-3"
-            >
-              <Thumbnail
-                size="sm"
-                {...thumbnailProps(col.thumbnail(row))}
-                alt=""
-                fallback={thumbnailFallback}
-                // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
-                className={compactLine ? "size-6" : undefined}
-              />
-              <span className="min-w-0">{value}</span>
-            </span>
-          ) : (
-            value
-          );
+          // The first column's media (a thumbnail or a leading icon) leads the whole cell, so the
+          // folded lines below the value share its text column (micro-craft 2).
+          const leadsCell =
+            colIdx === 0 && (col.thumbnail != null || col.leading != null);
+          const content =
+            col.thumbnail && !leadsCell ? (
+              <span
+                data-slot="data-list-thumbnail-cell"
+                className="flex min-w-0 items-center gap-3"
+              >
+                <Thumbnail
+                  size="sm"
+                  {...thumbnailProps(col.thumbnail(row))}
+                  alt=""
+                  fallback={thumbnailFallback}
+                  // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
+                  className={compactLine ? "size-6" : undefined}
+                />
+                <span className="min-w-0">{value}</span>
+              </span>
+            ) : (
+              value
+            );
           // First cell + activatable + not an interactive column → wrap
           // the content in a real <button>. It lives INSIDE the <td>, so
           // the cell keeps its `role="cell"` and the row its `role="row"`;
@@ -2431,6 +2444,42 @@ export function DataList<T>({
                   ))}
               </span>
             ) : null;
+          const text =
+            compactLine && colIdx === 0 && mergedColumns.length > 0 ? (
+              // Compact: one line — the primary value, then its merged values on the same line.
+              <span
+                data-slot="data-list-compact-line"
+                className="flex min-w-0 items-center gap-2"
+              >
+                <span className="flex min-w-0 flex-1 items-center">
+                  {primaryCell}
+                </span>
+                {mergedCell}
+              </span>
+            ) : (
+              <>
+                {primaryCell}
+                {mergedCell}
+              </>
+            );
+          const media = !leadsCell ? null : col.thumbnail ? (
+            <Thumbnail
+              size="sm"
+              {...thumbnailProps(col.thumbnail(row))}
+              alt=""
+              fallback={thumbnailFallback}
+              // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
+              className={compactLine ? "size-6" : undefined}
+            />
+          ) : (
+            // A 20px box, the first line's height, so the icon centres on the first line.
+            <span
+              data-slot="data-list-leading"
+              className="flex h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+            >
+              {col.leading!(row)}
+            </span>
+          );
           return (
             <TableCell
               key={col.key}
@@ -2445,22 +2494,22 @@ export function DataList<T>({
                 col.cellClassName?.(row, index),
               )}
             >
-              {compactLine && colIdx === 0 && mergedColumns.length > 0 ? (
-                // Compact: one line — the primary value, then its merged values on the same line.
+              {media ? (
                 <span
-                  data-slot="data-list-compact-line"
-                  className="flex min-w-0 items-center gap-2"
+                  data-slot="data-list-media-cell"
+                  className={cn(
+                    "flex min-w-0 gap-3",
+                    // A thumbnail centres on a one-line row; with folded lines it tops the text.
+                    col.thumbnail && mergedColumns.length === 0
+                      ? "items-center"
+                      : "items-start",
+                  )}
                 >
-                  <span className="flex min-w-0 flex-1 items-center">
-                    {primaryCell}
-                  </span>
-                  {mergedCell}
+                  {media}
+                  <span className="flex min-w-0 flex-1 flex-col">{text}</span>
                 </span>
               ) : (
-                <>
-                  {primaryCell}
-                  {mergedCell}
-                </>
+                text
               )}
             </TableCell>
           );
@@ -2888,6 +2937,12 @@ export function DataList<T>({
     toolbar.props.sort != null;
   const headerSorts =
     !sortLocked && visibleColumns.some((col) => col.sortable) && !toolbarSorts;
+  // Folded down to one column with a header of its own (an end column's sr-only header, a
+  // chevron's, does not count): a header over a single list is desktop furniture on a phone
+  // (micro-craft 7), so it leaves the view and stays for screen readers.
+  const singleColumn =
+    mergedColumns.length + hiddenColumns.length > 0 &&
+    visibleColumns.filter((col) => typeof col.header === "string").length <= 1;
   const table = (
     // DS-68: a list owns its keyboard model — a row link or a row click, not one tab stop per
     // clipped value or timestamp — so truncated text and RelativeTime in the cells are not tab
@@ -2910,6 +2965,18 @@ export function DataList<T>({
             !(selectable && selected.size > 0) &&
               !headerSorts &&
               PHONE_HEADER_CLASS,
+            !(selectable && selected.size > 0) &&
+              !headerSorts &&
+              singleColumn &&
+              "[&>thead:not(:focus-within)]:sr-only",
+            // A row of several lines (a secondary line, folded values) holds every cell on its
+            // first line: a chevron or a count aligns with the title, never centres on the block
+            // (micro-craft 3), and a bare 16px icon steps 2px down to centre on its 20px line.
+            // One-line rows stay centred.
+            density !== "compact" &&
+              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5",
+            // Folded to one column it reads as a list: rows part by space, not hairlines (L1).
+            singleColumn && "[&_[data-slot=data-list-row]]:border-b-0",
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
             // A long press selects: no text selection or link callout under the finger.
             selectable &&

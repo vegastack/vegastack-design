@@ -33,8 +33,11 @@ import {
 ### Dashboard tiles
 
 `size="lg"` scales the value to `text-2xl` (24px, tabular) for stat tiles; add a
-`StatDelta` with `intent="up" | "down" | "flat"` — the sign/arrow in the copy carries the
-meaning, color is never the only signal.
+`StatDelta` with `intent="up" | "down" | "flat"` says which way the number moved, and
+`goodDirection="up" | "down" | "none"` which way is better for the metric. Only the two together
+colour it: the good way is success, the other way destructive, and `none` or no change stays muted
+(`deltaTone` is the same rule for your own parts). The sign or arrow in the copy carries the
+meaning; colour is never the only signal.
 
 <ComponentPreview name="statTiles" file="components/preview/stat.tsx" />
 

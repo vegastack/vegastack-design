@@ -1,4 +1,4 @@
-// @vegastack stat@0.166.1 sha256-Zr72pJvEyHwJxU8fK/tyGia5nCHU/mkoOrwzMP7ea9Q=
+// @vegastack stat@0.166.1 sha256-uFGV6m5kza5ni7gBeBzKdqPYa1XGF4bGIiME7k3xBqs=
 
 "use client";
 
@@ -51,7 +51,7 @@ export interface StatProps extends React.ComponentPropsWithRef<"div"> {
  * <Stat size="lg">
  *   <StatLabel>Active companies</StatLabel>
  *   <StatValue>1,284</StatValue>
- *   <StatDelta intent="up">+12% this month</StatDelta>
+ *   <StatDelta intent="up" goodDirection="up">+12% this month</StatDelta>
  * </Stat>
  */
 export function Stat({ className, size = "md", ref, ...props }: StatProps) {
@@ -117,34 +117,63 @@ export function StatEmpty({ className, children, ...props }: StatEmptyProps) {
   );
 }
 
+/** Which way a metric is better: up (people, tasks done), down (failures, cost), or neither. */
+export type StatGoodDirection = "up" | "down" | "none";
+
+/** How a change reads: good, bad, or neither. */
+export type StatDeltaTone = "positive" | "negative" | "neutral";
+
+/**
+ * The tone of a change, from which way it went and which way the metric is better. No change is
+ * neutral, and so is any move of a metric with no better direction: direction alone is never a
+ * judgement (polish micro-craft 11).
+ *
+ * @example deltaTone("down", "down") // "positive": fewer failures
+ */
+export function deltaTone(
+  direction: "up" | "down" | "flat",
+  goodDirection: StatGoodDirection = "none",
+): StatDeltaTone {
+  if (direction === "flat" || goodDirection === "none") return "neutral";
+  return direction === goodDirection ? "positive" : "negative";
+}
+
 /** Props for a directional change line beneath a statistic. */
 export interface StatDeltaProps extends React.ComponentPropsWithRef<"div"> {
   /**
-   * Direction of the change — `up` reads success, `down` reads destructive,
-   * `flat` stays muted. Pair the copy with a sign/arrow; color is never the
-   * only signal.
+   * Which way the number moved. Pair the copy with a sign or an arrow; colour is never the only
+   * signal.
    * @default 'flat'
    */
   intent?: "up" | "down" | "flat";
+  /**
+   * Which way is better for this metric. It alone colours the change: a move the good way reads
+   * success, the other way destructive; `none`, or no change, stays muted.
+   * @default 'none'
+   */
+  goodDirection?: StatGoodDirection;
 }
 
-const DELTA_CLASSES: Record<NonNullable<StatDeltaProps["intent"]>, string> = {
-  up: "text-success-text",
-  down: "text-destructive-text",
-  flat: "text-muted-foreground",
+const DELTA_CLASSES: Record<StatDeltaTone, string> = {
+  positive: "text-success-text",
+  negative: "text-destructive-text",
+  neutral: "text-muted-foreground",
 };
 
-/** `StatDelta` — a small change line. @example <StatDelta intent="up">+12%</StatDelta> */
+/** `StatDelta` — a small change line, coloured by the metric's good direction. @example <StatDelta intent="up" goodDirection="up">+12%</StatDelta> */
 export function StatDelta({
   className,
   intent = "flat",
+  goodDirection = "none",
   ...props
 }: StatDeltaProps) {
+  const tone = deltaTone(intent, goodDirection);
   return (
     <div
       data-slot="stat-delta"
       data-intent={intent}
-      className={cn("text-xs font-medium", DELTA_CLASSES[intent], className)}
+      data-tone={tone}
+      className={cn("text-xs font-medium", DELTA_CLASSES[tone], className)}
       {...props}
     />
   );

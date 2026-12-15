@@ -195,7 +195,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-e5bBxylTMLs+r2e45wh0qYZisVLojToQIDBWE8WSsD8="
+        "integrity": "sha256-ju6SDnmH7l8WpQKWeJMd+H2SqWDj4eorrFcf8KgP710="
       }
     },
     {
@@ -223,7 +223,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.166.1",
-        "integrity": "sha256-jWSysTefGay1lMLeDqiBnXv6YbE7kr8oDD8rPImDEJY="
+        "integrity": "sha256-BtXviUiKj9iBwkw1kDP7Xxt7LqJ1/32BPa7a9+yKQk4="
       }
     },
     {
@@ -410,6 +410,7 @@
         "@vegastack/skeleton",
         "@vegastack/toggle",
         "@vegastack/tooltip",
+        "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-platform"
       ],
@@ -429,7 +430,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-ZNX3sSg9CJtJQJbBI+Coqx6BE/pTrZnIdQ+xP8sq7cw="
+        "integrity": "sha256-Sc69PhRMlIOqkNMoPdgEgKDa31URYDS34JgnZwYll7s="
       }
     },
     {
@@ -2052,7 +2053,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-Z7p7g9gBD6ZJhTIXAwYYX4rCVib/9at1hupOSrWL5LM="
+        "integrity": "sha256-WhZPtTP9gAeofMurA+UYzebl7ZECIWmlQDu1kac9PSw="
       }
     },
     {
@@ -2132,7 +2133,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-c7VJjAZKQVMC2gjPmHqvHmziZR8JdAzpcGrL6nZm3iw="
+        "integrity": "sha256-aOJC1GdA3DdvWYajIDeFBSJ8pYBFOHfFYMW3dnSHs/Q="
       }
     },
     {
@@ -3066,7 +3067,7 @@
         "version": "0.157.2",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-hrPe8n9+38G5n/3XAy3BnJX3HTue8Ual7Hkc4Wky+44="
+        "integrity": "sha256-uxF5/hCxYTM8uT3eO3IEnU6xDskkoBSXSKlVYGXtmao="
       }
     },
     {
@@ -17317,7 +17318,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.166.1",
-        "integrity": "sha256-+Wmh5fRZrBk3cli0NvEbPUC9Dojogd5d4LTP9en2HEM="
+        "integrity": "sha256-7JJFbkUyaIuXtNFH4WeigG+bMQerLjMVOEu6cceEcYs="
       }
     },
     {
@@ -18954,7 +18955,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-bWiAfHuje2tkv7/hLPYEnI4e/17+o8w9PI9h2Tpc3E8="
+        "integrity": "sha256-SogoEMNEcFKRyQO2StFsUcdHMb9gO72s95MZVKZFWMw="
       }
     },
     {
@@ -19693,7 +19694,7 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-Zr72pJvEyHwJxU8fK/tyGia5nCHU/mkoOrwzMP7ea9Q="
+        "integrity": "sha256-uFGV6m5kza5ni7gBeBzKdqPYa1XGF4bGIiME7k3xBqs="
       },
       "registryDependencies": [
         "@vegastack/skeleton",
@@ -19723,7 +19724,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.166.1",
-        "integrity": "sha256-86tArU8IdOQKtFBXJkHKpgumct7cXhrkVfomApJ7dSs="
+        "integrity": "sha256-0xT6ChGeFCjSLLgNZLLqNeXL/Xrc0KMsQWRDWcqs1VU="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19798,7 +19799,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-847VgrmnSo02SVIDUbhsrv8/Wgv3+rUkdWCpXAy4sy4="
+        "integrity": "sha256-BuxLoEd7gJ3xJ8XUUFjYB/i0LlME138nVDFHFyR7j1w="
       }
     },
     {
@@ -19947,7 +19948,9 @@
       "dependencies": [
         "@vegastack/design@^0.41.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/stat"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/change-line.tsx",
@@ -19959,7 +19962,7 @@
         "version": "0.166.1",
         "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
         "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
-        "integrity": "sha256-YvHZjKzCSoReUgDzbhBcXq8Dy3jEQMJ3mKgqNRhpis4="
+        "integrity": "sha256-zllwBNcxU0mNcz1QxyjgutWBsWPD2iQUlXgNzria0yA="
       }
     },
     {
@@ -20174,7 +20177,7 @@
         "whenToUse": "Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour.",
         "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).",
         "version": "0.166.1",
-        "integrity": "sha256-7xWL3sxgK/lPvk1MWb2YzcOcE9PsR0rjFv3QXPLQXyI="
+        "integrity": "sha256-QzRa2yPR8MIF5TVvtDIDlZg9Wa/JMmsm54McClA+TwI="
       }
     },
     {

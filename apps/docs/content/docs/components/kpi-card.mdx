@@ -28,10 +28,10 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
       text: "↑ 2.1 h",
       vs: "vs previous",
       direction: "up",
-      tone: "positive",
+      goodDirection: "up",
     }}
     basis="measured"
-    note="As of 02:10"
+    asOf="02:10"
     spark={[12, 15, 14, 18, 17, 21, 24]}
   />
 </KpiGrid>;
@@ -41,7 +41,7 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 optional (i) hint right after its last word); the value with its muted `unit` ("h", "GB", "of 22")
 and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted); and
 the `basis` badge (none for Measured, the default) followed on the same line by a `notice` in place of a
-change ("Comparison partly counted") and the freshness (`note`: "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
+change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
 two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
 rather than truncate.
 
@@ -76,6 +76,28 @@ fills every row fits, and tiles with no sparkline, 10px above and below and a 20
 
 <ComponentPreview name="kpiCardChange" file="components/preview/kpi-card.tsx" />
 
+### A dashboard row
+
+Tiles in one row tell one story, so they share one set of rules:
+
+- **Colour comes from the metric's good direction.** Give the delta `goodDirection`: `"up"`
+  (people, tasks done), `"down"` (failures, cost, latency) or `"none"` (storage, a count with no
+  better way). A move the right way is green, the wrong way red, and `"none"` or no change
+  (`direction: "flat"`) is always neutral: "No change" is never red.
+- **One sparkline hue.** Every spark is `chart-single` unless the measure has its own series hue
+  that its charts use too (`series`); never a different hue per tile.
+- **One freshness rule.** The page states when its numbers were counted, once. A tile states
+  `asOf` only when its own number is a snapshot taken at another time (storage counted overnight),
+  always on its last line, after the basis badge.
+- **Ranges agree.** A tile counts the page's filter range. A tile that counts another range states
+  it with `range` ("Last 7 days"), beside its label.
+- Tiles are borderless tonal surfaces (`data-surface`), and Estimated is a squircle tag.
+
+<ComponentPreview
+  name="kpiCardDashboard"
+  file="components/preview/kpi-card.tsx"
+/>
+
 ### Tone and series
 
 `tone` (`neutral` · `success` · `warning` · `danger`) says what the number means, by a threshold you
@@ -109,11 +131,12 @@ tiles.
 
 ### Delta tone
 
-`direction` says which way the number moved; `tone` says whether that is good. They are separate
-because up is not always good: more failures go up in `text-destructive-text`, a latency that falls
-reads `text-success-text`, a number worth watching reads `warning` (`text-warning-text`), and
-`neutral` stays `text-muted-foreground`. Put the arrow and the amount in `text` and what it is
-measured against in `vs`, so only the change takes the colour — colour is never the only signal.
+`direction` says which way the number moved; `goodDirection` says which way is better for the
+metric. They are separate because up is not always good: more failures (`goodDirection: "down"`)
+go up in `text-destructive-text`, a latency that falls reads `text-success-text`, and a metric with
+no better way (`"none"`, the default), or no change at all, stays `text-muted-foreground`. Put the
+arrow and the amount in `text` and what it is measured against in `vs`, so only the change takes
+the colour — colour is never the only signal.
 
 ### Linked tiles
 
