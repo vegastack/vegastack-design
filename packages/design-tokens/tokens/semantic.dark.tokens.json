@@ -354,6 +354,15 @@
       "alpha": 0.22
     }
   },
+  "drawer-handle": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.985, 0, 0],
+      "alpha": 0.24
+    }
+  },
+
   "chat-card": {
     "$type": "color",
     "$value": {

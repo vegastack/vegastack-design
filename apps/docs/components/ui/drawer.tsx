@@ -1,4 +1,4 @@
-// @vegastack drawer@0.166.1 sha256-+A49GByWwgfuuEB+k1eXIVXRNi8TTFviQF4UTZfSTwo=
+// @vegastack drawer@0.166.1 sha256-YChKGceCuGuqoXvWbljxrm8OJUfBljqGYXq8kSVUJVE=
 
 "use client";
 
@@ -157,7 +157,7 @@ function DrawerSwipeHandle({
       data-slot="drawer-swipe-handle"
       aria-hidden="true"
       className={cn(
-        "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-state ease-standard group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-muted group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
+        "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-state ease-standard group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-drawer-handle group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
         className,
       )}
       {...props}
@@ -361,11 +361,11 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4 pt-0",
         // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
-        // (OVL-31); its phone form is the phone sheet's (L14): the action a full-width button on
-        // top, Cancel a quiet line under it, clear of the home indicator.
+        // (OVL-31); its phone form is the phone sheet's (L14), stacked in source order: Cancel a
+        // quiet line on top, the action a full-width button last, clear of the home indicator.
         context?.panel &&
           (context.phone
-            ? "flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none"
+            ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
             : "flex-row flex-wrap items-center justify-end pt-3"),
         className,
       )}

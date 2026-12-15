@@ -70,8 +70,8 @@ overlay shadow and edge, and lays itself out:
 - **Size** — `size` on `DrawerContent`: `sm` 24rem, `md` 32rem (the default) or `lg` 40rem, never
   wider than the window less its inset.
 - **Phone** — below 640px the same drawer opens as a bottom drawer with a grab handle, its footer
-  the phone sheet's: the action full width on top, Cancel a quiet line under it, clear of the home
-  indicator. The form is chosen when it opens and held until it closes.
+  the phone sheet's: Cancel a quiet line on top, the action full width last, clear of the home
+  indicator. The grab handle is `drawer-handle`, visible on the drawer in both themes. The form is chosen when it opens and held until it closes.
 - **Focus** — it opens onto the first field, never the ×; <kbd>Esc</kbd>, the ×, Cancel or a swipe
   closes it, and focus returns to the trigger.
 
@@ -274,8 +274,8 @@ side drawer) and `closeLabel` (default `"Close"`). `DrawerTrigger`, `DrawerClose
 `DrawerOverlay`, `DrawerSwipeHandle`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`, `DrawerTitle` and
 `DrawerDescription` add no props of their own — each accepts everything the Base UI part, or the
 underlying `div`, accepts. Write Cancel first and the action last in `DrawerFooter`, as in every
-overlay footer: a side drawer shows them in that order on a row; a stacked footer puts the action
-on top.
+overlay footer: a side drawer shows them in that order on a row, and stacked on a phone Cancel sits
+above the action.
 
 ## Accessibility
 
@@ -329,9 +329,10 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`, shows a close ×
   and opens onto its first field; `DrawerBody` scrolls with `scroll-fade-y`; `DrawerFooter` is a
   right-aligned row; below 640px it opens as a bottom drawer with the handle and the phone sheet's
-  footer, the form held while open.
-- **OVL-31** — Cancel first, the action last in every footer; a stacked `DrawerFooter` reverses,
-  so the action sits on top.
+  footer (Cancel above, the action last), the form held while open. The handle reads
+  `bg-drawer-handle`, gated at 1.5:1 on the drawer surface.
+- **OVL-31** — Cancel first, the action last in every footer, also when a side drawer's phone
+  footer stacks.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header; no decision of its
   own.

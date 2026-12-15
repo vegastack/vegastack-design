@@ -416,6 +416,16 @@
     },
     "$description": "R16 (operator 15-12-2026): the empty bars of StrengthBars \u2014 the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
   },
+  "drawer-handle": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.24
+    },
+    "$description": "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle \u2014 the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
+  },
+
   "chat-card": {
     "$type": "color",
     "$value": {

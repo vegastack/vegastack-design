@@ -3537,7 +3537,7 @@
         "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
         "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.166.1",
-        "integrity": "sha256-+A49GByWwgfuuEB+k1eXIVXRNi8TTFviQF4UTZfSTwo="
+        "integrity": "sha256-YChKGceCuGuqoXvWbljxrm8OJUfBljqGYXq8kSVUJVE="
       }
     },
     {

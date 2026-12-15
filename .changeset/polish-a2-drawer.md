@@ -11,8 +11,11 @@
 - **Sticky header and footer, one scroll**: the new `DrawerBody` scrolls between them with an edge
   fade; `DrawerFooter` is a right-aligned row, Cancel first and the action last (OVL-31).
 - **Phone**: below 640px a side drawer opens as a bottom drawer with the grab handle and the phone
-  sheet's footer (the action full width on top, Cancel under it, clear of the home indicator); the
+  sheet's footer (Cancel a quiet line on top, the action full width last, clear of the home indicator); the
   form is held while it is open.
+- **Grab handle**: the handle takes the new `drawer-handle` token (the foreground at 24%),
+  gated by contrast-check at 1.5:1 as decoration on the drawer surface in both themes, in place
+  of the faint `bg-muted`.
 - **FormDialog** takes `layout="drawer"` to put the form in the side drawer
   ([Responsive Dialog](/docs/components/responsive-dialog)).
 - **Sheet** keeps its API; its docs and JSDoc point side panels at the Drawer. Upstream's side-drawer

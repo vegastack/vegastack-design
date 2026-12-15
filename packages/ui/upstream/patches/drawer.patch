@@ -13,7 +13,9 @@
 #     opens onto its first field, never the × (Sheet's `initialFocusTarget`). `DrawerHeader` clears
 #     the × and starts at the edge in a side drawer; the new `DrawerBody` is the scroller with
 #     `scroll-fade-y`; `DrawerFooter` is a right-aligned row in a side drawer and the phone sheet's
-#     stacked footer in its phone form (OVL-31, L14). JSDoc on `Drawer` and `DrawerBody`.
+#     stacked footer in its phone form, Cancel above the action (OVL-31, L14); the swipe handle's
+#     bar reads `bg-drawer-handle` (the new token, gated at 1.5:1 on the drawer surface) in place of
+#     `bg-muted`. JSDoc on `Drawer` and `DrawerBody`.
 #   OVL-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Cancel first, action last (Recommended)"): `DrawerFooter`
 #     stacks `flex-col-reverse`, so a footer written Cancel, then the action, shows the action on top,
 #     as a stacked `DialogFooter` and `ResponsiveDialogFooter` do.
@@ -54,7 +56,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..4a95f7e 100644
+index 42d7186..c4c964c 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,98 @@
@@ -237,7 +239,7 @@ index 42d7186..4a95f7e 100644
        className={cn(
 -        "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-200 group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-muted group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
 -        className
-+        "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-state ease-standard group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-muted group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
++        "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-state ease-standard group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-drawer-handle group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
 +        className,
        )}
        {...props}
@@ -454,11 +456,11 @@ index 42d7186..4a95f7e 100644
 +      className={cn(
 +        "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4 pt-0",
 +        // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
-+        // (OVL-31); its phone form is the phone sheet's (L14): the action a full-width button on
-+        // top, Cancel a quiet line under it, clear of the home indicator.
++        // (OVL-31); its phone form is the phone sheet's (L14), stacked in source order: Cancel a
++        // quiet line on top, the action a full-width button last, clear of the home indicator.
 +        context?.panel &&
 +          (context.phone
-+            ? "flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none"
++            ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
 +            : "flex-row flex-wrap items-center justify-end pt-3"),
 +        className,
 +      )}

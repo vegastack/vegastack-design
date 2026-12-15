@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 70200
-      sha256: "7eede196ad9fea6392d60e7b2a0138f423403e2c7b6d842211a95949789a1027"
+      bytes: 70655
+      sha256: "57dd0d8a140cc514f8be54146c3b0ced5282e9793347a51430b9f282489df4f8"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 35388
-      sha256: "13fecf7d1562363989c5e03e0453cd9b0767967d8192aebf4442cce8492d16c5"
+      bytes: 35543
+      sha256: "4c16a07e3c854bc80db8f592b32ed203c37761a70706ae1352eda9a3d471f750"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -244,6 +244,10 @@ themes:
       type: "color"
       value: "oklch(0.446 0.182 27.325)"
       description: "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
+    drawer-handle:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.24)"
+      description: "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle — the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
     duration-base:
       type: "duration"
       value: "200ms"
@@ -1121,6 +1125,9 @@ themes:
       type: "color"
       value: "oklch(0.756 0.146 22.216)"
       description: "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
+    drawer-handle:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.24)"
     duration-base:
       type: "duration"
       value: "200ms"

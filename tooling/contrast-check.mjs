@@ -46,6 +46,7 @@ const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
 const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
 const STRENGTH_TRACK_FLOOR = 1.5; // R16: the empty signal bar, decoration that carries the scale
+const DRAWER_HANDLE_FLOOR = 1.5; // OVL-33: the drawer grab handle, non-text decoration
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -903,6 +904,26 @@ export function checkTheme(css) {
           if (inkOnTrack < AA_NONTEXT)
             fail(
               `${theme}: foreground bar beside strength-track on ${name} = ${inkOnTrack.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, R16)`,
+            );
+        }
+      }
+    }
+
+    // 6c. OVL-33: the drawer's grab handle is non-text decoration that says "drag me", so
+    //     `drawer-handle`, composited at its own alpha, clears 1.5:1 on the drawer's surface
+    //     (`popover`) and on the raised popup fill, in both themes.
+    {
+      const handle = need(theme, vars, "drawer-handle", "OVL-33 drawer handle");
+      if (handle) {
+        for (const name of ["popover", "popover-raised"]) {
+          const surface = need(theme, vars, name, "drawer-handle");
+          if (!surface) continue;
+          checked += 1;
+          const ground = compositeLinear(handle, handle[3] ?? 1, surface);
+          const onSurface = contrastCompositeBg(surface, ground);
+          if (onSurface < DRAWER_HANDLE_FLOOR)
+            fail(
+              `${theme}: drawer-handle on ${name} = ${onSurface.toFixed(2)}:1 (needs ${DRAWER_HANDLE_FLOOR}:1, OVL-33)`,
             );
         }
       }
