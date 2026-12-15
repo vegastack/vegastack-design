@@ -1,6 +1,9 @@
 # component: attachment
-# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12
+# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14
 # hunks:
+#   BRD-14 (Regent operator 2026-12-15, polish L1): in `AttachmentGroup layout="cards"` a tile
+#     carries `data-surface`, so forced colours draws the edge the record-card surface now leaves
+#     transparent (tone, not a line).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-36: `AttachmentSkeletons` (placeholder file rows) and tabular figures in
@@ -82,10 +85,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/attachment.tsx b/attachment.tsx
-index f8ca4a8..8eb9a91 100644
+index f8ca4a8..5ab261a 100644
 --- a/attachment.tsx
 +++ b/attachment.tsx
-@@ -1,66 +1,287 @@
+@@ -1,66 +1,288 @@
 -import * as React from "react"
 -import { mergeProps } from "@base-ui/react/merge-props"
 -import { useRender } from "@base-ui/react/use-render"
@@ -339,6 +342,7 @@ index f8ca4a8..8eb9a91 100644
      <div
 +      ref={setRef}
        data-slot="attachment"
++      data-surface={cards ? "" : undefined}
        data-state={state}
        data-size={size}
        data-orientation={orientation}
@@ -396,7 +400,7 @@ index f8ca4a8..8eb9a91 100644
  
  function AttachmentMedia({
    className,
-@@ -74,7 +295,7 @@ function AttachmentMedia({
+@@ -74,7 +296,7 @@ function AttachmentMedia({
        className={cn(attachmentMediaVariants({ variant }), className)}
        {...props}
      />
@@ -405,7 +409,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentContent({
-@@ -86,27 +307,33 @@ function AttachmentContent({
+@@ -86,27 +308,33 @@ function AttachmentContent({
        data-slot="attachment-content"
        className={cn(
          "max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1",
@@ -444,7 +448,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentDescription({
-@@ -117,29 +344,87 @@ function AttachmentDescription({
+@@ -117,29 +345,87 @@ function AttachmentDescription({
      <span
        data-slot="attachment-description"
        className={cn(
@@ -539,7 +543,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentAction({
-@@ -148,15 +433,20 @@ function AttachmentAction({
+@@ -148,15 +434,20 @@ function AttachmentAction({
    size = "icon-xs",
    ...props
  }: React.ComponentProps<typeof Button>) {
@@ -562,7 +566,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentTrigger({
-@@ -170,38 +460,143 @@ function AttachmentTrigger({
+@@ -170,38 +461,143 @@ function AttachmentTrigger({
      props: mergeProps<"button">(
        {
          type: render ? type : (type ?? "button"),

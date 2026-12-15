@@ -1,6 +1,8 @@
 # component: button
-# decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27, API-25
+# decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27, API-25, MOT-16
 # hunks:
+#   MOT-16 (Regent operator 2026-12-15, polish L6): `transition-all` becomes the properties a button
+#     changes (colours, shadow, opacity and the 1px press `translate`) on `instant` with `standard`.
 #   API-25: the exported recipe `buttonVariants` returns `cn`-merged classes (the cva recipe is
 #     `buttonRecipe` inside the file), so a Link or <a> styled with it gets what Button gets:
 #     unmerged, the base's `border-transparent` outlived `outline`'s `border-border` and an outline
@@ -48,7 +50,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..7ea5712 100644
+index 1efb940..6ba2d30 100644
 --- a/button.tsx
 +++ b/button.tsx
 @@ -1,57 +1,114 @@
@@ -64,7 +66,7 @@ index 1efb940..7ea5712 100644
 +import { Spinner } from "@/components/ui/spinner";
 +
 +const buttonRecipe = cva(
-+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:translate-y-px aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,translate] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:translate-y-px aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
    {
      variants: {
        variant: {

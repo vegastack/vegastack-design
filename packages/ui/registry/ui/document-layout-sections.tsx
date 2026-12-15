@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-QiuvdMx0bfC4Rr9+dQ5XAGmWEHWpYtpJiJCizl8Hqmc=
+// @vegastack document-layout@0.166.1 sha256-c2eRCY5llIPd1UeVRVx6Lmy+ZqSMnbc9hUAkqBWPuXU=
 
 "use client";
 
@@ -346,9 +346,10 @@ export function DocumentLayoutBlock({
   return (
     <div
       data-slot="document-layout-block"
+      data-surface=""
       contentEditable={false}
       className={cn(
-        "my-2 rounded-block border border-border bg-card text-card-foreground",
+        "my-2 rounded-block bg-card text-card-foreground",
         className,
       )}
       {...props}

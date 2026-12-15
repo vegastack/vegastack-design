@@ -67,6 +67,41 @@ region of a page its own measure — both without a width class of their own.
 - **One vertical scroller** — the shell's content area. A record layout or a fill board takes
   exactly the height left, so the page never scrolls under it ([Scrolling](/docs/foundations/scrolling)).
 
+## Named measures
+
+Three measures have names (LAY-27), so a page never spells the literal:
+
+| Utility         | Value         | Use it for                                                 |
+| --------------- | ------------- | ---------------------------------------------------------- |
+| `max-w-reading` | 45rem (720px) | Prose, a record's main column, settings, a document's text |
+| `w-panel`       | 20rem (320px) | The record side panel, docked or overlaid                  |
+| `h-page-bar`    | 3rem (48px)   | The page bar (the same value as `--shell-topbar-height`)   |
+
+Full width is only for grids, boards and tables. Registry components may still spell the literal
+(a copied component never depends on this file's version); apps use the names.
+
+## Record pages
+
+A record page stacks, top to bottom: the **title block** (title, an optional id chip and one
+line of description), then its **tabs**, then the **content**. The content is centred in the
+reading width when it is prose, and full width only for a grid, a board or a table. Facts —
+status, owner, dates — live in the side panel, never in a meta line under the title.
+
+**Agent steps take no left indent.** Nested steps, tool calls and thinking align to the message's
+text column, with a 16px icon in the gutter when one is shown — never a ladder of indents.
+
+## Densities
+
+A page also picks one density (L13): `comfortable` for lists, tables and Inbox (40px rows, 14px
+text, 24px between sections) or `airy` for home, overviews, empty states, onboarding and settings
+landings (48px rows, 16px body at 1.65, 32px sections, 24px card gaps). Spread
+`pageDensityProps(density)` on the `ShellPage` (or pass `density`); parts read `--row-height`,
+`--section-gap`, `--card-gap` and `--body-text` through `min-h-row`, `gap-section`, `gap-card` and
+`text-body` — never mix the two in one region. See Utilities › Density.
+
+Settings pages are 720px wide with grouped sections (a title, one line, then rows), never a wall
+of controls.
+
 ## One route map
 
 Declare every route's width once with `definePageWidths` from the `page-layout` lib

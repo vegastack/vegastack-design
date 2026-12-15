@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.166.1 sha256-Rq7Z/MtB6DBk0h7rudTejdWs/o1trE+X0Dy5SLi5dW8=
+// @vegastack dropdown-menu@0.166.1 sha256-FqMPiN9af2/v8i0zCa9+Yvy0Y4gV/urzxXBqVfzQnwo=
 
 "use client";
 
@@ -7,6 +7,8 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutKeys } from "@/components/ui/shortcuts";
 
 import {
   ItemDescriptionContext,
@@ -62,7 +64,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-98",
             className,
           )}
           {...props}
@@ -163,7 +165,7 @@ function DropdownMenuSubContent({
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "w-max min-w-[96px] rounded-card bg-popover p-1.25 text-popover-foreground shadow-lg border border-popover-border surface-popup duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+        "w-max min-w-[96px] rounded-card bg-popover p-1.25 text-popover-foreground shadow-lg border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
         className,
       )}
       align={align}
@@ -269,19 +271,47 @@ function DropdownMenuSeparator({
   );
 }
 
+/**
+ * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
+ * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
+ * `ShortcutKeys`), or the glyphs as text (`"⌘P"`, `"Ctrl+P"`): one chip per key.
+ */
 function DropdownMenuShortcut({
   className,
+  keys,
+  children,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & {
+  /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
+  keys?: string | readonly string[];
+}) {
+  const glyphs =
+    typeof children === "string"
+      ? children.includes("+")
+        ? children.split("+")
+        : Array.from(children)
+      : null;
   return (
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
         className,
       )}
       {...props}
-    />
+    >
+      {keys !== undefined ? (
+        <ShortcutKeys keys={keys} />
+      ) : glyphs ? (
+        <KbdGroup>
+          {glyphs.map((glyph, index) => (
+            <Kbd key={index}>{glyph}</Kbd>
+          ))}
+        </KbdGroup>
+      ) : (
+        children
+      )}
+    </span>
   );
 }
 

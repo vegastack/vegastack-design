@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-Slai9OYcPta+S+GjKIOgF+jSILMfIO54yFHibeyAU7A=
+// @vegastack thread-row@0.170.0 sha256-sSMyJoEfdJb7TqR64w4gCWC8/s167gUTUeJKuuLmkys=
 
 "use client";
 
@@ -7,9 +7,9 @@ import { cn } from "@vegastack/design";
 import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
 
 import { AppLink } from "@/components/ui/link-provider";
-import { AvatarGroup } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MembersStack } from "@/components/ui/members-stack";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
 import {
   DropdownMenu,
@@ -24,11 +24,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  PERSON_AVATAR_STACK_RING,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { type Person } from "@/components/ui/person-avatar";
 import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
 import {
   useDateFormat,
@@ -425,21 +421,13 @@ function ThreadRow({
             </span>
           ) : null}
           {faces ? (
-            <AvatarGroup
-              data-slot="thread-row-people"
-              max={3}
+            // API-50: the one members stack; `relative` lifts it over the row's stretched link.
+            <MembersStack
+              people={faces}
               total={peopleCount}
-              className="shrink-0 -space-x-1.5"
-            >
-              {faces.map((person, index) => (
-                <PersonAvatar
-                  key={person.id ?? index}
-                  person={person}
-                  size="sm"
-                  className={PERSON_AVATAR_STACK_RING}
-                />
-              ))}
-            </AvatarGroup>
+              label="People"
+              className="relative shrink-0"
+            />
           ) : null}
           {sharedBy || startedBy ? (
             // Inside the row's link area: the names read as text, never their own card.

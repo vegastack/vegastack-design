@@ -284,7 +284,7 @@ test("a narrow live list is one line that shows its rows; a stale one keeps Retr
   expect(onSelect).toHaveBeenCalledOnce();
 
   await expect.element(screen.getByText(/t refresh/)).toBeVisible();
-  await screen.getByRole("button", { name: "Retry" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
   expect(onRetry).toHaveBeenCalledOnce();
   await expectNoA11yViolations(screen.container);
 });

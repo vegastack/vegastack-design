@@ -1,6 +1,8 @@
 # component: textarea
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FOC-14, API-40, FOC-16, BRD-12
+# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FOC-14, API-40, FOC-16, BRD-12, MOT-16
 # hunks:
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the colour/border transition is `duration-quick
+#     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   FOC-1, FOC-3, FOC-6, FOC-8: `outline-none focus-visible:border-ring focus-visible:ring-3
@@ -36,7 +38,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/textarea.tsx b/textarea.tsx
-index 5141de7..d2fa2c9 100644
+index 5141de7..a1ed331 100644
 --- a/textarea.tsx
 +++ b/textarea.tsx
 @@ -1,17 +1,125 @@
@@ -51,7 +53,7 @@ index 5141de7..d2fa2c9 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +
 +const textareaVariants = cva(
-+  "flex field-sizing-content w-full transition-[color,background-color,border-color] duration-150 ease-out outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
++  "flex field-sizing-content w-full transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
 +  {
 +    variants: {
 +      variant: {

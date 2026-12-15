@@ -1,4 +1,4 @@
-// @vegastack command-search@0.166.1 sha256-uy/Bonqw0MD9LLbNSa7ztnuBTV63kA2DD5wwyEUCLU0=
+// @vegastack command-search@0.166.1 sha256-VvherFwdXwxSa1AHY2xjfGG06IdQitnKlwDk1u8nfZA=
 
 "use client";
 
@@ -647,7 +647,7 @@ export function CommandSearchResults({
         data-stale={pending ? "" : undefined}
         aria-busy={pending ? true : undefined}
         className={cn(
-          "max-h-[min(60dvh,32.5rem)] min-w-0 flex-1 transition-opacity duration-150 data-stale:opacity-60 data-[size=lg]:max-h-[min(60dvh,32.5rem)] data-[size=xl]:max-h-[min(60dvh,32.5rem)]",
+          "max-h-[min(60dvh,32.5rem)] min-w-0 flex-1 transition-opacity duration-quick ease-standard data-stale:opacity-60 data-[size=lg]:max-h-[min(60dvh,32.5rem)] data-[size=xl]:max-h-[min(60dvh,32.5rem)]",
           className,
         )}
         {...props}

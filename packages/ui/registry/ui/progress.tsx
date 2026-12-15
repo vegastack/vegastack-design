@@ -1,4 +1,4 @@
-// @vegastack progress@0.166.1 sha256-2bV9Fnt05F4Z48hVnZcED92PG1nKpPUygcQBHgFoHZo=
+// @vegastack progress@0.166.1 sha256-RJIO5a7gGzFmbKyDGbthEfZO1Hz/6Ks+MGaR9FJcNr0=
 
 "use client";
 
@@ -6,18 +6,21 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
-const progressIndicatorVariants = cva("h-full rounded-full transition-all", {
-  variants: {
-    tone: {
-      default: "bg-primary",
-      // API-42: a meter that is fine says so too (a limit well within reach).
-      success: "bg-success",
-      warning: "bg-warning",
-      danger: "bg-destructive",
+const progressIndicatorVariants = cva(
+  "h-full rounded-full transition-[width] duration-state ease-standard",
+  {
+    variants: {
+      tone: {
+        default: "bg-primary",
+        // API-42: a meter that is fine says so too (a limit well within reach).
+        success: "bg-success",
+        warning: "bg-warning",
+        danger: "bg-destructive",
+      },
     },
+    defaultVariants: { tone: "default" },
   },
-  defaultVariants: { tone: "default" },
-});
+);
 
 type ProgressTone = NonNullable<
   VariantProps<typeof progressIndicatorVariants>["tone"]

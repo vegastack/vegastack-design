@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.166.1 sha256-n9eaSLRmWuJ3CHP9+76OXcQ6ILZJAl8Upgi/KYh9IyM=
+// @vegastack plan-card@0.166.1 sha256-m4QuOGYYc6AKoI1/zFeooqFLc+SqQLNgmMepF2uPA1s=
 
 "use client";
 
@@ -772,11 +772,12 @@ export function PlanCard({
   return (
     <section
       data-slot="plan-card"
+      data-surface=""
       data-state={state}
       data-risk={plan.risk}
       aria-labelledby={titleId}
       className={cn(
-        "@container/plan-card w-full min-w-0 rounded-card border border-border bg-card p-4 text-sm text-card-foreground",
+        "@container/plan-card w-full min-w-0 rounded-card bg-card p-4 text-sm text-card-foreground",
         className,
       )}
       {...props}

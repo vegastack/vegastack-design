@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-GO1aA96XtOISxoNpOtuGUZk6h3LlWPRLMoFVSjAgSf8=
+// @vegastack home@0.166.1 sha256-5XCH/9iyWRqXvX/i8MSzJKop817+GEb+AthaLYHoWQc=
 
 "use client";
 
@@ -522,7 +522,8 @@ export function WorkList({
         <ul
           role="list"
           data-slot="work-list-items"
-          className="divide-y divide-border rounded-card border border-border bg-card"
+          data-surface=""
+          className="rounded-card bg-card p-1"
         >
           {children}
         </ul>
@@ -1091,11 +1092,11 @@ export function CheckInCard({
 interface LiveListProps {
   /** One line for the narrow form ("2 meetings · 1 due"). */
   summary: string;
-  /** The last refresh failed: "Couldn't refresh" with Retry at the heading's end. @default false */
+  /** The last refresh failed: "Couldn't refresh" with Try again at the heading's end. @default false */
   stale?: boolean;
   /** The first read failed and there is nothing to show: `ListError` under the heading. @default false */
   failed?: boolean;
-  /** Retry, for `stale` and `failed`. @default undefined */
+  /** Try again, for `stale` and `failed`. @default undefined */
   onRetry?: () => void;
   /** Two skeleton lines. @default false */
   loading?: boolean;
@@ -1156,7 +1157,7 @@ function LiveList({
           >
             Couldn’t refresh
             <Button variant="link" size="xs" onClick={onRetry} className="px-1">
-              Retry
+              Try again
             </Button>
           </span>
         ) : note ? (
@@ -1203,7 +1204,7 @@ function LiveList({
           </div>
         ) : failed ? (
           <ListError
-            title={`Couldn’t load ${name}.`}
+            things={name}
             onRetry={onRetry ?? (() => {})}
             className="py-6"
           />

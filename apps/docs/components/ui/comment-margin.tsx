@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.166.1 sha256-vxL5evreYcz6iY+9ewvpn2fHVyjhupWHoF325diTck4=
+// @vegastack comment-margin@0.166.1 sha256-ruhR9GQm8m3aTHB6IwCKP6mryxNtXHRKyznYYDubXAI=
 
 "use client";
 
@@ -179,7 +179,7 @@ export function CommentMargin({
           ref={register(item.id)}
           data-slot="comment-margin-item"
           data-active={item.id === activeId ? "" : undefined}
-          className="absolute inset-x-0 transition-[top] duration-150 ease-out"
+          className="absolute inset-x-0 transition-[top] duration-quick ease-standard"
           style={{ top: tops.get(item.id) ?? item.top }}
         >
           {item.node}
@@ -308,7 +308,7 @@ export function CommentPopover({
             data-slot="comment-popover"
             aria-label={label}
             className={cn(
-              "z-50 w-80 max-w-[calc(100vw-1rem)] origin-(--transform-origin) outline-hidden duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+              "z-50 w-80 max-w-[calc(100vw-1rem)] origin-(--transform-origin) outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
               // `PopoverContent`'s surface: a thread's card in the margin is see-through on purpose.
               "rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
               // One border, one fill, one shadow: the surface is the popup's, not the card's too.

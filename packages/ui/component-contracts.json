@@ -2752,6 +2752,10 @@
               "values": []
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-variant",
               "values": ["card", "section"]
             }
@@ -5900,6 +5904,10 @@
             {
               "name": "data-split",
               "values": [""]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -6197,6 +6205,10 @@
               ]
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-tabbed",
               "values": [""]
             },
@@ -6400,6 +6412,10 @@
                 "board-card-priority",
                 "board-card-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             },
             {
               "name": "data-weight",
@@ -7808,6 +7824,10 @@
             {
               "name": "data-slot",
               "values": ["card"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             },
             {
               "name": "data-variant",
@@ -10627,7 +10647,6 @@
       "engines": [],
       "docsSlug": "/docs/components/thread-row",
       "registryDependencies": [
-        "@vegastack/avatar",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/connection-icon",
@@ -10640,7 +10659,8 @@
         "@vegastack/skeleton",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/members-stack"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10683,7 +10703,6 @@
                 "thread-row-by",
                 "thread-row-link",
                 "thread-row-menu",
-                "thread-row-people",
                 "thread-row-produced",
                 "thread-row-summary",
                 "thread-row-time"
@@ -14623,6 +14642,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommandShortcutsGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/command.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -14709,7 +14737,8 @@
         "@vegastack/item",
         "@vegastack/kbd",
         "@vegastack/use-announcer",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shortcuts"
       ],
       "npmDependencies": [
         "cmdk@^1.1.1",
@@ -14832,6 +14861,15 @@
           "cssVariables": []
         },
         "CommandShortcut": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["command-shortcut"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommandShortcutsGroup": {
           "attributes": [
             {
               "name": "data-slot",
@@ -16153,7 +16191,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/context-menu",
-      "registryDependencies": ["@vegastack/item"],
+      "registryDependencies": [
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -21820,6 +21862,10 @@
             {
               "name": "data-slot",
               "values": ["document-layout-block"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -22743,7 +22789,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/dropdown-menu",
-      "registryDependencies": ["@vegastack/item"],
+      "registryDependencies": [
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -27472,6 +27522,10 @@
               "values": []
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-unread",
               "values": []
             },
@@ -28288,6 +28342,10 @@
                 "chart-full-screen-chart",
                 "chart-full-screen-data"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -33784,6 +33842,10 @@
             {
               "name": "data-slot",
               "values": ["block-view", "block-view-fallback"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -34095,6 +34157,10 @@
                 "media-card-meta",
                 "media-card-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -41791,6 +41857,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -46772,7 +46842,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/request-status-chip",
-      "registryDependencies": ["@vegastack/badge"],
+      "registryDependencies": ["@vegastack/status-picker"],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
         "@vegastack/design@^0.41.0"
@@ -46790,10 +46860,6 @@
       "dataAttributes": {
         "RequestStatusChip": {
           "attributes": [
-            {
-              "name": "data-size",
-              "values": []
-            },
             {
               "name": "data-slot",
               "values": ["request-status-chip"]
@@ -47486,7 +47552,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["route-tabs", "route-tabs-fold-trigger", "tabs-list"]
+              "values": [
+                "route-tabs",
+                "route-tabs-fold-trigger",
+                "tabs-indicator",
+                "tabs-list"
+              ]
             },
             {
               "name": "data-variant",
@@ -48082,6 +48153,10 @@
             {
               "name": "data-state",
               "values": ["empty"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -51254,6 +51329,10 @@
         },
         "ShellPage": {
           "attributes": [
+            {
+              "name": "data-density",
+              "values": []
+            },
             {
               "name": "data-size",
               "values": []
@@ -54716,6 +54795,24 @@
             "status": "not-applicable",
             "rationale": "Not a rendering component; accepts no runtime ref."
           }
+        },
+        {
+          "name": "TabsIndicator",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tabsIndicatorVariants",
+          "kind": "variant-builder",
+          "source": "packages/ui/registry/ui/tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -54808,6 +54905,19 @@
             {
               "name": "data-slot",
               "values": ["tabs"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TabsIndicator": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["tabs-indicator"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -55437,6 +55547,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -60704,6 +60818,10 @@
                 "status-group-editor-defaults",
                 "status-group-editor-group"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -61852,6 +61970,10 @@
                 "work-list-items",
                 "work-list-more"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -64348,6 +64470,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -64361,6 +64487,10 @@
             {
               "name": "data-state",
               "values": ["error", "loading"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []

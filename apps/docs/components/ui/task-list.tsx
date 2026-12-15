@@ -1,4 +1,4 @@
-// @vegastack task-list@0.166.1 sha256-uzm7KKQ9ri0OGGE2PSEqCtOuzcwWU7194zk99fCBUi8=
+// @vegastack task-list@0.166.1 sha256-7NhOmM7/aoA45cdC0hx4BVCzOtnMGCYT7G2GcMYXE7A=
 
 "use client";
 
@@ -793,7 +793,10 @@ export function TaskList({
         data-slot="task-list-content"
         className="w-full min-w-0"
       >
-        <div className="flex min-w-0 flex-col rounded-card border border-border bg-card px-2 py-1">
+        <div
+          data-surface=""
+          className="flex min-w-0 flex-col rounded-card bg-card px-2 py-1"
+        >
           {done.length > 0 ? (
             <Fold
               id={`${foldId}-done`}

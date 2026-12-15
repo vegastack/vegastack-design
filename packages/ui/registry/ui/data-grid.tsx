@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-XTO0CugTR7huAcXQ0V6tO3O1pb0cPqIPtbYP/ruGDhE=
+// @vegastack data-grid@0.169.0 sha256-CF4TfYgWHD93cEEtBKABXitc12Cj1XN58nfUDuE3DJM=
 
 "use client";
 
@@ -2933,7 +2933,7 @@ function GridCards<T>({
             key={index}
             aria-hidden="true"
             data-slot="data-grid-card-skeleton"
-            className="flex flex-col gap-2 rounded-card border border-border bg-card p-3"
+            className="flex flex-col gap-2 rounded-card bg-card p-3"
           >
             <Skeleton className="h-4 w-2/3" />
             {shown.map((column) => (
@@ -2991,10 +2991,11 @@ function GridCards<T>({
           <li
             key={id}
             data-slot="data-grid-card"
+            data-surface=""
             data-row-id={id}
             data-selected={selected.has(id) ? "" : undefined}
             data-peek-active={activeRowId === id ? "" : undefined}
-            className="relative flex min-w-0 flex-col gap-2 rounded-card border border-border bg-card p-3 text-sm text-card-foreground data-[selected]:layer-selected data-peek-active:layer-selected"
+            className="relative flex min-w-0 flex-col gap-2 rounded-card bg-card p-3 text-sm text-card-foreground data-[selected]:layer-selected data-peek-active:layer-selected"
           >
             {onOpen ? (
               <Button

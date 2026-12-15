@@ -1,6 +1,11 @@
 # component: menubar
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-1, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-1, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-24
 # hunks:
+#   OVL-24 (Regent operator 2026-12-15, polish L16): `MenubarShortcut` inherits
+#     `DropdownMenuShortcut`'s `Kbd` chips and keeps only its own focus ink.
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
+#     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
+#     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
 #   BRD-1 (amended for Regent F32, 2026-11-20): the edge is `border-popover-border` and the popup wears
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -42,7 +47,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/menubar.tsx b/menubar.tsx
-index de8698e..2c25335 100644
+index de8698e..bb1b0d8 100644
 --- a/menubar.tsx
 +++ b/menubar.tsx
 @@ -1,9 +1,9 @@
@@ -132,7 +137,7 @@ index de8698e..2c25335 100644
        sideOffset={sideOffset}
 -      className={cn("min-w-36 rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95", className )}
 +      className={cn(
-+        "min-w-36 rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
++        "min-w-36 rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98",
 +        className,
 +      )}
        {...props}
@@ -303,11 +308,13 @@ index de8698e..2c25335 100644
  }
  
  function MenubarShortcut({
-@@ -214,17 +225,17 @@ function MenubarShortcut({
+@@ -213,18 +224,18 @@ function MenubarShortcut({
+     <DropdownMenuShortcut
        data-slot="menubar-shortcut"
        className={cn(
-         "ms-auto text-xs tracking-widest text-muted-foreground group-focus/menubar-item:text-accent-foreground",
+-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/menubar-item:text-accent-foreground",
 -        className
++        "group-focus/menubar-item:text-accent-foreground",
 +        className,
        )}
        {...props}
@@ -354,7 +361,7 @@ index de8698e..2c25335 100644
        data-slot="menubar-sub-content"
 -      className={cn("min-w-32 rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +      className={cn(
-+        "min-w-32 rounded-card bg-popover p-1.25 text-popover-foreground shadow-lg border border-popover-border surface-popup duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
++        "min-w-32 rounded-card bg-popover p-1.25 text-popover-foreground shadow-lg border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +        className,
 +      )}
        {...props}

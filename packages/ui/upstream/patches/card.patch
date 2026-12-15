@@ -1,28 +1,30 @@
 # component: card
-# decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12
+# decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14
 # hunks:
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   BRD-1: the card surface draws a real 1px `border border-border` instead of upstream's
-#     `ring-1 ring-foreground/10` box-shadow outline (MK reversed BRD-1 to ours, 23-09-2026). A
-#     border survives forced colours and matches `foundations/elevation`; nothing else moves.
+#   BRD-14 (Regent operator 2026-12-15, polish L1), amending BRD-1 for resting surfaces: the
+#     default card is a tonal `bg-card` surface with no border and no ring (upstream's
+#     `ring-1 ring-foreground/10` is dropped too) and carries `data-surface`, so base.css draws its
+#     edge back under forced colours; the footer separates by its `bg-muted/50` tone, not upstream's
+#     `border-t`. BRD-1's real 1px `border border-border` survives only on `variant="outline"`.
 #   API-22: `CardTitle` renders through Base UI's `useRender` (upstream's own Badge pattern:
 #     `mergeProps` + `render` + `state.slot`) instead of a fixed `<div>`, so a page sets the heading
 #     level on the part (`render={<h2 />}`). The default tag, the `data-slot` and the class list are
 #     upstream's, unchanged.
 #   API-30: `Card` takes `variant` (`default` | `outline`, written as `data-variant`); `outline`
-#     keeps the border and drops the `bg-card` fill (`data-[variant=outline]:bg-transparent`) for
-#     record side-panel and dashboard cards (MK, 25-09-2026).
+#     is the tone-less bordered card (`border border-border`, `bg-transparent`) for the rare card
+#     that sits on its own surface step and needs an edge to read (MK, 25-09-2026; BRD-14).
 #   API-16: `"use client"` is added — `useRender` calls `React.useRef` internally, so the module
 #     throws on import in an RSC without the boundary (`verify-rsc-safety.mjs`).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..e2dc7f1 100644
+index cf02f48..1d1e26a 100644
 --- a/card.tsx
 +++ b/card.tsx
-@@ -1,22 +1,31 @@
+@@ -1,22 +1,33 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -47,10 +49,12 @@ index cf02f48..e2dc7f1 100644
        data-slot="card"
        data-size={size}
 +      data-variant={variant}
++      // BRD-14: the default card is a tonal surface with no border; forced colours draw its edge.
++      data-surface={variant === "default" ? "" : undefined}
        className={cn(
 -        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
 -        className
-+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground border border-border [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:bg-transparent",
++        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:border data-[variant=outline]:border-border data-[variant=outline]:bg-transparent",
 +        className,
        )}
        {...props}
@@ -60,7 +64,7 @@ index cf02f48..e2dc7f1 100644
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,25 +33,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,25 +35,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -110,7 +114,7 @@ index cf02f48..e2dc7f1 100644
  }
  
  function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-@@ -52,7 +71,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+@@ -52,7 +73,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -119,7 +123,7 @@ index cf02f48..e2dc7f1 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -61,11 +80,11 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -61,11 +82,11 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="card-action"
        className={cn(
          "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
@@ -133,7 +137,7 @@ index cf02f48..e2dc7f1 100644
  }
  
  function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -75,7 +94,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -75,7 +96,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("px-(--card-spacing)", className)}
        {...props}
      />
@@ -142,13 +146,13 @@ index cf02f48..e2dc7f1 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,12 +102,12 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,12 +104,12 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
 -        "flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
 -        className
-+        "flex items-center rounded-b-card border-t bg-muted/50 p-(--card-spacing)",
++        "flex items-center rounded-b-card bg-muted/50 p-(--card-spacing)",
 +        className,
        )}
        {...props}
@@ -158,7 +162,7 @@ index cf02f48..e2dc7f1 100644
  }
  
  export {
-@@ -99,4 +118,4 @@ export {
+@@ -99,4 +120,4 @@ export {
    CardAction,
    CardDescription,
    CardContent,

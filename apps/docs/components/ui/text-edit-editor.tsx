@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-s6J/36jYx5RYi0c1b7XReuIFezFPT5bZ040k/YBkY/k=
+// @vegastack text-edit@0.170.0 sha256-Nm4idb3sd8R84t38yK6sfL2IyKUOdTuG7MICMQA1RyU=
 
 "use client";
 
@@ -3685,13 +3685,13 @@ const IMAGE_WRAPPER =
 // Notion-style side handles: a pill bar inside the left and right edges, shown on hover, while
 // selected (a tap on touch) and while resizing; never in a read-only editor.
 const IMAGE_HANDLE = cn(
-  "z-10 w-4 touch-none opacity-0 transition-opacity duration-150 group-hover/image:opacity-100 group-data-[resize-state=true]/image:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 in-[.ProseMirror[contenteditable=false]]:hidden pointer-coarse:w-6",
+  "z-10 w-4 touch-none opacity-0 transition-opacity duration-quick ease-standard group-hover/image:opacity-100 group-data-[resize-state=true]/image:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 in-[.ProseMirror[contenteditable=false]]:hidden pointer-coarse:w-6",
   "data-[resize-handle=left]:cursor-ew-resize data-[resize-handle=right]:cursor-ew-resize",
   "after:absolute after:inset-x-1.5 after:top-1/2 after:h-10 after:max-h-[60%] after:-translate-y-1/2 after:rounded-full after:border after:border-background after:bg-info after:shadow-sm pointer-coarse:after:inset-x-2",
 );
 /** The hover toolbar's frame: top-right on the image, a blurred translucent pill. */
 const IMAGE_MENU_SLOT =
-  "absolute end-2 top-2 z-20 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-background/70 p-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity duration-150 group-hover/image:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 group-data-[resize-state=true]/image:hidden empty:hidden data-narrow:hidden";
+  "absolute end-2 top-2 z-20 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-background/70 p-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity duration-quick ease-standard group-hover/image:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 group-data-[resize-state=true]/image:hidden empty:hidden data-narrow:hidden";
 const IMAGE_CAPTION =
   "mt-1.5 max-w-full text-sm leading-snug text-muted-foreground wrap-break-word select-text";
 const IMAGE_SIZE_LABEL =
@@ -4849,7 +4849,7 @@ function toggleView(runtime: ToggleRuntime) {
           onClick={flip}
           // Notion's triangle: ▶ closed, turning 90° to ▼ open.
           // An open toggle is not a pressed button: no fill while open; `data-disclosure` keeps the hover layer.
-          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-150 group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
+          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-quick [&_svg]:ease-standard group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
         >
           <Play aria-hidden data-icon-tone="" className="size-3 fill-current" />
         </Button>
@@ -6045,7 +6045,7 @@ function collaboratorCaret(
   label.setAttribute("data-slot", "text-edit-caret-label");
   label.setAttribute("data-active", "");
   label.className = cn(
-    "pointer-events-none absolute start-[-1px] bottom-full z-10 rounded-inline px-1 py-px font-sans text-xs leading-none font-medium whitespace-nowrap select-none opacity-0 transition-opacity duration-150 group-hover/caret:opacity-100 data-active:opacity-100",
+    "pointer-events-none absolute start-[-1px] bottom-full z-10 rounded-inline px-1 py-px font-sans text-xs leading-none font-medium whitespace-nowrap select-none opacity-0 transition-opacity duration-quick ease-standard group-hover/caret:opacity-100 data-active:opacity-100",
     hue.label,
   );
   if (!user) return caret;

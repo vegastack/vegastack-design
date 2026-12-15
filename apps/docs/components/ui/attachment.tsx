@@ -1,4 +1,4 @@
-// @vegastack attachment@0.166.1 sha256-kMgVdw65wlza2jwi8wskekY9fTW5EiZIR2hcKzwlKvs=
+// @vegastack attachment@0.166.1 sha256-BYOlThNxEarpkzppVfnRxb9YSb90MESQhpADtDm/ys0=
 
 "use client";
 
@@ -237,6 +237,7 @@ function AttachmentTile({
     <div
       ref={setRef}
       data-slot="attachment"
+      data-surface={cards ? "" : undefined}
       data-state={state}
       data-size={size}
       data-orientation={orientation}

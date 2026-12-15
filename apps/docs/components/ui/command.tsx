@@ -1,4 +1,4 @@
-// @vegastack command@0.166.1 sha256-Pl68ZYkZR1N938k0UVRecSQK9jMRBds1KUhp3fA9ctY=
+// @vegastack command@0.166.1 sha256-wU714bU1fryXAQNUVHbHV+GDJBgzN/DiVmvih2YP8yE=
 
 "use client";
 
@@ -16,6 +16,11 @@ import {
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
 import { SearchIcon, CheckIcon } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import {
+  ShortcutKeys,
+  useShortcutList,
+  type RegisteredShortcut,
+} from "@/components/ui/shortcuts";
 import { usePlatform } from "@/components/ui/use-platform";
 
 import {
@@ -705,6 +710,49 @@ function CommandShortcut({
   );
 }
 
+/**
+ * OVL-24: the app's registered keyboard shortcuts (`useShortcutList`, from a `ShortcutProvider`)
+ * as one searchable group, each row its label and its keys as `Kbd` chips — so ⌘K lists every
+ * shortcut a person can press. Only the bindings that can fire now are listed; renders nothing when
+ * there are none. `onSelect` runs when a row is chosen (to close the palette, or to run the action).
+ *
+ * @example
+ * <CommandList>
+ *   <CommandGroup heading="Pages">…</CommandGroup>
+ *   <CommandShortcutsGroup onSelect={() => setOpen(false)} />
+ * </CommandList>
+ */
+function CommandShortcutsGroup({
+  heading = "Shortcuts",
+  onSelect,
+  ...props
+}: Omit<React.ComponentProps<typeof CommandPrimitive.Group>, "onSelect"> & {
+  /** Runs with the chosen shortcut. @default undefined */
+  onSelect?: (shortcut: RegisteredShortcut) => void;
+}) {
+  const shortcuts = useShortcutList().filter((shortcut) => shortcut.active);
+  if (shortcuts.length === 0) return null;
+  return (
+    <CommandGroup heading={heading} {...props}>
+      {shortcuts.map((shortcut) => (
+        <CommandItem
+          key={shortcut.id}
+          value={`shortcut ${shortcut.group} ${shortcut.label}`}
+          keywords={[shortcut.group, ...shortcut.keys]}
+          onSelect={() => onSelect?.(shortcut)}
+        >
+          <span className="min-w-0 flex-1 truncate">{shortcut.label}</span>
+          <ShortcutKeys
+            data-slot="command-shortcut"
+            keys={shortcut.keys}
+            className="ms-auto"
+          />
+        </CommandItem>
+      ))}
+    </CommandGroup>
+  );
+}
+
 export type { CommandHint };
 export {
   Command,
@@ -719,5 +767,6 @@ export {
   CommandGroup,
   CommandItem,
   CommandShortcut,
+  CommandShortcutsGroup,
   CommandSeparator,
 };

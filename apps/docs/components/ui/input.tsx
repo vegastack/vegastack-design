@@ -1,4 +1,4 @@
-// @vegastack input@0.166.1 sha256-36N6vkQdK3TazK3FpueoHJLUCZJm1WNtg+5gJTQInOI=
+// @vegastack input@0.166.1 sha256-CU3PvSIzcB1SCZ6CpuvI99NTO+sZvHeFgGPJMsjjFBM=
 
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
 const inputVariants = cva(
-  "w-full min-w-0 transition-[color,background-color,border-color] duration-150 ease-out outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+  "w-full min-w-0 transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {

@@ -286,7 +286,14 @@
       "bubble"
     ],
     "FOC-16": ["combobox", "input", "input-group", "textarea"],
-    "OVL-24": ["kbd", "tooltip"],
+    "OVL-24": [
+      "kbd",
+      "tooltip",
+      "dropdown-menu",
+      "context-menu",
+      "menubar",
+      "command"
+    ],
     "OVL-25": ["alert-dialog", "dialog", "drawer", "sheet"],
     "MOT-14": ["collapsible"],
     "COL-25": ["toast"],
@@ -351,7 +358,39 @@
       "tooltip"
     ],
     "BRD-11": ["checkbox"],
-    "OVL-28": ["toast"]
+    "OVL-28": ["toast"],
+    "MOT-16": [
+      "accordion",
+      "alert-dialog",
+      "badge",
+      "button",
+      "checkbox",
+      "combobox",
+      "context-menu",
+      "dialog",
+      "drawer",
+      "dropdown-menu",
+      "hover-card",
+      "input-group",
+      "input-otp",
+      "input",
+      "item",
+      "menubar",
+      "message-scroller",
+      "navigation-menu",
+      "popover",
+      "progress",
+      "questionnaire",
+      "select",
+      "sheet",
+      "switch",
+      "tabs",
+      "textarea",
+      "toast",
+      "toggle",
+      "tooltip"
+    ],
+    "BRD-14": ["attachment", "card", "empty"]
   },
   "advisory": {
     "A11Y-2": [

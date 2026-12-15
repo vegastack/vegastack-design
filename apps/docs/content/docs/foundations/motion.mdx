@@ -1,8 +1,11 @@
 ---
 title: Motion
-description: CSS-first motion. Duration + easing tokens, Base UI transitions, reduced-motion baked in.
+description: Motion where work happens — one spec on the motion tokens, transform and opacity only, exits faster than entries, reduced motion baked in.
 audience: public
 ---
+
+Things move only when something real changes: a message leaves the composer, an agent's step
+settles, a row is done, a sheet arrives. Everything else is still (decision **MOT-16**, 15-12-2026).
 
 Motion is **CSS-first**: plain `transition-*` classes + Base UI's built-in `data-starting-style` /
 `data-ending-style` transitions for overlays, plus a small set of mount-animation `motion-*`
@@ -19,10 +22,12 @@ not an optional one.
 
 <MotionSpecimen />
 
-## Chat motion
+## The motion tokens
 
-Agent UI moves on one set (MOT-14), and no chat component sets its own duration — `design-lint`'s
-`chat-motion-tokens` rule rejects a numeric or arbitrary duration or ease there.
+Every component moves on one set (MOT-14, widened to every component by MOT-16). No component sets
+its own duration or curve: no `duration-<number>`, no `ease-[…]`, no literal `cubic-bezier`, no
+`transition-all` (name the properties that change). `design-lint`'s `chat-motion-tokens` rule holds
+it in agent UI.
 
 | Token                                      | Value         | Easing                     | Used for                                                                                           |
 | ------------------------------------------ | ------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -45,6 +50,56 @@ are animation lengths, read as `var(--duration-*)`; the others are also `duratio
 - **One moving thing per turn**: the live line's bolt spinner. A running row is a still ◐.
 - `CollapsibleContent` animates its height both ways on `duration-state` / `duration-state-exit`,
   so every fold built on it — `ChatGroup` among them — opens and closes smoothly.
+
+## The spec
+
+Tokens only; transform and opacity only (a tab indicator's size and a progress bar's width are the
+two measured exceptions); an exit is never slower than its entry.
+
+| Interaction                 | Spec                                                                                                                                                                                       | Where                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Press                       | 1px nudge (`active:translate-y-px`); fills on `instant`/`standard`; no scale, no hover lift                                                                                                | `Button`, `Toggle`, `Badge`                                 |
+| Toggle, checkbox, radio     | knob on `instant`; the check glyph scales .9→1 with opacity on `quick`/`enter` (`motion-check`, or the same through `data-starting-style`)                                                 | `Switch`, `Checkbox`                                        |
+| Menus, popovers, tooltips   | `quick` in on `enter`, `quick-exit` out on `exit`; scale .98→1 and 4px from the trigger, about `--transform-origin`                                                                        | every popup                                                 |
+| Dialogs                     | `quick` / `quick-exit`, scale .98→1; the backdrop fades on the same pair                                                                                                                   | `Dialog`, `AlertDialog`                                     |
+| Sheets                      | `layout` in on `enter`, `state-exit` out on `exit`; opacity and a 2.5rem slide; a phone bottom sheet rises on `enter`                                                                      | `Sheet`, `Drawer`                                           |
+| Side panel                  | `panel` in, `quick-exit` out; translate an overlay or snap a docked panel; never tween width                                                                                               | record side panel, peek                                     |
+| Tabs and segmented controls | one sliding indicator over Base UI's `--active-tab-*` (`motion-indicator`, `state` on `enter`)                                                                                             | `TabsList`, `RouteTabs`, `ScopeTabs`                        |
+| Lists                       | insert with `motion-list-insert`; remove with `motion-list-remove` (fade and 4px slide, then the height collapses, on `state-exit`); Undo reinserts                                        | task lists, Inbox                                           |
+| Optimistic save             | no motion on success; `motion-pop-in` on the status glyph; a rollback shakes (`motion-shake`) with an error toast                                                                          | `EditableCell`, `AutoSaveInput`                             |
+| Skeleton → content          | `motion-stagger` crossfade, never a height jump                                                                                                                                            | every list                                                  |
+| Toasts                      | `layout` in on `enter`, `quick-exit` out on `exit`; a swipe follows the finger                                                                                                             | `Toast`                                                     |
+| Drag                        | lift with a shadow on `instant`; settle on `spring` (the only sanctioned spring)                                                                                                           | `Board`, `SortableList`                                     |
+| Routes                      | React `<ViewTransition>` with Link `transitionTypes`; crossfade on `quick`; a record's title morphs from its list row; no directional slides on desktop web; reduced motion keeps the fade | [View transitions](/docs/utilities/motion#view-transitions) |
+| Numbers                     | `tabular-nums`; a changed value fades and rises 4px on `quick` (`motion-number`, remount with a `key`); no odometers                                                                       | counts, totals                                              |
+| Sending                     | the sent message lifts from the composer into the thread (`motion-send`, 8px on `state`)                                                                                                   | the composer                                                |
+| Row actions                 | opacity on `instant`; always visible on a coarse pointer                                                                                                                                   | rows                                                        |
+
+### Never animate
+
+Page and history load, focus rings, selection, sort and filter results, scrolling, typing,
+streaming code, tables and maths, layout properties, polled refreshes, and celebrations.
+
+### The MOT-16 utilities
+
+| Utility              | What it does                                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `motion-check`       | A check glyph arriving: scale .9→1 with opacity, `quick` on `enter`. Keyed presence: remount to replay                                                                            |
+| `motion-list-insert` | A row arriving in a list: fade and 4px rise on `state`                                                                                                                            |
+| `motion-list-remove` | A row leaving: fade and 4px slide, then its height collapses, on `state-exit`. On a `grid` wrapper whose one child is `min-h-0 overflow-hidden`; remove the row on `animationend` |
+| `motion-number`      | A changed number: fade and 4px rise on `quick`, with `tabular-nums`. Remount on change with a `key`                                                                               |
+| `motion-indicator`   | The sliding tab indicator: transitions `translate`, `width` and `height` on `state` with `enter`                                                                                  |
+| `motion-send`        | A sent message settling into the thread: 8px rise with opacity on `state` with `enter`                                                                                            |
+
+```tsx
+<li key={row.id} className="motion-list-insert">{row.title}</li>
+
+<div className="motion-list-remove" onAnimationEnd={() => drop(row.id)}>
+  <div className="min-h-0 overflow-hidden">{row.title}</div>
+</div>
+
+<span key={count} className="motion-number">{count}</span>
+```
 
 ## Motion at a glance
 
@@ -90,12 +145,15 @@ on every new error.
 `motion-dock-out` — from the same file — are our one _transition_ pair, for a docked control that
 stays mounted and flips `data-active`.
 
-Everything else is upstream's vocabulary, and it is legal: `transition-all`, `transition-colors`, a
-numeric `duration-100`, `ease-in-out`, and the arbitrary `[transition:…]` an upstream component
-writes for a composed transform. The old rules that banned those — the `transition-*` must-pair-with-
-a-token contract, the raw-motion ban, and the mandatory pressed step — were removed with the shadcn
-reset. Our `duration-fast|base|slow` and `ease-standard|emphasized|exit|spring` tokens remain, and
-they are what the utilities above are tuned on.
+`motion-check`, `motion-list-insert`, `motion-list-remove`, `motion-number`, `motion-indicator` and
+`motion-send` (MOT-16) complete the set.
+
+Since MOT-16 (15-12-2026) a component's transition reads the tokens too: upstream's `duration-100`,
+`zoom-in-95`, `ease-in-out`, literal `cubic-bezier` and `transition-all` are rewritten onto them in
+each component's patch. `transition-colors` and `transition-opacity` stay (they name what moves),
+always with a token duration and curve. An arbitrary `[transition:…]` that a composed transform
+needs (the toast stack) spells `var(--duration-*)` and `var(--motion-ease-*)`, never a number.
+`duration-0` while a drawer is being swiped is not a timing but no animation, and stays.
 
 ## Documented exceptions
 

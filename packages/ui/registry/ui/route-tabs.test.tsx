@@ -457,19 +457,26 @@ test("variant=line draws the underlined secondary strip; default stays the pills
   expect(line).toHaveAttribute("data-variant", "line");
   expect(line!.classList.contains("bg-muted")).toBe(false);
   expect(line!.classList.contains("bg-transparent")).toBe(true);
-  // The line strip's current tab carries a drawn underline; the pills' does not.
-  const underline = (list: HTMLElement, name: string) =>
-    getComputedStyle(
-      Array.from(list.querySelectorAll("a")).find(
-        (a) => a.textContent === name,
-      )!,
-      "::after",
+  // One sliding indicator per strip (MOT-16): the line strip's is a 2px underline under the
+  // current link, the pills' is the segmented fill around it, and both follow the page.
+  const indicator = (list: HTMLElement) =>
+    list.querySelector<HTMLElement>('[data-slot="tabs-indicator"]')!;
+  const link = (list: HTMLElement, name: string) =>
+    Array.from(list.querySelectorAll("a")).find((a) => a.textContent === name)!;
+  const sitsUnder = (list: HTMLElement, name: string) => {
+    const bar = indicator(list).getBoundingClientRect();
+    const tab = link(list, name).getBoundingClientRect();
+    return (
+      Math.abs(bar.left - tab.left) < 1 && Math.abs(bar.width - tab.width) < 1
     );
-  // (The underline fades in: poll past its transition.)
-  await expect.poll(() => underline(line!, "Job").opacity).toBe("1");
-  expect(parseFloat(underline(line!, "Job").height)).toBeGreaterThan(0);
-  expect(underline(line!, "Access").opacity).toBe("0");
-  expect(underline(pills!, "Job").opacity).toBe("0");
+  };
+  await expect.poll(() => indicator(line!).hidden).toBe(false);
+  expect(getComputedStyle(indicator(line!)).height).toBe("2px");
+  await expect.poll(() => sitsUnder(line!, "Job")).toBe(true);
+  await expect.poll(() => sitsUnder(pills!, "Job")).toBe(true);
+  expect(
+    parseFloat(getComputedStyle(indicator(pills!)).height),
+  ).toBeGreaterThan(2);
   // It follows the current page.
   await screen.rerender(
     <>
@@ -482,7 +489,6 @@ test("variant=line draws the underlined secondary strip; default stays the pills
       />
     </>,
   );
-  await expect.poll(() => underline(line!, "Access").opacity).toBe("1");
-  await expect.poll(() => underline(line!, "Job").opacity).toBe("0");
+  await expect.poll(() => sitsUnder(line!, "Access")).toBe(true);
   await expectNoA11yViolations(screen.container);
 });

@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.166.1 sha256-okJCpVfc2imy5uX6GK8NEFrwKwuPHI7059y2nw5eg1I=
+// @vegastack avatar-picker@0.166.1 sha256-OxAYqY1cdhN1/WB5e519sKXn4hrm7oj36rPYXz3wtqE=
 
 "use client";
 
@@ -199,7 +199,7 @@ function CircleFace({
         data-slot="avatar-picker-avatar"
         className={cn(
           circle,
-          "*:data-[slot=avatar-fallback]:transition-colors *:data-[slot=avatar-fallback]:duration-150",
+          "*:data-[slot=avatar-fallback]:transition-colors *:data-[slot=avatar-fallback]:duration-quick *:data-[slot=avatar-fallback]:ease-standard",
           shown
             ? "*:data-[slot=avatar-fallback]:text-transparent"
             : "group-hover/button:*:data-[slot=avatar-fallback]:text-transparent group-focus-visible/button:*:data-[slot=avatar-fallback]:text-transparent",
@@ -211,7 +211,7 @@ function CircleFace({
         aria-hidden="true"
         data-slot="avatar-picker-overlay"
         className={cn(
-          "absolute inset-0 flex items-center justify-center rounded-full transition-opacity duration-150",
+          "absolute inset-0 flex items-center justify-center rounded-full transition-opacity duration-quick ease-standard",
           scrimClasses,
           shown
             ? "opacity-100"

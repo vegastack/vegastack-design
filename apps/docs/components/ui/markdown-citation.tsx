@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-FtUI/nWshpt28F1NhvZvdMLE8Q01h1HGswDR4MYYR1k=
+// @vegastack markdown-view@0.166.1 sha256-YifrerFcw/2pm5iwWbF3pmzo+Bs76w+Nui87u7EYJCc=
 
 "use client";
 

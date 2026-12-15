@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-FtUI/nWshpt28F1NhvZvdMLE8Q01h1HGswDR4MYYR1k=
+// @vegastack markdown-view@0.166.1 sha256-YifrerFcw/2pm5iwWbF3pmzo+Bs76w+Nui87u7EYJCc=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -293,7 +293,7 @@ export const markdownExtrasClassName = cn(
   // An image block (`markdown-figure`): the editor's image box, 8 from its neighbours.
   "[&_[data-slot=markdown-figure]]:my-2",
   "[&_details]:my-2 [&_summary]:flex [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:gap-1 [&_summary]:py-0.5 [&_summary]:font-medium [&_summary::-webkit-details-marker]:hidden [&_details>:not(summary)]:ms-6",
-  "[&_[data-slot=toggle-icon]]:size-5 [&_[data-slot=toggle-icon]]:shrink-0 [&_[data-slot=toggle-icon]]:rounded-icon [&_[data-slot=toggle-icon]]:p-1 [&_[data-slot=toggle-icon]]:fill-current [&_[data-slot=toggle-icon]]:text-muted-foreground [&_[data-slot=toggle-icon]]:transition-transform [&_[data-slot=toggle-icon]]:duration-150 [&_summary:hover_[data-slot=toggle-icon]]:bg-state-hover [&_summary:hover_[data-slot=toggle-icon]]:text-foreground [&_details[open]>summary>[data-slot=toggle-icon]]:rotate-90 rtl:[&_[data-slot=toggle-icon]]:-scale-x-100",
+  "[&_[data-slot=toggle-icon]]:size-5 [&_[data-slot=toggle-icon]]:shrink-0 [&_[data-slot=toggle-icon]]:rounded-icon [&_[data-slot=toggle-icon]]:p-1 [&_[data-slot=toggle-icon]]:fill-current [&_[data-slot=toggle-icon]]:text-muted-foreground [&_[data-slot=toggle-icon]]:transition-transform [&_[data-slot=toggle-icon]]:duration-quick [&_[data-slot=toggle-icon]]:ease-standard [&_summary:hover_[data-slot=toggle-icon]]:bg-state-hover [&_summary:hover_[data-slot=toggle-icon]]:text-foreground [&_details[open]>summary>[data-slot=toggle-icon]]:rotate-90 rtl:[&_[data-slot=toggle-icon]]:-scale-x-100",
 );
 
 /** A video block: full width up to its natural size, rounded like an image. */
@@ -1066,7 +1066,7 @@ export interface MarkdownAnnotation {
 
 /** The highlight over a comment's words: a dashed warning underline, a wash on hover. */
 export const annotationHighlightClassName =
-  "cursor-pointer rounded-mark underline decoration-warning-text/60 decoration-dashed underline-offset-4 transition-colors duration-150 hover:bg-warning/15";
+  "cursor-pointer rounded-mark underline decoration-warning-text/60 decoration-dashed underline-offset-4 transition-colors duration-quick ease-standard hover:bg-warning/15";
 /** The active highlight (its thread is open): filled, the underline solid. */
 export const annotationActiveClassName = "bg-warning/25 decoration-solid";
 /**
@@ -1075,7 +1075,7 @@ export const annotationActiveClassName = "bg-warning/25 decoration-solid";
  * pointer or below the `lg` breakpoint, where a comment margin has no room — CSS alone.
  */
 export const annotationCountClassName =
-  "relative ms-0.5 h-4 min-w-4 select-none items-center justify-center rounded-chip bg-warning/10 px-1 align-middle font-sans text-xs leading-none font-medium text-warning-text tabular-nums transition-colors duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-warning/20 data-active:bg-warning/30";
+  "relative ms-0.5 h-4 min-w-4 select-none items-center justify-center rounded-chip bg-warning/10 px-1 align-middle font-sans text-xs leading-none font-medium text-warning-text tabular-nums transition-colors duration-quick ease-standard before:absolute before:-inset-1 before:content-[''] hover:bg-warning/20 data-active:bg-warning/30";
 /** Where a count pill shows: `auto` on a coarse pointer or below `lg`, `always` everywhere. */
 export const annotationCountVisibilityClassName = {
   auto: "hidden pointer-coarse:inline-flex max-lg:inline-flex",

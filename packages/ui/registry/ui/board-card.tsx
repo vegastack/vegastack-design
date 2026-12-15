@@ -1,4 +1,4 @@
-// @vegastack board-card@0.166.1 sha256-RGcB5KOCp+ZIQFZORdpJ4L2Xe6a4l5f+NaLDCEBMWdQ=
+// @vegastack board-card@0.166.1 sha256-GftRc9gJjKPnDlb7DPEy8F/78NP/vgU/c7N1mr9L05w=
 
 "use client";
 
@@ -349,11 +349,12 @@ export function BoardCard({
   return (
     <div
       data-slot="board-card-content"
+      data-surface={surface ? "" : undefined}
       data-done={done ? "" : undefined}
       className={cn(
         "group/board-card relative flex min-w-0 flex-col gap-2 text-start text-card-foreground",
         surface &&
-          "rounded-block border border-border bg-card p-3 shadow-xs transition-colors state-layer has-[[data-slot=board-card-link]:focus-visible]:layer-focus",
+          "rounded-block bg-card p-3 shadow-xs transition-colors state-layer has-[[data-slot=board-card-link]:focus-visible]:layer-focus",
         className,
       )}
       {...props}

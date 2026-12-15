@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-3n1Vn9Unrs5qOVK1GffP0KD0hWP0zeC8g7pJ6SBEVfo=
+// @vegastack shell@0.166.1 sha256-e5bBxylTMLs+r2e45wh0qYZisVLojToQIDBWE8WSsD8=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/shell-client";
 import { RailBadge, railBadgeText } from "@/components/ui/rail";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { PageWidth } from "@/lib/page-layout";
+import type { PageDensity, PageWidth } from "@/lib/page-layout";
 import { clampColumnWidth } from "@/lib/shell-layout";
 
 export {
@@ -822,8 +822,8 @@ export const ShellTopBarPanel = topBarSlot(
   "shell-topbar-panel",
   "order-7",
   cn(
-    // A phone's bar has no ▥ (the page's Details button opens the panel), so no divider either.
-    "gap-1 max-sm:hidden before:mx-1 before:h-4.5 before:w-px before:bg-border",
+    // ▥ stays on a phone, where it opens the Details sheet.
+    "gap-1 before:mx-1 before:h-4.5 before:w-px before:bg-border",
     BUTTON_SHAPE,
     CONTROL_TYPE,
   ),
@@ -931,6 +931,13 @@ export interface ShellPageProps extends React.ComponentProps<"div"> {
    * @default 'default'
    */
   size?: ShellPageSize;
+  /**
+   * L13: `comfortable` (lists, tables, the Inbox) or `airy` (Home, overviews, empty states,
+   * onboarding, a settings landing), written as `data-density`; parts read the density's
+   * `--row-height`, `--section-gap`, `--card-gap` and `--body-text`. Never mix the two in a region.
+   * @default undefined
+   */
+  density?: PageDensity;
 }
 
 /**
@@ -939,9 +946,12 @@ export interface ShellPageProps extends React.ComponentProps<"div"> {
  *
  * @example
  * <ShellPage size="form"><PageHeader title="Profile" />…</ShellPage>
+ * @example
+ * <ShellPage density="airy"><HomeOpening /></ShellPage>
  */
 export function ShellPage({
   size = "default",
+  density,
   className,
   ...props
 }: ShellPageProps) {
@@ -949,6 +959,7 @@ export function ShellPage({
     <div
       data-slot="shell-page"
       data-size={size}
+      data-density={density}
       className={cn(
         "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 p-(--page-gutter)",
         shellGutterClasses,
