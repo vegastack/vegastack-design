@@ -16,7 +16,8 @@
 #     scroll it programmatically (`viewportRef.current.scrollTop = …`).
 #   API-50: ScrollArea is the one scroll region for web and desktop (polish L17): `fade`
 #     (scroll shadows read from Base UI's `--scroll-area-overflow-*` distances, through the
-#     `scroll-area-fade-*` utilities), `scrollbars` (which overlay bars to draw — a sideways strip
+#     `scroll-area-fade-*` utilities; on by default as `both`, so any edge with content past it
+#     fades and none other — `none` opts out), `scrollbars` (which overlay bars to draw — a sideways strip
 #     takes `horizontal`), `overscroll` (`contain` by default, so a panel, sheet or menu that
 #     reaches its end never scrolls the page behind) and `snap` (proximity snapping on an axis),
 #     reflected as `data-fade` / `data-snap` on the root. The thumb takes the hover strength while
@@ -28,10 +29,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/scroll-area.tsx b/scroll-area.tsx
-index 7cf529c..3cb505a 100644
+index 7cf529c..82a1fec 100644
 --- a/scroll-area.tsx
 +++ b/scroll-area.tsx
-@@ -1,30 +1,100 @@
+@@ -1,30 +1,102 @@
 -"use client"
 +"use client";
  
@@ -52,7 +53,7 @@ index 7cf529c..3cb505a 100644
 +  viewportClassName,
 +  viewportRender,
 +  viewportProps,
-+  fade = "none",
++  fade = "both",
 +  scrollbars = "vertical",
 +  overscroll = "contain",
 +  snap,
@@ -73,9 +74,11 @@ index 7cf529c..3cb505a 100644
 +  };
 +  /**
 +   * Scroll shadows (L17): the content fades out at an edge only while there is more past it, so
-+   * a header above the list needs no border. `y` top and bottom, `x` start and end, `both`.
-+   * Reads Base UI's `--scroll-area-overflow-*` distances, so it works in every browser.
-+   * @default "none"
++   * a header above the list needs no border and a cut row always reads as "more". `both` fades
++   * whichever edges have content past them, on either axis; `y` or `x` limits it to one axis;
++   * `none` turns it off for a scroller that draws its own edge. Reads Base UI's
++   * `--scroll-area-overflow-*` distances, so it works in every browser.
++   * @default "both"
 +   */
 +  fade?: "none" | "x" | "y" | "both";
 +  /**
@@ -140,7 +143,7 @@ index 7cf529c..3cb505a 100644
  }
  
  function ScrollBar({
-@@ -38,17 +108,21 @@ function ScrollBar({
+@@ -38,17 +110,21 @@ function ScrollBar({
        data-orientation={orientation}
        orientation={orientation}
        className={cn(

@@ -2636,6 +2636,51 @@
   }
 }
 
+/* L17 — a sticky start column in a sideways scroller (a timeline's or table's label column): what
+   scrolls under it fades out at the column's end edge, only once the scroller has left its start,
+   the same soft size as `scroll-fade-x`. The fade is the column's `::after`, drawn just past its
+   end border in `--sticky-fade-color` (the column's own background, `--background` by default).
+   Where scroll-driven animations are missing it stays off, as `scroll-header` does. */
+@keyframes vs-sticky-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility sticky-fade-e {
+  &::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(100% + var(--sticky-fade-offset, 1px));
+    width: var(--scroll-fade-size, calc(var(--spacing) * 10));
+    background-image: linear-gradient(
+      to right,
+      var(--sticky-fade-color, var(--background)),
+      transparent
+    );
+    opacity: 0;
+  }
+  &:where(:dir(rtl))::after {
+    background-image: linear-gradient(
+      to left,
+      var(--sticky-fade-color, var(--background)),
+      transparent
+    );
+  }
+  @supports (animation-timeline: scroll()) {
+    &::after {
+      animation: vs-sticky-fade 1ms linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
+    }
+  }
+}
+
 /* L13 — the two densities. A page (or one region) sets `data-density="comfortable"` (lists,
    tables, Inbox) or `data-density="airy"` (home, overviews, empty states, onboarding, settings
    landing); everything inside reads the variables, never a per-component size. Never mix the

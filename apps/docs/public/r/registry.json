@@ -1205,7 +1205,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-6a+D1rLAx+YaveZPtRdsns46zWdaXDcxt04NXBxtCg4="
+        "integrity": "sha256-gKgzsTAglPY+k8dvnysoWhqXaPxnZRTG4aPOg69LNoM="
       }
     },
     {
@@ -17709,7 +17709,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0="
+        "integrity": "sha256-GvcvcCSZX8kFOmShpxVI6Oo712PoO2btWsl382UqS4c="
       }
     },
     {
@@ -19016,7 +19016,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.173.0",
-        "integrity": "sha256-ULuhb1eiE0WMrnqzLqW2x7eQXeScPTy0A0lc8p6MMm8="
+        "integrity": "sha256-GUdmhP58FGelYvqb/Nn2P0p0dOP9sb10iY+TDZyyj98="
       }
     },
     {
@@ -19215,7 +19215,7 @@
         "whenToUse": "Bounded panels whose content overflows — sidebars, log viewers, modal bodies, chat histories.",
         "whenNotToUse": "Whole-page scrolling, or content that already fits.",
         "version": "0.166.1",
-        "integrity": "sha256-9cuusKhk3buNvzP52qPKH2CZjaYYjbzshySUzzz4h9o="
+        "integrity": "sha256-QrqGAmeyMTDVneiKASx+Hzgh9j5x6gJTUux7S2beHF4="
       }
     },
     {
@@ -20706,7 +20706,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-yy+qHsRrSXPqgSezJ2mcdMWjgLvYZF8yENeDz3YsAJs="
+        "integrity": "sha256-ddt0HFm+zsNM/s2MwBchLjpbytv2sz4ge4vVp2OVmtE="
       }
     },
     {
@@ -21291,7 +21291,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-FWVWS6OenQ02fL0GcbjpPfUcRO/oTu5kuztetncsaDw="
+        "integrity": "sha256-7JXF2+V/hy9kJEjof2xmd1NJXDSv+qEJ7eb6lubxT9M="
       }
     },
     {
@@ -26577,7 +26577,7 @@
         "whenToUse": "A Recent row above a list (the Library home) or Home's Jump back in: up to six records to return to, one tap away, without pushing the main list down.",
         "whenNotToUse": "The main list of records (DataList), a grid of every item (DataList view=\"grid\"), or a record's own links (RecordChip).",
         "version": "0.166.1",
-        "integrity": "sha256-geiHyI6MpVPFPQFGX9E1Ui4FOq8EEuY0nDDrHGYevYk="
+        "integrity": "sha256-YNSIkO0FbQxAWOU5+sPqGzGAG8RbjvLIEXTNknYSTAA="
       }
     },
     {
@@ -26617,7 +26617,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-URESFxkcj9h6JAZzWyL7BZserm+OW/zOoC6AxL13N4g="
+        "integrity": "sha256-nk+5e4ZH4onsdJ/nc6e6yPjCjK1iOHyUFG9tQAHnDas="
       }
     },
     {

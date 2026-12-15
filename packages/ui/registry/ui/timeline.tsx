@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-FWVWS6OenQ02fL0GcbjpPfUcRO/oTu5kuztetncsaDw=
+// @vegastack timeline@0.166.1 sha256-7JXF2+V/hy9kJEjof2xmd1NJXDSv+qEJ7eb6lubxT9M=
 
 "use client";
 
@@ -710,7 +710,7 @@ function TimelineBars({
           <div
             className={cn(
               LABEL_COLUMN,
-              "sticky start-0 z-20 flex shrink-0 items-center gap-2 border-e bg-(--timeline-bg) px-3",
+              "sticky start-0 z-20 flex shrink-0 items-center gap-2 border-e bg-(--timeline-bg) px-3 sticky-fade-e [--sticky-fade-color:var(--timeline-bg)]",
             )}
           >
             {row.leading ? (
