@@ -1,4 +1,4 @@
-// @vegastack field@0.166.1 sha256-sW3fAJtdAjU1sabj3PzeqopIQinBVGAD/DojSDJuBHE=
+// @vegastack field@0.166.1 sha256-Qb336Hjwf72q55NUlKTN/Zf0VbbZwq9awFyQ1ctZzgw=
 
 "use client";
 
@@ -190,14 +190,16 @@ function FieldHeader({ className, ...props }: React.ComponentProps<"div">) {
 /**
  * The trailing action of a `FieldHeader` — a small button or link that acts on the whole field.
  * Its negative block margin lets a `size="sm"` button sit on the label row without making the
- * row taller than the label.
+ * row taller than the label. It centres on that row rather than sharing the label's baseline: a
+ * button that leads with an icon takes its baseline from the icon's bottom edge, which lifted
+ * "+ Add more" 2.5px above the label.
  */
 function FieldAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-action"
       className={cn(
-        "-my-1 ms-auto flex shrink-0 items-center gap-2",
+        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center",
         className,
       )}
       {...props}

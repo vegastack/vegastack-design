@@ -413,7 +413,7 @@ export function shapeProps(): ReactNode {
       </figure>
       <figure className="flex min-w-0 flex-1 flex-col gap-3">
         <figcaption className="text-sm text-muted-foreground">
-          In a row of pills — shape=&quot;pill&quot;
+          In a row of pills — rounded ends
         </figcaption>
         <div className="flex flex-wrap items-center gap-2">
           <Input
@@ -422,7 +422,7 @@ export function shapeProps(): ReactNode {
             placeholder="Filter values"
             className="w-40"
           />
-          <Button variant="outline" size="sm" shape="pill">
+          <Button variant="outline" shape="pill">
             Add
           </Button>
         </div>

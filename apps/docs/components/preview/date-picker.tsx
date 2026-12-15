@@ -209,7 +209,7 @@ function DatePickerFormattingDemo(): ReactNode {
     label: string;
     props: Partial<React.ComponentProps<typeof DatePicker>>;
   }[] = [
-    { label: "Default — Jun 24, 2026", props: {} },
+    { label: "Default", props: {} },
     {
       label: "With weekday",
       props: {
@@ -229,7 +229,7 @@ function DatePickerFormattingDemo(): ReactNode {
     },
     { label: "Numeric", props: { formatOptions: { dateStyle: "short" } } },
     {
-      label: "Locale — de-DE",
+      label: "German locale",
       props: {
         locale: "de-DE",
         formatOptions: {
@@ -242,16 +242,18 @@ function DatePickerFormattingDemo(): ReactNode {
     },
   ];
   return (
-    <Wrapper className="flex-col items-stretch gap-3">
+    <Wrapper className="@container flex-col items-stretch gap-3">
       {rows.map((row) => (
+        // Narrow, each label sits over its picker; from 28rem, one label column and one
+        // picker column, so every trigger starts at one x and keeps one width.
         <div
           key={row.label}
-          className="flex items-center justify-between gap-4"
+          className="grid gap-1.5 @md:grid-cols-[7rem_minmax(0,16rem)] @md:items-center @md:justify-center @md:gap-x-4"
         >
           <span className="text-xs font-medium text-muted-foreground">
             {row.label}
           </span>
-          <div className="w-full max-w-56 shrink-0">
+          <div className="w-full min-w-0">
             <DatePicker
               value={date}
               onValueChange={setDate}
@@ -273,7 +275,7 @@ function DatePickerFormattingDemo(): ReactNode {
 export function datePickerInsideField(): ReactNode {
   const [due, setDue] = useState<Date | undefined>();
   return (
-    <Wrapper className="grid gap-4 sm:grid-cols-2">
+    <Wrapper className="grid items-start gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>Due date</FieldLabel>
         <DatePicker

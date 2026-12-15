@@ -1,4 +1,4 @@
-// @vegastack file-card@0.166.1 sha256-y+8AMbZK5nDLK4oDl5HGsIQiu2i7xVSO/M4WGUAmqWE=
+// @vegastack file-card@0.166.1 sha256-sTOxRsMpRl9BRMcCcbxuqEEdfoIjJSrANJY11c+Tw3U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -517,7 +517,9 @@ export function UploadCard({
       <AttachmentContent>
         <AttachmentTitle>{name}</AttachmentTitle>
         {error ? (
-          <AttachmentDescription>{error}</AttachmentDescription>
+          <AttachmentDescription className={ERROR_WRAPS}>
+            {error}
+          </AttachmentDescription>
         ) : finishing ? (
           <AttachmentDescription>
             {labels?.finishing ?? "Finishing upload"}

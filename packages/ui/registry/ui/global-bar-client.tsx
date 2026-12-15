@@ -1,4 +1,4 @@
-// @vegastack global-bar@0.166.1 sha256-Fcu29KK2pp+iurG6mkl+acDenqAcSLr9HeCybSEBtlQ=
+// @vegastack global-bar@0.166.1 sha256-LjWL6jqcktQki8QupbkkUEMcCHqlFwDHSxeOmCnIWR4=
 
 "use client";
 
@@ -105,7 +105,9 @@ export function GlobalBarSearch({
             aria-controls={ask.controls}
             aria-expanded={ask.expanded}
             onClick={ask.onClick}
-            className="h-6.5 flex-none gap-1.5 rounded-capsule bg-info/10 px-2.5 text-xs font-semibold text-info-text hover:bg-info/15 hover:text-info-text aria-expanded:bg-info/15"
+            // A button in the body ink (R14): the agent's colour marks presence only, never a
+            // control, its fill or its sparkle.
+            className="h-6.5 flex-none gap-1.5 rounded-capsule px-2.5 text-xs font-medium text-foreground"
           >
             <Sparkles aria-hidden="true" />
             <span className="@max-2xl/global-bar:sr-only">{ask.label}</span>

@@ -58,8 +58,8 @@ export function empty(): ReactNode {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex-row justify-center gap-2">
-          <Button>Create Project</Button>
-          <Button variant="outline">Import Project</Button>
+          <Button>Create project</Button>
+          <Button variant="outline">Import project</Button>
         </EmptyContent>
         <a
           href="#empty-learn-more"
@@ -69,7 +69,7 @@ export function empty(): ReactNode {
             className: "text-muted-foreground",
           })}
         >
-          Learn More
+          Learn more
           <ArrowUpRightIcon data-icon="inline-end" />
         </a>
       </Empty>
@@ -111,14 +111,14 @@ export function emptyOutline(): ReactNode {
           <EmptyMedia variant="icon">
             <CloudIcon />
           </EmptyMedia>
-          <EmptyTitle>Cloud Storage Empty</EmptyTitle>
+          <EmptyTitle>Cloud storage is empty</EmptyTitle>
           <EmptyDescription>
             Upload files to your cloud storage to access them anywhere.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" size="sm">
-            Upload Files
+            Upload files
           </Button>
         </EmptyContent>
       </Empty>
@@ -129,12 +129,12 @@ export function emptyOutline(): ReactNode {
 export function emptyBackground(): ReactNode {
   return (
     <Wrapper>
-      <Empty className="max-w-md bg-muted/30">
+      <Empty className="max-w-md bg-muted">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <BellIcon />
           </EmptyMedia>
-          <EmptyTitle>No Notifications</EmptyTitle>
+          <EmptyTitle>No notifications</EmptyTitle>
           <EmptyDescription className="max-w-xs text-pretty">
             You&apos;re all caught up. New notifications will appear here.
           </EmptyDescription>
@@ -161,14 +161,14 @@ export function emptyAvatar(): ReactNode {
               <AvatarFallback>{ADA.fallback}</AvatarFallback>
             </Avatar>
           </EmptyMedia>
-          <EmptyTitle>User Offline</EmptyTitle>
+          <EmptyTitle>User offline</EmptyTitle>
           <EmptyDescription>
             This user is currently offline. You can leave a message to notify
             them or try again later.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button size="sm">Leave Message</Button>
+          <Button size="sm">Leave a message</Button>
         </EmptyContent>
       </Empty>
     </Wrapper>
@@ -190,7 +190,7 @@ export function emptyAvatarGroup(): ReactNode {
               ))}
             </div>
           </EmptyMedia>
-          <EmptyTitle>No Team Members</EmptyTitle>
+          <EmptyTitle>No team members</EmptyTitle>
           <EmptyDescription>
             Invite your team to collaborate on this project.
           </EmptyDescription>
@@ -198,7 +198,7 @@ export function emptyAvatarGroup(): ReactNode {
         <EmptyContent>
           <Button size="sm">
             <PlusIcon data-icon="inline-start" />
-            Invite Members
+            Invite members
           </Button>
         </EmptyContent>
       </Empty>
@@ -226,7 +226,7 @@ export function emptyInputGroup(): ReactNode {
           <InputGroup>
             <InputGroupInput
               aria-label="Search pages"
-              placeholder="Try searching for pages..."
+              placeholder="Search pages…"
             />
             <InputGroupAddon>
               <SearchIcon className="size-4" />
@@ -258,9 +258,9 @@ export function emptyRtl(): ReactNode {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex-row justify-center gap-2">
-          <Button size="sm">Create Project</Button>
+          <Button size="sm">Create project</Button>
           <Button variant="outline" size="sm">
-            Import Project
+            Import project
           </Button>
         </EmptyContent>
       </Empty>

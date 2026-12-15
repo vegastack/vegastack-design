@@ -85,7 +85,7 @@ function Header() {
         <DocumentLayoutTitle>Pricing v2</DocumentLayoutTitle>
       </DocumentLayoutTitleGroup>
       <p className="truncate text-sm text-muted-foreground">
-        Updated 3m ago by Sanjay · 3 pages inside
+        Updated 3m ago by Sanjay
       </p>
     </DocumentLayoutHeader>
   );
@@ -253,7 +253,7 @@ export function documentLayoutSections(): ReactNode {
         <DocumentLayoutFoot>
           <DocumentLayoutSection
             title="Pages inside"
-            count={2}
+            count={5}
             action={
               <Button variant="ghost" size="sm">
                 <Plus aria-hidden />

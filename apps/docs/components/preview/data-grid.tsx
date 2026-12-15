@@ -214,7 +214,7 @@ export function dataGridEditable(): ReactNode {
   ];
   return (
     <Wrapper className="block">
-      <div className="flex w-full flex-col gap-1.5">
+      <div className="flex w-full flex-col gap-3">
         <DataGrid<Deal>
           aria-label="Editable deals"
           columns={columns}
@@ -234,8 +234,8 @@ export function dataGridEditable(): ReactNode {
           }
         />
         <p className="text-xs text-muted-foreground">
-          Focus a cell, press Enter or F2 to edit, and Escape restores grid
-          navigation. Commits are async — watch the cell status.
+          Focus a cell and press Enter or F2 to edit it; Escape leaves the edit.
+          Each change saves in the background, and the cell shows when it has.
         </p>
       </div>
     </Wrapper>

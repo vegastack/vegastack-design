@@ -261,7 +261,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.166.1",
-        "integrity": "sha256-Fcu29KK2pp+iurG6mkl+acDenqAcSLr9HeCybSEBtlQ="
+        "integrity": "sha256-LjWL6jqcktQki8QupbkkUEMcCHqlFwDHSxeOmCnIWR4="
       }
     },
     {
@@ -2137,7 +2137,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-nRv+RYDjujR3hzyAA4hCrj+BkUJBNsseslo+bfga01o="
+        "integrity": "sha256-+aCjlppYDczldj14FtRkF/qMn+USnFG1ean8b00XbsE="
       }
     },
     {
@@ -2611,7 +2611,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.166.1",
-        "integrity": "sha256-N2K+bSUsjTm9RMm/lrEp/OEU1ITbPBR2Z+sEnJhFFH0="
+        "integrity": "sha256-PTo5PJ/tVP89mSAtbkvfogj0fTHvlPeOJUQbQfS81I0="
       }
     },
     {
@@ -3673,7 +3673,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-dQhXSjlt/Az/jEORYN6tazjtjNrVGpGo0Vm9iTjVByE="
+        "integrity": "sha256-x7+KTLAsKnYTzMTqagydbkH0ygq5sSMR6/vXbopzE+g="
       }
     },
     {
@@ -3902,7 +3902,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.166.1",
-        "integrity": "sha256-sW3fAJtdAjU1sabj3PzeqopIQinBVGAD/DojSDJuBHE="
+        "integrity": "sha256-Qb336Hjwf72q55NUlKTN/Zf0VbbZwq9awFyQ1ctZzgw="
       }
     },
     {
@@ -17882,7 +17882,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-y+8AMbZK5nDLK4oDl5HGsIQiu2i7xVSO/M4WGUAmqWE="
+        "integrity": "sha256-sTOxRsMpRl9BRMcCcbxuqEEdfoIjJSrANJY11c+Tw3U="
       }
     },
     {
@@ -21122,7 +21122,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-gKfCfd5ESnopgWDKGVg1KVJUR6vgsB0svwqtPMJ+CCI="
+        "integrity": "sha256-v01z/LsbbQK+2zPejtx6q4YQkLnstDTMO2xn1ZWRdbk="
       }
     },
     {
