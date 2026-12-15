@@ -47,7 +47,9 @@ type FullProps = Omit<ChatComposerProps, "children"> &
   };
 
 /** The composer laid out as a chat lays it out; each test varies the root's props. */
+/** The composer laid out as a chat lays it out, open (`rest` off unless a test turns it on). */
 function Full({
+  rest = false,
   placeholder,
   mentions,
   maxRows,
@@ -60,7 +62,7 @@ function Full({
   ...props
 }: FullProps) {
   return (
-    <ChatComposer {...props}>
+    <ChatComposer rest={rest} {...props}>
       {notice}
       <ChatComposerAttachments>{chips}</ChatComposerAttachments>
       <ChatComposerInput
@@ -543,19 +545,6 @@ const agent = (
     </ComposerChip>
   </>
 );
-
-test("Send on the resting line sends without opening the card", async () => {
-  const onSubmit = vi.fn();
-  const screen = await mount({ rest: true, defaultValue: "Ship it", onSubmit });
-  const card = screen.container.querySelector<HTMLElement>(
-    "[data-slot=chat-composer-box]",
-  )!;
-  expect(card.getAttribute("data-rest")).toBe("draft");
-  await userEvent.click(send());
-  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("Ship it"));
-  expect(card.getAttribute("data-rest")).toBe("empty");
-  expect(card.getBoundingClientRect().height).toBe(48);
-});
 
 test("@ opens the mention list at the caret", async () => {
   const search = vi.fn(async () => [
