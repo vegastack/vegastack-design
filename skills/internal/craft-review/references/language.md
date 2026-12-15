@@ -138,3 +138,4 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
   working dot, the ring or pulse on an agent face, a faint composer focus glow and the agent alert's
   icon. Never fills, backgrounds, buttons, headings, body or agent text, sparkles; no neon, gradient
   or shimmer; one mark per row at most, none when idle. Slop looks fail the taste gates.
+- **Pixel scope (amends L3).** Geist Pixel only on the live step line; all other agent text is Geist Sans.

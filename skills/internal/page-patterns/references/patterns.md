@@ -59,7 +59,8 @@ space, project, agent or list gets an AI-suggested icon and colour from its name
 "Suggested" until kept or changed (R13).
 
 **Signals in cards and rows**: each signal has one form — an agent working is the presence dot;
-"needs you" is a count chip in ink or bold text; unread is the accent dot, in lists only. Never two
+"needs you" is a neutral ink mark (filled ink dot or hand/you glyph) plus the words "Needs you",
+weight for emphasis — never ⚠, presence colour or amber; unread is the accent dot, in lists only. Never two
 marks of different colour and meaning in one card or row.
 
 **List rhythm**: dates and times sit in one right-aligned column with tabular figures; rows reserve
