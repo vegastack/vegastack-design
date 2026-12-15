@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-/D1OqXNWhJg+iA8siJK+R+vd9UNYabxMk7Cwb2f/QsM=
+// @vegastack members-stack@0.168.0 sha256-S5st8I6Uf/Xw56qSOb1m33WTDwfWnQhzykIzid0j7B4=
 
 "use client";
 
@@ -106,7 +106,7 @@ export interface MembersStackProps {
   total?: number;
   /** Who the stack stands for. @default "people" */
   audience?: MembersStackAudience;
-  /** The space, workspace or group for `everyone` and `group`, drawn as its tile. @default undefined */
+  /** The space, workspace or group for `everyone` and `team`, drawn as its tile. @default undefined */
   group?: Person;
   /** The stack's accessible name and the popover list's title. @default "Members" (`viewers`: "Viewers") */
   label?: string;

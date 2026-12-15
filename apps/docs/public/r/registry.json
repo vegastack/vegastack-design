@@ -18347,7 +18347,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-/D1OqXNWhJg+iA8siJK+R+vd9UNYabxMk7Cwb2f/QsM="
+        "integrity": "sha256-S5st8I6Uf/Xw56qSOb1m33WTDwfWnQhzykIzid0j7B4="
       }
     },
     {
@@ -25313,7 +25313,7 @@
         "whenToUse": "Your app's notification inbox, opened from the shell — copy it once and wire the rows, Mark all read and paging to your API.",
         "whenNotToUse": "A single transient message — use a toast; an activity history on a record — use ActivityFeed.",
         "version": "0.166.1",
-        "integrity": "sha256-YeTJv+J0cquNRqPdj/wWflCzoUw3j4eh7eqn+XFvR8A="
+        "integrity": "sha256-aJRwnAIocxxHzu0YO7fOoKpVf+jKBFIyNXbeZQTRDGo="
       }
     },
     {

@@ -78,39 +78,43 @@ const patterns = new Map(entries.map((e) => [e, pattern(e)]));
 
 const files = execFileSync(
   "git",
-  ["ls-files", "--cached", "--others", "--exclude-standard", ...ROOTS],
-  {
-    encoding: "utf8",
-  },
+  ["ls-files", "-z", "--cached", "--others", "--exclude-standard", ...ROOTS],
+  { encoding: "utf8" },
 )
-  .split("\n")
-  .filter((file) => file && TEXT.test(file) && !HISTORY.has(file));
+  .split("\0")
+  .filter((file) => file && !HISTORY.has(file));
 
 const used = new Set();
 const findings = [];
+const hit = (file, line, entry) => {
+  const covering = entry.allow.filter((a) => file.startsWith(a.path));
+  for (const a of covering) used.add(a);
+  if (covering.length) return;
+  findings.push(
+    `${file}${line ? `:${line}` : ""}  ${entry.kind} "${entry.name}" was retired by ${
+      entry.package
+    }${entry.replacedBy ? ` (now ${entry.replacedBy})` : ""}`,
+  );
+};
 for (const file of files) {
+  // A retired file name is a finding as a file, whatever it holds.
+  for (const entry of entries) {
+    if (entry.match !== "path") continue;
+    const re = patterns.get(entry);
+    re.lastIndex = 0;
+    if (re.test(`/${file}`)) hit(file, 0, entry);
+  }
+  if (!TEXT.test(file)) continue;
   let source;
   try {
     source = readFileSync(file, "utf8");
   } catch {
     continue; // deleted in the working tree
   }
-  const lines = source.split("\n");
-  for (const entry of entries) {
-    const re = patterns.get(entry);
-    lines.forEach((line, i) => {
-      re.lastIndex = 0;
-      if (!re.test(line)) return;
-      const covering = entry.allow.filter((a) => file.startsWith(a.path));
-      for (const a of covering) used.add(a);
-      if (covering.length) return;
-      findings.push(
-        `${file}:${i + 1}  ${entry.kind} "${entry.name}" was retired by ${entry.package}${
-          entry.replacedBy ? ` (now ${entry.replacedBy})` : ""
-        }`,
-      );
-    });
-  }
+  // The whole file, so a phrase that wraps onto the next line is still one match.
+  for (const entry of entries)
+    for (const m of source.matchAll(patterns.get(entry)))
+      hit(file, source.slice(0, m.index).split("\n").length, entry);
 }
 for (const entry of entries)
   for (const a of entry.allow)

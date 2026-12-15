@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.166.1 sha256-YeTJv+J0cquNRqPdj/wWflCzoUw3j4eh7eqn+XFvR8A=
+// @vegastack notifications-01@0.166.1 sha256-aJRwnAIocxxHzu0YO7fOoKpVf+jKBFIyNXbeZQTRDGo=
 
 "use client";
 
@@ -99,13 +99,18 @@ const RECORD_ICONS = {
   export: <Package />,
 };
 
-/** The row menu: Mark read or unread, then Mute this type. */
-function rowMenu(unread: boolean, onToggleRead: () => void) {
+/**
+ * The row menu: Mark read or unread (not on a Done row, which is never unread), then Mute this
+ * type.
+ */
+function rowMenu(unread: boolean, onToggleRead?: () => void) {
   return (
     <>
-      <DropdownMenuItem onClick={onToggleRead}>
-        {unread ? "Mark read" : "Mark unread"}
-      </DropdownMenuItem>
+      {onToggleRead ? (
+        <DropdownMenuItem onClick={onToggleRead}>
+          {unread ? "Mark read" : "Mark unread"}
+        </DropdownMenuItem>
+      ) : null}
       <Tooltip>
         <TooltipTrigger
           render={<DropdownMenuItem>Mute this type</DropdownMenuItem>}
@@ -219,7 +224,10 @@ export function InboxSheet({
               avatar={n.actor ? { name: n.actor } : undefined}
               result={n.result}
               settledBy={n.settledBy}
-              menu={rowMenu(n.unread, () => onToggleRead(n.id))}
+              menu={rowMenu(
+                n.unread,
+                n.done ? undefined : () => onToggleRead(n.id),
+              )}
             />
           ))}
         </InboxGroup>
