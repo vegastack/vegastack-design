@@ -21,14 +21,32 @@ import {
 
 const SPACES: SpacePickerItem[] = [
   { id: "mine", space: { name: "My space", access: "personal" } },
-  { id: "general", space: { name: "General", access: "open", hue: "blue" } },
+  {
+    id: "general",
+    space: {
+      name: "General",
+      access: "open",
+      hue: "blue",
+      icon: { kind: "icon", name: "building-complex" },
+    },
+  },
   {
     id: "product",
-    space: { name: "Product", access: "open", hue: "purple" },
+    space: {
+      name: "Product",
+      access: "open",
+      hue: "purple",
+      icon: { kind: "icon", name: "rocket" },
+    },
   },
   {
     id: "sales",
-    space: { name: "Sales", access: "private", hue: "green" },
+    space: {
+      name: "Sales",
+      access: "private",
+      hue: "green",
+      icon: { kind: "emoji", char: "🤝" },
+    },
     disabled: "You can view, not add, here",
   },
 ];
@@ -72,7 +90,12 @@ export function spacePickerField(): ReactNode {
         <SpaceChip
           size="xs"
           readOnly
-          space={{ name: "Product", access: "open", hue: "purple" }}
+          space={{
+            name: "Product",
+            access: "open",
+            hue: "purple",
+            icon: { kind: "icon", name: "rocket" },
+          }}
         />
         <SpaceChip
           size="xs"

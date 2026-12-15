@@ -223,7 +223,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.166.1",
-        "integrity": "sha256-jWSysTefGay1lMLeDqiBnXv6YbE7kr8oDD8rPImDEJY="
+        "integrity": "sha256-ydU7u04H0HkNFUvZVwgAzuf29xq8tXPCAMp+YAKPbgk="
       }
     },
     {
@@ -18541,7 +18541,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-B9mSgsDgqnBI6lJNo8J1pDBiqhslsVrcmG+bg4owsLc="
+        "integrity": "sha256-VqPfYR7iSjQOG28gcYHFsJy9vW5sHXarRdm1tQ+iPQs="
       }
     },
     {
@@ -18625,7 +18625,8 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/command",
-        "@vegastack/icon-glyph",
+        "@vegastack/icon-data",
+        "@vegastack/identity-mark",
         "@vegastack/popover"
       ],
       "files": [
@@ -18639,7 +18640,7 @@
         "whenToUse": "Choosing or showing which space a record lives in, in a create dialog title or a property row.",
         "whenNotToUse": "Choosing anything that is not a space (SearchableSelect, Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-MSBFxURp9+ULCZpHCesDqYBBfphNk8RLw+ObNaY0YVo="
+        "integrity": "sha256-uOje0a/6B6okgO1MrN4NSp1G/jLSrmsgF17GbMIwtwc="
       }
     },
     {
@@ -18785,9 +18786,9 @@
       ],
       "meta": {
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
-        "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
+        "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-zI/4dTwLqv1N8PEQYUawKW1RMIeXlhOq0WxetVcNYDc="
+        "integrity": "sha256-S/M5VkKjVBdltQGSZ2u0EMTbpHTQSYccwih6BN02EeY="
       }
     },
     {
@@ -23107,13 +23108,15 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/confirm-dialog",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
+        "@vegastack/confirm-dialog",
         "@vegastack/copy-button",
+        "@vegastack/disclosure-trigger",
         "@vegastack/field",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/input-group",
         "@vegastack/member-list",
         "@vegastack/people-picker",
@@ -23126,8 +23129,7 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -23140,7 +23142,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k="
+        "integrity": "sha256-wwhSUGIthFeUsD1P4MUL4w3/5GXVEF2oBacNmVlt6VE="
       }
     },
     {
@@ -25989,6 +25991,39 @@
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.166.1",
         "integrity": "sha256-f57B03yJYUS/kvZ+mfTPNi2Ug80ItdLnpJbK3SSE+pE="
+      }
+    },
+    {
+      "name": "identity-mark",
+      "type": "registry:ui",
+      "title": "Identity Mark",
+      "description": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/icon-components",
+        "@vegastack/icon-data",
+        "@vegastack/person-avatar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/identity-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/identity-mark.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
+        "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
+        "version": "0.174.0",
+        "integrity": "sha256-/rlUKAkscAQL+W39nY0rjw2T6Fzk9lc57NiRY1DQbUo="
       }
     },
     {
