@@ -1,4 +1,4 @@
-// @vegastack run-usage@0.166.1 sha256-glc/Ok88Yh6W3lXuTAXu4DH+CqLCAH5A4Oqzpz7+18s=
+// @vegastack run-usage@0.166.1 sha256-V3iBCQATbGsbSMu8asmGIpGKjSE4Zt3yN2bM/iqJKdw=
 
 "use client";
 
@@ -696,8 +696,9 @@ export function RunUsagePanel({
                         {call.model}
                       </span>
                       {call.cacheReason ? (
-                        <span className="text-muted-foreground">
-                          · {call.cacheReason}
+                        // Its own line under the step, so a wrap never strands a separator.
+                        <span className="basis-full text-muted-foreground">
+                          {call.cacheReason}
                         </span>
                       ) : null}
                     </li>
@@ -859,7 +860,7 @@ export function RunUsageTable({
         role="region"
         aria-label={name}
         tabIndex={scrollable ? 0 : undefined}
-        className="relative w-full overflow-x-auto focus-visible:-outline-offset-2"
+        className="relative w-full scroll-fade-x overflow-x-auto focus-visible:-outline-offset-2"
       >
         <table className="w-full caption-top text-sm">
           <TableCaption className="mt-0 mb-2 text-start">{name}</TableCaption>

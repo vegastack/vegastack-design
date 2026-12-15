@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.173.1 sha256-ld397++9SGDwAPIz5gfixcKNPjljffGLINOtkhLmqMU=
+// @vegastack side-chat@0.173.1 sha256-ERmqsqLc46hT9UtyMZkGyLkXImpAyC9x+3dlaKRNJUQ=
 
 "use client";
 
@@ -229,43 +229,43 @@ function SideChat({
                 {/* Add to main chat passes the reply's words: one with none (a card, a file) has nothing to pass. */}
                 {message.text.trim() ? (
                   <>
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            data-added={message.added ? "" : undefined}
-                            aria-label={
-                              message.added
-                                ? "Added to the main chat"
-                                : "Add to main chat"
-                            }
-                            aria-disabled={message.added || undefined}
-                            onClick={() => {
-                              if (!message.added) onAddToThread(message.id);
-                            }}
-                            className="opacity-0 transition-opacity duration-instant group-focus-within/side-chat-reply:opacity-100 group-hover/side-chat-reply:opacity-100 data-added:opacity-100 pointer-coarse:hidden"
-                          />
-                        }
+                    {/* Once added, the reply says so in words: a lone check reads as nothing. */}
+                    {message.added ? (
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        data-added=""
+                        aria-disabled
+                        className="-ms-2 self-start text-muted-foreground pointer-coarse:hidden"
                       >
-                        {message.added ? (
-                          <Check
-                            aria-hidden="true"
-                            strokeWidth={1.5}
-                            className="text-check"
-                          />
-                        ) : (
+                        <Check
+                          aria-hidden="true"
+                          strokeWidth={1.5}
+                          className="text-check"
+                        />
+                        Added to the main chat
+                      </Button>
+                    ) : (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label="Add to main chat"
+                              onClick={() => onAddToThread(message.id)}
+                              className="opacity-0 transition-opacity duration-instant group-focus-within/side-chat-reply:opacity-100 group-hover/side-chat-reply:opacity-100 pointer-coarse:hidden"
+                            />
+                          }
+                        >
                           <CornerDownLeft
                             aria-hidden="true"
                             strokeWidth={1.5}
                           />
-                        )}
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {message.added ? "Added" : "Add to main chat"}
-                      </TooltipContent>
-                    </Tooltip>
+                        </TooltipTrigger>
+                        <TooltipContent>Add to main chat</TooltipContent>
+                      </Tooltip>
+                    )}
                     {/* On touch there is no hover: the action lives in the message's menu. */}
                     <DropdownMenu>
                       <DropdownMenuTrigger

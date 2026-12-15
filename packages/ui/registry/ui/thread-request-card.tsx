@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-p2/3YtvpqWs5aW+NThB2ipNP3g3ythCkrsA422NAn18=
+// @vegastack thread-request-card@0.166.1 sha256-dKxJ+NJN9n75VB5ncJtjwR00Ipp0gFvTUD2LiBnQkA8=
 
 "use client";
 
@@ -417,7 +417,8 @@ function ThreadRequestCard({
               data-answer="decline"
               variant="ghost"
               disabled={busy}
-              className="text-muted-foreground"
+              // The word and its arrow read as one "Decline ▾": no end padding between them.
+              className="pe-1 text-muted-foreground"
               onClick={() => void answer("decline")}
             >
               {decline.label}
@@ -433,7 +434,7 @@ function ThreadRequestCard({
                 variant="ghost"
                 disabled={busy}
                 aria-label="More ways to decline"
-                className="text-muted-foreground"
+                className="w-6 text-muted-foreground"
               >
                 <ChevronDown aria-hidden="true" strokeWidth={1.5} />
               </Button>

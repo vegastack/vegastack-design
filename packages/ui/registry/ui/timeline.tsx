@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-65/QFu7KM3o/1hOJXaqWGClYpQOU3z6pKsy9VFNaE6c=
+// @vegastack timeline@0.166.1 sha256-0ILgELOHAoo1qUP9QzeQvxCbFvgC8WWalQs/n0CJwSo=
 
 "use client";
 
@@ -1034,27 +1034,30 @@ function TimelineMonths({
                             </span>
                           ) : null}
                         </span>
-                        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                        {/* Dates are short and must read whole: the meta lines wrap (their mark
+                            stays on the first line) rather than cut "Oct 31, 20…". */}
+                        <span className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground">
                           <span
                             data-slot="timeline-swatch"
                             className={cn(
-                              "h-1.5 w-3 shrink-0 rounded-full",
+                              "mt-1.5 h-1.5 w-3 shrink-0 rounded-full",
                               BAR[row.status],
                             )}
                           />
-                          <span className="truncate">
+                          <span className="min-w-0">
                             {row.statusLabel ?? labels.status[row.status]} ·{" "}
                             {datesInWords(row, formatDate, labels)}
                           </span>
                         </span>
                         {next ? (
-                          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                          <span className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground">
                             <MilestoneGlyph
                               state={next.state}
                               size={14}
                               label={null}
+                              className="mt-px"
                             />
-                            <span className="truncate">
+                            <span className="min-w-0">
                               {next.label} · {formatDate(next.date)}
                             </span>
                           </span>

@@ -4,6 +4,7 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { ListTree } from "lucide-react";
 import { Wrapper } from "./wrapper";
+import { cn } from "@/lib/cn";
 // Copied INTO apps/docs via `shadcn add @vegastack/table-of-contents` (dogfoods the registry) → auto-scanned.
 import {
   TableOfContents,
@@ -62,9 +63,12 @@ function Article({
   return (
     <div
       className={
-        toc.side === "end"
-          ? "flex w-full flex-row-reverse gap-6"
-          : "flex w-full gap-6"
+        toc.variant === "rail"
+          ? toc.side === "end"
+            ? "flex w-full flex-row-reverse gap-6"
+            : "flex w-full gap-6"
+          : // A list outline needs 12rem: on a phone it sits above the article, never beside it.
+            "flex w-full flex-col gap-4 sm:flex-row sm:gap-6"
       }
     >
       <TableOfContents
@@ -73,12 +77,16 @@ function Article({
         scrollContainer={scroller}
         sticky={false}
         onNavigate={(id) => scrollWithin(scroller.current, id)}
-        className={toc.variant === "rail" ? undefined : "w-48 shrink-0"}
+        className={toc.variant === "rail" ? undefined : "shrink-0 sm:w-48"}
       />
       <div
         tabIndex={0}
         ref={scroller}
-        className="h-72 min-w-0 flex-1 overflow-y-auto rounded-card border border-border bg-background p-4 text-sm"
+        className={cn(
+          "h-72 min-w-0 overflow-y-auto rounded-card border border-border bg-background p-4 text-sm",
+          // In the phone column a flex basis would cancel the fixed height; in a row it fills.
+          toc.variant === "rail" ? "flex-1" : "sm:flex-1",
+        )}
       >
         {SECTIONS.map((section) => {
           const Heading = `h${Math.min(section.level + 1, 6)}` as "h2";
@@ -149,7 +157,7 @@ export function tableOfContentsActive(): ReactNode {
 export function tableOfContentsLevels(): ReactNode {
   const items = outline("toc-levels");
   return (
-    <Wrapper className="grid gap-6 sm:grid-cols-2">
+    <Wrapper className="grid items-start gap-6 sm:grid-cols-2">
       <TableOfContents
         sticky={false}
         items={items}

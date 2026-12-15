@@ -163,7 +163,7 @@ export function statusIconStatusSizeMatrix(): ReactNode {
   const sizes = ["xs", "sm", "md", "lg"] as const;
   return (
     <Wrapper>
-      <div className="grid grid-cols-4 gap-6">
+      <div className="grid grid-cols-4 place-items-center gap-6">
         {STATUSES.map((s) =>
           sizes.map((size) => (
             <StatusIcon key={`${s.value}-${size}`} {...s.icon} size={size} />
