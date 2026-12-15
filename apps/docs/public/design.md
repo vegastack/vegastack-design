@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 66061
-      sha256: "c509d6fcd2af9bb0a0badc034d26474e40fb01c8f68c6e2e2f13d9bbda96041b"
+      bytes: 67909
+      sha256: "d8ebc9d319e8ea7c4fe0847831057753880c3a94f454f90cb8237f3762b1be86"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 33196
-      sha256: "8256c4d5672d405061a3e663a6ee64e9d70c420d0c785c1658b114fc3baca090"
+      bytes: 34658
+      sha256: "5ff2e5e42f72ad384b13d9d207fccd7ed8142b966bbd5119766350a7c1c00eeb"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -54,9 +54,14 @@ themes:
       type: "color"
       value: "oklch(0.46 0.17 148)"
       description: "The PAGE-READABLE brand ink, LIGHT half — the same role every chromatic family ships as `<family>-text`. `brand` itself is a 3.5:1 MARKER value (a live dot, a sparkline endpoint, a terminal prompt glyph) and fails WCAG 1.4.3 as a label, so any brand-coloured TEXT reads through this token instead. Gated at 4.5:1 by contrast-check over background, card, popover, muted, accent, secondary and sidebar."
-    card:
+    canvas:
       type: "color"
       value: "oklch(1 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the page ground, the first of three tonal steps (canvas, surface, raised). The same value as `background` and the shell page card; read it as `bg-canvas` where a part names the step it sits on."
+    card:
+      type: "color"
+      value: "oklch(0.982 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
     card-foreground:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -496,6 +501,10 @@ themes:
     font-family-mono:
       type: "fontFamily"
       value: "'Geist Mono', monospace"
+    font-family-pixel:
+      type: "fontFamily"
+      value: "'Geist Pixel', ui-monospace, monospace"
+      description: "TYP-22 (ours, Regent operator 2026-12-15, polish program L3): Geist Pixel (Square) draws the machine: an agent working or thinking, dot-matrix and ASCII marks in empty and blocked states, streaming placeholders. Never body copy, controls or navigation."
     font-family-sans:
       type: "fontFamily"
       value: "Geist, sans-serif"
@@ -651,6 +660,10 @@ themes:
       type: "dimension"
       value: "0.625rem"
       description: "shadcn base-nova's radius. `--radius-sm/md/lg/xl/2xl/3xl/4xl` are still DERIVED from it in the @theme bridge exactly as upstream derives them, but components never use that ramp: BRD-12 (ours, operator 2026-11-16) gives every element a role corner (`rounded-control`, `-icon`, `-chip`, `-inline`, `-mark`, `-item`, `-block`, `-card`, `-bubble`, `-overlay`, `-tile`), and design-lint `no-radius-ramp` enforces it."
+    raised:
+      type: "color"
+      value: "oklch(1 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
     readonly:
       type: "color"
       value: "oklch(0.145 0 0 / 0.03)"
@@ -795,6 +808,10 @@ themes:
     success-text:
       type: "color"
       value: "oklch(0.44 0.121 150)"
+    surface:
+      type: "color"
+      value: "oklch(0.982 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
     tag-blue:
       type: "color"
       value: "oklch(0.6 0.16 256)"
@@ -930,9 +947,14 @@ themes:
       type: "color"
       value: "oklch(0.86 0.21 148)"
       description: "The page-readable brand ink, DARK half. On the dark ground the marker value already measures 12.2:1 as a label, so brand-text and brand carry the SAME value here — the split exists because the light half cannot."
+    canvas:
+      type: "color"
+      value: "oklch(0.145 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the page ground, the first of three tonal steps (canvas, surface, raised). The same value as `background` and the shell page card; read it as `bg-canvas` where a part names the step it sits on."
     card:
       type: "color"
-      value: "oklch(0.205 0 0)"
+      value: "oklch(0.178 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
     card-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -1352,6 +1374,10 @@ themes:
     font-family-mono:
       type: "fontFamily"
       value: "'Geist Mono', monospace"
+    font-family-pixel:
+      type: "fontFamily"
+      value: "'Geist Pixel', ui-monospace, monospace"
+      description: "TYP-22 (ours, Regent operator 2026-12-15, polish program L3): Geist Pixel (Square) draws the machine: an agent working or thinking, dot-matrix and ASCII marks in empty and blocked states, streaming placeholders. Never body copy, controls or navigation."
     font-family-sans:
       type: "fontFamily"
       value: "Geist, sans-serif"
@@ -1488,6 +1514,10 @@ themes:
       type: "dimension"
       value: "0.625rem"
       description: "shadcn base-nova's radius. `--radius-sm/md/lg/xl/2xl/3xl/4xl` are still DERIVED from it in the @theme bridge exactly as upstream derives them, but components never use that ramp: BRD-12 (ours, operator 2026-11-16) gives every element a role corner (`rounded-control`, `-icon`, `-chip`, `-inline`, `-mark`, `-item`, `-block`, `-card`, `-bubble`, `-overlay`, `-tile`), and design-lint `no-radius-ramp` enforces it."
+    raised:
+      type: "color"
+      value: "oklch(0.205 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
     readonly:
       type: "color"
       value: "oklch(0.985 0 0 / 0.03)"
@@ -1621,6 +1651,10 @@ themes:
     success-text:
       type: "color"
       value: "oklch(0.748 0.17 150)"
+    surface:
+      type: "color"
+      value: "oklch(0.178 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
     tag-blue:
       type: "color"
       value: "oklch(0.72 0.14 256)"

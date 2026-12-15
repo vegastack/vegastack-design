@@ -2269,3 +2269,194 @@
     var(--check-in-to) 100%
   );
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
+ *
+ *   max-w-reading   45rem (720px) — prose, record main columns, settings, a document's text
+ *   w-panel         20rem (320px) — the record side panel, docked or overlaid
+ *   h-page-bar      3rem (48px)  — the page bar, the same value as `--shell-topbar-height`
+ *
+ * Full width is only for grids, boards and tables. Registry components may still spell the
+ * literal (a copied component never depends on this file's version); apps use the names.
+ * ------------------------------------------------------------------------------------------- */
+
+@theme {
+  --container-reading: 45rem;
+  --spacing-panel: 20rem;
+  --spacing-page-bar: 3rem;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * COL-31 (ours, Regent operator 2026-12-15, polish program L2): `surface-grain`, one static noise
+ * texture for canvas-level moments only — Home's opening, a tier-1 empty state (`EmptyHero`), the
+ * brief, onboarding, a creation hero, the focused composer's glow. Never on dense lists, tables,
+ * forms or running text.
+ *
+ * SVG fractal noise, tiled at 160px, laid over the element's own fill on a `::before` that sits
+ * under its content (`isolation: isolate` keeps it inside the element): about 3% in light
+ * (multiply darkens the fill a hair) and 5% in dark (screen lifts it). It never animates. Print
+ * and forced colours drop it, so it can never cost legibility. `--grain-opacity` tunes one place.
+ * ------------------------------------------------------------------------------------------- */
+@utility surface-grain {
+  position: relative;
+  isolation: isolate;
+  --grain-opacity: 0.035;
+  --grain-blend: multiply;
+
+  @variant dark {
+    --grain-opacity: 0.05;
+    --grain-blend: screen;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
+  }
+
+  @media print, (forced-colors: active) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * TYP-22 (ours, Regent operator 2026-12-15, polish program L3): type roles beyond the T1 ramp.
+ *
+ *   text-hero       Geist Serif 28/34 — a tier-1 empty state's headline, a creation or onboarding
+ *                   hero, a brief's heading (24/30 under 640px, set by the part with stock sizes)
+ *   text-reading-title  Geist Serif 32/40 — a Library page's title in its reading view, a report
+ *   prose-reading   Geist Sans 16/1.65 in the 720px measure — long-form reading, never UI text
+ *   font-pixel      Geist Pixel — agents working and thinking, dot-matrix marks, streaming stand-ins
+ *
+ * Serif is never a control, nav item, table, tab, badge or setting. `text-opening` and
+ * `text-quote` (TYP-21) stay Home's own two steps.
+ * ------------------------------------------------------------------------------------------- */
+@utility text-hero {
+  font-family: var(--font-family-serif);
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+@utility text-reading-title {
+  font-family: var(--font-family-serif);
+  font-size: 2rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+@utility prose-reading {
+  max-width: 45rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * MOT-16 (ours, Regent operator 2026-12-15, polish program L6): the rest of the motion spec, on
+ * the MOT-14 tokens only, transform and opacity only, exits faster than entries. Reduced motion
+ * collapses every one to its end state (base.css MOT-5).
+ *
+ *   motion-check         a check glyph arriving: scale .9→1 with opacity, `quick` on `enter`
+ *   motion-list-insert   a row arriving in a list: fade and 4px rise on `state`
+ *   motion-list-remove   a row leaving: fade and 4px slide, then its height collapses, on
+ *                        `state-exit`. Put it on a `grid` wrapper whose one child is
+ *                        `min-h-0 overflow-hidden`; remove the row on `animationend`.
+ *   motion-number        a changed number: fade and 4px rise on `quick` (remount on change with a
+ *                        `key`); pair with `tabular-nums`. No odometers.
+ *   motion-indicator     the one sliding tab indicator: follows Base UI's `--active-tab-*`
+ *                        position on `state` with `enter`.
+ *   motion-send          a sent message leaving the composer and settling in the thread: 8px rise
+ *                        with opacity on `state` with `enter`.
+ * ------------------------------------------------------------------------------------------- */
+@keyframes vs-check {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@utility motion-check {
+  animation: vs-check var(--duration-quick) var(--motion-ease-enter);
+}
+
+@utility motion-list-insert {
+  animation: vs-enter-up var(--duration-state) var(--motion-ease-enter);
+}
+
+@keyframes vs-list-remove {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    grid-template-rows: 1fr;
+  }
+  55% {
+    opacity: 0;
+    translate: calc(var(--spacing) * 1) 0;
+    grid-template-rows: 1fr;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--spacing) * 1) 0;
+    grid-template-rows: 0fr;
+  }
+}
+
+@utility motion-list-remove {
+  display: grid;
+  animation: vs-list-remove var(--duration-state-exit) var(--motion-ease-exit)
+    forwards;
+}
+
+@keyframes vs-number {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 1);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@utility motion-number {
+  font-variant-numeric: tabular-nums;
+  animation: vs-number var(--duration-quick) var(--motion-ease-enter);
+}
+
+@utility motion-indicator {
+  transition-property: translate, width, height;
+  transition-duration: var(--duration-state);
+  transition-timing-function: var(--motion-ease-enter);
+}
+
+@keyframes vs-send {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 2);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@utility motion-send {
+  animation: vs-send var(--duration-state) var(--motion-ease-enter);
+}

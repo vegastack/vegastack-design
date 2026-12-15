@@ -9,9 +9,33 @@
     "$type": "color",
     "$value": "{color.neutral.50}"
   },
+  "canvas": {
+    "$type": "color",
+    "$value": "{color.neutral.950}",
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the page ground, the first of three tonal steps (canvas, surface, raised). The same value as `background` and the shell page card; read it as `bg-canvas` where a part names the step it sits on."
+  },
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.178, 0, 0],
+      "alpha": 1
+    },
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+  },
+  "raised": {
+    "$type": "color",
+    "$value": "{color.neutral.900}",
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
+  },
   "card": {
     "$type": "color",
-    "$value": "{color.neutral.900}"
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.178, 0, 0],
+      "alpha": 1
+    },
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
   },
   "card-foreground": {
     "$type": "color",

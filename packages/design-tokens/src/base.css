@@ -196,6 +196,15 @@
   [data-field-group] textarea:focus {
     outline: none;
   }
+
+  /* BRD-14 (ours, 2026-12-15) — a resting surface separates by tone, and forced colours flatten
+     every tone to `Canvas`, so a borderless card, panel or section would vanish. Any element that
+     declares itself a tonal surface (`data-surface`, which Card, RecordAside, EmptyHero and the
+     list containers set) gets the system edge back here, once. */
+  [data-surface] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────────────────────────

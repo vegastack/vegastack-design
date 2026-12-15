@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.165.0 sha256-mK7xdXyE5LQqF6dL8NbYDC8FmE0wuoJ403yxvipkHvU=
+// @vegastack email-kit@0.165.0 sha256-twpQ0eajb92EkIs+e2YSekJDqCv6HlvmtZlVxmbYhgE=
 
 import type { EmailFooter, EmailBrand } from "./email-layout";
 import { EmailLayout } from "./email-layout";

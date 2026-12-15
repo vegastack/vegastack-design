@@ -37,7 +37,7 @@ export interface EmailPalette {
 export const emailColors: { light: EmailPalette; dark: EmailPalette } = {
   light: {
     canvas: "#fafafa",
-    surface: "#fffffe",
+    surface: "#f9f9f9",
     text: "#0a0a0a",
     muted: "#636363",
     border: "#e5e5e5",
@@ -48,10 +48,10 @@ export const emailColors: { light: EmailPalette; dark: EmailPalette } = {
   },
   dark: {
     canvas: "#0a0a0a",
-    surface: "#171717",
+    surface: "#111111",
     text: "#fafafa",
     muted: "#a1a1a1",
-    border: "#2e2e2e",
+    border: "#292929",
     buttonBg: "#e5e5e5",
     buttonText: "#171717",
     quoteBg: "#262626",
@@ -177,14 +177,14 @@ export const emailFontFamily =
  * `vs-*` class hooks.
  */
 export const emailCss =
-  "@media (prefers-color-scheme:dark){.vs-canvas{background-color:#0a0a0a !important;color:#fafafa !important}.vs-surface{background-color:#171717 !important}.vs-text{color:#fafafa !important}.vs-muted{color:#a1a1a1 !important}.vs-border{border-color:#2e2e2e !important}.vs-quote{background-color:#262626 !important}.vs-quote-bar{border-color:#474747 !important}.vs-rule{border-top-color:#2e2e2e !important}.vs-button{background-color:#e5e5e5 !important;border-color:#e5e5e5 !important;color:#171717 !important}}@media only screen and (max-width:599px){.vs-gutter{padding-left:16px !important;padding-right:16px !important}.vs-pad{padding-left:20px !important;padding-right:20px !important}.vs-button{display:block !important}}";
+  "@media (prefers-color-scheme:dark){.vs-canvas{background-color:#0a0a0a !important;color:#fafafa !important}.vs-surface{background-color:#111111 !important}.vs-text{color:#fafafa !important}.vs-muted{color:#a1a1a1 !important}.vs-border{border-color:#292929 !important}.vs-quote{background-color:#262626 !important}.vs-quote-bar{border-color:#474747 !important}.vs-rule{border-top-color:#292929 !important}.vs-button{background-color:#e5e5e5 !important;border-color:#e5e5e5 !important;color:#171717 !important}}@media only screen and (max-width:599px){.vs-gutter{padding-left:16px !important;padding-right:16px !important}.vs-pad{padding-left:20px !important;padding-right:20px !important}.vs-button{display:block !important}}";
 
 /**
  * The Outlook.com and new Outlook dark-mode block (`[data-ogsc]` / `[data-ogsb]`), in its own
  * `<style>` so a client that rejects attribute selectors cannot take the media block down with it.
  */
 export const emailOutlookCss =
-  ".vs-canvas[data-ogsc],.vs-canvas[data-ogsb]{background-color:#0a0a0a !important;color:#fafafa !important}[data-ogsc] .vs-canvas{background-color:#0a0a0a !important;color:#fafafa !important}[data-ogsc] .vs-surface{background-color:#171717 !important}[data-ogsc] .vs-text{color:#fafafa !important}[data-ogsc] .vs-muted{color:#a1a1a1 !important}[data-ogsc] .vs-border{border-color:#2e2e2e !important}[data-ogsc] .vs-quote{background-color:#262626 !important}[data-ogsc] .vs-quote-bar{border-color:#474747 !important}[data-ogsc] .vs-rule{border-top-color:#2e2e2e !important}[data-ogsc] .vs-button{background-color:#e5e5e5 !important;border-color:#e5e5e5 !important;color:#171717 !important}[data-ogsb] .vs-canvas{background-color:#0a0a0a !important;color:#fafafa !important}[data-ogsb] .vs-surface{background-color:#171717 !important}[data-ogsb] .vs-text{color:#fafafa !important}[data-ogsb] .vs-muted{color:#a1a1a1 !important}[data-ogsb] .vs-border{border-color:#2e2e2e !important}[data-ogsb] .vs-quote{background-color:#262626 !important}[data-ogsb] .vs-quote-bar{border-color:#474747 !important}[data-ogsb] .vs-rule{border-top-color:#2e2e2e !important}[data-ogsb] .vs-button{background-color:#e5e5e5 !important;border-color:#e5e5e5 !important;color:#171717 !important}";
+  ".vs-canvas[data-ogsc],.vs-canvas[data-ogsb]{background-color:#0a0a0a !important;color:#fafafa !important}[data-ogsc] .vs-canvas{background-color:#0a0a0a !important;color:#fafafa !important}[data-ogsc] .vs-surface{background-color:#111111 !important}[data-ogsc] .vs-text{color:#fafafa !important}[data-ogsc] .vs-muted{color:#a1a1a1 !important}[data-ogsc] .vs-border{border-color:#292929 !important}[data-ogsc] .vs-quote{background-color:#262626 !important}[data-ogsc] .vs-quote-bar{border-color:#474747 !important}[data-ogsc] .vs-rule{border-top-color:#292929 !important}[data-ogsc] .vs-button{background-color:#e5e5e5 !important;border-color:#e5e5e5 !important;color:#171717 !important}[data-ogsb] .vs-canvas{background-color:#0a0a0a !important;color:#fafafa !important}[data-ogsb] .vs-surface{background-color:#111111 !important}[data-ogsb] .vs-text{color:#fafafa !important}[data-ogsb] .vs-muted{color:#a1a1a1 !important}[data-ogsb] .vs-border{border-color:#292929 !important}[data-ogsb] .vs-quote{background-color:#262626 !important}[data-ogsb] .vs-quote-bar{border-color:#474747 !important}[data-ogsb] .vs-rule{border-top-color:#292929 !important}[data-ogsb] .vs-button{background-color:#e5e5e5 !important;border-color:#e5e5e5 !important;color:#171717 !important}";
 
 /** The dark button per accent, appended after `emailCss`. */
 export const emailAccentCss: Record<EmailAccent, string> = {

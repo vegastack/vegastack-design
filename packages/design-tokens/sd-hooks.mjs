@@ -225,6 +225,7 @@ StyleDictionary.registerFormat({
       "  --font-mono: var(--font-family-mono);",
       "  --font-serif: var(--font-family-serif);",
       "  --font-display: var(--font-family-display);",
+      "  --font-pixel: var(--font-family-pixel);", // TYP-22 (ours, 2026-12-15): Geist Pixel draws the machine
       "  --font-heading: var(--font-family-sans);", // upstream's own alias; components use `font-heading`
       "  /* MOT-2 is shadcn, so nothing pairs a duration with an ease any more. These four eases and",
       "     three durations exist for the MOT-6/MOT-7 utilities in utilities.css, which are ours. */",
