@@ -41,7 +41,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/input.tsx b/input.tsx
-index 7c4ab5a..c870200 100644
+index 7c4ab5a..651f129 100644
 --- a/input.tsx
 +++ b/input.tsx
 @@ -1,19 +1,95 @@
@@ -66,7 +66,7 @@ index 7c4ab5a..c870200 100644
 +        // it editable and the caret is the focus cue. An invalid title turns its placeholder
 +        // destructive.
 +        ghost:
-+          "rounded-item border-0 bg-transparent px-0 aria-invalid:placeholder:text-destructive/70",
++          "rounded-item border-0 bg-transparent px-0 aria-invalid:placeholder:text-destructive-text",
 +      },
 +      size: {
 +        sm: "h-7 px-2 py-0.5 text-sm",
