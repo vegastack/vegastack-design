@@ -1,3 +1,4 @@
+import "../../test/stacking.css";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";

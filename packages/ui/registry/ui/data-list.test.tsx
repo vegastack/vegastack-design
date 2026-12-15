@@ -471,7 +471,7 @@ test("loadMore loading, error and done states (DS-31)", async () => {
   await expect
     .element(screen.getByRole("alert"))
     .toHaveTextContent("Couldn't load more people.");
-  await screen.getByRole("button", { name: "Retry" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
   expect(onLoadMore).toHaveBeenCalledOnce();
 
   await screen.rerender(

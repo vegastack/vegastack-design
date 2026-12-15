@@ -6,6 +6,7 @@
  * when `h-48` is really 192px and a row really has height. `../../test/geometry.css` compiles the
  * token theme, so axe's `color-contrast` rule is live too.
  */
+import "../../test/geometry.css";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";

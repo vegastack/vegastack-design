@@ -128,7 +128,7 @@ test("latest: up to three messages and changes, Show all, and the reply box send
   expect(events).toHaveLength(3);
   expect(events[0]!.textContent).toContain("Message: Two prices conflict");
   expect(events[1]!.getAttribute("data-kind")).toBe("change");
-  expect(events[0]!.querySelector("time")!.textContent).toBe("2m ago");
+  expect(events[0]!.querySelector("time")!.textContent).toBe("2m");
   await screen.getByRole("button", { name: "Show all 5" }).click();
   expect(onShowAll).toHaveBeenCalledTimes(1);
 

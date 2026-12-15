@@ -1,3 +1,4 @@
+import "../../test/geometry.css";
 import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
 import { completeStreamingMarkdown, MarkdownView } from "./markdown-view";
