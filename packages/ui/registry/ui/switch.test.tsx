@@ -16,4 +16,3 @@ test("disabled blocks activation (Disabled)", async () => {
   (control.element() as HTMLElement).click();
   expect(changes).toBe(0);
 });
-

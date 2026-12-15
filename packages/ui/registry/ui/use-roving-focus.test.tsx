@@ -60,3 +60,24 @@ test("J/K move in a record list", async () => {
   await userEvent.keyboard("k");
   expect(focused()).toBe("Bananas");
 });
+
+// Invariant: the one tab stop is always on a usable item — at start, after a shrink and in a grid.
+test("skip holds on init, shrink and grid moves; all skipped leaves no tab stop", async () => {
+  const stops = () =>
+    Array.from(document.querySelectorAll<HTMLElement>("button"))
+      .filter((b) => b.tabIndex === 0)
+      .map((b) => b.textContent);
+  const screen = await render(<List skip={(index) => index === 0} />);
+  expect(stops()).toEqual(["Bananas"]);
+  await screen.rerender(
+    <List count={1} defaultActiveIndex={3} skip={() => false} />,
+  );
+  expect(stops()).toEqual(["Apples"]);
+  // A 2×2 grid with Blueberries (row 2, column 1) skipped: Down from Apples stays put.
+  await screen.rerender(<List columns={2} skip={(index) => index === 2} />);
+  await focusFirst();
+  await userEvent.keyboard("{ArrowDown}");
+  expect(focused()).toBe("Apples");
+  await screen.rerender(<List skip={() => true} />);
+  expect(stops()).toEqual([]);
+});

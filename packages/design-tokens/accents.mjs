@@ -26,6 +26,7 @@ export const ACCENT_KEYS = [
   "nav-selected-icon",
   "presence",
   "presence-glow",
+  "presence-text",
 ];
 /** What an accent authors per mode; the rest is derived below. */
 export const AUTHORED_KEYS = ACCENT_KEYS.slice(0, 6);
@@ -128,6 +129,7 @@ export function buildAccents(semantic) {
         // COL-32: agent presence follows the accent — its fill in light, its readable ink in dark,
         // and a soft glow of the fill for the focused composer and a working agent's aura.
         out.presence = mode === "light" ? out.primary : out["primary-text"];
+        out["presence-text"] = out["primary-text"];
         out["presence-glow"] = formatOklch(
           authored.primary.$value.components,
           PRESENCE_GLOW_ALPHA[mode],

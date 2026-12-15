@@ -50,4 +50,3 @@ test("disabled marks the control and blocks keyboard changes (Disabled)", async 
   await userEvent.keyboard("{ArrowRight}");
   expect(input.getAttribute("aria-valuenow")).toBe("50");
 });
-

@@ -15610,7 +15610,8 @@
         "Drafts are never lost: Escape, posting, remounts, order toggles and collapsed threads keep text",
         "Posting and uploads hold Send and Cmd/Ctrl+Enter; maxLength refuses over-limit text",
         "Edit state round-trips via editingId, editDefaultValue and onEditValueChange; read-only closes editors",
-        "Guest text stays plain; agent bodies stay untrusted and their links and images can't call this site"
+        "Guest text stays plain; agent bodies stay untrusted and their links and images can't call this site",
+        "A guest’s Send posts exactly once while onRequestName is pending"
       ],
       "testFiles": ["packages/ui/registry/ui/comments.test.tsx"],
       "coverage": {
@@ -46835,7 +46836,8 @@
       "invariants": [
         "Server and client renders print the same text so hydration never mismatches",
         "A stale request reference never drives the clock after hydration; refresh={false} freezes",
-        "The shared clock keeps ticking after hydrating across a day boundary"
+        "The shared clock keeps ticking after hydrating across a day boundary",
+        "“now” under a minute, then whole units rounded down: never “60m”"
       ],
       "testFiles": ["packages/ui/registry/ui/relative-time.test.tsx"],
       "coverage": {
@@ -47444,6 +47446,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "useResponsiveMobile",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/responsive-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -50177,7 +50188,8 @@
         "@vegastack/command",
         "@vegastack/kbd",
         "@vegastack/link-provider",
-        "@vegastack/responsive-dialog"
+        "@vegastack/responsive-dialog",
+        "@vegastack/use-roving-focus"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50429,6 +50441,7 @@
                 "share-dialog-body",
                 "share-general",
                 "share-invite",
+                "share-invite-level-conflict",
                 "share-invite-message-counter",
                 "share-invite-message-error",
                 "share-invite-row",
@@ -52134,7 +52147,8 @@
       ],
       "invariants": [
         "Plain-key shortcuts never fire while typing; chords do",
-        "An active layer silences page bindings except global ones; key sequences resolve"
+        "An active layer silences page bindings except global ones; key sequences resolve",
+        "Page bindings stand down behind any open modal; a sequence is dropped when its binding changes"
       ],
       "testFiles": ["packages/ui/registry/ui/shortcuts.test.tsx"],
       "coverage": {
@@ -66263,7 +66277,8 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "invariants": [
-        "An async confirm runs once per press and stays open with the error when it fails"
+        "An async confirm runs once per press and stays open with the error when it fails",
+        "Every useConfirm promise settles: a replaced ask or an unmount resolves false"
       ],
       "testFiles": ["packages/ui/registry/ui/confirm-dialog.test.tsx"],
       "coverage": {
@@ -70346,7 +70361,8 @@
       "npmDependencies": [],
       "invariants": [
         "Vertical lists ignore Left/Right; loop wraps; disabled items are skipped",
-        "Typeahead jumps by label and cycles; J/K move in record lists only when typeahead is off"
+        "Typeahead jumps by label and cycles; J/K move in record lists only when typeahead is off",
+        "The single tab stop is always on a non-skipped item, or none when every item is skipped"
       ],
       "testFiles": ["packages/ui/registry/ui/use-roving-focus.test.tsx"],
       "coverage": {

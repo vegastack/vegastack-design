@@ -21,7 +21,7 @@ import { ListError } from "@/components/ui/list-error";
 <ListError things="the Inbox" onRetry={refetch} retrying={isFetching} />;
 ```
 
-`ListError` is the one failed-load state (API-50). It says "Couldn’t load {things}" — `things` is
+`ListError` is the one failed-load state (API-50). It says "Couldn’t load \{things\}" — `things` is
 what the reader calls it ("tasks", "the Inbox", "this project") — and offers one **Try again**
 (never "Retry"). While `retrying`, Try again shows a spinner in place. `title` replaces the
 sentence only when it must say more; `description` adds one line. A later page that fails is

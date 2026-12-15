@@ -1343,3 +1343,28 @@ test("guest mode: a visitor's words stay plain text â€” no links, no Markdown â€
     screen.container.querySelector('[data-slot="comment-actions"]'),
   ).toBeNull();
 });
+
+// Invariant: a guest's comment posts once, however often Send is pressed while the host asks for
+// a name.
+test("guest mode: Send while the host asks for a name posts exactly once", async () => {
+  let answer: (ok: boolean) => void = () => {};
+  const onRequestName = vi.fn(
+    () => new Promise<boolean>((resolve) => (answer = resolve)),
+  );
+  const onSubmit = vi.fn().mockResolvedValue(undefined);
+  const screen = await render(
+    <CommentComposer
+      defaultValue="Looks good"
+      onSubmit={onSubmit}
+      guest={{ name: null, onRequestName }}
+    />,
+  );
+  const send = screen.getByRole("button", { name: "Send comment" });
+  await send.click();
+  await send.click();
+  expect(onRequestName).toHaveBeenCalledOnce();
+  answer(true);
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(onSubmit).toHaveBeenCalledOnce();
+});

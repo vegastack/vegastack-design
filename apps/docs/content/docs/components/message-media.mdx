@@ -5,7 +5,7 @@ audience: public
 registry: message-media
 status: stable
 since: 0.174.0
-a11y: each tile and still is a named button; the lightbox pages with the arrow keys
+a11y: named tiles and stills; the lightbox pages by arrow keys
 preview: messageMedia
 ---
 
@@ -52,7 +52,7 @@ before its file loads, and `pending` draws a skeleton for each file part still s
 - Owns: the layout per kind, the lightbox, the frame strip and its moments, the skeleton.
 - Does not own: the files, their URLs or where a recording opens — pass `items`, a frame's `href`
   or `onSeek`.
-- Compose with: `MessageParts` (in place of the old "Made <file>" rows), `FileViewer` in side mode
+- Compose with: `MessageParts` (in place of the old "Made &lt;file&gt;" rows), `FileViewer` in side mode
   through `onOpen`.
 
 ## Examples
@@ -94,7 +94,7 @@ before its file loads, and `pending` draws a skeleton for each file part still s
 
 ## Accessibility
 
-- Each image is a button named "Open {name}"; the "+N" tile names how many more there are.
+- Each image is a button named "Open \{name\}"; the "+N" tile names how many more there are.
 - Each still is a button (or a link, with `href`) named "Play from 1:23".
 - The skeleton region is a polite status named "Loading media".
 

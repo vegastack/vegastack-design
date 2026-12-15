@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-bmZ3fG8Qybqd9LhRmgegdE43Bsni/OSiR2sf5xpZ07A=
+// @vegastack chat-work-log@0.166.1 sha256-brHg8UyzdiSsD9J8Td0nE9X7eXX1msSPS7861MWO9aM=
 
 "use client";
 
@@ -345,7 +345,7 @@ function LiveLine({
       />
       <span
         data-slot="live-line-words"
-        className="min-w-0 truncate font-pixel text-presence"
+        className="min-w-0 truncate font-pixel text-presence-text"
       >
         {words}
       </span>

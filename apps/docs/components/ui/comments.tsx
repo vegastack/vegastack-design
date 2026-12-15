@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-Sb52URERt9bykckS8c8Kn7mwk/DsnDnV8jF5foX7MbE=
+// @vegastack comments@0.166.1 sha256-DV1PAkdCPw1U0bfFaNN5hyVLOymTPLx9HgoCzNKDdrE=
 
 "use client";
 
@@ -1506,8 +1506,10 @@ export interface CommentGuest {
   /** The name the visitor gave; `null` until they give one. */
   name: string | null;
   /**
-   * An inline "Your name" field over the box while `name` is empty: every change of it. Send stays
-   * off until it holds a name. @default undefined
+   * An inline "Your name" field over the box while `name` is empty, called with the trimmed name
+   * when the visitor leaves the field or sends — never per keystroke, so a host that stores it in
+   * `name` doesn't remove the field mid-word. Send stays off until it holds a name.
+   * @default undefined
    */
   onNameChange?: (name: string) => void;
   /**
@@ -1581,6 +1583,12 @@ export function CommentComposer({
   const askName = !!guest && !guest.name?.trim() && !!guest.onNameChange;
   const [guestName, setGuestName] = React.useState("");
   const nameMissing = askName && !guestName.trim();
+  const commitName = () => {
+    const next = guestName.trim();
+    if (askName && next) guest?.onNameChange?.(next);
+  };
+  // One send at a time, from the first press: the host's name question and the post both await.
+  const submitting = React.useRef(false);
   // Opened by the reader (not by a restored draft): the caret goes into the card.
   const [openedHere, setOpenedHere] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -1626,6 +1634,7 @@ export function CommentComposer({
   const submit = async (raw: string) => {
     const value = guest ? plainText(postable(raw)) : postable(raw);
     if (
+      submitting.current ||
       nameMissing ||
       (!value.trim() && !hasFiles) ||
       posting ||
@@ -1634,17 +1643,19 @@ export function CommentComposer({
       overLimitMessage(raw, maxLength, maxLengthMessage) !== null
     )
       return;
-    if (
-      guest &&
-      !guest.name?.trim() &&
-      !askName &&
-      guest.onRequestName &&
-      !(await guest.onRequestName())
-    )
-      return;
-    setPending(true);
+    submitting.current = true;
     setErrorState(null);
     try {
+      commitName();
+      if (
+        guest &&
+        !guest.name?.trim() &&
+        !askName &&
+        guest.onRequestName &&
+        !(await guest.onRequestName())
+      )
+        return;
+      setPending(true);
       await onSubmit(value);
       setGeneration((g) => g + 1);
       setBody("");
@@ -1653,6 +1664,7 @@ export function CommentComposer({
     } catch (e) {
       setErrorState(errorMessage(e, "Couldn't post the comment."));
     } finally {
+      submitting.current = false;
       setPending(false);
     }
   };
@@ -1747,10 +1759,8 @@ export function CommentComposer({
           autoComplete="name"
           value={guestName}
           disabled={disabled || posting}
-          onChange={(event) => {
-            setGuestName(event.currentTarget.value);
-            guest?.onNameChange?.(event.currentTarget.value);
-          }}
+          onChange={(event) => setGuestName(event.currentTarget.value)}
+          onBlur={commitName}
           className="max-w-64"
         />
       ) : null}

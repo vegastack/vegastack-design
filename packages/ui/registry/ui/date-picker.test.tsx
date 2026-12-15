@@ -601,4 +601,3 @@ test("DateTimePicker: clearable reports undefined; sm ghost and disabled reflect
   expect(trigger.hasAttribute("data-disabled")).toBe(true);
   expect(trigger.getAttribute("aria-invalid")).toBe("true");
 });
-

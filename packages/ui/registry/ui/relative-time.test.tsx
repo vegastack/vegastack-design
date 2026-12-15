@@ -6,6 +6,7 @@ import { expect, test, vi } from "vitest";
 import {
   DateTime,
   DueLabel,
+  formatRelativeLadder,
   RelativeTime,
   TimeZoneProvider,
   useDateTimeNow,
@@ -291,4 +292,46 @@ test("after hydration a stale request reference neither sets the cadence nor the
     container.remove();
     vi.useRealTimers();
   }
+});
+
+test("the default ladder: now, 5m, 3h, Yesterday, a weekday, 15 Dec, 15 Dec 2025", async () => {
+  // Thursday 15 January 2026, 12:00 UTC.
+  const at = (offset: number) =>
+    formatRelativeLadder(NOW + offset, { now: NOW, timeZone: "UTC" });
+  expect(at(-10_000)).toBe("now");
+  // Whole units, rounded down, the same both ways: never "60m".
+  for (const [seconds, past, ahead] of [
+    [44, "now", "now"],
+    [59, "now", "now"],
+    [60, "1m", "in 1m"],
+    [3_599, "59m", "in 59m"],
+    [3_600, "1h", "in 1h"],
+  ] as const) {
+    expect(at(-seconds * 1000)).toBe(past);
+    expect(at(seconds * 1000)).toBe(ahead);
+  }
+  expect(at(-5 * 60_000)).toBe("5m");
+  expect(at(-3 * 3_600_000)).toBe("3h");
+  expect(at(-20 * 3_600_000)).toBe("Yesterday");
+  expect(at(-3 * 86_400_000)).toBe("Mon");
+  expect(at(5 * 60_000)).toBe("in 5m");
+  const dmy = { dateStyle: "dmy", hourCycle: "h23" } as const;
+  expect(
+    formatRelativeLadder(Date.UTC(2026, 0, 2, 9), {
+      now: NOW,
+      timeZone: "UTC",
+      dateFormat: dmy,
+    }),
+  ).toBe("2 Jan");
+  expect(
+    formatRelativeLadder(Date.UTC(2025, 11, 15, 9), {
+      now: NOW,
+      timeZone: "UTC",
+      dateFormat: dmy,
+    }),
+  ).toBe("15 Dec 2025");
+  const screen = await render(
+    <RelativeTime date={NOW - 5 * 60_000} now={NOW} title={false} />,
+  );
+  await expect.element(screen.getByText("5m")).toBeVisible();
 });

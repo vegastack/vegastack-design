@@ -1,4 +1,4 @@
-// @vegastack record-files@0.173.0 sha256-GYUXmBIzsQivNRYkH0cMCzKQHQksrfHDoQpskC2xf9c=
+// @vegastack record-files@0.173.0 sha256-u4//hY5w9vs7uS5567bJ5i3fxh940iP+bhkdr2L8G6M=
 
 "use client";
 
@@ -516,8 +516,9 @@ export function RecordFiles({
                 finishing={job.finishing}
                 cancellable={onCancelUpload !== undefined}
                 onCancel={() => onCancelUpload?.(job.id)}
-                onRetry={() => onRetryUpload?.(job.id)}
-                labels={{ retry: (name) => `Try again: ${name}` }}
+                onRetry={
+                  onRetryUpload ? () => onRetryUpload(job.id) : undefined
+                }
               />
             ))}
           </AttachmentGroup>

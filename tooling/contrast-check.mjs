@@ -727,7 +727,7 @@ export function checkTheme(css) {
             `${theme}: link-hover on ${name} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
           );
         // Readable ink, at rest and on a hovered row.
-        for (const ink of ["primary-text", "link"]) {
+        for (const ink of ["primary-text", "link", "presence-text"]) {
           gate(theme, vars[ink], surface, AA_NORMAL, `${ink} on ${name}`);
           composite(
             vars[ink],

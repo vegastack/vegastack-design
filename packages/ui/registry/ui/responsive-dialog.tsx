@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-hA3pZCh7GWCL/dbGtND5moliSc5xLwWuuCaTwcDLUmk=
+// @vegastack responsive-dialog@0.166.1 sha256-PUoH3VZq8+DtERHfWJWxpFylRmK2DvQHWLbKXaHhalc=
 
 "use client";
 
@@ -50,8 +50,15 @@ const SHEET_MOTION =
 
 const ResponsiveDialogContext = React.createContext(false);
 
-/** Whether the nearest `ResponsiveDialog` is showing its phone (bottom sheet) form. */
-function useResponsiveMobile(): boolean {
+/**
+ * `useResponsiveMobile` — whether the nearest `ResponsiveDialog` is showing its phone (bottom
+ * sheet) form: content that differs by form renders the right one, never a hidden copy.
+ *
+ * @example
+ * const mobile = useResponsiveMobile();
+ * return mobile ? <PhoneChoices /> : <CommandList>…</CommandList>;
+ */
+export function useResponsiveMobile(): boolean {
   return React.useContext(ResponsiveDialogContext);
 }
 

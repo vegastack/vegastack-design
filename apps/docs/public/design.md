@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 68768
-      sha256: "73522abf3801076c4e444893e02acec0ddce635975d4e4f6bb45abbaa43da4c7"
+      bytes: 69138
+      sha256: "85085543ef1ecce67f9d91452d21770e93eebc0ca1c32208b5b1ddf0e86a6e9d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 35518
-      sha256: "8b99e487ce2adeaa800a960eb98a86d273259beed8565994f18abd3ccc6b149f"
+      bytes: 35889
+      sha256: "b49f1e82171c43348d2f701cd0e6bb76b56f27363cea24faa3dd254429c7bead"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -642,6 +642,10 @@ themes:
       type: "color"
       value: "oklch(0.72 0.14 62 / 0.16)"
       description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
+    presence-text:
+      type: "color"
+      value: "oklch(0.5 0.13 50)"
+      description: "COL-32: agent presence as text (a working agent's live line, an agent's name in a live state): the readable ink, AA 4.5:1 on every surface. Black: a deeper amber; an accent: its `primary-text`."
     primary:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1508,6 +1512,10 @@ themes:
       type: "color"
       value: "oklch(0.78 0.13 70 / 0.18)"
       description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
+    presence-text:
+      type: "color"
+      value: "oklch(0.82 0.12 72)"
+      description: "COL-32: agent presence as text (a working agent's live line, an agent's name in a live state): the readable ink, AA 4.5:1 on every surface. Black: a deeper amber; an accent: its `primary-text`."
     primary:
       type: "color"
       value: "oklch(0.922 0 0)"

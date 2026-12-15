@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.171.0 sha256-cM+LI4GSPuOtqiCWjlpJtFEQNv7YswytHY47QgK/1Jw=
+// @vegastack side-chat@0.173.1 sha256-X4s6qtNoyKbT+3vlngtO6kk/jWz8n7jBGkiMjQ26Bww=
 
 "use client";
 
@@ -38,7 +38,7 @@ import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ------------------------------------------------------------------------------------------------
  * SideChat — a short aside with the agent about the thread, over the thread while the work carries
- * on. An agent reply can be added to the thread. Closed, it leaves one line ("Side chat · 3
+ * on. An agent reply's words can be added to the thread. Closed, it leaves one line ("Side chat · 3
  * messages") that reopens it. Three ways in: SideChatButton beside the composer, Start side chat
  * on the agent's AgentPromptLine, and Reply on a question.
  * ----------------------------------------------------------------------------------------------*/
@@ -48,7 +48,10 @@ export interface SideChatMessage {
   id: string;
   /** `user` — the person, on the right; `agent` — the agent's reply, as plain text. */
   role: "user" | "agent";
-  /** The message, as Markdown; an empty string draws no text, only `content`. */
+  /**
+   * The message, as Markdown; an empty string draws no text, only `content`, and an agent reply
+   * with none has no Add to thread (it passes the words).
+   */
   text: string;
   /**
    * What the message holds beyond its text, drawn by the app under it, as `MessageParts`' data
@@ -223,67 +226,80 @@ function SideChat({
                 {message.content != null ? (
                   <SideChatContent>{message.content}</SideChatContent>
                 ) : null}
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        data-added={message.added ? "" : undefined}
-                        aria-label={
-                          message.added ? "Added to thread" : "Add to thread"
+                {/* Add to thread passes the reply's words: one with none (a card, a file) has nothing to pass. */}
+                {message.text.trim() ? (
+                  <>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            data-added={message.added ? "" : undefined}
+                            aria-label={
+                              message.added
+                                ? "Added to thread"
+                                : "Add to thread"
+                            }
+                            aria-disabled={message.added || undefined}
+                            onClick={() => {
+                              if (!message.added) onAddToThread(message.id);
+                            }}
+                            className="opacity-0 transition-opacity duration-instant group-focus-within/side-chat-reply:opacity-100 group-hover/side-chat-reply:opacity-100 data-added:opacity-100 pointer-coarse:hidden"
+                          />
                         }
-                        aria-disabled={message.added || undefined}
-                        onClick={() => {
-                          if (!message.added) onAddToThread(message.id);
-                        }}
-                        className="opacity-0 transition-opacity duration-instant group-focus-within/side-chat-reply:opacity-100 group-hover/side-chat-reply:opacity-100 data-added:opacity-100 pointer-coarse:hidden"
-                      />
-                    }
-                  >
-                    {message.added ? (
-                      <Check
-                        aria-hidden="true"
-                        strokeWidth={1.5}
-                        className="text-check"
-                      />
-                    ) : (
-                      <CornerDownLeft aria-hidden="true" strokeWidth={1.5} />
-                    )}
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {message.added ? "Added" : "Add to thread"}
-                  </TooltipContent>
-                </Tooltip>
-                {/* On touch there is no hover: the action lives in the message's menu. */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label="Message actions"
-                        data-slot="side-chat-reply-menu"
-                        className="hidden pointer-coarse:inline-flex"
-                      />
-                    }
-                  >
-                    <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    <DropdownMenuItem
-                      disabled={message.added}
-                      onClick={() => onAddToThread(message.id)}
-                    >
-                      {message.added ? (
-                        <Check aria-hidden="true" strokeWidth={1.5} />
-                      ) : (
-                        <CornerDownLeft aria-hidden="true" strokeWidth={1.5} />
-                      )}
-                      {message.added ? "Added to thread" : "Add to thread"}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                      >
+                        {message.added ? (
+                          <Check
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                            className="text-check"
+                          />
+                        ) : (
+                          <CornerDownLeft
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                          />
+                        )}
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {message.added ? "Added" : "Add to thread"}
+                      </TooltipContent>
+                    </Tooltip>
+                    {/* On touch there is no hover: the action lives in the message's menu. */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label="Message actions"
+                            data-slot="side-chat-reply-menu"
+                            className="hidden pointer-coarse:inline-flex"
+                          />
+                        }
+                      >
+                        <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuItem
+                          disabled={message.added}
+                          onClick={() => onAddToThread(message.id)}
+                        >
+                          {message.added ? (
+                            <Check aria-hidden="true" strokeWidth={1.5} />
+                          ) : (
+                            <CornerDownLeft
+                              aria-hidden="true"
+                              strokeWidth={1.5}
+                            />
+                          )}
+                          {message.added ? "Added to thread" : "Add to thread"}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
+                ) : null}
               </div>
             ),
           )

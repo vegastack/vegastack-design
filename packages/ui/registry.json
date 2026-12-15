@@ -1791,7 +1791,7 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.173.0"
+        "version": "0.173.2"
       }
     },
     {
@@ -15924,7 +15924,8 @@
         "@vegastack/command",
         "@vegastack/kbd",
         "@vegastack/link-provider",
-        "@vegastack/responsive-dialog"
+        "@vegastack/responsive-dialog",
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -18351,7 +18352,7 @@
       "meta": {
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
-        "version": "0.171.0"
+        "version": "0.173.1"
       }
     },
     {
@@ -22594,7 +22595,7 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.166.1"
+        "version": "0.173.1"
       }
     },
     {

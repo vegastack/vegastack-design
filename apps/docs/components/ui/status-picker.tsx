@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.173.0 sha256-jE8LuMgcP0Qa5cXX89rVlZTji16e1nYcrzlb/unNH2o=
+// @vegastack status-picker@0.173.0 sha256-bWiAfHuje2tkv7/hLPYEnI4e/17+o8w9PI9h2Tpc3E8=
 
 "use client";
 
@@ -85,6 +85,8 @@ export interface StatusPickerGroup {
 export interface StatusPickerLabels {
   /** The search field's placeholder and name. @default "Search statuses" */
   search: string;
+  /** The list's name when there is no search field (`search={false}`). @default "Statuses" */
+  list?: string;
   /** No status matches the search. @default "No statuses found" */
   empty: string;
   /** The trigger's name while nothing is set. @default "Set status" */
@@ -95,6 +97,7 @@ export interface StatusPickerLabels {
 
 const DEFAULT_LABELS: StatusPickerLabels = {
   search: "Search statuses",
+  list: "Statuses",
   empty: "No statuses found",
   placeholder: "Set status",
   trigger: (name) => `Status: ${name}`,
@@ -387,6 +390,14 @@ export function StatusPicker({
   className,
 }: StatusPickerProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  // cmdk pins its listbox at `tabIndex={-1}`; without a search field the listbox is the control
+  // (it carries `aria-activedescendant`), so it becomes the tab stop. React never re-applies the
+  // unchanged -1, so setting it once on mount holds.
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const focusableList = React.useCallback((node: HTMLDivElement | null) => {
+    listRef.current = node;
+    if (node) node.tabIndex = 0;
+  }, []);
   const [openState, setOpenState] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const open = openProp ?? openState;
@@ -527,6 +538,8 @@ export function StatusPicker({
       </PopoverTrigger>
       <PopoverContent
         align={align}
+        // Without a search field the listbox itself takes focus: arrows move, Enter and 1–9 pick.
+        initialFocus={search ? undefined : listRef}
         data-slot="status-picker"
         className="w-64 gap-0 p-0"
         // Menu clicks bubble through the portal in React's tree: a row behind must not open.
@@ -557,7 +570,10 @@ export function StatusPicker({
               onValueChange={setQuery}
             />
           ) : null}
-          <CommandList>
+          <CommandList
+            ref={search ? undefined : focusableList}
+            label={search ? undefined : labels.list}
+          >
             <CommandEmpty>{labels.empty}</CommandEmpty>
             {list.map((section) => (
               <CommandGroup key={section.key} heading={section.heading}>

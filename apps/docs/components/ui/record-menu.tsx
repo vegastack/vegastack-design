@@ -1,4 +1,4 @@
-// @vegastack record-menu@0.166.1 sha256-r8V9urLnXQzuaivIW9mkP3Jt0w7b/NBZmBVk30G1ETM=
+// @vegastack record-menu@0.166.1 sha256-iZ8qGSuNVYGugTt7m2KrFIVyIEKxh9LmdsJA1wd3zcY=
 
 "use client";
 
@@ -18,7 +18,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { AppLink } from "@/components/ui/link-provider";
+import { AppLink, useOpenLink } from "@/components/ui/link-provider";
 import {
   Tooltip,
   TooltipContent,
@@ -55,7 +55,9 @@ export interface RecordMenuItem {
    */
   onSelect?: () => void | Promise<unknown>;
   /**
-   * Opens a page instead (rendered through `linkRender`).
+   * Opens a page instead (rendered through `linkRender`). An item that confirms (destructive, or
+   * with `confirm`) is a button instead of a link: it opens the page only after the yes, once
+   * `onSelect` (if any) has succeeded.
    * @default undefined
    */
   href?: string;
@@ -124,7 +126,14 @@ export interface RecordMenuProps {
 const HOVER_REVEAL =
   "pointer-fine:opacity-0 transition-opacity duration-quick ease-standard focus-visible:opacity-100 aria-expanded:opacity-100 pointer-fine:group-hover/record-row:opacity-100 pointer-fine:group-focus-within/record-row:opacity-100 pointer-fine:[[data-slot=item]:hover_&]:opacity-100 pointer-fine:[[data-slot=item]:focus-within_&]:opacity-100 pointer-fine:[tr:hover_&]:opacity-100 pointer-fine:[tr:focus-within_&]:opacity-100";
 
-function linkFor(href: string | undefined, linkRender?: React.ReactElement) {
+/** The item asks first: its `confirm`, else a destructive item's default ask. */
+function asks(item: RecordMenuItem) {
+  return (item.confirm ?? (item.destructive ? {} : false)) !== false;
+}
+
+/** The link an item renders as — none for an item that asks first, which navigates after the yes. */
+function linkFor(item: RecordMenuItem, linkRender?: React.ReactElement) {
+  const href = asks(item) ? undefined : item.href;
   return href
     ? React.cloneElement(
         (linkRender ?? <AppLink />) as React.ReactElement<{ href?: string }>,
@@ -183,9 +192,9 @@ export function RecordMenu({
   );
   const triggerClass = cn(reveal === "hover" && HOVER_REVEAL, className);
 
+  const openLink = useOpenLink();
   const run = (item: RecordMenuItem) => {
-    const asks = item.confirm ?? (item.destructive ? {} : false);
-    if (asks !== false) {
+    if (asks(item)) {
       setAsking(item);
       return;
     }
@@ -207,7 +216,10 @@ export function RecordMenu({
       name={name}
       destructive={asking.destructive}
       {...(asking.confirm || {})}
-      onConfirm={asking.onSelect}
+      onConfirm={async () => {
+        await asking.onSelect?.();
+        if (asking.href) openLink(asking.href);
+      }}
     />
   ) : null;
 
@@ -215,7 +227,7 @@ export function RecordMenu({
 
   if (only.length === 1) {
     const item = only[0] as RecordMenuItem;
-    const link = linkFor(item.href, linkRender);
+    const link = linkFor(item, linkRender);
     return (
       <>
         <Tooltip>
@@ -276,8 +288,8 @@ export function RecordMenu({
                 data-slot="record-menu-item"
                 variant={item.destructive ? "destructive" : "default"}
                 disabled={item.disabled}
-                render={linkFor(item.href, linkRender)}
-                onClick={item.href ? undefined : () => run(item)}
+                render={linkFor(item, linkRender)}
+                onClick={item.href && !asks(item) ? undefined : () => run(item)}
               >
                 {item.icon}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
