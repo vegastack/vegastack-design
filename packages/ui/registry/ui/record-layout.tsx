@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c=
+// @vegastack record-layout@0.166.1 sha256-ZNX3sSg9CJtJQJbBI+Coqx6BE/pTrZnIdQ+xP8sq7cw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -20,7 +20,6 @@ export {
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
   recordPanelStorageKey,
   useRecordPanel,
   type PageActionsProps,
@@ -37,7 +36,6 @@ export {
   type RecordPanelProviderProps,
   type RecordPanelSectionProps,
   type RecordPanelToggleProps,
-  type RecordPanelTriggerProps,
 } from "@/components/ui/record-layout-side";
 
 /* ------------------------------------------------------------------------------------------------
@@ -75,7 +73,6 @@ export type RecordLayoutProps = React.ComponentPropsWithRef<"div">;
  * <RecordLayout>
  *   <RecordLayoutMain>
  *     <PageHeader title="Weekly sync" />
- *     <RecordPanelTrigger />
  *   </RecordLayoutMain>
  *   <RecordPanel>…</RecordPanel>
  * </RecordLayout>

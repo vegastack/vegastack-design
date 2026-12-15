@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-cl1CAzb5ll8doYZkTgQpg6gaXOZAKmNFEC/MxrK8TOA=
+// @vegastack timeline@0.166.1 sha256-65/QFu7KM3o/1hOJXaqWGClYpQOU3z6pKsy9VFNaE6c=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/milestone-list";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 
 /* ---
 `Timeline` lays a list of dated work out against the calendar, one row each: a sticky label
@@ -350,7 +350,7 @@ function anchorOf(row: TimelineRow): number | null {
 }
 
 function useRowNav(count: number) {
-  const nav = useListNav({ count });
+  const nav = useRovingFocus({ orientation: "both", count });
   // ↑/↓, Home and End move between rows; ←/→ pass through so the box still scrolls sideways.
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
   MembersStack,
+  RecordViewers,
   type MembersStackPerson,
 } from "@/components/ui/members-stack";
 import { Wrapper } from "./wrapper";
@@ -112,8 +113,7 @@ export function membersStackViewers(): ReactNode {
   const now = Date.now();
   return (
     <Wrapper>
-      <MembersStack
-        variant="viewers"
+      <RecordViewers
         people={[
           {
             name: "Asha Rao",

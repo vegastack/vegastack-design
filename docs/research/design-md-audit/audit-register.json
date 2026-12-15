@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "c10b5a3e319455a8b3963607f50d46da5480df6b258ba19383a0dc3aa03a6b2b",
+  "contractSha256": "56faca8e0868b2b0bd73367194074278ab45e12931283de42d65fdd4c02b3dab",
   "expectedCounts": {
-    "totalRegistryItems": 904,
+    "totalRegistryItems": 903,
     "components": 300,
     "animatedIcons": 467,
-    "hooks": 17,
+    "hooks": 16,
     "blocks": 15,
     "libs": 37,
     "chartBlocks": 68
@@ -8545,17 +8545,6 @@
       "family": "hook",
       "sourceFiles": [
         "packages/ui/registry/ui/use-file-drop.ts"
-      ],
-      "docsSlug": "/docs/guides/components",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "use-list-nav",
-      "inventoryClass": "hook",
-      "wave": "Hooks",
-      "family": "hook",
-      "sourceFiles": [
-        "packages/ui/registry/ui/use-list-nav.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

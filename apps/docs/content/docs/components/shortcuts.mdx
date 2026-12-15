@@ -76,7 +76,7 @@ Every app uses the same keys for the same jobs (L14), exported as `CANONICAL_SHO
 Moving inside a collection is not a shortcut: the collection owns its arrows. A list, tab strip or
 grid we draw ourselves takes `useRovingFocus` — one Tab stop, arrows by `orientation`, Home/End,
 `loop`, `skip` for disabled items, optional `typeahead`, and `jk` for record lists. Base UI's Menu,
-Select, Combobox and Tabs already rove. `useListNav` is the same engine with its original defaults.
+Select, Combobox and Tabs already rove. A grid takes `orientation: "both"` with `columns`.
 
 ```tsx
 const nav = useRovingFocus({

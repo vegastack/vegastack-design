@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-9iidrdUXSUhadMemi1C7qNyLsiV8i+lcbqRyC1ohSzM=
+// @vegastack members-stack@0.168.0 sha256-ZumRXw8S59rmDub4t0de1equdmS4Mkk/5+b5nJK1Lec=
 
 "use client";
 
@@ -43,8 +43,8 @@ import {
  * - Hover names them (up to ten, then "and N more"); a click opens the one members popover, which
  *   lists everyone and ends in the host's `footer` (Manage access, Manage members).
  *
- * `variant="viewers"` is the page bar's compact viewers stack (who has seen the record): 22px
- * faces overlapped by 8px, at most three then "+N"; a person viewing now leads, with a thin 1.5px
+ * `mode="viewers"` (`RecordViewers`) is who has seen a
+ * page or a task, at the same 24px size and place as an access stack, at most three then "+N"; a person viewing now leads, with a thin 1.5px
  * ring in their own hue instead of a dot. Its popover groups them — "Viewing now", then "Viewed"
  * with when each last looked — and ends in the `footer` (Manage access).
  * ----------------------------------------------------------------------------------------------*/
@@ -69,12 +69,6 @@ export interface MembersStackPerson extends Person {
   /** `viewers`: when they last looked, shown under "Viewed" as "3h ago". @default undefined */
   viewedAt?: Date | string | number | null;
 }
-
-/**
- * `members` — who has access (24px faces, a green dot for who is here); `viewers` — the page bar's
- * compact stack of who has seen the record (22px faces, a hue ring for who is viewing now).
- */
-export type MembersStackVariant = "members" | "viewers";
 
 /** A viewer's ring in their own hue (ten tag hues), else the muted ink. Literal for Tailwind. */
 const VIEWER_RING: Record<NonNullable<Person["hue"]>, string> = {
@@ -126,12 +120,14 @@ export interface MembersStackProps {
   /** The stack's accessible name and the popover list's title. @default "Members" (`viewers`: "Viewers") */
   label?: string;
   /**
-   * `members` — who has access; `viewers` — the page bar's compact viewers stack: 22px faces, a
-   * 1.5px ring in the person's hue for who is viewing now, and a popover grouped "Viewing now" and
-   * "Viewed" (with each `viewedAt`). `audience` and `count` apply to `members` only.
-   * @default "members"
+   * What the stack stands for in the page bar (operator side-panel ruling, 19-11-2026): `access`
+   * (who can open it; a project, space, company, deal, table or skill) or `viewers` (who has looked;
+   * a page or a task). Same size and place either way; the tooltip says which. `viewers` rings
+   * whoever is viewing now in their hue and groups the popover "Viewing now" and "Viewed" (with
+   * each `viewedAt`); `audience` and `count` apply to `access` only.
+   * @default "access"
    */
-  variant?: MembersStackVariant;
+  mode?: "access" | "viewers";
   /** `viewers`: the popover groups' headings. @default { now: "Viewing now", viewed: "Viewed" } */
   groupLabels?: { now?: string; viewed?: string };
   /**
@@ -206,7 +202,7 @@ function defaultCount(total: number): string {
  * @example
  * <MembersStack people={members} total={23} count />
  * @example
- * <MembersStack variant="viewers" people={viewers} footer={<Button variant="ghost" size="sm">Manage access</Button>} />
+ * <MembersStack mode="viewers" people={viewers} footer={<Button variant="ghost" size="sm">Manage access</Button>} />
  */
 export function MembersStack({
   people = [],
@@ -217,11 +213,11 @@ export function MembersStack({
   label: labelProp,
   count: countProp = false,
   footer,
-  variant = "members",
+  mode = "access",
   groupLabels,
   className,
 }: MembersStackProps) {
-  const viewers = variant === "viewers";
+  const viewers = mode === "viewers";
   const group = groupProp ?? everyone ?? undefined;
   const audience: MembersStackAudience = viewers
     ? "people"
@@ -279,10 +275,7 @@ export function MembersStack({
       aria-hidden
       data-slot="avatar-group"
       data-members-stack-faces=""
-      className={cn(
-        "flex items-center",
-        viewers ? "-space-x-2" : "-space-x-1.5",
-      )}
+      className={cn("flex items-center", "-space-x-1.5")}
     >
       {shown.map((person, i) => (
         <span
@@ -302,17 +295,17 @@ export function MembersStack({
             person={person}
             // `viewers`: 22px, between the 20px row step and the 24px stack (its one initial
             // sizes to the circle); a thin ring — the surface's, or the hue's for who is here.
-            size={viewers ? "xs" : "sm"}
+            size="sm"
             className={
               viewers
                 ? person.active
                   ? cn(
-                      "size-5.5 ring-[1.5px]",
+                      "ring-[1.5px]",
                       person.hue
                         ? VIEWER_RING[person.hue]
                         : "ring-muted-foreground",
                     )
-                  : cn(PERSON_AVATAR_STACK_RING, "size-5.5 ring-[1.5px]")
+                  : cn(PERSON_AVATAR_STACK_RING, "ring-[1.5px]")
                 : PERSON_AVATAR_STACK_RING
             }
             indicator={
@@ -333,7 +326,7 @@ export function MembersStack({
             "relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 font-semibold text-muted-foreground tabular-nums",
             MEMBERS_COUNT_TEXT,
             PERSON_AVATAR_STACK_RING,
-            viewers && "h-5.5 min-w-5.5 px-1 ring-[1.5px]",
+            viewers && "ring-[1.5px]",
           )}
         >
           {membersOverflowLabel(hidden)}
@@ -347,10 +340,10 @@ export function MembersStack({
       <PopoverTrigger
         render={
           <MembersStackTrigger
-            tooltip={groupText ?? namesLine(ordered, all)}
+            tooltip={`${viewers ? "Viewed by" : "Who has access"}: ${groupText ?? namesLine(ordered, all)}`}
             aria-label={accessible}
             data-audience={audience}
-            data-variant={variant}
+            data-mode={mode}
             className={className}
           />
         }
@@ -520,4 +513,22 @@ function ViewersGroups({
       ))}
     </div>
   );
+}
+
+/** Props for `RecordViewers`: `MembersStack`'s, in viewers mode. */
+export type RecordViewersProps = Omit<
+  MembersStackProps,
+  "mode" | "audience" | "count"
+>;
+
+/**
+ * `RecordViewers` — the page bar's members slot on a page or a task: who has looked at it, drawn
+ * by `MembersStack` at the same size and place as an access stack (operator, 19-11-2026). Other
+ * records show access (`MembersStack`, `mode="access"`).
+ *
+ * @example
+ * <RecordViewers people={viewers} footer={<Button variant="ghost" size="sm">Share</Button>} />
+ */
+export function RecordViewers(props: RecordViewersProps) {
+  return <MembersStack {...props} mode="viewers" />;
 }

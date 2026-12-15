@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.166.1 sha256-b42N5b8jh/APthl2RuehElGlyO+mh5l8uwO7h9F3Q0k=
+// @vegastack recent-strip@0.166.1 sha256-Mr5aT2Y02IA3fECjMwWSNJc/7Jsz7rvOyzrcRG21n10=
 
 "use client";
 
@@ -14,7 +14,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 
 /** One record in a `RecentStrip`. */
@@ -265,7 +265,7 @@ function RecentStripList({
   scrollBackLabel: string;
   scrollForwardLabel: string;
 }) {
-  const nav = useListNav({ count: items.length });
+  const nav = useRovingFocus({ orientation: "both", count: items.length });
   const metaId = React.useId();
   const reducedMotion = usePrefersReducedMotion();
   const listRef = React.useRef<HTMLUListElement | null>(null);

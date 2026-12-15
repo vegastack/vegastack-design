@@ -87,9 +87,12 @@ or "Manage members". The popover is the same everywhere: a click on any stack op
 
 ### Viewers
 
-`variant="viewers"` is the page bar's compact stack of who has seen a record: 22px faces overlapped
-by 8px, at most three, then "+N". Someone viewing now (`active`) leads, ringed with a thin 1.5px ring
-in their own hue instead of a dot. A click opens the popover grouped "Viewing now", then "Viewed",
+On a page or a task the page bar shows who has **looked**, not who has access (operator side-panel
+ruling, 19-11-2026): `RecordViewers`, which is `MembersStack` with `mode="viewers"`. Every other
+record (project, space, company, deal, table, skill) shows access, `mode="access"` (the default).
+Both draw 24px faces at the same place and size, at most three, then "+N"; the tooltip says which
+("Viewed by …" or "Who has access: …"). Someone viewing now (`active`) leads, ringed with a thin
+1.5px ring in their own hue instead of a dot. A click opens the popover grouped "Viewing now", then "Viewed",
 each with when they last looked (`viewedAt`, "2h ago"), and ends in the `footer` ("Manage access").
 `audience` and `count` don't apply.
 

@@ -429,7 +429,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c="
+        "integrity": "sha256-ZNX3sSg9CJtJQJbBI+Coqx6BE/pTrZnIdQ+xP8sq7cw="
       }
     },
     {
@@ -565,7 +565,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -578,7 +578,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-1Q2JnKZxjYZNvQVHrNbQlkDD5vmBORKoiUGTPe89UXo="
+        "integrity": "sha256-dq8HW3upavQefrOaqpbOT3LdALVdmw/8DqKVqB5Quxo="
       }
     },
     {
@@ -1716,7 +1716,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/popover",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -1729,7 +1729,7 @@
         "whenToUse": "Pick a single color from a small curated set — labels, tags, calendar categories.",
         "whenNotToUse": "Full-spectrum hue/saturation/alpha selection.",
         "version": "0.166.1",
-        "integrity": "sha256-Hf61pGOzEkHMuc7BWapEkjXZbbU3sVKnOAUhMkIxJio="
+        "integrity": "sha256-W3KW06/8cWPnq0AU5JHmt9GDs5N5/L+7iuGLGIHk1xM="
       }
     },
     {
@@ -1914,7 +1914,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-CF4TfYgWHD93cEEtBKABXitc12Cj1XN58nfUDuE3DJM="
+        "integrity": "sha256-pCFf8X/muL4ybAS/iWP70YSuBiANwBZ4mrvZJl+liE8="
       }
     },
     {
@@ -17122,7 +17122,7 @@
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -17135,7 +17135,7 @@
         "whenToUse": "The navigation pane of a file library or knowledge base — folders, pages and files in sections, with lazy folders, row menus and drag to move; and, in picker mode, the folder list of a Move dialog.",
         "whenNotToUse": "App navigation with fixed links (Sidebar), a flat list of files (AttachmentGroup layout=\"list\" or DataList), or a nested filter editor (FilterBuilder).",
         "version": "0.166.1",
-        "integrity": "sha256-+VABObs3xoMuY5qYmaF7GfdoevB5WVyLuXBFdoDZEjs="
+        "integrity": "sha256-F19QD54DE3rfsz8ZCZrKXMku+nJ7J+yU6W+6dYNWvac="
       }
     },
     {
@@ -17154,7 +17154,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/sheet",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -17168,7 +17168,7 @@
         "whenToUse": "Headings of a long document (TextEdit onOutlineChange, MarkdownView headingIds) as an “On this page” list or rail, with a trigger instance in the header below the rail's breakpoint.",
         "whenNotToUse": "App navigation between pages (Sidebar, NavigationMenu, Breadcrumb), or a folder hierarchy (FolderTree).",
         "version": "0.166.1",
-        "integrity": "sha256-OLIklXrsE30+F/vDKlR4DGp0Kj09PaKsIPITJ2bgCuk="
+        "integrity": "sha256-pR8ylH582cc5n8UvaVebdy65BIik9cpGL2CfThyVufU="
       }
     },
     {
@@ -18358,7 +18358,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-9iidrdUXSUhadMemi1C7qNyLsiV8i+lcbqRyC1ohSzM="
+        "integrity": "sha256-ZumRXw8S59rmDub4t0de1equdmS4Mkk/5+b5nJK1Lec="
       }
     },
     {
@@ -19517,7 +19517,7 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.166.1",
-        "integrity": "sha256-YouIPHZlMymcMelmdUnKhrdWd9K9GjzK8Tia6g+0KLg="
+        "integrity": "sha256-/JVD6DiEdHBXHZ3R0DW4W4va6v3eqQqkicyocL2Qa6U="
       }
     },
     {
@@ -21119,7 +21119,7 @@
         "@vegastack/load-more",
         "@vegastack/milestone-list",
         "@vegastack/toggle-group",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -21133,7 +21133,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-cl1CAzb5ll8doYZkTgQpg6gaXOZAKmNFEC/MxrK8TOA="
+        "integrity": "sha256-65/QFu7KM3o/1hOJXaqWGClYpQOU3z6pKsy9VFNaE6c="
       }
     },
     {
@@ -22659,32 +22659,6 @@
       }
     },
     {
-      "name": "use-list-nav",
-      "type": "registry:hook",
-      "title": "useListNav",
-      "description": "Roving-tabindex keyboard navigation for a list or grid of focusable items — one Tab stop per collection, RTL-aware arrows, Home/End jumps scoped to the collection or the row.",
-      "categories": [
-        "hook"
-      ],
-      "dependencies": [],
-      "registryDependencies": [
-        "@vegastack/use-roving-focus"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/use-list-nav.ts",
-          "type": "registry:hook",
-          "target": "@ui/use-list-nav.ts"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Any hand-rolled collection of focusable items that should read as ONE Tab stop with arrow-key movement — swatch grids, emoji grids, card lists, custom pickers.",
-        "whenNotToUse": "Base UI-owned collections (Select, Combobox, Menu, Tabs) — their primitives already own roving focus; and single controls that need no internal navigation.",
-        "version": "0.26.4",
-        "integrity": "sha256-R1PggEb9EPYUTKNU76jkdbZL62Uj+4FhSeAITBpD7XU="
-      }
-    },
-    {
       "name": "use-roving-focus",
       "type": "registry:hook",
       "title": "useRovingFocus",
@@ -22705,7 +22679,7 @@
         "whenToUse": "A hand-drawn collection of focusable items that should be one Tab stop with arrow-key movement — record lists (J/K), our own tab strips (horizontal), long lists (typeahead), card grids.",
         "whenNotToUse": "Base UI collections (Menu, Select, Combobox, Tabs, Toolbar) — their primitives already rove; a single control.",
         "version": "0.1.0",
-        "integrity": "sha256-2sQs3Ev0zYKbXXfbdj4menS5Q7FUrGGQ2KTc36ci+hI="
+        "integrity": "sha256-sr6CmEr/LY2sSfyohh7AmqfVTd5fGgBkYxMP2Sa5ScY="
       }
     },
     {
@@ -26038,7 +26012,7 @@
         "@vegastack/picker-search",
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -26051,7 +26025,7 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.166.1",
-        "integrity": "sha256-Pwvs3nQCIlsUrFx0es/Czs+5G4e/+Sgh8POKvpHIFs0="
+        "integrity": "sha256-Yw7GCcBAaNzJMuG3Otcndtr9d+5k6S53M4cADfKX+hs="
       }
     },
     {
@@ -26429,7 +26403,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/skeleton",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query",
         "@vegastack/link-provider"
       ],
@@ -26444,7 +26418,7 @@
         "whenToUse": "A Recent row above a list (the Library home) or Home's Jump back in: up to six records to return to, one tap away, without pushing the main list down.",
         "whenNotToUse": "The main list of records (DataList), a grid of every item (DataList view=\"grid\"), or a record's own links (RecordChip).",
         "version": "0.166.1",
-        "integrity": "sha256-b42N5b8jh/APthl2RuehElGlyO+mh5l8uwO7h9F3Q0k="
+        "integrity": "sha256-Mr5aT2Y02IA3fECjMwWSNJc/7Jsz7rvOyzrcRG21n10="
       }
     },
     {
@@ -26469,7 +26443,7 @@
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-mobile",
         "@vegastack/use-drag-reorder"
       ],
@@ -26484,7 +26458,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-+D4vK2gV8HfSlL9+1WptawxzJs5wpGEZ1TB2LraUqNY="
+        "integrity": "sha256-qWexnYflnOlTRr1wXhCCVuT70e4zPl1+o5pcv2glCZA="
       }
     },
     {

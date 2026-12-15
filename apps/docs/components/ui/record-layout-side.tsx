@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-7ad0fgdPGj08rlaj28+kSAXMGmN8eisB/oX5cBzwm1c=
+// @vegastack record-layout@0.166.1 sha256-ZNX3sSg9CJtJQJbBI+Coqx6BE/pTrZnIdQ+xP8sq7cw=
 
 "use client";
 
@@ -9,6 +9,7 @@ import {
   Bell,
   BellRing,
   ChevronRight,
+  Globe,
   Lock,
   PanelRight,
   Plus,
@@ -57,7 +58,7 @@ import {
  *   record width     panel                                             open on load
  *   ≥ dockAt         docks beside the main column                     `open` (the app's choice)
  *   below it         opens over the page, edge to edge, on ▥ (Esc)     closed
- *   < 640px window   a bottom sheet the "Details" button opens         closed
+ *   < 640px window   a bottom sheet ▥ opens                             closed
  *
  * `dockAt` is the record width, in rem, from which it docks — per page type, so the main column
  * never shrinks below its measure: 69 (prose, the default), 74, 75 (a document) or 95 (a document
@@ -70,7 +71,7 @@ import {
  * `data-surface` draws its edge in forced colours. On a phone ▥ stays in the page bar and opens
  * the sections as a bottom sheet titled "Details".
  *
- * `RecordPanelProvider` holds the state the toggle, the phone button and the panel share; the app
+ * `RecordPanelProvider` holds the state the toggle and the panel share; the app
  * owns the remembered choice (`open`, `onOpenChange`) and each section's fold (`sections`,
  * `onSectionOpenChange`), so it can keep them per person and per record type; `useRecordPanel`
  * lets the page reveal a section from elsewhere (a menu's "Versions"). A docked panel that
@@ -181,7 +182,7 @@ export interface RecordPanelProviderProps {
    * @default undefined
    */
   storageKey?: string;
-  /** The panel's name: its landmark, the sheet's title and the phone button's text. @default "Details" */
+  /** The panel's name: its landmark, the sheet's title and ▥'s name ("Show details"). @default "Details" */
   label?: string;
   /** Whether ⌘. (Ctrl+. elsewhere) shows and hides the panel. @default true */
   shortcut?: boolean;
@@ -298,9 +299,7 @@ export function RecordPanelProvider({
       )
         return;
       document
-        .querySelector<HTMLElement>(
-          `${toggleSelector(id)}, [data-slot='record-panel-trigger'][data-panel='${id}']`,
-        )
+        .querySelector<HTMLElement>(toggleSelector(id))
         ?.focus({ preventScroll: true });
     });
     // Only a change of mode: the panel's id is fixed for the provider's life.
@@ -541,49 +540,6 @@ export function RecordPanelToggle({
         <Kbd aria-hidden="true">{formatShortcut(["mod", "."], os)}</Kbd>
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-/** Props for `RecordPanelTrigger` — an outline `Button`'s, less what it fixes. */
-export type RecordPanelTriggerProps = Omit<
-  React.ComponentPropsWithRef<typeof Button>,
-  "variant" | "size"
->;
-
-/**
- * `RecordPanelTrigger` — the phone's "Details" button in the page body.
- *
- * @deprecated A phone's Details lives in the page bar: `RecordPanelToggle` in `PageActions`'
- * `panelToggle` opens the sheet there. Remove the body button when a page moves to `PageActions`.
- *
- * @example
- * <RecordLayoutMain><PageHeader … /><RecordPanelTrigger />…</RecordLayoutMain>
- */
-export function RecordPanelTrigger({
-  className,
-  children,
-  onClick,
-  ...props
-}: RecordPanelTriggerProps) {
-  const ctx = usePanel("RecordPanelTrigger");
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      aria-haspopup="dialog"
-      aria-expanded={ctx.mode === "sheet" && ctx.sheet}
-      data-slot="record-panel-trigger"
-      data-panel={ctx.id}
-      className={cn("self-start sm:hidden", className)}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) ctx.setSheet(true);
-      }}
-      {...props}
-    >
-      <PanelRight />
-      {children ?? ctx.label}
-    </Button>
   );
 }
 
@@ -1167,7 +1123,14 @@ export interface PageShareButtonProps extends Omit<
   React.ComponentPropsWithRef<typeof Button>,
   "variant" | "size" | "children"
 > {
-  /** The icon before the label: the item's access (a lock while private). @default <Lock /> */
+  /**
+   * Who can open the item, which picks the icon: `private` (only you: a lock), `shared` (people or
+   * groups: no icon, since the members slot beside it shows who), `public` (anyone with the link: a
+   * globe). A lock never sits on a shared page.
+   * @default "private"
+   */
+  access?: "private" | "shared" | "public";
+  /** Overrides the icon `access` picks. @default undefined */
   icon?: React.ReactNode;
   /** The label; a narrow bar shows the icon alone. @default "Share" */
   label?: string;
@@ -1181,16 +1144,21 @@ export interface PageShareButtonProps extends Omit<
  * <PageShareButton onClick={() => setSharing(true)} />
  */
 export function PageShareButton({
-  icon = <Lock />,
+  access = "private",
+  icon: iconProp,
   label = "Share",
   className,
   ...props
 }: PageShareButtonProps) {
+  const icon =
+    iconProp ??
+    (access === "private" ? <Lock /> : access === "public" ? <Globe /> : null);
   return (
     <Button
       variant="ghost"
       size="sm"
       data-slot="page-share-button"
+      data-access={access}
       aria-label={label}
       className={className}
       {...props}
