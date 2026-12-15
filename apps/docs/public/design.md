@@ -1915,8 +1915,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 286 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 181 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 298 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 193 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2154,6 +2154,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   stock (TYP-1): 15px would be a new size, an MK decision. A citation is a numbered pill on the
   text's middle line, never a superscript; adjacent markers group into one pill ("1 +2"), and a
   click opens its card, never the page.
+- **Who is speaking** (API-52, operator 16-12-2026: "Clearly distinct") — in a conversation the
+  person's own message is a filled bubble (`MessageBubble`), the agent's reply is plain text with no
+  bubble, and a system note is one small muted centred line (`MessageSystemNote`). `Bubble` has no
+  `secondary` or `tinted` variant.
 - **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
   `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
   `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
@@ -2637,7 +2641,7 @@ on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one slid
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
 message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
-surface's first view, then hold it still and never loop (MOT-17, `ChatComposerInput typePlaceholder`);
+surface's first view, then hold it still and never loop (MOT-18, `ChatComposerInput typePlaceholder`);
 route changes use React's `<ViewTransition>` with Link
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout

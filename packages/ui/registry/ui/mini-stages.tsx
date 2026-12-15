@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-KUR3SB5h+jR6WJFMg2naXqTjKNcCSpek7OIPpjGEGws=
+// @vegastack preview-card@0.173.0 sha256-QkyAfIhiM6ESPRwGl+qjKn6kKmxL9RqK6mLko3pmQuY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,8 +6,8 @@ import { stageColor, type StageInput } from "@/lib/stage-color";
 
 /* ------------------------------------------------------------------------------------------------
  * MiniStages — a pipeline drawn small for a PreviewCard (L12): the deal's stage track. One segment
- * per stage in that stage's one colour (R17, `stageColor`): the stages it has passed in their
- * colours, the current one strongest, the stages ahead a faint track. The current stage's name sits
+ * per stage, filled in the current stage's one colour (COL-30, `stageColor`): the stages it has
+ * passed at 55%, the current one full, the stages ahead a faint track. The current stage's name sits
  * under the track in the ink, the last stage's muted at the end. Real data in, static. `MiniRoute`
  * stays for routes.
  * ----------------------------------------------------------------------------------------------*/
@@ -19,7 +19,7 @@ export interface MiniStagesProps extends Omit<
 > {
   /**
    * The pipeline in order: each stage's name, configured `hue` and won or lost `outcome`, or just
-   * its name. Each segment takes `stageColor(stage, { stages })`.
+   * its name. The filled segments take the current stage's `stageColor(stage, { stages })`.
    */
   stages: readonly StageInput[];
   /** The index of the current stage in `stages`; every stage before it is passed. */
@@ -32,8 +32,8 @@ const nameOf = (stage: StageInput) =>
   typeof stage === "string" ? stage : stage.name;
 
 /**
- * `MiniStages` — a compact stage track: one segment per stage in its colour, the passed ones
- * softer, the current one strongest, the ones ahead a faint track; the current stage's name under
+ * `MiniStages` — a compact stage track: one segment per stage, filled in the current stage's
+ * colour, the passed ones at 55%, the current one full, the ones ahead a faint track; the current stage's name under
  * it and the last stage's muted at the end. Static; light and dark.
  *
  * @example
@@ -53,6 +53,9 @@ export function MiniStages({
 }: MiniStagesProps) {
   const at = Math.min(Math.max(current, 0), stages.length - 1);
   const last = stages[stages.length - 1];
+  const now = stages[at];
+  const colour =
+    now === undefined ? undefined : stageColor(now, { stages, index: at });
   return (
     <div
       ref={ref}
@@ -67,24 +70,21 @@ export function MiniStages({
       {...props}
     >
       <div data-slot="mini-stages-track" className="flex gap-1">
-        {stages.map((stage, index) => {
-          const colour = stageColor(stage, { stages, index });
-          return (
-            <span
-              key={`${nameOf(stage)}-${index}`}
-              data-slot="mini-stages-segment"
-              data-done={index < at ? "" : undefined}
-              data-current={index === at ? "" : undefined}
-              data-hue={colour.hue}
-              className={cn(
-                "h-1.5 min-w-0 flex-1 rounded-full",
-                index > at
-                  ? "bg-state-tile"
-                  : cn(colour.fill, index < at && "opacity-55"),
-              )}
-            />
-          );
-        })}
+        {stages.map((stage, index) => (
+          <span
+            key={`${nameOf(stage)}-${index}`}
+            data-slot="mini-stages-segment"
+            data-done={index < at ? "" : undefined}
+            data-current={index === at ? "" : undefined}
+            data-hue={index > at ? undefined : colour?.hue}
+            className={cn(
+              "h-1.5 min-w-0 flex-1 rounded-full",
+              index > at || colour === undefined
+                ? "bg-state-tile"
+                : cn(colour.fill, index < at && "opacity-55"),
+            )}
+          />
+        ))}
       </div>
       <div className="flex min-w-0 items-baseline justify-between gap-3 text-xs">
         <span

@@ -58,7 +58,7 @@ export function command(): ReactNode {
     <Wrapper>
       <Command className="max-w-sm border">
         <CommandInput placeholder="Type a command or search..." />
-        <CommandList className="scroll-fade-y">
+        <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Suggestions">
             <CommandItem>
@@ -104,7 +104,7 @@ export function commandAbout(): ReactNode {
     <Wrapper>
       <Command className="max-w-sm border">
         <CommandInput placeholder="Type a command or search..." />
-        <CommandList className="scroll-fade-y">
+        <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Suggestions">
             <CommandItem>Calendar</CommandItem>
@@ -122,7 +122,7 @@ export function commandComposition(): ReactNode {
     <Wrapper>
       <Command className="max-w-sm border">
         <CommandInput placeholder="Type a command or search..." />
-        <CommandList className="scroll-fade-y">
+        <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Suggestions">
             <CommandItem>Calendar</CommandItem>
@@ -150,7 +150,7 @@ export function commandBasic(): ReactNode {
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
           <CommandInput placeholder="Type a command or search..." />
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Suggestions">
               <CommandItem>Calendar</CommandItem>
@@ -175,7 +175,7 @@ export function commandShortcuts(): ReactNode {
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
           <CommandInput placeholder="Type a command or search..." />
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Settings">
               <CommandItem>
@@ -212,7 +212,7 @@ export function commandGroups(): ReactNode {
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
           <CommandInput placeholder="Type a command or search..." />
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Suggestions">
               <CommandItem>
@@ -264,7 +264,7 @@ export function commandScrollable(): ReactNode {
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
           <CommandInput placeholder="Type a command or search..." />
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Navigation">
               <CommandItem>
@@ -400,7 +400,7 @@ export function commandRtl(): ReactNode {
       <DirectionProvider direction="ltr">
         <Command className="w-full max-w-sm border" dir="ltr">
           <CommandInput placeholder="Type a command or search..." dir="ltr" />
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Suggestions">
               <CommandItem>
@@ -426,7 +426,7 @@ export function commandRtl(): ReactNode {
       <DirectionProvider direction="rtl">
         <Command className="w-full max-w-sm border" dir="rtl">
           <CommandInput placeholder="اكتب أمرًا أو ابحث..." dir="rtl" />
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>لم يتم العثور على نتائج.</CommandEmpty>
             <CommandGroup heading="اقتراحات">
               <CommandItem>
@@ -491,7 +491,7 @@ export function commandLargePalette(): ReactNode {
               <ToggleGroupItem value="people">People</ToggleGroupItem>
             </ToggleGroup>
           </CommandFilters>
-          <CommandList className="scroll-fade-y">
+          <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Recent">
               {MEETINGS.map((meeting) => (
@@ -541,7 +541,7 @@ export function commandServerResults(): ReactNode {
           placeholder="Search meetings…"
         />
         {loading ? <CommandLoading>Searching meetings…</CommandLoading> : null}
-        <CommandList className="scroll-fade-y">
+        <CommandList>
           {loading ? null : <CommandEmpty>No meetings found.</CommandEmpty>}
           <CommandGroup>
             {results.map((meeting) => (
@@ -562,7 +562,7 @@ export function commandTwoLineResults(): ReactNode {
     <Wrapper>
       <Command className="max-w-sm border">
         <CommandInput placeholder="Search meetings…" />
-        <CommandList className="scroll-fade-y">
+        <CommandList>
           <CommandEmpty>No meetings found.</CommandEmpty>
           {MEETINGS.map((meeting) => (
             <CommandItem key={meeting.id} value={meeting.title}>
@@ -584,7 +584,7 @@ export function commandFooterHints(): ReactNode {
     <Wrapper>
       <Command className="max-w-sm border">
         <CommandInput placeholder="Type a command or search…" />
-        <CommandList className="scroll-fade-y">
+        <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Suggestions">
             <CommandItem>
@@ -635,9 +635,7 @@ export function commandFooterActions(): ReactNode {
           placeholder="Search members"
           aria-label="Search members"
         />
-        {/* L17: the rows fade where they run under the sticky actions, not at the list's own
-            bottom edge, so the actions stay solid while a cut row still reads as "more". */}
-        <CommandList className="scroll-fade-y [--scroll-fade-mask:linear-gradient(to_bottom,transparent_0,#000_var(--scroll-fade-t),#000_calc(100%_-_var(--command-actions-height)_-_var(--scroll-fade-b)),transparent_calc(100%_-_var(--command-actions-height)),#000_calc(100%_-_var(--command-actions-height)))]">
+        <CommandList>
           <CommandEmpty>No members found</CommandEmpty>
           <CommandGroup>
             {people.map((name) => (

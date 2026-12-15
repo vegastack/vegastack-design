@@ -1,10 +1,10 @@
-// @vegastack combobox@0.166.1 sha256-0aPOUULWcA4nYlsTjAjGejdSUVVf8BoG0chrzvZD7fs=
+// @vegastack combobox@0.166.1 sha256-LrnRuDs5gwGCS8nVdxMuOUVNrQBjMiBwg1nnWIyyPSo=
 
 "use client";
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Button } from "@/components/ui/button";
@@ -189,6 +189,7 @@ function ComboboxContent({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("isolate z-50", themeScope)}
       >
         <ComboboxPrimitive.Popup
@@ -244,7 +245,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "relative no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
+        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
         className,
       )}
       {...props}

@@ -315,3 +315,4 @@ focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outlin
 - **DOC-2** — `cn` is imported from `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header; no decision of their
   own.
+- **OVL-29** — an anchored toast (`ToastPositioner`) keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).

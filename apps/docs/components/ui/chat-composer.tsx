@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-gzM4MU5/lOnVNAbWhrddpMjXPxeQ3E+2zrLMfbWOLJc=
+// @vegastack chat-composer@0.166.1 sha256-oli0Xjr7jxDRGFUpkZ59AAHFjBoE/f1cMt8pxzvFzzg=
 
 "use client";
 
@@ -1326,7 +1326,7 @@ export function ChatComposerAttachments({
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * MOT-17 (Regent operator 2026-12-16, Round 4 via coordinator, idea 2): a prompt's placeholder
+ * MOT-18 (Regent operator 2026-12-16, Round 4 via coordinator, idea 2): a prompt's placeholder
  * types itself out once, the first time a surface is seen in this browser session, then is still.
  * The surfaces already typed live in `sessionStorage` (memory when storage is unavailable), so a
  * remount, a route back or a second composer on the surface never types it again: it never loops.
@@ -1410,7 +1410,7 @@ export interface ChatComposerInputProps {
    * Type the placeholder out once, on this surface's first view: name the surface (`"home"`,
    * `"new-notebook"`). The first time it mounts in a browser session the placeholder types itself
    * out letter by letter, then stays still; it never types again on that surface and never loops.
-   * Under reduced motion it is whole from the start (MOT-17). For a prompt on a start page, not a
+   * Under reduced motion it is whole from the start (MOT-18). For a prompt on a start page, not a
    * thread's reply box.
    * @default undefined
    */

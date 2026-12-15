@@ -1,6 +1,9 @@
 # component: slider
-# decisions: A11Y-16, COL-24, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4
+# decisions: A11Y-16, COL-24, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-30
 # hunks:
+#   LAY-30 (operator 16-12-2026 (Round 3, via coordinator), "Patch it (Recommended)"): a `Slider` that states its own `dir` wraps its root
+#     in Base UI's `DirectionProvider`, because Base UI places an edge-aligned thumb (and maps arrow
+#     keys) from its context, not the DOM; a bare `dir="rtl"` drew the thumb 12px off its fill.
 #   COL-24 (polish #1193): the track fill is `bg-state-tile`, not `bg-muted` — translucent ink,
 #     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
 #     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
@@ -30,18 +33,19 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/slider.tsx b/slider.tsx
-index f517abd..4ba8650 100644
+index f517abd..67cceab 100644
 --- a/slider.tsx
 +++ b/slider.tsx
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
 -import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 -import { cn } from "cn"
++import { DirectionProvider } from "@base-ui/react/direction-provider";
 +import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 +import { cn } from "@vegastack/design";
  
  function Slider({
    className,
-@@ -9,11 +9,24 @@ function Slider({
+@@ -9,13 +10,26 @@ function Slider({
    max = 100,
    ...props
  }: SliderPrimitive.Root.Props) {
@@ -65,9 +69,12 @@ index f517abd..4ba8650 100644
 -      : [min, max]
 +      : [min, max];
  
-   return (
+-  return (
++  const slider = (
      <SliderPrimitive.Root
-@@ -24,12 +37,12 @@ function Slider({
+       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+       data-slot="slider"
+@@ -24,12 +38,12 @@ function Slider({
        min={min}
        max={max}
        thumbAlignment="edge"
@@ -82,7 +89,7 @@ index f517abd..4ba8650 100644
          >
            <SliderPrimitive.Indicator
              data-slot="slider-range"
-@@ -40,12 +53,14 @@ function Slider({
+@@ -40,12 +54,26 @@ function Slider({
            <SliderPrimitive.Thumb
              data-slot="slider-thumb"
              key={index}
@@ -95,6 +102,18 @@ index f517abd..4ba8650 100644
        </SliderPrimitive.Control>
      </SliderPrimitive.Root>
 -  )
++  );
++
++  /*
++   * LAY-30 — Base UI positions an edge-aligned thumb from the direction in its own context, not the
++   * DOM's: a `dir="rtl"` slider with no `DirectionProvider` above it laid its thumb out as LTR
++   * (`translate: -50%` from the inline start), one thumb-width (12px) off its fill, and its arrow
++   * keys ran backwards. A slider that states its own `dir` tells Base UI too.
++   */
++  return props.dir === "rtl" || props.dir === "ltr" ? (
++    <DirectionProvider direction={props.dir}>{slider}</DirectionProvider>
++  ) : (
++    slider
 +  );
  }
  

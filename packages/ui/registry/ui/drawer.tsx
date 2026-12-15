@@ -1,4 +1,4 @@
-// @vegastack drawer@0.166.1 sha256-gb8mBc2RgSvQZ5Pen4RUX7EWFq1hQO/Hv3jt7Gz3/aU=
+// @vegastack drawer@0.166.1 sha256-mPf/NAwVxbw0HKCqqZqNFjwwrYgWQfoNTAj1h4fBYFA=
 
 "use client";
 
@@ -209,7 +209,10 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
+      className={cn(
+        "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4 pt-0",
+        className,
+      )}
       {...props}
     />
   );

@@ -1,10 +1,10 @@
-// @vegastack navigation-menu@0.166.1 sha256-ITLoGJYeC6ks9F4kWSDxUHkCdZfeLo69o4JornWnWuE=
+// @vegastack navigation-menu@0.166.1 sha256-Mnv9OaMIfDjM7opBjp7UW5f976+dvFnJjwD/3HiEJOU=
 
 "use client";
 
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu";
 import { cva } from "class-variance-authority";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronDownIcon } from "lucide-react";
 
@@ -116,6 +116,7 @@ function NavigationMenuPositioner({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
+        collisionPadding={FLOATING.collisionPadding}
         className={cn(
           "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-layout ease-enter data-instant:transition-none data-[side=bottom]:before:top-[-10px] data-[side=bottom]:before:end-0 data-[side=bottom]:before:start-0",
           themeScope,

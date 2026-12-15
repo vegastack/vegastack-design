@@ -196,3 +196,4 @@ Upstream's file plus `packages/ui/upstream/patches/tooltip.patch`. Every hunk:
 md`) with no arrow, at the tooltip corner `rounded-item` (BRD-12), so it matches InfoHint. Operator, Regent, 2026-10-31.
   Amended 2026-12-12: `TooltipContent` takes `shortcut` and draws it after the text as `Kbd` in a
   `KbdGroup` (`data-slot="tooltip-shortcut"`).
+- **OVL-29** — the popup keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).

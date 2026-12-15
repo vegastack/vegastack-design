@@ -1,10 +1,10 @@
-// @vegastack comment-margin@0.166.1 sha256-ruhR9GQm8m3aTHB6IwCKP6mryxNtXHRKyznYYDubXAI=
+// @vegastack comment-margin@0.166.1 sha256-aPGcp3Q08Gs4PjEgz+WZi9T1aTiBbTF/59ls4FpxmZ0=
 
 "use client";
 
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 /* ------------------------------------------------------------------------------------------------
@@ -302,6 +302,7 @@ export function CommentPopover({
           side={side}
           align={align}
           sideOffset={6}
+          collisionPadding={FLOATING.collisionPadding}
           className={cn("isolate z-50", themeScope)}
         >
           <PopoverPrimitive.Popup

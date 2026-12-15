@@ -1,6 +1,8 @@
 # component: table
-# decisions: API-16, DOC-1, DOC-2, COL-24, INT-4, BRD-12
+# decisions: API-16, DOC-1, DOC-2, COL-24, INT-4, BRD-12, LAY-29
 # hunks:
+#   LAY-29 (operator 16-12-2026 (Round 3, via coordinator), "Edge fade (Recommended)"): `table-container` takes `scroll-fade-x`, so a
+#     table wider than its box fades at the edge with more past it instead of cutting mid-glyph.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   One styling hunk, COL-24 (below); before it there was none. Every other row this component could have argued with resolves as **shadcn** and
@@ -22,10 +24,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/table.tsx b/table.tsx
-index b3cb1fb..3aef86d 100644
+index b3cb1fb..73a2db0 100644
 --- a/table.tsx
 +++ b/table.tsx
-@@ -1,7 +1,5 @@
+@@ -1,13 +1,11 @@
 -"use client"
 -
 -import * as React from "react"
@@ -35,6 +37,13 @@ index b3cb1fb..3aef86d 100644
  
  function Table({ className, ...props }: React.ComponentProps<"table">) {
    return (
+     <div
+       data-slot="table-container"
+-      className="relative w-full overflow-x-auto"
++      className="relative w-full overflow-x-auto scroll-fade-x"
+     >
+       <table
+         data-slot="table"
 @@ -15,7 +13,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
          {...props}
        />

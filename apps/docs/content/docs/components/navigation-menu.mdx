@@ -195,3 +195,4 @@ focus-visible:outline-1` goes from `navigationMenuTriggerStyle` and from `Naviga
   foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
+- **OVL-29** — the popup keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).

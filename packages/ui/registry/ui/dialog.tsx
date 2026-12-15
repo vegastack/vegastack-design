@@ -1,4 +1,4 @@
-// @vegastack dialog@0.166.1 sha256-d3+yXOZxfFVxcgc+7y8EHEVI7ByPZOj6k5RcNoCddlU=
+// @vegastack dialog@0.166.1 sha256-xm0EbMBXat6OZa8TUKUFdHgfGBAXKf3WPz69QdgXIaQ=
 
 "use client";
 
@@ -181,12 +181,12 @@ function DialogFooter({
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="secondary" />}>
           {closeLabel}
         </DialogPrimitive.Close>
       )}
+      {children}
     </div>
   );
 }

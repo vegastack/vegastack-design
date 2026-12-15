@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-Z/BQGvLJPvSAHbD6G1HkgQh+SeuhWZORaIVyGvsLXGg=
+// @vegastack searchable-select@0.166.1 sha256-8VFWggpKsdzrw8q1++6Ez2uPKwYhKFchc1m0j6Q3y70=
 
 "use client";
 
@@ -415,9 +415,10 @@ export interface SearchableSelectProps<
  * A plain-text face inside the trigger's flex value row gets its own box: a bare text node is an
  * anonymous flex item, which clips without an ellipsis (LAY-11).
  */
-function textFace(node: React.ReactNode): React.ReactNode {
+function textFace(node: React.ReactNode, wrap = false): React.ReactNode {
   return typeof node === "string" || typeof node === "number" ? (
-    <span className="min-w-0 truncate">{node}</span>
+    // With `wrap` the whole value shows on as many lines as it needs (never cut).
+    <span className={wrap ? "min-w-0" : "min-w-0 truncate"}>{node}</span>
   ) : (
     node
   );
@@ -1115,7 +1116,9 @@ export function SearchableSelect<
                           "flex items-center gap-2",
                       )}
                     >
-                      {isMultiple ? valueText(list) : textFace(face(list[0]!))}
+                      {isMultiple
+                        ? valueText(list)
+                        : textFace(face(list[0]!), wrap)}
                     </span>
                   </>
                 );

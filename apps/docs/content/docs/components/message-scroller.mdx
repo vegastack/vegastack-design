@@ -72,10 +72,8 @@ viewport do the overflowing.
   `scrollEdgeThreshold`.
 - `MessageScroller` — the styled frame. A relative, clipping flex column.
 - `MessageScrollerViewport` — the scrollable element. Receives native scroll events, preserves the
-  visible row when older messages are prepended, and fades its bottom edge with
-  [`scroll-fade`](/docs/utilities/scroll-fade). Pass `className="scroll-fade-y"` so a scrolled
-  transcript fades at the top too (L17: each edge fades only while more is past it); the examples
-  here and `Transcript` do.
+  visible row when older messages are prepended, and fades both ends with
+  [`scroll-fade-y`](/docs/utilities/scroll-fade): each edge only while more is past it.
 - `MessageScrollerContent` — the transcript container, and the live region for new rows.
 - `MessageScrollerItem` — one row boundary. Wrap every direct child of the content so the scroller
   can measure, anchor, preserve position and jump to it. A row can be a message, a marker, a typing
@@ -616,3 +614,4 @@ Upstream's file plus `packages/ui/upstream/patches/message-scroller.patch`. Ever
   foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
+- **LAY-28** — `MessageScrollerViewport` fades both ends (`scroll-fade-y` in place of upstream's `scroll-fade-b`) only while more is past each one, so no call site adds it (operator, 16-12-2026).

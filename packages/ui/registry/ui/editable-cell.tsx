@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-x7+KTLAsKnYTzMTqagydbkH0ygq5sSMR6/vXbopzE+g=
+// @vegastack editable-cell@0.166.1 sha256-ie4nmLs32vyoPxjfw+e0IddzPSD1PZf59ENwso2zG9k=
 
 "use client";
 
@@ -427,6 +427,14 @@ export interface EditableCellProps {
    */
   flush?: boolean;
   /**
+   * Where the value sits in its box. `end` is for a number people compare down a column (an
+   * amount, a quantity): the value, the field laid over it and the caret sit at the end, in
+   * tabular figures, and `flush` pulls the box out past its end instead of its start. Align the
+   * column's header to the end too.
+   * @default "start"
+   */
+  align?: "start" | "end";
+  /**
    * What an EMPTY value shows at rest (text, number and `custom` editors). `""` shows nothing — a
    * grid's empty cells stay blank and the editor's placeholder appears only once the cell edits.
    * @default the editor's `placeholder`, else "Edit value"
@@ -508,6 +516,8 @@ interface InlineTextEditorProps {
   fill?: boolean;
   /** Align the text with its surroundings by pulling the box into the gutter (the cell's `flush`). */
   flush?: boolean;
+  /** `end`: the text sits at the box's end, and `flush` hangs the box past its end (the cell's `align`). */
+  align?: "start" | "end";
   /** Tab / Enter navigation after a save (the cell's `onNavigate`). */
   onNavigate?: (direction: "next" | "previous", via: "tab" | "enter") => void;
   /** The draft a host-driven open starts from (the cell's `editSeed`). */
@@ -623,6 +633,7 @@ function InlineTextBody({
   multiline = false,
   fill = false,
   flush = false,
+  align = "start",
   onNavigate,
   tooltip,
   bare = false,
@@ -877,8 +888,14 @@ function InlineTextBody({
         isEditing && "relative",
         box,
         fill ? "flex w-full" : "inline-flex align-top",
-        // `flush`: the box starts one padding-width before its slot, so the text starts on it.
-        flush && !bare && "-ms-2.5 max-w-[calc(100%+0.625rem)]",
+        align === "end" && "justify-end",
+        // `flush`: the box starts one padding-width before its slot, so the text starts on it
+        // (`end`: ends one padding-width past it, so the text ends on it).
+        flush &&
+          !bare &&
+          (align === "end"
+            ? "-me-2.5 max-w-[calc(100%+0.625rem)]"
+            : "-ms-2.5 max-w-[calc(100%+0.625rem)]"),
         // No fill at rest, on hover or while editing: the text cursor is the only pointer
         // affordance. Keyboard focus on the resting value keeps base.css's focus tint (FOC-13) —
         // the one cue a keyboard user has; a click goes straight to the transparent field.
@@ -1059,6 +1076,7 @@ export function EditableCell({
   tooltip,
   wrap = false,
   flush = false,
+  align = "start",
   emptyText,
   className,
   ref,
@@ -1395,6 +1413,7 @@ export function EditableCell({
         multiline={multiline}
         fill={variant === "cell"}
         flush={flush}
+        align={align}
         onNavigate={onNavigate}
         seed={editSeed}
         tooltip={tooltip}
@@ -1413,10 +1432,14 @@ export function EditableCell({
       data-variant={variant}
       data-wrap={wrap || variant === "heading" ? "" : undefined}
       data-flush={flush ? "" : undefined}
+      data-align={align === "end" ? "end" : undefined}
       aria-busy={status === "saving" ? true : undefined}
       className={cn(
         "max-w-full min-w-0 items-center gap-1.5",
         variant === "inline" ? "inline-flex" : "flex w-full",
+        // A number compared down a column: at the end, in tabular figures (the field laid over it
+        // inherits both, so the caret starts where the text ends).
+        align === "end" && "justify-end text-end tabular-nums",
         className,
       )}
     >
