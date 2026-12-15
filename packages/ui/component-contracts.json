@@ -21606,16 +21606,6 @@
           }
         },
         {
-          "name": "DocumentLayoutSectionHeader",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/document-layout-sections.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/document-layout-sections.tsx."
-          }
-        },
-        {
           "name": "DocumentLayoutSectionProps",
           "kind": "type",
           "source": "packages/ui/registry/ui/document-layout-sections.tsx",
@@ -21632,25 +21622,6 @@
             "status": "observed",
             "target": "div",
             "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/document-layout-sections.tsx."
-          }
-        },
-        {
-          "name": "DocumentLayoutSectionTitle",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/document-layout-sections.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "h2",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/document-layout-sections.tsx."
-          }
-        },
-        {
-          "name": "DocumentLayoutSectionTitleProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/document-layout-sections.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -21710,7 +21681,8 @@
         "@vegastack/input-group",
         "@vegastack/item",
         "@vegastack/skeleton",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/section-header"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -21820,24 +21792,6 @@
             {
               "name": "data-slot",
               "values": ["document-layout-section"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "DocumentLayoutSectionHeader": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["document-layout-section-header"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "DocumentLayoutSectionTitle": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["document-layout-section-title"]
             }
           ],
           "cssVariables": []
@@ -47761,6 +47715,10 @@
         "FormDialog": {
           "attributes": [
             {
+              "name": "data-content-below",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "form-dialog",
@@ -50843,16 +50801,6 @@
           }
         },
         {
-          "name": "SheetSectionHeader",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/sheet.tsx."
-          }
-        },
-        {
           "name": "SheetSectionLabel",
           "kind": "component",
           "source": "packages/ui/registry/ui/sheet.tsx",
@@ -50863,13 +50811,12 @@
           }
         },
         {
-          "name": "SheetSectionTitle",
+          "name": "SheetSectionProps",
           "kind": "component",
           "source": "packages/ui/registry/ui/sheet.tsx",
           "ref": {
-            "status": "observed",
-            "target": "h3",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/sheet.tsx."
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -50929,7 +50876,8 @@
       "docsSlug": "/docs/components/sheet",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/section-header"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -51056,24 +51004,6 @@
             {
               "name": "data-slot",
               "values": ["sheet-section"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSectionHeader": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section-header"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSectionTitle": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section-title"]
             }
           ],
           "cssVariables": []
@@ -63678,7 +63608,7 @@
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/select",
-        "@vegastack/toggle"
+        "@vegastack/badge"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63717,6 +63647,7 @@
                 "multi-value-field-add",
                 "multi-value-field-label",
                 "multi-value-field-primary",
+                "multi-value-field-primary-slot",
                 "multi-value-field-row"
               ]
             }

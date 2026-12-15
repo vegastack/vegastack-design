@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-c2eRCY5llIPd1UeVRVx6Lmy+ZqSMnbc9hUAkqBWPuXU=
+// @vegastack document-layout@0.166.1 sha256-GcvC/J35nThttR9P2hPAwwZ4O1AyMiblb1kKKri7bzc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -67,15 +67,12 @@ export {
   DocumentLayoutPageList,
   DocumentLayoutSection,
   DocumentLayoutSectionButton,
-  DocumentLayoutSectionHeader,
   DocumentLayoutSectionSkeleton,
-  DocumentLayoutSectionTitle,
   type DocumentLayoutBlockTableCellProps,
   type DocumentLayoutBlockTableProps,
   type DocumentLayoutPageLinkProps,
   type DocumentLayoutSectionButtonProps,
   type DocumentLayoutSectionProps,
-  type DocumentLayoutSectionTitleProps,
 } from "@/components/ui/document-layout-sections";
 
 /* ------------------------------------------------------------------------------------------------

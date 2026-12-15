@@ -206,7 +206,10 @@ function FormInput({
 export function responsiveDialogForm(): ReactNode {
   const [open, setOpen] = React.useState(false);
   const domains = useRepeating<string>(
-    [{ id: "d1", primary: true, value: "abcinfra.com" }],
+    [
+      { id: "d1", primary: true, value: "abcinfra.com" },
+      { id: "d2", primary: false, value: "abcinfra.in" },
+    ],
     "",
   );
   const phones = useRepeating<PhoneInputValue>(
@@ -254,6 +257,7 @@ export function responsiveDialogForm(): ReactNode {
           <FieldLegend variant="label">Domains</FieldLegend>
           <MultiValueField
             {...domains}
+            itemLabel={(item) => item.value || "new domain"}
             addLabel="Add domain"
             renderValue={(item) => (
               <DomainInput
@@ -269,6 +273,7 @@ export function responsiveDialogForm(): ReactNode {
           <MultiValueField
             {...phones}
             labelOptions={PHONE_KINDS}
+            itemLabel={(item) => item.value.text || "new phone"}
             addLabel="Add phone"
             renderValue={(item) => (
               <PhoneInput

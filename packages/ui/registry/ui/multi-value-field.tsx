@@ -1,12 +1,12 @@
-// @vegastack multi-value-field@0.166.1 sha256-EcCfXcGxQsX5V9VeJaq40q1McxeE3Px9Ln/2D6jjS5o=
+// @vegastack multi-value-field@0.166.1 sha256-vpSwUnPB0K3VRULQyTzKblSZ6pUzI/GXhkzyPge+03U=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Ellipsis, Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,8 +24,8 @@ import {
 /* ---
 `MultiValueField` holds several values of one kind — a contact's phones, emails, a company's
 domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
-kind (Mobile, Work…) · a Primary toggle (pressed on the primary; pressing another makes it the
-primary) · one ⋯ menu with Make primary and Remove; only in a field narrower than 20rem does the
+kind (Mobile, Work…) · a quiet "Primary" tag on the primary row (a state, not a control; a single
+value is primary implicitly and shows none) · one ⋯ menu with Make primary and Remove; only in a field narrower than 20rem does the
 value take its own line. "Add phone" adds a row. With no values one empty row is there, ready for
 typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
@@ -39,7 +39,7 @@ export interface MultiValueItem {
 
 /** The words a `MultiValueField` shows. */
 export interface MultiValueFieldLabels {
-  /** The Primary toggle's words. @default "Primary" */
+  /** The primary row's tag. @default "Primary" */
   primary: string;
   /** @default "Make primary" */
   makePrimary: string;
@@ -75,6 +75,12 @@ export interface MultiValueFieldProps<T extends MultiValueItem> {
   onRemove: (id: string) => void;
   /** Makes a value the primary. */
   onMakePrimary: (id: string) => void;
+  /**
+   * The value's words for its row menu's name ("More actions for abc.in"), so the menu says which
+   * value its Make primary and Remove act on.
+   * @default undefined — the menu is named "More actions"
+   */
+  itemLabel?: (item: T) => string;
   /** The add button's words ("Add phone", "Add email", "Add domain"). */
   addLabel: string;
   /** Read only: no menu, no label change, no Add. @default false */
@@ -101,6 +107,7 @@ export function MultiValueField<T extends MultiValueItem>({
   renderValue,
   labelOptions,
   onLabelChange,
+  itemLabel,
   onAdd,
   onRemove,
   onMakePrimary,
@@ -124,6 +131,7 @@ export function MultiValueField<T extends MultiValueItem>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [none, disabled]);
   const rows = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
+  const several = rows.length > 1;
   return (
     <div
       data-slot="multi-value-field"
@@ -174,22 +182,24 @@ export function MultiValueField<T extends MultiValueItem>({
               </SelectContent>
             </Select>
           ) : null}
-          <Toggle
-            variant="outline"
-            data-slot="multi-value-field-primary"
-            pressed={item.primary}
-            disabled={disabled}
-            // Pressing the primary again does nothing: there is always one primary.
-            onPressedChange={(pressed) => {
-              if (pressed && !item.primary) onMakePrimary(item.id);
-            }}
-            className={cn(
-              "shrink-0 px-2.5 text-xs",
-              !item.primary && "text-muted-foreground",
-            )}
-          >
-            {labels.primary}
-          </Toggle>
+          {/* Primary is a state, not a control: a quiet tag on the primary row, in a slot every row
+              keeps so the ⋯ column lines up. One value is primary implicitly: no tag, no slot. */}
+          {several ? (
+            <span
+              data-slot="multi-value-field-primary-slot"
+              className="flex h-8 w-16 shrink-0 items-center"
+            >
+              {item.primary ? (
+                <Badge
+                  variant="outline"
+                  data-slot="multi-value-field-primary"
+                  className="font-normal text-muted-foreground"
+                >
+                  {labels.primary}
+                </Badge>
+              ) : null}
+            </span>
+          ) : null}
           {disabled ? null : (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -197,7 +207,13 @@ export function MultiValueField<T extends MultiValueItem>({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={labels.actions}
+                    // Names the value it acts on ("More actions for abc.in"), so a screen reader
+                    // knows which row's Make primary or Remove it is opening.
+                    aria-label={
+                      itemLabel?.(item)
+                        ? `${labels.actions} for ${itemLabel(item)}`
+                        : labels.actions
+                    }
                     data-slot="multi-value-field-actions"
                     className="shrink-0"
                   />

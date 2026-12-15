@@ -315,8 +315,9 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/input-group",
-        "@vegastack/skeleton",
         "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/skeleton",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -350,7 +351,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.166.1",
-        "integrity": "sha256-c2eRCY5llIPd1UeVRVx6Lmy+ZqSMnbc9hUAkqBWPuXU="
+        "integrity": "sha256-GcvC/J35nThttR9P2hPAwwZ4O1AyMiblb1kKKri7bzc="
       }
     },
     {
@@ -18638,7 +18639,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-q9TF8tW6+m77ZbytPgefIGmhPzCmzvjp2JTOM33xaa0="
+        "integrity": "sha256-j6U/PN9iDk7LjbY1ImNtVvjX0dqQ2ZiRW183SUkoEkA="
       }
     },
     {
@@ -19501,6 +19502,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/section-header",
         "@vegastack/use-modal-inert"
       ],
       "files": [
@@ -19514,7 +19516,7 @@
         "whenToUse": "Secondary content beside the page — filters, details, a settings panel, a long record form — that should not take the centre of the screen. Side sheets take size sm/default/lg/xl (Dialog's width scale); put long content in SheetBody so the footer stays on screen.",
         "whenNotToUse": "A decision (AlertDialog), a centred form (Dialog), or a touch-first panel with snap points (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-ZpzscExErbbxQ8DwFlV0AEJ+r+5/xraeNEqb3Adla40="
+        "integrity": "sha256-9NJOpOlqJgUzpesMOOhJibtT9JIozSaK+LLDKFSFTfY="
       }
     },
     {
@@ -27008,10 +27010,10 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/select",
-        "@vegastack/toggle"
+        "@vegastack/select"
       ],
       "files": [
         {
@@ -27024,7 +27026,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-EcCfXcGxQsX5V9VeJaq40q1McxeE3Px9Ln/2D6jjS5o="
+        "integrity": "sha256-vpSwUnPB0K3VRULQyTzKblSZ6pUzI/GXhkzyPge+03U="
       }
     },
     {
