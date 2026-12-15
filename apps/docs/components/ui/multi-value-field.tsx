@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.166.1 sha256-HTRjs/l4bCodb691xb9SktY24hzNqrqgWjY+QD7wdWU=
+// @vegastack multi-value-field@0.166.1 sha256-EcCfXcGxQsX5V9VeJaq40q1McxeE3Px9Ln/2D6jjS5o=
 
 "use client";
 
@@ -25,9 +25,9 @@ import {
 `MultiValueField` holds several values of one kind — a contact's phones, emails, a company's
 domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
 kind (Mobile, Work…) · a Primary toggle (pressed on the primary; pressing another makes it the
-primary) · one ⋯ menu with Make primary and Remove. The row never wraps: the input shrinks. "Add
-phone" adds a row. With no values one empty row is there, ready for typing: there is no separate
-empty state. The values themselves, their checks and their storage are the host's.
+primary) · one ⋯ menu with Make primary and Remove; only in a field narrower than 20rem does the
+value take its own line. "Add phone" adds a row. With no values one empty row is there, ready for
+typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
 
 /** One value's row: its id, whether it is the primary, its label. */
@@ -138,13 +138,14 @@ export function MultiValueField<T extends MultiValueItem>({
           key={item.id}
           data-slot="multi-value-field-row"
           data-primary={item.primary || undefined}
-          // One row per value, never wrapped: value · kind · Primary · ⋯ (polish Sales feedback).
-          className="flex min-w-0 items-start gap-2"
+          // One row per value: value · kind · Primary · ⋯ (polish Sales feedback). Only in a field
+          // narrower than 20rem does the value take its own line, the rest under it.
+          className="flex min-w-0 items-start gap-2 @max-xs/multi-value-field:flex-wrap"
         >
           {/* Disabled: a disabled fieldset makes every input inside it read-only. */}
           <fieldset
             disabled={disabled}
-            className="m-0 min-w-0 flex-1 border-0 p-0"
+            className="m-0 min-w-0 flex-1 border-0 p-0 @max-xs/multi-value-field:basis-full"
           >
             {renderValue(item)}
           </fieldset>
@@ -160,7 +161,7 @@ export function MultiValueField<T extends MultiValueItem>({
               <SelectTrigger
                 aria-label={labels.label}
                 data-slot="multi-value-field-label"
-                className="w-24 shrink-0 @max-sm/multi-value-field:w-20"
+                className="w-24 shrink-0"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -226,7 +227,8 @@ export function MultiValueField<T extends MultiValueItem>({
           variant="ghost"
           size="sm"
           data-slot="multi-value-field-add"
-          className="self-start"
+          // Hung by its own padding, so its + lines up with the fields' edge.
+          className="-ms-2.5 self-start"
           onClick={onAdd}
         >
           <Plus aria-hidden />

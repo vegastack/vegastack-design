@@ -27047,7 +27047,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-HTRjs/l4bCodb691xb9SktY24hzNqrqgWjY+QD7wdWU="
+        "integrity": "sha256-EcCfXcGxQsX5V9VeJaq40q1McxeE3Px9Ln/2D6jjS5o="
       }
     },
     {
