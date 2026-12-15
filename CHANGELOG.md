@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.173.3] — December 15, 2026
+
+<!-- assembled from 1 changeset: db508efe808a -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.173.2 → 0.173.3.
+
+### 🐛 Fixed
+
+- `formatPhone` shows an Indian mobile number without the trunk 0 (98220 41234); landlines keep their STD code's 0 (020 2612 3456).
+  [`ec2c2f7`](https://github.com/VegaStack/vegastack-design/commit/ec2c2f7)
+
 ## [0.173.2] — December 15, 2026
 
 <!-- assembled from 1 changeset: 13fec6336b41 -->

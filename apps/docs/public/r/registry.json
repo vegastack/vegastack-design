@@ -26536,8 +26536,8 @@
       "meta": {
         "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
         "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
-        "version": "0.164.0",
-        "integrity": "sha256-3PgE40wq0hgV6KnPjoLy4Sp1B0Lk2ebvy1xMbNBxQ18="
+        "version": "0.173.3",
+        "integrity": "sha256-gC9O8+p9qGQvyxvi1aLWsb/2cf4h1x46vBm4sihAEoY="
       }
     },
     {
@@ -26962,8 +26962,8 @@
       "meta": {
         "whenToUse": "The one menu button of a company, contact, lead or deal header, beside Log activity.",
         "whenNotToUse": "One value's own actions (ContactValue).",
-        "version": "0.166.1",
-        "integrity": "sha256-G3HZtLvuPSjSMQVNCjBn+hKADa/RKqT2P5iw/uH5etc="
+        "version": "0.173.3",
+        "integrity": "sha256-Q7bxSPoeD4sMK3jQw3139yUxtSrorNjoubh9U5/yVyA="
       }
     }
   ]
