@@ -1,4 +1,4 @@
-// @vegastack card@0.166.1 sha256-fu7Ad+RIetiIYTlDvelX0ef/jSZ1/xguNnnicvaIxaY=
+// @vegastack card@0.166.1 sha256-P21mh0RH4FXOIs4uYxWSXaqNsbosHVwFcdR4Axtoees=
 
 "use client";
 
@@ -21,8 +21,10 @@ function Card({
       data-slot="card"
       data-size={size}
       data-variant={variant}
+      // BRD-14: the default card is a tonal surface with no border; forced colours draw its edge.
+      data-surface={variant === "default" ? "" : undefined}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground border border-border [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:bg-transparent",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:border data-[variant=outline]:border-border data-[variant=outline]:bg-transparent",
         className,
       )}
       {...props}
@@ -104,7 +106,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-card border-t bg-muted/50 p-(--card-spacing)",
+        "flex items-center rounded-b-card bg-muted/50 p-(--card-spacing)",
         className,
       )}
       {...props}

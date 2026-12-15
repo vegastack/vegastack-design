@@ -60,7 +60,7 @@ const emptyMediaVariants = cva(
         // A 48px bordered tile with a 24px muted icon; the tile sizes ANY icon passed in, so a
         // consumer's own `size-*` on the svg cannot shrink it (the compact `sm` Empty takes
         // 40px / 20px).
-        icon: "flex size-12 shrink-0 items-center justify-center rounded-tile border bg-muted text-muted-foreground [&_svg]:size-6",
+        icon: "flex size-12 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-6",
       },
     },
     defaultVariants: {

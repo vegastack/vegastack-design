@@ -237,6 +237,7 @@ function AttachmentTile({
     <div
       ref={setRef}
       data-slot="attachment"
+      data-surface={cards ? "" : undefined}
       data-state={state}
       data-size={size}
       data-orientation={orientation}

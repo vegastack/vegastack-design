@@ -44,14 +44,6 @@ function FullCard(props: React.ComponentProps<typeof Card>) {
   );
 }
 
-/** BRD-1: a real 1px `border border-border`, never upstream's `ring-1 ring-foreground/10` outline. */
-function expectBorderNotRing(element: HTMLElement) {
-  const tokens = element.className.split(/\s+/);
-  expect(tokens).toContain("border");
-  expect(tokens).toContain("border-border");
-  expect(element.className).not.toMatch(/(^|\s)ring-1(\s|$)|ring-foreground/);
-}
-
 test("renders a div carrying data-slot and the default size", async () => {
   const screen = await render(<FullCard />);
   const card = screen.container.querySelector("[data-slot=card]")!;
@@ -171,14 +163,27 @@ test("DOC-2: cn from @vegastack/design merges a caller's className onto every pa
   expect(title.className).not.toContain("text-base");
 });
 
-test("BRD-1: the card draws a real border, not a ring outline", async () => {
-  const screen = await render(<FullCard />);
-  const card =
-    screen.container.querySelector<HTMLElement>('[data-slot="card"]')!;
-  expectBorderNotRing(card);
-  // The image-edge rounding follows the card (BRD-12): `overflow-hidden` clips at the border's inner edge.
-  expect(card.className).toContain("overflow-hidden");
-  expect(card.className).toContain("*:[img:first-child]:rounded-t-card");
+test("BRD-14: a default card is a borderless tonal surface; outline keeps the border", async () => {
+  const screen = await render(
+    <>
+      <FullCard />
+      <Card variant="outline">Outline</Card>
+    </>,
+  );
+  const [card, outline] = Array.from(
+    screen.container.querySelectorAll<HTMLElement>('[data-slot="card"]'),
+  );
+  const tokens = card!.className.split(/\s+/);
+  expect(tokens).not.toContain("border");
+  expect(tokens).toContain("bg-card");
+  // Forced colours flatten tone, so the surface asks base.css for its edge back.
+  expect(card!.hasAttribute("data-surface")).toBe(true);
+  expect(outline!.hasAttribute("data-surface")).toBe(false);
+  expect(getComputedStyle(outline!).borderTopWidth).toBe("1px");
+  expect(card!.className).not.toMatch(/(^|\s)ring-1(\s|$)|ring-foreground/);
+  // The image-edge rounding follows the card (BRD-12).
+  expect(card!.className).toContain("overflow-hidden");
+  expect(card!.className).toContain("*:[img:first-child]:rounded-t-card");
 });
 
 test("no a11y violations — rest", async () => {

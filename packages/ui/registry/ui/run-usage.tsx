@@ -599,7 +599,8 @@ export function RunUsagePanel({
                   <li
                     key={entry.model}
                     data-slot="run-usage-model"
-                    className="flex min-w-0 flex-col gap-2 rounded-card border border-border p-3"
+                    data-surface=""
+                    className="flex min-w-0 flex-col gap-2 rounded-card bg-card p-3"
                   >
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       <span className="min-w-0 truncate text-foreground">

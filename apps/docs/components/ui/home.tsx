@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-GO1aA96XtOISxoNpOtuGUZk6h3LlWPRLMoFVSjAgSf8=
+// @vegastack home@0.166.1 sha256-RBT4weMHJk4ng9kQ6a9L8U88Ew3X4+em0u9Sx1rSQE4=
 
 "use client";
 
@@ -522,7 +522,8 @@ export function WorkList({
         <ul
           role="list"
           data-slot="work-list-items"
-          className="divide-y divide-border rounded-card border border-border bg-card"
+          data-surface=""
+          className="rounded-card bg-card p-1"
         >
           {children}
         </ul>

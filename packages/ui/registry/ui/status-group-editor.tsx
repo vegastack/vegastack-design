@@ -278,7 +278,8 @@ export function StatusGroupEditor({
                 aria-labelledby={headingId}
                 data-slot="status-group-editor-group"
                 data-group={group.key}
-                className="flex flex-col gap-1 rounded-card border border-border p-2"
+                data-surface=""
+                className="flex flex-col gap-1 rounded-card bg-card p-2"
               >
                 <div className="flex min-h-8 items-center justify-between gap-2 px-1">
                   <h3 id={headingId} className="text-sm font-semibold">

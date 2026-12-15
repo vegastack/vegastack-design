@@ -2737,6 +2737,10 @@
               "values": []
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-variant",
               "values": ["card", "section"]
             }
@@ -5885,6 +5889,10 @@
             {
               "name": "data-split",
               "values": [""]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -6182,6 +6190,10 @@
               ]
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-tabbed",
               "values": [""]
             },
@@ -6385,6 +6397,10 @@
                 "board-card-priority",
                 "board-card-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             },
             {
               "name": "data-weight",
@@ -7793,6 +7809,10 @@
             {
               "name": "data-slot",
               "values": ["card"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             },
             {
               "name": "data-variant",
@@ -21714,6 +21734,10 @@
             {
               "name": "data-slot",
               "values": ["document-layout-block"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -27366,6 +27390,10 @@
               "values": []
             },
             {
+              "name": "data-surface",
+              "values": [""]
+            },
+            {
               "name": "data-unread",
               "values": []
             },
@@ -28182,6 +28210,10 @@
                 "chart-full-screen-chart",
                 "chart-full-screen-data"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -33678,6 +33710,10 @@
             {
               "name": "data-slot",
               "values": ["block-view", "block-view-fallback"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -33989,6 +34025,10 @@
                 "media-card-meta",
                 "media-card-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -41675,6 +41715,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -47806,6 +47850,10 @@
             {
               "name": "data-state",
               "values": ["empty"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -54238,6 +54286,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -59505,6 +59557,10 @@
                 "status-group-editor-defaults",
                 "status-group-editor-group"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -60640,6 +60696,10 @@
                 "work-list-items",
                 "work-list-more"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -63136,6 +63196,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -63149,6 +63213,10 @@
             {
               "name": "data-state",
               "values": ["error", "loading"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []

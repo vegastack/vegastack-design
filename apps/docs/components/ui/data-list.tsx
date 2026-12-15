@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-OSOQxd0KB2crsBYHGZqKdPLicuvg3MnSjy6Q7QTQROw=
+// @vegastack data-list@0.169.0 sha256-9nT91Qm6mhcnSqzAC/zENVt4xLMissc3Vs87xjhI4sg=
 
 "use client";
 
@@ -3251,7 +3251,7 @@ export function DataList<T>({
               <div
                 key={i}
                 data-slot="data-list-grid-skeleton-card"
-                className="flex min-w-0 flex-col overflow-hidden rounded-card border border-border"
+                className="flex min-w-0 flex-col overflow-hidden rounded-card bg-card"
               >
                 <Skeleton className="aspect-video w-full rounded-none" />
                 <div className="flex flex-col gap-1 p-3">

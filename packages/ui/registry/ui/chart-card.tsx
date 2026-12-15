@@ -677,7 +677,8 @@ export function ChartFullScreen({
           <div className="flex flex-col gap-6 pb-4">
             <div
               data-slot="chart-full-screen-chart"
-              className="min-w-0 rounded-card border border-border bg-card px-5 py-4"
+              data-surface=""
+              className="min-w-0 rounded-card bg-card px-5 py-4"
             >
               {body}
             </div>
@@ -697,7 +698,10 @@ export function ChartFullScreen({
                     {table.rows.length === 1 ? "row" : "rows"}
                   </span>
                 </h3>
-                <div className="min-w-0 rounded-card border border-border bg-card px-2 py-1">
+                <div
+                  data-surface=""
+                  className="min-w-0 rounded-card bg-card px-2 py-1"
+                >
                   <ChartTableView
                     table={shown}
                     variant="data"

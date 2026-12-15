@@ -793,7 +793,10 @@ export function TaskList({
         data-slot="task-list-content"
         className="w-full min-w-0"
       >
-        <div className="flex min-w-0 flex-col rounded-card border border-border bg-card px-2 py-1">
+        <div
+          data-surface=""
+          className="flex min-w-0 flex-col rounded-card bg-card px-2 py-1"
+        >
           {done.length > 0 ? (
             <Fold
               id={`${foldId}-done`}

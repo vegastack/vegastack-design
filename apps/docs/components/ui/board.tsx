@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-cUFGY0hYJiBIj3COJZgWAFWXGQ6uGM1rMHZeesQrH44=
+// @vegastack board@0.166.1 sha256-oWrDndg8hKuUP7YeHpBSvcXMlhmGXxPSvO/SoZtK0SI=
 
 "use client";
 
@@ -565,7 +565,7 @@ const CARD_MENU_CLASS =
 
 /** The card chrome, shared by a resting card and the lifted one. */
 const cardClasses =
-  "group/board-card relative flex min-w-0 flex-col rounded-block border border-border bg-card p-3 shadow-xs text-start text-sm text-card-foreground transition-colors select-none [-webkit-touch-callout:none]";
+  "group/board-card relative flex min-w-0 flex-col rounded-block bg-card p-3 shadow-xs text-start text-sm text-card-foreground transition-colors select-none [-webkit-touch-callout:none]";
 
 /**
  * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
@@ -1518,6 +1518,7 @@ export function Board<T>({
         data-drag-pending={pendingIds.has(id) ? "" : undefined}
         data-move-locked={movable ? undefined : ""}
         data-peek-active={activeItemId === id ? "" : undefined}
+        data-surface=""
         // The card's first band leaves room for the ⋯ menu (`BoardCard` reads it).
         data-board-card-menu={hasMenu ? "" : undefined}
         {...(canDrag ? pointerDrag.getSourceProps(id) : {})}
@@ -2001,7 +2002,7 @@ export function Board<T>({
               {[0, 1, 2].map((key) => (
                 <div
                   key={key}
-                  className="flex flex-col gap-2 rounded-block border border-border bg-card p-3"
+                  className="flex flex-col gap-2 rounded-block bg-card p-3"
                 >
                   {/* The card's bands at their heights: the eyebrow over the status and
                       title, a chip, then the footnote with the assignee at its end. */}

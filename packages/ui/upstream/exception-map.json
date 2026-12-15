@@ -382,7 +382,8 @@
       "toast",
       "toggle",
       "tooltip"
-    ]
+    ],
+    "BRD-14": ["attachment", "card", "empty"]
   },
   "advisory": {
     "A11Y-2": [

@@ -553,9 +553,10 @@ export function ConfirmBox({
       role="group"
       aria-labelledby={titleId}
       data-slot="confirm-box"
+      data-surface=""
       data-state={state}
       className={cn(
-        "flex min-w-0 flex-col rounded-block border border-border p-1",
+        "flex min-w-0 flex-col rounded-block bg-card p-1",
         className,
       )}
     >
@@ -664,13 +665,14 @@ export function ConfirmStrip({
   return (
     <section
       data-slot="confirm-strip"
+      data-surface=""
       data-state={loading ? "loading" : error ? "error" : undefined}
       // Named by what it shows: its header, its error line, or the loading words.
       aria-label={loading ? labels.loading : undefined}
       aria-labelledby={loading ? undefined : headingId}
       aria-busy={loading ? true : undefined}
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-card border border-border p-2",
+        "flex min-w-0 flex-col gap-1 rounded-card bg-card p-2",
         className,
       )}
     >

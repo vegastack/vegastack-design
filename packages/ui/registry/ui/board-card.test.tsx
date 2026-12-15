@@ -134,9 +134,9 @@ test("surface draws 12px padding, a border and a hover tint; surface={false} dra
     ),
   );
   expect(own!.className).toContain("p-3");
-  expect(own!.className).toContain("border-border");
+  expect(own!.hasAttribute("data-surface")).toBe(true);
   expect(own!.className).toContain("state-layer");
-  expect(bare!.className).not.toContain("border-border");
+  expect(bare!.hasAttribute("data-surface")).toBe(false);
 });
 
 test("href makes the title a stretched link with no focus ring", async () => {

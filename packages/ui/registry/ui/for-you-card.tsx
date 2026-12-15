@@ -552,7 +552,7 @@ export function ForYouCard({
     compact
       ? // The calm row: an InboxItem's shape (LAY-20), no box of its own.
         "flex min-w-0 flex-col gap-3 rounded-item px-3 py-3 text-sm text-foreground"
-      : "flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-3 text-sm text-card-foreground",
+      : "flex min-w-0 flex-col gap-3 rounded-card bg-card p-3 text-sm text-card-foreground",
     // In an Inbox the row's start bar marks the active card: a fill would sink its options.
     selected && !row.inInbox && "layer-selected",
     !row.inInbox && className,
@@ -603,6 +603,7 @@ export function ForYouCard({
       <article
         data-slot="for-you-card"
         data-state={state}
+        data-surface={compact ? undefined : ""}
         data-verb={verb}
         data-withdrawn="access_lost"
         data-selected={selected ? "" : undefined}
@@ -1075,6 +1076,7 @@ export function ForYouCard({
   return asRow(
     <article
       data-slot="for-you-card"
+      data-surface={compact ? undefined : ""}
       data-state={state}
       data-verb={verb}
       data-selected={selected ? "" : undefined}
@@ -1236,7 +1238,7 @@ export function ForYouCardSkeleton({ className }: { className?: string }) {
       data-slot="for-you-card-skeleton"
       aria-hidden
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-3",
+        "flex min-w-0 flex-col gap-3 rounded-card bg-card p-3",
         className,
       )}
     >

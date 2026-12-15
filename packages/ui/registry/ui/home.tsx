@@ -522,7 +522,8 @@ export function WorkList({
         <ul
           role="list"
           data-slot="work-list-items"
-          className="divide-y divide-border rounded-card border border-border bg-card"
+          data-surface=""
+          className="rounded-card bg-card p-1"
         >
           {children}
         </ul>

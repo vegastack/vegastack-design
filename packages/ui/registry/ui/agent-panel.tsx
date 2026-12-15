@@ -2164,11 +2164,12 @@ export function AgentPanel({
         render={
           <div
             data-slot="agent-panel"
+            data-surface=""
             data-variant="section"
             data-state={state}
             data-attention={attention ? "" : undefined}
             className={cn(
-              "flex min-w-0 flex-col rounded-card border border-border",
+              "flex min-w-0 flex-col rounded-card bg-card",
               className,
             )}
             {...props}

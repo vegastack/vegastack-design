@@ -350,7 +350,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.166.1",
-        "integrity": "sha256-QiuvdMx0bfC4Rr9+dQ5XAGmWEHWpYtpJiJCizl8Hqmc="
+        "integrity": "sha256-c2eRCY5llIPd1UeVRVx6Lmy+ZqSMnbc9hUAkqBWPuXU="
       }
     },
     {
@@ -509,7 +509,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-M0sFClVEumVOervU/wZlCCw+Zf78WyeVfs4qXfCMIIE="
+        "integrity": "sha256-f9mzLO2jpLvr9jutaXuOrUMAO4z6MXgA0Q3Wxg1QwNw="
       }
     },
     {
@@ -675,7 +675,7 @@
         "whenToUse": "Internal to TextEdit and MarkdownView: pass blockViews to either rather than mounting it.",
         "whenNotToUse": "Showing code (CodeBlock) or a standalone diagram (MermaidBlock).",
         "version": "0.166.1",
-        "integrity": "sha256-6mc+iudhRZS4RVvClbiZ0Fi6JB9/QRgmZKonbfQRM8A="
+        "integrity": "sha256-VMicV44OuJcs3jmAvPmLtbVy2hmnVXzzbVV8veJHW9I="
       }
     },
     {
@@ -987,7 +987,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.166.1",
-        "integrity": "sha256-kMgVdw65wlza2jwi8wskekY9fTW5EiZIR2hcKzwlKvs="
+        "integrity": "sha256-BYOlThNxEarpkzppVfnRxb9YSb90MESQhpADtDm/ys0="
       }
     },
     {
@@ -1197,7 +1197,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-cUFGY0hYJiBIj3COJZgWAFWXGQ6uGM1rMHZeesQrH44="
+        "integrity": "sha256-oWrDndg8hKuUP7YeHpBSvcXMlhmGXxPSvO/SoZtK0SI="
       }
     },
     {
@@ -1235,7 +1235,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-RGcB5KOCp+ZIQFZORdpJ4L2Xe6a4l5f+NaLDCEBMWdQ="
+        "integrity": "sha256-GftRc9gJjKPnDlb7DPEy8F/78NP/vgU/c7N1mr9L05w="
       }
     },
     {
@@ -1455,7 +1455,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.166.1",
-        "integrity": "sha256-fu7Ad+RIetiIYTlDvelX0ef/jSZ1/xguNnnicvaIxaY="
+        "integrity": "sha256-P21mh0RH4FXOIs4uYxWSXaqNsbosHVwFcdR4Axtoees="
       }
     },
     {
@@ -1905,7 +1905,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-6g/6Y9FNRknlyFzFVs/iEYFvtuUxY8+irO9/M4OWM1M="
+        "integrity": "sha256-4X1vE/p9vTKiwj2WQrE4DywMQFpdBonLZI0ecVs9Ucw="
       }
     },
     {
@@ -2043,7 +2043,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-wfF7BhLLqfHowuYD/qH9UDRmnsUW6sNWvPWmvWZaeBI="
+        "integrity": "sha256-Z7p7g9gBD6ZJhTIXAwYYX4rCVib/9at1hupOSrWL5LM="
       }
     },
     {
@@ -2123,7 +2123,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-OSOQxd0KB2crsBYHGZqKdPLicuvg3MnSjy6Q7QTQROw="
+        "integrity": "sha256-9nT91Qm6mhcnSqzAC/zENVt4xLMissc3Vs87xjhI4sg="
       }
     },
     {
@@ -2247,7 +2247,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-1uvUCIZoCzlALEtbR+MAng28QuLzYZPm1diK0trR6j0="
+        "integrity": "sha256-w1SxgRaUZyh1HXoT5wtPnBX8SQrDA9Q6U5HCuSLfxLg="
       }
     },
     {
@@ -3803,7 +3803,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.166.1",
-        "integrity": "sha256-jGKHPGzoaYFIyrogCsvFdzdXMEXEwXRURa2p1QDlhxA="
+        "integrity": "sha256-WbcIecDKlVhF/KXBFVuALOoWkTkJjzMGe/2Z4pjYdOc="
       }
     },
     {
@@ -17452,7 +17452,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.166.1",
-        "integrity": "sha256-dCvv1K2NaZsLurFk2TJYYIJvIfStYvTI6sPI4/J66W8="
+        "integrity": "sha256-YifrerFcw/2pm5iwWbF3pmzo+Bs76w+Nui87u7EYJCc="
       }
     },
     {
@@ -19545,7 +19545,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-K5QLS4qB3KXF/ElymvOfM2+ljP8EM6YawRUmTQQAoyQ="
+        "integrity": "sha256-GWYRfzFbWizxsa8/FOu2bFJA1nS3fwmhWC0ttjOvZnU="
       }
     },
     {
@@ -20611,7 +20611,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-eIwB9ZZQXOavpnfta9WI2rNU2lEQMnn3pdGudvMbpvE="
+        "integrity": "sha256-nqtztpDpNO6VTwgfVCBuZ6l8BxGpd2TZi81+AFI0edk="
       }
     },
     {
@@ -21923,7 +21923,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-n9eaSLRmWuJ3CHP9+76OXcQ6ILZJAl8Upgi/KYh9IyM="
+        "integrity": "sha256-m4QuOGYYc6AKoI1/zFeooqFLc+SqQLNgmMepF2uPA1s="
       }
     },
     {
@@ -21959,7 +21959,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.166.1",
-        "integrity": "sha256-uzm7KKQ9ri0OGGE2PSEqCtOuzcwWU7194zk99fCBUi8="
+        "integrity": "sha256-7NhOmM7/aoA45cdC0hx4BVCzOtnMGCYT7G2GcMYXE7A="
       }
     },
     {
@@ -21993,7 +21993,7 @@
         "whenToUse": "Show what an agent run used: the chip under an answer, the panel in a run drawer, the table of model calls for maintainers and admins.",
         "whenNotToUse": "Workspace-wide spend over time (a chart) or a single context gauge in the composer (ContextRing).",
         "version": "0.166.1",
-        "integrity": "sha256-Up0W/fVc87EgUAjrFJCzTaNv0Y5/9s6IrYzO1KtYG7w="
+        "integrity": "sha256-glc/Ok88Yh6W3lXuTAXu4DH+CqLCAH5A4Oqzpz7+18s="
       }
     },
     {
@@ -25874,7 +25874,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-2tzIuFceFinXWFemBkaowdufsF/Ke9wamHqdw2QDniI="
+        "integrity": "sha256-nwX9xgwq+WixgFKXIsvJfWn8hHI0cfvMLFTb7WW2TzE="
       }
     },
     {
@@ -26423,7 +26423,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-GO1aA96XtOISxoNpOtuGUZk6h3LlWPRLMoFVSjAgSf8="
+        "integrity": "sha256-RBT4weMHJk4ng9kQ6a9L8U88Ew3X4+em0u9Sx1rSQE4="
       }
     },
     {
@@ -26931,7 +26931,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-hbMdicehT1Zg31P7wW40RBT7JLBztzehdzcLb4MM2Aw="
+        "integrity": "sha256-fWPHjeaggiKye4H+n6hizoxYgEwjqFMvFs5oQE6hV+Y="
       }
     },
     {

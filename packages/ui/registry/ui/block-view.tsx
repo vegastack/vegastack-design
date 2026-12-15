@@ -32,7 +32,7 @@ import { toast } from "@/components/ui/toast";
  * fallback (`markdown-view-client`) draws the same box, header and label — keep the three equal.
  */
 const blockViewClassName =
-  "@container/block-view group/block-view relative w-full min-w-0 max-w-full overflow-hidden rounded-block border border-border print:break-inside-avoid";
+  "@container/block-view group/block-view relative w-full min-w-0 max-w-full overflow-hidden rounded-block bg-card print:break-inside-avoid";
 /** The header row: the label, then the controls at the end. */
 const blockViewHeaderClassName =
   "flex h-9 items-center gap-1 border-b border-border ps-3 pe-1.5 select-none print:hidden";
@@ -216,6 +216,7 @@ export function BlockViewFrame({
     <div
       ref={setRootRef}
       data-slot="block-view"
+      data-surface=""
       data-language={language}
       data-mode={mode}
       data-split={split ? "" : undefined}

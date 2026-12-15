@@ -1620,7 +1620,7 @@ export function ActivityFeedSkeleton() {
         {event("w-56")}
         {event("w-40")}
       </div>
-      <div className="flex flex-col gap-1 rounded-card border border-border px-4 py-3">
+      <div className="flex flex-col gap-1 rounded-card bg-card px-4 py-3">
         <div className="flex h-6 items-center gap-2">
           <Skeleton className="size-5 shrink-0 rounded-full" />
           <Skeleton className="h-3.5 w-28" />
@@ -1632,7 +1632,7 @@ export function ActivityFeedSkeleton() {
         </div>
       </div>
       {event("w-48")}
-      <div className="flex flex-col rounded-card border border-border px-4 pt-3 pb-2">
+      <div className="flex flex-col rounded-card bg-card px-4 pt-3 pb-2">
         <Skeleton className="h-3.5 w-32" />
         <div className="flex justify-end gap-1 pt-5">
           <Skeleton className="size-6 rounded-segment" />

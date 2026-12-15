@@ -102,12 +102,13 @@ export interface MediaCardProps extends Omit<
 export const RECORD_TITLE_CLASS = "font-medium";
 
 /**
- * The surface of a record card — radius, border, background and the subtle hover — shared by
+ * The surface of a record card — radius, a transparent 1px edge (BRD-14: tone, not a line; the
+ * edge keeps the geometry and lets an error state colour it), background and the subtle hover — shared by
  * `MediaCard` and `AttachmentGroup layout="cards"` (`FileCard`), so every record tile in a grid
  * matches. A card with media pads `p-2 pe-3`.
  */
 export const RECORD_CARD_SURFACE_CLASS =
-  "rounded-card border border-border bg-card transition-colors state-layer";
+  "rounded-card border border-transparent bg-card transition-colors state-layer";
 
 function CardLink({
   href,
@@ -234,6 +235,7 @@ export function MediaCard({
   return (
     <div
       data-slot="media-card"
+      data-surface={surface ? "" : undefined}
       data-size={size}
       className={cn(
         "group/media-card relative flex min-w-0 text-card-foreground",

@@ -772,11 +772,12 @@ export function PlanCard({
   return (
     <section
       data-slot="plan-card"
+      data-surface=""
       data-state={state}
       data-risk={plan.risk}
       aria-labelledby={titleId}
       className={cn(
-        "@container/plan-card w-full min-w-0 rounded-card border border-border bg-card p-4 text-sm text-card-foreground",
+        "@container/plan-card w-full min-w-0 rounded-card bg-card p-4 text-sm text-card-foreground",
         className,
       )}
       {...props}
