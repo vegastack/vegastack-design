@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "22ff1b748935725835c662a969adcfd1cac35285c8b115fa73db75c02aabc117",
+  "contractSha256": "d2265808736c5b483ad293fb83af1c4734a686435df5b457ee02c7c65a5dc72a",
   "inventory": {
-    "expected": 882,
-    "actual": 882,
-    "unique": 882
+    "expected": 886,
+    "actual": 886,
+    "unique": 886
   },
   "classes": {
-    "components": 279,
+    "components": 283,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -282,25 +282,29 @@
       ]
     },
     "AI/chat": {
-      "expected": 56,
-      "actual": 56,
+      "expected": 60,
+      "actual": 60,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
         "agent-face",
         "agent-panel",
         "agent-question-form",
+        "ask-card",
         "attachment",
         "bubble",
+        "chat-card",
         "chat-chip",
         "chat-composer",
         "chat-menu",
         "chat-message-parts",
         "chat-plan-card",
         "chat-question-card",
+        "chat-request-card",
         "chat-skeleton",
         "chat-subagents",
         "chat-task-list",
+        "chat-user-bubble",
         "chat-work-log",
         "check-in-mic",
         "cited-list",
@@ -928,7 +932,7 @@
       ]
     }
   },
-  "componentRoutes": 272,
+  "componentRoutes": 276,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

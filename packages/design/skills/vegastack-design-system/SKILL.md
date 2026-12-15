@@ -416,7 +416,7 @@ contract.
 - Implement every applicable state: default, hover, focus, loading, empty, error, success, disabled.
 - Draw every check — done, selected, approved, allowed, uploaded — in the `check` ink
   (`text-check`, or `StatusGlyph`), never green; in agent UI a status hue is a glyph or words,
-  never a fill, and a card is `ThreadBlock` only for something to act on or open (COL-25). The
+  never a fill, and a card is `ChatCard` only for something to act on or open (COL-25). The
   doctor fails on a green check.
 - In a chat, move on the chat motion set (`duration-quick|state|layout`, `ease-enter|exit`) and show
   one loader per turn, the bolt `TextSpinner` (Strike working, Pulse waiting); a running row is a still ◐ (MOT-14).

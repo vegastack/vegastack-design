@@ -20470,6 +20470,41 @@
       }
     },
     {
+      "name": "ask-card",
+      "type": "registry:ui",
+      "title": "Ask Card",
+      "description": "The one card an agent uses to ask a person's OK: the server's choices in its order (never a filled primary), the preview of what it would send first, bundles answered item by item, and one muted line once settled.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/dropdown-menu",
+        "@vegastack/item",
+        "@vegastack/status-glyph",
+        "@vegastack/textarea"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/ask-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ask-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
+        "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
+        "version": "0.166.1",
+        "integrity": "sha256-jRQUgAO9KPwTVecgEUC5qdj7+vA+NILY6k2POcMPW68="
+      }
+    },
+    {
       "name": "permission-table",
       "type": "registry:ui",
       "title": "Permission Table",
@@ -20574,9 +20609,9 @@
       ],
       "meta": {
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
-        "whenNotToUse": "A notification that only informs (InboxRow), or an ask inside a thread (ThreadRequestCard).",
+        "whenNotToUse": "A notification that only informs (InboxRow), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-k98DolynVlBApfraTQwkFYTPun692+PyA41zr2npWAY="
+        "integrity": "sha256-LREBmwguwlXFwAQK8cWOYlbRXOp8y0gcYUIQRrvm1S8="
       }
     },
     {
@@ -20955,6 +20990,39 @@
       }
     },
     {
+      "name": "chat-card",
+      "type": "registry:ui",
+      "title": "Chat Card",
+      "description": "The chat's one card surface and its parts: ChatCard for what a person acts on or opens, ChatRow for one line of work, ChatGroup for a fold of work that opens and closes smoothly.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chat-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
+        "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
+        "version": "0.166.1",
+        "integrity": "sha256-nwt9jWNDpei+UqB339Q2B1rif+t0wvZDYyCIWin4G0I="
+      }
+    },
+    {
       "name": "chat-message-parts",
       "type": "registry:ui",
       "title": "Chat Message Parts",
@@ -20984,9 +21052,9 @@
       ],
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
-        "whenNotToUse": "The person's own messages (ThreadMessage); non-agent chats (Message, Bubble).",
+        "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
         "version": "0.171.0",
-        "integrity": "sha256-FUY3HFUbVumIiy+wMZNZXZ/vQ2cN9clqEKtEjIvWnrw="
+        "integrity": "sha256-QXoKQAAFofyzXAG4qU9H7nCGLNjFRdkoaqpkwahPyXk="
       }
     },
     {
@@ -21121,6 +21189,39 @@
       }
     },
     {
+      "name": "chat-user-bubble",
+      "type": "registry:ui",
+      "title": "Chat User Bubble",
+      "description": "The person's own chat message: Markdown rendered, images as thumbnails above it, clipped at about nine lines with a soft fade into Show more, Copy and Edit on hover.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-chip",
+        "@vegastack/copy-button",
+        "@vegastack/markdown-view"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chat-user-bubble.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-user-bubble.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A message the person sent in an agent chat.",
+        "whenNotToUse": "Agent replies, which are never clipped (MessageParts).",
+        "version": "0.166.1",
+        "integrity": "sha256-7zc8QkbPBYDh8u0mkmhBcQyDaMfUcmHjSKUaU82BHcM="
+      }
+    },
+    {
       "name": "chat-task-list",
       "type": "registry:ui",
       "title": "Chat Task List",
@@ -21217,9 +21318,9 @@
       ],
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
-        "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ThreadBlock).",
+        "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-NsipSXajA269UmE/sV6H/SyKFDJxleVISuO4FCJwdWQ="
+        "integrity": "sha256-1q2nSeT5JVQwap2us2Zka0WFnhVua5E5cjylvXsxFjU="
       }
     },
     {
@@ -21311,9 +21412,9 @@
       ],
       "meta": {
         "whenToUse": "An agent asking the person to choose between options in a chat.",
-        "whenNotToUse": "A form a person fills in on a page (Field, RadioGroup); a yes/no permission (ThreadRequestCard).",
+        "whenNotToUse": "A form a person fills in on a page (Field, RadioGroup); a yes/no permission (ChatRequestCard).",
         "version": "0.166.1",
-        "integrity": "sha256-W+lVCj65qNqeeWu4j+p5Dn/J2DDUUQhbJ8IysOS60kg="
+        "integrity": "sha256-vsK/pXpoCKZPseWfq2iVmVkPx5k7SjbPykTJcBbAIxU="
       }
     },
     {
@@ -21352,10 +21453,45 @@
       }
     },
     {
+      "name": "chat-request-card",
+      "type": "registry:ui",
+      "title": "Chat Request Card",
+      "description": "An agent asking a person's OK, drawn from the server's stored offer: ChatRequestCard (Allow once, Always allow ▾ with its scopes, Decline with a note), RequestBundleCard for several asks at once, and RequestLine for a settled ask.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/chat-card",
+        "@vegastack/chat-menu",
+        "@vegastack/status-glyph",
+        "@vegastack/textarea"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chat-request-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-request-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
+        "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
+        "version": "0.166.1",
+        "integrity": "sha256-z0Ms2D6AUBu1lr+W8mYM4E/2pVRE6eLWdBU1+Ti/hAQ="
+      }
+    },
+    {
       "name": "thread-block",
       "type": "registry:ui",
       "title": "Thread Block",
-      "description": "The one frame of a reply's blocks in a thread: ThreadBlock (header with the app's icon, a kind badge and the agent that made it, body, actions, and one settled line), plus ChatRow, ChatGroup and formatChatDuration for the lines of work.",
+      "description": "The one frame of a reply's blocks in a thread: ThreadBlock (header with the app's icon, a kind badge and the agent that made it, body, actions, and one settled line), plus ChatRow, ChatGroup and formatChatDuration for the lines of work. Replaces chat-card.",
       "categories": [
         "chat"
       ],
@@ -21388,7 +21524,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-tGaD1qfXXYAo44lmTlDhBtOK6r+HaJEZeu9h65Q9kCo="
+        "integrity": "sha256-GjF5hjGYdmTm7CdR29OlBdnfNTygQHXd+Rzwoo79uC8="
       }
     },
     {
@@ -21438,7 +21574,7 @@
       "name": "thread-message",
       "type": "registry:ui",
       "title": "Thread Message",
-      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count.",
+      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
       "categories": [
         "chat"
       ],
@@ -21471,7 +21607,7 @@
         "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.166.1",
-        "integrity": "sha256-pRDRK0WLWy2ktBU/2IJ2TdlT4RY5++0m0/0iKGXzehE="
+        "integrity": "sha256-Bjb6juhjnNJgWiZaEZjhnjVN/1KR3s4wv0xcMEewf6k="
       }
     },
     {
@@ -21589,7 +21725,7 @@
       "name": "thread-request-card",
       "type": "registry:ui",
       "title": "Thread Request Card",
-      "description": "An agent's permission request in a thread, drawn from the server's answers: Allow once, Always allow in two widths, Save as a draft, and Decline with a menu (Decline with a note, Block in two widths); RequestLine once settled.",
+      "description": "An agent's permission request in a thread, drawn from the server's answers: Allow once, Always allow in two widths, Save as a draft, and Decline with a menu (Decline with a note, Block in two widths); RequestLine once settled. Replaces chat-request-card.",
       "categories": [
         "chat"
       ],
@@ -21620,7 +21756,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-y53zRL208TejOPn+EMwOTYI1GwTOAwGDtx57cMCQjY0="
+        "integrity": "sha256-Pdi6cfCU1qhbe49LE0VJHLFCqS4N170/+yw1SFLqHLQ="
       }
     },
     {
@@ -21722,9 +21858,9 @@
       ],
       "meta": {
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
-        "whenNotToUse": "A single action to allow (ThreadRequestCard), or a live checklist of work in progress (TaskList).",
+        "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-PZr7+IyAPGAuYcZ3aQvDAo4joSHid8gwkEEEzGOT0Cs="
+        "integrity": "sha256-n9eaSLRmWuJ3CHP9+76OXcQ6ILZJAl8Upgi/KYh9IyM="
       }
     },
     {
@@ -25628,9 +25764,9 @@
       ],
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
-        "whenNotToUse": "An agent asking before it acts (ThreadRequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
+        "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.167.0",
-        "integrity": "sha256-ikmj7AUy9Hei/xWMB9cCds0sIK5lqnSRIeyM5HX3nUU="
+        "integrity": "sha256-0a7ZUlDgMQxbioeYuBlWJIrazZzm69fzvm89tQODrzU="
       }
     },
     {
@@ -25673,9 +25809,9 @@
       ],
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (ThreadRequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-afak/+SmH5stO+U/PIkLlXf9azvWW7jUhewf3qyVHR8="
+        "integrity": "sha256-/rteeqdxE9rs4dG8WaOuxSBBvjgklPJsFbD9Mnq6GUw="
       }
     },
     {
@@ -25741,9 +25877,9 @@
       ],
       "meta": {
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
-        "whenNotToUse": "An agent asking to perform one action (ThreadRequestCard), offering a next step the person may ignore (ForYouCard), or a survey the host defines itself (Questionnaire).",
+        "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (ForYouCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.166.1",
-        "integrity": "sha256-0vPm1vIMJTpYlgDptiQD+zKJetLsllL7zJM9/7+Hif4="
+        "integrity": "sha256-FBKwwCJ0XtvdK/irP00WEZ15oDjEoUoQbVJlxcwnP8Y="
       }
     },
     {
@@ -26689,9 +26825,9 @@
       ],
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
-        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (ThreadRequestCard).",
+        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-PAW2kpLKZprSYMmNKC2a7XQJ1qk88h3UHq1qS1yenkM="
+        "integrity": "sha256-hbMdicehT1Zg31P7wW40RBT7JLBztzehdzcLb4MM2Aw="
       }
     },
     {

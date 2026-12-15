@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.166.1 sha256-PZr7+IyAPGAuYcZ3aQvDAo4joSHid8gwkEEEzGOT0Cs=
+// @vegastack plan-card@0.166.1 sha256-n9eaSLRmWuJ3CHP9+76OXcQ6ILZJAl8Upgi/KYh9IyM=
 
 "use client";
 
@@ -31,7 +31,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * plan marks what changed since the last version. Once answered, the card closes to one line in
  * the same words on every channel ("✓ Plan accepted by Priya · 6 steps").
  *
- * It shares `ThreadRequestCard`'s shell (the bordered card, the agent's face, the answers row that
+ * It shares `AskCard`'s shell (the bordered card, the agent's face, the answers row that
  * stacks in a narrow column, the settled line that is announced when it changes), since a plan is
  * one more question an agent asks before it acts. Every string is the caller's or overridable.
  * ----------------------------------------------------------------------------------------------*/

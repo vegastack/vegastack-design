@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 882,
-    "components": 279,
+    "totalRegistryItems": 886,
+    "components": 283,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -28,7 +28,7 @@
     "Data display": 77,
     "Content/marketing": 14,
     "Shared internals": 7,
-    "AI/chat": 56,
+    "AI/chat": 60,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -297,6 +297,7 @@
       "text-spinner",
       "agent-face",
       "status-glyph",
+      "chat-card",
       "chat-chip",
       "chat-menu",
       "model-effort-menu",
@@ -304,8 +305,10 @@
       "chat-work-log",
       "chat-subagents",
       "chat-task-list",
+      "chat-user-bubble",
       "chat-skeleton",
       "chat-message-parts",
+      "chat-request-card",
       "chat-plan-card",
       "chat-question-card",
       "memory-group",
@@ -314,6 +317,7 @@
       "resource-pill",
       "shell-assistant",
       "agent-directory-card",
+      "ask-card",
       "tool-permission-list",
       "digest-group",
       "for-you-card",
@@ -3554,6 +3558,228 @@
             {
               "name": "data-slot",
               "values": ["alert-dialog-cancel"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "ask-card",
+      "registryType": "registry:ui",
+      "title": "Ask Card",
+      "summary": "The one card an agent uses to ask a person's OK: the server's choices in its order (never a filled primary), the preview of what it would send first, bundles answered item by item, and one muted line once settled.",
+      "status": "stable",
+      "since": "0.121.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/ask-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AskAnsweredVia",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskAnswerHandler",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskBundleItem",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskChoice",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskFact",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AskState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ToolClass",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/ask-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "density",
+            "values": ["card", "inline"]
+          }
+        ],
+        "rationale": "Its own surface in a chat; no surface inside a host card such as ForYouCard."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fills its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "pending",
+            "allowed",
+            "allowed_always",
+            "declined",
+            "blocked",
+            "skipped",
+            "expired",
+            "stale",
+            "cancelled",
+            "refused",
+            "read-only",
+            "offline",
+            "busy",
+            "bundle",
+            "always-menu",
+            "decline-note"
+          ],
+          "evidence": "packages/ui/registry/ui/ask-card.tsx + packages/ui/registry/ui/ask-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "named-region",
+            "choices-group",
+            "preview-region",
+            "failed-alert",
+            "browser-accessibility-test"
+          ],
+          "evidence": "packages/ui/registry/ui/ask-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["card", "inline", "settled", "bundle"],
+          "evidence": "packages/ui/registry/ui/ask-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "Buttons wrap; a long title wraps whole; a long preview scrolls inside its block."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/ask-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/dropdown-menu",
+        "@vegastack/item",
+        "@vegastack/status-glyph",
+        "@vegastack/textarea"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/ask-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "ask-card",
+      "dataAttributes": {
+        "AskCard": {
+          "attributes": [
+            {
+              "name": "data-density",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "ask-card",
+                "ask-card-avatar",
+                "ask-card-body",
+                "ask-card-deadline",
+                "ask-card-footnote",
+                "ask-card-header",
+                "ask-card-items",
+                "ask-card-readonly",
+                "ask-card-reason",
+                "ask-card-shared",
+                "ask-card-why",
+                "ask-card-withheld"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -7945,6 +8171,235 @@
       }
     },
     {
+      "name": "chat-card",
+      "registryType": "registry:ui",
+      "title": "Chat Card",
+      "summary": "The chat's one card surface (ChatCard), one line of work (ChatRow) and a fold of work that opens and closes smoothly (ChatGroup).",
+      "status": "stable",
+      "since": "0.77.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/chat-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChatCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatChatDuration",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/chat-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "header",
+            "body",
+            "actions",
+            "footnote",
+            "row-static",
+            "row-button",
+            "row-link",
+            "row-duration",
+            "group-closed",
+            "group-open",
+            "group-live",
+            "group-no-guide"
+          ],
+          "evidence": "packages/ui/registry/ui/chat-card.tsx + packages/ui/registry/ui/chat-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "section-landmark",
+            "trigger-expanded",
+            "row-button-named"
+          ],
+          "evidence": "packages/ui/registry/ui/chat-card.tsx + packages/ui/registry/ui/chat-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "card",
+            "card-header",
+            "card-actions",
+            "card-footnote",
+            "row",
+            "row-interactive",
+            "group-closed",
+            "group-open",
+            "group-live"
+          ],
+          "evidence": "packages/ui/registry/ui/chat-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["base-ui-lifecycle"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The fold's height motion collapses through base.css (MOT-5)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/chat-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/chat-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "chat-card",
+      "dataAttributes": {
+        "ChatCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "chat-card",
+                "chat-card-actions",
+                "chat-card-aside",
+                "chat-card-body",
+                "chat-card-footnote",
+                "chat-card-header",
+                "chat-card-meta",
+                "chat-card-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChatRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "chat-row",
+                "chat-row-button",
+                "chat-row-duration",
+                "chat-row-link",
+                "chat-row-meta",
+                "chat-row-subject",
+                "chat-row-verb"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChatGroup": {
+          "attributes": [
+            {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
+              "name": "data-live",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "chat-group",
+                "chat-group-content",
+                "chat-group-summary",
+                "chat-group-trigger"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "chat-chip",
       "registryType": "registry:ui",
       "title": "Chat Chip",
@@ -9450,6 +9905,212 @@
             {
               "name": "data-state",
               "values": ["answered", "skipped"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "chat-request-card",
+      "registryType": "registry:ui",
+      "title": "Chat Request Card",
+      "summary": "An agent asking a person's OK, drawn from the server's stored offer: ChatRequestCard (Allow once, Always allow ▾ with its scopes, Decline with a note), RequestBundleCard for several asks at once, and RequestLine for a settled ask.",
+      "status": "stable",
+      "since": "0.80.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/chat-request-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChatRequestCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChatRequestCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestBundleCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestBundleCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestChoice",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestData",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "busy",
+            "answered",
+            "refused",
+            "withdrawn",
+            "expired",
+            "always-menu",
+            "decline-note",
+            "no-always-footnote",
+            "bundle",
+            "bundle-each"
+          ],
+          "evidence": "packages/ui/registry/ui/chat-request-card.tsx + packages/ui/registry/ui/chat-request-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-controls", "no-violations"],
+          "evidence": "packages/ui/registry/ui/chat-request-card.tsx + packages/ui/registry/ui/chat-request-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "open",
+            "busy",
+            "answered",
+            "refused",
+            "withdrawn",
+            "expired",
+            "always-menu",
+            "decline-note",
+            "no-always-footnote",
+            "bundle",
+            "bundle-each"
+          ],
+          "evidence": "packages/ui/registry/ui/chat-request-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["base-ui-lifecycle"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "Settling crossfades and folds collapse to their end state under reduced motion (motion-reduce:animate-none, MOT-5)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/chat-request-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/chat-card",
+        "@vegastack/chat-menu",
+        "@vegastack/status-glyph",
+        "@vegastack/textarea"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/chat-request-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "chat-request-card",
+      "dataAttributes": {
+        "RequestLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["request-line", "request-line-words"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "RequestBundleCard": {
+          "attributes": [
+            {
+              "name": "data-choice",
+              "values": ["always", "decline", "never", "once"]
+            },
+            {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["request-bundle-card", "request-bundle-items"]
             }
           ],
           "cssVariables": []
@@ -11600,6 +12261,132 @@
             }
           ],
           "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "chat-user-bubble",
+      "registryType": "registry:ui",
+      "title": "Chat User Bubble",
+      "summary": "The person's chat message: Markdown, images, a long message fading into Show more.",
+      "status": "stable",
+      "since": "0.79.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/chat-user-bubble.tsx"],
+      "publicSymbols": [
+        {
+          "name": "UserBubble",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chat-user-bubble.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UserBubbleFile",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-user-bubble.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UserBubbleProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/chat-user-bubble.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/chat-user-bubble.tsx + packages/ui/registry/ui/chat-user-bubble.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-controls"],
+          "evidence": "packages/ui/registry/ui/chat-user-bubble.tsx + packages/ui/registry/ui/chat-user-bubble.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/chat-user-bubble.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["base-ui-lifecycle"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The fold's height motion collapses through base.css (MOT-5)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/chat-user-bubble",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-chip",
+        "@vegastack/copy-button",
+        "@vegastack/markdown-view"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "testFiles": ["packages/ui/registry/ui/chat-user-bubble.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "required",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "chat-user-bubble",
+      "dataAttributes": {
+        "UserBubble": {
+          "attributes": [
+            {
+              "name": "data-clipped",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "user-bubble",
+                "user-bubble-actions",
+                "user-bubble-body",
+                "user-bubble-content",
+                "user-bubble-fade",
+                "user-bubble-images",
+                "user-bubble-more"
+              ]
+            }
+          ],
+          "cssVariables": ["--vs-bubble-lines"]
         }
       }
     },

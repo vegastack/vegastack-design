@@ -16,30 +16,6 @@
     "allow": []
   },
   {
-    "name": "AskCard",
-    "kind": "export",
-    "package": "DS-9",
-    "replacedBy": "ThreadRequestCard",
-    "match": "token",
-    "allow": []
-  },
-  {
-    "name": "ChatCard",
-    "kind": "export",
-    "package": "DS-9",
-    "replacedBy": "ThreadBlock",
-    "match": "token",
-    "allow": []
-  },
-  {
-    "name": "ChatRequestCard",
-    "kind": "export",
-    "package": "DS-9",
-    "replacedBy": "ThreadRequestCard",
-    "match": "token",
-    "allow": []
-  },
-  {
     "name": "CoverageBanner",
     "kind": "export",
     "package": "DS-9",
@@ -93,54 +69,6 @@
     "package": "DS-9",
     "replacedBy": "InboxHeaderAction",
     "match": "token",
-    "allow": []
-  },
-  {
-    "name": "RequestBundleCard",
-    "kind": "export",
-    "package": "DS-9",
-    "replacedBy": null,
-    "match": "token",
-    "allow": []
-  },
-  {
-    "name": "UserBubble",
-    "kind": "export",
-    "package": "DS-9",
-    "replacedBy": "ThreadMessage",
-    "match": "token",
-    "allow": []
-  },
-  {
-    "name": "ask-card",
-    "kind": "file",
-    "package": "DS-9",
-    "replacedBy": "thread-request-card",
-    "match": "path",
-    "allow": []
-  },
-  {
-    "name": "chat-card",
-    "kind": "file",
-    "package": "DS-9",
-    "replacedBy": "thread-block",
-    "match": "path",
-    "allow": []
-  },
-  {
-    "name": "chat-request-card",
-    "kind": "file",
-    "package": "DS-9",
-    "replacedBy": "thread-request-card",
-    "match": "path",
-    "allow": []
-  },
-  {
-    "name": "chat-user-bubble",
-    "kind": "file",
-    "package": "DS-9",
-    "replacedBy": "thread-message",
-    "match": "path",
     "allow": []
   },
   {
@@ -199,6 +127,10 @@
     "match": "word",
     "allow": [
       {
+        "path": "apps/docs/content/docs/components/chat-card.mdx",
+        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
+      },
+      {
         "path": "apps/docs/content/docs/components/members-stack.mdx",
         "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
       },
@@ -213,6 +145,18 @@
       {
         "path": "packages/ui/registry/blocks/share-01/components/share-demo.tsx",
         "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/lib/icon-data.ts",
+        "why": "an icon's search keywords: the words people type to find it, not a product name"
+      },
+      {
+        "path": "packages/ui/registry/ui/ask-card.test.tsx",
+        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
+      },
+      {
+        "path": "packages/ui/registry/ui/chat-card.tsx",
+        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
       },
       {
         "path": "packages/ui/registry/ui/inline-chip.test.tsx",
@@ -257,10 +201,6 @@
       {
         "path": "packages/ui/registry/ui/share-dialog.tsx",
         "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
-      },
-      {
-        "path": "packages/ui/registry/lib/icon-data.ts",
-        "why": "an icon's search keywords: the words people type to find it, not a product name"
       }
     ]
   },

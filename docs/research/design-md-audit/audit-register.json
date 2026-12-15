@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "22ff1b748935725835c662a969adcfd1cac35285c8b115fa73db75c02aabc117",
+  "contractSha256": "d2265808736c5b483ad293fb83af1c4734a686435df5b457ee02c7c65a5dc72a",
   "expectedCounts": {
-    "totalRegistryItems": 882,
-    "components": 279,
+    "totalRegistryItems": 886,
+    "components": 283,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -157,6 +157,17 @@
         "packages/ui/registry/ui/alert-dialog.tsx"
       ],
       "docsSlug": "/docs/components/alert-dialog",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "ask-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/ask-card.tsx"
+      ],
+      "docsSlug": "/docs/components/ask-card",
       "contractStatus": "reconciled"
     },
     {
@@ -404,6 +415,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "chat-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/chat-card.tsx"
+      ],
+      "docsSlug": "/docs/components/chat-card",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "chat-chip",
       "inventoryClass": "component",
       "wave": "AI/chat",
@@ -478,6 +500,17 @@
         "packages/ui/registry/ui/chat-question-card.tsx"
       ],
       "docsSlug": "/docs/components/chat-question-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "chat-request-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/chat-request-card.tsx"
+      ],
+      "docsSlug": "/docs/components/chat-request-card",
       "contractStatus": "reconciled"
     },
     {
@@ -600,6 +633,17 @@
         "packages/ui/registry/ui/chat-task-list.tsx"
       ],
       "docsSlug": "/docs/components/chat-task-list",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "chat-user-bubble",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/chat-user-bubble.tsx"
+      ],
+      "docsSlug": "/docs/components/chat-user-bubble",
       "contractStatus": "reconciled"
     },
     {

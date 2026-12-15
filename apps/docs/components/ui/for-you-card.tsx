@@ -1,4 +1,4 @@
-// @vegastack for-you-card@0.166.1 sha256-k98DolynVlBApfraTQwkFYTPun692+PyA41zr2npWAY=
+// @vegastack for-you-card@0.166.1 sha256-LREBmwguwlXFwAQK8cWOYlbRXOp8y0gcYUIQRrvm1S8=
 
 "use client";
 
@@ -139,7 +139,7 @@ export interface ForYouCardProps {
    * @default "not_needed"
    */
   withdrawnReason?: "not_needed" | "access_lost";
-  /** The verb's body: an inline `ThreadRequestCard`, a draft, a suggestion's preview. @default undefined */
+  /** The verb's body: an inline `AskCard`, a draft, a suggestion's preview. @default undefined */
   children?: React.ReactNode;
   /** A `fields` card's source body; `question_form` renders `AgentQuestionForm`. @default undefined */
   sourceBody?: ForYouSourceBody;

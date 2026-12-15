@@ -2327,7 +2327,7 @@ and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` 
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
 task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
-diagram, a request) — and it is `ThreadBlock`: `bg-chat-card`,
+diagram, a request) — and it is `ThreadBlock` (which replaces `ChatCard`): `bg-chat-card`,
 `border-chat-hairline`, `rounded-card`, `p-4` (`p-3` under 640px), no shadow; the app's icon, the
 title, an outlined kind badge and "Made by" the agent in the header, the actions in a row at the
 right, and once answered one muted settled line with a check or a cross. Work, memory saves,
@@ -2344,7 +2344,7 @@ into a `RequestLine` with no Undo, Revoke or expiry. Outside a thread — the In
 a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
 and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
-one primary. A send or delete shows
+one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
 its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the

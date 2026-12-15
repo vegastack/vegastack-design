@@ -16830,6 +16830,38 @@
       }
     },
     {
+      "name": "ask-card",
+      "type": "registry:ui",
+      "title": "Ask Card",
+      "description": "The one card an agent uses to ask a person's OK: the server's choices in its order (never a filled primary), the preview of what it would send first, bundles answered item by item, and one muted line once settled.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/dropdown-menu",
+        "@vegastack/item",
+        "@vegastack/status-glyph",
+        "@vegastack/textarea"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/ask-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ask-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
+        "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
+        "version": "0.166.1"
+      }
+    },
+    {
       "name": "permission-table",
       "type": "registry:ui",
       "title": "Permission Table",
@@ -16926,7 +16958,7 @@
       ],
       "meta": {
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
-        "whenNotToUse": "A notification that only informs (InboxRow), or an ask inside a thread (ThreadRequestCard).",
+        "whenNotToUse": "A notification that only informs (InboxRow), or an ask inside a chat (AskCard).",
         "version": "0.166.1"
       }
     },
@@ -17263,6 +17295,36 @@
       }
     },
     {
+      "name": "chat-card",
+      "type": "registry:ui",
+      "title": "Chat Card",
+      "description": "The chat's one card surface and its parts: ChatCard for what a person acts on or opens, ChatRow for one line of work, ChatGroup for a fold of work that opens and closes smoothly.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/collapsible",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chat-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
+        "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
+        "version": "0.166.1"
+      }
+    },
+    {
       "name": "chat-message-parts",
       "type": "registry:ui",
       "title": "Chat Message Parts",
@@ -17290,7 +17352,7 @@
       ],
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
-        "whenNotToUse": "The person's own messages (ThreadMessage); non-agent chats (Message, Bubble).",
+        "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
         "version": "0.171.0"
       }
     },
@@ -17411,6 +17473,36 @@
       }
     },
     {
+      "name": "chat-user-bubble",
+      "type": "registry:ui",
+      "title": "Chat User Bubble",
+      "description": "The person's own chat message: Markdown rendered, images as thumbnails above it, clipped at about nine lines with a soft fade into Show more, Copy and Edit on hover.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-chip",
+        "@vegastack/copy-button",
+        "@vegastack/markdown-view"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chat-user-bubble.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-user-bubble.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A message the person sent in an agent chat.",
+        "whenNotToUse": "Agent replies, which are never clipped (MessageParts).",
+        "version": "0.166.1"
+      }
+    },
+    {
       "name": "chat-task-list",
       "type": "registry:ui",
       "title": "Chat Task List",
@@ -17499,7 +17591,7 @@
       ],
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
-        "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ThreadBlock).",
+        "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1"
       }
     },
@@ -17579,7 +17671,7 @@
       ],
       "meta": {
         "whenToUse": "An agent asking the person to choose between options in a chat.",
-        "whenNotToUse": "A form a person fills in on a page (Field, RadioGroup); a yes/no permission (ThreadRequestCard).",
+        "whenNotToUse": "A form a person fills in on a page (Field, RadioGroup); a yes/no permission (ChatRequestCard).",
         "version": "0.166.1"
       }
     },
@@ -17616,10 +17708,42 @@
       }
     },
     {
+      "name": "chat-request-card",
+      "type": "registry:ui",
+      "title": "Chat Request Card",
+      "description": "An agent asking a person's OK, drawn from the server's stored offer: ChatRequestCard (Allow once, Always allow ▾ with its scopes, Decline with a note), RequestBundleCard for several asks at once, and RequestLine for a settled ask.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/chat-card",
+        "@vegastack/chat-menu",
+        "@vegastack/status-glyph",
+        "@vegastack/textarea"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/chat-request-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-request-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
+        "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
+        "version": "0.166.1"
+      }
+    },
+    {
       "name": "thread-block",
       "type": "registry:ui",
       "title": "Thread Block",
-      "description": "The one frame of a reply's blocks in a thread: ThreadBlock (header with the app's icon, a kind badge and the agent that made it, body, actions, and one settled line), plus ChatRow, ChatGroup and formatChatDuration for the lines of work.",
+      "description": "The one frame of a reply's blocks in a thread: ThreadBlock (header with the app's icon, a kind badge and the agent that made it, body, actions, and one settled line), plus ChatRow, ChatGroup and formatChatDuration for the lines of work. Replaces chat-card.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -17696,7 +17820,7 @@
       "name": "thread-message",
       "type": "registry:ui",
       "title": "Thread Message",
-      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count.",
+      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -17835,7 +17959,7 @@
       "name": "thread-request-card",
       "type": "registry:ui",
       "title": "Thread Request Card",
-      "description": "An agent's permission request in a thread, drawn from the server's answers: Allow once, Always allow in two widths, Save as a draft, and Decline with a menu (Decline with a note, Block in two widths); RequestLine once settled.",
+      "description": "An agent's permission request in a thread, drawn from the server's answers: Allow once, Always allow in two widths, Save as a draft, and Decline with a menu (Decline with a note, Block in two widths); RequestLine once settled. Replaces chat-request-card.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -17957,7 +18081,7 @@
       ],
       "meta": {
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
-        "whenNotToUse": "A single action to allow (ThreadRequestCard), or a live checklist of work in progress (TaskList).",
+        "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1"
       }
     },
@@ -21158,7 +21282,7 @@
       ],
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
-        "whenNotToUse": "An agent asking before it acts (ThreadRequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
+        "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.167.0"
       }
     },
@@ -21200,7 +21324,7 @@
       ],
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (ThreadRequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.166.1"
       }
     },
@@ -21262,7 +21386,7 @@
       ],
       "meta": {
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
-        "whenNotToUse": "An agent asking to perform one action (ThreadRequestCard), offering a next step the person may ignore (ForYouCard), or a survey the host defines itself (Questionnaire).",
+        "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (ForYouCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.166.1"
       }
     },
@@ -22110,7 +22234,7 @@
       ],
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
-        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (ThreadRequestCard).",
+        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0"
       }
     },
