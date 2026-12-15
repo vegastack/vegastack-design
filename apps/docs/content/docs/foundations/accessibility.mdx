@@ -40,11 +40,15 @@ for keyboard users, owned by `base.css` and never restated by a component:
   all**. Its focus cue is a subtle darker border (`border-input-focus`) that eases in over 150ms, on
   plain `:focus` so a click and a Tab read alike. A field group darkens its own border; the control
   inside it has no border and no fill.
+- **Control boundaries meet 3:1 (FOC-17)** — the resting edge that identifies a control or its
+  state — a text field, a select trigger, an unchecked checkbox or radio, an off switch track, an
+  unselected choice card — is `control-boundary`, at least 3:1 against every surface in both themes
+  (WCAG 1.4.11). Text entry's hover and focus steps sit above it.
 - **Borders never move (FOC-14)** — except on text entry (MK 2026-09-27). No other control changes
   its border colour on focus or while active — `focus`, `focus-visible`, `focus-within`,
   `data-focused`, `data-popup-open` or `aria-expanded`: buttons, rows, tabs, menu items, chips,
   checkboxes, radios, switches and select triggers keep their resting `border-border` /
-  `border-input` and show the tint. An invalid field keeps its destructive border in every state;
+  `border-control-boundary` and show the tint. An invalid field keeps its destructive border in every state;
   focus never replaces it. Nothing moves, and nothing glows.
 - **The document editor** (`TextEdit`, `data-focus-cue="caret"`) is caret-only: no border change
   and no fill. Its `boxed` variant — the comment composer — is text entry: the box's border darkens

@@ -69,7 +69,7 @@ const COLOR_GROUPS: { label: string; tokens: string[] }[] = [
   },
   {
     label: "Lines & focus",
-    tokens: ["border", "input", "ring"],
+    tokens: ["border", "control-boundary", "input", "ring"],
   },
   {
     label: "Brand",

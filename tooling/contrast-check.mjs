@@ -502,13 +502,17 @@ export function checkTheme(css) {
     //     A text field cannot tell mouse from keyboard, so it signals focus with its border alone:
     //     `input-focus`, composited at its own alpha. That is the whole focus affordance of every
     //     Input, Textarea, OTP slot, Combobox, input group and boxed TextEdit, so it is measured, at
-    //     3:1, on every neutral surface. Rest (`input`) < hover (`input-hover`) < focus, so each
-    //     state is a step above the last rather than a jump.
+    //     3:1, on every neutral surface. Rest (`control-boundary`, FOC-17) < hover (`input-hover`)
+    //     < focus, so each state is a step above the last rather than a jump.
+    //     FOC-17 (WCAG 1.4.11): the REST step is itself a control boundary — the edge that tells a
+    //     field, an unchecked box or an off switch from the ground — so it clears 3:1 too.
     {
-      const steps = ["input", "input-hover", "input-focus"].map((name) => [
-        name,
-        need(theme, vars, name, "the text-entry border steps"),
-      ]);
+      const steps = ["control-boundary", "input-hover", "input-focus"].map(
+        (name) => [
+          name,
+          need(theme, vars, name, "the text-entry border steps"),
+        ],
+      );
       if (steps.every(([, token]) => token)) {
         for (const name of NEUTRAL_SURFACES) {
           const surface = need(
@@ -526,6 +530,10 @@ export function checkTheme(css) {
             ),
           );
           const [rest, hover, focus] = ratios;
+          if (rest < AA_NONTEXT)
+            fail(
+              `${theme}: control boundary control-boundary on ${name} = ${rest.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, FOC-17)`,
+            );
           if (focus < AA_NONTEXT)
             fail(
               `${theme}: text-entry focus border input-focus on ${name} = ${focus.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
@@ -692,6 +700,16 @@ export function checkTheme(css) {
       for (const name of NEUTRAL_SURFACES) {
         const surface = need(theme, vars, name, "an accent surface");
         if (!surface) continue;
+        // FOC-17: the control boundary holds 3:1 under every accent (it is neutral today; this
+        // keeps it so if an accent block ever retunes a surface or the boundary).
+        const boundary = need(theme, vars, "control-boundary", "FOC-17");
+        if (boundary)
+          composite(
+            surface,
+            over(boundary, surface),
+            AA_NONTEXT,
+            `control-boundary on ${name}`,
+          );
         // The label on the fill at rest, hovered and pressed. Black's hover and pressed are
         // translucent, so the surface under the control is part of the measurement.
         for (const fill of [
@@ -832,7 +850,11 @@ function selfTest(themePath) {
   );
   claim(
     "text-entry border steps out of order (hover above focus) are rejected",
-    failsWith(swap("input-hover", "oklch(0.145 0 0 / 0.5)")),
+    failsWith(swap("input-hover", "oklch(0.145 0 0 / 0.7)")),
+  );
+  claim(
+    "a control boundary below 3:1 is rejected (FOC-17)",
+    failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.3)")),
   );
   claim(
     "a chart hue below the 1.4.11 non-text floor is rejected",
@@ -980,5 +1002,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the control boundary and text-entry border steps (FOC-17), the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

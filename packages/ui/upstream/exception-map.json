@@ -286,6 +286,20 @@
       "bubble"
     ],
     "FOC-16": ["combobox", "input", "input-group", "textarea"],
+    "FOC-17": [
+      "checkbox",
+      "combobox",
+      "field",
+      "input",
+      "input-group",
+      "input-otp",
+      "native-select",
+      "questionnaire",
+      "radio-group",
+      "select",
+      "switch",
+      "textarea"
+    ],
     "OVL-24": [
       "kbd",
       "tooltip",
@@ -390,7 +404,7 @@
       "toggle",
       "tooltip"
     ],
-    "BRD-14": ["attachment", "card", "empty"]
+    "BRD-14": ["attachment", "card", "empty", "tabs"]
   },
   "advisory": {
     "A11Y-2": [

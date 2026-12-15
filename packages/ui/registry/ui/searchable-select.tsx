@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-KsO88aK/bzejEZoBIsYmTDpEC2gE9u7EutGhTKxcnUo=
+// @vegastack searchable-select@0.166.1 sha256-EL2ld4OsInHp7GBGCw9VEvYV9TVMdsO1ITV0S1FaDQE=
 
 "use client";
 
@@ -841,7 +841,7 @@ export function SearchableSelect<
         data-slot={`${slot}-select-all-box`}
         data-checked={allSelected ? "" : undefined}
         data-indeterminate={selectedCount > 0 && !allSelected ? "" : undefined}
-        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-mark border border-input transition-colors dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary"
+        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary transition-colors dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary"
       >
         {allSelected ? (
           <CheckIcon data-icon-tone="" className="size-3.5 text-current" />

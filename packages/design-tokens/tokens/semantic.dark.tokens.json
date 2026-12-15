@@ -204,6 +204,15 @@
     "$type": "color",
     "$value": "{color.white-alpha.15}"
   },
+  "control-boundary": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.985, 0, 0],
+      "alpha": 0.37
+    },
+    "$description": "FOC-17: the dark half of the control boundary — at least 3:1 on canvas, surface, raised and muted."
+  },
   "ring": {
     "$type": "color",
     "$value": "{color.neutral.200}",
@@ -383,18 +392,18 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.985, 0, 0],
-      "alpha": 0.25
+      "alpha": 0.44
     },
-    "$description": "FOC-16: the dark half of text entry's hover border (2.10:1 on the page)."
+    "$description": "FOC-16: the dark half of text entry's hover border (4.00\u20134.25:1 on the page; FOC-17 raised the rest step to 3:1)."
   },
   "input-focus": {
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
       "components": [0.985, 0, 0],
-      "alpha": 0.37
+      "alpha": 0.52
     },
-    "$description": "FOC-14 (ours, 2026-11-17): the dark half of text entry's focus border \u2014 the same three steps as light (rest 1.47:1, hover 2.10:1, focus 3.3:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
+    "$description": "FOC-14 (ours, 2026-11-17; FOC-17 2026-12-15): the dark half of text entry's focus border \u2014 the same three steps as light (rest `control-boundary`, hover 4.00\u20134.25:1, focus 5.00\u20135.50:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
   },
   "readonly": {
     "$type": "color",
