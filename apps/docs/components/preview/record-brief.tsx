@@ -123,7 +123,7 @@ export function recordBriefStates(): ReactNode {
   );
 }
 
-/** An agent's change, with Undo, Redo after it, its run and ×: the home for an agent run's undo. */
+/** An agent's change, with Undo, Redo after it, See changes and ×: the home for an agent run's undo. */
 export function recordBriefChanges(): ReactNode {
   const [undone, setUndone] = React.useState(false);
   const [shown, setShown] = React.useState(true);
@@ -144,7 +144,7 @@ export function recordBriefChanges(): ReactNode {
                   undone,
                   onUndo: () => setUndone(true),
                   onRedo: () => setUndone(false),
-                  runHref: "#run",
+                  changesHref: "#run",
                   onDismiss: () => setShown(false),
                 }
               : undefined

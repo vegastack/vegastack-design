@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-0PACyeRfMwJ2ycOOShSxzL4tsCufsvAwkeeHMzd2asc=
+// @vegastack thread-row@0.170.0 sha256-TSI8T8JIJC4EZSlPO1FSF+TTfOFOxMLxR0ttDFdhTWA=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
 
+import { AgentActivity } from "@/components/ui/agent-activity";
 import { AppLink } from "@/components/ui/link-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,8 +33,6 @@ import {
   useTimeZone,
 } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusGlyph } from "@/components/ui/status-glyph";
-import { TextSpinner } from "@/components/ui/text-spinner";
 import {
   dayDelta,
   formatDate,
@@ -51,7 +50,16 @@ import {
 
 /** The one status a row shows, at the far right; the first in this order wins: needs-you, working, waiting, unread. */
 export type ThreadRowStatus =
-  | { kind: "working" }
+  | {
+      kind: "working";
+      /**
+       * The real step, as the server words it ("Reading 3 files"); without it, "Working".
+       * @default undefined
+       */
+      label?: string;
+      /** Before the first step: the bolt pulses and the row says "Thinking". @default false */
+      thinking?: boolean;
+    }
   | { kind: "needs-you" }
   | { kind: "waiting"; until: string }
   | { kind: "unread" };
@@ -221,27 +229,23 @@ function StatusSlot({
 }) {
   switch (status.kind) {
     case "needs-you":
-      // COL-25: a status hue is a glyph and words, never a fill.
-      return (
-        <span
-          data-slot="thread-row-status"
-          data-status="needs-you"
-          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-warning-text"
-        >
-          <StatusGlyph status="needs-you" size={14} label={null} />
-          Needs you
-        </span>
-      );
     case "working":
+      // R15: the agent's state is the one `AgentActivity` everywhere — the bolt in the presence
+      // colour with the real step while it works, a still ⚠ and "Needs you" when it waits.
       return (
-        <span
+        <AgentActivity
           data-slot="thread-row-status"
-          data-status="working"
-          className="flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground"
-        >
-          <TextSpinner label="" />
-          Working
-        </span>
+          data-status={status.kind}
+          state={
+            status.kind === "needs-you"
+              ? "needs-you"
+              : status.thinking
+                ? "thinking"
+                : "working"
+          }
+          label={status.kind === "working" ? status.label : undefined}
+          className="max-w-40 text-xs whitespace-nowrap"
+        />
       );
     case "waiting":
       return (

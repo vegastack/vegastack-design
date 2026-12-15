@@ -1,9 +1,10 @@
-// @vegastack preview-card@0.173.0 sha256-1a5K4ovCdbbfqg8JRHGPJYi4386DGscrP5FEXsBoJZ4=
+// @vegastack preview-card@0.173.0 sha256-FPskTbESexIk/tlCC64gpV1K/2wE4Q2CEqhjc59Gyc8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { CheckIcon, CircleAlertIcon } from "lucide-react";
 
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import {
   AgentFace,
   type AgentFaceSpec,
@@ -117,7 +118,8 @@ export function MiniThread({
               ) : stepState === "failed" ? (
                 <CircleAlertIcon className="size-3 shrink-0 text-destructive-text" />
               ) : (
-                <span className="size-1.5 shrink-0 rounded-full bg-primary-text" />
+                // R15: a running step is the presence dot, Strike's beat (still under reduced motion).
+                <AgentActivityMark state="working" size="dot" />
               )}
               <span className="truncate">{turn.text}</span>
             </div>

@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.166.1 sha256-rpyRc0NkgyP2eLsa0xTslE1Dh5oaZUrR9AW8zdQHL28=
+// @vegastack run-timeline@0.166.1 sha256-1ldDPme5y9UW8vSx6e4eZHEf0VT6to3PXEVKOeJI4dk=
 
 "use client";
 
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { formatChatDuration } from "@/components/ui/thread-block-rows";
 import { ChatClock } from "@/components/ui/chat-work-log";
 import { StatusGlyph } from "@/components/ui/status-glyph";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivity } from "@/components/ui/agent-activity";
 
 /* ------------------------------------------------------------------------------------------------
  * RunTimeline — what an agent's run did, step by step, in the chat work log's own anatomy: each
@@ -502,16 +502,12 @@ export function RunTimeline({
           data-slot="run-timeline-header"
           className="flex min-h-7 min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
-          {running ? (
-            <>
-              <TextSpinner variant="working" label="" />
-              <span>Working</span>
-            </>
-          ) : waiting ? (
-            <>
-              <TextSpinner variant="waiting" label="" />
-              <span>Waiting</span>
-            </>
+          {running || waiting ? (
+            // R15: the run's state is `AgentActivity` — Strike while it works, Pulse while it waits.
+            <AgentActivity
+              state={running ? "working" : "thinking"}
+              label={running ? "Working" : "Waiting"}
+            />
           ) : null}
           {summary != null ? (
             <span

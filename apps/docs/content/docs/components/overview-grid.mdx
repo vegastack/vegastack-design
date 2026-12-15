@@ -86,7 +86,18 @@ private, the presence dot while an agent works, and when it last changed at its 
 who is working now — or the next open thing (`next`), or a quiet line — and what needs you at the
 foot. Cards in a row share one height. `cover={{ kind: "generated" }}` washes the band in the
 mark's hue with its icon large and faint; `cover={{ kind: "image", src }}` shows an uploaded
-picture. When any card in a grid has a cover, every card does: the rest take the generated band.
+picture (one that fails to load falls back to the generated band). When any card in a grid has a
+cover, every card does: the rest take the generated band. The uploaded cover in these examples is a
+NASA astronaut photograph of a river delta (ISS028-E-6687, public domain).
+
+Each signal has one form, everywhere on the card:
+
+| Signal               | Form                                                                  |
+| -------------------- | --------------------------------------------------------------------- |
+| An agent is working  | `AgentActivityMark size="dot"` beside the name, on the presence token |
+| Something needs you  | A count chip in ink ("3 need you"), or the one thing in medium text   |
+| When it last changed | Muted meta at the end of the title line                               |
+| Unread               | The accent dot — in lists only, never on a card                       |
 
 <ComponentPreview
   name="overviewGridProjects"

@@ -61,7 +61,7 @@ const yourSpaces: Space[] = [
     hue: "magenta",
     brief: "Icons are signed off; onboarding screens are next.",
     next: { title: "Onboarding screens", due: "Fri" },
-    cover: { kind: "image", src: "/preview/landscape.svg" },
+    cover: { kind: "image", src: "/preview/cover-river-delta.webp" },
     activeAt: ago(60 * 26),
   },
 ];

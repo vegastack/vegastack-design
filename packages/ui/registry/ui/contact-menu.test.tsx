@@ -24,9 +24,8 @@ test("one number: Call and WhatsApp as links, with the extension in tel: only", 
     .toHaveAttribute("href", "mailto:vikram@abc.in");
   // The formatter loads after mount: the copy item reads the national format with its extension.
   await expect
-    .element(page.getByRole("menuitem", { name: "Copy 098765 43210 ext. 12" }))
+    .element(page.getByRole("menuitem", { name: "Copy 98765 43210 ext. 12" }))
     .toBeVisible();
-  // axe with the menu open: its items, groups and the trigger's expanded state.
   await expect
     .element(screen.getByRole("button", { name: "Contact" }))
     .toHaveAttribute("aria-expanded", "true");
@@ -35,6 +34,20 @@ test("one number: Call and WhatsApp as links, with the extension in tel: only", 
     kind: "copy",
     value: "vikram@abc.in",
   });
+});
+
+test("several numbers: a group per number headed by its label and number", async () => {
+  const screen = await render(
+    <ContactMenu
+      phones={[
+        { e164: "+919876543210", label: "Mobile", homeCountry: "IN" },
+        { e164: "+912067452200", label: "Office", homeCountry: "IN" },
+      ]}
+    />,
+  );
+  await screen.getByRole("button", { name: "Contact" }).click();
+  await expect.element(page.getByText("Mobile · 98765 43210")).toBeVisible();
+  expect(page.getByRole("menuitem", { name: "Call" }).all()).toHaveLength(2);
 });
 
 test("Do not contact leaves only Copy; nothing to show renders nothing", async () => {

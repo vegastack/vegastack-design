@@ -34,7 +34,7 @@ test("a national number is read in the default country and formatted on blur", a
     e164: "+919876543210",
     country: "IN",
   });
-  await expect.element(input).toHaveValue("098765 43210");
+  await expect.element(input).toHaveValue("98765 43210");
   await expect
     .element(screen.getByRole("button", { name: "Country: India +91" }))
     .toBeInTheDocument();

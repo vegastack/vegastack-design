@@ -516,7 +516,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-f9mzLO2jpLvr9jutaXuOrUMAO4z6MXgA0Q3Wxg1QwNw="
+        "integrity": "sha256-SHRaXXWj98WFMEskG0/U67z6mKYcNEGPg1HPKVZ4wpg="
       }
     },
     {
@@ -1204,7 +1204,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-oWrDndg8hKuUP7YeHpBSvcXMlhmGXxPSvO/SoZtK0SI="
+        "integrity": "sha256-TmXP/muffaRUm0ZAxNZ5Azry6NR2cYU6iOkYVvC2zHE="
       }
     },
     {
@@ -1916,7 +1916,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-pCFf8X/muL4ybAS/iWP70YSuBiANwBZ4mrvZJl+liE8="
+        "integrity": "sha256-mr8hfX3reAPKs8F1NXZ9DHTr3PBSWNXvO2Nadu3i1ds="
       }
     },
     {
@@ -2134,7 +2134,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-aOJC1GdA3DdvWYajIDeFBSJ8pYBFOHfFYMW3dnSHs/Q="
+        "integrity": "sha256-oh1RYdgKDcTq0ArZemHmfLtqXXVoxdx5zoB4JZg5cag="
       }
     },
     {
@@ -17465,7 +17465,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.166.1",
-        "integrity": "sha256-+X5sf8ianoleAoS2z8+6EaF7ODGKhT8/GfeKfhxfhIY="
+        "integrity": "sha256-3SHfUlfU/S/GUhnaL21XW0TxGBM8dggdoBiAWz+tnUs="
       }
     },
     {
@@ -19387,7 +19387,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces).",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces, stages).",
       "categories": [
         "display"
       ],
@@ -19401,7 +19401,8 @@
         "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -19443,13 +19444,18 @@
           "path": "packages/ui/registry/ui/mini-faces.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-faces.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-stages.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-stages.tsx"
         }
       ],
       "meta": {
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-1a5K4ovCdbbfqg8JRHGPJYi4386DGscrP5FEXsBoJZ4="
+        "integrity": "sha256-FPskTbESexIk/tlCC64gpV1K/2wE4Q2CEqhjc59Gyc8="
       }
     },
     {
@@ -19466,6 +19472,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/agent-activity",
         "@vegastack/agent-face",
         "@vegastack/avatar",
         "@vegastack/button",
@@ -19474,7 +19481,6 @@
         "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
         "@vegastack/image",
-        "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
@@ -19499,7 +19505,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.173.0",
-        "integrity": "sha256-SPRNcvdmcy6ID7UF48txOEgQ5np371al3L2xUdb5maU="
+        "integrity": "sha256-K9I7YmEzvAneJyJfPPNhWNhzTlNBzkOTSK6Lxth5+oQ="
       }
     },
     {
@@ -20996,7 +21002,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-nqtztpDpNO6VTwgfVCBuZ6l8BxGpd2TZi81+AFI0edk="
+        "integrity": "sha256-cUt5wiKu/+dKxnZ6Qv+uto3+dKQpvZ5GlrJnxT9em0M="
       }
     },
     {
@@ -21047,7 +21053,7 @@
         "@vegastack/thread-block",
         "@vegastack/chat-work-log",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -21060,7 +21066,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-rpyRc0NkgyP2eLsa0xTslE1Dh5oaZUrR9AW8zdQHL28="
+        "integrity": "sha256-1ldDPme5y9UW8vSx6e4eZHEf0VT6to3PXEVKOeJI4dk="
       }
     },
     {
@@ -21383,6 +21389,37 @@
       }
     },
     {
+      "name": "agent-activity",
+      "type": "registry:ui",
+      "title": "Agent Activity",
+      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still mark and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a presence ring on its face.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/agent-activity.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-activity.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
+        "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (StatusIcon).",
+        "version": "0.166.1",
+        "integrity": "sha256-yCrFFSI01dbhEWTgimEDMVSLIs2ddynfPJTY9LhGy4A="
+      }
+    },
+    {
       "name": "text-spinner",
       "type": "registry:ui",
       "title": "Text Spinner",
@@ -21454,7 +21491,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -21467,7 +21504,7 @@
         "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-nwt9jWNDpei+UqB339Q2B1rif+t0wvZDYyCIWin4G0I="
+        "integrity": "sha256-I3T1V9EbdropWdHzW41JgWUgTqWW3llwTOwUyhncBQw="
       }
     },
     {
@@ -21954,7 +21991,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -21972,7 +22009,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-GjF5hjGYdmTm7CdR29OlBdnfNTygQHXd+Rzwoo79uC8="
+        "integrity": "sha256-X8MAXLlj1xelhDc+9E9XXbGKCQkhfkDS7/SAGBELY/g="
       }
     },
     {
@@ -22000,9 +22037,8 @@
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -22015,7 +22051,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-0PACyeRfMwJ2ycOOShSxzL4tsCufsvAwkeeHMzd2asc="
+        "integrity": "sha256-TSI8T8JIJC4EZSlPO1FSF+TTfOFOxMLxR0ttDFdhTWA="
       }
     },
     {
@@ -22189,9 +22225,9 @@
         "@vegastack/link-provider",
         "@vegastack/respond",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
         "@vegastack/thread-block",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -22204,7 +22240,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-p2/3YtvpqWs5aW+NThB2ipNP3g3ythCkrsA422NAn18="
+        "integrity": "sha256-XbmR5SspvHPKUvG8nSqZmf0WcmwMVZPSEt/XsE67UcE="
       }
     },
     {
@@ -26276,11 +26312,11 @@
         "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
-        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/agent-activity"
       ],
       "files": [
         {
@@ -26293,7 +26329,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-nwX9xgwq+WixgFKXIsvJfWn8hHI0cfvMLFTb7WW2TzE="
+        "integrity": "sha256-fAoKdexw6uifJWAtrf5MjzDt8hiGGddlBlSWhQ+GpBk="
       }
     },
     {
@@ -26956,7 +26992,7 @@
         "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
         "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
         "version": "0.164.0",
-        "integrity": "sha256-ircbD1SSpuwMTopYwS3AJeJJlK8RyMHY1Ep+9Xkf6u8="
+        "integrity": "sha256-3PgE40wq0hgV6KnPjoLy4Sp1B0Lk2ebvy1xMbNBxQ18="
       }
     },
     {
@@ -27249,7 +27285,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-zHc6wPHKwwzrKSHNqF2tRWOo7ftRgBALFDTRBAqU/TU="
+        "integrity": "sha256-YDxE2tt+b5mRuCYjD21lYMWDZgYqpY88lOkHjW4K3pc="
       }
     },
     {
@@ -27382,7 +27418,7 @@
         "whenToUse": "The one menu button of a company, contact, lead or deal header, beside Log activity.",
         "whenNotToUse": "One value's own actions (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-0QALyLvcgfDhKycR0s/SZlLnyQ6jNlLRw18rdnA2cPU="
+        "integrity": "sha256-G3HZtLvuPSjSMQVNCjBn+hKADa/RKqT2P5iw/uH5etc="
       }
     },
     {
@@ -27632,7 +27668,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.173.0",
-        "integrity": "sha256-Cn2b8Oo8DL2bUOMhk6Qy1XO4fCrSeWscLIM6YIhkDSg="
+        "integrity": "sha256-0+3CvmF5sjHLsqeotqpQw+8p4AGS/mqEkQzL+WsJOWw="
       }
     },
     {

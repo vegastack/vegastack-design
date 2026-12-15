@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-+X5sf8ianoleAoS2z8+6EaF7ODGKhT8/GfeKfhxfhIY=
+// @vegastack markdown-view@0.166.1 sha256-3SHfUlfU/S/GUhnaL21XW0TxGBM8dggdoBiAWz+tnUs=
 
 "use client";
 
@@ -1714,6 +1714,7 @@ export function MarkdownBookmark({
   };
   const card = (
     <a
+      data-surface=""
       data-slot="markdown-bookmark"
       data-loading={loading ? "" : undefined}
       // Its anchor text is one leaf, as an embed's is.

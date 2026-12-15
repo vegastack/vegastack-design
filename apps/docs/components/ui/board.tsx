@@ -1,4 +1,4 @@
-// @vegastack board@0.166.1 sha256-oWrDndg8hKuUP7YeHpBSvcXMlhmGXxPSvO/SoZtK0SI=
+// @vegastack board@0.166.1 sha256-TmXP/muffaRUm0ZAxNZ5Azry6NR2cYU6iOkYVvC2zHE=
 
 "use client";
 
@@ -2001,6 +2001,7 @@ export function Board<T>({
             >
               {[0, 1, 2].map((key) => (
                 <div
+                  data-surface=""
                   key={key}
                   className="flex flex-col gap-2 rounded-block bg-card p-3"
                 >
@@ -2247,6 +2248,7 @@ export function Board<T>({
           )}
         >
           <div
+            data-surface=""
             className={cn(
               cardClasses,
               "shadow-lg transition-transform duration-instant ease-standard",

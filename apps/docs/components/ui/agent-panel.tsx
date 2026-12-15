@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-nwX9xgwq+WixgFKXIsvJfWn8hHI0cfvMLFTb7WW2TzE=
+// @vegastack agent-panel@0.166.1 sha256-fAoKdexw6uifJWAtrf5MjzDt8hiGGddlBlSWhQ+GpBk=
 
 "use client";
 
@@ -54,7 +54,7 @@ import {
   useDateTimeNow,
 } from "@/components/ui/relative-time";
 import { Spinner } from "@/components/ui/spinner";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { FieldCounter } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { TruncatedText } from "@/components/ui/truncated-text";
@@ -157,8 +157,8 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 }
 
 /**
- * Each state's ink: queued muted, working the text colour (the bolt carries the motion), needs
- * you the amber glyph, done the check ink (COL-25: never green).
+ * Each state's ink: queued muted, working the text colour (its bolt is `AgentActivityMark`, in the
+ * presence colour), needs you the amber glyph, done the check ink (COL-25: never green).
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
@@ -188,12 +188,11 @@ function AgentStateIcon({
       return <Clock aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "working":
       return (
-        <TextSpinner
-          variant="working"
-          label=""
-          aria-hidden
+        // R15: the working mark is `AgentActivity`'s, the bolt in the presence colour.
+        <AgentActivityMark
+          state="working"
           data-slot="agent-state-icon"
-          className={cn(STATE_TEXT.working, className)}
+          className={className}
         />
       );
     case "needs-you":

@@ -23,6 +23,15 @@
     },
     "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
   },
+  "surface-edge": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.06
+    },
+    "$description": "BRD-14 (amended 2026-12-15, Regent operator: \u201cwhen you're going for borderless \u2026 the foreground and background colour, it shouldn't just get mixed\u201d): the resting surface's own edge, the foreground at a low alpha (6% light, 4% dark). Light's page-to-surface step (\u0394L 0.018) cannot reach the 0.03 a surface needs to read by tone alone without dropping status text under AA, so every `data-surface` part draws this 1px edge inside its box (base.css, an outline, so it costs no layout and never stacks with a shadow). contrast-check gates its line at \u0394L 0.025 or more from both the parent and the surface, and lighter than the `border` hairline. Never read it directly: set `data-surface`."
+  },
   "raised": {
     "$type": "color",
     "$value": "{color.white}",
@@ -458,9 +467,9 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.55, 0.19, 256],
-      "alpha": 0.18
+      "alpha": 0.13
     },
-    "$description": "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue \u2014 a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused."
+    "$description": "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue \u2014 a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused. BRD-14 amended (2026-12-15): 13% light, 18% dark (from 18% and 24%), the strongest wash at which every ink (secondary, status, accent and presence text) still holds AA and the control boundary 3:1 on it over every surface tone; it still steps \u0394L 0.059 or more from each tone, more than the selected fill, and differs by hue."
   },
   "input-hover": {
     "$type": "color",

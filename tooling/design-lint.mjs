@@ -2030,6 +2030,97 @@ for (const root of tokenCssRoots) {
           visitLiterals(sf);
         }
 
+        // ── Surface levels (BRD-14, amended 2026-12-15) ────────────────────────────────────────
+        //
+        //   surface-edge  — an element painted a resting tone (`bg-card`, `bg-surface`) on a
+        //                   surface corner (`rounded-card`, `rounded-block`) with no border of its
+        //                   own must declare `data-surface`: that is what draws its
+        //                   edge (`--surface-edge`, base.css) where the tone alone is too small to
+        //                   read, and its CanvasText edge under forced colours. Without it the
+        //                   surface melts into its parent in light (ΔL 0.018).
+        //   surface-depth — nesting shifts one step and stops two deep: a tonal surface inside a
+        //                   tonal surface is `data-surface="nested"` on `bg-raised`, and nothing
+        //                   tonal goes inside a nested one. Panels with their own structural border
+        //                   (`docked`, `overlay`, `sheet`, `side`) are not levels.
+        {
+          const PANEL_SURFACES = new Set([
+            "docked",
+            "overlay",
+            "sheet",
+            "side",
+          ]);
+          const RESTING_TONE = /^bg-(?:card|surface)$/;
+          const SURFACE_CORNER = /^rounded-(?:card|block)$/;
+          const OWN_BORDER =
+            /^border(?:-[xytblrse])?(?:$|-(?:[1-9]\d*|px|\[(?!0))|-(?!0$|none$|transparent$|(?:[1-9]\d*|px)$)[a-z])/;
+          const attrOf = (opening, name) =>
+            opening.attributes.properties.find(
+              (a) => ts.isJsxAttribute(a) && a.name.getText(sf) === name,
+            );
+          const levelOf = (opening) => {
+            const attr = attrOf(opening, "data-surface");
+            if (!attr) return null;
+            const values = attr.initializer
+              ? stringsIn(attr.initializer)
+              : [""];
+            const value = values.find((v) => v === "nested") ?? values[0] ?? "";
+            return PANEL_SURFACES.has(value)
+              ? null
+              : value === "nested"
+                ? 2
+                : 1;
+          };
+          const classTokens = (opening) => {
+            const attr = attrOf(opening, "className");
+            if (!attr?.initializer) return [];
+            return stringsIn(attr.initializer)
+              .flatMap((t) => t.split(/\s+/))
+              .filter(Boolean);
+          };
+          const visitSurfaces = (node, depth) => {
+            const opening = ts.isJsxElement(node)
+              ? node.openingElement
+              : ts.isJsxSelfClosingElement(node)
+                ? node
+                : null;
+            let next = depth;
+            if (opening) {
+              const tokens = classTokens(opening);
+              const level = levelOf(opening);
+              // A resting surface: the tone, on a surface corner (a mark, chip or tile painted the
+              // card tone is not a surface), and no other fill laid over it by a later class.
+              const toned =
+                tokens.some((t) => RESTING_TONE.test(t)) &&
+                tokens.some((t) => SURFACE_CORNER.test(t)) &&
+                !tokens.some((t) => /^bg-/.test(t) && !RESTING_TONE.test(t));
+              const bordered = tokens.some((t) => OWN_BORDER.test(t));
+              if (toned && !bordered && !attrOf(opening, "data-surface")) {
+                console.log(
+                  `${file}:${lineOf(opening)} [surface-edge] a borderless resting surface (bg-card / bg-surface) without \`data-surface\` (BRD-14): the attribute draws its edge (\`--surface-edge\`) where the tone alone cannot separate it, and its forced-colours edge`,
+                );
+                violations++;
+              }
+              if (level !== null) {
+                if (depth >= 2 || (level === 1 && depth === 1)) {
+                  console.log(
+                    `${file}:${lineOf(opening)} [surface-depth] ${depth >= 2 ? "a third tonal level inside a nested surface" : "a surface inside a surface at the same level"} (BRD-14): nesting shifts one step — \`data-surface="nested"\` on \`bg-raised\` — and stops two deep; group anything deeper with space`,
+                  );
+                  violations++;
+                }
+                if (level === 2 && (toned || !tokens.includes("bg-raised"))) {
+                  console.log(
+                    `${file}:${lineOf(opening)} [surface-depth] a nested surface paints \`bg-raised\` (BRD-14): one step on from its parent surface, never the parent's own tone`,
+                  );
+                  violations++;
+                }
+                next = Math.max(depth, level);
+              }
+            }
+            ts.forEachChild(node, (child) => visitSurfaces(child, next));
+          };
+          visitSurfaces(sf, 0);
+        }
+
         // ── Polish guards (polish plan 07-component-map.md, Phase A step 3) ──────────────────────
         //
         // Warn mode in Phase A (reported, no failure); Phase B flips `POLISH_MODE` to "fail" once

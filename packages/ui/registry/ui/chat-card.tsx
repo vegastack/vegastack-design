@@ -1,4 +1,4 @@
-// @vegastack chat-card@0.166.1 sha256-nwt9jWNDpei+UqB339Q2B1rif+t0wvZDYyCIWin4G0I=
+// @vegastack chat-card@0.166.1 sha256-I3T1V9EbdropWdHzW41JgWUgTqWW3llwTOwUyhncBQw=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 
 /** Props accepted by `ChatCard`. */
 export interface ChatCardProps extends Omit<
@@ -280,7 +280,7 @@ function ChatRow({
 export interface ChatGroupProps {
   /** The fold's one-line summary ("Worked for 41s · searched 3 times, opened 4 sites"). */
   summary: React.ReactNode;
-  /** While the work is live, the summary leads with the bolt `TextSpinner`. @default false */
+  /** While the work is live, the summary leads with the working bolt (`AgentActivityMark`). @default false */
   live?: boolean;
   /** Controlled open state. @default undefined */
   open?: boolean;
@@ -334,7 +334,7 @@ function ChatGroup({
         data-disclosure=""
         className="group/chat-group state-layer -mx-2 flex min-h-7 w-fit max-w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground"
       >
-        {live ? <TextSpinner label="" /> : null}
+        {live ? <AgentActivityMark state="working" /> : null}
         <span data-slot="chat-group-summary" className="min-w-0 truncate">
           {summary}
         </span>

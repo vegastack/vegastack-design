@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-Cn2b8Oo8DL2bUOMhk6Qy1XO4fCrSeWscLIM6YIhkDSg=
+// @vegastack record-brief@0.173.0 sha256-0+3CvmF5sjHLsqeotqpQw+8p4AGS/mqEkQzL+WsJOWw=
 
 "use client";
 
@@ -73,8 +73,8 @@ export interface RecordBriefChanges {
   onUndo?: () => void;
   /** Re-applies it after an undo. @default undefined */
   onRedo?: () => void;
-  /** The agent's run, linked as "View run". @default undefined */
-  runHref?: string;
+  /** Where "See changes" goes: the agent's run, its changes listed. @default undefined */
+  changesHref?: string;
   /** Hides the line. Without it there is no ×. @default undefined */
   onDismiss?: () => void;
 }
@@ -101,10 +101,13 @@ export interface RecordBriefLabels {
   actions: string;
   /** A source pill's name, given its number. @default (n) => `Source ${n}` */
   source: (n: number) => string;
-  /** The change line's actions. @default "Undo" · "Redo" · "View run" · "Dismiss" */
+  /** The change line's Undo. @default "Undo" */
   undo: string;
+  /** The change line's Redo, after an undo. @default "Redo" */
   redo: string;
-  viewRun: string;
+  /** The link to the agent's changes. @default "See changes" */
+  seeChanges: string;
+  /** The ×'s name and tooltip. @default "Dismiss this notice" */
   dismiss: string;
 }
 
@@ -121,8 +124,8 @@ const DEFAULT_LABELS: RecordBriefLabels = {
   source: (n) => `Source ${n}`,
   undo: "Undo",
   redo: "Redo",
-  viewRun: "View run",
-  dismiss: "Dismiss",
+  seeChanges: "See changes",
+  dismiss: "Dismiss this notice",
 };
 
 /** Props accepted by `RecordBrief`. */
@@ -189,7 +192,7 @@ function StreamedWords({ text }: { text: string }) {
  *   onRegenerate={regenerate}
  *   sources={[{ id: "call", label: "Call with Vikram Rao, 2 Dec" }]}
  *   actions={[{ id: "quote", label: "Draft revised quote", onSelect: draftQuote }]}
- *   changes={{ agent: salesAgent, summary: "Sales agent changed 3 fields", onUndo: undo, runHref: "/agents/runs/42" }}
+ *   changes={{ agent: salesAgent, summary: "Sales agent changed 3 fields", onUndo: undo, changesHref: "/agents/runs/42" }}
  * />
  */
 export function RecordBrief({
@@ -215,6 +218,7 @@ export function RecordBrief({
 
   return (
     <section
+      data-surface=""
       data-slot="record-brief"
       data-state={state}
       aria-labelledby={headingId}
@@ -256,10 +260,11 @@ export function RecordBrief({
           ) : null}
         </p>
       ) : (
+        // The reading measure (L3): 50ch of Geist Serif holds about 64 characters a line.
         <p
           data-slot="record-brief-text"
           className={cn(
-            "min-h-14 font-serif text-lg text-pretty text-foreground @lg/record-brief:min-h-16 @lg/record-brief:text-xl",
+            "min-h-14 max-w-[50ch] font-serif text-lg text-pretty text-foreground @lg/record-brief:min-h-16 @lg/record-brief:text-xl",
             state === "stale" && "text-foreground/75",
           )}
         >
@@ -361,7 +366,7 @@ export function RecordBrief({
   );
 }
 
-/** The agent's change, one quiet line: face, what it did, Undo or Redo, its run, ×. */
+/** The agent's change, one quiet line: face, what it did, Undo or Redo, See changes, ×. */
 function RecordBriefChangeLine({
   changes,
   labels,
@@ -376,7 +381,7 @@ function RecordBriefChangeLine({
     undoneSummary = "Changes undone",
     onUndo,
     onRedo,
-    runHref,
+    changesHref,
     onDismiss,
   } = changes;
   const reverse = undone ? onRedo : onUndo;
@@ -413,29 +418,36 @@ function RecordBriefChangeLine({
               {undone ? labels.redo : labels.undo}
             </Button>
           ) : null}
-          {runHref ? (
+          {changesHref ? (
             <Button
               variant="ghost"
               size="xs"
               nativeButton={false}
-              render={<a href={runHref} />}
-              data-slot="record-brief-run"
+              render={<a href={changesHref} />}
+              data-slot="record-brief-see-changes"
             >
-              {labels.viewRun}
+              {labels.seeChanges}
             </Button>
           ) : null}
         </span>
       </span>
       {onDismiss ? (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={labels.dismiss}
-          data-slot="record-brief-dismiss"
-          onClick={onDismiss}
-        >
-          <X aria-hidden />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={labels.dismiss}
+                data-slot="record-brief-dismiss"
+                onClick={onDismiss}
+              />
+            }
+          >
+            <X aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent>{labels.dismiss}</TooltipContent>
+        </Tooltip>
       ) : null}
     </div>
   );

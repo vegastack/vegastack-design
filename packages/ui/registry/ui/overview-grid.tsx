@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-SPRNcvdmcy6ID7UF48txOEgQ5np371al3L2xUdb5maU=
+// @vegastack overview-grid@0.173.0 sha256-K9I7YmEzvAneJyJfPPNhWNhzTlNBzkOTSK6Lxth5+oQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -7,12 +7,16 @@ import { Lock } from "lucide-react";
 import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { EmptyHeroMark } from "@/components/ui/empty-hero";
 import { IdentityMark, identityMarkOf } from "@/components/ui/identity-mark";
 import { IconGlyph } from "@/components/ui/icon-glyph";
 import { Image } from "@/components/ui/image";
-import { NotificationDot } from "@/components/ui/notification-dot";
-import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import {
+  PERSON_AVATAR_STACK_ITEM,
+  PersonAvatar,
+  type Person,
+} from "@/components/ui/person-avatar";
 import { PreviewCard } from "@/components/ui/preview-card";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -240,31 +244,20 @@ function Band({
           data-slot="living-card-now"
           className="flex min-w-0 items-center gap-1.5 font-pixel text-xs text-muted-foreground"
         >
-          {now ? (
-            <span
-              aria-hidden
-              className="size-1.5 shrink-0 animate-pulse rounded-full bg-presence"
-            />
-          ) : null}
+          {now ? <AgentActivityMark state="working" size="dot" /> : null}
           <span className="truncate">{now ?? "Waiting for its next run"}</span>
         </span>
       </div>
     );
   if (!cover) return null;
-  if (cover.kind === "image")
-    return (
-      <div data-slot="living-card-band" data-kind="image" className="h-20">
-        <Image src={cover.src} alt="" rounded="none" className="size-full" />
-      </div>
-    );
   const mark = identityMarkOf(icon ?? null, hue, kind);
-  return (
+  const generated = (
     <div
       aria-hidden
       data-slot="living-card-band"
       data-kind="generated"
       className={cn(
-        "relative flex h-20 items-center justify-end overflow-hidden bg-linear-to-r to-transparent pe-4",
+        "relative flex h-20 w-full items-center justify-end overflow-hidden bg-linear-to-r to-transparent pe-4",
         mark.hue ? BAND_HUE[mark.hue] : "from-muted text-muted-foreground",
       )}
     >
@@ -274,6 +267,20 @@ function Band({
       />
     </div>
   );
+  if (cover.kind === "image")
+    // An uploaded picture; one that fails to load falls back to the generated band.
+    return (
+      <div data-slot="living-card-band" data-kind="image" className="h-20">
+        <Image
+          src={cover.src}
+          alt=""
+          rounded="none"
+          className="size-full"
+          fallback={generated}
+        />
+      </div>
+    );
+  return generated;
 }
 
 /**
@@ -336,7 +343,10 @@ export function LivingCard({
             {working.slice(0, 3).map((person, index) => (
               <span
                 key={person.id ?? index}
-                className="rounded-full ring-2 ring-surface not-first:-ms-1.5"
+                className={cn(
+                  "rounded-full ring-2 ring-surface not-first:-ms-1.5",
+                  PERSON_AVATAR_STACK_ITEM,
+                )}
               >
                 <PersonAvatar person={person} size="sm" aria-hidden />
               </span>
@@ -371,20 +381,29 @@ export function LivingCard({
       );
   }
 
+  // What needs you, in one form (R7): a count chip in ink, or the one thing as medium text. Never a
+  // coloured dot: colour is the agent's presence, and the unread dot belongs to lists.
   const needsNode =
     needs == null || needs === 0 ? null : (
       <span
         data-slot="living-card-needs"
         className="flex min-w-0 items-start gap-2 text-sm font-medium text-foreground"
       >
-        <span className="flex h-5 shrink-0 items-center">
-          <NotificationDot />
-        </span>
-        <span className="line-clamp-2 min-w-0">
-          {typeof needs === "number"
-            ? `${needs} ${needs === 1 ? "needs" : "need"} you`
-            : needs}
-        </span>
+        {typeof needs === "number" ? (
+          <>
+            <span
+              data-slot="living-card-needs-count"
+              className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-capsule bg-foreground px-1.5 text-xs font-semibold text-background tabular-nums"
+            >
+              {needs}
+            </span>
+            <span className="min-w-0">
+              {needs === 1 ? "needs" : "need"} you
+            </span>
+          </>
+        ) : (
+          <span className="line-clamp-2 min-w-0">{needs}</span>
+        )}
       </span>
     );
 
@@ -480,6 +499,7 @@ export function LivingCardSkeleton({
   return (
     <div
       data-slot="living-card-skeleton"
+      data-surface=""
       aria-hidden
       className={cn(
         "flex flex-col gap-1 rounded-card bg-surface p-2",
@@ -642,6 +662,7 @@ export function OverviewGrid({
     body = (
       <p
         data-slot="overview-grid-no-access"
+        data-surface=""
         className="flex min-w-0 items-start gap-3 rounded-card bg-surface px-4 py-3 text-sm text-muted-foreground"
       >
         <span className="flex h-5 shrink-0 items-center">
@@ -661,6 +682,7 @@ export function OverviewGrid({
     ) : (
       <div
         data-slot="overview-grid-empty"
+        data-surface=""
         className="flex min-w-0 flex-col items-center gap-4 rounded-card bg-surface px-6 py-10 text-center motion-enter-up"
       >
         <EmptyHeroMark mark={MARK_OF[kind]} className="gap-0.5 *:size-1" />

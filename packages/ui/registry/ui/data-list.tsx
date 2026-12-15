@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-aOJC1GdA3DdvWYajIDeFBSJ8pYBFOHfFYMW3dnSHs/Q=
+// @vegastack data-list@0.169.0 sha256-oh1RYdgKDcTq0ArZemHmfLtqXXVoxdx5zoB4JZg5cag=
 
 "use client";
 
@@ -3317,6 +3317,7 @@ export function DataList<T>({
               // The `MediaCard lg` shape — a 16:9 image and two text lines — so nothing jumps
               // when the cards arrive.
               <div
+                data-surface=""
                 key={i}
                 data-slot="data-list-grid-skeleton-card"
                 className="flex min-w-0 flex-col overflow-hidden rounded-card bg-card"

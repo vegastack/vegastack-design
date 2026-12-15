@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 **`AgentActivity`: agents show they're alive** (polish R15). One part says what an agent is doing everywhere it can be active: `thinking` (the bolt's Pulse), `working` (Strike, with the real step as `label`: "Reading 3 files"), `needs-you` (a still ⚠ and "Needs you"), `done` (a muted ✓ that settles once when work turns into done, never on mount), `failed` (a still muted ✗) and `idle` (nothing). Three sizes: `inline` (mark and words), `dot` (a 6px presence dot, words for screen readers) and `face-ring` (the agent's face with a presence ring while it thinks or works). The mark is the `presence` token only (R14); the words stay in ink or muted; reduced motion leaves a still mark with the same words. `AgentActivityMark` is the mark alone. Adopted by `ThreadRow` (its `working` status takes `label` and `thinking`), `RunTimeline`'s header, `AgentPanel`'s working badge, `ChatCard` and `ThreadBlock`'s live summaries, `ThreadRequestCard`'s running result and `MiniThread`'s running step. AI in the flow gains "Where agents show activity".

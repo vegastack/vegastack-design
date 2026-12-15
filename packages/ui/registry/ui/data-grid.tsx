@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.169.0 sha256-pCFf8X/muL4ybAS/iWP70YSuBiANwBZ4mrvZJl+liE8=
+// @vegastack data-grid@0.169.0 sha256-mr8hfX3reAPKs8F1NXZ9DHTr3PBSWNXvO2Nadu3i1ds=
 
 "use client";
 
@@ -2925,6 +2925,7 @@ function GridCards<T>({
       >
         {Array.from({ length: Math.min(loadingRows, 6) }, (_, index) => (
           <div
+            data-surface=""
             key={index}
             aria-hidden="true"
             data-slot="data-grid-card-skeleton"

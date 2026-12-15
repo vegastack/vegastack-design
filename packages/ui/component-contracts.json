@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 908,
-    "components": 305,
+    "totalRegistryItems": 909,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -28,7 +28,7 @@
     "Data display": 85,
     "Content/marketing": 14,
     "Shared internals": 7,
-    "AI/chat": 66,
+    "AI/chat": 67,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -353,7 +353,8 @@
       "side-chat",
       "message-media",
       "record-card",
-      "record-brief"
+      "record-brief",
+      "agent-activity"
     ],
     "Hooks": [
       "use-announcer",
@@ -1481,6 +1482,10 @@
             {
               "name": "data-slot",
               "values": ["activity-feed-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -2519,7 +2524,7 @@
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
-        "@vegastack/text-spinner"
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -8343,7 +8348,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -10323,7 +10328,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner"
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10582,10 +10587,9 @@
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
         "@vegastack/date-time",
-        "@vegastack/members-stack"
+        "@vegastack/members-stack",
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11575,9 +11579,9 @@
         "@vegastack/link-provider",
         "@vegastack/respond",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
         "@vegastack/thread-block",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -17953,6 +17957,10 @@
             },
             {
               "name": "data-strained",
+              "values": [""]
+            },
+            {
+              "name": "data-surface",
               "values": [""]
             },
             {
@@ -27606,6 +27614,10 @@
             {
               "name": "data-slot",
               "values": ["for-you-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -33977,6 +33989,10 @@
                 "markdown-bookmark-text",
                 "markdown-bookmark-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -48351,8 +48367,8 @@
         "@vegastack/button",
         "@vegastack/chat-work-log",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -49848,7 +49864,8 @@
         "packages/ui/registry/ui/mini-doc.tsx",
         "packages/ui/registry/ui/mini-thread.tsx",
         "packages/ui/registry/ui/mini-route.tsx",
-        "packages/ui/registry/ui/mini-faces.tsx"
+        "packages/ui/registry/ui/mini-faces.tsx",
+        "packages/ui/registry/ui/mini-stages.tsx"
       ],
       "publicSymbols": [
         {
@@ -50084,6 +50101,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MiniStages",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MiniStagesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -50106,7 +50141,8 @@
               "doc",
               "thread",
               "route",
-              "faces"
+              "faces",
+              "stages"
             ]
           }
         ],
@@ -50171,7 +50207,8 @@
         "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/status-icon"
+        "@vegastack/status-icon",
+        "@vegastack/agent-activity"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50248,6 +50285,10 @@
             {
               "name": "data-slot",
               "values": ["preview-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -50377,6 +50418,28 @@
                 "mini-faces-caption",
                 "mini-faces-more",
                 "mini-faces-people"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MiniStages": {
+          "attributes": [
+            {
+              "name": "data-current",
+              "values": [""]
+            },
+            {
+              "name": "data-done",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "mini-stages",
+                "mini-stages-current",
+                "mini-stages-segment",
+                "mini-stages-track"
               ]
             }
           ],
@@ -50600,6 +50663,7 @@
       "docsSlug": "/docs/components/overview-grid",
       "previewModule": "overview-grid",
       "registryDependencies": [
+        "@vegastack/agent-activity",
         "@vegastack/agent-face",
         "@vegastack/avatar",
         "@vegastack/button",
@@ -50608,7 +50672,6 @@
         "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
         "@vegastack/image",
-        "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
@@ -50638,6 +50701,7 @@
               "values": [
                 "living-card-foot",
                 "living-card-needs",
+                "living-card-needs-count",
                 "living-card-next",
                 "living-card-quiet",
                 "living-card-title",
@@ -50652,6 +50716,10 @@
             {
               "name": "data-slot",
               "values": ["living-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -50679,6 +50747,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -67705,6 +67777,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -68034,6 +68110,220 @@
                 "more-details-content",
                 "more-details-trigger"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "agent-activity",
+      "registryType": "registry:ui",
+      "title": "Agent Activity",
+      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still mark and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or a presence ring on its face.",
+      "status": "preview",
+      "since": "0.174.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/agent-activity.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AgentActivity",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivitySize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AGENT_ACTIVITY_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "state",
+            "values": [
+              "idle",
+              "thinking",
+              "working",
+              "needs-you",
+              "done",
+              "failed"
+            ]
+          }
+        ],
+        "rationale": "One state vocabulary for agent activity (R15)."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["dot", "inline", "face-ring"]
+          }
+        ],
+        "rationale": "A bare mark, the mark with words, or a presence ring on the agent's face."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "idle",
+            "thinking",
+            "working",
+            "needs-you",
+            "done",
+            "done-settle",
+            "failed"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "mark-hidden",
+            "words-visible",
+            "sr-only-words",
+            "face-ring-img-label"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "thinking",
+            "working",
+            "needs-you",
+            "done",
+            "failed",
+            "face-ring",
+            "reduced-motion-still-mark"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The words truncate inside a min-w-0 inline-flex; the mark keeps a fixed slot sized to the line."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["css-loop", "keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "Strike and Pulse end lit and the loader tokens read 0ms, so reduced motion is a still mark; the done settle is motion-check, collapsed by the global reset."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/agent-activity",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "agent-activity",
+      "dataAttributes": {
+        "AgentActivityMark": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["agent-activity-dot", "agent-activity-mark"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentActivity": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "agent-activity",
+                "agent-activity-ring",
+                "agent-activity-words"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
             }
           ],
           "cssVariables": []

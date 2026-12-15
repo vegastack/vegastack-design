@@ -34,7 +34,7 @@ import { RecordBrief } from "@/components/ui/record-brief";
       undone: run.undone,
       onUndo: run.undo,
       onRedo: run.redo,
-      runHref: run.href,
+      changesHref: run.href,
       onDismiss: run.dismiss,
     }
   }
@@ -79,7 +79,7 @@ again. `none` renders nothing.
 ### An agent's change
 
 `changes` is the one place an agent's edit to the record is reported: the agent's face, what it did,
-Undo (then Redo), a link to its run and ×. No banner, no strip, no tint.
+Undo (then Redo), See changes and × (Dismiss this notice). No banner, no strip, no tint.
 
 <ComponentPreview
   name="recordBriefChanges"

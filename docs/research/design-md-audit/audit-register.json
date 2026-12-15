@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "68c674c04d967b2edbb93f7b3dea3f29225ed90ef43084e6ca31bb3b158bf0b1",
+  "contractSha256": "10231fbaa19958b6af9a704af67b77a28dd79661244bd5daaf4e90847e71d889",
   "expectedCounts": {
-    "totalRegistryItems": 908,
-    "components": 305,
+    "totalRegistryItems": 909,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -2379,7 +2379,8 @@
         "packages/ui/registry/ui/mini-doc.tsx",
         "packages/ui/registry/ui/mini-thread.tsx",
         "packages/ui/registry/ui/mini-route.tsx",
-        "packages/ui/registry/ui/mini-faces.tsx"
+        "packages/ui/registry/ui/mini-faces.tsx",
+        "packages/ui/registry/ui/mini-stages.tsx"
       ],
       "docsSlug": "/docs/components/preview-card",
       "contractStatus": "reconciled"
@@ -3403,6 +3404,17 @@
         "packages/ui/registry/ui/more-details.tsx"
       ],
       "docsSlug": "/docs/components/record-overview",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-activity",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/agent-activity.tsx"
+      ],
+      "docsSlug": "/docs/components/agent-activity",
       "contractStatus": "reconciled"
     },
     {

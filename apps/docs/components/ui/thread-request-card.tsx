@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-p2/3YtvpqWs5aW+NThB2ipNP3g3ythCkrsA422NAn18=
+// @vegastack thread-request-card@0.166.1 sha256-XbmR5SspvHPKUvG8nSqZmf0WcmwMVZPSEt/XsE67UcE=
 
 "use client";
 
@@ -12,7 +12,7 @@ import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
 import { AppLink } from "@/components/ui/link-provider";
 import { RespondStep, type RequestAnswer } from "@/components/ui/respond";
 import { StatusGlyph } from "@/components/ui/status-glyph";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { ThreadBlock } from "@/components/ui/thread-block";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
@@ -140,7 +140,7 @@ function RequestLine({
         >
           {result === "running" ? (
             <>
-              <TextSpinner label="" />
+              <AgentActivityMark state="working" />
               Running
             </>
           ) : result === "done" ? (

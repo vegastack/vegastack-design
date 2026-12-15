@@ -1,8 +1,9 @@
-// @vegastack preview-card@0.173.0 sha256-1a5K4ovCdbbfqg8JRHGPJYi4386DGscrP5FEXsBoJZ4=
+// @vegastack preview-card@0.173.0 sha256-FPskTbESexIk/tlCC64gpV1K/2wE4Q2CEqhjc59Gyc8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
@@ -69,7 +70,7 @@ export interface PreviewCardProps extends Omit<
    */
   accent?: "none" | "serif";
   /**
-   * An agent is at work on this card's thing: a presence dot (`bg-presence`, COL-32) beside the
+   * An agent is at work on this card's thing: a presence mark (`AgentActivityMark size="dot"`, R7) beside the
    * title, with `liveLabel` for a screen reader. Every card keeps one anatomy — preview · title ·
    * one line — so an agent's state goes here or into the preview (`MiniThread`), never a line of
    * its own. @default false
@@ -213,8 +214,9 @@ export function PreviewCard({
                 {live ? (
                   <span
                     data-slot="preview-card-live"
-                    className="size-2 shrink-0 rounded-full bg-presence"
+                    className="inline-flex shrink-0"
                   >
+                    <AgentActivityMark state="working" size="dot" />
                     <span className="sr-only">{liveLabel}</span>
                   </span>
                 ) : null}
@@ -243,8 +245,9 @@ export function PreviewCard({
               {live ? (
                 <span
                   data-slot="preview-card-live"
-                  className="size-2 shrink-0 rounded-full bg-presence"
+                  className="inline-flex shrink-0"
                 >
+                  <AgentActivityMark state="working" size="dot" />
                   <span className="sr-only">{liveLabel}</span>
                 </span>
               ) : null}
@@ -357,6 +360,7 @@ export function PreviewCardSkeleton({
 }: PreviewCardSkeletonProps) {
   return (
     <div
+      data-surface=""
       ref={ref}
       data-slot="preview-card-skeleton"
       data-size={size}
