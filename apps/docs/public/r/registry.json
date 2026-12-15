@@ -479,7 +479,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-9XsxJ4AftGdyni0acazaOGwPFD+rlrsJqBfjf1haqJU="
+        "integrity": "sha256-Sb52URERt9bykckS8c8Kn7mwk/DsnDnV8jF5foX7MbE="
       }
     },
     {
@@ -23129,7 +23129,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/alert-dialog",
+        "@vegastack/confirm-dialog",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
@@ -23162,7 +23162,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-3uozA2+K+2jWiw5tSZ3sZLSz1zTm3S3aupCttTj1rSA="
+        "integrity": "sha256-yWS/BxHJ8TuPrP9UW+cv0yiBXsgEq0mRK8ZvAuSQt5Q="
       }
     },
     {
@@ -27441,7 +27441,7 @@
         "whenToUse": "The ⋯ at the end of a list row, a card or a record's page bar.",
         "whenNotToUse": "A list's ⋯ on the view (ListToolbarMenu), a chat composer's pickers (ChatMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-iUcJZJkmS0qAgfQN7UCUVnQ9emDbv6mTOX4liGd2DLE="
+        "integrity": "sha256-r8V9urLnXQzuaivIW9mkP3Jt0w7b/NBZmBVk30G1ETM="
       }
     },
     {

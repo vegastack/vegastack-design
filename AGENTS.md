@@ -71,7 +71,8 @@ Claude subagent review instead; never skip the review.
   (toasts `z-60`, OVL-15).
 - Type: Tailwind's stock sizes with our global heading tracking ramp; no `tracking-*` except
   `tracking-widest`, no arbitrary text sizes, no uppercase transform (TYP-15, TYP-7). Fonts: Geist.
-- Motion: upstream vocabulary is legal; our motion tokens only for keyed-presence utilities.
+- Motion: every duration and easing reads a motion token (`duration-quick`, `ease-enter`…; MOT-16); no
+  `duration-<n>`, `ease-[…]`, stock easings or `transition-all` (design-lint `polish-raw-motion`).
 - Structure: CVA variants, `cn()` from `@vegastack/design`, `data-*` state, ref-as-prop (React 19), Base UI
   `render`; icons via `lucide-react`, the lucide-animated mirrors, and `Icon`/`BrandIcon`.
 - Layout: `min-w-0` on truncating flex children; touch targets ≥24px.

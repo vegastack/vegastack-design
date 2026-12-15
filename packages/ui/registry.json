@@ -19208,7 +19208,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/alert-dialog",
+        "@vegastack/confirm-dialog",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",

@@ -1,20 +1,11 @@
-// @vegastack share-dialog@0.168.0 sha256-3uozA2+K+2jWiw5tSZ3sZLSz1zTm3S3aupCttTj1rSA=
+// @vegastack share-dialog@0.168.0 sha256-yWS/BxHJ8TuPrP9UW+cv0yiBXsgEq0mRK8ZvAuSQt5Q=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { GlobeIcon, RotateCcwIcon, UserLock, Lock, Users } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -1218,56 +1209,28 @@ export function ShareDialog({
           ) : null}
         </div>
       ) : null}
-      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{labels.resetLinkTitle}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {labels.resetLinkBody}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{labels.cancel}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={publicLinkPending}
-              onClick={() => {
-                // Once per confirmation: the button stays mounted while the dialog closes.
-                if (!confirmReset) return;
-                setConfirmReset(false);
-                void onResetPublicLink?.();
-              }}
-            >
-              {labels.resetLink}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog open={confirmStop} onOpenChange={setConfirmStop}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{labels.stopPublishingTitle}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {labels.stopPublishingBody}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{labels.cancel}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={publicLinkPending}
-              onClick={() => {
-                // Once per confirmation: the button stays mounted while the dialog closes.
-                if (!confirmStop) return;
-                setConfirmStop(false);
-                void onStopPublicLink?.();
-              }}
-            >
-              {labels.stopPublishing}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmReset}
+        onOpenChange={setConfirmReset}
+        verb={labels.resetLink}
+        title={labels.resetLinkTitle}
+        description={labels.resetLinkBody}
+        confirmLabel={labels.resetLink}
+        cancelLabel={labels.cancel}
+        destructive
+        onConfirm={() => onResetPublicLink?.()}
+      />
+      <ConfirmDialog
+        open={confirmStop}
+        onOpenChange={setConfirmStop}
+        verb={labels.stopPublishing}
+        title={labels.stopPublishingTitle}
+        description={labels.stopPublishingBody}
+        confirmLabel={labels.stopPublishing}
+        cancelLabel={labels.cancel}
+        destructive
+        onConfirm={() => onStopPublicLink?.()}
+      />
     </div>
   );
 

@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-9XsxJ4AftGdyni0acazaOGwPFD+rlrsJqBfjf1haqJU=
+// @vegastack comments@0.166.1 sha256-Sb52URERt9bykckS8c8Kn7mwk/DsnDnV8jF5foX7MbE=
 
 "use client";
 
@@ -213,7 +213,7 @@ const AVATAR = "data-[size=sm]:size-5";
 /** The hover actions (resolve, add reaction, ⋯): shown on hover or focus inside the comment, while their
  * popup is open, and always on a coarse pointer, where there is no hover. */
 const HOVER_ACTION =
-  "opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 group-focus-within/comment:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
+  "opacity-0 transition-opacity duration-instant group-hover/comment:opacity-100 group-focus-within/comment:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
 /* ------------------------------------------------------------------------------------------------
  * CommentItem
@@ -2483,7 +2483,7 @@ export function CommentThread({
       className={cn(
         // One card: a hairline border and the light fill; its comments are rows (a descendant
         // rule beats the item's own card classes).
-        "flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-muted/30 text-card-foreground transition-shadow duration-150 data-active:shadow-md",
+        "flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-muted/30 text-card-foreground transition-shadow duration-quick data-active:shadow-md",
         "[&_[data-slot=comment-item]]:overflow-visible [&_[data-slot=comment-item]]:rounded-none [&_[data-slot=comment-item]]:border-x-0 [&_[data-slot=comment-item]]:border-b-0 [&_[data-slot=comment-item]]:bg-transparent [&_[data-slot=comment-item][data-variant=root]]:border-t-0",
         className,
       )}

@@ -50171,7 +50171,6 @@
       "engines": [],
       "docsSlug": "/docs/components/share-dialog",
       "registryDependencies": [
-        "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
@@ -50191,7 +50190,8 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/confirm-dialog"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",

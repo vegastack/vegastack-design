@@ -154,8 +154,10 @@ Zero hardcoded visual values — enforced by `tooling/design-lint.mjs`. Full voc
   and holds the copy tier at zero, so never write `tracking-tight` (it beats the ramp through
   `var(--tw-tracking, …)`), never write an arbitrary `text-[13px]`, and never use `uppercase` —
   sentence case, always. Mono is for code; a label or a sentence is `font-sans`.
-- Motion pairs nothing: `transition-all duration-100 ease-in-out` is upstream's own vocabulary and
-  is legal. Our `duration-fast`/`ease-standard` tokens remain for the `motion-*` utilities.
+- Motion reads tokens only (MOT-16, 2026-12-15): when you copy upstream, its `transition-all
+duration-100 ease-in-out` becomes a MOT-16 hunk on the motion tokens (`duration-instant|quick|
+quick-exit|state|state-exit|layout`, `ease-standard|enter|exit`), transform and opacity only, exits
+  faster than entries. design-lint `polish-raw-motion` flags the rest.
 
 ## 2. Motion mechanism matrix
 

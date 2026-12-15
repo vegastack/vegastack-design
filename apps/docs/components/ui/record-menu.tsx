@@ -1,4 +1,4 @@
-// @vegastack record-menu@0.166.1 sha256-iUcJZJkmS0qAgfQN7UCUVnQ9emDbv6mTOX4liGd2DLE=
+// @vegastack record-menu@0.166.1 sha256-r8V9urLnXQzuaivIW9mkP3Jt0w7b/NBZmBVk30G1ETM=
 
 "use client";
 
@@ -174,6 +174,9 @@ export function RecordMenu({
   className,
 }: RecordMenuProps) {
   const [asking, setAsking] = React.useState<RecordMenuItem | null>(null);
+  // The dialog opens after the menu has closed, so the menu's own focus return lands before it;
+  // when the dialog closes, focus goes back to the ⋯ (or the single button) if the row is still there.
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const actions = clean(items);
   const only = actions.filter(
     (item): item is RecordMenuItem => item !== "separator",
@@ -193,7 +196,12 @@ export function RecordMenu({
     <ConfirmDialog
       open
       onOpenChange={(open) => {
-        if (!open) setAsking(null);
+        if (open) return;
+        setAsking(null);
+        requestAnimationFrame(() => {
+          const trigger = triggerRef.current;
+          if (trigger?.isConnected) trigger.focus();
+        });
       }}
       verb={asking.label}
       name={name}
@@ -218,6 +226,7 @@ export function RecordMenu({
                 size="icon-sm"
                 aria-label={item.label}
                 disabled={item.disabled}
+                ref={triggerRef}
                 data-slot="record-menu"
                 data-single=""
                 render={link}
@@ -248,6 +257,7 @@ export function RecordMenu({
             <Button
               variant="ghost"
               size="icon-sm"
+              ref={triggerRef}
               aria-label={label ?? (name ? `${name} actions` : "More actions")}
               data-slot="record-menu"
               className={triggerClass}
