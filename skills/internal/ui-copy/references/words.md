@@ -52,6 +52,14 @@ in an agent's Activity ("Runs this month").
 | Files (an agent's tab), Analytics                   | Library (for that tab), Insights                                                                              |
 | Reflections; This week's reflections                | Learn automatically, Learned this week                                                                        |
 
+## Records and AI touches (Amendment 5)
+
+| Use                                          | Never                                    |
+| -------------------------------------------- | ---------------------------------------- |
+| People at {record}; Deals with {record}      | Team, People (as a bare section title)   |
+| Suggested (an AI guess not yet kept)         | AI-generated, Auto, Magic, a vendor name |
+| Nothing scheduled · Plan a follow-up (shape) | A heading over "No {things}"             |
+
 ## Work
 
 | Use                                   | Never                                      |

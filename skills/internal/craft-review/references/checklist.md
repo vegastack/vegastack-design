@@ -1,4 +1,4 @@
-# Micro-craft checklist (C1–C27)
+# Micro-craft checklist (C1–C27, R1–R14)
 
 Every crop, every element. These came from defects the operator found that rule-list passes missed:
 icons centred on multi-line rows, meta wrapping under the icon column, an orphan "|" in the page bar,
@@ -30,8 +30,10 @@ stamps, status icons whose fill ignored order. Each finding: element · C-number
 10. **C10** A control does what its label says (Share opens sharing; "Copy link" copies).
 11. **C11** Semantic colour only for meaning: red bad or destructive, green good, neutral for no
     change; direction is not judgement unless the metric has a known good direction.
-12. **C12** One colour per data series meaning; sparklines and charts use the series palette by
-    meaning, not per tile.
+12. **C12** Each metric has its own categorical colour from the chart palette, **stable across the
+    app** (the same metric is the same colour on every tile, chart and page; R8). A metric that
+    changes colour between places, or tiles that are all grey or all one hue, is a defect. Text and
+    controls stay in ink.
 13. **C13** Consistent stamps: "as of" / "updated" shown by one rule for every tile of a kind.
 14. **C14** State indicators encode state correctly (status icon fill by position in its group;
     progress, health, presence).
@@ -60,8 +62,9 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     measurably different, by at least the DS's minimum lightness step (checked by the contrast
     script). A separated surface never relies on a step smaller than that. Where the step can't be
     large enough (dark mode, nested surfaces), the surface gets a shadow or a 1px low-alpha edge,
-    chosen by rule, never ad hoc. **If you cannot see where a surface ends, it fails**, even when
-    the design intends it to be borderless.
+    chosen by rule, never ad hoc. **Tone, edge or border — whichever separates best, chosen** (R1): a
+    grey surface on a white page may carry a border. **If you cannot see where a surface ends, it
+    fails**; "borderless" is never a reason to accept melting surfaces.
 24. **C24 Contrast on every tone.** Text and icons meet contrast on every tone they can sit on
     (canvas, surface, raised, hover, selected), not only on the default background.
 25. **C25 Nesting.** A surface inside a surface shifts one step (never the same tone twice) and the
@@ -83,6 +86,45 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     region is a defect, even when the wording differs ("N waiting" in a preview, a summary and a
     badge). Name the lines that repeat and which one keeps the fact. (C9 covers a caption repeated
     across many items; C22 covers one fact repeated inside one item.)
+
+## Operator rulings R1–R13 (Amendment 5; they override earlier rules)
+
+28. **R1** Separation by tone, edge or border, chosen per surface; never none where surfaces melt.
+29. **R2** The shell layout is fixed (details panel touching the top bar, its background to the frame
+    edge, no border between). A change to the shell's layout is a defect; judge what is inside it.
+30. **R3** Serif appears **only** in Library documents (title and reading view). Serif on AI briefs,
+    summaries, AI lines, greetings, empty states or heroes is a defect: AI text is Geist Sans, body
+    size, normal tone.
+31. **R4** No empty heading: a record section that can be empty (Up next, Deals, People, Recent)
+    shows one quiet line and one starter action, or folds away. A heading over nothing, or over
+    "No X", is a defect.
+32. **R5** Function before minimalism: every action a person needs on a record is **one click away**
+    (Log activity, Contact ▾, New task, Share…), and the details panel shows the handy facts up front
+    (owner, status, types, phones, emails, website, address, domains, tier, tax id, custom fields);
+    "More details" holds only rarely used fields. A needed action hidden in ⋯ or a sub-menu, or a
+    handy fact hidden under More details, is a defect.
+33. **R6** A record's people are small cards (face, name, role, last touch, strength) under "People
+    at {record}".
+34. **R7** Cards in a row share one height; time sits on the title line; content order is fixed per
+    card kind. Space and project cards may carry a cover band.
+35. **R8** Character colour: see C12. Identity marks, illustrations and data use the palette.
+36. **R9** Removing borders never removes a component's defining line: underline tabs keep the
+    full-width baseline and active indicator; segmented tabs keep their track.
+37. **R10** In alerts and toasts, actions and links are ink; only the icon carries the variant
+    colour. Work-log status icons are all neutral (shape differs, not colour); one size and colour
+    for all step text.
+38. **R11** A multi-value field's kind (Work/Mobile, Primary) is a compact dropdown inside the input,
+    never a pill beside it.
+39. **R12** The focused composer glow is a subtle cool blue-violet, never warm amber.
+40. **R13** Where AI makes a small guess (icon and colour from a name, and similar), it shows a quiet
+    "Suggested" state until the person keeps or changes it, with a deterministic fallback.
+
+41. **R14 Presence is a small signal.** Presence is one muted blue-violet, used only for: the 6px
+    working dot, the thin ring or pulse on an agent face, a faint composer focus glow, and the agent
+    alert's icon. It never appears on large fills, card backgrounds, buttons, headings or body text,
+    and never tints sparkle icons; no neon, gradient or shimmer. At most one presence mark per row,
+    and none when nothing is working. Agent text stays ink or muted. Any violation is a defect, and
+    an "AI-slop" look (glowing gradients, tinted sparkles, coloured agent text) fails C20 and C21.
 
 ## Taste gates (Amendment 4; a part must pass both)
 

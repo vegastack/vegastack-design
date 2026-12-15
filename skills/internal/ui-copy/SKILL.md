@@ -52,6 +52,15 @@ its Never list, and a word that slips through twice becomes a guard line (L25).
     appears only where the person picks or sees a model: the model picker, usage and billing, and
     model settings. Errors say what couldn't be done, not which provider failed.
 
+13. **Name whose things they are.** A section of a record's related items says whose they are:
+    "People at {record}", "Deals with {record}". Never a bare "Team" or "People".
+14. **AI guesses say "Suggested".** A value AI chose for the person (an icon, a colour, a category, a
+    field) carries the quiet label "Suggested" until they keep or change it; never "AI-generated",
+    "Auto" or a vendor name.
+15. **Empty sections: one line and a starter.** A record section with no data reads "Nothing {state}
+    · {Starter}" ("Nothing scheduled · Plan a follow-up") — one quiet line and one verb+noun
+    starter, or the section folds away. Never a heading over "No {things}".
+
 ## The templates
 
 | State                  | Shape                                                                                    |

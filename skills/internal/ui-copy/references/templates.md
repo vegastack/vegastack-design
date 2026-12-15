@@ -2,13 +2,16 @@
 
 ## Empty states
 
-- **Tier 1** (a whole view with nothing yet, `EmptyHero`): serif headline "No {things} yet", one
+- **Tier 1** (a whole view with nothing yet, `EmptyHero`): headline "No {things} yet" (Geist Sans; serif is only for Library documents), one
   sentence of what the view is for, one primary "New {thing}", optional one-tap starters.
 - **Tier 2** (a tab, panel or section, L27): one sentence of what will arrive here and why nothing is
   good news, at most one action. "Nothing new since you last looked — updates from your spaces and
   agents land here." Never just "No updates".
 - **Filtered:** "No {things} match" + "Clear filters". Never "No results found".
 - Never a header with nothing under it (L30): if the content cannot load, it is a failure, not empty.
+
+- **Record section** (Up next, Deals, People, Recent): "Nothing {state} · {Starter}", one quiet
+  line plus one starter action, or the section folds away.
 
 ## Failures
 

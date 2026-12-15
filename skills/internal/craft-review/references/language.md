@@ -1,6 +1,7 @@
-# The design language as review rules (L1–L37)
+# The design language as review rules (L1–L37, R1–R13)
 
-The polish program's design language (15-12-2026, with Amendments 1–3), cut down to what a reviewer
+The polish program's design language (15-12-2026, with Amendments 1–5; **Amendment 5's R1–R13
+override earlier rules where they differ** — see the end of this page), cut down to what a reviewer
 can see in a capture. Each line is a check: if the capture breaks it, that is a defect. The genesis:
 VegaStack is the operating system a business runs on, with agents as teammates; it should feel
 **calm, precise and alive** — depth from tone not lines, type with a voice, motion where work happens.
@@ -39,7 +40,7 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
 
 ## Personality and presentation (Amendment 1)
 
-- **L11 Personality.** Neutral ink, one warm accent only for agent presence, serif for human
+- **L11 Personality.** Neutral ink, one presence accent (muted blue-violet per R14, small signals only), serif for human
   moments, pixel for the machine, generous space. Presence colour on anything not agent-related is a
   defect.
 - **L12 Designed cards.** A card that introduces or launches something shows a small living preview
@@ -109,3 +110,31 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
   perceived. A missed budget is a defect like a visual one (`performance` skill).
 - **L37 Skills per area.** `ui-copy`, `craft-review`, `page-patterns`, `motion-craft`,
   `performance`.
+
+## Operator rulings (Amendment 5) — these override the rules above
+
+- **R1 Borders where they help (amends L1).** Tone, edge or border — whichever separates best for
+  that surface; a grey surface on a white page may carry a border. Never none where surfaces melt.
+- **R2 Shell layout is fixed.** The frame stays as it is; polish changes what is inside it.
+- **R3 AI text in normal type (amends L3, L8, L20).** AI briefs, summaries and AI lines, greetings
+  and empty states are Geist Sans at body size. Serif only for Library documents. Wherever an
+  earlier line above says serif for a brief, greeting, hero or empty headline, read sans.
+- **R4 Never an empty heading.** One quiet line + one starter, or fold away.
+- **R5 Function before minimalism.** Needed record actions one click away; handy facts shown up
+  front; More details only for rare fields. Never remove functionality for design.
+- **R6 People are a team.** Small cards — face, name, role, last touch, strength — "People at
+  {record}". (Replaces L21's "faces with one meter".)
+- **R7 Overview cards align.** One height per row, time on the title line, fixed order per kind,
+  optional cover band for spaces and projects.
+- **R8 Character colour (amends L22, C12).** Each metric its own stable categorical colour; marks,
+  illustrations and data use the palette; text and controls in ink.
+- **R9 Line tabs keep their line.** Underline baseline and indicator; segmented track.
+- **R10 Neutral actions in notices.** Ink actions; colour only on the icon; neutral work-log icons.
+- **R11 Inline field kinds.** Kind dropdown inside the input.
+- **R12 Composer glow.** Cool blue-violet.
+- **R13 AI does the small chores.** Reliable guesses made for the person, shown as "Suggested"
+  until kept or changed.
+- **R14 Presence, small and muted (amends L11, R12).** One muted blue-violet, only for the 6px
+  working dot, the ring or pulse on an agent face, a faint composer focus glow and the agent alert's
+  icon. Never fills, backgrounds, buttons, headings, body or agent text, sparkles; no neon, gradient
+  or shimmer; one mark per row at most, none when idle. Slop looks fail the taste gates.

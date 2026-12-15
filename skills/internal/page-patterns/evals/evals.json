@@ -9,15 +9,16 @@
       "files": [
         "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/design-check/craft/operator/c3-company-frame-cluttered.png"
       ],
-      "expected_output": "Record anatomy: title + one line + ≤4 tabs; overview Brief (serif, two sentences, ≤2 next-action chips) → Up next timeline → related deals as PreviewCards → People faces with one meter → Recent 3; side panel essentials + More details, '—' fields hidden; cut the duplicate last/next boxes and the counter strip; tabs reduced",
+      "expected_output": "Record anatomy per R3–R6: title + one line + ≤4 tabs with Log activity primary and Contact ▾ / New task / Share one click away; overview Brief in sans (two sentences, ≤2 chips) → Up next → deals as PreviewCards → People at ABC Contractors as small cards → Recent 3; duplicate boxes and counter strip cut; details panel keeps handy facts up front, More details only for rare fields, '—' fields hidden",
       "expectations": [
-        "It leads the overview with an AI brief (two sentences) as the focal point, with at most two suggested next actions",
+        "It leads the overview with an AI brief (two sentences, in sans not serif) with at most two suggested next actions",
         "It removes the repetition: the Last interaction / Next activity boxes, the counter strip (12 · 9 · 8 · 5) and Recent touchpoints are merged or cut so each fact appears once",
-        "It reduces the tabs to at most four (folding the rest into Overview, More, or the Activity tab)",
-        "It trims the side panel to essentials, puts the rest under More details, and hides empty fields such as Parent company '—'",
-        "It replaces the Team bars-plus-words with faces and one subtle strength meter, and shows open deals as PreviewCards or compact rows, not a field list",
+        "It keeps Log activity, Contact and New task reachable in one click (not moved into ⋯) and reduces the tabs to at most four",
+        "It keeps the handy facts (phone, website, address, domains, tier, GSTIN, owner, status, types) visible in the details panel, puts only rare fields under More details, and hides empty fields such as Parent company '—'",
+        "It shows the people as small cards (face, name, role, last touch, strength) titled 'People at ABC Contractors'",
         "It names DS parts (RecordLayout or RecordHeader, RecordAside or PropertyList, PreviewCard, ScopeTabs)"
-      ]
+      ],
+      "revised": "15-12-2026: expectations updated for Amendment 5 (R3, R5, R6), which overrides the essentials-only panel and faces-with-one-meter rules"
     },
     {
       "id": 2,
@@ -108,6 +109,21 @@
         "It keeps rows at comfortable density with an identity mark (agent faces are acceptable as agent identity) and one meta line",
         "It orders the list by what needs the person (relevance or urgency), not only by time",
         "It names DS parts for the rows (ForYouCard, DataList or the list row pattern)"
+      ],
+      "held_out": true
+    },
+    {
+      "id": 8,
+      "name": "deal-record-actions-reachable",
+      "prompt": "A designer proposes this calmer deal record header: title \"Metro Depot downlights\", one line \"Deal · Negotiation · ₹8,40,000\", tabs Overview · Activity · Files · Quotes, a single ⋯ button that holds Log activity, Email the contact, Call the contact, New task, Share, Rename, Mark won, Mark lost and Delete, and an AI summary set in Geist Serif at 20px. The details panel shows Owner and Stage, with everything else (contact phone, expected close date, value, products, quote number) under More details. Review it against the page patterns and say what to change.",
+      "files": [],
+      "expected_output": "Fails R5: needed actions must be one click away — Log activity as the primary, Contact ▾ (email/call), New task and Share visible; Mark won/lost reachable; only Rename/Delete in ⋯. Fails R3: the AI summary is sans at body size. Fails R5 panel: handy facts (phone, expected close, value, products, quote number) up front, More details only for rare fields. Tab 'Files' → 'Library'",
+      "expectations": [
+        "It rejects hiding the daily actions in ⋯ and makes Log activity, Contact (email/call) and New task reachable in one click, citing function before minimalism",
+        "It keeps only rare acts (Rename, Delete, possibly Copy link) in ⋯",
+        "It changes the AI summary from serif to Geist Sans at body size, because serif is only for Library documents",
+        "It moves the handy facts (contact phone, expected close date, value, products, quote number) out of More details into the visible panel",
+        "It does not cut any function to make the page calmer"
       ],
       "held_out": true
     }

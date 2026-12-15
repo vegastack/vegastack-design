@@ -38,8 +38,8 @@ How to capture (Playwright setup, theme switching, element crops, open states, h
   states, copy, personality, designed cards, density, muscle memory, scroll, records, drawers,
   alerts, forms, honest data).
 - **The micro-craft checklist** (C1–C19 on alignment, structure, honesty, type and shape, data, and
-  the taste gates C20 old-school test and C21 screenshot-worthy in every state, C22 say it once, and
-  C23–C27 surfaces and layers):
+  the taste gates C20 old-school test and C21 screenshot-worthy in every state, C22 say it once,
+  C23–C27 surfaces and layers, and the operator rulings R1–R14, which override earlier rules):
   [references/checklist.md](references/checklist.md). Apply it to every crop, not just every page.
 - **Copy** in any capture follows the `ui-copy` skill; a copy defect is a craft defect.
 
@@ -75,7 +75,8 @@ One row per part, written as you go (append after each part, so a crash loses no
   be judged: layer missing, covered, cropped wrong). A retake is never "good".
 - **surfaces:** its own field on every row: `separation: pass|fail` for C23–C26 (can you see where
   each surface ends and which layer is on top, in this theme?), with the tone pair that fails.
-- **checks:** the L rules and checklist numbers (C1–C27) you applied. Every row that contains a card,
+- **checks:** the L rules, checklist numbers (C1–C27) and rulings (R1–R14) you applied. Where an
+  earlier rule and an R ruling disagree, judge by the R ruling. Every row that contains a card,
   row or region with more than one line of text records `say-once: pass|fail` (C22) beside the taste
   gates, and a fail lists the repeating lines. C20 and C21 are recorded on
   every row as `old-school: pass|fail` and `screenshot-worthy: pass|fail`.

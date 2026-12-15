@@ -1,32 +1,41 @@
 # The patterns in full
 
-## Record page (L19–L22)
+## Record page (L19–L22, R3–R6)
 
 **Header** (`RecordHeader`): title (renamed in place), optional id chip, one line (kind · place or
-the key fact), ≤4 tabs (`ScopeTabs`). Nothing else in the title block: no chips of facts, no count
-strips, no action row of three buttons. One title-row primary only when the record has one main act.
+the key fact), ≤4 tabs (`ScopeTabs`). **The record's needed actions are one click away** (R5): one
+filled primary for the main act (Log activity), and the other actions people use daily (Contact ▾
+via `ContactMenu`, New task, Share) as ghost or outline buttons beside it. ⋯ holds only rare acts
+(Rename, Move, Copy link, Delete). Never remove an action to make the header calmer.
 
 **Overview**, one column in the reading width (`max-w-reading`):
 
-1. **Brief** — the focal point, in serif: two calm sentences generated from the record's activity,
-   "Updated 2h ago", regenerate, sources on hover; streams on first generation, static on revisit.
-   Under it at most two suggested next actions as quiet chips (draft, prepare, schedule, follow up).
-2. **Up next** — the next activity and open work as one short timeline, not two boxes and a list.
+1. **Brief** — the focal point, in **Geist Sans at body size, normal tone** (R3): two calm sentences
+   generated from the record's activity, "Updated 2h ago", regenerate, sources on hover; streams on
+   first generation, static on revisit. Under it at most two suggested next actions as quiet chips.
+2. **Up next** — the next activity and open work as one short timeline.
 3. **Related records** as `PreviewCard`s (deals, projects) with a living preview, not field rows.
-4. **People** — faces with one subtle strength meter; never bars plus words plus a column header.
-5. **Recent** — three items + "See all activity" (the Activity tab holds the rest).
+4. **People at {record}** (R6) — small cards: face, name, role, last touch, strength.
+5. **Recent** — three items + "See all activity".
 
-**Side panel** (`RecordAside`, `PropertyList`): essentials only — owner, status, types and the 3–5
-facts people use daily. Everything else folds under **More details**. Empty fields are hidden, never
-"—". Linked-record sections (Contacts, Projects) are folding sections with a `+` in their header.
+**Empty sections (R4):** any of these that has no data shows one quiet line and one starter
+("Nothing scheduled · Plan a follow-up"), or folds away. Never a heading over nothing.
+
+**Details panel** (`RecordAside`, `PropertyList`): show **as much handy information as fits
+cleanly** (R5). **Always up front when filled:** owner, status, types, phones, emails, website,
+address, domains, tier, tax id, and the custom fields people fill in — plus the facts a person acts
+on for that kind of record (its amounts, key dates, line items and reference numbers). **More details** is only for fields that are rarely read. **When in doubt, a field stays up
+front**: hiding a fact someone needs is a worse failure than a longer panel. Empty fields are hidden,
+never "—". Multi-value fields put the kind (Work/Mobile, Primary) as a compact dropdown inside the
+input (R11). Linked-record sections (Contacts, Projects) are folding sections with a `+` in their
+header.
 
 **One way to say each fact.** A fact appears once on the screen: if the brief says the last
 interaction, no "Last interaction" box repeats it; if the panel shows the owner, the header does not.
 
-Typical failures: a title block with a chip, place, three buttons and a tab bar of six; summary boxes
-("Last interaction", "Next activity") plus a counter strip (12 · 9 · 8 · 5) plus a "Recent" list that
-say the same thing three ways; a Team list with bars and "Very strong" words; a side panel of 15
-fields including "—" values.
+Typical failures: summary boxes plus a counter strip plus a "Recent" list that say the same thing
+three ways; a heading over an empty section; needed actions moved into ⋯ to look minimal; handy facts
+(phone, website) hidden under More details; AI text set in serif.
 
 ## List and overview pages
 
@@ -41,7 +50,12 @@ person; everything else as **compact rows** (`DataList`, comfortable density) wi
 the title as content, one meta line and the ⋯. Never a uniform grid where every card has the same
 fields, the same faces stack and the same button.
 
-**Card grid**: 2–4 columns, 16/24px gaps, surface tone, no borders, hover lifts one tone.
+**Card grid**: 2–4 columns, 16/24px gaps; separation by tone, edge or border, whichever works on
+that page (R1); hover lifts one tone. **Cards in a row share one height; the time sits on the title
+line, never floating at the bottom; content order is fixed per card kind** (R7). Space and project
+cards may carry a cover band generated from the mark's hue and icon (or an uploaded image). A new
+space, project, agent or list gets an AI-suggested icon and colour from its name, shown as
+"Suggested" until kept or changed (R13).
 
 **Inbox and request lists** (For you, approvals, mentions): one row per ask — the identity mark
 (agent face, person, record icon), the **title as the ask itself**, one meta line of new
