@@ -19022,7 +19022,7 @@
         "whenToUse": "Images, videos, recording frames and files an agent made or looked at, drawn in the message from its AI SDK file parts.",
         "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (ChatComposer), a link to a record (RecordCard).",
         "version": "0.173.0",
-        "integrity": "sha256-RrN7cZTqpWALwdZCEcGAZt10+/pOkyccaUX0y2N+c4A="
+        "integrity": "sha256-eKes7K1ZR3WTYVfYA/umnfJj2Pum4uRFgqtTGpEVCsc="
       }
     },
     {
@@ -19055,7 +19055,7 @@
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
         "version": "0.173.0",
-        "integrity": "sha256-Vm5nuluRsIFNHY5rxtJ8JU40XThXSrO/BknYS1KMGW0="
+        "integrity": "sha256-kWNvNuvzEj8ji1TiGRs3krZ6483Q1CinyeDExHa8d90="
       }
     },
     {

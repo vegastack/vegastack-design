@@ -62,7 +62,7 @@ export function recordFiles(): ReactNode {
   );
   const [uploads, setUploads] = React.useState<RecordFileUpload[]>([]);
   return (
-    <Wrapper className="flex-col items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
       <RecordFiles
         files={files}
         uploads={uploads}

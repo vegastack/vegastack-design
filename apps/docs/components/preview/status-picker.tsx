@@ -62,7 +62,7 @@ export function statusPicker(): ReactNode {
 export function statusPickerTriggers(): ReactNode {
   const [value, setValue] = React.useState<string | null>("review");
   return (
-    <Wrapper className="flex-col items-start gap-4">
+    <Wrapper className="flex-col flex-nowrap items-start gap-4">
       <StatusPicker
         variant="outline"
         options={STATUSES}
@@ -132,7 +132,7 @@ export function statusPickerStates(): ReactNode {
 /** StatusChip: plain and on its capsule, at both sizes — never a filled pill. */
 export function statusChip(): ReactNode {
   return (
-    <Wrapper className="flex-col items-start gap-3">
+    <Wrapper className="flex-col flex-nowrap items-start gap-3">
       <div className="flex flex-wrap items-center gap-4">
         {STATUSES.slice(0, 7).map((status) => (
           <StatusChip key={status.id} status={status} />

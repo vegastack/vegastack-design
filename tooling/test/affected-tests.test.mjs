@@ -70,10 +70,14 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       // page-editor-01 composes comments and TextEdit (2026-09-29).
       "page-editor-01",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
       // side-chat reads through MarkdownView and ThreadMessage (DS-7).
       "side-chat",
       // TextEdit's read view is a MarkdownView (2026-09-27).
@@ -107,7 +111,9 @@ describe("affected component closure", () => {
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
+      "packages/ui/registry/ui/message-media.test.tsx",
       "packages/ui/registry/ui/message-parts.test.tsx",
+      "packages/ui/registry/ui/record-files.test.tsx",
       "packages/ui/registry/ui/side-chat.test.tsx",
       "packages/ui/registry/ui/source-list.test.tsx",
       "packages/ui/registry/ui/source-mark.test.tsx",
@@ -154,9 +160,13 @@ describe("affected component closure", () => {
       // mermaid-block's previews draw diagrams in a MarkdownView and a TextEdit (B.2).
       "mermaid-block",
       "message",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' preview reads its answers through a MarkdownView at the reading scale.
       "message-parts",
       "page-editor-01",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
       // resource-pill's and source-list's previews read answers through a MarkdownView (Ph8).
       "resource-pill",
       "side-chat",
@@ -210,9 +220,13 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",
@@ -271,10 +285,14 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",
       "provider",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
       "side-chat",
       "source-list",
       "source-mark",

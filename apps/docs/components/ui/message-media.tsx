@@ -1,4 +1,4 @@
-// @vegastack message-media@0.173.0 sha256-RrN7cZTqpWALwdZCEcGAZt10+/pOkyccaUX0y2N+c4A=
+// @vegastack message-media@0.173.0 sha256-eKes7K1ZR3WTYVfYA/umnfJj2Pum4uRFgqtTGpEVCsc=
 
 "use client";
 
@@ -504,7 +504,10 @@ export function MessageMedia({
   return (
     <div
       data-slot="message-media"
-      className={cn("flex min-w-0 flex-col gap-2 motion-enter-up", className)}
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-2 motion-enter-up",
+        className,
+      )}
       {...props}
     >
       {blocks}

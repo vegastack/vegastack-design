@@ -1,4 +1,4 @@
-// @vegastack record-card@0.173.0 sha256-Vm5nuluRsIFNHY5rxtJ8JU40XThXSrO/BknYS1KMGW0=
+// @vegastack record-card@0.173.0 sha256-kWNvNuvzEj8ji1TiGRs3krZ6483Q1CinyeDExHa8d90=
 
 "use client";
 
@@ -187,7 +187,7 @@ export function RecordCard({
             }
           : undefined,
         className:
-          "min-w-0 truncate text-start font-medium text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline",
+          "min-h-6 min-w-0 truncate text-start leading-6 font-medium text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline",
         children: title,
       },
       {},

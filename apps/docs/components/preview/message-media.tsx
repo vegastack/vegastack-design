@@ -20,7 +20,7 @@ const image = (name: string): MessageMediaItem => ({
 /** One image at its own shape; a click opens the lightbox. */
 export function messageMedia(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
       <MessageMedia items={[image("Hero banner.png")]} />
     </Wrapper>
   );
@@ -29,7 +29,7 @@ export function messageMedia(): ReactNode {
 /** Two, three and five images: side by side, one tall and two stacked, a 2×2 with +N. */
 export function messageMediaGrid(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch gap-6 bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-6 bg-background">
       <MessageMedia items={[image("Option A.png"), image("Option B.png")]} />
       <MessageMedia
         items={[image("Cover.png"), image("Detail.png"), image("Back.png")]}
@@ -47,7 +47,7 @@ export function messageMediaGrid(): ReactNode {
 export function messageMediaFrames(): ReactNode {
   const [at, setAt] = React.useState<number | null>(null);
   return (
-    <Wrapper className="flex-col items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
       <MessageMedia
         items={[
           {
@@ -72,7 +72,7 @@ export function messageMediaFrames(): ReactNode {
 /** A video inline, a file's preview, and a file part still streaming. */
 export function messageMediaKinds(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
       <MessageMedia
         items={[
           {

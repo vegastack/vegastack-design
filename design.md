@@ -23,11 +23,11 @@ generated:
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
       bytes: 68768
-      sha256: "3591adeb671e9c2d7b56c6a90a6fed86d3ab32b8993ad439b2f2d4961586eb96"
+      sha256: "73522abf3801076c4e444893e02acec0ddce635975d4e4f6bb45abbaa43da4c7"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 35518
-      sha256: "c9b21fc9c9fc40216a346864aad2d9c2615a66cbe09546c2b84224f90f328ff3"
+      sha256: "8b99e487ce2adeaa800a960eb98a86d273259beed8565994f18abd3ccc6b149f"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -819,7 +819,7 @@ themes:
     surface:
       type: "color"
       value: "oklch(0.982 0 0)"
-      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
     tag-blue:
       type: "color"
       value: "oklch(0.6 0.16 256)"
@@ -1670,7 +1670,7 @@ themes:
     surface:
       type: "color"
       value: "oklch(0.178 0 0)"
-      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F8F8F8, dark about #141414. `card` takes the same value."
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
     tag-blue:
       type: "color"
       value: "oklch(0.72 0.14 256)"

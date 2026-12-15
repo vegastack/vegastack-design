@@ -8,7 +8,7 @@ import { RecordCard } from "@/components/ui/record-card";
 /** A task an agent created: kind, title, one meta line and its status; the card opens it. */
 export function recordCard(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
       <RecordCard
         kind="Task"
         icon={<CircleCheck />}
@@ -31,7 +31,7 @@ export function recordCard(): ReactNode {
 /** Compact, for a row of several results. */
 export function recordCardCompact(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch gap-1.5 bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-1.5 bg-background">
       <RecordCard
         size="compact"
         kind="Project"
@@ -56,7 +56,7 @@ export function recordCardCompact(): ReactNode {
 /** Loading, and a record that was deleted or that the reader cannot see: never nothing. */
 export function recordCardStates(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
       <RecordCard kind="Task" title="Loading" state="loading" />
       <RecordCard kind="Google Doc" title={null} />
     </Wrapper>
