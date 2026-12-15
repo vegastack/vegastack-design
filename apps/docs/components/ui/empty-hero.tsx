@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.166.1 sha256-NdJA7/NwWiNLrw9L6wizVlkkutwpvhMm3fOSbni7q5A=
+// @vegastack empty-hero@0.166.1 sha256-cqXXtQBrV5pqGNvC++F0BVJUs7pwJGt5ZQW+yvx3JzY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -29,11 +29,11 @@ const MARKS: Record<EmptyHeroMarkName, readonly string[]> = {
     "#.........#",
     "#.........#",
     "#.......#.#",
-    "#......#..#",
-    "#.#...#...#",
-    "#..#.#....#",
+    "#......##.#",
+    "#.#...##..#",
+    "#.##.##...#",
+    "#..###....#",
     "#...#.....#",
-    "#.........#",
     "#.........#",
     ".#########.",
   ],
@@ -45,9 +45,9 @@ const MARKS: Record<EmptyHeroMarkName, readonly string[]> = {
     "#..#.#.#..#",
     "#.........#",
     "#.........#",
-    ".#.#######.",
-    ".##........",
-    ".#.........",
+    ".###.#####.",
+    "...#.#.....",
+    "...##......",
     "...........",
   ],
   pages: [

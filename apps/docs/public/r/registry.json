@@ -27151,7 +27151,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.166.1",
-        "integrity": "sha256-NdJA7/NwWiNLrw9L6wizVlkkutwpvhMm3fOSbni7q5A="
+        "integrity": "sha256-cqXXtQBrV5pqGNvC++F0BVJUs7pwJGt5ZQW+yvx3JzY="
       }
     },
     {
