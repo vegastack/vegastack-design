@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.166.1 sha256-+D4vK2gV8HfSlL9+1WptawxzJs5wpGEZ1TB2LraUqNY=
+// @vegastack quick-actions@0.166.1 sha256-qWexnYflnOlTRr1wXhCCVuT70e4zPl1+o5pcv2glCZA=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { useIsMobile } from "@/components/ui/use-mobile";
 import type { DragReorderMove } from "@/components/ui/use-drag-reorder";
 
@@ -223,7 +223,7 @@ export function QuickActionRow({
 }: QuickActionRowProps) {
   const labels = { ...ROW_LABELS, ...labelsProp };
   const shown = loading ? [] : actions;
-  const nav = useListNav({ count: shown.length + 1 });
+  const nav = useRovingFocus({ orientation: "both", count: shown.length + 1 });
   return (
     <div
       role="group"

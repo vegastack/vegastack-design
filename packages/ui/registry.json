@@ -513,7 +513,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -1524,7 +1524,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/popover",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -13861,7 +13861,7 @@
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -13890,7 +13890,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/sheet",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -17422,7 +17422,7 @@
         "@vegastack/load-more",
         "@vegastack/milestone-list",
         "@vegastack/toggle-group",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -18795,27 +18795,6 @@
       "meta": {
         "whenToUse": "Any click-to-edit surface: an inline field, a grid cell, a rename affordance - anywhere Enter commits, Escape cancels, and blur must not commit twice.",
         "whenNotToUse": "A field that is always in edit mode (Input inside a Field); persistence, async status or optimistic revert, which belong to the component composing this hook.",
-        "version": "0.26.4"
-      }
-    },
-    {
-      "name": "use-list-nav",
-      "type": "registry:hook",
-      "title": "useListNav",
-      "description": "Roving-tabindex keyboard navigation for a list or grid of focusable items — one Tab stop per collection, RTL-aware arrows, Home/End jumps scoped to the collection or the row.",
-      "categories": ["hook"],
-      "dependencies": [],
-      "registryDependencies": ["@vegastack/use-roving-focus"],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/use-list-nav.ts",
-          "type": "registry:hook",
-          "target": "@ui/use-list-nav.ts"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Any hand-rolled collection of focusable items that should read as ONE Tab stop with arrow-key movement — swatch grids, emoji grids, card lists, custom pickers.",
-        "whenNotToUse": "Base UI-owned collections (Select, Combobox, Menu, Tabs) — their primitives already own roving focus; and single controls that need no internal navigation.",
         "version": "0.26.4"
       }
     },
@@ -21534,7 +21513,7 @@
         "@vegastack/picker-search",
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -21888,7 +21867,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/skeleton",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query",
         "@vegastack/link-provider"
       ],
@@ -21924,7 +21903,7 @@
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-mobile",
         "@vegastack/use-drag-reorder"
       ],

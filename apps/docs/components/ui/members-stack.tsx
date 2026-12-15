@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.168.0 sha256-VlJr5nIFMoZtgSkDweBV7mKwCUzbo4qlqQPSoyAorf4=
+// @vegastack members-stack@0.168.0 sha256-ZumRXw8S59rmDub4t0de1equdmS4Mkk/5+b5nJK1Lec=
 
 "use client";
 
@@ -43,7 +43,7 @@ import {
  * - Hover names them (up to ten, then "and N more"); a click opens the one members popover, which
  *   lists everyone and ends in the host's `footer` (Manage access, Manage members).
  *
- * `mode="viewers"` (`RecordViewers`; the older spelling is `variant="viewers"`) is who has seen a
+ * `mode="viewers"` (`RecordViewers`) is who has seen a
  * page or a task, at the same 24px size and place as an access stack, at most three then "+N"; a person viewing now leads, with a thin 1.5px
  * ring in their own hue instead of a dot. Its popover groups them — "Viewing now", then "Viewed"
  * with when each last looked — and ends in the `footer` (Manage access).
@@ -69,12 +69,6 @@ export interface MembersStackPerson extends Person {
   /** `viewers`: when they last looked, shown under "Viewed" as "3h ago". @default undefined */
   viewedAt?: Date | string | number | null;
 }
-
-/**
- * `members` — who has access (24px faces, a green dot for who is here); `viewers` — the page bar's
- * stack of who has seen the record (24px faces, a hue ring for who is viewing now).
- */
-export type MembersStackVariant = "members" | "viewers";
 
 /** A viewer's ring in their own hue (ten tag hues), else the muted ink. Literal for Tailwind. */
 const VIEWER_RING: Record<NonNullable<Person["hue"]>, string> = {
@@ -126,17 +120,11 @@ export interface MembersStackProps {
   /** The stack's accessible name and the popover list's title. @default "Members" (`viewers`: "Viewers") */
   label?: string;
   /**
-   * `members` — who has access; `viewers` — the page bar's viewers stack: 24px faces, a
-   * 1.5px ring in the person's hue for who is viewing now, and a popover grouped "Viewing now" and
-   * "Viewed" (with each `viewedAt`). `audience` and `count` apply to `members` only.
-   * @default "members"
-   */
-  variant?: MembersStackVariant;
-  /**
    * What the stack stands for in the page bar (operator side-panel ruling, 19-11-2026): `access`
    * (who can open it; a project, space, company, deal, table or skill) or `viewers` (who has looked;
-   * a page or a task). Same size and place either way; the tooltip says which. `mode="viewers"` is
-   * `variant="viewers"`.
+   * a page or a task). Same size and place either way; the tooltip says which. `viewers` rings
+   * whoever is viewing now in their hue and groups the popover "Viewing now" and "Viewed" (with
+   * each `viewedAt`); `audience` and `count` apply to `access` only.
    * @default "access"
    */
   mode?: "access" | "viewers";
@@ -214,7 +202,7 @@ function defaultCount(total: number): string {
  * @example
  * <MembersStack people={members} total={23} count />
  * @example
- * <MembersStack variant="viewers" people={viewers} footer={<Button variant="ghost" size="sm">Manage access</Button>} />
+ * <MembersStack mode="viewers" people={viewers} footer={<Button variant="ghost" size="sm">Manage access</Button>} />
  */
 export function MembersStack({
   people = [],
@@ -225,12 +213,11 @@ export function MembersStack({
   label: labelProp,
   count: countProp = false,
   footer,
-  variant = "members",
-  mode,
+  mode = "access",
   groupLabels,
   className,
 }: MembersStackProps) {
-  const viewers = mode ? mode === "viewers" : variant === "viewers";
+  const viewers = mode === "viewers";
   const group = groupProp ?? everyone ?? undefined;
   const audience: MembersStackAudience = viewers
     ? "people"
@@ -356,7 +343,7 @@ export function MembersStack({
             tooltip={`${viewers ? "Viewed by" : "Who has access"}: ${groupText ?? namesLine(ordered, all)}`}
             aria-label={accessible}
             data-audience={audience}
-            data-variant={variant}
+            data-mode={mode}
             className={className}
           />
         }
@@ -531,7 +518,7 @@ function ViewersGroups({
 /** Props for `RecordViewers`: `MembersStack`'s, in viewers mode. */
 export type RecordViewersProps = Omit<
   MembersStackProps,
-  "mode" | "variant" | "audience" | "count"
+  "mode" | "audience" | "count"
 >;
 
 /**

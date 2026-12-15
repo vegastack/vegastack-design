@@ -152,7 +152,7 @@ test("ArrowRight moves the roving tabindex (and focus) to the next emoji", async
   await expect.element(first).toHaveAttribute("tabindex", "-1");
 });
 
-test("RTL flips the horizontal arrow keys across the emoji grid (useListNav correction)", async () => {
+test("RTL flips the horizontal arrow keys across the emoji grid (useRovingFocus correction)", async () => {
   const { userEvent } = await import("vitest/browser");
   document.documentElement.dir = "rtl";
   try {

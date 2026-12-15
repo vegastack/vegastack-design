@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.166.1 sha256-YouIPHZlMymcMelmdUnKhrdWd9K9GjzK8Tia6g+0KLg=
+// @vegastack shortcut-overlay@0.166.1 sha256-/JVD6DiEdHBXHZ3R0DW4W4va6v3eqQqkicyocL2Qa6U=
 
 "use client";
 
@@ -146,7 +146,7 @@ export interface ShortcutOverlayProps {
   /**
    * Predicate consulted before the trigger key opens the overlay — return
    * `false` while another overlay owns the keyboard (the same suppression rule
-   * `useListNav` uses).
+   * `useRovingFocus` uses).
 
    * @default undefined
    */

@@ -278,8 +278,7 @@ panels under the tab row (spread `useTabsSwipe()` onto it), `RecordTabCount` put
   name="RecordPanelItemProps"
 />
 
-`RecordPanelToggle` (and the deprecated `RecordPanelTrigger`) take a `Button`'s props, less the variant and size
-they fix; `RecordPanelList` and `RecordPanelEmpty` take their element's.
+`RecordPanelToggle` takes a `Button`'s props, less the variant and size it fixes; `RecordPanelList` and `RecordPanelEmpty` take their element's.
 
 ## Accessibility
 
@@ -287,7 +286,7 @@ they fix; `RecordPanelList` and `RecordPanelEmpty` take their element's.
   Each section is a `section` named by its title; the title is an `h3` holding the fold button,
   which carries `aria-expanded` and reads the count after the title ("Files 1").
 - ▥ is a button named "Hide details" or "Show details", with `aria-expanded` and, while the panel
-  shows, `aria-controls`; its tooltip names ⌘. too. The phone's Details button opens a modal bottom
+  shows, `aria-controls`; its tooltip names ⌘. too. On a phone ▥ opens a modal bottom
   sheet named "Details", with its own close button.
 - Docked beside the page, the panel stays put on Escape. Floating over the page, it takes focus
   when it opens; Escape or a click on the page closes it, and focus returns to ▥.
