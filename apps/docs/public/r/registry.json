@@ -2004,8 +2004,8 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.169.0",
-        "integrity": "sha256-77Fx6JqTET1YMCavRqP/UASNnxpa8rL63ZTwf8PPJnM="
+        "version": "0.173.0",
+        "integrity": "sha256-BWArrDlv2wJZU6k/B2rNIXPE9GXwwSNE5pEu4xwcWY0="
       }
     },
     {
@@ -2042,8 +2042,8 @@
       "meta": {
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
-        "version": "0.169.0",
-        "integrity": "sha256-3Exq6QdgANNiG7WmZzqEXmy0LL3M/gvsVZzIp/Yh0G4="
+        "version": "0.173.0",
+        "integrity": "sha256-wfF7BhLLqfHowuYD/qH9UDRmnsUW6sNWvPWmvWZaeBI="
       }
     },
     {
@@ -18076,8 +18076,8 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.166.1",
-        "integrity": "sha256-nuHSWGPCUzczsYHiLOGwyO9k0KdINqPQ8UfgW7za5EM="
+        "version": "0.173.0",
+        "integrity": "sha256-6zPGQeLtjIE48MAeuep1BLng2SmRzcfJebmOlcNu2f4="
       }
     },
     {
@@ -19184,8 +19184,8 @@
       "meta": {
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
-        "version": "0.166.1",
-        "integrity": "sha256-a3xno5eeB84cU53FOUvpaIXmWHgjwfyRMqwOfHu7QCk="
+        "version": "0.173.0",
+        "integrity": "sha256-Yz0CL7K7rOAi7E62IYUi0W9VhgnQIrzndi+b/15rI+4="
       }
     },
     {

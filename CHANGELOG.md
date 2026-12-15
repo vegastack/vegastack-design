@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.173.0] — December 15, 2026
+
+<!-- assembled from 1 changeset: 29e14232435b -->
+
+### 🔧 Changed components
+
+- `StatusGroupEditor` matches boards F5 and F6: row tags ("Default on create", "Reserved", the host's `note`), Defaults beside the groups from 48rem (under them when narrower) with each status's glyph in the pickers, and on stages the group glyph plus an outlined colour swatch. `OptionListEditor` gains `note` on an option and `colourAt="end"`. `InboxRow` gains `at`, when the item arrived, shown where no due time is. `SettingsRow` keeps a switch row side by side at every width.
+  [`a6869d7`](https://github.com/VegaStack/vegastack-design/commit/a6869d7)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.172.1 → 0.173.0.
+
 ## [0.172.1] — December 14, 2026
 
 <!-- assembled from 1 changeset: 282fae609234 -->

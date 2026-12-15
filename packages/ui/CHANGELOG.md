@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.173.0
+
+### Minor Changes
+
+- [#1190](https://github.com/vegastack/vegastack-design/pull/1190) [`a6869d7`](https://github.com/vegastack/vegastack-design/commit/a6869d79c76dbcf58b032b2fcdbaf697b6eb2a21) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `StatusGroupEditor` matches boards F5 and F6: row tags ("Default on create", "Reserved", the host's `note`), Defaults beside the groups from 48rem (under them when narrower) with each status's glyph in the pickers, and on stages the group glyph plus an outlined colour swatch. `OptionListEditor` gains `note` on an option and `colourAt="end"`. `InboxRow` gains `at`, when the item arrived, shown where no due time is. `SettingsRow` keeps a switch row side by side at every width.
+
 ## 0.172.1
 
 ### Patch Changes
