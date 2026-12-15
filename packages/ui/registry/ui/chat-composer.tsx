@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-w9gCyitrrIB9MDwMnGZZ9r2/cSUsmO3jUmMMcePI9P0=
+// @vegastack chat-composer@0.166.1 sha256-Q3axaQ+5VI1Q6I6CAJ47f4A1yilfchL6GlzF3P/I3A8=
 
 "use client";
 
@@ -931,7 +931,16 @@ export function ChatComposerNotice({
       <span className="inline-flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-3.5">
         {icon ?? NOTICE_LEAD[tone]}
       </span>
-      <span className="min-w-0 flex-1 leading-5">{children}</span>
+      <span
+        // MOT-19: a progress notice ("Reconnecting", "Sending") is live words: the sweep runs
+        // while it shows and the notice leaves when the state ends.
+        className={cn(
+          "min-w-0 flex-1 leading-5",
+          tone === "progress" && "shimmer-live",
+        )}
+      >
+        {children}
+      </span>
       {action || onDismiss ? (
         <span className="inline-flex shrink-0 items-center gap-1">
           {action}

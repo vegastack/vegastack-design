@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 70200
-      sha256: "7eede196ad9fea6392d60e7b2a0138f423403e2c7b6d842211a95949789a1027"
+      bytes: 71153
+      sha256: "43d49319effd1ef342cdd4323455584232ea99f61ef486be24cf81a0beceadfc"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 35388
-      sha256: "13fecf7d1562363989c5e03e0453cd9b0767967d8192aebf4442cce8492d16c5"
+      bytes: 35701
+      sha256: "911a1522483b53309d4010f5e549a89e62ecd6d92f3bf19f1d4caaa164c0d144"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -742,6 +742,10 @@ themes:
       type: "dimension"
       value: "3rem"
       description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 48px: one row height for the top bar, the column title row, the panel head and the desktop title row (L9, L10)."
+    shimmer-highlight:
+      type: "color"
+      value: "oklch(0.38 0 0)"
+      description: "MOT-19 (ours, operator 16-12-2026): the brightest point of the live-words sweep (`shimmer-live`) that passes over muted ink while an agent thinks or works. A step from `muted-foreground` toward the body ink, so the words stay AA at every point of the sweep on every tone (light `muted-foreground` sits at the AA floor on `muted`, so a lighter band would fail there). Never periwinkle."
     sidebar:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -766,6 +770,10 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.205 0 0)"
+    skeleton-highlight:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.025)"
+      description: "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
     state-focus:
       type: "color"
       value: "oklch(0.55 0.19 256 / 0.13)"
@@ -1592,6 +1600,9 @@ themes:
       type: "dimension"
       value: "3rem"
       description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 48px: one row height for the top bar, the column title row, the panel head and the desktop title row (L9, L10)."
+    shimmer-highlight:
+      type: "color"
+      value: "oklch(0.88 0 0)"
     sidebar:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1617,6 +1628,9 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.922 0 0)"
+    skeleton-highlight:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.11)"
     state-focus:
       type: "color"
       value: "oklch(0.72 0.15 256 / 0.18)"
@@ -2635,7 +2649,12 @@ and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
-message lifts with `motion-send`; route changes use React's `<ViewTransition>` with Link
+message lifts with `motion-send`; the words of a live agent state (the live line's "Thinking" and step verbs, a
+thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
+`shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state
+ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-sweep`, a
+barely-there band in viewport space so a page's skeletons sweep together — both paint-only `background-position`,
+still under reduced motion (MOT-19, operator 16-12-2026); route changes use React's `<ViewTransition>` with Link
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
 properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —

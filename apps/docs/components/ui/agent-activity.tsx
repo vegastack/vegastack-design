@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.166.1 sha256-3e/O+UdG0IFW0rpAPDCUJ4B7xxUna1seeECSX9wv/xQ=
+// @vegastack agent-activity@0.166.1 sha256-r8qlVfSnrk87rYUkqO+epTfPvQC/oK8LDfOHwkxLI88=
 
 "use client";
 
@@ -305,7 +305,10 @@ export function AgentActivity({
           state === "needs-you" && "font-medium text-foreground",
         )}
       >
-        {words}
+        {/* MOT-19: while it thinks or works the words carry the live sweep (its own span, so the
+            step's fade-in and the sweep never share one animation); any other state is plain ink
+            the moment it arrives. */}
+        {live ? <span className="shimmer-live">{words}</span> : words}
       </span>
     </span>
   );

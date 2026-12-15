@@ -57,6 +57,10 @@ It is a still ✋ in the body ink, its emphasis in the words' weight (COL-25, am
 the agent's face draws the same turn in ink. Done and failed are neutral (R10). The words are
 Geist Sans everywhere; Geist Pixel is only for a chat turn's live step line.
 
+While it thinks or works the inline words carry the live sweep (`shimmer-live`, MOT-19): a soft band
+of slightly stronger ink through the muted words every 2.1s, AA at every point. Any other state's
+words are plain the moment it arrives. See [Shimmer](/docs/utilities/shimmer).
+
 <ComponentPreview
   name="agentActivityStates"
   file="components/preview/agent-activity.tsx"
@@ -242,7 +246,8 @@ own layout (a badge, a gutter):
 - It is not a live region: a list of rows would talk over itself. The host announces the change that
   matters once (a chat turn's live line already does).
 - Under reduced motion every mark is still — Strike and Pulse end on the full bolt and the loader
-  tokens read 0ms; the done settle collapses — and the words stay the same.
+  tokens read 0ms; the done settle collapses — and the words stay the same, in plain muted ink
+  with no sweep.
 - Colour is never the only cue: each state has its own words and, except thinking and working, its
   own glyph shape.
 

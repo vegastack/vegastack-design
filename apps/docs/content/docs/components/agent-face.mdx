@@ -75,10 +75,9 @@ you; blue: something new for you; red: it is stuck; grey: it isn't running), and
 can't act. On a Pebble from 40px each state has a cue on the head's shoulder, made of the face's own material
 and moving with its head: a thought cloud while it thinks, a turning gear while it works, a speech
 bubble while it writes, ink ticks when it needs you, sparkles when it replied, a red alert when it
-failed, z's when it is scheduled and a pause sign when it is paused. Every face, Pebble and Mini,
-marks a working or thinking agent with one 6px presence dot at its bottom corner, and only then:
-an agent never wears a person's green online dot. A state change blinks,
-squashes once and springs the new cue.
+failed, z's when it is scheduled and a pause sign when it is paused. The Mini carries no badge: a
+working or thinking agent's one presence dot is `AgentActivity`'s (`size="face"`), and needs you,
+done and failed carry no mark. A state change blinks, squashes once and springs the new cue.
 
 | State     | Eyes and mouth                                         | Body                               | Cue           |
 | --------- | ------------------------------------------------------ | ---------------------------------- | ------------- |
@@ -103,8 +102,8 @@ A face has no container: it is the avatar. The Pebble is framed so its body fill
 its box as a person's circle does at the same size step, and its shadow, a ring's ends and a cue
 may reach past the box. Below 40px the face is the Mini: the same character in its own silhouette,
 with flatter light and its eyes and mouth drawn bolder and centred, so it still reads at 16px. The
-Mini has no cue (there is no room for one): its eyes show the state, and a presence dot marks it
-while it works or thinks. Needs you, done and failed carry no dot; the row says them in words.
+Mini has no cue (there is no room for one): its eyes show the state. `AgentActivity` adds the presence
+dot while it works or thinks; needs you, done and failed carry no dot, and the row says them in words.
 
 <ComponentPreview
   name="agentFaceSizes"

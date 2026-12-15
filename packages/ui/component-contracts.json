@@ -310,7 +310,6 @@
       "composer-chip",
       "plan-card",
       "context-ring",
-      "agent-activity",
       "text-spinner",
       "agent-face",
       "status-glyph",
@@ -353,7 +352,8 @@
       "side-chat",
       "message-media",
       "record-card",
-      "record-brief"
+      "record-brief",
+      "agent-activity"
     ],
     "Hooks": [
       "use-announcer",
@@ -57735,228 +57735,6 @@
       }
     },
     {
-      "name": "agent-activity",
-      "registryType": "registry:ui",
-      "title": "Agent Activity",
-      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
-      "status": "preview",
-      "since": "0.174.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/agent-activity.tsx"],
-      "publicSymbols": [
-        {
-          "name": "AgentActivity",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentActivityMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentActivityProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentActivityMarkProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentActivityState",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentActivitySize",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AGENT_ACTIVITY_LABELS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "useAgentActivityTitle",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/agent-activity.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "state",
-            "values": [
-              "idle",
-              "thinking",
-              "working",
-              "needs-you",
-              "done",
-              "failed"
-            ]
-          }
-        ],
-        "rationale": "One state vocabulary for agent activity (R15)."
-      },
-      "sizes": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "size",
-            "values": ["dot", "inline", "face"]
-          }
-        ],
-        "rationale": "A bare mark, the mark with words, or the agent's face, breathing with a presence dot."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "idle",
-            "thinking",
-            "working",
-            "needs-you",
-            "done",
-            "done-settle",
-            "failed",
-            "arrived",
-            "step-change"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": [
-            "mark-hidden",
-            "words-visible",
-            "sr-only-words",
-            "face-img-label"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": [
-            "thinking",
-            "working",
-            "needs-you",
-            "done",
-            "failed",
-            "face",
-            "reduced-motion-still-mark"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "The words truncate inside a min-w-0 inline-flex; the mark keeps a fixed slot sized to the line."
-      },
-      "motion": {
-        "status": "covered",
-        "mechanisms": ["css-loop", "keyed-presence"],
-        "reducedMotion": {
-          "status": "covered",
-          "rationale": "Strike and Pulse end lit and the loader tokens read 0ms, so reduced motion is a still mark; the done settle is motion-check, collapsed by the global reset."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/agent-activity",
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/agent-face-anchor"
-      ],
-      "npmDependencies": [
-        "@vegastack/design-tokens@^0.41.0",
-        "@vegastack/design@^0.41.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "agent-activity",
-      "dataAttributes": {
-        "AgentActivityMark": {
-          "attributes": [
-            {
-              "name": "data-size",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["agent-activity-dot", "agent-activity-mark"]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentActivity": {
-          "attributes": [
-            {
-              "name": "data-size",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["agent-activity", "agent-activity-words"]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "text-spinner",
       "registryType": "registry:ui",
       "title": "Text Spinner",
@@ -67950,6 +67728,228 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "agent-activity",
+      "registryType": "registry:ui",
+      "title": "Agent Activity",
+      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
+      "status": "preview",
+      "since": "0.174.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/agent-activity.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AgentActivity",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivityState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AgentActivitySize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AGENT_ACTIVITY_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useAgentActivityTitle",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/agent-activity.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "state",
+            "values": [
+              "idle",
+              "thinking",
+              "working",
+              "needs-you",
+              "done",
+              "failed"
+            ]
+          }
+        ],
+        "rationale": "One state vocabulary for agent activity (R15)."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["dot", "inline", "face"]
+          }
+        ],
+        "rationale": "A bare mark, the mark with words, or the agent's face, breathing with a presence dot."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "idle",
+            "thinking",
+            "working",
+            "needs-you",
+            "done",
+            "done-settle",
+            "failed",
+            "arrived",
+            "step-change"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "mark-hidden",
+            "words-visible",
+            "sr-only-words",
+            "face-img-label"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "thinking",
+            "working",
+            "needs-you",
+            "done",
+            "failed",
+            "face",
+            "reduced-motion-still-mark"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-activity.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The words truncate inside a min-w-0 inline-flex; the mark keeps a fixed slot sized to the line."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["css-loop", "keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "Strike and Pulse end lit and the loader tokens read 0ms, so reduced motion is a still mark; the done settle is motion-check, collapsed by the global reset."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/agent-activity",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/status-glyph",
+        "@vegastack/text-spinner",
+        "@vegastack/agent-face-anchor"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.41.0",
+        "@vegastack/design@^0.41.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "agent-activity",
+      "dataAttributes": {
+        "AgentActivityMark": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["agent-activity-dot", "agent-activity-mark"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "AgentActivity": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["agent-activity", "agent-activity-words"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     }
   ],
   "animatedIcons": {
@@ -74953,116 +74953,6 @@
       "dataAttributes": {}
     },
     {
-      "name": "agent-face-anchor",
-      "registryType": "registry:lib",
-      "title": "Agent Face Anchor",
-      "summary": "Where each agent face preset carries its presence dot, generated by tooling/agent-face-spec.mjs from the preset's own silhouette, plus the name hash that picks a face.",
-      "family": "lib",
-      "wave": "Libs",
-      "sourceFiles": ["packages/ui/registry/lib/agent-face-anchor.ts"],
-      "publicSymbols": [
-        {
-          "name": "FACE_DOT_ANCHORS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "FACE_PICK_PRESETS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "FACE_PICK_PALETTES",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "faceNameHash",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "faceDotAnchor",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "A data/recipe module renders nothing and has no variant surface."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "A data/recipe module renders nothing and has no size scale."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism observed."
-        }
-      },
-      "engines": [],
-      "registryDependencies": [],
-      "docsSlug": "/docs/guides/components",
-      "states": {
-        "behavior": {
-          "status": "not-applicable",
-          "values": ["not-applicable"],
-          "evidence": "Generated frozen data plus one lookup; no state machine."
-        },
-        "accessibility": {
-          "status": "not-applicable",
-          "values": ["not-applicable"],
-          "evidence": "No DOM — AgentFace owns every ARIA contract."
-        },
-        "visual": {
-          "status": "not-applicable",
-          "values": ["not-applicable"],
-          "evidence": "No DOM and no classes."
-        }
-      },
-      "responsive": {
-        "status": "not-applicable",
-        "risks": [],
-        "rationale": "No DOM of its own; consumers own layout."
-      },
-      "npmDependencies": [],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "shared-guide-only",
-        "navigation": "exempt",
-        "preview": "exempt",
-        "vrt": "exempt"
-      },
-      "since": "0.137.0",
-      "dataAttributes": {}
-    },
-    {
       "name": "code-highlight",
       "registryType": "registry:lib",
       "title": "Code Highlight",
@@ -81921,6 +81811,116 @@
         "preview": "exempt",
         "vrt": "exempt"
       }
+    },
+    {
+      "name": "agent-face-anchor",
+      "registryType": "registry:lib",
+      "title": "Agent Face Anchor",
+      "summary": "Where each agent face preset carries its presence dot, generated by tooling/agent-face-spec.mjs from the preset's own silhouette, plus the name hash that picks a face.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/agent-face-anchor.ts"],
+      "publicSymbols": [
+        {
+          "name": "FACE_DOT_ANCHORS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FACE_PICK_PRESETS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FACE_PICK_PALETTES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "faceNameHash",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "faceDotAnchor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Generated frozen data plus one lookup; no state machine."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM — AgentFace owns every ARIA contract."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM and no classes."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "since": "0.137.0",
+      "dataAttributes": {}
     }
   ],
   "chartBlocks": {
