@@ -1,4 +1,4 @@
-// @vegastack identity-mark@0.174.0 sha256-/rlUKAkscAQL+W39nY0rjw2T6Fzk9lc57NiRY1DQbUo=
+// @vegastack identity-mark@0.174.0 sha256-uQ3eE5/Nc8W8uuT525BtFqKgMXJ+st6ejZaiCDswkcU=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";
@@ -437,7 +437,8 @@ export function IdentityMark({
       {...props}
       hue={personal ? null : mark.hue}
       step={size}
-      icon={<Glyph aria-hidden />}
+      // `data-icon-tone` keeps a host (a ghost button) from recolouring the hue's ink.
+      icon={<Glyph aria-hidden data-icon-tone="" />}
     />
   );
 }

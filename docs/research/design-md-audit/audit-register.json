@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7e4b839e219b27659a48ab1be41079094ada60331f4909127b275ace84b2d335",
+  "contractSha256": "3ea690e547cbac6d983372e6e8b8923ea7bfa74e23e39d800ba158bb92ec3686",
   "expectedCounts": {
     "totalRegistryItems": 905,
     "components": 302,
@@ -1448,14 +1448,14 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "icon-picker",
+      "name": "identity-mark-picker",
       "inventoryClass": "component",
       "wave": "Overlays",
       "family": "overlay",
       "sourceFiles": [
-        "packages/ui/registry/ui/icon-picker.tsx"
+        "packages/ui/registry/ui/identity-mark-picker.tsx"
       ],
-      "docsSlug": "/docs/components/icon-picker",
+      "docsSlug": "/docs/components/identity-mark-picker",
       "contractStatus": "reconciled"
     },
     {

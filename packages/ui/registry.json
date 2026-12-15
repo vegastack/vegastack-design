@@ -21591,10 +21591,10 @@
       }
     },
     {
-      "name": "icon-picker",
+      "name": "identity-mark-picker",
       "type": "registry:ui",
-      "title": "Icon Picker",
-      "description": "Modes offered by the generic identity picker.",
+      "title": "Identity Mark Picker",
+      "description": "Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.",
       "categories": ["form"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -21605,26 +21605,25 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/color-picker",
-        "@vegastack/emoji-picker",
         "@vegastack/icon-data",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/picker-panel",
         "@vegastack/picker-preferences",
         "@vegastack/popover",
-        "@vegastack/tabs",
         "@vegastack/tooltip"
       ],
       "files": [
         {
-          "path": "packages/ui/registry/ui/icon-picker.tsx",
+          "path": "packages/ui/registry/ui/identity-mark-picker.tsx",
           "type": "registry:ui",
-          "target": "@ui/icon-picker.tsx"
+          "target": "@ui/identity-mark-picker.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Reusable identity glyphs and picker content.",
-        "whenNotToUse": "Entity data or permission rules.",
-        "version": "0.166.1"
+        "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
+        "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
+        "version": "0.174.0"
       }
     },
     {

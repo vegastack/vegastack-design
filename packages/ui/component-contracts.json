@@ -155,7 +155,7 @@
       "emoji-picker",
       "file-viewer",
       "hover-card",
-      "icon-picker",
+      "identity-mark-picker",
       "info-hint",
       "peek",
       "permission-menu",
@@ -29767,12 +29767,6 @@
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "invariants": [
-        "Picking emits the canonical icon value; swatch arrows commit the right hue (null for No colour)",
-        "An explicit No colour beats a remembered hue and opening emits no change",
-        "Inside an InputGroup the search keeps focus and typing never reaches the field input"
-      ],
-      "testFiles": ["packages/ui/registry/ui/icon-picker.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -29800,7 +29794,13 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "testFiles": ["packages/ui/registry/ui/identity-mark-picker.test.tsx"],
+      "invariants": [
+        "Picking emits a canonical icon value, never an emoji; swatch arrows commit the right hue (null for No colour)",
+        "An explicit No colour beats a remembered hue and opening emits no change",
+        "Inside an InputGroup the search keeps focus and typing never reaches the field input"
+      ]
     },
     {
       "name": "identity-mark",
@@ -29953,6 +29953,10 @@
         "IdentityMark": {
           "attributes": [
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-kind",
               "values": []
             },
@@ -29966,42 +29970,33 @@
       }
     },
     {
-      "name": "icon-picker",
+      "name": "identity-mark-picker",
       "registryType": "registry:ui",
-      "title": "Icon Picker",
-      "summary": "Modes offered by the generic identity picker.",
+      "title": "Identity Mark Picker",
+      "summary": "Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.",
       "status": "stable",
       "since": "0.23.127",
       "family": "overlay",
       "wave": "Overlays",
-      "sourceFiles": ["packages/ui/registry/ui/icon-picker.tsx"],
+      "sourceFiles": ["packages/ui/registry/ui/identity-mark-picker.tsx"],
       "publicSymbols": [
         {
-          "name": "IconPickerMode",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/icon-picker.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Data, type or internal presentation export."
-          }
-        },
-        {
-          "name": "IconPickerProps",
+          "name": "IdentityMarkPickerProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/icon-picker.tsx",
+          "source": "packages/ui/registry/ui/identity-mark-picker.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Data, type or internal presentation export."
           }
         },
         {
-          "name": "IconPicker",
+          "name": "IdentityMarkPicker",
           "kind": "component",
-          "source": "packages/ui/registry/ui/icon-picker.tsx",
+          "source": "packages/ui/registry/ui/identity-mark-picker.tsx",
           "ref": {
-            "status": "observed",
-            "target": "PopoverTrigger",
-            "rationale": "Props forward the ref to the rendered root."
+            "status": "forwarded",
+            "target": "button",
+            "rationale": "The ref reaches the popover trigger."
           }
         }
       ],
@@ -30055,18 +30050,17 @@
         }
       },
       "engines": [],
-      "docsSlug": "/docs/components/icon-picker",
+      "docsSlug": "/docs/components/identity-mark-picker",
       "registryDependencies": [
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/color-picker",
-        "@vegastack/emoji-picker",
         "@vegastack/icon-data",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/picker-panel",
         "@vegastack/picker-preferences",
         "@vegastack/popover",
-        "@vegastack/tabs",
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
@@ -30075,11 +30069,11 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "invariants": [
-        "Picking emits the canonical icon value; swatch arrows commit the right hue (null for No colour)",
+        "Picking emits a canonical icon value, never an emoji; swatch arrows commit the right hue (null for No colour)",
         "An explicit No colour beats a remembered hue and opening emits no change",
         "Inside an InputGroup the search keeps focus and typing never reaches the field input"
       ],
-      "testFiles": ["packages/ui/registry/ui/icon-picker.test.tsx"],
+      "testFiles": ["packages/ui/registry/ui/identity-mark-picker.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -30088,9 +30082,9 @@
         "preview": "required",
         "vrt": "required"
       },
-      "previewModule": "icon-picker",
+      "previewModule": "identity-mark-picker",
       "dataAttributes": {
-        "IconPicker": {
+        "IdentityMarkPicker": {
           "attributes": [
             {
               "name": "data-checked",
@@ -30103,11 +30097,11 @@
             {
               "name": "data-slot",
               "values": [
-                "icon-picker",
-                "icon-picker-colours",
-                "icon-picker-footer",
-                "icon-picker-swatch",
-                "icon-picker-tabs"
+                "identity-mark-picker",
+                "identity-mark-picker-colours",
+                "identity-mark-picker-footer",
+                "identity-mark-picker-preview",
+                "identity-mark-picker-swatch"
               ]
             }
           ],
@@ -41374,6 +41368,10 @@
         "PersonAvatar": {
           "attributes": [
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-kind",
               "values": ["agent", "project", "team", "workspace"]
             },
@@ -41981,11 +41979,11 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "invariants": [
-        "Picking emits the canonical icon value; swatch arrows commit the right hue (null for No colour)",
+        "Picking emits a canonical icon value, never an emoji; swatch arrows commit the right hue (null for No colour)",
         "An explicit No colour beats a remembered hue and opening emits no change",
         "Inside an InputGroup the search keeps focus and typing never reaches the field input"
       ],
-      "testFiles": ["packages/ui/registry/ui/icon-picker.test.tsx"],
+      "testFiles": ["packages/ui/registry/ui/identity-mark-picker.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",

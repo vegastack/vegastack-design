@@ -1,0 +1,105 @@
+---
+title: Identity Mark Picker
+description: Choose a space's, project's or team's mark — an icon from our set and a tag hue, with a live preview. Never emoji.
+audience: public
+registry: identity-mark-picker
+status: stable
+since: 0.23.127
+a11y: non-modal popover; roving grid; hue radio group
+preview: identityMarkPicker
+---
+
+## Install
+
+<InstallSteps name="identity-mark-picker" />
+
+## Usage
+
+```tsx
+import { IdentityMarkPicker } from "@/components/ui/identity-mark-picker";
+
+<IdentityMarkPicker
+  kind="space"
+  name={space.name}
+  value={icon}
+  onValueChange={setIcon}
+  hue={hue}
+  onHueChange={setHue}
+/>;
+```
+
+The one way to choose an identity (L33): an icon from the identity catalogue — the same set
+`IdentityMark` draws — and a hue from the tag hues. The header previews the resulting mark at the
+sizes it shows at: a header (40px), a list row (24px) and a chip or nav row (16px), beside the
+item's `name`. Picking always emits `{ kind: "icon", name }`; there is no emoji mode, because emoji
+are not identity marks. `EmojiPicker` stays for emoji as content (reactions, text).
+
+<ComponentPreview
+  name="identityMarkPicker"
+  file="components/preview/identity-mark-picker.tsx"
+/>
+
+## Examples
+
+### A stored emoji
+
+A space saved before identity marks may still hold an emoji. The picker shows it as its mapped icon
+and hue (`markFromLegacyEmoji`), selected in the grid, and the next pick replaces it with an icon.
+
+<ComponentPreview
+  name="identityMarkPickerLegacy"
+  file="components/preview/identity-mark-picker.tsx"
+/>
+
+### Projects and teams
+
+`kind` sets what the mark shows with nothing chosen: layers for a space, a flag for a project,
+people for a team. A project or team gains the same picker when it gains a mark.
+
+<ComponentPreview
+  name="identityMarkPickerProject"
+  file="components/preview/identity-mark-picker.tsx"
+/>
+
+### Search, recents and hue
+
+Search matches names and keywords ("money", "client", "goal"), ranked; Enter picks the first
+result. Typing while a cell has focus goes straight to the search. Recents take at most two rows,
+kept per `preferenceKey` (give it an account- or workspace-scoped namespace). The footer's swatches
+set the hue in one row — the first, No colour, is the muted tile — with Remove on the right when
+`onRemove` is passed. An explicit `hue`, `null` included, beats the remembered one, and opening
+never commits a preference. Clicks inside the popup never reach the trigger's ancestors, so it can
+sit in an `InputGroupAddon` beside the name field. Use `closeOnSelect={false}` while editing.
+
+### For the web app (Phase B)
+
+Space settings and the New space dialog switch from `IconPicker` to `IdentityMarkPicker`
+(`kind="space"`), and `Space.icon` passes the stored `IconValue` to `SpaceChip` and `SpacePicker`.
+Stored emoji move once, after a backup of the spaces table: each `icon` becomes
+`lucide:<markFromLegacyEmoji(emoji).icon>`, and a space with no hue takes the mapped hue. The map
+is deterministic, so a rerun gives the same result.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/identity-mark-picker.tsx"
+  name="IdentityMarkPickerProps"
+/>
+
+## Accessibility
+
+<StatesTested name="identity-mark-picker" />
+
+Opening by pointer or keyboard focuses the search, so typing filters at once; touch focuses the
+popup so no on-screen keyboard appears. The grid's cells use roving focus across visual rows (↑ ↓
+← →, Home, End), ↓ from the search enters the grid, and a printable key in the grid types into the
+search. Result counts go through the shared announcer. The swatches are one "Colour" radio group
+with a single tab stop, arrows moving and selecting. The preview is decorative; the trigger carries
+`triggerLabel`.
+
+## Do / Don't
+
+<DoDont
+  do="Use it for every space, project and team mark, with the item's name for the preview."
+  dont="Offer emoji, first letters or a free colour as an identity, or build a second icon grid."
+/>

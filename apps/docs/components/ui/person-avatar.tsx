@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-S/M5VkKjVBdltQGSZ2u0EMTbpHTQSYccwih6BN02EeY=
+// @vegastack person-avatar@0.168.0 sha256-JbY9hFCEpxHRwMnOw+gyYDIEzGTWR7ChQju2jKYruEE=
 
 "use client";
 
@@ -507,7 +507,7 @@ export function PersonAvatar({
         style={style}
         hue={person.hue}
         step={size}
-        icon={<TileIcon aria-hidden />}
+        icon={<TileIcon aria-hidden data-icon-tone="" />}
         className={className}
       >
         {indicatorNode}

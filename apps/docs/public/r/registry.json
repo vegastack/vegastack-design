@@ -1731,7 +1731,7 @@
         "whenToUse": "Pick a single color from a small curated set — labels, tags, calendar categories.",
         "whenNotToUse": "Full-spectrum hue/saturation/alpha selection.",
         "version": "0.166.1",
-        "integrity": "sha256-W3KW06/8cWPnq0AU5JHmt9GDs5N5/L+7iuGLGIHk1xM="
+        "integrity": "sha256-DArRYw6GmE9P0EI3t8L65piek32GKWQeWSzNUUEBQp0="
       }
     },
     {
@@ -3723,7 +3723,7 @@
         "whenToUse": "Lightweight emoji insertion — reactions, comments, status, icon selection.",
         "whenNotToUse": "A complete Unicode emoji browser — extend the embedded set or use a library.",
         "version": "0.166.1",
-        "integrity": "sha256-ZCZXz/WSkTXH18xL+ommoCpvweYf83EIY9pJ7vmScCI="
+        "integrity": "sha256-k6XWCFyg0ImwOqg9F4NtLbX9stEhMjLvNv846iT9f28="
       }
     },
     {
@@ -18822,7 +18822,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-S/M5VkKjVBdltQGSZ2u0EMTbpHTQSYccwih6BN02EeY="
+        "integrity": "sha256-JbY9hFCEpxHRwMnOw+gyYDIEzGTWR7ChQju2jKYruEE="
       }
     },
     {
@@ -26060,7 +26060,7 @@
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
         "version": "0.174.0",
-        "integrity": "sha256-/rlUKAkscAQL+W39nY0rjw2T6Fzk9lc57NiRY1DQbUo="
+        "integrity": "sha256-uQ3eE5/Nc8W8uuT525BtFqKgMXJ+st6ejZaiCDswkcU="
       }
     },
     {
@@ -26097,14 +26097,14 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.166.1",
-        "integrity": "sha256-Yw7GCcBAaNzJMuG3Otcndtr9d+5k6S53M4cADfKX+hs="
+        "integrity": "sha256-fB7dRf1VxColBLNW913zUWoP/SZZLuyKan5soOZgSig="
       }
     },
     {
-      "name": "icon-picker",
+      "name": "identity-mark-picker",
       "type": "registry:ui",
-      "title": "Icon Picker",
-      "description": "Modes offered by the generic identity picker.",
+      "title": "Identity Mark Picker",
+      "description": "Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.",
       "categories": [
         "form"
       ],
@@ -26117,27 +26117,26 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/color-picker",
-        "@vegastack/emoji-picker",
         "@vegastack/icon-data",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/picker-panel",
         "@vegastack/picker-preferences",
         "@vegastack/popover",
-        "@vegastack/tabs",
         "@vegastack/tooltip"
       ],
       "files": [
         {
-          "path": "packages/ui/registry/ui/icon-picker.tsx",
+          "path": "packages/ui/registry/ui/identity-mark-picker.tsx",
           "type": "registry:ui",
-          "target": "@ui/icon-picker.tsx"
+          "target": "@ui/identity-mark-picker.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Reusable identity glyphs and picker content.",
-        "whenNotToUse": "Entity data or permission rules.",
-        "version": "0.166.1",
-        "integrity": "sha256-W4FQvEKaBb/3hjQ6YYfYECziiMxnZifCBSlSWnpqVg0="
+        "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
+        "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
+        "version": "0.174.0",
+        "integrity": "sha256-uU+VGQxlgY+Vb9K7xMirt5cjEJi9TVWiCZTUOSRUgwM="
       }
     },
     {
