@@ -148,7 +148,8 @@ examine it across variants and scenarios. Judge every crop for these, in both th
 41. **R14 Presence is a small signal.** Presence is one muted blue-violet, used only for: the 6px
     working dot (including the one dot at an agent face's bottom-right corner), a faint composer focus
     glow, and the agent alert's icon. Nothing ever sits behind a face: no ring, halo or disc. It never appears on large fills, card backgrounds, buttons, headings or body text,
-    and never tints sparkle icons; no neon, gradient or shimmer. At most one presence mark per row,
+    and never tints sparkle icons; no neon, gradient or presence-coloured shimmer (the neutral live
+    sweep of check 42a is ink, not presence). At most one presence mark per row,
     and none when nothing is working. Agent text stays ink or muted. Any violation is a defect, and
     an "AI-slop" look (glowing gradients, tinted sparkles, coloured agent text) fails C20 and C21.
 
@@ -161,6 +162,17 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     no loop without a state change; reduced motion is still with the same words. Agent text is Geist
     Sans except a chat turn's live step line (Geist Pixel). A fake "Thinking…" loop, a ring/halo
     behind a face, amber needs-you or a coloured done mark is a defect.
+    42a. **R15 / MOT-19 The live sweep (operator 16-12-2026: "add shimmer also on words in a clean way.
+    even for skeleton loaders a subtle shimmer will look elegant").** The words of a live agent state
+    sweep with `shimmer-live`: a soft band of slightly stronger ink through muted words, about 2s a
+    pass — the live line's "Thinking" and step verbs, a row's step, a running Subagent's verb, Quick
+    ask or the composer while sending, the Assistant's "Reading…". It stops the moment the state
+    ends (plain muted ink after). Every skeleton sweeps with `skeleton-sweep`, one barely-there band,
+    all skeletons on a page in phase. Reduced motion: no sweep anywhere. Defects: a sweep on a
+    heading, title, body text, button or chip; a sweep on words whose state ended (a done row still
+    shimmering); two sweeps in one row; a periwinkle, rainbow or bright-white band; text that dims
+    below AA mid-sweep; skeletons pulsing or sweeping out of step; a live state's words with no sweep
+    where the system has one (a missed adoption); any sweep under reduced motion.
 43. **R16 Relationship strength is signal bars.** One `StrengthBars` mark: four ascending bars, filled
     count = strength (0–4), ink filled, a visible faint track for empty (reads as "3 of 4"), with a
     label for screen readers. Any dot meter or 1–5 meter left is a defect.
