@@ -17,7 +17,7 @@ test("a phone links with its extension; its actions are Call, WhatsApp and Copy"
     '[data-slot="contact-value-link"]',
   )!;
   expect(link.getAttribute("href")).toBe("tel:+919876543210;ext=12");
-  expect(link.textContent).toBe("098765 43210 ext. 12");
+  expect(link.textContent).toBe("98765 43210 ext. 12");
   await expect
     .element(screen.getByRole("link", { name: "Call" }))
     .toHaveAttribute("href", "tel:+919876543210;ext=12");
