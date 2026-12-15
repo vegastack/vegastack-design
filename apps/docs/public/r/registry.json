@@ -26060,7 +26060,7 @@
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
         "version": "0.174.0",
-        "integrity": "sha256-uQ3eE5/Nc8W8uuT525BtFqKgMXJ+st6ejZaiCDswkcU="
+        "integrity": "sha256-QX5SVRfRTMpjFsBa7RTevHdx4wdxxCFEaZJRwCkeqfo="
       }
     },
     {
@@ -26136,7 +26136,7 @@
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.174.0",
-        "integrity": "sha256-uU+VGQxlgY+Vb9K7xMirt5cjEJi9TVWiCZTUOSRUgwM="
+        "integrity": "sha256-MneYAXy6sIO3yIRcLiRZ/LzW0cc3ZAwFjKsXJkxCySk="
       }
     },
     {

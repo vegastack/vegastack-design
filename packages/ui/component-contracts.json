@@ -29885,6 +29885,24 @@
             "target": "span",
             "rationale": "Props forward the ref to IdentityTile's Avatar root."
           }
+        },
+        {
+          "name": "MarkSuggestion",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "suggestMark",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
         }
       ],
       "variants": {
@@ -29980,6 +29998,15 @@
       "wave": "Overlays",
       "sourceFiles": ["packages/ui/registry/ui/identity-mark-picker.tsx"],
       "publicSymbols": [
+        {
+          "name": "IdentityMarkSuggestion",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/identity-mark-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
         {
           "name": "IdentityMarkPickerProps",
           "kind": "interface",
@@ -30098,11 +30125,18 @@
               "name": "data-slot",
               "values": [
                 "identity-mark-picker",
+                "identity-mark-picker-accept",
                 "identity-mark-picker-colours",
                 "identity-mark-picker-footer",
                 "identity-mark-picker-preview",
+                "identity-mark-picker-suggested",
+                "identity-mark-picker-suggestion-actions",
                 "identity-mark-picker-swatch"
               ]
+            },
+            {
+              "name": "data-suggested",
+              "values": [""]
             }
           ],
           "cssVariables": []

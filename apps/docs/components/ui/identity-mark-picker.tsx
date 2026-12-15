@@ -1,10 +1,10 @@
-// @vegastack identity-mark-picker@0.174.0 sha256-uU+VGQxlgY+Vb9K7xMirt5cjEJi9TVWiCZTUOSRUgwM=
+// @vegastack identity-mark-picker@0.174.0 sha256-MneYAXy6sIO3yIRcLiRZ/LzW0cc3ZAwFjKsXJkxCySk=
 
 "use client";
 import * as React from "react";
-import { Ban, Trash2 } from "lucide-react";
+import { Ban, Sparkles, Trash2 } from "lucide-react";
 import { cn, FLOATING } from "@vegastack/design";
-import type { IconValue } from "@/lib/icon-data";
+import type { IconName, IconValue } from "@/lib/icon-data";
 import {
   readPickerPreference,
   readPickerRecents,
@@ -35,6 +35,20 @@ import { PickerPanel } from "@/components/ui/picker-panel";
 /** The hues an icon takes: `AvatarHue`s, so every tag hue except gray (a `ChipHue` only, COL-29). */
 const ICON_HUES = HUE_COLORS.filter((colour) => colour.name !== "gray");
 
+/**
+ * A proposed mark for an item with none chosen yet (R13): from the app's AI (`source: "ai"`), or
+ * `suggestMark(name, kind)` when no AI is available (`source: "name"`). The picker never calls a
+ * model itself.
+ */
+export interface IdentityMarkSuggestion {
+  /** The proposed icon. */
+  icon: IconName;
+  /** The proposed hue; `null` is the muted tile. */
+  hue: AvatarHue | null;
+  /** Where it came from: the app's AI, or the deterministic guess from the name. */
+  source: "ai" | "name";
+}
+
 /** Props for `IdentityMarkPicker`. */
 export interface IdentityMarkPickerProps {
   /**
@@ -49,6 +63,12 @@ export interface IdentityMarkPickerProps {
    * hue; picking always emits an icon. @default null
    */
   value?: IconValue | null;
+  /**
+   * A proposed mark, shown while nothing is chosen (`value` empty): the trigger and the preview
+   * draw it in a quiet "Suggested" state, with Accept (commits its icon and hue) and Pick another.
+   * Once a value is chosen it is ignored. @default undefined
+   */
+  suggestion?: IdentityMarkSuggestion | null;
   /** Called after choosing an icon; always `{ kind: "icon", name }`. */
   onValueChange: (value: Extract<IconValue, { kind: "icon" }>) => void;
   /** Explicit saved hue. Undefined permits a remembered default; null is explicit No colour. @default undefined */
@@ -95,6 +115,7 @@ export function IdentityMarkPicker({
   kind = "space",
   name,
   value,
+  suggestion,
   onValueChange,
   hue,
   onHueChange,
@@ -121,6 +142,13 @@ export function IdentityMarkPicker({
     React.useState<typeof import("@/lib/icon-data")>();
   // A stored emoji reads as its mapped icon and hue (its own hue only when none was chosen).
   const mark = value ? identityMarkOf(value, hue, kind) : null;
+  // The suggested state: nothing chosen yet, a proposal given, and not dismissed in this popup.
+  const [dismissed, setDismissed] = React.useState(false);
+  const suggested = !value && suggestion ? suggestion : null;
+  const showSuggestion = suggested && !dismissed;
+  const shownValue: IconValue | null | undefined = suggested
+    ? { kind: "icon", name: suggested.icon }
+    : value;
   const namespace = preferenceKey ?? "vegastack:icon-picker";
   const [recents, setRecents] = React.useState<string[]>([]);
   const [preferredHue, setPreferredHue] = React.useState<AvatarHue | null>(
@@ -128,13 +156,16 @@ export function IdentityMarkPicker({
   );
   // A stored emoji with no hue of its own takes its mapped hue, everywhere the picker shows it.
   const effectiveHue =
-    value?.kind === "emoji" && hue == null
-      ? (mark?.hue ?? null)
-      : hue !== undefined
-        ? hue
-        : preferredHue;
+    suggested && !dismissed && hue == null
+      ? suggested.hue
+      : value?.kind === "emoji" && hue == null
+        ? (mark?.hue ?? null)
+        : hue !== undefined
+          ? hue
+          : preferredHue;
   React.useEffect(() => {
     if (!isOpen) return;
+    setDismissed(false);
     const stored = readPickerPreference(`${namespace}:hue`);
     setPreferredHue(
       typeof stored === "string" &&
@@ -322,9 +353,17 @@ export function IdentityMarkPicker({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={triggerLabel}
+              aria-label={
+                suggested ? `${triggerLabel} (one is suggested)` : triggerLabel
+              }
             >
-              <IdentityMark kind={kind} icon={value} hue={hue} size="2xs" />
+              <IdentityMark
+                kind={kind}
+                icon={shownValue}
+                hue={suggested ? suggested.hue : hue}
+                size="2xs"
+                data-suggested={suggested ? "" : undefined}
+              />
             </Button>
           )
         }
@@ -336,11 +375,14 @@ export function IdentityMarkPicker({
         ref={popupRef}
         // Search first, so typing filters at once. Touch focuses the popup itself (`true` would pick
         // the first tabbable — the search — and summon the keyboard).
+        // A suggestion's Accept first (one Enter keeps it), else the search.
         initialFocus={(type) =>
           type === "touch"
             ? popupRef.current
             : (popupRef.current?.querySelector<HTMLElement>(
-                '[data-slot="picker-panel"] input[type="search"]',
+                showSuggestion
+                  ? '[data-slot="identity-mark-picker-accept"]'
+                  : '[data-slot="picker-panel"] input[type="search"]',
               ) ?? true)
         }
         // A portal still bubbles React events to the trigger's ancestors: an `InputGroupAddon`
@@ -356,25 +398,82 @@ export function IdentityMarkPicker({
       >
         <div
           data-slot="identity-mark-picker-preview"
-          aria-hidden
+          data-suggested={showSuggestion ? "" : undefined}
           className="flex shrink-0 items-center gap-3 px-3 pt-3 pb-1"
         >
-          <IdentityMark kind={kind} icon={value} hue={effectiveHue} size="lg" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {name || "Preview"}
-          </span>
-          <span className="flex shrink-0 items-center gap-2">
+          <IdentityMark
+            kind={kind}
+            icon={showSuggestion ? shownValue : value}
+            hue={effectiveHue}
+            size="lg"
+          />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm font-medium">
+              {name || "Preview"}
+            </span>
+            {showSuggestion ? (
+              <span
+                data-slot="identity-mark-picker-suggested"
+                className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+              >
+                {suggested.source === "ai" ? (
+                  <Sparkles aria-hidden className="size-3 shrink-0" />
+                ) : null}
+                <span className="truncate">
+                  {suggested.source === "ai"
+                    ? "Suggested"
+                    : "Suggested from the name"}
+                </span>
+              </span>
+            ) : null}
+          </div>
+          <span aria-hidden className="flex shrink-0 items-center gap-2">
             {PREVIEW_SIZES.map((step) => (
               <IdentityMark
                 key={step}
                 kind={kind}
-                icon={value}
+                icon={showSuggestion ? shownValue : value}
                 hue={effectiveHue}
                 size={step}
               />
             ))}
           </span>
         </div>
+        {showSuggestion ? (
+          <div
+            data-slot="identity-mark-picker-suggestion-actions"
+            className="flex shrink-0 items-center justify-end gap-1 px-3 pt-1 pb-2"
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => {
+                setDismissed(true);
+                popupRef.current
+                  ?.querySelector<HTMLElement>(
+                    '[data-slot="picker-panel"] input[type="search"]',
+                  )
+                  ?.focus();
+              }}
+            >
+              Pick another
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="xs"
+              data-slot="identity-mark-picker-accept"
+              onClick={() => {
+                onHueChange?.(suggested.hue);
+                onValueChange({ kind: "icon", name: suggested.icon });
+                if (closeOnSelect) setOpen(false);
+              }}
+            >
+              Accept
+            </Button>
+          </div>
+        ) : null}
         {content}
         {
           <div

@@ -51,6 +51,27 @@ and hue (`markFromLegacyEmoji`), selected in the grid, and the next pick replace
   file="components/preview/identity-mark-picker.tsx"
 />
 
+### Suggested marks
+
+A new item gets a mark without a click (R13): pass `suggestion` and, while nothing is chosen, the
+trigger and the preview show it in a quiet suggested state — "Suggested" with a sparkle when it
+came from the app's AI, "Suggested from the name" for the fallback. Accept keeps its icon and hue
+(and has focus when the picker opens, so Enter keeps it); Pick another moves to the search. Once
+a value is chosen the suggestion is ignored. The picker never calls a model: the app asks its AI
+for `{ icon, hue }` from the name, and when that is unavailable uses `suggestMark(name, kind)` —
+the icon a word of the name names ("Finance" → wallet, "Design" → palette, "Field" → hard hat),
+else the kind's default, on a hue picked from the name, with a `confidence` from 0 to 1.
+
+<ComponentPreview
+  name="identityMarkPickerSuggested"
+  file="components/preview/identity-mark-picker.tsx"
+/>
+
+<ComponentPreview
+  name="identityMarkPickerNameFallback"
+  file="components/preview/identity-mark-picker.tsx"
+/>
+
 ### Projects and teams
 
 `kind` sets what the mark shows with nothing chosen: layers for a space, a flag for a project,
@@ -74,7 +95,8 @@ sit in an `InputGroupAddon` beside the name field. Use `closeOnSelect={false}` w
 ### For the web app (Phase B)
 
 Space settings and the New space dialog switch from `IconPicker` to `IdentityMarkPicker`
-(`kind="space"`), and `Space.icon` passes the stored `IconValue` to `SpaceChip` and `SpacePicker`.
+(`kind="space"`); the New space dialog passes a `suggestion` from the app's AI, else from
+`suggestMark`, and `Space.icon` passes the stored `IconValue` to `SpaceChip` and `SpacePicker`.
 Stored emoji move once, after a backup of the spaces table: each `icon` becomes
 `lucide:<markFromLegacyEmoji(emoji).icon>`, and a space with no hue takes the mapped hue. The map
 is deterministic, so a rerun gives the same result.
