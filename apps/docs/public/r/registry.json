@@ -18389,7 +18389,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-ZumRXw8S59rmDub4t0de1equdmS4Mkk/5+b5nJK1Lec="
+        "integrity": "sha256-Koea2VsQhsqn8Psw4c9cbQb4D6oTyZjehYm2OteGEQI="
       }
     },
     {
@@ -18821,7 +18821,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-zI/4dTwLqv1N8PEQYUawKW1RMIeXlhOq0WxetVcNYDc="
+        "integrity": "sha256-YzbWpNqNN0gSf3xHaL890EVfSOc9jAauqLizhI5A8IQ="
       }
     },
     {
@@ -19131,7 +19131,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.1",
-        "integrity": "sha256-HAYYCbZdrDd6GU9WvpC6WYw/uUjJAvLOZ6r3bP9Zr2M="
+        "integrity": "sha256-vgEe9sOvuCvYsFVe3gYCTo0PIhQuXEnGn0YHqKY+h28="
       }
     },
     {
@@ -19454,7 +19454,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-r1vGMBTBH2Yk5b/smQPFIdQM9N8CUIG3YzlLN58m84A="
+        "integrity": "sha256-aCzFpeQ2VfMcNDhCGZgusaSFEY278YXALiCi3TnnL2M="
       }
     },
     {
@@ -19538,7 +19538,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.173.0",
-        "integrity": "sha256-VulNapUnh7fCnsjcNs1oeQfkcS0vfhiR0In8ZjzdYhI="
+        "integrity": "sha256-blV5mzyft3SpN6PpQArC6UJRNV9GXwspdPNc4UB5S+Q="
       }
     },
     {

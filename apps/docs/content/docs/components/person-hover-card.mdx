@@ -114,8 +114,8 @@ changes the box.
 default), `default` 32px and `lg` 40px, which are Avatar's own tiers; and `xl` 64px for a profile or
 an agent's header. The initials, the team icon (about 60% of the shape) and an agent's
 face all scale with the step, so never resize an avatar with a `className`. That override is what
-left a 16px glyph filling a 16px circle. The two row steps show one initial, because two letters
-crowd a 16 or 20px circle. Initials stay `text-xs`. `data-size` names the step that is drawn.
+left a 16px glyph filling a 16px circle. Every step shows the same two initials (one rule,
+`personInitials`); on the 16 and 20px row steps they step down in size to fit the circle. `data-size` names the step that is drawn.
 
 <ComponentPreview
   name="personHoverCardSizes"

@@ -50136,9 +50136,9 @@
                 "preview-card-action",
                 "preview-card-body",
                 "preview-card-description",
-                "preview-card-live",
-                "preview-card-preview",
-                "preview-card-title"
+                "preview-card-inline",
+                "preview-card-meta",
+                "preview-card-preview"
               ]
             },
             {
@@ -50850,6 +50850,7 @@
               "values": [
                 "people-strip",
                 "people-strip-empty",
+                "people-strip-frame",
                 "people-strip-last-touch",
                 "people-strip-more",
                 "people-strip-name",

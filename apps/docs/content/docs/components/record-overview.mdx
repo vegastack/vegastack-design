@@ -127,11 +127,18 @@ the last touch on the name's line (`lastTouch`, relative) and one quiet strength
 in the ink, never bars plus a word and never a traffic-light colour. The section is titled by whose
 people they are ("People at ABC Contractors"). The cards sit on the surface step with its edge, as
 the record's other cards do. Past `max`, a "+n more" card.
+Related deals are compact `PreviewCard`s with no cover: title and amount on one line (`meta`), the
+stage track (`inline`) and when it closes.
 
 <ComponentPreview
   name="peopleStrip"
   file="components/preview/record-overview.tsx"
 />
+
+The grid reads its own width: one column, two from 488px (two 240px cards), three from 736px. In
+two columns an odd last card spans the row, so no card stands alone; past `max` (6) it shows five
+people and a "+n more" card, so the count stays even. The three strips above hold four, five and
+seven people.
 
 With nobody, it is one quiet line and a starter, never a heading over nothing.
 
