@@ -291,6 +291,14 @@ that catch bugs nobody can see in review.
 35. **`polish-share-fork`** (API-50, **new 2026-12-15**, warn) — a dialog with a people picker and an
     access level or member list outside the share dialog, member list, people picker and permission
     menu: sharing is `ShareDialog`.
+36. **`surface-edge`** (BRD-14, amended 2026-12-15) — an element painted a resting tone (`bg-card`,
+    `bg-surface`) on a surface corner (`rounded-card`, `rounded-block`) with no border of its own and
+    no `data-surface`: the attribute draws its edge (`--surface-edge`, base.css) where the tone alone
+    is too small to read, and its CanvasText edge under forced colours.
+37. **`surface-depth`** (BRD-14, amended 2026-12-15) — nesting shifts one step and stops two deep: a
+    tonal surface inside a tonal surface is `data-surface="nested"` on `bg-raised`, nothing tonal goes
+    inside a nested one, and a nested surface never paints its parent's own tone. Panels with their
+    own structural border (`docked`, `overlay`, `sheet`, `side`) are not levels.
 
 ### Deleted by the reset, and why (do not report these)
 
