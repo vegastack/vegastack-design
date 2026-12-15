@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.173.2 sha256-48svHH0MgXX8yAEwJkgsllc3Uhm1X+KN+CLI1Y7ODQg=
+// @vegastack option-list-editor@0.173.2 sha256-dtAj4eCqK4rUzbwPLy39jfak74C6EnZtYb3F86f4WHI=
 
 "use client";
 
@@ -503,8 +503,8 @@ export function OptionListEditor({
       <span
         data-slot="option-list-editor-usage"
         className={cn(
-          "text-xs whitespace-nowrap text-muted-foreground tabular-nums",
-          place === "inline" ? "shrink-0" : "min-w-0 truncate",
+          // A count is never cut: the note beside it truncates instead.
+          "shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums",
           page &&
             (place === "inline"
               ? "hidden @md/option-list-editor:block"

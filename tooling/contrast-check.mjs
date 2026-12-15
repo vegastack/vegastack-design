@@ -172,6 +172,11 @@ const TAG_HUES = [
   "purple",
   "gray",
 ];
+// The tag set's distinctness floor (the closest pairs today: light lime–green 0.069, dark
+// orange–red 0.070) and the olive/khaki band a tag base may not sit in at low chroma.
+const TAG_DELTA_E_MIN = 0.065;
+const OLIVE_BAND = [90, 125];
+const OLIVE_MIN_CHROMA = 0.16;
 
 // Theme-invariant media chrome: the off-white ink over the two scrims, measured against the WORST
 // backdrop a scrim can sit on (the light page — a scrim over a bright frame is the weakest case;
@@ -865,6 +870,34 @@ export function checkTheme(css) {
       }
     }
 
+    // 7b. The tag hues read apart and none is muddy (2026-12-15, #1193 rerun): every chromatic pair
+    // is at least TAG_DELTA_E_MIN apart in OKLab, and no base sits in the olive/khaki band (a
+    // yellow-green hue at low chroma), which reads as dirt beside the clean hues.
+    {
+      const bases = TAG_HUES.filter((hue) => hue !== "gray")
+        .map((hue) => [hue, vars[`tag-${hue}`]])
+        .filter(([, c]) => c);
+      for (let i = 0; i < bases.length; i++) {
+        const [name, [, C, H]] = bases[i];
+        checked++;
+        if (H >= OLIVE_BAND[0] && H <= OLIVE_BAND[1] && C < OLIVE_MIN_CHROMA)
+          fail(
+            `${theme}: tag-${name} is olive/khaki (hue ${H}, chroma ${C}; a hue in ${OLIVE_BAND.join("–")}° needs chroma ≥ ${OLIVE_MIN_CHROMA})`,
+          );
+        for (let j = i + 1; j < bases.length; j++) {
+          checked++;
+          const [other, c2] = bases[j];
+          const a = oklab(oklchToLinearSrgb(...bases[i][1]));
+          const b = oklab(oklchToLinearSrgb(...c2));
+          const dE = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+          if (dE < TAG_DELTA_E_MIN)
+            fail(
+              `${theme}: tag-${name} and tag-${other} are ΔE_ok ${dE.toFixed(3)} apart (needs ${TAG_DELTA_E_MIN})`,
+            );
+        }
+      }
+    }
+
     // 8. Media chrome, measured over the light page as the worst-case backdrop in both runs.
     {
       const ink = need(theme, vars, "media-foreground", "the media ink");
@@ -1127,6 +1160,14 @@ function selfTest(themePath) {
   claim(
     "a tag ink that fails on its own subtle fill is rejected",
     failsWith(swap("tag-blue-text", "oklch(0.88 0.04 256)")),
+  );
+  claim(
+    "an olive tag hue is rejected",
+    failsWith(swap("tag-lime", "oklch(0.6 0.13 117)")),
+  );
+  claim(
+    "two tag hues too close to tell apart are rejected",
+    failsWith(swap("tag-pink", "oklch(0.6 0.16 340)")),
   );
   claim(
     "a media scrim thinned below the AA text floor is rejected",

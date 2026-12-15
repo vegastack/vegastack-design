@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.166.1 sha256-RvRl1gko34OVHxruy5sNO/e29cKq7iSy3J+b34corSQ=
+// @vegastack multi-value-field@0.166.1 sha256-1qb7gdk2lqFuJieVhyf8m8ZWDXvw12Tfk4F+PsABbzY=
 
 "use client";
 
@@ -27,7 +27,8 @@ import {
 domains — primary first. Each value is ONE row: the host's input (`renderValue`) · an optional
 kind (Mobile, Work…) and the primary state INSIDE the input's end, like the phone field's country
 (R11): a compact select, "Mobile · Primary" on the primary row; with no kinds, a quiet "Primary"
-there. Primary is a state, not a control, and a single value is primary implicitly and shows none.
+there. In a field under 20rem the kind moves to its own line under the input, so the value is never
+cut. Primary is a state, not a control, and a single value is primary implicitly and shows none.
 Then one ⋯ menu with Make primary and Remove. "Add phone" adds a row. With no values one empty row is there, ready for
 typing: there is no separate empty state. The values themselves, their checks and their storage are the host's.
 --- */
@@ -138,63 +139,86 @@ export function MultiValueField<T extends MultiValueItem>({
   }, [none, disabled]);
   const rows = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
   const several = rows.length > 1;
-  // R11: the kind and the primary state live inside the input's end, in one compact control.
-  const kindOf = (item: T): React.ReactNode => {
-    const primary =
-      several && item.primary ? (
-        <span
-          data-slot="multi-value-field-primary"
-          className="inline-flex items-center gap-1 text-muted-foreground"
+  // R11: the kind and the primary state live inside the input's end, in one compact control. In a
+  // field under 20rem the value needs that room, so the kind moves to its own line under the input
+  // (`place: "below"`), where the primary keeps its word.
+  const primaryOf = (item: T, place: "end" | "below"): React.ReactNode =>
+    several && item.primary ? (
+      <span
+        data-slot="multi-value-field-primary"
+        className="inline-flex items-center gap-1 text-muted-foreground"
+      >
+        {place === "below" ? (
+          <span>{labelOptions ? `· ${labels.primary}` : labels.primary}</span>
+        ) : (
+          <>
+            {/* In a narrow field with no kinds, the word gives way to a star. */}
+            <span className="@max-sm/multi-value-field:sr-only">
+              {labelOptions ? `· ${labels.primary}` : labels.primary}
+            </span>
+            <Star
+              aria-hidden
+              className="hidden size-3 fill-current @max-sm/multi-value-field:inline"
+            />
+          </>
+        )}
+      </span>
+    ) : null;
+  const kindSelect = (item: T, place: "end" | "below"): React.ReactNode => {
+    if (!labelOptions) return null;
+    const current = labelOptions.find((o) => o.value === item.label);
+    return (
+      <Select
+        items={labelOptions}
+        value={item.label ?? null}
+        disabled={disabled}
+        onValueChange={(next) => {
+          if (typeof next === "string") onLabelChange?.(item.id, next);
+        }}
+      >
+        <SelectTrigger
+          variant="ghost"
+          aria-label={
+            several && item.primary
+              ? `${labels.label}: ${current?.label ?? ""}, ${labels.primary}`
+              : labels.label
+          }
+          data-slot="multi-value-field-label"
+          // The phone field's in-input button (InputGroupButton xs): 24px, segment corners.
+          className={cn(
+            "h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 [&_svg:not([class*='size-'])]:size-3.5",
+            // Under the input, hung by its padding so its words line up with the value's.
+            place === "below" && "-ms-1.5 text-sm text-muted-foreground",
+          )}
         >
-          {/* In a narrow field the word gives way to a star, so the value keeps its room. */}
-          <span className="@max-sm/multi-value-field:sr-only">
-            {labelOptions ? `· ${labels.primary}` : labels.primary}
-          </span>
-          <Star
-            aria-hidden
-            className="hidden size-3 fill-current @max-sm/multi-value-field:inline"
-          />
-        </span>
-      ) : null;
-    if (!labelOptions)
+          <SelectValue />
+          {primaryOf(item, place)}
+        </SelectTrigger>
+        <SelectContent align={place === "end" ? "end" : "start"}>
+          {labelOptions.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  };
+  const kindOf = (item: T): React.ReactNode => {
+    if (!labelOptions) {
+      const primary = primaryOf(item, "end");
       return primary ? (
         <InputGroupAddon align="inline-end">
           <InputGroupText className="font-normal">{primary}</InputGroupText>
         </InputGroupAddon>
       ) : null;
-    const current = labelOptions.find((o) => o.value === item.label);
+    }
     return (
-      <InputGroupAddon align="inline-end">
-        <Select
-          items={labelOptions}
-          value={item.label ?? null}
-          disabled={disabled}
-          onValueChange={(next) => {
-            if (typeof next === "string") onLabelChange?.(item.id, next);
-          }}
-        >
-          <SelectTrigger
-            variant="ghost"
-            aria-label={
-              several && item.primary
-                ? `${labels.label}: ${current?.label ?? ""}, ${labels.primary}`
-                : labels.label
-            }
-            data-slot="multi-value-field-label"
-            // The phone field's in-input button (InputGroupButton xs): 24px, segment corners.
-            className="h-6 gap-1 rounded-segment border-0 px-1.5 font-normal text-foreground data-[size=default]:h-6 [&_svg:not([class*='size-'])]:size-3.5"
-          >
-            <SelectValue />
-            {primary}
-          </SelectTrigger>
-          <SelectContent align="end">
-            {labelOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <InputGroupAddon
+        align="inline-end"
+        className="@max-xs/multi-value-field:hidden"
+      >
+        {kindSelect(item, "end")}
       </InputGroupAddon>
     );
   };
@@ -213,7 +237,7 @@ export function MultiValueField<T extends MultiValueItem>({
           data-slot="multi-value-field-row"
           data-primary={item.primary || undefined}
           // One row per value: the input (kind and Primary inside its end, R11) · ⋯.
-          className="flex min-w-0 items-start gap-1"
+          className="flex min-w-0 flex-wrap items-start gap-x-1"
         >
           {/* Disabled: a disabled fieldset makes every input inside it read-only. */}
           <fieldset
@@ -258,6 +282,15 @@ export function MultiValueField<T extends MultiValueItem>({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {labelOptions ? (
+            // A narrow field's kind: its own line under the input (the input's end is the value's).
+            <div
+              data-slot="multi-value-field-kind"
+              className="hidden basis-full ps-2.5 pt-1 @max-xs/multi-value-field:block"
+            >
+              {kindSelect(item, "below")}
+            </div>
+          ) : null}
         </div>
       ))}
       {disabled ? null : (

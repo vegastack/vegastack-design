@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71219
-      sha256: "b400225d3b3cfcec180fe88f77da02a5dc8c8427781bcb86eca9eb13dbbc3009"
+      bytes: 71220
+      sha256: "add24da2e278033c0575e33a7987275d193b90aa3dcf7a00d43809e67ff9deec"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36088
-      sha256: "e1959fdcc0f2363184e7f1def889c7c74dc475f10931f8c9cf6361efdc2ead2e"
+      bytes: 36083
+      sha256: "3bd506fbc3ad7ccf5a870d4eb976d2b56ce338c1ce41dca6e7c455737178476b"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -867,13 +867,13 @@ themes:
       value: "oklch(0.51 0.14 150)"
     tag-lime:
       type: "color"
-      value: "oklch(0.6 0.13 117)"
+      value: "oklch(0.63 0.16 128)"
     tag-lime-subtle:
       type: "color"
-      value: "oklch(0.955 0.028 117)"
+      value: "oklch(0.955 0.035 128)"
     tag-lime-text:
       type: "color"
-      value: "oklch(0.51 0.11 117)"
+      value: "oklch(0.51 0.13 128)"
     tag-magenta:
       type: "color"
       value: "oklch(0.6 0.16 323)"
@@ -979,7 +979,7 @@ themes:
       value: "oklch(0.623 0.214 259.81)"
     chart-2:
       type: "color"
-      value: "oklch(0.696 0.17 162.48)"
+      value: "oklch(0.74 0.13 185)"
     chart-3:
       type: "color"
       value: "oklch(0.82 0.12 220)"
@@ -1724,13 +1724,13 @@ themes:
       value: "oklch(0.75 0.13 150)"
     tag-lime:
       type: "color"
-      value: "oklch(0.72 0.15 117)"
+      value: "oklch(0.78 0.19 128)"
     tag-lime-subtle:
       type: "color"
-      value: "oklch(0.275 0.05 117)"
+      value: "oklch(0.275 0.05 128)"
     tag-lime-text:
       type: "color"
-      value: "oklch(0.75 0.13 117)"
+      value: "oklch(0.8 0.17 128)"
     tag-magenta:
       type: "color"
       value: "oklch(0.72 0.15 323)"

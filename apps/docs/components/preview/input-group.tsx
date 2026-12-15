@@ -49,7 +49,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export function inputGroup(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper>
       <InputGroup className="mx-auto max-w-sm">
         <InputGroupInput placeholder="Search..." aria-label="Search" />
         <InputGroupAddon>
@@ -279,7 +279,7 @@ export function inputGroupButton(): ReactNode {
 
 export function inputGroupKbd(): ReactNode {
   return (
-    <Wrapper className="items-stretch">
+    <Wrapper>
       <InputGroup className="mx-auto max-w-sm">
         <InputGroupInput placeholder="Search..." aria-label="Search" />
         <InputGroupAddon>

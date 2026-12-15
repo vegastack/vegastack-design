@@ -99,7 +99,8 @@ holds in every state, focused or not (FOC-14).
 ### RTL
 
 The chevron is positioned with `end-2.5` and the padding with `ps-`/`pe-`, so a right-to-left
-document mirrors the whole control.
+document mirrors the whole control. Set `dir` on the document or a wrapper, never on the select
+alone: the chevron is drawn beside it and reads the direction it sits in.
 
 <ComponentPreview
   name="nativeSelectRtl"
