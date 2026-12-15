@@ -1,4 +1,4 @@
-// @vegastack page-layout@0.101.0 sha256-Bd8nVjQS7DIEOvWiKlzSFaQQ6SChkFMwMbpEH4tmVJE=
+// @vegastack page-layout@0.101.0 sha256-wKJLSl2Lbx61+Gk6OnfXAWU1OmvvIHMk8bL3DF2KA3c=
 
 /**
  * The page-layout contract — how wide each route's page is, declared once. `ShellPage` takes a
@@ -39,6 +39,37 @@ export interface PageWidths<Route extends string = string> {
   widthOfPath(pathname: string): PageWidth;
   /** The listed route pattern a pathname resolves to, the most specific one when several match. */
   routeOf(pathname: string): Route | undefined;
+}
+
+/**
+ * A page's density (polish L13) — two, never mixed in one region:
+ * - `comfortable` — lists, tables, Inbox: 40px rows (`--row-height`), 14px text, 24px between
+ *   sections, 16px card gaps.
+ * - `airy` — home, overviews, empty states, onboarding, a settings landing: 48px rows, 16px body
+ *   text at 1.65 leading, 32px between sections, 24px card gaps.
+ *
+ * The attribute `data-density` carries it; `@vegastack/design/utilities.css` turns it into the
+ * variables `--row-height`, `--row-text`, `--section-gap`, `--card-gap`, `--body-text` and
+ * `--body-leading`, read through `min-h-row`, `h-row`, `text-row`, `gap-section`, `gap-card` and
+ * `text-body`. A `ShellPage` with the attribute spaces its own sections by `--section-gap`.
+ */
+export type PageDensity = "comfortable" | "airy";
+
+/** Both densities. */
+export const PAGE_DENSITIES: readonly PageDensity[] = ["comfortable", "airy"];
+
+/**
+ * The attribute that sets a region's density — spread it on a `ShellPage`, a section or a card
+ * grid.
+ *
+ * @example
+ * <ShellPage size="default" {...pageDensityProps("airy")}>…</ShellPage>
+ * <ul {...pageDensityProps("comfortable")}><li className="flex min-h-row items-center text-row">…</li></ul>
+ */
+export function pageDensityProps(density: PageDensity): {
+  "data-density": PageDensity;
+} {
+  return { "data-density": density };
 }
 
 /**

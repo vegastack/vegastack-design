@@ -1,25 +1,16 @@
-// @vegastack use-list-nav@0.26.4 sha256-LQvuR6e6ZZ2bj7Jz6xPAyiSSQshg7WpW9TuldcMbX74=
+// @vegastack use-list-nav@0.26.4 sha256-R1PggEb9EPYUTKNU76jkdbZL62Uj+4FhSeAITBpD7XU=
 
 "use client";
 
-import * as React from "react";
+import type * as React from "react";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 
 /* ---
-`useListNav` exists because the roving-tabindex block was already written twice in this
-registry (color-picker's swatch grid and emoji-picker's emoji grid) and every list-like
-composition to come — data grids, boards, sortable lists — needs the identical shape:
-one Tab stop for the whole collection, arrow keys moving an active index (and DOM focus),
-RTL-aware horizontal arrows, and Home/End jumps.
-
-Deliberately NOT done here:
-- No selection model. Navigation is focus only; what activation means belongs to the caller.
-- No DOM opinion. The hook returns props and handlers; the caller owns the elements, their
-  roles, and their styling — an app that wants entirely different chrome still gets the
-  hard part.
-- No typeahead. Base UI owns typeahead where it matters (Select, Combobox); a grid of
-  swatches or cards has no accessible name to match against by default.
-- No virtualization awareness. Refs are a plain index-addressed array; a virtualized
-  consumer (data-grid) manages scroll-into-view itself before focusing.
+`useListNav` is the original roving-tabindex hook, kept with its shipped defaults (all four
+arrows, no wrap, no typeahead) for the swatch grid, emoji grid, tree, timeline and card-strip
+callers. It is now a thin wrapper over `useRovingFocus`, the one engine (polish L16): a new
+collection that needs an `orientation`, `loop`, `skip`, typeahead or J/K takes `useRovingFocus`
+directly. Navigation is focus only; the caller owns selection, roles and styling.
 --- */
 
 /** Options for {@link useListNav}. */
@@ -114,123 +105,14 @@ export function useListNav({
   disabled = false,
   shouldHandle,
 }: UseListNavOptions): UseListNavReturn {
-  const columnCount = Number.isFinite(columns)
-    ? Math.max(1, Math.floor(columns))
-    : 1;
-  const [activeIndex, setActiveIndex] = React.useState(() =>
-    Math.max(0, Math.min(defaultActiveIndex, Math.max(count - 1, 0))),
-  );
-  // `HTMLElement`, not a narrower element type — items are typically Base UI
-  // `render`-polymorphic components whose ref target can be any element.
-  const itemRefs = React.useRef<(HTMLElement | null)[]>([]);
-
-  // Keep the active index in range if the collection shrinks (a narrowing
-  // search filter, a dynamic palette prop).
-  React.useEffect(() => {
-    setActiveIndex((i) => Math.min(i, Math.max(count - 1, 0)));
-  }, [count]);
-
-  const focusIndex = React.useCallback(
-    (index: number) => {
-      if (count === 0) return;
-      const clamped = Math.max(0, Math.min(index, count - 1));
-      setActiveIndex(clamped);
-      itemRefs.current[clamped]?.focus();
-    },
-    [count],
-  );
-
-  const handleKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLElement>) => {
-      if (disabled || count === 0) return;
-      if (event.defaultPrevented) return;
-      if (shouldHandle && !shouldHandle()) return;
-      // Read direction live from the container so RTL flips the horizontal
-      // arrows without a prop (house precedent: color-picker).
-      const isRtl = getComputedStyle(event.currentTarget).direction === "rtl";
-      const starts = [0];
-      if (rowLengths)
-        for (const length of rowLengths)
-          starts.push(starts[starts.length - 1]! + length);
-      const row = rowLengths
-        ? Math.max(
-            0,
-            starts.findIndex(
-              (start, i) =>
-                activeIndex >= start && activeIndex < (starts[i + 1] ?? count),
-            ),
-          )
-        : Math.floor(activeIndex / columnCount);
-      const rowStart = rowLengths ? starts[row]! : row * columnCount;
-      const rowEnd = rowLengths
-        ? starts[row + 1]! - 1
-        : Math.min(rowStart + columnCount - 1, count - 1);
-      const vertical = (direction: number) => {
-        if (!rowLengths) return activeIndex + direction * columnCount;
-        const nextRow = row + direction;
-        if (nextRow < 0 || nextRow >= rowLengths.length) return activeIndex;
-        return Math.min(
-          starts[nextRow]! + activeIndex - rowStart,
-          starts[nextRow + 1]! - 1,
-        );
-      };
-      switch (event.key) {
-        case "ArrowRight":
-          event.preventDefault();
-          focusIndex(activeIndex + (isRtl ? -1 : 1));
-          break;
-        case "ArrowLeft":
-          event.preventDefault();
-          focusIndex(activeIndex + (isRtl ? 1 : -1));
-          break;
-        case "ArrowDown":
-          event.preventDefault();
-          focusIndex(vertical(1));
-          break;
-        case "ArrowUp":
-          event.preventDefault();
-          focusIndex(vertical(-1));
-          break;
-        case "Home":
-          event.preventDefault();
-          focusIndex(homeEndScope === "row" ? rowStart : 0);
-          break;
-        case "End":
-          event.preventDefault();
-          focusIndex(homeEndScope === "row" ? rowEnd : count - 1);
-          break;
-        default:
-          break;
-      }
-    },
-    [
-      activeIndex,
-      columnCount,
-      count,
-      disabled,
-      focusIndex,
-      homeEndScope,
-      rowLengths,
-      shouldHandle,
-    ],
-  );
-
-  const getItemProps = React.useCallback(
-    (index: number): UseListNavItemProps => ({
-      tabIndex: index === activeIndex ? 0 : -1,
-      ref: (node: HTMLElement | null) => {
-        itemRefs.current[index] = node;
-      },
-      onFocus: () => setActiveIndex(index),
-    }),
-    [activeIndex],
-  );
-
-  return {
-    activeIndex,
-    setActiveIndex,
-    focusIndex,
-    handleKeyDown,
-    getItemProps,
-  };
+  return useRovingFocus({
+    count,
+    rowLengths,
+    columns,
+    homeEndScope,
+    defaultActiveIndex,
+    disabled,
+    shouldHandle,
+    orientation: "both",
+  });
 }

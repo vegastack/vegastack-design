@@ -3397,7 +3397,7 @@
         "whenToUse": "Choosing how wide a page is — declare every route's width once with definePageWidths and read it from the page's ShellPage, its loading skeleton and a route test.",
         "whenNotToUse": "A page outside the Shell (sign-in, a marketing page) — it owns its own layout.",
         "version": "0.101.0",
-        "integrity": "sha256-Bd8nVjQS7DIEOvWiKlzSFaQQ6SChkFMwMbpEH4tmVJE="
+        "integrity": "sha256-wKJLSl2Lbx61+Gk6OnfXAWU1OmvvIHMk8bL3DF2KA3c="
       }
     },
     {
@@ -18998,7 +18998,7 @@
         "whenToUse": "Bounded panels whose content overflows — sidebars, log viewers, modal bodies, chat histories.",
         "whenNotToUse": "Whole-page scrolling, or content that already fits.",
         "version": "0.166.1",
-        "integrity": "sha256-nWQmo+TjyW5sjFoK7FP5yGYKMC8S40+84POjgb/4vD8="
+        "integrity": "sha256-9cuusKhk3buNvzP52qPKH2CZjaYYjbzshySUzzz4h9o="
       }
     },
     {
@@ -19243,6 +19243,7 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
+        "@vegastack/shortcuts",
         "@vegastack/switch",
         "@vegastack/use-platform"
       ],
@@ -19257,7 +19258,37 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.166.1",
-        "integrity": "sha256-AQ6Ii9tMwmWIUBkilOWMmUxbAP4PQbLzMbsKjLY9slg="
+        "integrity": "sha256-YouIPHZlMymcMelmdUnKhrdWd9K9GjzK8Tia6g+0KLg="
+      }
+    },
+    {
+      "name": "shortcuts",
+      "type": "registry:ui",
+      "title": "Shortcuts",
+      "description": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut and useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
+      "categories": [
+        "hook"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/kbd",
+        "@vegastack/use-platform"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/shortcuts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcuts.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
+        "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
+        "version": "0.1.0",
+        "integrity": "sha256-bxeDqbb0JGzR2jCE+3jpdY3LnS6Gf0LGIlBn5J0oikM="
       }
     },
     {
@@ -22375,7 +22406,9 @@
         "hook"
       ],
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/use-roving-focus"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/use-list-nav.ts",
@@ -22387,7 +22420,31 @@
         "whenToUse": "Any hand-rolled collection of focusable items that should read as ONE Tab stop with arrow-key movement — swatch grids, emoji grids, card lists, custom pickers.",
         "whenNotToUse": "Base UI-owned collections (Select, Combobox, Menu, Tabs) — their primitives already own roving focus; and single controls that need no internal navigation.",
         "version": "0.26.4",
-        "integrity": "sha256-LQvuR6e6ZZ2bj7Jz6xPAyiSSQshg7WpW9TuldcMbX74="
+        "integrity": "sha256-R1PggEb9EPYUTKNU76jkdbZL62Uj+4FhSeAITBpD7XU="
+      }
+    },
+    {
+      "name": "use-roving-focus",
+      "type": "registry:hook",
+      "title": "useRovingFocus",
+      "description": "The one roving-tabindex engine for lists, menus, tab strips and grids we draw ourselves — orientation, loop, skip, Home/End, optional typeahead and J/K.",
+      "categories": [
+        "hook"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/use-roving-focus.ts",
+          "type": "registry:hook",
+          "target": "@ui/use-roving-focus.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A hand-drawn collection of focusable items that should be one Tab stop with arrow-key movement — record lists (J/K), our own tab strips (horizontal), long lists (typeahead), card grids.",
+        "whenNotToUse": "Base UI collections (Menu, Select, Combobox, Tabs, Toolbar) — their primitives already rove; a single control.",
+        "version": "0.1.0",
+        "integrity": "sha256-0MS0I/FjgrI31guGbpVM/6haLgXx9j7T6cBAK9rMOgA="
       }
     },
     {

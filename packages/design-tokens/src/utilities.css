@@ -2477,3 +2477,245 @@
     box-shadow: none;
   }
 }
+
+/* ===========================================================================
+ * SCROLL AND DENSITY (polish amendment 1: L17 scroll, L13 densities; parts-4).
+ * Self-contained: nothing outside this block reads these names except
+ * `ScrollArea` (`scroll-area-fade-*`) and pages that set `data-density`.
+ * ======================================================================== */
+
+/* L17 — the BRD-SCR bar on WebKit builds without `scrollbar-color` (older Safari). Chromium and
+   Firefox take base.css's `scrollbar-width: thin` + `scrollbar-color` and never reach this; where
+   the property is missing, the same thin pill thumb in `--scrollbar-thumb` is drawn with the
+   `::-webkit-scrollbar` pseudo-elements, so the bar is theme-aware in every browser. Zero
+   specificity (`:where`), so `scrollbar-none` still hides it. */
+@layer base {
+  @supports not (scrollbar-color: auto) {
+    :where(*)::-webkit-scrollbar {
+      width: calc(var(--spacing) * 2);
+      height: calc(var(--spacing) * 2);
+      background: transparent;
+    }
+    :where(*)::-webkit-scrollbar-thumb {
+      border: calc(var(--spacing) * 0.5) solid transparent;
+      border-radius: 9999px;
+      background-clip: padding-box;
+      background-color: var(--scrollbar-thumb);
+    }
+    :where(*):hover::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+    :where(*)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+  }
+}
+
+/* L17 — scroll shadows on a ScrollArea viewport. Base UI writes how far the content runs past
+   each edge as `--scroll-area-overflow-{y,x}-{start,end}` on the viewport, so the fade appears
+   only at an edge with more past it, grows to `--scroll-fade-size` (default 2.5rem) and needs no
+   scroll-driven animation — Firefox and Safari included. `ScrollArea fade="y|x|both"` applies
+   these; a native scroller uses `scroll-fade-y` / `scroll-fade-x` instead. */
+@utility scroll-area-fade-y {
+  --_sa-fade: var(--scroll-fade-size, calc(var(--spacing) * 10));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
+    #000
+      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
+    #000
+      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))),
+    transparent 100%
+  );
+}
+
+@utility scroll-area-fade-x {
+  --_sa-fade: var(--scroll-fade-size, calc(var(--spacing) * 10));
+  --_sa-dir: to right;
+  &:where(:dir(rtl)) {
+    --_sa-dir: to left;
+  }
+  -webkit-mask-image: linear-gradient(
+    var(--_sa-dir),
+    transparent 0,
+    #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
+    #000
+      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    var(--_sa-dir),
+    transparent 0,
+    #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
+    #000
+      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))),
+    transparent 100%
+  );
+}
+
+@utility scroll-area-fade-xy {
+  --_sa-fade: var(--scroll-fade-size, calc(var(--spacing) * 10));
+  --_sa-dir: to right;
+  &:where(:dir(rtl)) {
+    --_sa-dir: to left;
+  }
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
+      #000
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))
+        ),
+      transparent 100%
+    ),
+    linear-gradient(
+      var(--_sa-dir),
+      transparent 0,
+      #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
+      #000
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))
+        ),
+      transparent 100%
+    );
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
+      #000
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))
+        ),
+      transparent 100%
+    ),
+    linear-gradient(
+      var(--_sa-dir),
+      transparent 0,
+      #000 min(var(--_sa-fade), var(--scroll-area-overflow-x-start, 0px)),
+      #000
+        calc(
+          100% - min(var(--_sa-fade), var(--scroll-area-overflow-x-end, 0px))
+        ),
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* L17 — a sticky header that gains its edge only once content scrolls under it: a hairline and a
+   soft shadow below, nothing at rest. Inside a `ScrollArea` it reads the root's
+   `data-overflow-y-start` (every browser); in a native scroller it follows the nearest scroll
+   container's position with a scroll-driven animation where supported (elsewhere it stays flat). */
+@keyframes vs-scroll-header {
+  from {
+    box-shadow:
+      0 1px 0 0 transparent,
+      0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+        calc(var(--spacing) * -3) transparent;
+  }
+  to {
+    box-shadow:
+      0 1px 0 0 var(--border),
+      0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+        calc(var(--spacing) * -3)
+        var(--scroll-header-shadow, oklch(0 0 0 / 0.14));
+  }
+}
+
+@utility scroll-header {
+  box-shadow:
+    0 1px 0 0 transparent,
+    0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+      calc(var(--spacing) * -3) transparent;
+  transition-property: box-shadow;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--motion-ease-enter);
+
+  :where([data-slot="scroll-area"][data-overflow-y-start]) & {
+    box-shadow:
+      0 1px 0 0 var(--border),
+      0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+        calc(var(--spacing) * -3)
+        var(--scroll-header-shadow, oklch(0 0 0 / 0.14));
+  }
+
+  /* A native scroller: follow the nearest scroll container where scroll-driven animations exist
+     (inside a ScrollArea the nearest scroller is its viewport, so both paths agree). */
+  @supports (animation-timeline: scroll()) {
+    animation: vs-scroll-header 1ms linear both;
+    animation-timeline: scroll(nearest y);
+    animation-range: 0 calc(var(--spacing) * 4);
+  }
+}
+
+/* L13 — the two densities. A page (or one region) sets `data-density="comfortable"` (lists,
+   tables, Inbox) or `data-density="airy"` (home, overviews, empty states, onboarding, settings
+   landing); everything inside reads the variables, never a per-component size. Never mix the
+   two in one region. `pageDensityProps()` in `@/lib/page-layout` writes the attribute. */
+@layer base {
+  [data-density="comfortable"] {
+    --row-height: calc(var(--spacing) * 10);
+    --row-text: var(--text-sm);
+    --section-gap: calc(var(--spacing) * 6);
+    --card-gap: calc(var(--spacing) * 4);
+    --body-text: var(--text-sm);
+    --body-leading: 1.5;
+  }
+  [data-density="airy"] {
+    --row-height: calc(var(--spacing) * 12);
+    --row-text: var(--text-base);
+    --section-gap: calc(var(--spacing) * 8);
+    --card-gap: calc(var(--spacing) * 6);
+    --body-text: var(--text-base);
+    --body-leading: 1.65;
+    /* Unclassed text in an airy region reads at 16px — the same body-level mechanism as TYP-17,
+       so explicit `text-*` classes are untouched. */
+    font-size: var(--body-text);
+    line-height: var(--body-leading);
+  }
+}
+
+/* A `ShellPage` with a density spaces its sections by it (beats the page's own `gap-6` / `gap-8`
+   by specificity, so no shell change is needed). */
+@layer utilities {
+  [data-slot="shell-page"][data-density] {
+    gap: var(--section-gap);
+  }
+}
+
+/* The utilities a part reads density through. Outside any density they fall back to the
+   comfortable values. */
+@utility min-h-row {
+  min-height: var(--row-height, calc(var(--spacing) * 10));
+}
+
+@utility h-row {
+  height: var(--row-height, calc(var(--spacing) * 10));
+}
+
+@utility text-row {
+  font-size: var(--row-text, var(--text-sm));
+}
+
+@utility gap-section {
+  gap: var(--section-gap, calc(var(--spacing) * 6));
+}
+
+@utility gap-card {
+  gap: var(--card-gap, calc(var(--spacing) * 4));
+}
+
+@utility text-body {
+  font-size: var(--body-text, var(--text-sm));
+  line-height: var(--body-leading, 1.5);
+}

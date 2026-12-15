@@ -145,6 +145,7 @@ export * from "./action-bar";
 export * from "./multi-step-form";
 export * from "./stepper";
 export * from "./shortcut-overlay";
+export * from "./shortcuts";
 export * from "./filter-bar-managed";
 export * from "./sortable-list";
 export * from "./board";
