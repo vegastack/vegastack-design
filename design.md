@@ -2717,6 +2717,18 @@ once a consumer attaches a ref — including the tap driver, so a ref-controlled
 a **live subscription**, not a one-shot read, so turning the preference on settles every icon already
 on screen.
 
+**Identity marks** (L33, operator 15-12-2026: "Map to icons"). Spaces, projects and teams are
+identified by an icon from the identity catalogue on a tonal tile in their hue — `IdentityMark`,
+drawn on `PersonAvatar`'s `IdentityTile`, at the avatar steps. Agents are their faces, connections
+their brand logos. Emoji are never identity: a stored emoji draws as its nearest icon
+(`emojiToIcon`), and `markFromLegacyEmoji` is the same map for moving stored data.
+
+**Stable navigation** (L34). A navigation list never reorders while it is in use: `NavTree` holds a
+section's order while the pointer or focus is inside and it is on screen, adds new rows at the end,
+and applies the new order when they leave; pinned rows lead and never move; fold state can live in
+the app's store and a parent holding the current row opens; the current row scrolls into view at
+the nearest edge, never smoothly (Foundations › Shell layout).
+
 ## Components and blocks
 
 **A component is reusable, prop-configured, imported in several places and tracked for updates**

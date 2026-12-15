@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-fZIfeE1lItzNknP+uEOwcw1KemDRz9ODk96xOqtDv7k=
+// @vegastack share-dialog@0.168.0 sha256-wwhSUGIthFeUsD1P4MUL4w3/5GXVEF2oBacNmVlt6VE=
 
 "use client";
 
@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/select";
 import type { Space, SpaceHint } from "@/components/ui/space-picker";
 import { IconGlyph } from "@/components/ui/icon-glyph";
+import { IdentityMark } from "@/components/ui/identity-mark";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -922,12 +923,12 @@ export function ShareDialog({
         </div>
       ) : space ? (
         <div className="flex min-w-0 items-center gap-2">
-          <IconGlyph
-            fallback={
-              space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
-            }
+          <IdentityMark
+            kind="space"
+            icon={space.icon}
             hue={space.hue}
-            size="default"
+            access={space.access}
+            size="sm"
           />
           <div className="flex min-w-0 flex-1 flex-col items-start">
             {canManage ? (

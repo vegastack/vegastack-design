@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-zI/4dTwLqv1N8PEQYUawKW1RMIeXlhOq0WxetVcNYDc=
+// @vegastack person-avatar@0.168.0 sha256-S/M5VkKjVBdltQGSZ2u0EMTbpHTQSYccwih6BN02EeY=
 
 "use client";
 
@@ -22,6 +22,8 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * plain tile (a company logo is never cropped into a circle), else its initials on its hue.
  * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the team's
  * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
+ * Both tiles are `IdentityTile`, exported here: the one icon-on-hue tile (L33), which
+ * `IdentityMark` also draws for a space's or project's own mark.
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
@@ -206,7 +208,7 @@ const STEP: Record<
 > = {
   "2xs": {
     box: "size-4",
-    icon: "size-2.5",
+    icon: "[&_svg]:size-2.5",
     initials: "",
     oneInitial: true,
     indicator: "size-1.5",
@@ -214,7 +216,7 @@ const STEP: Record<
   },
   xs: {
     box: "size-5",
-    icon: "size-3",
+    icon: "[&_svg]:size-3",
     initials: "",
     oneInitial: true,
     indicator: "size-2",
@@ -222,28 +224,28 @@ const STEP: Record<
   },
   sm: {
     box: "",
-    icon: "size-3.5",
+    icon: "[&_svg]:size-3.5",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   default: {
     box: "",
-    icon: "size-4.5",
+    icon: "[&_svg]:size-4.5",
     initials: "",
     indicator: "size-2.5",
     square: "rounded-tile after:rounded-tile",
   },
   lg: {
     box: "",
-    icon: "size-6",
+    icon: "[&_svg]:size-6",
     initials: "",
     indicator: "size-3",
     square: "rounded-tile after:rounded-tile",
   },
   xl: {
     box: "size-16",
-    icon: "size-9",
+    icon: "[&_svg]:size-9",
     initials: "text-lg",
     indicator: "size-4",
     square: "rounded-tile after:rounded-tile",
@@ -499,20 +501,17 @@ export function PersonAvatar({
   if (team || project) {
     const TileIcon = project ? Flag : UsersRound;
     return (
-      <Avatar
+      <IdentityTile
         {...rootProps}
         data-kind={project ? "project" : "team"}
         style={style}
-        className={cn(step.square, step.box, className)}
+        hue={person.hue}
+        step={size}
+        icon={<TileIcon aria-hidden />}
+        className={className}
       >
-        <AvatarFallback
-          hue={person.hue ?? undefined}
-          className="rounded-[inherit]"
-        >
-          <TileIcon aria-hidden className={step.icon} />
-        </AvatarFallback>
         {indicatorNode}
-      </Avatar>
+      </IdentityTile>
     );
   }
 
@@ -589,6 +588,59 @@ export function PersonAvatar({
         />
       ) : null}
       {indicatorNode}
+    </Avatar>
+  );
+}
+
+/** Props for `IdentityTile`. */
+export interface IdentityTileProps extends Omit<
+  React.ComponentProps<typeof Avatar>,
+  "size"
+> {
+  /** The icon drawn on the tile, sized to the step. */
+  icon: React.ReactNode;
+  /** The tile's hue — one of the ten tag hues; none is the muted tile. @default undefined */
+  hue?: AvatarHue | null;
+  /** The size step, the same steps as `PersonAvatar` (`2xs` 16px … `xl` 64px). @default "sm" */
+  step?: PersonAvatarSize;
+}
+
+/**
+ * `IdentityTile` — THE identity tile (L33): an icon on a tonal rounded-square tile in the item's
+ * hue, at the avatar steps. A team, a project, a space all draw it — `PersonAvatar` for a team or
+ * a project shared with as a group, `IdentityMark` for a space or a project's own mark — so a
+ * group never reads as a person and every tile matches. Children (a corner indicator) sit over it.
+ *
+ * @example <IdentityTile hue="green" step="default" icon={<UsersRound />} />
+ */
+export function IdentityTile({
+  icon,
+  hue,
+  step = "sm",
+  className,
+  children,
+  ...props
+}: IdentityTileProps) {
+  const s = STEP[step];
+  const tier =
+    step in AVATAR_TIER
+      ? AVATAR_TIER[step as keyof typeof AVATAR_TIER]
+      : "default";
+  return (
+    <Avatar
+      data-size={step}
+      {...props}
+      size={tier}
+      // No hairline: the tile's tone carries it (L1).
+      className={cn(s.square, s.box, "after:hidden", className)}
+    >
+      <AvatarFallback
+        hue={hue ?? undefined}
+        className={cn("rounded-[inherit]", s.icon)}
+      >
+        {icon}
+      </AvatarFallback>
+      {children}
     </Avatar>
   );
 }

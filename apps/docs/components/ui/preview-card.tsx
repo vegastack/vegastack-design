@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-oIQJin9JzvdRmi+ywJ9DsQuLHHLtBUCt70CrbdAe4rg=
+// @vegastack preview-card@0.173.0 sha256-lOX812OS1um2oiNuk8BXAWTuG3I0GxVXlMlPTnOrHEY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -55,8 +55,12 @@ export interface PreviewCardProps extends Omit<
    * @default "stacked"
    */
   layout?: "stacked" | "side";
-  /** The preview area's height: `md` 144px, `lg` 208px for a featured card. @default "md" */
-  size?: "md" | "lg";
+  /**
+   * The preview area's height: `sm` sizes to its content up to 128px and sets the title at
+   * 16/600 — a dense grid of many cards (an overview); `md` 144px; `lg` 208px for a featured card.
+   * @default "md"
+   */
+  size?: "sm" | "md" | "lg";
   /** In a `PreviewCardGrid`, how many columns it spans once the grid has two or more. @default 1 */
   span?: 1 | 2;
   /**
@@ -163,7 +167,7 @@ export function PreviewCard({
             data-slot="preview-card-preview"
             className={cn(
               "relative min-w-0 overflow-hidden rounded-block bg-canvas",
-              size === "lg" ? "h-52" : "h-36",
+              size === "lg" ? "h-52" : size === "sm" ? "max-h-32" : "h-36",
               side && "@md/preview-card:order-2 @md/preview-card:h-auto",
               side &&
                 (size === "lg"
@@ -188,7 +192,9 @@ export function PreviewCard({
               live && "flex items-center gap-2",
               accent === "serif"
                 ? "font-serif text-lg leading-snug font-normal"
-                : "text-base leading-snug font-medium",
+                : size === "sm"
+                  ? "text-base leading-snug font-semibold"
+                  : "text-base leading-snug font-medium",
             )}
           >
             {titleNode}

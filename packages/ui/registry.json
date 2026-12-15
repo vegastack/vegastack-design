@@ -15208,7 +15208,8 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/command",
-        "@vegastack/icon-glyph",
+        "@vegastack/icon-data",
+        "@vegastack/identity-mark",
         "@vegastack/popover"
       ],
       "files": [
@@ -15345,7 +15346,7 @@
       ],
       "meta": {
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
-        "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
+        "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.168.0"
       }
     },
@@ -15925,6 +15926,8 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/empty-hero",
+        "@vegastack/icon-data",
+        "@vegastack/identity-mark",
         "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
@@ -19232,13 +19235,15 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/confirm-dialog",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
+        "@vegastack/confirm-dialog",
         "@vegastack/copy-button",
+        "@vegastack/disclosure-trigger",
         "@vegastack/field",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/input-group",
         "@vegastack/member-list",
         "@vegastack/people-picker",
@@ -19251,8 +19256,7 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip",
-        "@vegastack/disclosure-trigger"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -21533,6 +21537,36 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.166.1"
+      }
+    },
+    {
+      "name": "identity-mark",
+      "type": "registry:ui",
+      "title": "Identity Mark",
+      "description": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/icon-components",
+        "@vegastack/icon-data",
+        "@vegastack/person-avatar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/identity-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/identity-mark.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
+        "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
+        "version": "0.174.0"
       }
     },
     {

@@ -1,18 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  Briefcase,
-  Building2,
-  CalendarDays,
-  Coffee,
-  Megaphone,
-  Package,
-  PenTool,
-  Truck,
-  Wrench,
-  Zap,
-} from "lucide-react";
+import type { IconValue } from "@/lib/icon-data";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/overview-grid` (dogfoods the registry) → auto-scanned.
 import {
@@ -34,10 +23,9 @@ type Space = Omit<LivingCardProps, "kind">;
 const yourSpaces: Space[] = [
   {
     name: "Product",
-    icon: <Package />,
+    icon: { kind: "icon", name: "package" },
     hue: "orange",
-    brief:
-      "The 2.4 launch moved to Thursday. Scout drafted the release notes for review.",
+    brief: "Launch moved to Thursday; release notes are drafted.",
     working: [
       { name: "Scout", kind: "agent", state: "working" },
       { name: "Asha Rao", hue: "green" },
@@ -48,14 +36,13 @@ const yourSpaces: Space[] = [
   },
   {
     name: "Sales",
-    icon: <Briefcase />,
+    icon: { kind: "icon", name: "briefcase-business" },
     hue: "blue",
     private: true,
-    brief:
-      "Two renewals close this week; the Northwind deal is waiting on legal.",
+    brief: "Two renewals close this week; Northwind waits on legal.",
     work: [
-      { title: "Send the Northwind redlines", done: false, meta: "Today" },
-      { title: "Renewal call with Halcyon", done: false, meta: "Thu" },
+      { title: "Northwind redlines", done: false, meta: "Today" },
+      { title: "Halcyon renewal call", done: false, meta: "Thu" },
       { title: "Update the Q1 forecast", done: true },
     ],
     needs: "Approve the Halcyon discount",
@@ -63,50 +50,53 @@ const yourSpaces: Space[] = [
   },
   {
     name: "Everyone",
-    icon: <Building2 />,
+    icon: { kind: "icon", name: "building-complex" },
     hue: "purple",
-    brief:
-      "Friday's all-hands agenda is up, and 14 people have added questions.",
+    brief: "The all-hands agenda is up, with 14 questions so far.",
     working: [{ name: "Ledger", kind: "agent", state: "working" }],
     activeAt: ago(180),
   },
   {
     name: "Design",
-    icon: <PenTool />,
+    icon: { kind: "icon", name: "palette" },
     hue: "magenta",
-    brief:
-      "The icon set review is done; Mei is updating the onboarding screens.",
+    brief: "Icons are signed off; onboarding screens are next.",
     work: [
-      { title: "Onboarding screens, round 2", done: false, meta: "Fri" },
+      { title: "Onboarding screens", done: false, meta: "Fri" },
       { title: "Icon set review", done: true },
     ],
     activeAt: ago(60 * 26),
   },
 ];
 
-const moreSpaces = [
+const moreSpaces: {
+  name: string;
+  icon: IconValue;
+  hue: NonNullable<LivingCardProps["hue"]>;
+  description: string;
+}[] = [
   {
     name: "Engineering",
-    icon: <Wrench />,
-    hue: "cyan" as const,
+    icon: { kind: "icon", name: "wrench" },
+    hue: "cyan",
     description: "Releases, incidents and the platform roadmap · 12 people",
   },
   {
     name: "Marketing",
-    icon: <Megaphone />,
-    hue: "pink" as const,
+    icon: { kind: "icon", name: "megaphone" },
+    hue: "pink",
     description: "Campaigns, launches and the brand · 12 people",
   },
   {
     name: "Events",
-    icon: <CalendarDays />,
-    hue: "yellow" as const,
+    icon: { kind: "icon", name: "calendar-days" },
+    hue: "yellow",
     description: "Conferences, meetups and the offsite · 3 people",
   },
   {
     name: "Operations",
-    icon: <Truck />,
-    hue: "lime" as const,
+    icon: { kind: "icon", name: "warehouse" },
+    hue: "lime",
     description: "Suppliers, shipping and the warehouse · 12 people",
   },
 ];
@@ -232,32 +222,40 @@ export function overviewGridAgents(): ReactNode {
             kind="agent"
             name="Scout"
             href="#scout"
-            brief="Researching three competitors for the 2.4 launch brief."
+            brief="Two of three write-ups done; Acme cut its price 20%."
             thread={[
-              { from: "person", text: "What changed in Acme's pricing?" },
-              { from: "step", text: "Reading 6 pages", state: "running" },
+              {
+                from: "person",
+                text: "Compare our pricing with the top three",
+              },
+              { from: "step", text: "Read 14 pricing pages" },
+              {
+                from: "step",
+                text: "Reading Halcyon",
+                state: "running",
+              },
             ]}
-            needs="Approve sending the brief to Priya"
+            needs="Approve the brief for Priya"
             activeAt={ago(1)}
           />
           <LivingCard
             kind="agent"
             name="Ledger"
             href="#ledger"
-            brief="Matched 41 of 44 receipts this week; three need a category."
+            brief="Filed ₹48,300 of expenses to Xero this week."
             thread={[
               { from: "person", text: "File this week's receipts" },
-              { from: "step", text: "Matched 41 receipts · Xero" },
-              { from: "agent", text: "Three need a category from you." },
+              { from: "step", text: "Read 44 receipts · Gmail" },
+              { from: "step", text: "Matched 41 to cards · Xero" },
             ]}
-            needs={3}
+            needs="Pick categories for 3 receipts"
             activeAt={ago(35)}
           />
           <LivingCard
             kind="agent"
             name="Herald"
             href="#herald"
-            brief="Posts the Monday digest to #general; last run went out on time."
+            brief="The Monday digest went out to #general on time."
             activeAt={ago(60 * 50)}
           />
         </OverviewGrid>
@@ -323,7 +321,7 @@ const many: Space[] = [
   ...yourSpaces,
   {
     name: "Engineering",
-    icon: <Wrench />,
+    icon: { kind: "icon", name: "wrench" },
     hue: "cyan",
     brief: "Release 2.4 is frozen; two fixes are waiting on review.",
     working: [
@@ -337,21 +335,21 @@ const many: Space[] = [
   },
   {
     name: "Marketing",
-    icon: <Megaphone />,
+    icon: { kind: "icon", name: "megaphone" },
     hue: "pink",
     brief: "The launch email is scheduled for Thursday at 9 AM.",
     activeAt: ago(300),
   },
   {
     name: "Social",
-    icon: <Coffee />,
+    icon: { kind: "icon", name: "coffee" },
     hue: "red",
     brief: "Lunch on Friday is at the usual place; 11 people are in.",
     activeAt: ago(60 * 30),
   },
   {
     name: "Agents lab",
-    icon: <Zap />,
+    icon: { kind: "icon", name: "zap" },
     hue: "blue",
     private: true,
     brief: "Testing a new triage agent on last month's support tickets.",

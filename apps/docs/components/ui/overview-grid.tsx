@@ -1,18 +1,20 @@
-// @vegastack overview-grid@0.173.0 sha256-mEt2HjRYvdrc3QKCI/gPgjEcqDsoXJmWm9kxpd/MXP4=
+// @vegastack overview-grid@0.173.0 sha256-4vCBjmtmH/TnBhCXBMHtT3lcNwYAAvJQM5fx32k8D6w=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { Flag, Layers, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 
+import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { EmptyHeroMark } from "@/components/ui/empty-hero";
+import { IdentityMark } from "@/components/ui/identity-mark";
 import { MiniFaces, type MiniFacesPerson } from "@/components/ui/mini-faces";
 import { MiniList, type MiniListItem } from "@/components/ui/mini-list";
 import { MiniThread, type MiniThreadTurn } from "@/components/ui/mini-thread";
 import { NotificationDot } from "@/components/ui/notification-dot";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
+import { PreviewCard } from "@/components/ui/preview-card";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -90,101 +92,25 @@ export const OVERVIEW_WORDS: Record<
   },
 };
 
+/**
+ * The cards' grid (density): one column on a phone, two from 768px, three from 1280px; each card
+ * takes its own height, so a quiet card stays short beside a live one.
+ */
+const OVERVIEW_GRID =
+  "grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3";
+
 const MARK_OF: Record<OverviewKind, "people" | "tasks" | "agents"> = {
   space: "people",
   project: "tasks",
   agent: "agents",
 };
 
-/** A tonal identity tile per hue (L33): the hue's subtle fill and its text ink. Literal for Tailwind. */
-const TILE_HUE: Record<AvatarHue, string> = {
-  blue: "bg-tag-blue-subtle text-tag-blue-text",
-  cyan: "bg-tag-cyan-subtle text-tag-cyan-text",
-  green: "bg-tag-green-subtle text-tag-green-text",
-  lime: "bg-tag-lime-subtle text-tag-lime-text",
-  yellow: "bg-tag-yellow-subtle text-tag-yellow-text",
-  orange: "bg-tag-orange-subtle text-tag-orange-text",
-  red: "bg-tag-red-subtle text-tag-red-text",
-  pink: "bg-tag-pink-subtle text-tag-pink-text",
-  magenta: "bg-tag-magenta-subtle text-tag-magenta-text",
-  purple: "bg-tag-purple-subtle text-tag-purple-text",
-};
-
-/** Props accepted by `OverviewMark`. */
-export interface OverviewMarkProps {
-  /** What it marks. */
-  kind: OverviewKind;
-  /** The item's name: an agent's face is picked from it when it has none. */
-  name: string;
-  /** A space's or project's icon (a lucide icon); a space defaults to layers, a project to a flag. @default by kind */
-  icon?: React.ReactNode;
-  /** The tile's hue, one of the ten tag hues; none is the muted tile. @default undefined */
-  hue?: AvatarHue | null;
-  /** An agent's face. @default picked from `name` */
-  face?: AgentFaceSpec | null;
-  /** An agent is working: its face shows it. @default false */
-  working?: boolean;
-  /** `sm` 24px for a row and a card's title · `md` 32px. @default "sm" */
-  size?: "sm" | "md";
-  /** Classes for the mark. @default undefined */
-  className?: string;
-}
-
-/**
- * `OverviewMark` — an item's identity mark (L33): an icon on a tonal tile in the item's hue for a
- * space or a project, the agent's face for an agent. Never an emoji. Decorative: the name beside
- * it says what it is.
- *
- * @example
- * <OverviewMark kind="space" name="Design" icon={<PenTool />} hue="purple" />
- * <OverviewMark kind="agent" name="Scout" working />
- */
-export function OverviewMark({
-  kind,
-  name,
-  icon,
-  hue,
-  face,
-  working = false,
-  size = "sm",
-  className,
-}: OverviewMarkProps) {
-  if (kind === "agent")
-    return (
-      <PersonAvatar
-        person={{ name, kind: "agent", face }}
-        size={size === "md" ? "default" : "sm"}
-        faceState={working ? "working" : "idle"}
-        aria-hidden
-        data-slot="overview-mark"
-        className={cn("shrink-0", className)}
-      />
-    );
-  return (
-    <span
-      aria-hidden
-      data-slot="overview-mark"
-      data-hue={hue ?? undefined}
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-tile",
-        size === "md" ? "size-8 [&_svg]:size-4" : "size-6 [&_svg]:size-3.5",
-        hue ? TILE_HUE[hue] : "bg-muted text-muted-foreground",
-        className,
-      )}
-    >
-      {icon ?? (kind === "project" ? <Flag /> : <Layers />)}
-    </span>
-  );
-}
-
-/** "Scout, Asha and Daniel working now"; past three, "Scout, Asha and 3 more working now". */
+/** "Scout working now", "Scout and Asha working now", "Scout and 3 more working". */
 function workingCaption(people: readonly MiniFacesPerson[]): string {
   const first = people.map((person) => person.name.split(" ")[0]);
-  const names = first.length > 3 ? first.slice(0, 2) : first;
-  const more = first.length - names.length;
-  const tail = more > 0 ? `${more} more` : names.pop();
-  const who = names.length ? `${names.join(", ")} and ${tail}` : tail;
-  return `${who} working now`;
+  if (first.length === 1) return `${first[0]} working now`;
+  if (first.length === 2) return `${first[0]} and ${first[1]} working now`;
+  return `${first[0]} and ${first.length - 1} more working`;
 }
 
 /** Props accepted by `LivingCard`. */
@@ -200,8 +126,8 @@ export interface LivingCardProps extends Omit<
   href?: string;
   /** The link element to render instead of `<a>` (a router `Link`). @default undefined */
   linkRender?: React.ReactElement<Record<string, unknown>>;
-  /** A space's or project's icon (a lucide icon), on a tile in `hue`. @default by kind */
-  icon?: React.ReactNode;
+  /** A space's or project's chosen icon, on its `IdentityMark` tile. @default the kind's default */
+  icon?: IconValue | null;
   /** The identity tile's hue. @default undefined */
   hue?: AvatarHue | null;
   /** An agent's face. @default picked from `name` */
@@ -219,7 +145,7 @@ export interface LivingCardProps extends Omit<
    * "Scout and Asha working now"; any agent among them lights the presence dot. @default []
    */
   working?: readonly MiniFacesPerson[];
-  /** Open work, drawn as a short list in the preview when nobody is working now. @default [] */
+  /** Open work, drawn as a short list in the preview when nobody is working now. With neither, the card has no preview: it is quiet. @default [] */
   work?: readonly MiniListItem[];
   /** An agent's current or last chat, drawn as a mini thread in the preview. @default undefined */
   thread?: readonly MiniThreadTurn[];
@@ -230,7 +156,7 @@ export interface LivingCardProps extends Omit<
    * nothing does. @default undefined
    */
   needs?: number | string;
-  /** When it last changed, at the card's end ("3h"). @default undefined */
+  /** When it last changed: at the card's end ("3h"), or in a quiet card's one line ("Quiet · active 2d ago"). @default undefined */
   activeAt?: Date | string | number;
   /** The element the name renders as. @default "h3" */
   titleAs?: "h2" | "h3" | "h4" | "p";
@@ -246,7 +172,7 @@ export interface LivingCardProps extends Omit<
  *   kind="space"
  *   name="Design"
  *   href="/spaces/design"
- *   icon={<PenTool />}
+ *   icon={{ kind: "icon", name: "palette" }}
  *   hue="purple"
  *   brief="Launch review moved to Thursday; Scout drafted the press note."
  *   working={[{ name: "Scout", kind: "agent", state: "working" }, { name: "Asha Rao", hue: "green" }]}
@@ -289,25 +215,20 @@ export function LivingCard({
     else if (working.length)
       shown = <MiniFaces people={working} caption={workingCaption(working)} />;
     else if (work.length) shown = <MiniList items={work} />;
-    else
-      shown = (
-        <div
-          data-slot="living-card-quiet"
-          className="flex size-full items-center justify-center font-pixel text-xs text-muted-foreground"
-        >
-          Quiet right now
-        </div>
-      );
   }
+  // Quiet (L35): nothing live, no tall empty well — the card is mark, name, AI line and one line.
+  const quiet = shown == null;
 
   const needsNode =
     needs == null || needs === 0 ? null : (
       <span
         data-slot="living-card-needs"
-        className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground"
+        className="flex min-w-0 items-start gap-2 text-sm font-medium text-foreground"
       >
-        <NotificationDot />
-        <span className="truncate">
+        <span className="flex h-5 shrink-0 items-center">
+          <NotificationDot />
+        </span>
+        <span className="line-clamp-2 min-w-0">
           {typeof needs === "number"
             ? `${needs} ${needs === 1 ? "needs" : "need"} you`
             : needs}
@@ -324,14 +245,15 @@ export function LivingCard({
           data-slot="living-card-title"
           className="flex h-6 min-w-0 items-center gap-2"
         >
-          <OverviewMark
-            kind={kind}
-            name={name}
-            icon={icon}
-            hue={hue}
-            face={face}
-            working={agentWorking}
-          />
+          {kind === "agent" ? (
+            <PersonAvatar
+              person={{ name, kind: "agent", face }}
+              faceState={agentWorking ? "working" : "idle"}
+              aria-hidden
+            />
+          ) : (
+            <IdentityMark kind={kind} icon={icon} hue={hue} />
+          )}
           <span className="min-w-0 truncate">{name}</span>
           {isPrivate ? (
             <Lock
@@ -349,34 +271,47 @@ export function LivingCard({
       titleAs={titleAs}
       description={brief ?? null}
       preview={shown}
+      size="sm"
       action={
-        <span
-          data-slot="living-card-meta"
-          className="flex h-5 min-w-0 flex-1 items-center justify-between gap-3"
-        >
-          {needsNode ?? <span />}
-          {activeAt != null ? (
-            <RelativeTime
-              date={activeAt}
-              className="ms-auto shrink-0 justify-end text-end text-xs text-muted-foreground tabular-nums"
-            />
-          ) : null}
-        </span>
+        quiet ? (
+          <span
+            data-slot="living-card-quiet"
+            className="flex h-5 min-w-0 items-center gap-1 font-pixel text-xs text-muted-foreground"
+          >
+            {activeAt != null ? (
+              <>
+                Quiet · active{" "}
+                <RelativeTime date={activeAt} mode="ago" title={false} />
+              </>
+            ) : (
+              "Quiet right now"
+            )}
+          </span>
+        ) : (
+          <span
+            data-slot="living-card-meta"
+            className="grid min-h-5 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-3"
+          >
+            {needsNode ?? <span />}
+            {activeAt != null ? (
+              <RelativeTime
+                date={activeAt}
+                className="flex h-5 min-w-0 items-center justify-end justify-self-end text-end text-xs text-muted-foreground tabular-nums"
+              />
+            ) : null}
+          </span>
+        )
       }
-      className={cn(
-        // The AI line always holds two lines, so a one-line brief never makes a card shorter than
-        // its skeleton (no shift as data arrives, L36).
-        "[&_[data-slot=preview-card-description]]:min-h-10",
-        className,
-      )}
+      data-quiet={quiet ? "" : undefined}
+      className={className}
       {...props}
     />
   );
 }
 
 /**
- * `LivingCardSkeleton` — a living card's exact shape while it loads: the preview, the title line,
- * two lines for the AI line and the meta line, so nothing shifts when it arrives.
+ * `LivingCardSkeleton` — a live card's shape while it loads: a typical preview, the title line,
+ * two lines for the AI line and the meta line.
  *
  * @example
  * <LivingCardSkeleton />
@@ -395,7 +330,7 @@ export function LivingCardSkeleton({
       )}
       {...props}
     >
-      <Skeleton className="h-36 rounded-block" />
+      <Skeleton className="h-28 rounded-block" />
       <div className="flex flex-col gap-1 px-3 pt-3 pb-3">
         <div className="flex h-6 items-center gap-2">
           <Skeleton className="size-6 rounded-tile" />
@@ -519,11 +454,11 @@ export function OverviewGrid({
         ))}
       </ul>
     ) : (
-      <PreviewCardGrid columns={3}>
+      <div data-slot="overview-grid-cards" className={OVERVIEW_GRID}>
         {Array.from({ length: skeletons }, (_, index) => (
           <LivingCardSkeleton key={index} />
         ))}
-      </PreviewCardGrid>
+      </div>
     );
   else if (state === "no-access")
     body = (
@@ -570,7 +505,9 @@ export function OverviewGrid({
         ))}
       </ul>
     ) : (
-      <PreviewCardGrid columns={3}>{shown}</PreviewCardGrid>
+      <div data-slot="overview-grid-cards" className={OVERVIEW_GRID}>
+        {shown}
+      </div>
     );
 
   return (
@@ -586,7 +523,7 @@ export function OverviewGrid({
       <div className="flex min-h-7 min-w-0 items-center justify-between gap-4">
         <TitleTag
           data-slot="overview-grid-title"
-          className="min-w-0 truncate text-base font-medium text-foreground"
+          className="min-w-0 truncate text-lg font-semibold text-foreground"
         >
           {title ?? (rows ? words.others : words.yours)}
         </TitleTag>

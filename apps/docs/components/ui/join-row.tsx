@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-mEt2HjRYvdrc3QKCI/gPgjEcqDsoXJmWm9kxpd/MXP4=
+// @vegastack overview-grid@0.173.0 sha256-4vCBjmtmH/TnBhCXBMHtT3lcNwYAAvJQM5fx32k8D6w=
 
 "use client";
 
@@ -6,14 +6,16 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Check } from "lucide-react";
 
+import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
+import { IdentityMark } from "@/components/ui/identity-mark";
 import {
   OVERVIEW_WORDS,
-  OverviewMark,
   type OverviewKind,
 } from "@/components/ui/overview-grid";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { toast, UndoToast } from "@/components/ui/toast";
 
 /* ------------------------------------------------------------------------------------------------
@@ -37,8 +39,8 @@ export interface JoinRowProps extends Omit<
   href?: string;
   /** The link element to render instead of `<a>` (a router `Link`). @default undefined */
   linkRender?: React.ReactElement<Record<string, unknown>>;
-  /** A space's or project's icon (a lucide icon), on a tile in `hue`. @default by kind */
-  icon?: React.ReactNode;
+  /** A space's or project's chosen icon, on its `IdentityMark` tile. @default the kind's default */
+  icon?: IconValue | null;
   /** The identity tile's hue. @default undefined */
   hue?: AvatarHue | null;
   /** An agent's face. @default picked from `name` */
@@ -63,7 +65,7 @@ export interface JoinRowProps extends Omit<
  *   kind="space"
  *   name="Marketing"
  *   href="/spaces/marketing"
- *   icon={<Megaphone />}
+ *   icon={{ kind: "icon", name: "megaphone" }}
  *   hue="orange"
  *   description="Campaigns, launches and the brand · 12 people"
  *   onJoin={() => joinSpace(id)}
@@ -150,7 +152,11 @@ export function JoinRow({
       )}
       {...props}
     >
-      <OverviewMark kind={kind} name={name} icon={icon} hue={hue} face={face} />
+      {kind === "agent" ? (
+        <PersonAvatar person={{ name, kind: "agent", face }} aria-hidden />
+      ) : (
+        <IdentityMark kind={kind} icon={icon} hue={hue} />
+      )}
       <span className="flex max-w-[50%] min-w-0 shrink-0 @md/join-list:max-w-[40%]">
         {nameNode}
       </span>

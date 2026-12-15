@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "39480f6575d179d67e3b55b42ce2026a33984e286b0aab31c09f05ea65eafcb4",
+  "contractSha256": "d959d60dea318ccfad297451a567688b944ffbe91992ccb09fb7f9579cb5ae1d",
   "expectedCounts": {
-    "totalRegistryItems": 904,
-    "components": 301,
+    "totalRegistryItems": 905,
+    "components": 302,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -1434,6 +1434,17 @@
         "packages/ui/registry/ui/icon-glyph.tsx"
       ],
       "docsSlug": "/docs/components/icon-glyph",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "identity-mark",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data-display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/identity-mark.tsx"
+      ],
+      "docsSlug": "/docs/components/identity-mark",
       "contractStatus": "reconciled"
     },
     {

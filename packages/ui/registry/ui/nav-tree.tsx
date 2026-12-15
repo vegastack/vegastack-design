@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.166.1 sha256-jWSysTefGay1lMLeDqiBnXv6YbE7kr8oDD8rPImDEJY=
+// @vegastack nav-tree@0.166.1 sha256-ydU7u04H0HkNFUvZVwgAzuf29xq8tXPCAMp+YAKPbgk=
 
 "use client";
 
@@ -24,6 +24,14 @@ is a design error: it still renders, but warns in development.
 Rows are 32px, and 44px (`size="touch"`, or by themselves in a shell narrower than 40rem, where
 the column is a phone sheet). The height is one variable (`--nav-tree-row`).
 
+Stable (L34): nothing reorders under the person's eyes. While the pointer is over a section or
+keyboard focus is inside it, and it is on screen, its rows keep the order they had: new rows join at the
+end (so the hovered row never moves), and the new order lands once the pointer leaves, focus leaves
+or the list scrolls out of view. Pinned rows lead their list in the order given and never move.
+A parent's fold state can live in the app's store (`foldStore` + `foldKey`), so it survives
+navigation, and a parent holding the current row opens; the current row scrolls into view
+(nearest edge, never smooth).
+
 Keyboard (on top of Tab, which reaches every row): ↑ ↓ move between visible rows, Home and End
 jump to the ends, → opens a folded parent or moves into it, ← folds an open parent or moves to
 its parent. Enter follows the row's link or presses its button.
@@ -36,6 +44,80 @@ declare const process: { env: { NODE_ENV?: string } };
 type NavTreeSize = "default" | "touch";
 
 const DepthContext = React.createContext(0);
+
+/** Whether the enclosing section is holding its order (pointer or focus inside, on screen). */
+const HeldContext = React.createContext(false);
+
+/**
+ * Where parents' fold state lives across navigation: `read` returns a stored open state (or
+ * `undefined` for none), `write` stores one. Keys are the items' `foldKey`s.
+ */
+export interface NavTreeFoldStore {
+  read: (key: string) => boolean | undefined;
+  write: (key: string, open: boolean) => void;
+}
+
+const FoldStoreContext = React.createContext<NavTreeFoldStore | null>(null);
+
+/**
+ * `navTreeStorage` — a `NavTreeFoldStore` kept in `localStorage` under one key (a JSON map of
+ * `foldKey` → open), for a column whose fold state should outlive the page.
+ *
+ * @example <NavTree foldStore={navTreeStorage("vs:nav:spaces")}>…</NavTree>
+ */
+export function navTreeStorage(storageKey: string): NavTreeFoldStore {
+  const load = (): Record<string, boolean> => {
+    try {
+      const raw = globalThis.localStorage?.getItem(storageKey);
+      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  };
+  return {
+    read: (key) => load()[key],
+    write: (key, open) => {
+      try {
+        globalThis.localStorage?.setItem(
+          storageKey,
+          JSON.stringify({ ...load(), [key]: open }),
+        );
+      } catch {
+        // Storage full or blocked: the fold still works for this visit.
+      }
+    },
+  };
+}
+
+type Keyed = React.ReactElement<{ pinned?: boolean }>;
+
+/**
+ * The children in the order to show: pinned rows first (in the order given), then the rest —
+ * while `held`, in the order they had when the hold began, with new rows added at the end.
+ */
+function useStableOrder(
+  children: React.ReactNode,
+  held: boolean,
+): React.ReactNode[] {
+  const items = React.Children.toArray(children);
+  const keyOf = (child: React.ReactNode) =>
+    React.isValidElement(child) ? String(child.key) : "";
+  const incoming = items.map(keyOf);
+  const [frozen, setFrozen] = React.useState<string[] | null>(null);
+  // Derived state, set during render (React's "storing information from previous renders").
+  if (held && frozen === null) setFrozen(incoming);
+  if (!held && frozen !== null) setFrozen(null);
+  const pinned = (child: React.ReactNode) =>
+    React.isValidElement(child) && Boolean((child as Keyed).props.pinned);
+  const lead = items.filter(pinned);
+  const rest = items.filter((child) => !pinned(child));
+  if (!held || frozen === null) return [...lead, ...rest];
+  const byKey = new Map(rest.map((child) => [keyOf(child), child]));
+  const before = new Set(frozen);
+  const kept = frozen.filter((key) => byKey.has(key));
+  const added = rest.map(keyOf).filter((key) => !before.has(key));
+  return [...lead, ...[...kept, ...added].map((key) => byKey.get(key)!)];
+}
 
 const ROW = '[data-slot="nav-tree-item"]';
 
@@ -78,6 +160,11 @@ export interface NavTreeProps extends React.ComponentProps<"div"> {
    * @default 'default'
    */
   size?: NavTreeSize;
+  /**
+   * Where parents keep their fold state across navigation (`navTreeStorage(key)`, or the app's
+   * own store); a parent opts in with a `foldKey`. @default undefined
+   */
+  foldStore?: NavTreeFoldStore;
 }
 
 /**
@@ -94,6 +181,7 @@ export interface NavTreeProps extends React.ComponentProps<"div"> {
  */
 export function NavTree({
   size = "default",
+  foldStore,
   className,
   onKeyDown,
   ...props
@@ -139,13 +227,15 @@ export function NavTree({
     next?.focus();
   };
   return (
-    <div
-      data-slot="nav-tree"
-      data-size={size}
-      className={cn("group/nav-tree flex flex-col gap-1", className)}
-      onKeyDown={handleKeyDown}
-      {...props}
-    />
+    <FoldStoreContext value={foldStore ?? null}>
+      <div
+        data-slot="nav-tree"
+        data-size={size}
+        className={cn("group/nav-tree flex flex-col gap-1", className)}
+        onKeyDown={handleKeyDown}
+        {...props}
+      />
+    </FoldStoreContext>
   );
 }
 
@@ -158,6 +248,11 @@ export interface NavTreeSectionProps extends Omit<
   label?: React.ReactNode;
   /** An action beside the title (a + button). @default undefined */
   action?: React.ReactNode;
+  /**
+   * Hold the rows' order while the pointer or focus is inside and the list is on screen; the new
+   * order lands when they leave (L34). Give each item a stable `key`. @default true
+   */
+  stable?: boolean;
 }
 
 /**
@@ -170,15 +265,56 @@ export interface NavTreeSectionProps extends Omit<
 export function NavTreeSection({
   label,
   action,
+  stable = true,
   className,
   children,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
   ...props
 }: NavTreeSectionProps) {
   const id = React.useId();
+  const ref = React.useRef<HTMLElement>(null);
+  const [pointer, setPointer] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  const [onScreen, setOnScreen] = React.useState(true);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!stable || !el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setOnScreen(entry?.isIntersecting ?? true),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [stable]);
+  const held = stable && (pointer || focused) && onScreen;
+  const rows = useStableOrder(children, held);
   return (
     <section
+      ref={ref}
       data-slot="nav-tree-section"
+      data-held={held ? "" : undefined}
       aria-labelledby={label ? id : undefined}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        if (event.pointerType !== "touch") setPointer(true);
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        setPointer(false);
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        // Keyboard focus holds the order; focus a click leaves behind does not, or a list
+        // would wait for a click elsewhere before taking its new order.
+        setFocused(event.target.matches(":focus-visible"));
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setFocused(false);
+      }}
       className={cn(
         // The row height lives here, so a section works inside a NavTree or on its own.
         "flex flex-col [--nav-tree-row:--spacing(8)] group-data-[size=touch]/nav-tree:[--nav-tree-row:--spacing(11)] @max-[40rem]/shell:[--nav-tree-row:--spacing(11)]",
@@ -198,7 +334,7 @@ export function NavTreeSection({
         </div>
       ) : null}
       <ul role="list" className="flex flex-col gap-px">
-        {children}
+        <HeldContext value={held}>{rows}</HeldContext>
       </ul>
     </section>
   );
@@ -233,6 +369,13 @@ export interface NavTreeItemProps extends Omit<
   open?: boolean;
   /** Called when a parent opens or folds. @default undefined */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * The key a parent's fold state is kept under in the tree's `foldStore`, so it survives
+   * navigation. @default undefined
+   */
+  foldKey?: string;
+  /** A pinned row leads its list and never moves when the rest reorders. @default false */
+  pinned?: boolean;
   /** The app's own link or button element (`<Link href="/tasks" />`); its props win. @default undefined */
   render?: React.ReactElement;
 }
@@ -287,6 +430,8 @@ export function NavTreeItem({
   defaultOpen,
   open: openProp,
   onOpenChange,
+  foldKey,
+  pinned = false,
   render,
   href,
   className,
@@ -294,6 +439,9 @@ export function NavTreeItem({
   ...props
 }: NavTreeItemProps) {
   const depth = React.useContext(DepthContext);
+  const held = React.useContext(HeldContext);
+  const foldStore = React.useContext(FoldStoreContext);
+  const liRef = React.useRef<HTMLLIElement>(null);
   React.useEffect(() => {
     if (process.env.NODE_ENV !== "production" && depth > 1)
       console.warn(
@@ -302,12 +450,44 @@ export function NavTreeItem({
   }, [depth]);
   const groupId = React.useId();
   const parent = React.Children.count(children) > 0;
-  const [openState, setOpenState] = React.useState(defaultOpen ?? active);
+  // A parent holding the current row opens, so the current place is never hidden in a fold.
+  const holdsActive = React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement<{ active?: boolean }>(child) && child.props.active,
+  );
+  const [openState, setOpenState] = React.useState(
+    defaultOpen ?? (active || holdsActive),
+  );
+  // The stored fold state, read after mount (the server has no store); a store beats the default.
+  React.useLayoutEffect(() => {
+    if (!foldStore || !foldKey || openProp !== undefined) return;
+    const stored = foldStore.read(foldKey);
+    if (stored !== undefined) setOpenState(stored);
+  }, [foldStore, foldKey, openProp]);
+  const [heldActive, setHeldActive] = React.useState(holdsActive);
+  if (heldActive !== holdsActive) {
+    setHeldActive(holdsActive);
+    if (holdsActive && openProp === undefined) setOpenState(true);
+  }
   const open = openProp ?? openState;
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setOpenState(next);
+    if (foldStore && foldKey) foldStore.write(foldKey, next);
     onOpenChange?.(next);
   };
+  const rows = useStableOrder(children, held);
+  // The current row is always in view: the nearest edge, instantly (never smooth on load).
+  React.useEffect(() => {
+    // A quiet row is the same place listed again (Recent): the main row is the one to show.
+    if (!active || quiet) return;
+    liRef.current
+      ?.querySelector<HTMLElement>(`:scope > div > ${ROW}`)
+      ?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "instant",
+      });
+  }, [active, quiet]);
   const own = (render?.props ?? {}) as ElementProps;
   // A parent that goes nowhere folds on a click.
   const folds =
@@ -378,8 +558,10 @@ export function NavTreeItem({
 
   return (
     <li
+      ref={liRef}
       data-slot="nav-tree-row"
       data-parent={parent ? "" : undefined}
+      data-pinned={pinned ? "" : undefined}
       className="relative"
     >
       <div className="group/nav-tree-row relative flex items-center">
@@ -427,7 +609,7 @@ export function NavTreeItem({
           hidden={!open}
           className="ms-3 flex flex-col gap-px pt-px"
         >
-          <DepthContext value={depth + 1}>{children}</DepthContext>
+          <DepthContext value={depth + 1}>{rows}</DepthContext>
         </ul>
       ) : null}
     </li>

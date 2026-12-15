@@ -26,7 +26,7 @@ import { JoinRow } from "@/components/ui/join-row";
       kind="space"
       name={space.name}
       href={`/spaces/${space.id}`}
-      icon={<SpaceIcon name={space.icon} />}
+      icon={space.icon}
       hue={space.hue}
       brief={space.brief}
       working={space.workingNow}
@@ -81,8 +81,11 @@ faces show only who is working now; the one line is what is going on, not a desc
 
 ### Projects
 
-The preview shows who is working now; when nobody is, it shows the open work (`work`), else a
-quiet line. `needs` takes a count or the one thing to do.
+The preview shows who is working now; when nobody is, it shows the open work (`work`). With
+neither the card is quiet: no preview, just its mark, name, AI line and one Geist Pixel line
+("Quiet · active 2d ago"), so it is visibly shorter. `needs` takes a count or the one thing to
+do. Cards take their own height; the grid is one column on a phone, two from 768px and three
+from 1280px.
 
 <ComponentPreview
   name="overviewGridProjects"
@@ -91,8 +94,10 @@ quiet line. `needs` takes a count or the one thing to do.
 
 ### Agents
 
-An agent's card shows its face as the mark and its current chat (`thread`) as the preview; a
-running step lights the presence dot. Agents you don't work with yet sit in rows with Add.
+An agent's card says its state once (L21): the preview shows the work (its chat's steps), the AI
+line the outcome so far, and the needs line the ask. A running step lights the presence dot.
+Marks are `IdentityMark` for spaces and projects and the agent's own face for agents. Agents you
+don't work with yet sit in rows with Add.
 
 <ComponentPreview
   name="overviewGridAgents"
@@ -101,8 +106,8 @@ running step lights the presence dot. Agents you don't work with yet sit in rows
 
 ### Loading
 
-`state="loading"` shows skeletons of the cards' and rows' exact size, so nothing moves when the
-data arrives (L36). A card's AI line always holds two lines for the same reason.
+`state="loading"` shows skeletons the size of a live card and a row, so the layout holds when
+the data arrives (L36).
 
 <ComponentPreview
   name="overviewGridLoading"
@@ -165,13 +170,6 @@ it back, and `onJoin` runs behind it. A second press while it is in flight does 
 <ApiTable
   path="../../packages/ui/registry/ui/join-row.tsx"
   name="JoinRowProps"
-/>
-
-### OverviewMark
-
-<ApiTable
-  path="../../packages/ui/registry/ui/overview-grid.tsx"
-  name="OverviewMarkProps"
 />
 
 ## Accessibility

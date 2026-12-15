@@ -1,0 +1,111 @@
+---
+title: Identity Mark
+description: A space's, project's or team's mark — an icon from our set on a tonal tile in its hue, at the avatar sizes. Emoji map to their nearest icon.
+audience: public
+registry: identity-mark
+status: stable
+since: 0.174.0
+a11y: decorative beside a name; a named image alone
+preview: identityMark
+---
+
+## Install
+
+<InstallSteps name="identity-mark" />
+
+## Usage
+
+```tsx
+import { IdentityMark } from "@/components/ui/identity-mark";
+
+<IdentityMark
+  kind="space"
+  icon={{ kind: "icon", name: "rocket" }}
+  hue="purple"
+/>;
+```
+
+Spaces, projects and teams are identified by one mark (L33): an icon from VegaStack's icon set on
+a rounded tile in the item's hue. It is the same tile `PersonAvatar` draws for a team or a project
+shared with as a group (`IdentityTile`), so a group reads the same in a share list, a picker and a
+column. Agents keep their faces and connections their brand logos; neither is an identity mark.
+
+<ComponentPreview
+  name="identityMark"
+  file="components/preview/identity-mark.tsx"
+/>
+
+## Examples
+
+### Sizes
+
+The avatar steps: `2xs` 16px and `xs` 20px for chips and rows, `sm` 24px, `default` 32px, `lg`
+40px and `xl` 64px for a header. The icon and the tile's corner scale with the step.
+
+<ComponentPreview
+  name="identityMarkSizes"
+  file="components/preview/identity-mark.tsx"
+/>
+
+### Kinds and defaults
+
+With nothing chosen a space shows the spaces icon, a project a flag and a team its people. My space
+(`access="personal"`) is a person with a lock on the muted tile, whatever icon was chosen. No hue is
+the muted tile.
+
+<ComponentPreview
+  name="identityMarkKinds"
+  file="components/preview/identity-mark.tsx"
+/>
+
+### From emoji
+
+Emoji are not identity marks. A stored emoji renders as its nearest icon, never as the emoji: the
+hue a person chose wins, else the hue the emoji carried. `markFromLegacyEmoji(emoji, kind)` is the
+same mapping as data, for moving stored values once: deterministic and pure, a country flag
+becomes a globe, and anything outside the map falls back to the kind's default icon on a hue
+picked from the emoji itself, so the same emoji always lands on the same hue.
+
+```ts
+import { markFromLegacyEmoji } from "@/components/ui/identity-mark";
+
+markFromLegacyEmoji("🚀"); // { icon: "rocket", hue: "purple" }
+markFromLegacyEmoji("❤️"); // { icon: "heart", hue: "red" }
+```
+
+<ComponentPreview
+  name="identityMarkFromEmoji"
+  file="components/preview/identity-mark.tsx"
+/>
+
+### The mapping table
+
+`emojiToIcon` covers every emoji the space icon picker offered (`EMOJI` in `emoji-data`), each
+with its icon and hue.
+
+<ComponentPreview
+  name="identityMarkEmojiTable"
+  file="components/preview/identity-mark.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/identity-mark.tsx"
+  name="IdentityMarkProps"
+/>
+
+## Accessibility
+
+<StatesTested name="identity-mark" />
+
+Decorative by default, because a mark sits beside the item's visible name. Pass `label` when it
+stands alone (a header with no visible name, an icon-only list): it becomes a named image. The icon
+is never the only carrier of meaning; the hue is never the only difference between two items.
+
+## Do / Don't
+
+<DoDont
+  do="Draw a space, project or team with IdentityMark at the avatar step its row uses."
+  dont="Show an emoji, a first letter or a bare glyph as an item's identity, or draw your own hue tile."
+/>

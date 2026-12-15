@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CalendarDays,
   Clock,
@@ -14,6 +14,7 @@ import {
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/nav-tree` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
+import { IdentityMark } from "@/components/ui/identity-mark";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 
 function HomeColumn({ size }: { size?: "default" | "touch" }) {
@@ -93,6 +94,81 @@ export function navTreeTouch(): ReactNode {
   return (
     <Wrapper className="items-start">
       <HomeColumn size="touch" />
+    </Wrapper>
+  );
+}
+
+const SPACES = [
+  { id: "everyone", name: "Everyone", icon: "building-complex", hue: "blue" },
+  { id: "launch", name: "Launch", icon: "rocket", hue: "purple" },
+  { id: "purchase", name: "Purchase", icon: "receipt", hue: "green" },
+  { id: "field", name: "Field service", icon: "hard-hat", hue: "orange" },
+  { id: "design", name: "Design", icon: "palette", hue: "magenta" },
+] as const;
+
+/**
+ * Stable order (L34): open a space and it moves to the top of Recent — but only once the pointer
+ * leaves the list; while you are in it, nothing moves. Everyone is pinned.
+ */
+export function navTreeStable(): ReactNode {
+  return <StableColumn />;
+}
+
+function StableColumn() {
+  const [recent, setRecent] = useState<string[]>([
+    "launch",
+    "purchase",
+    "field",
+    "design",
+  ]);
+  const [current, setCurrent] = useState("launch");
+  const visit = (id: string) => {
+    setCurrent(id);
+    setRecent((list) => [id, ...list.filter((item) => item !== id)]);
+  };
+  const space = (id: string) => SPACES.find((item) => item.id === id)!;
+  return (
+    <Wrapper className="items-start">
+      <nav
+        aria-label="Spaces"
+        className="w-60 rounded-card bg-sidebar px-2 py-2 text-sidebar-foreground"
+      >
+        <NavTree>
+          <NavTreeSection label="Recent spaces">
+            <NavTreeItem
+              key="everyone"
+              pinned
+              label="Everyone"
+              icon={
+                <IdentityMark
+                  kind="space"
+                  icon={{ kind: "icon", name: "building-complex" }}
+                  hue="blue"
+                  size="2xs"
+                />
+              }
+              active={current === "everyone"}
+              onClick={() => setCurrent("everyone")}
+            />
+            {recent.map((id) => (
+              <NavTreeItem
+                key={id}
+                label={space(id).name}
+                icon={
+                  <IdentityMark
+                    kind="space"
+                    icon={{ kind: "icon", name: space(id).icon }}
+                    hue={space(id).hue}
+                    size="2xs"
+                  />
+                }
+                active={current === id}
+                onClick={() => visit(id)}
+              />
+            ))}
+          </NavTreeSection>
+        </NavTree>
+      </nav>
     </Wrapper>
   );
 }

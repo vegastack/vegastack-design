@@ -249,6 +249,12 @@
       "source": "Operator-approved icon picker implementation plan, 6 October 2026",
       "rationale": "Generic identity rendering and shared picker composition; upstream has no equivalent."
     },
+    "identity-mark": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Polish design language L33 (operator, 15-12-2026: \"Map to icons\")",
+      "rationale": "Upstream ships no identity mark. An icon from the identity catalogue on person-avatar's IdentityTile (upstream avatar in a tag hue), with the emoji-to-icon map for stored emoji; no patch."
+    },
     "icon-picker": {
       "disposition": "keep",
       "family": "overlay",

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 904,
-    "components": 301,
+    "totalRegistryItems": 905,
+    "components": 302,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 82,
+    "Data display": 83,
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 65,
@@ -220,6 +220,7 @@
       "version-list",
       "view-tabs",
       "icon-glyph",
+      "identity-mark",
       "mermaid-block",
       "qr-code",
       "brand-logo",
@@ -29846,6 +29847,169 @@
       }
     },
     {
+      "name": "identity-mark",
+      "registryType": "registry:ui",
+      "title": "Identity Mark",
+      "summary": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "data-display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/identity-mark.tsx"],
+      "publicSymbols": [
+        {
+          "name": "IdentityMarkKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityMarkValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "emojiToIcon",
+          "kind": "const",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IDENTITY_DEFAULT_ICON",
+          "kind": "const",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "markFromLegacyEmoji",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "identityMarkOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "Props forward the ref to IdentityTile's Avatar root."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "A static mark; personal access swaps the icon."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "Decorative, or role img with aria-label."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "Hue tile or muted tile."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["grid-wrapping"],
+        "rationale": "Source-signaled responsive, overflow, truncation, positioning, mobile, or grid risks."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/identity-mark",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/icon-components",
+        "@vegastack/icon-data",
+        "@vegastack/person-avatar"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "identity-mark",
+      "dataAttributes": {
+        "IdentityMark": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["identity-mark"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "icon-picker",
       "registryType": "registry:ui",
       "title": "Icon Picker",
@@ -38288,7 +38452,8 @@
       ],
       "invariants": [
         "Arrow keys move between visible rows, skipping folded and disabled ones; Right enters, Left folds",
-        "Home and End jump to the first and last row; a click folds a link-less parent"
+        "Home and End jump to the first and last row; a click folds a link-less parent",
+        "A visible list holds its order while hovered, new rows join at the end, and the new order lands when the pointer leaves"
       ],
       "testFiles": ["packages/ui/registry/ui/nav-tree.test.tsx"],
       "coverage": {
@@ -38354,6 +38519,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "NavTreeFoldStore",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/nav-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "navTreeStorage",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/nav-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
         }
       ],
       "dataAttributes": {
@@ -38373,6 +38556,10 @@
         "NavTreeSection": {
           "attributes": [
             {
+              "name": "data-held",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["nav-tree-section"]
             }
@@ -38387,6 +38574,10 @@
             },
             {
               "name": "data-parent",
+              "values": [""]
+            },
+            {
+              "name": "data-pinned",
               "values": [""]
             },
             {
@@ -41002,6 +41193,25 @@
             "status": "not-applicable",
             "rationale": "No stable public ref target is forwarded by PersonBadge in packages/ui/registry/ui/searchable-select.tsx; incidental internal nodes are not part of its API."
           }
+        },
+        {
+          "name": "IdentityTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "Props forward the ref to the Avatar root."
+          }
         }
       ],
       "variants": {
@@ -41106,6 +41316,15 @@
                 "person-avatar-acting-for",
                 "person-avatar-indicator"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "IdentityTile": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -49786,7 +50005,7 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["md", "lg"]
+            "values": ["sm", "md", "lg"]
           },
           {
             "name": "columns",
@@ -50163,24 +50382,6 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
-        },
-        {
-          "name": "OverviewMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "OverviewMarkProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
         }
       ],
       "variants": {
@@ -50262,6 +50463,8 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/empty-hero",
+        "@vegastack/icon-data",
+        "@vegastack/identity-mark",
         "@vegastack/notification-dot",
         "@vegastack/person-avatar",
         "@vegastack/preview-card",
@@ -50275,19 +50478,6 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "dataAttributes": {
-        "OverviewMark": {
-          "attributes": [
-            {
-              "name": "data-hue",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["overview-mark"]
-            }
-          ],
-          "cssVariables": []
-        },
         "LivingCard": {
           "attributes": [
             {
@@ -50296,6 +50486,10 @@
             },
             {
               "name": "data-living",
+              "values": [""]
+            },
+            {
+              "name": "data-quiet",
               "values": [""]
             },
             {
@@ -50333,6 +50527,7 @@
               "name": "data-slot",
               "values": [
                 "overview-grid",
+                "overview-grid-cards",
                 "overview-grid-empty",
                 "overview-grid-no-access",
                 "overview-grid-rows",
@@ -50689,10 +50884,12 @@
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
+        "@vegastack/confirm-dialog",
         "@vegastack/copy-button",
         "@vegastack/disclosure-trigger",
         "@vegastack/field",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/input-group",
         "@vegastack/member-list",
         "@vegastack/people-picker",
@@ -50705,8 +50902,7 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip",
-        "@vegastack/confirm-dialog"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -53398,7 +53594,8 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/command",
-        "@vegastack/icon-glyph",
+        "@vegastack/icon-data",
+        "@vegastack/identity-mark",
         "@vegastack/popover"
       ],
       "npmDependencies": [
