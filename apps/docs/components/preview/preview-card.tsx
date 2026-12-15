@@ -266,7 +266,6 @@ export function previewCardAccents(): ReactNode {
     <Wrapper className="block bg-background p-4 sm:p-6">
       <PreviewCardGrid columns={3}>
         <PreviewCard
-          accent="serif"
           title="Start your workspace"
           description="Invite the team, connect your tools"
           href="#start"

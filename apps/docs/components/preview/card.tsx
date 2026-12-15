@@ -31,7 +31,11 @@ export function card(): ReactNode {
             Enter your email below to login to your account
           </CardDescription>
           <CardAction>
-            <Button variant="link">Sign Up</Button>
+            {/* A text action sits on the card's edges, not inside its own padding: its label
+                ends where the fields end and starts on the title's line. */}
+            <Button variant="link" className="-me-2.5 -mt-1.5">
+              Sign Up
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>

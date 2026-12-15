@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Wrapper({
@@ -18,6 +18,46 @@ export function Wrapper({
       )}
     >
       {children}
+    </div>
+  );
+}
+
+/**
+ * A record in context for a preview whose part is a trigger (L12: a designed preview, not a lone
+ * button): an icon tile, the record's title and one line, and the part at the row's end — where
+ * the app puts it. Tone on the frame, never an outline (L1).
+ */
+export function ContextRow({
+  icon,
+  title,
+  meta,
+  children,
+  className,
+}: {
+  icon: ReactNode;
+  title: string;
+  meta: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "group/record-row flex w-full max-w-md items-center gap-3 rounded-block bg-raised p-3",
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className="flex size-9 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-4"
+      >
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium">{title}</span>
+        <span className="truncate text-xs text-muted-foreground">{meta}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1">{children}</span>
     </div>
   );
 }

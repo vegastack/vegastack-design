@@ -120,7 +120,8 @@ export function shortcutsRovingList(): ReactNode {
     <Wrapper className="block">
       <div className="mx-auto flex w-full max-w-sm flex-col gap-2">
         <TaskList onOpen={setOpened} />
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        {/* `px-2.5`: the hint starts on the rows' text, inside the ghost buttons' own padding. */}
+        <p className="px-2.5 text-sm text-muted-foreground" aria-live="polite">
           {opened ? `Opened “${opened}”` : "Tab in, then ↑/↓ or J/K"}
         </p>
       </div>
@@ -131,7 +132,8 @@ export function shortcutsRovingList(): ReactNode {
 /** The hint, in the reader's platform glyphs. */
 export function shortcutsKeys(): ReactNode {
   return (
-    <Wrapper>
+    // A wide gap between combos, the Kbd group's own gap inside one: "⌘ K" and "⌘ J" read as two.
+    <Wrapper className="gap-x-6">
       <ShortcutKeys keys={CANONICAL_SHORTCUTS.search} />
       <ShortcutKeys keys={CANONICAL_SHORTCUTS.ask} />
       <ShortcutKeys keys={CANONICAL_SHORTCUTS.panel} />

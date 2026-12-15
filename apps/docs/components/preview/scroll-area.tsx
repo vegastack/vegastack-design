@@ -2,12 +2,12 @@
 
 import { Fragment, useRef, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
+import { cn } from "@/lib/cn";
 // Copied INTO apps/docs via `shadcn add @vegastack/scroll-area` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import { DirectionProvider } from "@/components/ui/direction";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { Chip } from "@/components/ui/chip";
 
 /*
@@ -25,13 +25,12 @@ const tags = Array.from(
 export function scrollArea(): ReactNode {
   return (
     <Wrapper>
-      <ScrollArea className="h-72 w-48 rounded-card border">
+      <ScrollArea className="h-72 w-48 rounded-card bg-raised">
         <div className="p-4">
           <h4 className="mb-4 text-sm leading-none font-medium">Tags</h4>
           {tags.map((tag) => (
             <Fragment key={tag}>
-              <div className="text-sm">{tag}</div>
-              <Separator className="my-2" />
+              <div className="py-1.5 text-sm">{tag}</div>
             </Fragment>
           ))}
         </div>
@@ -43,7 +42,7 @@ export function scrollArea(): ReactNode {
 export function scrollAreaComposition(): ReactNode {
   return (
     <Wrapper>
-      <ScrollArea className="h-[200px] w-full max-w-[350px] rounded-card border p-4 text-sm">
+      <ScrollArea className="h-[200px] w-full max-w-[350px] rounded-card bg-raised p-4 text-sm">
         <p className="mb-2">
           A `ScrollArea` is a viewport plus its scrollbars. The component
           renders the vertical bar and the corner for you; the only part you
@@ -78,7 +77,7 @@ const works = [
 export function scrollAreaHorizontal(): ReactNode {
   return (
     <Wrapper>
-      <ScrollArea className="w-full max-w-96 rounded-card border whitespace-nowrap">
+      <ScrollArea className="w-full max-w-96 rounded-card bg-raised whitespace-nowrap">
         <div className="flex w-max space-x-4 p-4">
           {works.map((artwork) => (
             <figure key={artwork.artist} className="shrink-0">
@@ -107,13 +106,12 @@ export function scrollAreaRtl(): ReactNode {
   return (
     <DirectionProvider direction="rtl">
       <Wrapper dir="rtl">
-        <ScrollArea className="h-72 w-48 rounded-card border">
+        <ScrollArea className="h-72 w-48 rounded-card bg-raised">
           <div className="p-4">
             <h4 className="mb-4 text-sm leading-none font-medium">العلامات</h4>
             {tags.map((tag) => (
               <Fragment key={tag}>
-                <div className="text-sm">{tag}</div>
-                <Separator className="my-2" />
+                <div className="py-1.5 text-sm">{tag}</div>
               </Fragment>
             ))}
           </div>
@@ -132,13 +130,12 @@ export function scrollAreaNamedRegion(): ReactNode {
         </h4>
         <ScrollArea
           aria-labelledby="scroll-area-release-tags"
-          className="h-48 rounded-card border"
+          className="h-48 rounded-card bg-raised"
         >
           <div className="p-4">
             {tags.map((tag) => (
               <Fragment key={tag}>
-                <div className="text-sm">{tag}</div>
-                <Separator className="my-2" />
+                <div className="py-1.5 text-sm">{tag}</div>
               </Fragment>
             ))}
           </div>
@@ -166,13 +163,12 @@ export function scrollAreaProgrammatic(): ReactNode {
         <ScrollArea
           aria-label="Release tags"
           viewportRef={viewportRef}
-          className="h-48 rounded-card border"
+          className="h-48 rounded-card bg-raised"
         >
           <div className="p-4">
             {tags.map((tag) => (
               <Fragment key={tag}>
-                <div className="text-sm">{tag}</div>
-                <Separator className="my-2" />
+                <div className="py-1.5 text-sm">{tag}</div>
               </Fragment>
             ))}
           </div>
@@ -252,7 +248,9 @@ export function scrollNative(): ReactNode {
 /** A sideways strip shows an edge fade where there is more, never a hidden bar with no cue. */
 export function scrollStrip(): ReactNode {
   return (
-    <Wrapper className="block">
+    // `min-h-0`: a one-line strip, so the frame hugs it instead of leaving an empty lower half.
+    <Wrapper className="block min-h-0 space-y-2">
+      <p className="text-xs font-medium text-muted-foreground">Recent</p>
       <div
         role="region"
         aria-label="Recent"
@@ -327,9 +325,19 @@ export function scrollStickyHeader(): ReactNode {
 }
 
 /** A sideways strip on the overlay bar: edge fades where there is more, and proximity snapping. */
+/** The snap strip's cards take a tag hue each, so they read as distinct tiles on either theme. */
+const STRIP_TONES = [
+  "bg-tag-blue-subtle text-tag-blue-text",
+  "bg-tag-green-subtle text-tag-green-text",
+  "bg-tag-orange-subtle text-tag-orange-text",
+  "bg-tag-purple-subtle text-tag-purple-text",
+  "bg-tag-pink-subtle text-tag-pink-text",
+  "bg-tag-cyan-subtle text-tag-cyan-text",
+];
+
 export function scrollSnapStrip(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block min-h-0">
       <ScrollArea
         aria-label="Recent"
         scrollbars="horizontal"
@@ -337,10 +345,13 @@ export function scrollSnapStrip(): ReactNode {
         snap="x"
         viewportClassName="flex gap-3 pb-3"
       >
-        {ROWS.map((row) => (
+        {ROWS.map((row, index) => (
           <div
             key={row}
-            className="flex h-20 w-40 shrink-0 snap-start items-end rounded-card bg-muted p-3 text-sm"
+            className={cn(
+              "flex h-20 w-40 shrink-0 snap-start items-end rounded-card p-3 text-sm font-medium",
+              STRIP_TONES[index % STRIP_TONES.length],
+            )}
           >
             {row}
           </div>

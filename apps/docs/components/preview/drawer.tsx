@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { ShoppingBag } from "lucide-react";
+import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,56 +82,62 @@ function DrawerDemo(): ReactNode {
 
   return (
     <Wrapper>
-      <Drawer
-        open={open}
-        onOpenChange={setOpen}
-        showSwipeHandle={isMobile}
-        swipeDirection={isMobile ? "down" : "right"}
+      <ContextRow
+        icon={<ShoppingBag />}
+        title="Order 2841"
+        meta="3 items · ready to send"
       >
-        <DrawerTrigger render={<Button variant="secondary" />}>
-          Open Drawer
-        </DrawerTrigger>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>Pick a delivery time</DrawerTitle>
-            <DrawerDescription>
-              We&apos;ll prepare your order as soon as possible.
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="flex-1 overflow-y-auto p-4">
-            <RadioGroup
-              value={deliveryTime}
-              onValueChange={setDeliveryTime}
-              className="gap-2"
-            >
-              {deliveryTimes.map((time) => (
-                <FieldLabel key={time.value} htmlFor={time.id}>
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldTitle className="flex items-center gap-2">
-                        {time.label}
-                        {time.badge ? (
-                          <Badge variant="secondary">{time.badge}</Badge>
-                        ) : null}
-                      </FieldTitle>
-                      <FieldDescription>{time.description}</FieldDescription>
-                    </FieldContent>
-                    <RadioGroupItem value={time.value} id={time.id} />
-                  </Field>
-                </FieldLabel>
-              ))}
-            </RadioGroup>
-          </div>
-          <DrawerFooter>
-            <Button onClick={() => setOpen(false)}>
-              Confirm Delivery Time
-            </Button>
-            <DrawerClose render={<Button variant="secondary" />}>
-              Cancel
-            </DrawerClose>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+        <Drawer
+          open={open}
+          onOpenChange={setOpen}
+          showSwipeHandle={isMobile}
+          swipeDirection={isMobile ? "down" : "right"}
+        >
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Delivery time
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Pick a delivery time</DrawerTitle>
+              <DrawerDescription>
+                We&apos;ll prepare your order as soon as possible.
+              </DrawerDescription>
+            </DrawerHeader>
+            <div className="flex-1 overflow-y-auto p-4">
+              <RadioGroup
+                value={deliveryTime}
+                onValueChange={setDeliveryTime}
+                className="gap-2"
+              >
+                {deliveryTimes.map((time) => (
+                  <FieldLabel key={time.value} htmlFor={time.id}>
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle className="flex items-center gap-2">
+                          {time.label}
+                          {time.badge ? (
+                            <Badge variant="secondary">{time.badge}</Badge>
+                          ) : null}
+                        </FieldTitle>
+                        <FieldDescription>{time.description}</FieldDescription>
+                      </FieldContent>
+                      <RadioGroupItem value={time.value} id={time.id} />
+                    </Field>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+            </div>
+            <DrawerFooter>
+              <Button onClick={() => setOpen(false)}>
+                Confirm Delivery Time
+              </Button>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Cancel
+              </DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
     </Wrapper>
   );
 }

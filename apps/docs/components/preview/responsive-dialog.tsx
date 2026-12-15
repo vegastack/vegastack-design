@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { Users } from "lucide-react";
+import { ContextRow, Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,29 +22,33 @@ import {
 export function responsiveDialog(): ReactNode {
   return (
     <Wrapper>
-      <ResponsiveDialog>
-        <ResponsiveDialogTrigger render={<Button variant="outline" />}>
-          Members
-        </ResponsiveDialogTrigger>
-        <ResponsiveDialogContent size="md">
-          <ResponsiveDialogHeader>
-            <ResponsiveDialogTitle>Members · Product</ResponsiveDialogTitle>
-            <ResponsiveDialogDescription>
-              Below 768px this opens as a bottom sheet, from 768px up as a
-              dialog; the form holds while it is open.
-            </ResponsiveDialogDescription>
-          </ResponsiveDialogHeader>
-          <ResponsiveDialogBody>
-            <Input aria-label="Find a member" placeholder="Find a member…" />
-          </ResponsiveDialogBody>
-          <ResponsiveDialogFooter>
-            <ResponsiveDialogClose render={<Button variant="secondary" />}>
-              Cancel
-            </ResponsiveDialogClose>
-            <Button>Add</Button>
-          </ResponsiveDialogFooter>
-        </ResponsiveDialogContent>
-      </ResponsiveDialog>
+      <ContextRow icon={<Users />} title="Product" meta="Space · 8 members">
+        <ResponsiveDialog>
+          <ResponsiveDialogTrigger
+            render={<Button variant="ghost" size="sm" />}
+          >
+            Members
+          </ResponsiveDialogTrigger>
+          <ResponsiveDialogContent size="md">
+            <ResponsiveDialogHeader>
+              <ResponsiveDialogTitle>Members · Product</ResponsiveDialogTitle>
+              <ResponsiveDialogDescription>
+                Below 768px this opens as a bottom sheet, from 768px up as a
+                dialog; the form holds while it is open.
+              </ResponsiveDialogDescription>
+            </ResponsiveDialogHeader>
+            <ResponsiveDialogBody>
+              <Input aria-label="Find a member" placeholder="Find a member…" />
+            </ResponsiveDialogBody>
+            <ResponsiveDialogFooter>
+              <ResponsiveDialogClose render={<Button variant="secondary" />}>
+                Cancel
+              </ResponsiveDialogClose>
+              <Button>Add</Button>
+            </ResponsiveDialogFooter>
+          </ResponsiveDialogContent>
+        </ResponsiveDialog>
+      </ContextRow>
     </Wrapper>
   );
 }

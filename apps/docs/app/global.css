@@ -133,6 +133,14 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
   margin-inline-end: calc(var(--spacing) * 9);
 }
 
+/* Prose tables: under 640px a cell keeps a readable width and the table scrolls sideways
+   (its wrapper fades the edge with more), instead of crushing a column to a few letters. */
+@media (max-width: 40rem) {
+  .vs-prose-table :where(th, td) {
+    min-width: calc(var(--spacing) * 32);
+  }
+}
+
 /* API Reference tables (DS-02): flat and expanded, every row visible. Prose already styles
    `table`; this only stops long literal unions from forcing horizontal scroll. */
 .vs-api-table {

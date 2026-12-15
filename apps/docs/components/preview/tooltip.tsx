@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { SaveIcon } from "lucide-react";
 import { Wrapper } from "./wrapper";
+import { cn } from "@/lib/cn";
 // Copied INTO apps/docs via `shadcn add @vegastack/tooltip` (dogfoods the registry).
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
@@ -53,13 +54,24 @@ export function tooltipComposition(): ReactNode {
 
 export function tooltipSide(): ReactNode {
   return (
-    <Wrapper className="min-h-52 gap-8">
+    // A row on a wide frame; on a phone a column (Top, Left, Right, Bottom) with room above, below
+    // and beside each trigger, so the four open tooltips never land on each other.
+    <Wrapper className="min-h-52 gap-8 max-sm:flex-col max-sm:gap-4 max-sm:py-14">
       <TooltipProvider>
         {(["left", "top", "bottom", "right"] as const).map((side) => (
           <Tooltip key={side} defaultOpen>
             <TooltipTrigger
               aria-label={`Add to library, ${side}`}
-              render={<Button variant="outline" className="w-fit capitalize" />}
+              render={
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-fit capitalize",
+                    side === "top" && "max-sm:order-first",
+                    side === "bottom" && "max-sm:order-last",
+                  )}
+                />
+              }
             >
               {side}
             </TooltipTrigger>

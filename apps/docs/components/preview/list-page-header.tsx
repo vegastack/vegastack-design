@@ -73,7 +73,7 @@ export function listPageHeaderPhone(): ReactNode {
   const [query, setQuery] = useState("");
   return (
     <Wrapper className="block">
-      <div className="mx-auto w-80">
+      <div className="mx-auto w-full max-w-80">
         <ListPageHeader
           title="Recordings"
           tabs={

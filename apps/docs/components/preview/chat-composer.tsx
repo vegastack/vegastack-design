@@ -102,7 +102,7 @@ function Column({
   width?: string;
 }): ReactNode {
   return (
-    <Wrapper className="items-stretch justify-start">
+    <Wrapper className="items-stretch justify-center">
       <div className={`w-full ${width}`}>{children}</div>
     </Wrapper>
   );
@@ -401,7 +401,7 @@ export function chatComposerQuickAsk(): ReactNode {
 
 export function chatComposerStates(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch justify-start gap-4">
+    <Wrapper className="flex-col items-center justify-start gap-4">
       {(["idle", "sending", "running", "stopping"] as const).map((state) => (
         <div key={state} className="w-full max-w-xl">
           <Composer
@@ -588,7 +588,7 @@ export function chatComposerLongText(): ReactNode {
 
 export function chatComposerNarrow(): ReactNode {
   return (
-    <Wrapper className="items-stretch justify-start">
+    <Wrapper className="items-stretch justify-center">
       <div className="w-full max-w-80">
         <Composer
           defaultValue="Summarise yesterday's site reports"
@@ -618,7 +618,7 @@ export function chatComposerRtl(): ReactNode {
  */
 export function chatComposerRest(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch justify-start gap-4">
+    <Wrapper className="flex-col items-center justify-start gap-4">
       <div className="w-full max-w-xl">
         <Composer
           rest

@@ -218,6 +218,15 @@ export function scrollFadeSize(): ReactNode {
  * motion-stagger, view transitions, optimistic Undo
  * --------------------------------------------------------------------------*/
 
+const STAGGER_ROWS = [
+  { title: "Design review", meta: "Today · Priya" },
+  { title: "Ship the release", meta: "Tomorrow · Arjun" },
+  { title: "Write the docs", meta: "Fri · Mei" },
+  { title: "Plan Q4", meta: "Next week · Sam" },
+  { title: "Retro", meta: "Next week · Team" },
+];
+
+/** A list that arrives row by row: rows are tone on the surface, never outlined (L1). */
 function StaggerDemo(): ReactNode {
   const [loaded, setLoaded] = useState(true);
   const [round, setRound] = useState(0);
@@ -229,33 +238,31 @@ function StaggerDemo(): ReactNode {
     }, 800);
   };
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
-      <Button
-        variant="outline"
-        size="sm"
-        className="self-start"
-        onClick={reload}
-      >
-        Reload
-      </Button>
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-medium">This week</h3>
+        <Button variant="outline" size="sm" onClick={reload}>
+          Reload
+        </Button>
+      </div>
       {loaded ? (
-        <ul key={round} className="motion-stagger flex flex-col gap-2">
-          {[
-            "Design review",
-            "Ship the release",
-            "Write the docs",
-            "Plan Q4",
-            "Retro",
-          ].map((title) => (
-            <li key={title} className="rounded-block border p-3 text-sm">
-              {title}
+        <ul key={round} className="motion-stagger flex flex-col gap-1">
+          {STAGGER_ROWS.map((row) => (
+            <li
+              key={row.title}
+              className="flex min-h-row items-center justify-between gap-3 rounded-item bg-raised px-3 text-sm"
+            >
+              <span className="min-w-0 truncate">{row.title}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {row.meta}
+              </span>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-11 w-full rounded-block" />
+        <div className="flex flex-col gap-1">
+          {Array.from({ length: STAGGER_ROWS.length }, (_, i) => (
+            <Skeleton key={i} className="h-10 w-full rounded-item" />
           ))}
         </div>
       )}
@@ -271,32 +278,56 @@ export function motionStagger(): ReactNode {
   );
 }
 
+const VT_ITEMS = [
+  { title: "Showroom launch", meta: "12 tasks" },
+  { title: "Q4 pricing", meta: "5 tasks" },
+  { title: "Venue walk-through", meta: "3 tasks" },
+];
+
+/**
+ * The layout switch inside its toolbar, the way a list page shows it: one button that names the
+ * view it switches to. Each item keeps its `view-transition-name`, so it moves to its new place.
+ */
 function ViewTransitionDemo(): ReactNode {
   const { start } = useViewTransition();
   const [view, setView] = useState<"list" | "grid">("list");
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
-      <ListToolbar
-        aria-label="Demo layout"
-        layout={{
-          value: view,
-          options: ["list", "grid"],
-          onValueChange: (next) =>
-            void start(() => setView(next as "list" | "grid")),
-        }}
-      />
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-medium">Projects</h3>
+        <ListToolbar
+          aria-label="Demo layout"
+          layout={{
+            value: view,
+            options: ["list", "grid"],
+            onValueChange: (next) =>
+              void start(() => setView(next as "list" | "grid")),
+          }}
+        />
+      </div>
       <div
         className={
-          view === "grid" ? "grid grid-cols-3 gap-2" : "flex flex-col gap-2"
+          view === "grid"
+            ? "grid grid-cols-1 gap-2 sm:grid-cols-3"
+            : "flex flex-col gap-1"
         }
       >
-        {["One", "Two", "Three"].map((label) => (
+        {VT_ITEMS.map((item) => (
           <div
-            key={label}
-            className="rounded-block border p-3 text-sm"
-            style={{ viewTransitionName: `vt-demo-${label.toLowerCase()}` }}
+            key={item.title}
+            className={
+              view === "grid"
+                ? "flex min-h-24 flex-col justify-end gap-1 rounded-block bg-raised p-3"
+                : "flex min-h-row items-center justify-between gap-3 rounded-item bg-raised px-3"
+            }
+            style={{
+              viewTransitionName: `vt-demo-${item.title.toLowerCase().replace(/\W+/g, "-")}`,
+            }}
           >
-            {label}
+            <span className="min-w-0 truncate text-sm">{item.title}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {item.meta}
+            </span>
           </div>
         ))}
       </div>
@@ -327,7 +358,8 @@ function DensityRegion({ density }: { density: "comfortable" | "airy" }) {
     <section
       {...pageDensityProps(density)}
       aria-label={density}
-      className="flex min-w-0 flex-1 flex-col gap-section rounded-card bg-surface p-4"
+      // `basis-64`: two regions sit side by side only while each keeps 256px; narrower, they stack.
+      className="flex min-w-0 flex-1 basis-64 flex-col gap-section rounded-card bg-raised p-4"
     >
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium">
@@ -341,10 +373,7 @@ function DensityRegion({ density }: { density: "comfortable" | "airy" }) {
       </div>
       <ul className="flex flex-col">
         {DENSITY_ROWS.map((row) => (
-          <li
-            key={row}
-            className="flex min-h-row items-center border-b border-border text-row last:border-b-0"
-          >
+          <li key={row} className="flex min-h-row items-center text-row">
             {row}
           </li>
         ))}

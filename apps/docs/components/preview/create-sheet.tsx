@@ -77,8 +77,11 @@ export function createSheet(): ReactNode {
           </Button>
         }
       />
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        {picked ?? "Open it, type to filter, ↑/↓ and Enter to pick."}
+      <p
+        className="text-center text-sm text-balance text-muted-foreground"
+        aria-live="polite"
+      >
+        {picked ?? "Type to filter, then ↑/↓ and Enter."}
       </p>
     </Wrapper>
   );

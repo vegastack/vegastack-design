@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { CalendarPlus } from "lucide-react";
+import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/toast` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import {
@@ -56,9 +57,15 @@ export function toast(): ReactNode {
   return (
     <Wrapper>
       <Toaster toastManager={demoToast}>
-        <Button variant="outline" onClick={showToast}>
-          Show Toast
-        </Button>
+        <ContextRow
+          icon={<CalendarPlus />}
+          title="Design review"
+          meta="Sunday, December 3 at 9:00 AM"
+        >
+          <Button size="sm" onClick={showToast}>
+            Create event
+          </Button>
+        </ContextRow>
       </Toaster>
     </Wrapper>
   );
