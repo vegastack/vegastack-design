@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "0c96ffbf7cbca637d446f9ac54094474aa92c64d7232e11396d12c6aa033587c",
+  "contractSha256": "ceb8c49c3e4d8645481ba36c0c765439b00be41d2be1154ff221c241eb22dba4",
   "expectedCounts": {
     "totalRegistryItems": 907,
     "components": 301,
@@ -905,7 +905,8 @@
       "wave": "Shared internals",
       "family": "data",
       "sourceFiles": [
-        "packages/ui/registry/ui/data-table-parts.tsx"
+        "packages/ui/registry/ui/data-table-parts.tsx",
+        "packages/ui/registry/ui/row-actions.tsx"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
@@ -1552,6 +1553,7 @@
       "wave": "Data display",
       "family": "data",
       "sourceFiles": [
+        "packages/ui/registry/ui/list-toolbar-context.tsx",
         "packages/ui/registry/ui/list-toolbar.tsx"
       ],
       "docsSlug": "/docs/components/list-toolbar",

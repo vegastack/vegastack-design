@@ -2118,6 +2118,11 @@
           "path": "packages/ui/registry/ui/list-toolbar.tsx",
           "type": "registry:ui",
           "target": "@ui/list-toolbar.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "type": "registry:ui",
+          "target": "@ui/list-toolbar-context.tsx"
         }
       ],
       "meta": {
@@ -2282,6 +2287,11 @@
           "path": "packages/ui/registry/ui/data-table-parts.tsx",
           "type": "registry:ui",
           "target": "@ui/data-table-parts.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/row-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/row-actions.tsx"
         }
       ],
       "meta": {
