@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.176.0 sha256-og3A46fxQmY8booqjnRowjrmqkwq+UJCfr7IYcJFt0E=
+// @vegastack status-group-editor@0.176.0 sha256-p+Fbm/25pkTPbXs8SNHWZN+YjqU2LbjZtRCfhfWdOug=
 
 "use client";
 
@@ -327,22 +327,22 @@ export function StatusGroupEditor({
                 {/* The name starts on the status glyphs' edge (inside their colour buttons); Add
                     status ends where the rows' ⋯ does. */}
                 <div className="flex min-h-8 items-center justify-between gap-2 ps-3 pe-1">
-                  <span className="flex min-w-0 items-baseline gap-2">
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                     <h3
                       id={headingId}
-                      className="shrink-0 text-sm font-semibold"
+                      className="min-w-0 text-sm font-semibold"
                     >
                       {group.label}
                     </h3>
                     {group.caption ? (
                       <span
                         data-slot="status-group-caption"
-                        className="truncate text-xs text-muted-foreground"
+                        className="text-xs text-muted-foreground"
                       >
                         {group.caption}
                       </span>
                     ) : null}
-                  </span>
+                  </div>
                   {group.single || disabled ? null : (
                     <Button
                       type="button"
