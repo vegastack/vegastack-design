@@ -2550,7 +2550,12 @@ a Home card — the same answers show through `RespondMenu` and `AnswerPair`, an
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
 and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
 one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
-its words before its buttons. What an agent may do with a source's tools is one
+its words before its buttons. A draft to send is a `DraftBlock` (API-57): editable in place, Send
+is the approval, Copy and the host's ⋯ items at the header's end, files in a row, a long body
+clamped to six lines on a phone; who may edit is the host's `editable`, never the block's. A message
+the person sends from their own app (SMS, WhatsApp, Teams) is its `message` variant: a bubble with
+its count, Edit, Copy and Open. While it sends, Send becomes the bolt; then the card folds into its
+line with a trailing link (MOT-21); a failed send keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an

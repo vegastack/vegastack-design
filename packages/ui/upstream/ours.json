@@ -1473,7 +1473,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no draft-to-send block. An email, Slack or calendar draft in a ThreadBlock, composing upstream's input, select and textarea with our chip-input, date-picker and text-edit; no patch."
+      "rationale": "Upstream ships no draft-to-send block. An email, Slack or calendar draft, or a message sent from the person's own app, in a ThreadBlock (API-57, MOT-21), composing upstream's input, select, textarea, alert and dropdown menu with our chip-input, date-picker, text-edit, copy-button, file-chip and text-spinner; no patch."
     },
     "review-block": {
       "disposition": "keep",

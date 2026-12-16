@@ -300,7 +300,7 @@ starts with `icon-` is a component and never an icon.
 - **`context-ring`** — How full a chat's context window is: a still 10px ring and its share, opening its ContextPanel on hover, focus or click.
 - **`contributor-row`** — One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.
 - **`digest-group`** — One group in a digest: title and count, an urgent mark, a header extra, one group action, the caller's rows and a controlled Show N more footer.
-- **`draft-block`** — An agent's draft to send — an email, a Slack message or a calendar event — edited in place, with Send, Save as draft and Discard.
+- **`draft-block`** — An agent's draft to send — an email, Slack message or event, edited in place with Send — or a text, WhatsApp or Teams message to send from your own app.
 - **`effect-pill`** — A small pill naming one plan step's effect (read, draft, change, send, remove, spend) with an icon, hued by reach; icon-only for narrow columns.
 - **`file-preview`** — A file in a chat answer previewed on the chat card — Markdown formatted, a CSV's first rows, a PDF's first page, an image — with Download, Open and a reasoned error with Retry.
 - **`memory-group`** — What an agent remembered in one turn, as one quiet fold — Remembered 3 things · Personal memory — with Undo and Edit per note.
