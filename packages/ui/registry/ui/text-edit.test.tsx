@@ -6925,7 +6925,8 @@ test("a restricted mention — by its id or by the provider — is never named o
     return found!;
   });
   record(make.getAttribute("aria-label"));
-  await userEvent.click(make);
+  // A DOM click: the hint follows its line, so it may still be settling into place.
+  make.click();
   // Copy as Markdown on the heading.
   const write = vi
     .spyOn(navigator.clipboard, "writeText")
