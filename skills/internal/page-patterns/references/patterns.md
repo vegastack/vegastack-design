@@ -73,7 +73,7 @@ information (source · time), the kind said once (a small label or the mark, not
 plus a meta that repeats it), the trailing time and unread dot aligned to the first line, the one-tap
 Respond on hover or focus. Rank by what needs the person (blocking and expiring first, then newest),
 not by time alone. Two asks from the same source must read differently (name what each is about).
-DS parts: `ForYouCard` for the For you item, `DataList` or the `Inbox` part for the list.
+DS parts: the `Inbox` row (with `AskCard` inline) for the For you item, `DataList` or the `Inbox` part for the list.
 
 **States**: loading uses skeletons in place of the real layout; empty uses `EmptyHero` (tier 1)
 with starters; filtered-empty says "No {things} match" with Clear filters; failure is `ListError`.

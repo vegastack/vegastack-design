@@ -231,12 +231,6 @@
       "source": "Regent library plan 04 (folders, files and pages) — approved by MK 2026-09-29",
       "rationale": "Upstream ships no tree. A navigation pattern (nav of nested lists, a link and a disclosure per row) over use-roving-focus, use-drag-reorder's useDragInto and the file-kind icons, with lazy children and a picker mode; no ARIA tree engine and no patch."
     },
-    "for-you-card": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "VegaStack AI teammates P2.5 — operator batch approval 19-11-2026 \"AI teammates Release 1\" (\"Approve, go dark\")",
-      "rationale": "Upstream ships no For you card. A card for one ask waiting on a person, laid out for the 26rem Inbox panel, drawing the source's options (never a filled primary) and bodies through agent-question-form; no patch."
-    },
     "health-indicator": {
       "disposition": "keep",
       "family": "data",

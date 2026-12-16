@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "f16d19a63e52c879224c90e13ebb5298f6f182f39f80d5a06d17a2889c2ea83e",
+  "contractSha256": "3e99d4eac107a29cdc2f081a9c7a1e8d1797306f3e8127dfb6d32f8dd954b75e",
   "expectedCounts": {
-    "totalRegistryItems": 918,
-    "components": 309,
+    "totalRegistryItems": 917,
+    "components": 308,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -1257,17 +1257,6 @@
         "packages/ui/registry/ui/folder-tree.tsx"
       ],
       "docsSlug": "/docs/components/folder-tree",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "for-you-card",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/for-you-card.tsx"
-      ],
-      "docsSlug": "/docs/components/for-you-card",
       "contractStatus": "reconciled"
     },
     {

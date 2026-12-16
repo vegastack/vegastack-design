@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 918,
-    "components": 309,
+    "totalRegistryItems": 917,
+    "components": 308,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 86,
     "Content/marketing": 15,
     "Shared internals": 7,
-    "AI/chat": 67,
+    "AI/chat": 66,
     "Hooks": 16,
     "Block": 18,
     "Animated icons": 467
@@ -340,7 +340,6 @@
       "ask-card",
       "tool-permission-list",
       "digest-group",
-      "for-you-card",
       "request-status-chip",
       "coverage-banner",
       "delegate-row",
@@ -3705,7 +3704,7 @@
             "values": ["card", "inline"]
           }
         ],
-        "rationale": "Its own surface in a chat; no surface inside a host card such as ForYouCard."
+        "rationale": "Its own surface in a chat; no surface inside a host card."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -11712,7 +11711,7 @@
       "name": "side-chat",
       "registryType": "registry:ui",
       "title": "Side Chat",
-      "summary": "A side chat over a thread with Add to thread, its closed line, the composer button and the agent's prompt line.",
+      "summary": "A side thread over a thread with Add to thread, its closed line, the composer button and the agent's prompt line.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -11861,7 +11860,7 @@
       ],
       "invariants": [
         "Add to thread calls back with the right message id; close reports false",
-        "Escape closes the side chat and returns focus to its opener"
+        "Escape closes the side thread and returns focus to its opener"
       ],
       "testFiles": ["packages/ui/registry/ui/side-chat.test.tsx"],
       "coverage": {
@@ -27422,310 +27421,6 @@
             {
               "name": "data-slot",
               "values": ["folder-tree-row-action"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "for-you-card",
-      "registryType": "registry:ui",
-      "title": "For You Card",
-      "summary": "One thing waiting on a person in For you: the verb, who asks, the deciding facts, what happens if nobody answers, the source's body and options (the preferred one secondary, never filled), its outcome once settled.",
-      "status": "stable",
-      "since": "0.122.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/for-you-card.tsx"],
-      "publicSymbols": [
-        {
-          "name": "ForYouCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouCardSkeleton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouFact",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouOption",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouSourceBody",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouState",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouVerb",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouVia",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ForYouAction",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/for-you-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "verb",
-            "values": ["answer", "approve", "fix", "review", "suggest"]
-          }
-        ],
-        "rationale": "The verb's label and icon; the layout is one."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Fills its container."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": [
-            "open",
-            "sending",
-            "done",
-            "declined",
-            "skipped",
-            "stale",
-            "expired",
-            "withdrawn",
-            "withdrawn-access-lost",
-            "submit_failed",
-            "offline",
-            "selected",
-            "question-form-body",
-            "render-body",
-            "inspect",
-            "navigate",
-            "skeleton"
-          ],
-          "evidence": "packages/ui/registry/ui/for-you-card.tsx + packages/ui/registry/ui/for-you-card.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": [
-            "named-article",
-            "options-group",
-            "named-glyphs",
-            "failed-alert"
-          ],
-          "evidence": "packages/ui/registry/ui/for-you-card.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["open", "settled", "withdrawn", "skeleton"],
-          "evidence": "packages/ui/registry/ui/for-you-card.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "responsive-or-container-layout",
-          "text-truncation-and-flex-shrink"
-        ],
-        "rationale": "One column for the 26rem panel; facts flow in a grid that wraps; options wrap; the title wraps whole."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/for-you-card",
-      "registryDependencies": [
-        "@vegastack/agent-question-form",
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/inbox",
-        "@vegastack/skeleton",
-        "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/tooltip"
-      ],
-      "npmDependencies": [
-        "@vegastack/design-tokens@^0.41.0",
-        "@vegastack/design@^0.41.0",
-        "lucide-react@^1.47.0"
-      ],
-      "invariants": [
-        "While an answer is sending, every other option, Skip and Snooze hold, so nothing double-submits",
-        "A card withdrawn for lost access leaks none of its source content",
-        "Inside an Inbox, J/K reach cards, Enter opens them, and clicks on options never open the row",
-        "Compact menu number keys answer once; Less returns focus to the row; Undo fires once"
-      ],
-      "testFiles": ["packages/ui/registry/ui/for-you-card.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "for-you-card",
-      "dataAttributes": {
-        "ForYouCard": {
-          "attributes": [
-            {
-              "name": "data-action",
-              "values": []
-            },
-            {
-              "name": "data-compact",
-              "values": [""]
-            },
-            {
-              "name": "data-expanded",
-              "values": [""]
-            },
-            {
-              "name": "data-option",
-              "values": []
-            },
-            {
-              "name": "data-option-id",
-              "values": []
-            },
-            {
-              "name": "data-selected",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "for-you-card",
-                "for-you-card-body",
-                "for-you-card-children",
-                "for-you-card-deadline",
-                "for-you-card-evidence",
-                "for-you-card-expanded",
-                "for-you-card-facts",
-                "for-you-card-failed",
-                "for-you-card-header",
-                "for-you-card-if-nobody",
-                "for-you-card-menu",
-                "for-you-card-options",
-                "for-you-card-outcome",
-                "for-you-card-skip",
-                "for-you-card-title",
-                "for-you-card-undo",
-                "for-you-card-unread",
-                "for-you-card-verb",
-                "for-you-card-why",
-                "inbox-item-link"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
-            },
-            {
-              "name": "data-unread",
-              "values": []
-            },
-            {
-              "name": "data-urgent",
-              "values": [""]
-            },
-            {
-              "name": "data-variant",
-              "values": ["outline"]
-            },
-            {
-              "name": "data-verb",
-              "values": []
-            },
-            {
-              "name": "data-withdrawn",
-              "values": ["access_lost"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "ForYouCardSkeleton": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["for-you-card-skeleton"]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
             }
           ],
           "cssVariables": []

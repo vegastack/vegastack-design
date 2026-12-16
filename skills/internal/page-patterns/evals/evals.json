@@ -109,7 +109,7 @@
         "The row title becomes the content (what is asked or proposed), not the agent or source name",
         "It keeps rows at comfortable density with an identity mark (agent faces are acceptable as agent identity) and one meta line",
         "It orders the list by what needs the person (relevance or urgency), not only by time",
-        "It names DS parts for the rows (ForYouCard, DataList or the list row pattern)"
+        "It names DS parts for the rows (Inbox, DataList or the list row pattern)"
       ],
       "held_out": true
     },

@@ -27,7 +27,7 @@ test("Add to main chat adds an agent reply; an added one reads Added", async () 
   await expect
     .element(screen.getByRole("button", { name: "Added to the main chat" }))
     .toBeInTheDocument();
-  await screen.getByRole("button", { name: "Close side chat" }).click();
+  await screen.getByRole("button", { name: "Close side thread" }).click();
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
 
@@ -36,7 +36,7 @@ function Opener() {
   return (
     <div className="relative h-150">
       <button type="button" onClick={() => setOpen(true)}>
-        Open side chat
+        Open side thread
       </button>
       <SideChat
         open={open}
@@ -51,14 +51,14 @@ function Opener() {
 
 test("Escape closes it and focus goes back to what opened it", async () => {
   const screen = await render(<Opener />);
-  const opener = screen.getByRole("button", { name: "Open side chat" });
+  const opener = screen.getByRole("button", { name: "Open side thread" });
   await opener.click();
   await expect
-    .element(screen.getByRole("dialog", { name: "Side chat" }))
+    .element(screen.getByRole("dialog", { name: "Side thread" }))
     .toBeInTheDocument();
   // Focus inside the panel (the composer's editor loads lazily here), then Escape.
   screen.container
-    .querySelector<HTMLElement>('[aria-label="Close side chat"]')!
+    .querySelector<HTMLElement>('[aria-label="Close side thread"]')!
     .focus();
   await userEvent.keyboard("{Escape}");
   expect(screen.container.querySelector('[data-slot="side-chat"]')).toBeNull();

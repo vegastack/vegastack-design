@@ -303,7 +303,6 @@ export * from "./record-overview";
 export * from "./create-sheet";
 export * from "./ask-card";
 export * from "./tool-permission-list";
-export * from "./for-you-card";
 export * from "./digest-group";
 export * from "./request-status-chip";
 export * from "./run-timeline";

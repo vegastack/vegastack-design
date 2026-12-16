@@ -2554,10 +2554,8 @@ followed answers muted with their source ("From workspace"), "Use the default" a
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
 `AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and teams read as
 one family: one link, tags on the name line, the people, and one secondary action. What waits on
-one person is a `ForYouCard`, laid out for the 26rem Inbox panel first: it names the kind of ask,
-says what happens if nobody answers, and draws the source's options by the server's kinds, the
-preferred one secondary. A card whose source the person can no longer see shows one line and
-nothing of the source. A digest is `DigestGroup`s of the caller's own rows, each with only the
+one person is an Inbox row, laid out for the 26rem Inbox panel first, with an `AskCard` inline
+where the person answers in place. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
 log does (`RunTimeline`), with one live bolt for the run, never one per row; a delegate is a
 `DelegateRow` in a member row's anatomy, and cover is said once, as a `CoverageBanner`.
