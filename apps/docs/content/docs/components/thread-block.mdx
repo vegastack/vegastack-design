@@ -67,12 +67,21 @@ from one `ThreadState`, so a thread says its state one way on every surface.
   "Starting" for the first minute, then the tool's action, the checklist item, or the turn's one
   thinking verb ("Weighing it up · 12s"). Stop sits beside the time.
 - **Needs you:** a still ✋ in ink and "Needs you" in weight, never amber. A question shows up to
-  four fixed choices; an approval shows Deny then Approve, and Show details opens what will happen
-  in place. "Open thread" is the way to anything a line can't answer.
+  four fixed choices. An approval puts a quiet Show details text toggle on the text column, above
+  its pair; it opens what will happen in place. The pair is Deny, then Approve: the action ends
+  the group. "Open thread" is the way to anything a line can't answer.
 - **Waiting on someone else:** the face, still, and "Waiting on Arjun Mehta" — no question text.
 - **Failed:** a muted ✗-circle, the reason, Retry. **Stopped:** a muted stop square, who stopped it,
   Continue. **Ready and idle:** ✓ and the summary (ready keeps the title in weight).
   **Resolved:** a muted ✓, how it was resolved, Reopen.
+
+At phone width the time (with "Needs you", Stop or Reopen) drops under the title, so a long title
+and another agent's name never squeeze each other.
+
+Every fixed word — Needs you, Open thread, Show details, Hide details, Approve, Deny, Stop, Retry,
+Continue, Reopen, Resolve, the Working, Thinking and Resolved fallbacks and each state's spoken
+name — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS`) on `ThreadLine`,
+`ThreadStateLine` and `ThreadRow`. Pass only what you change.
 
 <ComponentPreview
   name="threadLine"
@@ -120,6 +129,11 @@ from one `ThreadState`, so a thread says its state one way on every surface.
 <ApiTable
   path="../../packages/ui/registry/ui/thread-block-rows.tsx"
   name="ThreadStateLineProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-block-rows.tsx"
+  name="ThreadLabels"
 />
 
 ## Accessibility

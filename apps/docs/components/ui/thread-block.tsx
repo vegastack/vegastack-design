@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.166.1 sha256-I0AfKkpY7VTNMVGebTRNEkzOcSU+cjExyBL5iw26r+A=
+// @vegastack thread-block@0.166.1 sha256-DDlBppHdOTg/I+TOAHeMGdQ/nId616DJe7CRkLdy6Fw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -242,6 +242,9 @@ export {
   ThreadMark,
   ThreadStateLine,
   threadStateWords,
+  threadLabels,
+  THREAD_LABELS,
+  type ThreadLabels,
   type ChatRowProps,
   type ChatGroupProps,
   type ThreadLineProps,

@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-UyU8SbVMOuYlsZ5eaZ3xhD0dgko1O1euLyrA0cDSsoA=
+// @vegastack thread-row@0.170.0 sha256-uAoJnqa9qtzxiP3cmjsA7RXrhKh5PGWZScJfrZ2N6Os=
 
 "use client";
 
@@ -44,7 +44,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   ThreadMark,
   ThreadStateLine,
+  threadLabels,
   type ThreadAgent,
+  type ThreadLabels,
   type ThreadState,
 } from "@/components/ui/thread-block-rows";
 import {
@@ -209,19 +211,9 @@ export interface ThreadRowProps extends Omit<
   onContinue?: () => void;
   /** An answer, a stop or a retry is on its way: the state line's buttons hold. @default false */
   pending?: boolean;
+  /** The state line's and hover actions' fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
+  labels?: Partial<ThreadLabels>;
 }
-
-/** A state's words for a screen reader, after the title (its mark is decorative). */
-const STATE_SPOKEN: Record<ThreadState["kind"], string> = {
-  working: "working",
-  "waiting-on": "waiting on someone",
-  "needs-you": "needs you",
-  failed: "didn't finish",
-  stopped: "stopped",
-  ready: "ready for review",
-  idle: "done",
-  resolved: "resolved",
-};
 
 /** One hover action beside ⋯: an icon button named by its tooltip. */
 function HoverAction({
@@ -492,9 +484,11 @@ function ThreadRow({
   onRetry,
   onContinue,
   pending = false,
+  labels: labelsProp,
   className,
   ...props
 }: ThreadRowProps) {
+  const labels = threadLabels(labelsProp);
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
   const now = useDateTimeNow();
@@ -522,7 +516,7 @@ function ThreadRow({
     hoverActions.push(
       <HoverAction
         key="stop"
-        label="Stop"
+        label={labels.stop}
         icon={<Square aria-hidden="true" strokeWidth={1.5} />}
         onClick={onStop}
         disabled={pending}
@@ -537,7 +531,7 @@ function ThreadRow({
     hoverActions.push(
       <HoverAction
         key="resolve"
-        label="Resolve"
+        label={labels.resolve}
         icon={<Check aria-hidden="true" strokeWidth={1.5} />}
         onClick={onResolve}
         disabled={pending}
@@ -547,7 +541,7 @@ function ThreadRow({
     hoverActions.push(
       <HoverAction
         key="reopen"
-        label="Reopen"
+        label={labels.reopen}
         icon={<RotateCcw aria-hidden="true" strokeWidth={1.5} />}
         onClick={onReopen}
         disabled={pending}
@@ -602,7 +596,7 @@ function ThreadRow({
           >
             {name}
             {state ? (
-              <span className="sr-only">, {STATE_SPOKEN[state.kind]}</span>
+              <span className="sr-only">, {labels.spoken[state.kind]}</span>
             ) : null}
             {shown?.kind === "unread" ? (
               <span className="sr-only">, unread</span>
@@ -683,6 +677,7 @@ function ThreadRow({
             onRetry={onRetry}
             onContinue={onContinue}
             pending={pending}
+            labels={labels}
             className="relative mt-1"
           />
         ) : null}

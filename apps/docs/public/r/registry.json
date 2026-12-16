@@ -22161,7 +22161,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-I0AfKkpY7VTNMVGebTRNEkzOcSU+cjExyBL5iw26r+A="
+        "integrity": "sha256-DDlBppHdOTg/I+TOAHeMGdQ/nId616DJe7CRkLdy6Fw="
       }
     },
     {
@@ -22206,7 +22206,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-UyU8SbVMOuYlsZ5eaZ3xhD0dgko1O1euLyrA0cDSsoA="
+        "integrity": "sha256-uAoJnqa9qtzxiP3cmjsA7RXrhKh5PGWZScJfrZ2N6Os="
       }
     },
     {

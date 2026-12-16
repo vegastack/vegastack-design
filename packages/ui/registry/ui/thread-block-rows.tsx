@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.166.1 sha256-I0AfKkpY7VTNMVGebTRNEkzOcSU+cjExyBL5iw26r+A=
+// @vegastack thread-block@0.166.1 sha256-DDlBppHdOTg/I+TOAHeMGdQ/nId616DJe7CRkLdy6Fw=
 
 "use client";
 
@@ -402,12 +402,90 @@ export interface ThreadAgent {
 const MAX_CHOICES = 4;
 
 /** The words a state's line shows, or null when its line is the summary. */
-function threadStateWords(state: ThreadState): string | null {
+/** Every fixed word a thread's line, row and marks say; pass any of them to translate or reword. */
+export interface ThreadLabels {
+  /** Beside a waiting thread's time. @default "Needs you" */
+  needsYou: string;
+  /** Opens the thread from a waiting line. @default "Open thread" */
+  openThread: string;
+  /** Opens an approval's details. @default "Show details" */
+  showDetails: string;
+  /** Closes them. @default "Hide details" */
+  hideDetails: string;
+  /** An approval's primary action (an approval's own `approveLabel` wins). @default "Approve" */
+  approve: string;
+  /** An approval's secondary action (its own `denyLabel` wins). @default "Deny" */
+  deny: string;
+  /** @default "Stop" */
+  stop: string;
+  /** @default "Retry" */
+  retry: string;
+  /** @default "Continue" */
+  continue: string;
+  /** @default "Reopen" */
+  reopen: string;
+  /** A row's hover action. @default "Resolve" */
+  resolve: string;
+  /** A working line with no words from the server. @default "Working" */
+  working: string;
+  /** A thinking line with no words from the server. @default "Thinking" */
+  thinking: string;
+  /** A resolved line with no words from the server. @default "Resolved" */
+  resolved: string;
+  /** Each state for a screen reader, after a row's title (its mark is decorative). */
+  spoken: Record<ThreadState["kind"], string>;
+}
+
+/** The English defaults of `ThreadLabels`. */
+export const THREAD_LABELS: ThreadLabels = {
+  needsYou: "Needs you",
+  openThread: "Open thread",
+  showDetails: "Show details",
+  hideDetails: "Hide details",
+  approve: "Approve",
+  deny: "Deny",
+  stop: "Stop",
+  retry: "Retry",
+  continue: "Continue",
+  reopen: "Reopen",
+  resolve: "Resolve",
+  working: "Working",
+  thinking: "Thinking",
+  resolved: "Resolved",
+  spoken: {
+    working: "working",
+    "waiting-on": "waiting on someone",
+    "needs-you": "needs you",
+    failed: "didn't finish",
+    stopped: "stopped",
+    ready: "ready for review",
+    idle: "done",
+    resolved: "resolved",
+  },
+};
+
+/** The labels a host passed, over the defaults (`spoken` merged per state). */
+export function threadLabels(labels?: Partial<ThreadLabels>): ThreadLabels {
+  if (!labels) return THREAD_LABELS;
+  return {
+    ...THREAD_LABELS,
+    ...labels,
+    spoken: { ...THREAD_LABELS.spoken, ...labels.spoken },
+  };
+}
+
+function threadStateWords(
+  state: ThreadState,
+  labels: Pick<
+    ThreadLabels,
+    "working" | "thinking" | "resolved"
+  > = THREAD_LABELS,
+): string | null {
   switch (state.kind) {
     case "working":
-      return state.words || (state.thinking ? "Thinking" : "Working");
+      return state.words || (state.thinking ? labels.thinking : labels.working);
     case "resolved":
-      return state.words || "Resolved";
+      return state.words || labels.resolved;
     case "ready":
     case "idle":
       return null;
@@ -529,6 +607,8 @@ export interface ThreadStateLineProps extends Omit<
   onOpenThread?: () => void;
   /** An answer or a retry is on its way: the buttons hold. @default false */
   pending?: boolean;
+  /** The line's fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
+  labels?: Partial<ThreadLabels>;
 }
 
 /**
@@ -552,14 +632,16 @@ function ThreadStateLine({
   onContinue,
   onOpenThread,
   pending = false,
+  labels: labelsProp,
   className,
   ...props
 }: ThreadStateLineProps) {
+  const labels = threadLabels(labelsProp);
   const [detailsOpen, setDetailsOpen] = React.useState(
     state.kind === "needs-you" && !!state.approval?.defaultOpen,
   );
   const detailsId = React.useId();
-  const words = threadStateWords(state);
+  const words = threadStateWords(state, labels);
   if (words == null) return null;
 
   const root = (children: React.ReactNode) => (
@@ -612,7 +694,7 @@ function ThreadStateLine({
         disabled={pending}
         onClick={approval.onDeny}
       >
-        {approval.denyLabel ?? "Deny"}
+        {approval.denyLabel ?? labels.deny}
       </Button>,
       <Button
         key="approve"
@@ -620,17 +702,7 @@ function ThreadStateLine({
         disabled={pending}
         onClick={approval.onApprove}
       >
-        {approval.approveLabel ?? "Approve"}
-      </Button>,
-      <Button
-        key="details"
-        variant="ghost"
-        size="xs"
-        aria-expanded={detailsOpen}
-        aria-controls={detailsOpen ? detailsId : undefined}
-        onClick={() => setDetailsOpen((open) => !open)}
-      >
-        {detailsOpen ? "Hide details" : "Show details"}
+        {approval.approveLabel ?? labels.approve}
       </Button>,
     );
   }
@@ -648,7 +720,7 @@ function ThreadStateLine({
           data-icon="inline-start"
           className="rtl:-scale-x-100"
         />
-        Retry
+        {labels.retry}
       </Button>,
     );
   }
@@ -661,7 +733,7 @@ function ThreadStateLine({
         disabled={pending}
         onClick={onContinue}
       >
-        Continue
+        {labels.continue}
       </Button>,
     );
   }
@@ -673,7 +745,7 @@ function ThreadStateLine({
         onClick={onOpenThread}
         className="-me-2 ms-auto"
       >
-        Open thread
+        {labels.openThread}
       </Button>
     ) : null;
 
@@ -691,6 +763,25 @@ function ThreadStateLine({
       >
         {words}
       </p>
+      {approval ? (
+        // A quiet text toggle on its own line, on the text column, above the pair: the pair ends
+        // with the action (Deny, then Approve).
+        <button
+          type="button"
+          data-slot="thread-state-details-toggle"
+          aria-expanded={detailsOpen}
+          aria-controls={detailsOpen ? detailsId : undefined}
+          onClick={() => setDetailsOpen((open) => !open)}
+          className="group/details -my-0.5 flex w-fit cursor-pointer items-center gap-1 py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline"
+        >
+          {detailsOpen ? labels.hideDetails : labels.showDetails}
+          <ChevronRight
+            aria-hidden="true"
+            strokeWidth={1.5}
+            className="size-3 shrink-0 transition-transform duration-state ease-enter group-aria-expanded/details:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/details:rotate-90"
+          />
+        </button>
+      ) : null}
       {approval && detailsOpen ? (
         <div
           id={detailsId}
@@ -776,6 +867,8 @@ export interface ThreadLineProps extends Omit<
   pending?: boolean;
   /** The colour of the surface beneath, for the face's dot gap. @default "var(--surface)" */
   surface?: string;
+  /** The line's fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
+  labels?: Partial<ThreadLabels>;
 }
 
 /**
@@ -811,16 +904,18 @@ function ThreadLine({
   onReopen,
   pending = false,
   surface = "var(--surface)",
+  labels: labelsProp,
   className,
   ...props
 }: ThreadLineProps) {
+  const labels = threadLabels(labelsProp);
   const kind = state.kind;
-  const line = threadStateWords(state) != null;
+  const line = threadStateWords(state, labels) != null;
   const resolved = kind === "resolved";
   // Ready (unopened) and every state that wants the person keep the title in weight.
   const strong = kind !== "idle" && kind !== "stopped" && !resolved;
   const titleClass = cn(
-    // A phone gives the title two lines before it cuts (the meta keeps its width).
+    // A phone gives the title two lines before it cuts; its meta drops under it.
     "min-w-0 truncate text-sm max-sm:line-clamp-2 max-sm:whitespace-normal",
     strong ? "font-medium text-foreground" : "text-foreground",
     resolved && "text-muted-foreground",
@@ -865,11 +960,13 @@ function ThreadLine({
         <ThreadMark state={state} agent={agent} surface={surface} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex min-h-5 min-w-0 items-start gap-2">
-          <span className="flex min-w-0 flex-1 items-baseline gap-1">
+        {/* At phone width the meta drops under the title, so neither squeezes the other. */}
+        <div className="flex min-h-5 min-w-0 items-start gap-2 max-sm:flex-col max-sm:gap-0.5">
+          <span className="flex min-w-0 flex-1 items-baseline gap-1 max-sm:w-full">
             {titleNode}
             {agentLabel ? (
-              <span className="shrink-0 text-xs text-muted-foreground">
+              // At phone width the name leads the meta line under the title instead.
+              <span className="shrink-0 text-xs text-muted-foreground max-sm:hidden">
                 · {agentLabel}
               </span>
             ) : null}
@@ -878,16 +975,16 @@ function ThreadLine({
             data-slot="thread-line-meta"
             className="flex h-5 shrink-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
           >
+            {agentLabel ? (
+              <span className="sm:hidden">{agentLabel} ·</span>
+            ) : null}
             {kind === "needs-you" ? (
-              // On a phone the hand says it (the plan's narrow rule); the words stay for readers.
-              <span className="font-medium text-foreground max-sm:sr-only">
-                Needs you
+              <span className="font-medium text-foreground">
+                {labels.needsYou}
               </span>
             ) : null}
             {kind === "needs-you" && time != null ? (
-              <span aria-hidden="true" className="max-sm:hidden">
-                ·
-              </span>
+              <span aria-hidden="true">·</span>
             ) : null}
             {time != null ? (
               <span data-slot="thread-line-time">{time}</span>
@@ -905,7 +1002,7 @@ function ThreadLine({
                   data-icon="inline-start"
                   className="fill-current"
                 />
-                Stop
+                {labels.stop}
               </Button>
             ) : null}
             {resolved && onReopen ? (
@@ -916,7 +1013,7 @@ function ThreadLine({
                 onClick={onReopen}
                 className="-my-0.5 -me-2"
               >
-                Reopen
+                {labels.reopen}
               </Button>
             ) : null}
           </span>
@@ -943,6 +1040,7 @@ function ThreadLine({
             onContinue={onContinue}
             onOpenThread={onOpen}
             pending={pending}
+            labels={labels}
           />
         ) : summary ? (
           <p

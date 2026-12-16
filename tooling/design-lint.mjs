@@ -580,9 +580,9 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
   [
     "registry/ui/thread-block-rows.tsx",
     {
-      counts: { button: 1 },
+      counts: { button: 2 },
       rationale:
-        "ThreadLine's title when the host opens the thread by callback: a title in the body ink that underlines on hover, with no control box, matching the AppLink title it stands in for",
+        "ThreadLine's title when the host opens the thread by callback (a title in the body ink that underlines on hover, matching the AppLink title it stands in for) and ThreadStateLine's quiet Show details text toggle on the text column (operator review: no control box, no 8px button inset)",
     },
   ],
   [

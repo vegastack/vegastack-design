@@ -10203,7 +10203,7 @@
       "name": "thread-block",
       "registryType": "registry:ui",
       "title": "Thread Block",
-      "summary": "The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow) and a fold of work (ChatGroup).",
+      "summary": "The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow), a fold of work (ChatGroup), and a conversation thread's line (ThreadLine, ThreadStateLine, ThreadMark) with its fixed words in labels (ThreadLabels).",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -10369,6 +10369,33 @@
         {
           "name": "threadStateWords",
           "kind": "function",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "THREAD_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "threadLabels",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadLabels",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/thread-block.tsx",
           "ref": {
             "status": "not-applicable",
@@ -10550,6 +10577,7 @@
                 "thread-state-actions",
                 "thread-state-choices",
                 "thread-state-details",
+                "thread-state-details-toggle",
                 "thread-state-line",
                 "thread-state-words"
               ]
@@ -10596,7 +10624,7 @@
       "name": "thread-row",
       "registryType": "registry:ui",
       "title": "Thread Row",
-      "summary": "One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order.",
+      "summary": "One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order; with a conversation state, the thread's mark, a third state line, Stop/Resolve/Reopen on hover and labels for every fixed word.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
