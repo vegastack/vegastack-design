@@ -8982,7 +8982,9 @@
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",

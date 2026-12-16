@@ -72,3 +72,5 @@
   label) is refused and never reaches the favicon route.
 - **BrandLogo**: Cursor's kit states no clause that permits an app's use, so `cursor` now draws its
   site icon, like the other brands whose terms don't clearly permit the mark.
+- [Chat Composer](/docs/components/chat-composer): a queued steer shows its mentions as shown — a restricted one
+  as its kind — in its text and its Take back name.

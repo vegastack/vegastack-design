@@ -22511,7 +22511,9 @@
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -22524,7 +22526,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.174.0",
-        "integrity": "sha256-16sBSToKI3L448kFXN9AnksRful4npQFj8Ne+lgREcA="
+        "integrity": "sha256-dvJw1WPGLZGRJLviJigomIFH7xJJpzm/HfGWnvBvcJM="
       }
     },
     {

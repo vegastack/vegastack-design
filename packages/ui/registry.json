@@ -18680,7 +18680,9 @@
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {

@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.174.0 sha256-16sBSToKI3L448kFXN9AnksRful4npQFj8Ne+lgREcA=
+// @vegastack chat-composer@0.174.0 sha256-dvJw1WPGLZGRJLviJigomIFH7xJJpzm/HfGWnvBvcJM=
 
 "use client";
 
@@ -31,6 +31,11 @@ import {
   type TextEditProps,
 } from "@/components/ui/text-edit";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
+import { mentionLabels } from "@/lib/text-edit-grammar";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
@@ -2046,6 +2051,10 @@ function SteerRow({
   labels?: ChatComposerLabels;
 }) {
   const queued = steer.state === "queued";
+  // A steer is the person's Markdown: its mentions read as shown (a restricted one as
+  // "Restricted <noun>"), never their stored labels or ids (Text Edit › Restricted mentions).
+  const chipResolver = useInlineChipResolver();
+  const shown = mentionLabels(markdownAsShown(steer.text, chipResolver));
   return (
     <li
       data-slot="chat-composer-steer"
@@ -2056,7 +2065,7 @@ function SteerRow({
         aria-hidden
         className="size-3.5 shrink-0 rtl:-scale-x-100"
       />
-      <span className="min-w-0 truncate text-foreground">“{steer.text}”</span>
+      <span className="min-w-0 truncate text-foreground">“{shown}”</span>
       <span aria-hidden className="shrink-0">
         ·
       </span>
@@ -2069,7 +2078,7 @@ function SteerRow({
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${steer.text}`}
+          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${shown}`}
           disabled={disabled}
           onClick={() => onCancel(steer.id)}
           className="ms-auto size-6 text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3.5"

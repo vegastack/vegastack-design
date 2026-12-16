@@ -2,6 +2,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { InlineChipProvider } from "./inline-chip";
 import {
   ChatComposer,
   ChatComposerActions,
@@ -581,4 +582,29 @@ test("a turned-off composer turns its agent button off too", async () => {
   await expect
     .element(page.getByRole("button", { name: /^Talking to William/ }))
     .toHaveAttribute("aria-disabled", "true");
+});
+
+test("a steer shows a restricted mention only as its kind, in its text and its Take back name", async () => {
+  const text =
+    "Ask [@Secret plan](mention://task/restricted:t8) about [@Board plan](mention://task/t9)";
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
+      }}
+    >
+      <Full
+        placeholder="Ask anything"
+        steers={[{ id: "1", text, state: "queued" }]}
+        onCancelSteer={() => {}}
+      />
+    </InlineChipProvider>,
+  );
+  const steer = screen.container.querySelector<HTMLElement>(
+    "[data-slot=chat-composer-steer]",
+  )!;
+  expect(steer.textContent).toContain("Restricted item");
+  expect(steer.outerHTML).not.toMatch(
+    /Secret plan|Board plan|\bt9\b|mention:\/\//,
+  );
 });
