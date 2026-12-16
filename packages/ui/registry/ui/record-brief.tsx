@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.174.0 sha256-qx7MRjtAiCYdoELh3qojkpaP/m+YQrthK3FI2qtEcFE=
+// @vegastack record-brief@0.174.0 sha256-fCpw/JJwvDJLaSPjdcaa4TKd60CHZRFf3SdH1YaALU8=
 
 "use client";
 
@@ -11,6 +11,7 @@ import { MarkdownCitationMarker } from "@/components/ui/markdown-citation";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
+import { useShownText } from "@/components/ui/inline-chip";
 import {
   Tooltip,
   TooltipContent,
@@ -144,8 +145,10 @@ export interface RecordBriefProps extends Omit<
   /** Where the brief is. `none` renders nothing. */
   state: RecordBriefState;
   /**
-   * The two sentences. While `generating`, pass the text as it arrives: each new word fades in
-   * on `stream-word`, and the words already shown stay still. @default ""
+   * The two sentences: the agent's Markdown, shown as plain text with its mentions as this reader
+   * may see them (`useShownText`). While `generating`, pass the text as it arrives: each new word
+   * fades in on `stream-word`, and the words already shown stay still; a mention link still
+   * arriving waits until it closes. @default ""
    */
   text?: string;
   /** When it was written; shown as "Updated 2h ago". @default undefined */
@@ -162,6 +165,16 @@ export interface RecordBriefProps extends Omit<
   now?: number;
   /** The component's words. @default English */
   labels?: Partial<RecordBriefLabels>;
+}
+
+/**
+ * A streaming text without a mention link still arriving (`[@Board pl…`): its label shows only once
+ * the link closes and can be read as this reader may see it.
+ */
+function withoutOpenMention(text: string): string {
+  const start = text.lastIndexOf("[@");
+  if (start < 0 || /\]\([^)\s]*\)/.test(text.slice(start))) return text;
+  return text.slice(0, start).trimEnd();
 }
 
 /** The text as words that fade in as they arrive; the ones already shown keep their node. */
@@ -218,7 +231,12 @@ export function RecordBrief({
 }: RecordBriefProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const headingId = React.useId();
+  const shownText = useShownText();
   if (state === "none") return null;
+  // The brief as this reader may see it, in both states; streaming holds back an unclosed mention.
+  const briefText = shownText(
+    state === "generating" ? withoutOpenMention(text) : text,
+  );
 
   const busy = state === "loading" || state === "generating";
   const shown = actions.slice(0, 2);
@@ -280,13 +298,13 @@ export function RecordBrief({
         >
           {state === "generating" ? (
             <>
-              <StreamedWords text={text} />{" "}
+              <StreamedWords text={briefText} />{" "}
               {/* R15: writing is working — Strike, at the end of the words as they arrive. */}
               <AgentActivityMark state="working" className="align-baseline" />
               <span className="sr-only">{labels.generating}</span>
             </>
           ) : (
-            text
+            briefText
           )}
           {state !== "generating" && sources.length > 0 ? (
             <span

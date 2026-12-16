@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.174.0 sha256-dvJw1WPGLZGRJLviJigomIFH7xJJpzm/HfGWnvBvcJM=
+// @vegastack chat-composer@0.174.0 sha256-lANQpApC3wxA7MSFhvrPQM+rJLzn6AvBk214vVTf2EQ=
 
 "use client";
 
@@ -31,11 +31,7 @@ import {
   type TextEditProps,
 } from "@/components/ui/text-edit";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
-import {
-  markdownAsShown,
-  useInlineChipResolver,
-} from "@/components/ui/inline-chip";
-import { mentionLabels } from "@/lib/text-edit-grammar";
+import { useShownText } from "@/components/ui/inline-chip";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
@@ -2053,8 +2049,7 @@ function SteerRow({
   const queued = steer.state === "queued";
   // A steer is the person's Markdown: its mentions read as shown (a restricted one as
   // "Restricted <noun>"), never their stored labels or ids (Text Edit › Restricted mentions).
-  const chipResolver = useInlineChipResolver();
-  const shown = mentionLabels(markdownAsShown(steer.text, chipResolver));
+  const shown = useShownText()(steer.text);
   return (
     <li
       data-slot="chat-composer-steer"

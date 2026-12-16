@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.175.0 sha256-WbAQjCTbO/l67LQ4/P++YIoe3piOSaCDjVEuHeurtn0=
+// @vegastack inline-chip@0.175.0 sha256-On7WCEmPogI0VJRwbBVpUeh70AQMIZOrhnptQT1uyWs=
 
 "use client";
 
@@ -19,6 +19,7 @@ import {
   kindEntry,
   mapMentionLinks,
   mentionKindNoun,
+  mentionLabels,
   mentionStateLabel,
   RESTRICTED_MENTION_PREFIX,
   trustedDisplayLabel,
@@ -261,6 +262,33 @@ export function useInlineChipResolver(): InlineChipResolver | null {
   return React.useContext(InlineChipContext);
 }
 
+/**
+ * Turns the person's or an agent's Markdown into the plain text this reader may see: each mention
+ * as its label, a restricted one (its `restricted:` id, or the nearest `InlineChipProvider`'s
+ * state) as "Restricted <noun>", never its stored label or real id
+ * (`mentionLabels(markdownAsShown(markdown, resolver))`). The one way a part shows Markdown as
+ * plain visible text or puts it in an attribute (`title`, `aria-label`).
+ *
+ * Restricted-mention policy rule (f): plain-text props (titles, summaries, statuses, reasons,
+ * descriptions, labels, choices, steps) are text the host prepares for this reader; parts don't
+ * parse Markdown in them. A host passing Markdown-derived text resolves its mentions first (on web
+ * the server never sends a restricted record's label or real id). Props documented as Markdown
+ * (message text, bodies, notes, reasoning, briefs, memory, quotes, previews of a person's or an
+ * agent's text, copy values) go through `useShownText`, `MarkdownView` or `TextEdit`; a copy value
+ * keeps its Markdown through `markdownAsShown`.
+ *
+ * @example
+ * const shown = useShownText();
+ * <span title={shown(note)}>{shown(note)}</span>
+ */
+export function useShownText(): (markdown: string) => string {
+  const resolver = useInlineChipResolver();
+  return React.useCallback(
+    (markdown: string) => mentionLabels(markdownAsShown(markdown, resolver)),
+    [resolver],
+  );
+}
+
 /** The built-in kinds' glyphs (their nouns are `mentionStateLabel`'s); a `file` chip's is its type's icon. */
 const BUILT_IN_KIND: Record<string, { icon?: React.ReactElement }> = {
   user: { icon: <UserRound /> },
@@ -332,7 +360,9 @@ export interface MentionDisplay {
  * renderers are the host's own code: they receive the document's ids as the host stored them, and
  * the host applies its own access rules; (d) value, commit and save callbacks return the document
  * as stored, and a reader without access round-trips the opaque `restricted:` token; (e) the email
- * kit restates rule (a) locally because it imports nothing.
+ * kit restates rule (a) locally because it imports nothing; (f) plain-text props are text the host
+ * prepares for this reader, and props documented as Markdown are shown through `useShownText`,
+ * `MarkdownView` or `TextEdit` (`useShownText`'s doc has the whole rule).
  *
  * @example
  * mentionDisplay(mentionToken("task", "t9", "Board plan"), resolver);

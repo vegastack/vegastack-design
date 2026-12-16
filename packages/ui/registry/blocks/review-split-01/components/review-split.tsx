@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.175.0 sha256-hXVz8uWUWSJepnqcmRlKoV4zdreSUBuDzGw5r33atjU=
+// @vegastack review-split-01@0.175.0 sha256-XfVIIwZqzgRGZhzZdMOEuetfodSIJ5+hKTtPrlCVO/w=
 
 "use client";
 
@@ -9,6 +9,7 @@ import {
   type AudioPlayerActions,
 } from "@/components/ui/audio-player";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useShownText } from "@/components/ui/inline-chip";
 import { useContainerWidth } from "@/components/ui/data-table-parts";
 import {
   Field,
@@ -30,7 +31,10 @@ import type { ActionItem } from "./sample-meeting";
 
 /** Props for {@link ReviewSplit}. */
 export interface ReviewSplitProps {
-  /** The summary, one paragraph per point. */
+  /**
+   * The summary, one paragraph per point. Each point is the agent's Markdown, shown as plain text
+   * with its mentions as this reader may see them (`useShownText`).
+   */
   summary: string[];
   /** The action items; their checked state is the block's own until you wire it. */
   actionItems: ActionItem[];
@@ -90,6 +94,7 @@ export function ReviewSplit({
   const [measureRef, width] = useContainerWidth();
   const narrow = width === null || width < SPLIT_AT_REM * rootFontSize();
   const [tab, setTab] = React.useState<PanelId>("summary");
+  const shownText = useShownText();
   const [done, setDone] = React.useState<Record<string, boolean>>(() =>
     Object.fromEntries(actionItems.map((item) => [item.id, item.done])),
   );
@@ -174,7 +179,7 @@ export function ReviewSplit({
             ) : (
               summary.map((point) => (
                 <p key={point} className="text-sm leading-relaxed">
-                  {point}
+                  {shownText(point)}
                 </p>
               ))
             )}

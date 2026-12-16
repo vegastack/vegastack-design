@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.174.0 sha256-uK5d/g1LSBkKlt/PqbGqQV/oNCmrlaTq7pPMs38+fV8=
+// @vegastack field-cell@0.174.0 sha256-W283IDDgZAn/WuZJlVT09tXzr9oVIPaM/dUR4gjOS+g=
 
 "use client";
 
@@ -2769,6 +2769,9 @@ function FieldCellEditorBody({
   const typedDate = type === "date" && Boolean(seed);
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
+  // The long-text anchor shows the draft's first line as the resting cell does: mentions as this
+  // reader may see them, never a restricted one's stored label or id.
+  const chipResolver = useInlineChipResolver();
   // Type-to-edit replaces the value: long text and a typed date start from the key itself.
   const [draft, setDraft] = React.useState<FieldValue>(() =>
     seed && type === "long_text"
@@ -3060,7 +3063,9 @@ function FieldCellEditorBody({
           className="relative flex min-w-0 flex-1 items-center"
         >
           <PopoverAnchor />
-          <span className="min-w-0 truncate">{text.split("\n")[0]}</span>
+          <span className="min-w-0 truncate">
+            {firstLineText(text, chipResolver)}
+          </span>
         </span>
         <PopoverContent align="start" className="w-96">
           {/* TextEdit owns ⌘/Ctrl+Enter (onSubmit) and its own Escape (find bar, menus). */}

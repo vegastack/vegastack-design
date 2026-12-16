@@ -5,6 +5,15 @@ import { UserBubble } from "./chat-user-bubble";
 import { InlineChipProvider } from "./inline-chip";
 import { DraftBlock } from "./draft-block";
 import { DiffView } from "./diff-view";
+import { FieldCellEditor } from "./field-cell";
+import { CommentItem } from "./comments";
+import { WorkLog } from "./chat-work-log";
+import { MessageActivityNote } from "./message-parts";
+import { MiniThread } from "./mini-thread";
+import { MemoryGroup } from "./memory-group";
+import { RecordBrief } from "./record-brief";
+import { ChatRequestCard } from "./chat-request-card";
+import { ReviewSplit } from "../blocks/review-split-01/components/review-split";
 import {
   QuotedReplyChip,
   ThreadMessage,
@@ -135,4 +144,118 @@ test("a read-only draft and a version diff show a restricted mention only as its
   expect
     .soft(screen.container.innerHTML)
     .not.toMatch(/Secret plan|Board plan|\bt9\b/);
+});
+
+test("every part that shows a person's or an agent's Markdown as plain text shows a restricted mention only as its kind", async () => {
+  const text =
+    "Ask [@Secret plan](mention://task/restricted:t8) about [@Board plan](mention://task/t9)";
+  const onCopyText = vi.fn();
+  const resolver = {
+    state: (_kind: string, id: string) =>
+      id === "t9" ? { restricted: true } : null,
+  };
+  const screen = await render(
+    <InlineChipProvider value={resolver}>
+      <ul>
+        <CommentItem
+          onCopyText={onCopyText}
+          comment={{
+            id: "a",
+            author: { name: "Asha Rao" },
+            body: text,
+            createdAt: 0,
+          }}
+          now={0}
+        />
+      </ul>
+      <WorkLog
+        detail="verbose"
+        parts={[
+          { type: "reasoning", text },
+          {
+            type: "dynamic-tool",
+            toolName: "slack_send",
+            toolCallId: "c1",
+            state: "output-available",
+            input: { channel: "sales", message: { text, notes: [text] } },
+          },
+        ]}
+      />
+      <ul>
+        <MessageActivityNote label="Thinking" limit={40}>
+          {text}
+        </MessageActivityNote>
+      </ul>
+      <MemoryGroup
+        data={{
+          memory: "Personal memory",
+          items: [{ id: "m1", text, undoable: true, editable: true }],
+        }}
+        onUndo={() => {}}
+        onEdit={() => {}}
+      />
+      <RecordBrief state="ready" text={text} />
+      <RecordBrief state="generating" text={`${text} [@Board pl`} />
+      <ChatRequestCard
+        data={{
+          interactionId: "i1",
+          kind: "slack__send_message",
+          title: "Message #sales",
+          quote: text,
+          state: "open",
+          offer: { choices: [{ id: "once", label: "Allow once" }] },
+        }}
+        agent={{ name: "William" }}
+        onAnswer={async () => {}}
+      />
+      <ReviewSplit
+        summary={[text]}
+        actionItems={[]}
+        segments={[]}
+        speakers={{}}
+        recordingSrc="/recording.mp3"
+      />
+    </InlineChipProvider>,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Actions for comment by Asha Rao" }),
+  );
+  await screen.getByRole("menuitem", { name: "Copy text" }).click();
+  expect(onCopyText).toHaveBeenCalledOnce();
+  const copied = onCopyText.mock.calls[0]![1] as string;
+  expect.soft(copied).toContain("restricted:t8");
+  const input = screen.container.querySelector('[data-slot="work-row-input"]')!;
+  expect.soft(input.textContent).toContain("Restricted item");
+
+  // The long-text editor's anchor, beside its open popover.
+  const field = await render(
+    <InlineChipProvider value={resolver}>
+      <FieldCellEditor
+        type="long_text"
+        label="Notes"
+        value={text}
+        onCommit={() => {}}
+        onCancel={() => {}}
+      />
+    </InlineChipProvider>,
+  );
+  await expect
+    .poll(() => document.querySelector('[data-slot="popover-content"]'))
+    .not.toBeNull();
+  const anchor = field.container.querySelector(
+    '[data-slot="field-cell-editor"]',
+  )!;
+  expect.soft(anchor.textContent).toContain("Restricted item");
+  // Everything drawn, portals included, and the copied value.
+  for (const value of [copied, document.body.innerHTML])
+    expect.soft(value).not.toMatch(/Secret plan|Board pl|\bt9\b/);
+
+  // A server-safe part (no provider) still never shows a `restricted:` mention's stored label.
+  const mini = await render(
+    <MiniThread agent={{ name: "Scout" }} turns={[{ from: "person", text }]} />,
+  );
+  expect.soft(mini.container.textContent).toContain("Restricted item");
+  expect
+    .soft(mini.container.innerHTML)
+    .not.toMatch(/Secret plan|mention:\/\/|\bt[89]\b/);
 });

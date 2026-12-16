@@ -1,4 +1,4 @@
-// @vegastack permission-table@0.174.0 sha256-G9FrbYhC87nVpBfPKhcTsPBPrHKoNbjtBq/VKp4iFRU=
+// @vegastack permission-table@0.174.0 sha256-xpvzS/mSKgedqfjQmQ69+Ro73jhWES2ShWSLvObHO6o=
 
 "use client";
 
@@ -57,7 +57,7 @@ export interface PermissionTableRule<Value extends string = string> {
   value: Value;
   /** One-line summary of when it applies; null or omitted for an unconditional rule. @default undefined */
   condition?: string | null;
-  /** The rule's note, after the condition. @default undefined */
+  /** The rule's note, after the condition: plain text, not Markdown (rule (f)). @default undefined */
   note?: string;
   /** Locked at this level: shows a lock, and "Unlock" when `onRuleLockChange` is set. @default false */
   locked?: boolean;

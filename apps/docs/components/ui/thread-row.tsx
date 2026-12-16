@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.175.0 sha256-g7gNVzpRfEQM+EaYakzKWT0YnNCW7eSTPGroWkOMKqw=
+// @vegastack thread-row@0.175.0 sha256-3CogFYSXLTjUZpkeSEOZqBNUv/mtGn1crUWo7WKUXNY=
 
 "use client";
 
@@ -132,7 +132,10 @@ export interface ThreadRowProps extends Omit<
 > {
   /** The thread's title; an automation's row shows the automation's name instead. */
   title: string;
-  /** The second line: what happened last. @default undefined */
+  /**
+   * The second line: what happened last. Plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   * @default undefined
+   */
   summary?: string;
   /** When it last changed, already formatted (a `RelativeTime`, "2m"). */
   time: React.ReactNode;

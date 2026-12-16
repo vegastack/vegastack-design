@@ -1,4 +1,4 @@
-// @vegastack tool-permission-list@0.175.0 sha256-l8mBSPKlT+CI2bFdFMuH6gJSz3ZPupMLtLr2qnYnpFQ=
+// @vegastack tool-permission-list@0.175.0 sha256-uHdCIrUkxypSYsxbzDtO0iwSs0JePfzcKfV1KvChFJo=
 
 "use client";
 
@@ -64,7 +64,7 @@ export type ToolRuleView = {
   answer: ToolAnswer;
   /** One-line summary; null = unconditional. */
   condition: string | null;
-  /** The rule's note. */
+  /** The rule's note: plain text, not Markdown (Text Edit › Restricted mentions, rule (f)). */
   note?: string;
   /** Locked: workspace layer only. */
   locked?: boolean;

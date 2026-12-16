@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.174.0 sha256-A6dO383K0BAwQu+ID11rCFQcONZIzRPBTX9d1s7pzMs=
+// @vegastack thread-message@0.174.0 sha256-NrEIFsYTCXMR8v787xNxUAdTOfm3dFxr8jx4Bn3sRPM=
 
 "use client";
 
@@ -17,6 +17,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import {
   markdownAsShown,
   useInlineChipResolver,
+  useShownText,
 } from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { MessageScrollerButton } from "@/components/ui/message-scroller";
@@ -33,7 +34,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
-import { mentionLabels } from "@/lib/text-edit-grammar";
 
 /* ------------------------------------------------------------------------------------------------
  * ThreadMessage — a person's message in a thread. Your own sit on the right, other people's on the
@@ -424,8 +424,7 @@ function QuotedReplyChip({
   );
   // Read through the tokenizer and the provider: each mention by the words this reader may see,
   // in the line and its tooltip alike.
-  const chipResolver = useInlineChipResolver();
-  const shown = mentionLabels(markdownAsShown(text, chipResolver));
+  const shown = useShownText()(text);
   const line = shown.replace(/\s+/g, " ").trim();
   return (
     <div

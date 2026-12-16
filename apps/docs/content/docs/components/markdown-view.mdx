@@ -121,6 +121,15 @@ A mention the reader may not open never shows its stored name or its real id. Th
 - Value, commit and save callbacks return the document as stored. A reader without access saves
   the opaque `restricted:` token back unchanged, so the mention stays for readers who may open it.
 - The email kit restates the first rule locally, because it imports nothing.
+- Plain-text props (titles, summaries, statuses, reasons, descriptions, labels, choices, steps) are
+  text the host prepares for this reader; parts don't parse Markdown in them. A host passing
+  Markdown-derived text resolves its mentions first (on VegaStack web the server never sends a
+  restricted record's label or real id). Props documented as Markdown (message text, bodies,
+  notes, reasoning, briefs, memory, quotes, previews of a person's or an agent's text, copy values)
+  go through `useShownText`, `MarkdownView` or `TextEdit`. `useShownText()` (from `inline-chip`)
+  returns the reader-safe plain text, for visible text and attributes; a copy value keeps its
+  Markdown through `markdownAsShown`. A server-safe part, which can't read the provider, applies
+  the first rule only (`mentionLabels(mapMentionLinks(text))`).
 
 ## Anatomy
 

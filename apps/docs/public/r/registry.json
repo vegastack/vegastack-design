@@ -472,7 +472,8 @@
         "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -485,7 +486,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.175.0",
-        "integrity": "sha256-68wOh/r3iQMrdxRMiob+Et++/m65h1qZGXSSAIuQN6g="
+        "integrity": "sha256-omvuiAAA8N41mDgesr/HsGnub01atV5pitnpzmRldc0="
       }
     },
     {
@@ -3758,7 +3759,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.174.0",
-        "integrity": "sha256-uK5d/g1LSBkKlt/PqbGqQV/oNCmrlaTq7pPMs38+fV8="
+        "integrity": "sha256-W283IDDgZAn/WuZJlVT09tXzr9oVIPaM/dUR4gjOS+g="
       }
     },
     {
@@ -17479,7 +17480,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.175.0",
-        "integrity": "sha256-WbAQjCTbO/l67LQ4/P++YIoe3piOSaCDjVEuHeurtn0="
+        "integrity": "sha256-On7WCEmPogI0VJRwbBVpUeh70AQMIZOrhnptQT1uyWs="
       }
     },
     {
@@ -19504,7 +19505,8 @@
         "@vegastack/status-icon",
         "@vegastack/agent-activity",
         "@vegastack/chart-tones",
-        "@vegastack/stage-color"
+        "@vegastack/stage-color",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -19557,7 +19559,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.174.0",
-        "integrity": "sha256-b9c23dVTjZFBE+jblnb5eYBtnjGZQhRxug4FCICtTYA="
+        "integrity": "sha256-g4hvs/oJwnhuVT3mxGHiwRIjUKqyTCXfwCCJiPEqd2s="
       }
     },
     {
@@ -19579,7 +19581,8 @@
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -19592,7 +19595,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.174.0",
-        "integrity": "sha256-qx7MRjtAiCYdoELh3qojkpaP/m+YQrthK3FI2qtEcFE="
+        "integrity": "sha256-fCpw/JJwvDJLaSPjdcaa4TKd60CHZRFf3SdH1YaALU8="
       }
     },
     {
@@ -21097,7 +21100,7 @@
         "whenToUse": "Setting an answer per target for many targets at once — access levels, policies or permissions per resource, grouped, with inherited and locked values and rules.",
         "whenNotToUse": "One person's access on a sharing row (PermissionMenu), or an agent's tools in the chat family (ToolPermissionList).",
         "version": "0.174.0",
-        "integrity": "sha256-G9FrbYhC87nVpBfPKhcTsPBPrHKoNbjtBq/VKp4iFRU="
+        "integrity": "sha256-xpvzS/mSKgedqfjQmQ69+Ro73jhWES2ShWSLvObHO6o="
       }
     },
     {
@@ -21134,7 +21137,7 @@
         "whenToUse": "Setting an agent's or the workspace's answers for a connected source's tools.",
         "whenNotToUse": "Sharing a record with people (ShareDialog), or a person's access level on one row (PermissionMenu).",
         "version": "0.175.0",
-        "integrity": "sha256-l8mBSPKlT+CI2bFdFMuH6gJSz3ZPupMLtLr2qnYnpFQ="
+        "integrity": "sha256-uHdCIrUkxypSYsxbzDtO0iwSs0JePfzcKfV1KvChFJo="
       }
     },
     {
@@ -21865,7 +21868,8 @@
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -21878,7 +21882,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.174.0",
-        "integrity": "sha256-0Piz0Dh87FloiRNivzN++JilRC3tECQcfrjNnXcPyGo="
+        "integrity": "sha256-nFp1H1pmde751GitneZW8g+ZQSV9ON+Vsjx37Z+wYMw="
       }
     },
     {
@@ -21926,7 +21930,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -21939,7 +21944,7 @@
         "whenToUse": "Notes an agent saved to memory during a chat turn.",
         "whenNotToUse": "A memory page or a single note card outside a chat.",
         "version": "0.175.0",
-        "integrity": "sha256-v/Ucklsc3xWbp5wANE6Renu8LcZQ9m6A3gKogfzWNjU="
+        "integrity": "sha256-V+g1+Hk+YjsM+Q9SJfCBHoLHOJjjB2pV6sBO4awrXsM="
       }
     },
     {
@@ -22029,7 +22034,8 @@
         "@vegastack/chat-card",
         "@vegastack/chat-menu",
         "@vegastack/status-glyph",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -22042,7 +22048,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.174.0",
-        "integrity": "sha256-pzMKKweAVOPs9lKR/skMYQczfimNe+ln24J9p3mxNmc="
+        "integrity": "sha256-IIh6aDHbGapApcvCwaiQWWehPcxGswB89eyiif65UUE="
       }
     },
     {
@@ -22125,7 +22131,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
         "version": "0.175.0",
-        "integrity": "sha256-g7gNVzpRfEQM+EaYakzKWT0YnNCW7eSTPGroWkOMKqw="
+        "integrity": "sha256-3CogFYSXLTjUZpkeSEOZqBNUv/mtGn1crUWo7WKUXNY="
       }
     },
     {
@@ -22153,8 +22159,7 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -22167,7 +22172,7 @@
         "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.174.0",
-        "integrity": "sha256-A6dO383K0BAwQu+ID11rCFQcONZIzRPBTX9d1s7pzMs="
+        "integrity": "sha256-NrEIFsYTCXMR8v787xNxUAdTOfm3dFxr8jx4Bn3sRPM="
       }
     },
     {
@@ -22199,8 +22204,7 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -22213,7 +22217,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
         "version": "0.174.0",
-        "integrity": "sha256-IEDLirAvhUs/f9JHparHBfU0ck+upoMlyyJKWroeKD8="
+        "integrity": "sha256-KNHtq0HuEFKMzdGhuMKw5Jl1hWAFZzBdemA0YXWaX4U="
       }
     },
     {
@@ -22515,8 +22519,7 @@
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -22529,7 +22532,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.174.0",
-        "integrity": "sha256-dvJw1WPGLZGRJLviJigomIFH7xJJpzm/HfGWnvBvcJM="
+        "integrity": "sha256-lANQpApC3wxA7MSFhvrPQM+rJLzn6AvBk214vVTf2EQ="
       }
     },
     {
@@ -22651,7 +22654,8 @@
         "@vegastack/bubble",
         "@vegastack/date-time",
         "@vegastack/relative-time",
-        "@vegastack/source-list"
+        "@vegastack/source-list",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -22664,7 +22668,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.175.0",
-        "integrity": "sha256-//WHcEye1woy/bs9j8OVFEKlSoANb/OWobOVsAru9us="
+        "integrity": "sha256-oI2UJdg0zM6q2VXqohBolyD7KES7KU2VMpoFgS9c3FQ="
       }
     },
     {
@@ -25839,7 +25843,8 @@
         "@vegastack/shell",
         "@vegastack/skeleton",
         "@vegastack/tabs",
-        "@vegastack/transcript"
+        "@vegastack/transcript",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -25862,7 +25867,7 @@
         "whenToUse": "A detail page that reviews a record against a long companion pane, such as a meeting with its transcript — copy it once and wire your record.",
         "whenNotToUse": "A plain detail page with one column — compose ShellPage and PageHeader directly.",
         "version": "0.175.0",
-        "integrity": "sha256-hXVz8uWUWSJepnqcmRlKoV4zdreSUBuDzGw5r33atjU="
+        "integrity": "sha256-XfVIIwZqzgRGZhzZdMOEuetfodSIJ5+hKTtPrlCVO/w="
       }
     },
     {
@@ -27221,7 +27226,7 @@
         "whenToUse": "A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources.",
         "whenNotToUse": "A value a person typed (no mark), or an answer's web citations (SourceList).",
         "version": "0.174.0",
-        "integrity": "sha256-76qX1cpg52pBGFiCJn9hqAjjv/Uy0QZIIu+rFgw/6Ho="
+        "integrity": "sha256-fZo0nTWM3MJO3Nmqc6nT4+fF0N4u4BLZRvejjiyUhsk="
       }
     },
     {
@@ -27355,7 +27360,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.174.0",
-        "integrity": "sha256-oOdr8WUN7ljJ9V5Fk5G7anUTCVZx6DTDdPsfgv0hc0M="
+        "integrity": "sha256-ixAzjm4itoBGlgpLPkg2Ytd34TmaqRzg8UKPAvx2YAc="
       }
     },
     {

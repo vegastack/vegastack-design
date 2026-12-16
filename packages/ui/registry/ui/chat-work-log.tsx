@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-0Piz0Dh87FloiRNivzN++JilRC3tECQcfrjNnXcPyGo=
+// @vegastack chat-work-log@0.174.0 sha256-nFp1H1pmde751GitneZW8g+ZQSV9ON+Vsjx37Z+wYMw=
 
 "use client";
 
@@ -12,6 +12,12 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { TextSpinner } from "@/components/ui/text-spinner";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
 
 /* ------------------------------------------------------------------------------------------------
  * The work of one agent turn, read as sentences (Claude Code's two weights).
@@ -612,8 +618,13 @@ function WorkSummary({
   );
 }
 
-/** A thought or narration: 14px muted like every step, two lines until opened (when it runs longer than two). */
-function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
+/**
+ * A thought or narration: 14px muted like every step, two lines until opened (when it runs longer
+ * than two). The agent's Markdown, shown as plain text with its mentions as this reader may see
+ * them (`useShownText`), never a restricted one's stored label or id.
+ */
+function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
+  const text = useShownText()(markdown);
   const [open, setOpen] = React.useState(false);
   const [overflows, setOverflows] = React.useState(false);
   // A callback ref: the measured span remounts when the note turns into a button and back.
@@ -668,11 +679,43 @@ const STATE_WORDS: Partial<Record<ChatToolState, string>> = {
   "approval-responded": "Running",
 };
 
-function inputText(input: unknown): string | null {
+/**
+ * A call's input as this reader may see it: every string in it (a message body, a note, a
+ * description) through `markdownAsShown`, so a restricted mention reads "Restricted <noun>" with
+ * an opaque id. Display only: the host's operations keep `part.input` as it was.
+ */
+function shownInput(
+  value: unknown,
+  resolver: InlineChipResolver | null,
+  seen: WeakSet<object> = new WeakSet(),
+): unknown {
+  if (typeof value === "string") return markdownAsShown(value, resolver);
+  if (value == null || typeof value !== "object") return value;
+  // A cycle stays one for `JSON.stringify` to refuse, as before.
+  if (seen.has(value)) return value;
+  seen.add(value);
+  if (Array.isArray(value))
+    return value.map((item) => shownInput(item, resolver, seen));
+  // A value with its own JSON form (a Date) serializes as itself.
+  if (typeof (value as { toJSON?: unknown }).toJSON === "function")
+    return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      shownInput(item, resolver, seen),
+    ]),
+  );
+}
+
+function inputText(
+  input: unknown,
+  resolver: InlineChipResolver | null,
+): string | null {
   if (input == null) return null;
-  if (typeof input === "string") return input;
+  const shown = shownInput(input, resolver);
+  if (typeof shown === "string") return shown;
   try {
-    return JSON.stringify(input, null, 2);
+    return JSON.stringify(shown, null, 2);
   } catch {
     return null;
   }
@@ -748,6 +791,7 @@ function WorkToolRow({
 }) {
   const words = wordsOf(part);
   const name = humanize(toolNameOf(part));
+  const chipResolver = useInlineChipResolver();
   let verb = words.verb;
   let meta: React.ReactNode = words.meta;
   if (part.state === "output-error") {
@@ -759,7 +803,7 @@ function WorkToolRow({
   } else if (isToolRunning(part) || part.state === "approval-requested") {
     meta = STATE_WORDS[part.state] ?? "Running";
   }
-  const input = showInput ? inputText(part.input) : null;
+  const input = showInput ? inputText(part.input, chipResolver) : null;
   return (
     <div
       data-slot="work-row"

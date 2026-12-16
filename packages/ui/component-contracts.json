@@ -8983,8 +8983,7 @@
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -10176,7 +10175,8 @@
         "@vegastack/chat-card",
         "@vegastack/chat-menu",
         "@vegastack/status-glyph",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -10877,8 +10877,7 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11111,8 +11110,7 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12830,7 +12828,8 @@
         "@vegastack/status-glyph",
         "@vegastack/text-spinner",
         "@vegastack/thread-block",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -15658,7 +15657,8 @@
         "@vegastack/badge",
         "@vegastack/chat-composer",
         "@vegastack/input",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.42.0",
@@ -30180,6 +30180,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "useShownText",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -34547,7 +34556,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/memory-group",
-      "registryDependencies": ["@vegastack/button", "@vegastack/thread-block"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/thread-block",
+        "@vegastack/inline-chip"
+      ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
         "@vegastack/design@^0.42.0",
@@ -35894,7 +35907,8 @@
         "@vegastack/source-list",
         "@vegastack/spinner",
         "@vegastack/status-line",
-        "@vegastack/tool-call-chip"
+        "@vegastack/tool-call-chip",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -49417,7 +49431,8 @@
         "@vegastack/skeleton",
         "@vegastack/stage-color",
         "@vegastack/status-icon",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -49827,7 +49842,8 @@
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -74158,7 +74174,8 @@
         "@vegastack/skeleton",
         "@vegastack/tabs",
         "@vegastack/transcript",
-        "@vegastack/shell"
+        "@vegastack/shell",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.42.0",

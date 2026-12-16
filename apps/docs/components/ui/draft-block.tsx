@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.174.0 sha256-IEDLirAvhUs/f9JHparHBfU0ck+upoMlyyJKWroeKD8=
+// @vegastack draft-block@0.174.0 sha256-KNHtq0HuEFKMzdGhuMKw5Jl1hWAFZzBdemA0YXWaX4U=
 
 "use client";
 
@@ -37,11 +37,7 @@ import {
 import { TextEdit } from "@/components/ui/text-edit";
 import { Textarea } from "@/components/ui/textarea";
 import { ThreadBlock } from "@/components/ui/thread-block";
-import {
-  markdownAsShown,
-  useInlineChipResolver,
-} from "@/components/ui/inline-chip";
-import { mentionLabels } from "@/lib/text-edit-grammar";
+import { useShownText } from "@/components/ui/inline-chip";
 import { formatDateRange, formatDateTime } from "@/lib/date-time";
 
 /* ------------------------------------------------------------------------------------------------
@@ -58,6 +54,7 @@ export interface EmailDraft {
   bcc: string[];
   /** The sending account's value (one of `accounts`). */
   from: string | null;
+  /** The subject line: plain text, not Markdown (Text Edit › Restricted mentions, rule (f)). */
   subject: string;
   /** The body, as Markdown. */
   body: string;
@@ -73,6 +70,7 @@ export interface SlackDraft {
 
 /** A calendar event draft's fields. */
 export interface EventDraft {
+  /** The event's name: plain text, not Markdown (rule (f)). */
   title: string;
   /** ISO instants; `null` before one is picked. */
   start: string | null;
@@ -80,6 +78,7 @@ export interface EventDraft {
   /** Guests' email addresses. */
   guests: string[];
   location: string;
+  /** The event's description: plain text, as calendars keep it (rule (f)). */
   description: string;
 }
 
@@ -327,9 +326,7 @@ function DraftBlock(props: DraftBlockProps) {
   const id = React.useId();
   // The read-only body and message are the person's Markdown: shown with their mentions as the
   // reader may see them (a restricted one as its kind), never stored labels or ids.
-  const chipResolver = useInlineChipResolver();
-  const shownText = (text: string) =>
-    mentionLabels(markdownAsShown(text, chipResolver));
+  const shownText = useShownText();
   const icon = (
     <ConnectionIcon connectionKey={connectionKey ?? KIND_APP[kind]} />
   );

@@ -76,3 +76,15 @@
   as its kind — in its text and its Take back name.
 - [Draft Block](/docs/components/draft-block) and [Diff View](/docs/components/diff-view): a read-only body or
   message, and both sides of a diff, show their mentions as shown — a restricted one as its kind.
+- **One way to show Markdown as plain text**: `useShownText()` (in `inline-chip`) returns
+  `(markdown) => string`, the reader-safe plain text (`mentionLabels(markdownAsShown(…))`) for
+  visible text and attributes; Chat Composer's steers, Draft Block's read rows and
+  `QuotedReplyChip` use it. Through it, a restricted mention shows only as its kind in
+  `FieldCellEditor`'s long-text anchor, `WorkLog`'s thoughts and verbose call input (every string
+  in the input, display only), `MessageActivityNote` (the whole note before it is cut),
+  `MemoryGroup`'s notes and their Undo and Edit names, `RecordBrief` (streaming holds back a
+  mention link until it closes), `ChatRequestCard`'s quote and `review-split-01`'s summary.
+  `CommentItem`'s Copy text (and `CommentThread`'s and `CommentList`'s) hands the host the body
+  through `markdownAsShown`. `MiniThread`, a server-safe part, reads a `restricted:` mention as its
+  kind. The policy gains rule (f): plain-text props are text the host prepares for this reader;
+  props documented as Markdown go through `useShownText`, `MarkdownView` or `TextEdit`.

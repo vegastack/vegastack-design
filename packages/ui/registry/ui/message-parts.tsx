@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.175.0 sha256-//WHcEye1woy/bs9j8OVFEKlSoANb/OWobOVsAru9us=
+// @vegastack message-parts@0.175.0 sha256-oI2UJdg0zM6q2VXqohBolyD7KES7KU2VMpoFgS9c3FQ=
 
 "use client";
 
@@ -31,6 +31,7 @@ import {
   type RelativeTimeProps,
 } from "@/components/ui/relative-time";
 import { Separator } from "@/components/ui/separator";
+import { useShownText } from "@/components/ui/inline-chip";
 import { SiteIcon } from "@/components/ui/source-list";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
@@ -1074,8 +1075,9 @@ export interface MessageActivityNoteProps extends Omit<
   "children"
 > {
   /**
-   * The note. A string longer than `limit` shows its start, cut at a word, and a Show more button.
-   * @default undefined
+   * The note: the agent's Markdown when a string, shown as plain text with its mentions as this
+   * reader may see them (`useShownText`). One longer than `limit` shows its start, cut at a word,
+   * and a Show more button. @default undefined
    */
   children?: React.ReactNode;
   /**
@@ -1124,7 +1126,11 @@ export function MessageActivityNote({
   const format = React.useContext(ActivityFormat);
   const [open, setOpen] = React.useState(false);
   const textId = React.useId();
-  const long = typeof children === "string" && children.length > limit;
+  // The whole note as this reader may see it first, then cut: a cut before the transform could
+  // split a mention link and leave its stored label behind.
+  const shownText = useShownText();
+  const note = typeof children === "string" ? shownText(children) : children;
+  const long = typeof note === "string" && note.length > limit;
   const time = ms != null && ms >= MIN_SHOWN_MS ? stepTime(ms, format) : null;
   return (
     <li
@@ -1155,7 +1161,7 @@ export function MessageActivityNote({
           data-slot="message-activity-note-text"
           className="min-w-0 text-sm/6 whitespace-pre-wrap text-muted-foreground"
         >
-          {long && !open ? cutNote(children, limit) : children}
+          {long && !open ? cutNote(note, limit) : note}
         </span>
         {long ? (
           <Button

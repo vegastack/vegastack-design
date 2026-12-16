@@ -427,7 +427,8 @@
         "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -15986,7 +15987,8 @@
         "@vegastack/status-icon",
         "@vegastack/agent-activity",
         "@vegastack/chart-tones",
-        "@vegastack/stage-color"
+        "@vegastack/stage-color",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -16058,7 +16060,8 @@
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18096,7 +18099,8 @@
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
         "@vegastack/text-spinner",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18147,7 +18151,11 @@
         "@vegastack/design@^0.42.0",
         "@vegastack/design-tokens@^0.42.0"
       ],
-      "registryDependencies": ["@vegastack/button", "@vegastack/thread-block"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/thread-block",
+        "@vegastack/inline-chip"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/memory-group.tsx",
@@ -18240,7 +18248,8 @@
         "@vegastack/chat-card",
         "@vegastack/chat-menu",
         "@vegastack/status-glyph",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18355,8 +18364,7 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18398,8 +18406,7 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18687,8 +18694,7 @@
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18811,7 +18817,8 @@
         "@vegastack/bubble",
         "@vegastack/date-time",
         "@vegastack/relative-time",
-        "@vegastack/source-list"
+        "@vegastack/source-list",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -21362,7 +21369,8 @@
         "@vegastack/shell",
         "@vegastack/skeleton",
         "@vegastack/tabs",
-        "@vegastack/transcript"
+        "@vegastack/transcript",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
