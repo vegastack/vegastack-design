@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.174.0 sha256-r9CsffuvNXZpn93Ds83uF/z4zvFjlfpe4ZdRwYLs31A=
+// @vegastack shortcuts@0.174.0 sha256-DNoSf/pIg/lXuF+8KEokn+CfzHV+AnX0EZE9cQdEuBo=
 
 "use client";
 
@@ -126,14 +126,20 @@ const defaultRelay: ShortcutSource = {
   getSnapshot: () => defaultSource?.getSnapshot() ?? EMPTY,
 };
 
-/** Called once by `shortcuts.tsx` with its default registry. Internal. */
+let unsubscribeDefault: (() => void) | null = null;
+
+/**
+ * Called by `shortcuts.tsx` with its default registry when it loads. A reload of that module (hot
+ * reload) hands in a fresh registry, which replaces the old one. Internal.
+ */
 export function provideDefaultShortcutSource(source: ShortcutSource): void {
-  if (defaultSource) return;
+  if (defaultSource === source) return;
+  unsubscribeDefault?.();
   defaultSource = source;
   const notify = () => {
     for (const listener of relayListeners) listener();
   };
-  source.subscribe(notify);
+  unsubscribeDefault = source.subscribe(notify);
   notify();
 }
 

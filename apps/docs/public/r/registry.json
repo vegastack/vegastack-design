@@ -19736,7 +19736,7 @@
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.174.0",
-        "integrity": "sha256-r9CsffuvNXZpn93Ds83uF/z4zvFjlfpe4ZdRwYLs31A="
+        "integrity": "sha256-DNoSf/pIg/lXuF+8KEokn+CfzHV+AnX0EZE9cQdEuBo="
       }
     },
     {
