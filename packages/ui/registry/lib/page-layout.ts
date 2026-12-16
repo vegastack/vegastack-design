@@ -1,4 +1,4 @@
-// @vegastack page-layout@0.101.0 sha256-wKJLSl2Lbx61+Gk6OnfXAWU1OmvvIHMk8bL3DF2KA3c=
+// @vegastack page-layout@0.174.0 sha256-G2gCKgEpT40FZUfMOKglbrS5yPhLFBnrczoBukQ5kAA=
 
 /**
  * The page-layout contract — how wide each route's page is, declared once. `ShellPage` takes a

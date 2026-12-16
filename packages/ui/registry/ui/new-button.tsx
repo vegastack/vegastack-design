@@ -1,4 +1,4 @@
-// @vegastack new-button@0.166.1 sha256-qJvFd/Tc/LZ6ndlFI5pg0Ip/Y73f0D8Q4qL/CXVkz+8=
+// @vegastack new-button@0.174.0 sha256-Wvx+MU2jtLwh+Z462NNyvD/gGkY7evgu4C1NNCq2LJM=
 
 "use client";
 

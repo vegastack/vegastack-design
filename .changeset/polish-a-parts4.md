@@ -1,6 +1,0 @@
----
-"@vegastack/ui": minor
-"@vegastack/design-tokens": minor
----
-
-🧩 **Scroll, keyboard and density — polish amendment 1 L13, L16, L17** (API-50, MOT-16). `ScrollArea` is the one scroll region: `fade` draws scroll shadows from Base UI's overflow distances (every browser), `overscroll` is `contain` by default, `scrollbars` picks the overlay bars and `snap` adds proximity snapping; `scroll-header` gives a sticky header its edge only once content scrolls under it, and a WebKit build without `scrollbar-color` now gets the same thin themed bar. New `useRovingFocus` (orientation, loop, skip, typeahead, J/K) is the one roving-focus engine. New `shortcuts`: `ShortcutProvider`, `ShortcutLayer`, `useShortcut`, `useShortcutList` and `ShortcutKeys` — one declaration runs a key in the top layer only, never while typing (⌘ chords excepted), lists it in the `?` overlay (which now reads the registry when given no list) and ⌘K, and draws its `Kbd` hint; `CANONICAL_SHORTCUTS` names the shared keys. Densities: `data-density="comfortable" | "airy"` (`pageDensityProps` in `page-layout`) sets `--row-height`, `--row-text`, `--section-gap`, `--card-gap` and `--body-text`, read through `min-h-row`, `h-row`, `text-row`, `gap-section`, `gap-card` and `text-body`; a `ShellPage` with it spaces its sections by the density.

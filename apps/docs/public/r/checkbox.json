@@ -6,14 +6,14 @@
   "dependencies": [
     "@base-ui/react@^1.6.0",
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.41.0",
-    "@vegastack/design-tokens@^0.41.0"
+    "@vegastack/design@^0.42.0",
+    "@vegastack/design-tokens@^0.42.0"
   ],
   "registryDependencies": [],
   "files": [
     {
       "path": "packages/ui/registry/ui/checkbox.tsx",
-      "content": "// @vegastack checkbox@0.166.1 sha256-iVixVA3352cM36uLmApBJaPVTcL8gnVJbCq6R/D9eBk=\n\n\"use client\";\n\nimport { Checkbox as CheckboxPrimitive } from \"@base-ui/react/checkbox\";\nimport { cn } from \"@vegastack/design\";\nimport { CheckIcon, MinusIcon } from \"lucide-react\";\n\nfunction Checkbox({\n  className,\n  shape = \"square\",\n  ...props\n}: CheckboxPrimitive.Root.Props & {\n  /** `circle` marks something done (a task, a to-do); `square` selects and fills in forms. */\n  shape?: \"square\" | \"circle\";\n}) {\n  return (\n    <CheckboxPrimitive.Root\n      data-slot=\"checkbox\"\n      data-shape={shape}\n      className={cn(\n        \"peer relative flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary transition-colors duration-instant ease-standard group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary\",\n        shape === \"circle\" && \"rounded-full\",\n        className,\n      )}\n      {...props}\n    >\n      <CheckboxPrimitive.Indicator\n        data-slot=\"checkbox-indicator\"\n        className=\"grid place-content-center text-current transition-[opacity,scale] duration-quick ease-enter data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-quick-exit data-ending-style:ease-exit [&>svg]:size-3.5\"\n        render={(props, state) => (\n          <span {...props}>\n            {state.indeterminate ? <MinusIcon /> : <CheckIcon />}\n          </span>\n        )}\n      />\n    </CheckboxPrimitive.Root>\n  );\n}\n\nexport { Checkbox };\n",
+      "content": "// @vegastack checkbox@0.174.0 sha256-PfkYxd7sRr+kTvBh5PfpahmyxNkH5AipjYNUwc++lsU=\n\n\"use client\";\n\nimport { Checkbox as CheckboxPrimitive } from \"@base-ui/react/checkbox\";\nimport { cn } from \"@vegastack/design\";\nimport { CheckIcon, MinusIcon } from \"lucide-react\";\n\nfunction Checkbox({\n  className,\n  shape = \"square\",\n  ...props\n}: CheckboxPrimitive.Root.Props & {\n  /** `circle` marks something done (a task, a to-do); `square` selects and fills in forms. */\n  shape?: \"square\" | \"circle\";\n}) {\n  return (\n    <CheckboxPrimitive.Root\n      data-slot=\"checkbox\"\n      data-shape={shape}\n      className={cn(\n        \"peer relative flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary transition-colors duration-instant ease-standard group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary\",\n        shape === \"circle\" && \"rounded-full\",\n        className,\n      )}\n      {...props}\n    >\n      <CheckboxPrimitive.Indicator\n        data-slot=\"checkbox-indicator\"\n        className=\"grid place-content-center text-current transition-[opacity,scale] duration-quick ease-enter data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-quick-exit data-ending-style:ease-exit [&>svg]:size-3.5\"\n        render={(props, state) => (\n          <span {...props}>\n            {state.indeterminate ? <MinusIcon /> : <CheckIcon />}\n          </span>\n        )}\n      />\n    </CheckboxPrimitive.Root>\n  );\n}\n\nexport { Checkbox };\n",
       "type": "registry:ui",
       "target": "@ui/checkbox.tsx"
     }
@@ -21,8 +21,8 @@
   "meta": {
     "whenToUse": "Toggle a single option on/off, accept terms, or drive a 'select all' parent with indeterminate.",
     "whenNotToUse": "Mutually-exclusive choices (RadioGroup); instant self-saving settings (Switch).",
-    "version": "0.166.1",
-    "integrity": "sha256-iVixVA3352cM36uLmApBJaPVTcL8gnVJbCq6R/D9eBk="
+    "version": "0.174.0",
+    "integrity": "sha256-PfkYxd7sRr+kTvBh5PfpahmyxNkH5AipjYNUwc++lsU="
   },
   "categories": [
     "form"

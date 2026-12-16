@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.26.4 sha256-9VQYQ91iRyx9DDniBim/z1JgB9wt2M75wFd55/8vpNQ=
+// @vegastack use-overflow@0.174.0 sha256-lkF3Duablqhqh2GaJqpFLxBRKzb4kDG8OfDsakPuevk=
 
 "use client";
 

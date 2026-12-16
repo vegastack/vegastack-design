@@ -1,4 +1,4 @@
-// @vegastack add-row@0.148.1 sha256-klM8ScQWph+O4+fS2Kjs4X0CesB8tcd+NKbc1ic/2hc=
+// @vegastack add-row@0.174.0 sha256-wKCqT84KqnifyNqsTnqEMaLUh0JD92yIL14ebGto1Pk=
 
 /**
  * add-row — the ONE recipe for an add-row action: the quiet "+ Add {thing}" that ends a list or a

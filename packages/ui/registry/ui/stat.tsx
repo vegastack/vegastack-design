@@ -1,4 +1,4 @@
-// @vegastack stat@0.166.1 sha256-bLdcOgTQ+Yaea39iLtVGkRRzYDpL1kGJyq+GHbYxK+Q=
+// @vegastack stat@0.174.0 sha256-j46RAw/dMOk+budG1OGYjOpbzXRy7XHo7pXGV4ASehU=
 
 "use client";
 

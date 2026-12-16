@@ -1,4 +1,4 @@
-// @vegastack message@0.166.1 sha256-uNPDJTgHqISpxoqImuOyZs5wmRLv571P497RKCyu+LA=
+// @vegastack message@0.174.0 sha256-DdeS5kEl7jjzPYNgX9rTrsfCv2Wwgj6jnKDyhk2eOnw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

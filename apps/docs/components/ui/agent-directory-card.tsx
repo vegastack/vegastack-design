@@ -1,4 +1,4 @@
-// @vegastack agent-directory-card@0.166.1 sha256-ZyvcKlB3WUXJgIn3reLN9toRN/cjFkaQeMG8tBOLf6M=
+// @vegastack agent-directory-card@0.174.0 sha256-QNtbrOKPecWtRGWVZATw4MCQ3JbaEWkcNxU8QhYTNQs=
 
 "use client";
 
