@@ -60,7 +60,7 @@ export function toast(): ReactNode {
         <ContextRow
           icon={<CalendarPlus />}
           title="Design review"
-          meta="Sun, Dec 3 · 9:00 AM"
+          meta="Sun, Dec 3, 9:00 AM"
         >
           <Button size="sm" onClick={showToast}>
             Create event

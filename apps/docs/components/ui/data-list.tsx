@@ -1,4 +1,4 @@
-// @vegastack data-list@0.169.0 sha256-L77QQB38Hu3LZENSTkMvTpNFR0gkiw0xYaW4wywZ2q0=
+// @vegastack data-list@0.169.0 sha256-gdbzPcvFy6FVRAZAFN7hvALa7AbmRWk5kt04ZfSYGLU=
 
 "use client";
 
@@ -3266,7 +3266,8 @@ export function DataList<T>({
             data-slot="data-list-grid-item"
             data-selected={isSelected ? "" : undefined}
             className={cn(
-              "group/data-list-card relative min-w-0 rounded-card",
+              // Cards in one row share its height, whatever their meta wraps to.
+              "group/data-list-card relative min-w-0 rounded-card *:data-[slot=media-card]:h-full",
               // A selected card keeps the list's selected wash over its own surface.
               isSelected && "*:data-[slot=media-card]:layer-selected",
               // Drag into — the list rows' vocabulary, laid over the card so any `renderCard`

@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-hI9faeGEK/+wDCZ1nCpyPeho6VbLOf4Buu2Aa7U8e6g=
+// @vegastack preview-card@0.173.0 sha256-ujt3cyf4TvGM03gD+KhnWhb+gcNExD56Vf6+VC1LcH4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -111,18 +111,22 @@ export function MiniThread({
               data-slot="mini-thread-step"
               data-state={stepState}
               className={cn(
-                "flex min-w-0 items-center gap-1.5 ps-6 text-muted-foreground",
+                // The step's glyph centres in the face's 18px column and its text starts where the
+                // reply's does: one glyph column, one text column.
+                "flex min-w-0 items-center gap-2 text-muted-foreground",
                 // Geist Pixel is the live step's voice only; a settled step reads in Geist Sans.
                 stepState === "running" && "font-pixel",
               )}
             >
-              {stepState === "done" ? (
-                <CheckIcon className="size-3 shrink-0 text-check" />
-              ) : stepState === "failed" ? (
-                <CircleAlertIcon className="size-3 shrink-0 text-destructive-text" />
-              ) : (
-                <span className="size-1.5 shrink-0 rounded-full bg-primary-text" />
-              )}
+              <span className="flex size-[18px] shrink-0 items-center justify-center">
+                {stepState === "done" ? (
+                  <CheckIcon className="size-3 text-check" />
+                ) : stepState === "failed" ? (
+                  <CircleAlertIcon className="size-3 text-destructive-text" />
+                ) : (
+                  <span className="size-1.5 rounded-full bg-primary-text" />
+                )}
+              </span>
               <span className="truncate">{turn.text}</span>
             </div>
           );

@@ -289,7 +289,18 @@ export function statusIconSelect(): ReactNode {
     <Wrapper>
       <Select items={STATUSES} defaultValue="progress">
         <SelectTrigger className="w-44" aria-label="Status">
-          <SelectValue />
+          {/* The chosen value carries its icon, as every option does. */}
+          <SelectValue className="items-center gap-2">
+            {(value: Status) => {
+              const s = STATUSES.find((x) => x.value === value);
+              return s ? (
+                <>
+                  <StatusIcon {...s.icon} size="sm" label="" />
+                  {s.label}
+                </>
+              ) : null;
+            }}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {STATUSES.map((s) => (

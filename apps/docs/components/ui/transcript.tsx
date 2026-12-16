@@ -1,4 +1,4 @@
-// @vegastack transcript@0.166.1 sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0=
+// @vegastack transcript@0.166.1 sha256-3BeF6MdORyKF/pmlB0W1MJA3lobdL8NxpxZBZPtUuic=
 
 "use client";
 
@@ -1088,7 +1088,15 @@ const TranscriptRow = React.memo(function TranscriptRow({
             </span>
           )}
           <SpeakerDot className={dot} />
-          <ItemTitle className="min-w-0">
+          <ItemTitle
+            className={cn(
+              "min-w-0",
+              // The rename field's box hangs its padding outside the name (as in PropertyValue), so
+              // the name keeps the read-only turn's column and its 8px gap after the dot.
+              onRename &&
+                "[&_[data-slot=editable-cell-display]]:-mx-1.5 [&_[data-slot=editable-cell-display]]:-my-0.5 [&_[data-slot=editable-cell-display]]:max-w-[calc(100%+0.75rem)] [&_[data-slot=editable-cell-display]]:px-1.5 [&_[data-slot=editable-cell-display]]:py-0.5 [&_[data-slot=editable-cell-input]]:px-1.5 [&_[data-slot=editable-cell-input]]:py-0.5",
+            )}
+          >
             {onRename ? (
               // Click the name to rename; Enter or blur saves, Escape cancels. The rename is by
               // speaker id, so every turn with this speaker takes the new name.

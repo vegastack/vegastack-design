@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-xyKfuvgpGFRH+/cNj4A/G/DRMjN74C7YDQWtw253ybQ=
+// @vegastack home@0.166.1 sha256-riaUEv7NhMNABEVhAV2pegu1Izmouhu/Bhk7tlNzDAs=
 
 "use client";
 
@@ -133,7 +133,7 @@ function HomeMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-max max-w-80 min-w-56">
+      <DropdownMenuContent align="end" className="w-max max-w-80">
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

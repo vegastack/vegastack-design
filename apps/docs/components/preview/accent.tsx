@@ -6,6 +6,7 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/accent` (dogfoods the registry) → auto-scanned.
 import { AccentPicker } from "@/components/ui/accent-picker";
 import { AccentPreview } from "@/components/ui/accent-preview";
+import { AgentFace } from "@/components/ui/agent-face";
 import { TextSpinner } from "@/components/ui/text-spinner";
 
 export function accent(): React.ReactNode {
@@ -59,10 +60,13 @@ function PresenceExample({ accent }: { accent: AccentId }) {
         Ask William anything…
       </div>
       <div className="flex min-w-0 items-center gap-3 px-1">
-        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">
-          W
-          <span className="absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full bg-presence ring-2 ring-card" />
-        </span>
+        <AgentFace
+          name="William"
+          state="working"
+          size={32}
+          ring="var(--card)"
+          label=""
+        />
         <span className="flex min-w-0 items-center gap-2">
           <TextSpinner label="" className="text-presence" />
           <span className="min-w-0 truncate font-pixel text-muted-foreground">
