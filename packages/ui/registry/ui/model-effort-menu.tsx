@@ -185,7 +185,12 @@ export function ModelEffortMenu({
 
   const words = (
     <>
-      <span className="min-w-0 truncate text-foreground">{modelName}</span>
+      <span
+        data-slot="model-effort-menu-model"
+        className="min-w-0 truncate text-foreground"
+      >
+        {modelName}
+      </span>
       {effortName ? (
         <span data-slot="model-effort-menu-effort" className="shrink-0">
           {effortName}

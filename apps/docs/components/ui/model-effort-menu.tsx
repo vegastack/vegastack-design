@@ -1,4 +1,4 @@
-// @vegastack model-effort-menu@0.166.1 sha256-1l/J+ieBtjHBu46ZMU8ZeVdlqvunD8dJ1bfcIhE8S8o=
+// @vegastack model-effort-menu@0.166.1 sha256-NRcqgf3Rubxm5CwoAXKivYQSxOaHb4Ww62SZzRwd60g=
 
 "use client";
 
@@ -185,7 +185,12 @@ export function ModelEffortMenu({
 
   const words = (
     <>
-      <span className="min-w-0 truncate text-foreground">{modelName}</span>
+      <span
+        data-slot="model-effort-menu-model"
+        className="min-w-0 truncate text-foreground"
+      >
+        {modelName}
+      </span>
       {effortName ? (
         <span data-slot="model-effort-menu-effort" className="shrink-0">
           {effortName}

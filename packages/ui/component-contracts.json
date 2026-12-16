@@ -37475,6 +37475,7 @@
               "values": [
                 "model-effort-menu",
                 "model-effort-menu-effort",
+                "model-effort-menu-model",
                 "model-effort-menu-recommended",
                 "model-effort-menu-warning"
               ]

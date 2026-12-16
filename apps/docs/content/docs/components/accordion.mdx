@@ -160,6 +160,8 @@ Upstream's file plus `packages/ui/upstream/patches/accordion.patch`. Every hunk:
 - **FOC-1, FOC-6** — `outline-none focus-visible:border-ring focus-visible:ring-3
 focus-visible:ring-ring/50 focus-visible:after:border-ring` goes from `AccordionTrigger`.
   `base.css` owns the no-ring focus tint and a separate forced-colors outline.
+- **LAY-32** — the 16px chevron gains `my-0.5`, so it centres on the label's 20px first line;
+  the trigger stays `items-start`, so a long label wraps under its own start.
 - **FRM-4** — `aria-disabled:pointer-events-none` is dropped, so a disabled section header stays
   hoverable and a Tooltip can explain why it is unavailable. The opacity half stays.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.

@@ -150,7 +150,9 @@ caret and the draft never move.
 `ChatComposerAgent` follows + in `ChatComposerActionsStart`: the agent's avatar, its name and ▾, a
 round ghost button that a picker renders. A long name truncates at 10rem, sooner when the row is
 narrow; its accessible name and hover title say the whole of it ("Talking to William, Chief of
-staff"). At rest only its avatar stays, a circle the size of Send.
+staff"). At rest only its avatar stays, a circle the size of Send. In a card under 384px (a phone)
+the agent's face and name stay whole: the model menu drops its words to its ▾ (its accessible
+name still says the model), and the context ring drops its percentage.
 
 <ComponentPreview
   name="chatComposerAgentName"

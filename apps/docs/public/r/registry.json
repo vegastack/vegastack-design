@@ -29,7 +29,7 @@
         "whenToUse": "Group related content into collapsible sections — FAQs, settings groups.",
         "whenNotToUse": "Hiding critical content, or sequential steps (stepper).",
         "version": "0.166.1",
-        "integrity": "sha256-VNa8XTiVwl6e2UZ15FVzW2uc+zFYfXG3m9V7qZ/8Xq8="
+        "integrity": "sha256-PoLU1zK15Rn9tC+LOeiJ/ic542z9ZL1emrjfVDmkCb8="
       }
     },
     {
@@ -1769,7 +1769,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-jqdiFuTZu9giqUIeM9UlQ57kmOLJVUrKYKdDLY2Pp84="
+        "integrity": "sha256-YUVnJEwdU65LMjBfg8D3BIi9CknZ0sCiKbvvKfLi64c="
       }
     },
     {
@@ -22574,7 +22574,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-2dVNEYsoVV6ci90q6qQMAtTzhR4rhgcEIbD8pLSB/7k="
+        "integrity": "sha256-iCR+P+ATewVwTBYy4vlKwI3R+L2qKSQF9KDr7xjAwrM="
       }
     },
     {
@@ -22638,7 +22638,7 @@
         "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ChatComposerActionsEnd).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-1l/J+ieBtjHBu46ZMU8ZeVdlqvunD8dJ1bfcIhE8S8o="
+        "integrity": "sha256-NRcqgf3Rubxm5CwoAXKivYQSxOaHb4Ww62SZzRwd60g="
       }
     },
     {

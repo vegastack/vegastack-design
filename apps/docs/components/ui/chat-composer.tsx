@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-2dVNEYsoVV6ci90q6qQMAtTzhR4rhgcEIbD8pLSB/7k=
+// @vegastack chat-composer@0.166.1 sha256-iCR+P+ATewVwTBYy4vlKwI3R+L2qKSQF9KDr7xjAwrM=
 
 "use client";
 
@@ -1635,9 +1635,10 @@ export function ChatComposerActionsEnd({
       className={cn(
         "ms-auto flex min-w-0 items-center gap-1",
         // A card under 384px (a phone) keeps every control whole and apart: the context ring
-        // drops its percentage (the ring stays, its name carries the number) and the model its
-        // effort word, so the agent's name, the model and Send never run into each other.
-        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
+        // drops its percentage (the ring stays, its name carries the number) and the model menu
+        // its words, so the agent's face and name stay whole beside Send; the model is one tap
+        // away and the trigger's name still says it (operator 16-12-2026, MK26).
+        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-model]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
         // At rest: Send or Stop only.
         "group-data-rest/composer:*:not-data-rest-keep:hidden",
         className,

@@ -200,7 +200,8 @@ so a right-to-left document mirrors the whole control.
 An option that needs a second line composes Item's parts: `ItemContent` › `ItemTitle` +
 `ItemDescription`. `ComboboxItem` provides Item's description context, so the description's id lands
 on the option's `aria-describedby` and a screen reader hears it as the option's description
-(API-19). A one-line option links nothing.
+(API-19). A one-line option links nothing. On the highlighted option the title takes the highlight's
+ink and the description stays muted, so the two lines keep their order (COL-34).
 
 <ComponentPreview
   name="comboboxTwoLineOptions"
@@ -301,6 +302,8 @@ Upstream's file plus `packages/ui/upstream/patches/combobox.patch`. Every hunk:
   `ItemDescription` once one registers inside the option, so a two-line option reads its second
   line as the option's accessible description ([Two-line options](#two-line-options)). A one-line
   option is unchanged.
+- **COL-34** — the highlight's descendant ink skips `ItemDescription`
+  (`data-slot="item-description"`), so a highlighted two-line option keeps its muted second line.
 - **FOC-1, FOC-3, FOC-6** — `ComboboxChips`' `focus-within:border-ring` plus `ring-3 ring-ring/50`
   is removed and the chips field gains `data-field-group` (the forced-colours fallback keys on it);
   `ComboboxChipsInput`'s `outline-none` becomes
