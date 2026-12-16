@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-8F/3H/w4T7V9taxCCiRSHVEKphfBgEUjkPsrchX2tik=
+// @vegastack chat-work-log@0.174.0 sha256-Geh/VqRka67rf0yYkLApQqWbA05/Ed+pCufK9MjKDv0=
 
 "use client";
 
@@ -717,8 +717,8 @@ function inputText(
   resolver: InlineChipResolver | null,
 ): string | null {
   if (input == null) return null;
-  if (typeof input === "string") return markdownAsShown(input, resolver);
   try {
+    if (typeof input === "string") return markdownAsShown(input, resolver);
     // Plain data only from here on: what prints is what was checked.
     const plain: unknown = JSON.parse(JSON.stringify(input) ?? "null");
     const shown = shownInput(plain, resolver);
