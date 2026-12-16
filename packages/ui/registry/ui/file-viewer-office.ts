@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.176.0 sha256-rztVnGHCpNJK9bcQnh8EBa+qTnlDftVFkK6LJDvJ304=
+// @vegastack file-viewer@0.176.0 sha256-XdAhEIdpshWuH79M2/Mbtf5FIQaZcnizJGc+WKW0VQM=
 
 /* ---
 The Excel and Word readers behind `file-viewer` and `file-preview`. Both import this file
@@ -40,7 +40,12 @@ export interface OfficeSheet {
   totalRows: number;
 }
 
-/** Why an Office file was refused: over a cap, damaged, or not a zip. */
+/**
+ * Why an Office file was refused: over a cap, damaged, or not a zip.
+ *
+ * @example
+ * if (error instanceof OfficeRefused) showFileCard(); // over a cap: the header alone
+ */
 export class OfficeRefused extends Error {
   constructor(reason: string) {
     super(reason);
