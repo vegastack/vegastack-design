@@ -1,4 +1,4 @@
-// @vegastack bubble@0.160.0 sha256-e76gB4rFyyoSa0hEHSoXG45A24qG0U6w4xexd7YAzUU=
+// @vegastack bubble@0.174.0 sha256-288WzmgPhbQ8wDi1/WavwmIh+ZwhJue17T9cALbLDGI=
 
 "use client";
 
@@ -25,16 +25,16 @@ const bubbleVariants = cva(
       variant: {
         default:
           "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary-hover",
-        secondary:
-          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a)]:state-layer",
+        // API-52: who is speaking reads at a glance — the person's own message is a filled
+        // bubble (`default` or `muted`), the agent's reply is `ghost` (plain text, no bubble).
+        // Upstream's `secondary` and `tinted` are retired: on this system's tokens both drew the
+        // same grey as `muted`, three names for one look.
         muted:
           "*:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a)]:state-layer",
-        tinted:
-          "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
         outline:
           "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
         ghost:
-          "border-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
+          "border-none *:data-[slot=bubble-content]:overflow-visible *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a)]:state-layer [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
         // A11Y-13: upstream writes `text-destructive` here, which on its own `/10` tint measures
         // 3.987:1 in light — under the AA floor A11Y-1 enforces as a fail-closed gate. The family's
         // `-text` ink is the one A11Y-13 adds for exactly this pair, and it reads 6.966:1 on the
@@ -104,7 +104,7 @@ const bubbleReactionsVariants = cva(
   // `outline-3 outline-card` paints the identical 3px band in the identical colour, outside the
   // border box and following the radius, with no box-shadow — and the chip is a `<div>` that
   // never takes focus, so it cannot collide with `base.css`'s `:focus-visible` outline.
-  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-chip bg-muted px-1.5 py-0.5 text-sm outline-3 outline-card has-[button]:p-0",
+  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-capsule bg-muted px-1.5 py-0.5 text-sm outline-3 outline-card has-[button]:p-0",
   {
     variants: {
       side: {

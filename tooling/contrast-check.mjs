@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fail-closed WCAG contrast gate for the generated token theme (A11Y-1).
 //
-//   node tooling/contrast-check.mjs [theme.css]
+//   node tooling/contrast-check.mjs [theme.css] [--steps]   (--steps prints the measured ΔL table)
 //   node tooling/contrast-check.mjs --self-test
 //
 // Runs AFTER `build-tokens.mjs` and asserts that every canonical foreground/background token pair
@@ -21,7 +21,10 @@
 //     * the focus ring and the checked-control fill as non-text graphics (1.4.11);
 //     * the 8 categorical chart hues and the 11-hue tag palette (ten hues and gray);
 //     * the brand pair and the theme-invariant media chrome;
-//     * the desktop glass inks, on the opaque fallback and on a modelled worst-case native backdrop.
+//     * the desktop glass inks, on the opaque fallback and on a modelled worst-case native backdrop;
+//     * the surface steps (BRD-14 amended, 2026-12-15): every adjacent tone pair separates by an
+//       OKLCH lightness step or by its edge, every state fill steps from every tone, and every ink
+//       holds AA (non-text parts 3:1) on every tone and every fill over it, in all seven accents.
 //
 // WHAT THIS GATE DOES NOT CLAIM, stated so the absence is a decision rather than an oversight.
 //   It gates the TOKEN CONTRACT, not every composition a component can build from it. Upstream's
@@ -41,6 +44,8 @@ import { join } from "node:path";
 
 const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
+const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
+const STRENGTH_TRACK_FLOOR = 1.5; // R16: the empty signal bar, decoration that carries the scale
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -76,11 +81,6 @@ const PAIRS = [
   ["sidebar", "sidebar-foreground"],
   ["sidebar-primary", "sidebar-primary-foreground"],
   ["sidebar-accent", "sidebar-accent-foreground"],
-  // COL-28: the Check-in card's ink and secondary ink on each stop of its gradient.
-  ...["check-in-from", "check-in-via", "check-in-to"].flatMap((stop) => [
-    [stop, "check-in-foreground"],
-    [stop, "check-in-muted-foreground"],
-  ]),
 ];
 
 // The secondary-text workhorse carries real copy on every neutral surface, not just its own.
@@ -120,7 +120,7 @@ const NAV_SURFACES = [
 
 // Non-text UI parts (1.4.11): the ring token (used by text-entry borders; ordinary controls use the no-ring tint) and `primary`, which carries switch/checkbox/radio/tab/slider selection.
 const NONTEXT = ["ring", "primary"];
-// Progress `tone` (API-41): a status fill on the bar's `muted` track is a non-text part too.
+// Progress `tone` (API-41): a status fill on the bar's `state-tile` track is a non-text part too.
 const TRACK_FILLS = ["warning", "destructive"];
 // FOC-3: text entry darkens its BORDER to `input-focus` rather than painting an outline, because a raw
 // text field cannot tell a mouse click from a Tab. FOC-10 gates that border, composited at the
@@ -155,7 +155,19 @@ const CHART_TOKENS = [
   "chart-muted",
   "chart-unknown",
 ];
-const CATEGORICAL_SURFACES = ["background", "card", "muted"];
+// A pipeline stage's own ordered hues (`stageColor`'s palette, R17; coordinator 16-12-2026: stage
+// colours clearly distinct, decoupled from the chart series). A stage's track, dot and glyph draw
+// in them, so each takes the same non-text floor on the same surfaces; their pairwise distinctness
+// is `stage-color.test.ts`.
+const STAGE_TOKENS = [
+  ...Array.from({ length: 6 }, (_, i) => `stage-${i + 1}`),
+  // A won stage's green (coordinator 16-12-2026: Won takes the success green; COL-27's ink stays
+  // for check marks).
+  "stage-won",
+];
+// `surface` too (R17, 15-12-2026): a deal card's stage track and a person card sit on the surface
+// step, and a stage's colour there is a stage, chart or tag hue (`stageColor`).
+const CATEGORICAL_SURFACES = ["background", "card", "muted", "surface"];
 const TAG_HUES = [
   "blue",
   "cyan",
@@ -169,6 +181,11 @@ const TAG_HUES = [
   "purple",
   "gray",
 ];
+// The tag set's distinctness floor (the closest pairs today: light lime–green 0.069, dark
+// orange–red 0.070) and the olive/khaki band a tag base may not sit in at low chroma.
+const TAG_DELTA_E_MIN = 0.065;
+const OLIVE_BAND = [90, 125];
+const OLIVE_MIN_CHROMA = 0.16;
 
 // Theme-invariant media chrome: the off-white ink over the two scrims, measured against the WORST
 // backdrop a scrim can sit on (the light page — a scrim over a bright frame is the weakest case;
@@ -197,6 +214,88 @@ const GLASS_HOSTILE_CONTENT = {
   light: [0, 0, 0], // black content behind light glass
   dark: [1, 0, 0], // white content behind dark glass
 };
+
+// ── Surface steps (BRD-14, amended 2026-12-15) ──────────────────────────────────────────────────
+// Regent operator, 15-12-2026: "when you're going for borderless … the foreground and background
+// colour, it shouldn't just get mixed … some things might look fine in the design system, but when
+// you integrate it into the app … it doesn't add up." Contrast alone cannot see that: two grounds can
+// both carry AA text and still melt into each other. So every adjacent pair of tones is measured as a
+// step in OKLCH lightness (ΔL), the perceptual axis, and every pair must separate by rule.
+//
+// THE NUMBERS (from the measured table, `--steps` prints it):
+//   * TONE_STEP_MIN 0.03 — a resting surface separates from its parent by tone ALONE only at this
+//     step. The smallest step the system already relies on being seen is the hover fill (COL-24,
+//     measured 0.034–0.045 over every tone); a whole surface sits just under it, so a hovered row
+//     still reads as a change on it. Dark's page-to-card step (0.033) clears it; light's (0.018) does
+//     not, and cannot: a light `surface` past 0.979 drops shadcn's verbatim `destructive` as text,
+//     every status `-text` on its 30% tint and secondary ink on the pressed row under AA (measured).
+//   * EDGE_STEP_MIN 0.025 — below that tonal step the pair leans on an edge, by rule rather than
+//     taste: a resting surface draws `surface-edge` (base.css, through `data-surface`), the frame and
+//     every floating surface draw the `border` hairline under their shadow. The edge's 1px line,
+//     composited over the surface it bounds, must step at least this far from BOTH sides — the
+//     parent it sits on and its own fill — so it is a seen boundary and not a smudge.
+//   * EDGE_MAX — the resting edge must stay LIGHTER than the hairline (a smaller step from its own
+//     fill than `border` makes): it delimits a surface, it never reads as a border.
+//   * STATE_STEP_MIN 0.03 — hover, selected, pressed, the inner tile, focus and the nav selection
+//     each step from every tone they paint over, and hover < selected < pressed on each.
+const TONE_STEP_MIN = 0.03;
+const EDGE_STEP_MIN = 0.025;
+const STATE_STEP_MIN = 0.03;
+// COL-32 (R12/R14): the presence glow is a faint halo, never a fill, but it must be seen: laid over
+// every tone the composer and an agent's face rest on, it moves the colour by at least this OKLab
+// distance (ΔE_ok). Below it the focused composer shows no glow at all.
+const GLOW_STEP_MIN = 0.02;
+// The tones a person sees a surface on. `surface-nested` is not a token: a nested surface (the
+// second and last level, `data-surface="nested"`) paints `raised`.
+const SURFACE_TONES = [
+  "canvas",
+  "surface",
+  "raised",
+  "popover-raised",
+  "shell-canvas",
+  "shell-column",
+];
+// [parent, child, edge] — `edge` is what carries the pair below TONE_STEP_MIN:
+//   "surface-edge" a resting surface's own edge (`data-surface`), "border" the hairline the frame and
+//   floating surfaces draw, null nothing (the pair must separate by tone alone).
+const SURFACE_PAIRS = [
+  ["canvas", "surface", "surface-edge"], // a resting card, panel or section on the page
+  // The docked record panel (BRD-14 amended, R1/R2): the surface step plus the `border` hairline on its
+  // inner side only, flush to the top bar. A tone step large enough to stand alone (ΔL 0.03, light
+  // 0.968) fails 27 AA ink gates, and even 0.979 fails 9, so the step carries an edge.
+  ["canvas", "surface", "border"],
+  ["surface", "raised", "surface-edge"], // a nested surface (level 2) inside a card
+  ["shell-column", "surface", "surface-edge"], // a card in the module column
+  ["canvas", "raised", "border"], // a dialog, sheet or drawer over the page (+ scrim, shadow)
+  ["surface", "popover-raised", "border"], // a menu or popover over a card
+  ["raised", "popover-raised", "border"], // a popup over a dialog (BRD-1, F32)
+  ["shell-canvas", "shell-column", "border"], // the frame: canvas to the card's column
+  ["shell-column", "shell-card", "border"], // the column to the page (the column's divider)
+  ["shell-canvas", "shell-card", "border"], // the canvas to the page card (its 1px border)
+];
+// The fills that paint over a tone. `nav-selected` is re-pointed by every accent, so the accent
+// pass measures it again.
+const STATE_FILLS = [
+  "state-hover",
+  "state-selected",
+  "state-pressed",
+  "state-tile",
+  "state-focus",
+  "nav-selected",
+];
+// Inks that carry text on any tone and any fill over it (AA), and the non-text parts (3:1).
+const SURFACE_TEXT_INKS = [
+  "foreground",
+  "muted-foreground",
+  "destructive-text",
+  "success-text",
+  "warning-text",
+  "info-text",
+  "brand-text",
+  "primary-text",
+  "link",
+];
+const SURFACE_NONTEXT_INKS = ["control-boundary", "unread", "presence"];
 
 // ── colour maths ────────────────────────────────────────────────────────────────────────────────
 
@@ -240,6 +339,185 @@ function contrastCompositeBg(fgOklch, compositeLin) {
   const a = relLum(oklchToLinearSrgb(...fgOklch)) + 0.05;
   const b = relLum(compositeLin) + 0.05;
   return Math.max(a, b) / Math.min(a, b);
+}
+
+// OKLab lightness of a linear-sRGB colour (clipped to the gamut the screen shows).
+function oklabL(lin) {
+  const [r, g, b] = lin.map(clamp);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+/** OKLab [L, a, b] of a linear sRGB colour (clamped). */
+function oklab(lin) {
+  const [r, g, b] = lin.map(clamp);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+const solidLin = (color) => oklchToLinearSrgb(color[0], color[1], color[2]);
+// A token laid over a ground (linear sRGB in, linear sRGB out), at the token's own alpha.
+function overLin(token, groundLin) {
+  const fg = solidLin(token).map(clamp).map(lin2gam);
+  const bg = groundLin.map(clamp).map(lin2gam);
+  const a = token[3] ?? 1;
+  return fg.map((c, i) => gam2lin(a * c + (1 - a) * bg[i]));
+}
+const ratioLin = (a, b) => {
+  const x = relLum(a) + 0.05;
+  const y = relLum(b) + 0.05;
+  return Math.max(x, y) / Math.min(x, y);
+};
+
+/**
+ * The surface-step gate (BRD-14 amended) over one resolved set of values — a theme, or a theme with
+ * an accent over it. Returns the measured rows so `--steps` can print them; misses go to `fail`.
+ */
+function surfaceSteps(theme, vars, fail, count) {
+  const rows = { pairs: [], fills: [] };
+  const missing = [
+    ...SURFACE_TONES,
+    ...STATE_FILLS,
+    ...SURFACE_TEXT_INKS,
+    ...SURFACE_NONTEXT_INKS,
+    "surface-edge",
+    "border",
+  ].filter((name) => !vars[name]);
+  for (const name of missing)
+    fail(`${theme}: ${name} is missing (the surface-step gate) — fail-closed`);
+  if (missing.length) return rows;
+  const L = (name) => oklabL(solidLin(vars[name]));
+
+  // 1. Adjacent tones: a tonal step, or an edge that steps from both sides.
+  for (const [parent, child, edge] of SURFACE_PAIRS) {
+    count();
+    const tone = Math.abs(L(child) - L(parent));
+    let line = null;
+    if (edge) {
+      const lineLin = overLin(vars[edge], solidLin(vars[child]));
+      line = {
+        parent: Math.abs(oklabL(lineLin) - L(parent)),
+        own: Math.abs(oklabL(lineLin) - L(child)),
+      };
+    }
+    rows.pairs.push({ parent, child, tone, edge, line });
+    if (tone >= TONE_STEP_MIN) continue;
+    if (!edge) {
+      fail(
+        `${theme}: ${parent} → ${child} steps ΔL ${tone.toFixed(3)} with no edge (needs ${TONE_STEP_MIN} by tone, or an edge)`,
+      );
+      continue;
+    }
+    if (Math.min(line.parent, line.own) < EDGE_STEP_MIN)
+      fail(
+        `${theme}: ${parent} → ${child} steps ΔL ${tone.toFixed(3)} and its ${edge} line steps only ${line.parent.toFixed(3)} from ${parent} / ${line.own.toFixed(3)} from ${child} (needs ${EDGE_STEP_MIN} from both)`,
+      );
+  }
+  // The resting edge is lighter than the hairline on every resting ground: it delimits, it is not a border.
+  for (const ground of ["surface", "raised"]) {
+    count();
+    const own = solidLin(vars[ground]);
+    const edgeStep = Math.abs(
+      oklabL(overLin(vars["surface-edge"], own)) - oklabL(own),
+    );
+    const hairStep = Math.abs(oklabL(overLin(vars.border, own)) - oklabL(own));
+    if (!(edgeStep < hairStep))
+      fail(
+        `${theme}: surface-edge on ${ground} steps ΔL ${edgeStep.toFixed(3)}, not lighter than the border hairline (${hairStep.toFixed(3)}) — a resting surface's edge must never read as a border`,
+      );
+  }
+
+  // 1b. COL-32: the presence glow is visible (non-text) on the tones it rests on.
+  if (vars["presence-glow"])
+    for (const tone of ["canvas", "surface", "raised"]) {
+      count();
+      const ground = solidLin(vars[tone]);
+      const [l1, a1, b1] = oklab(ground);
+      const [l2, a2, b2] = oklab(overLin(vars["presence-glow"], ground));
+      const dE = Math.hypot(l2 - l1, a2 - a1, b2 - b1);
+      if (dE < GLOW_STEP_MIN)
+        fail(
+          `${theme}: presence-glow over ${tone} moves ΔE_ok ${dE.toFixed(3)} (needs ${GLOW_STEP_MIN}; the glow would not show)`,
+        );
+    }
+
+  // 2. State fills over each tone: a step from the tone, and hover < selected < pressed.
+  for (const tone of SURFACE_TONES) {
+    const ground = solidLin(vars[tone]);
+    const step = Object.fromEntries(
+      STATE_FILLS.map((fill) => [
+        fill,
+        Math.abs(oklabL(overLin(vars[fill], ground)) - L(tone)),
+      ]),
+    );
+    rows.fills.push({ tone, step });
+    for (const fill of STATE_FILLS) {
+      count();
+      if (step[fill] < STATE_STEP_MIN)
+        fail(
+          `${theme}: ${fill} over ${tone} steps ΔL ${step[fill].toFixed(3)} (needs ${STATE_STEP_MIN})`,
+        );
+    }
+    count();
+    if (!(
+      step["state-hover"] < step["state-selected"] &&
+      step["state-selected"] < step["state-pressed"]
+    ))
+      fail(
+        `${theme}: state steps over ${tone} are out of order (hover ${step["state-hover"].toFixed(3)}, selected ${step["state-selected"].toFixed(3)}, pressed ${step["state-pressed"].toFixed(3)})`,
+      );
+
+    // 3. Inks on the tone and on every fill composited over it. The pressed step lasts one click,
+    //    and the window canvas is a `muted`-lightness ground; COL-24 already exempts that frame.
+    const grounds = [
+      ["rest", ground],
+      ...STATE_FILLS.filter((fill) => fill !== "nav-selected")
+        .filter(
+          (fill) => !(fill === "state-pressed" && tone === "shell-canvas"),
+        )
+        .map((fill) => [fill, overLin(vars[fill], ground)]),
+    ];
+    for (const [fillName, lin] of grounds) {
+      const where = fillName === "rest" ? tone : `${fillName} over ${tone}`;
+      for (const ink of SURFACE_TEXT_INKS) {
+        count();
+        const ratio = ratioLin(solidLin(vars[ink]), lin);
+        if (ratio < AA_NORMAL)
+          fail(
+            `${theme}: ${ink} on ${where} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+          );
+      }
+      for (const part of SURFACE_NONTEXT_INKS) {
+        count();
+        const ratio = ratioLin(overLin(vars[part], lin), lin);
+        if (ratio < AA_NONTEXT)
+          fail(
+            `${theme}: ${part} on ${where} = ${ratio.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
+          );
+      }
+    }
+    // The nav selection carries its own label and icon.
+    const nav = overLin(vars["nav-selected"], ground);
+    for (const [ink, floor] of [
+      ["nav-selected-foreground", AA_NORMAL],
+      ["nav-selected-icon", AA_NORMAL],
+    ]) {
+      if (!vars[ink]) continue;
+      count();
+      const ratio = ratioLin(solidLin(vars[ink]), nav);
+      if (ratio < floor)
+        fail(
+          `${theme}: ${ink} on nav-selected over ${tone} = ${ratio.toFixed(2)}:1 (needs ${floor}:1)`,
+        );
+    }
+  }
+  return rows;
 }
 
 export function parseBlock(css, selector) {
@@ -302,6 +580,8 @@ export function checkTheme(css) {
   const failures = [];
   let checked = 0;
   const fail = (msg) => failures.push(msg);
+  const count = () => checked++;
+  const steps = {};
 
   const need = (theme, vars, name, why) => {
     if (!vars[name]) {
@@ -482,11 +762,48 @@ export function checkTheme(css) {
           );
       }
     }
+    // The track is translucent `state-tile` (COL-24), so it is measured composited over every
+    // resting tone a bar can sit on.
     for (const part of TRACK_FILLS) {
       const ink = need(theme, vars, part, "a progress fill");
-      const track = need(theme, vars, "muted", `progress ${part}`);
-      if (ink && track)
-        gate(theme, ink, track, AA_NONTEXT, `progress ${part} on muted`);
+      const track = need(theme, vars, "state-tile", `progress ${part}`);
+      if (!ink || !track) continue;
+      for (const tone of ["canvas", "surface", "raised"]) {
+        const ground = need(theme, vars, tone, `progress ${part}`);
+        if (!ground) continue;
+        checked++;
+        const r = ratioLin(solidLin(ink), overLin(track, solidLin(ground)));
+        if (r < AA_NONTEXT)
+          fail(
+            `${theme}: progress ${part} on its state-tile track over ${tone} = ${r.toFixed(2)}:1 (needs ${AA_NONTEXT}:1)`,
+          );
+      }
+    }
+    // 4a'. SWITCH ON vs OFF (Phase 8 T3, 2026-12-15). On is the checked fill (`primary`); off is
+    //     `control-boundary` filled in light and, in dark, the bare surface inside a
+    //     `control-boundary` outline. 1.4.11's 3:1 is not enough here: the old dark off track
+    //     (`control-boundary` filled, 4.2–4.8:1 from on) read as close in tone to on, so the two
+    //     states must differ by SWITCH_STATE_STEP (5:1; light measures 5.3–5.5:1, dark about 15:1).
+    for (const tone of ["canvas", "surface", "raised"]) {
+      const ground = need(theme, vars, tone, "the switch states");
+      const on = need(theme, vars, "primary", "the switch states");
+      const boundary = need(
+        theme,
+        vars,
+        "control-boundary",
+        "the switch states",
+      );
+      if (!ground || !on || !boundary) continue;
+      checked++;
+      const off =
+        theme === "dark"
+          ? solidLin(ground)
+          : overLin(boundary, solidLin(ground));
+      const r = ratioLin(overLin(on, solidLin(ground)), off);
+      if (r < SWITCH_STATE_STEP)
+        fail(
+          `${theme}: switch on (primary) vs off over ${tone} = ${r.toFixed(2)}:1 (needs ${SWITCH_STATE_STEP}:1)`,
+        );
     }
     for (const part of MARKERS) {
       const ink = need(theme, vars, part, "a marker");
@@ -502,10 +819,14 @@ export function checkTheme(css) {
     //     A text field cannot tell mouse from keyboard, so it signals focus with its border alone:
     //     `input-focus`, composited at its own alpha. That is the whole focus affordance of every
     //     Input, Textarea, OTP slot, Combobox, input group and boxed TextEdit, so it is measured, at
-    //     3:1, on every neutral surface. Rest (`input`) < hover (`input-hover`) < focus, so each
+    //     3:1, on every neutral surface. Rest (`border`) < hover (`input-hover`) < focus, so each
     //     state is a step above the last rather than a jump.
+    //     FOC-17 (amended 2026-12-15): the REST step has no floor. A field at rest is identified
+    //     by its fill, its content and its chevron, so its edge is not the sole cue WCAG 1.4.11
+    //     asks 3:1 of; the sole-cue marks (unchecked box and radio, off switch) are gated on
+    //     `control-boundary` in SURFACE_NONTEXT_INKS instead.
     {
-      const steps = ["input", "input-hover", "input-focus"].map((name) => [
+      const steps = ["border", "input-hover", "input-focus"].map((name) => [
         name,
         need(theme, vars, name, "the text-entry border steps"),
       ]);
@@ -538,8 +859,8 @@ export function checkTheme(css) {
       }
     }
 
-    // 5. Categorical chart hues.
-    for (const token of CHART_TOKENS) {
+    // 5. Categorical chart hues and the stage hues.
+    for (const token of [...CHART_TOKENS, ...STAGE_TOKENS]) {
       const hue = need(theme, vars, token, "a categorical chart hue");
       if (!hue) continue;
       for (const name of CATEGORICAL_SURFACES) {
@@ -563,6 +884,36 @@ export function checkTheme(css) {
           const surface = need(theme, vars, name, "brand-text");
           if (surface)
             gate(theme, ink, surface, AA_NORMAL, `brand-text on ${name}`);
+        }
+      }
+    }
+
+    // 6b. R16: StrengthBars' empty bars are decoration that carries the scale ("3 of 4"), so the
+    //     `strength-track`, composited at its own alpha, clears 1.5:1 on every neutral surface, and
+    //     the filled ink clears 3:1 against the track it sits beside.
+    {
+      const track = need(theme, vars, "strength-track", "R16 strength bars");
+      const ink = need(theme, vars, "foreground", "R16 strength bars");
+      if (track && ink) {
+        for (const name of new Set([
+          ...NEUTRAL_SURFACES,
+          "surface",
+          "raised",
+        ])) {
+          const surface = need(theme, vars, name, "strength-track");
+          if (!surface) continue;
+          checked += 2;
+          const ground = compositeLinear(track, track[3] ?? 1, surface);
+          const onSurface = contrastCompositeBg(surface, ground);
+          if (onSurface < STRENGTH_TRACK_FLOOR)
+            fail(
+              `${theme}: strength-track on ${name} = ${onSurface.toFixed(2)}:1 (needs ${STRENGTH_TRACK_FLOOR}:1, R16)`,
+            );
+          const inkOnTrack = contrastCompositeBg(ink, ground);
+          if (inkOnTrack < AA_NONTEXT)
+            fail(
+              `${theme}: foreground bar beside strength-track on ${name} = ${inkOnTrack.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, R16)`,
+            );
         }
       }
     }
@@ -596,6 +947,34 @@ export function checkTheme(css) {
           AA_NONTEXT,
           `categorical tag-${hue} on ${name}`,
         );
+      }
+    }
+
+    // 7b. The tag hues read apart and none is muddy (2026-12-15, #1193 rerun): every chromatic pair
+    // is at least TAG_DELTA_E_MIN apart in OKLab, and no base sits in the olive/khaki band (a
+    // yellow-green hue at low chroma), which reads as dirt beside the clean hues.
+    {
+      const bases = TAG_HUES.filter((hue) => hue !== "gray")
+        .map((hue) => [hue, vars[`tag-${hue}`]])
+        .filter(([, c]) => c);
+      for (let i = 0; i < bases.length; i++) {
+        const [name, [, C, H]] = bases[i];
+        checked++;
+        if (H >= OLIVE_BAND[0] && H <= OLIVE_BAND[1] && C < OLIVE_MIN_CHROMA)
+          fail(
+            `${theme}: tag-${name} is olive/khaki (hue ${H}, chroma ${C}; a hue in ${OLIVE_BAND.join("–")}° needs chroma ≥ ${OLIVE_MIN_CHROMA})`,
+          );
+        for (let j = i + 1; j < bases.length; j++) {
+          checked++;
+          const [other, c2] = bases[j];
+          const a = oklab(oklchToLinearSrgb(...bases[i][1]));
+          const b = oklab(oklchToLinearSrgb(...c2));
+          const dE = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+          if (dE < TAG_DELTA_E_MIN)
+            fail(
+              `${theme}: tag-${name} and tag-${other} are ΔE_ok ${dE.toFixed(3)} apart (needs ${TAG_DELTA_E_MIN})`,
+            );
+        }
       }
     }
 
@@ -658,9 +1037,12 @@ export function checkTheme(css) {
         }
       }
     }
+
+    // 10. Surface steps (BRD-14 amended): tones, edges, state fills and every ink on them.
+    steps[theme] = surfaceSteps(theme, vars, fail, count);
   }
 
-  // 10. The accent themes (COL-27): seven accents × two modes, each resolved the way the browser
+  // 11. The accent themes (COL-27): seven accents × two modes, each resolved the way the browser
   //     does — the theme's own values with that accent's block over them. Black has a block too (a
   //     Black card inside a violet page), so it is measured like the rest.
   for (const id of ACCENT_IDS) {
@@ -692,17 +1074,43 @@ export function checkTheme(css) {
       for (const name of NEUTRAL_SURFACES) {
         const surface = need(theme, vars, name, "an accent surface");
         if (!surface) continue;
+        // FOC-17: the sole-cue control boundary (unchecked box and radio, off switch) holds 3:1
+        // under every accent (it is neutral today; this keeps it so if an accent block ever
+        // retunes a surface or the boundary).
+        const boundary = need(theme, vars, "control-boundary", "FOC-17");
+        if (boundary)
+          composite(
+            surface,
+            over(boundary, surface),
+            AA_NONTEXT,
+            `control-boundary on ${name}`,
+          );
         // The label on the fill at rest, hovered and pressed. Black's hover and pressed are
         // translucent, so the surface under the control is part of the measurement.
-        for (const fill of ["primary", "primary-hover", "primary-pressed"])
+        for (const fill of [
+          "primary",
+          "primary-hover",
+          "primary-pressed",
+          "primary-focus",
+        ])
           composite(
             label,
             over(vars[fill], surface),
             AA_NORMAL,
             `primary-foreground on ${fill} over ${name}`,
           );
+        // FOC-13: the keyboard focus fill is the only focus cue a solid primary control shows (no
+        // ring), so it must read as a change: 3:1 or more against the resting fill.
+        // Both fills are opaque, so the first is measured as is.
+        composite(
+          vars["primary-focus"],
+          over(vars.primary, surface),
+          AA_NONTEXT,
+          `primary-focus against primary over ${name}`,
+        );
         gate(theme, vars.primary, surface, AA_NONTEXT, `primary on ${name}`);
         gate(theme, vars.unread, surface, AA_NONTEXT, `unread on ${name}`);
+        gate(theme, vars.presence, surface, AA_NONTEXT, `presence on ${name}`);
         checked++;
         const hovered = relLum(over(vars["link-hover"], surface)) + 0.05;
         const ground = relLum(oklchToLinearSrgb(...surface)) + 0.05;
@@ -738,10 +1146,12 @@ export function checkTheme(css) {
             `${ink} on nav-selected over ${name}`,
           );
       }
+      // The surface-step gate again under the accent: it re-points nav-selected and the accent inks.
+      surfaceSteps(theme, vars, fail, count);
     }
   }
 
-  return { failures, checked, clipped };
+  return { failures, checked, clipped, steps };
 }
 
 // ── self-test ───────────────────────────────────────────────────────────────────────────────────
@@ -817,7 +1227,15 @@ function selfTest(themePath) {
   );
   claim(
     "text-entry border steps out of order (hover above focus) are rejected",
-    failsWith(swap("input-hover", "oklch(0.145 0 0 / 0.5)")),
+    failsWith(swap("input-hover", "oklch(0.145 0 0 / 0.7)")),
+  );
+  claim(
+    "a control boundary below 3:1 is rejected (FOC-17)",
+    failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.3)")),
+  );
+  claim(
+    "a light off switch too close to its on fill is rejected",
+    failsWith(swap("control-boundary", "oklch(0.145 0 0 / 0.75)")),
   );
   claim(
     "a chart hue below the 1.4.11 non-text floor is rejected",
@@ -826,6 +1244,14 @@ function selfTest(themePath) {
   claim(
     "a tag ink that fails on its own subtle fill is rejected",
     failsWith(swap("tag-blue-text", "oklch(0.88 0.04 256)")),
+  );
+  claim(
+    "an olive tag hue is rejected",
+    failsWith(swap("tag-lime", "oklch(0.6 0.13 117)")),
+  );
+  claim(
+    "two tag hues too close to tell apart are rejected",
+    failsWith(swap("tag-pink", "oklch(0.6 0.16 340)")),
   );
   claim(
     "a media scrim thinned below the AA text floor is rejected",
@@ -872,6 +1298,34 @@ function selfTest(themePath) {
   claim(
     "a missing token is rejected rather than skipped",
     failsWith(drop("brand-text")),
+  );
+  claim(
+    "a light surface with no edge, melting into the page (ΔL 0.018), is rejected",
+    failsWith(swap("surface-edge", "oklch(0.145 0 0 / 0)")),
+  );
+  claim(
+    "a dark nested surface whose edge is too faint is rejected",
+    failsWith(swap("surface-edge", "oklch(0.985 0 0 / 0.01)", ".dark")),
+  );
+  claim(
+    "a resting edge as heavy as the hairline (a border by another name) is rejected",
+    failsWith(swap("surface-edge", "oklch(0.145 0 0 / 0.12)")),
+  );
+  claim(
+    "a hover fill too faint to step from its surface is rejected",
+    failsWith(swap("state-hover", "oklch(0.145 0 0 / 0.02)")),
+  );
+  claim(
+    "a selected fill lighter than hover (steps out of order) is rejected",
+    failsWith(swap("state-selected", "oklch(0.145 0 0 / 0.045)")),
+  );
+  claim(
+    "a focus wash too strong for secondary text on a surface is rejected",
+    failsWith(swap("state-focus", "oklch(0.55 0.19 256 / 0.18)")),
+  );
+  claim(
+    "a missing surface edge is rejected rather than skipped",
+    failsWith(drop("surface-edge")),
   );
 
   const accentSwap = (id, mode, name, value) => (css) => {
@@ -945,9 +1399,29 @@ if (argv.includes("--self-test")) {
   process.exit(selfTest(themePath));
 }
 
-const { failures, checked, clipped } = checkTheme(
+const { failures, checked, clipped, steps } = checkTheme(
   readFileSync(themePath, "utf8"),
 );
+// `--steps` prints the measured surface table (ΔL in OKLCH lightness), both themes.
+if (argv.includes("--steps")) {
+  for (const [theme, rows] of Object.entries(steps)) {
+    console.log(
+      `\nsurface steps — ${theme} (ΔL; tone min ${TONE_STEP_MIN}, edge min ${EDGE_STEP_MIN}, state min ${STATE_STEP_MIN})`,
+    );
+    for (const { parent, child, tone, edge, line } of rows.pairs)
+      console.log(
+        `  ${`${parent} → ${child}`.padEnd(30)} tone ${tone.toFixed(3)}${tone >= TONE_STEP_MIN ? " (tone)" : ""}${line ? `  ${edge} line ${line.parent.toFixed(3)} / ${line.own.toFixed(3)}` : ""}`,
+      );
+    console.log(
+      `  ${"fill over tone".padEnd(30)} ${STATE_FILLS.map((f) => f.replace("state-", "").padStart(9)).join("")}`,
+    );
+    for (const { tone, step } of rows.fills)
+      console.log(
+        `  ${tone.padEnd(30)} ${STATE_FILLS.map((f) => step[f].toFixed(3).padStart(9)).join("")}`,
+      );
+  }
+  console.log("");
+}
 for (const failure of failures) console.error(`✗ ${failure}`);
 if (failures.length) {
   console.error(
@@ -965,5 +1439,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the checked fill, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, ${STAGE_TOKENS.length} stage hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

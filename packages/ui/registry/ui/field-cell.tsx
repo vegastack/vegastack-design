@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.165.0 sha256-uxZwX4jc3RTOu7FbzXC9kSM+sPdO/uPLIAZuvDwPwNE=
+// @vegastack field-cell@0.174.0 sha256-aZ+9r5IQmWE47ZEDsib7LjCkNwivm0/TGp7X6je04NY=
 
 "use client";
 
@@ -2772,15 +2772,20 @@ function FieldCellEditorBody({
 
   if (type === "address") {
     const address = isAddress(draft) ? draft : undefined;
+    // The draft is saved when the edit ends: Enter, or the popover closing any way but Escape (a
+    // press outside it, focus leaving it). An unchanged address cancels instead.
+    const finishAddress = () => {
+      const next = address && !emptyAddress(address) ? address : null;
+      if (JSON.stringify(next) === JSON.stringify(value ?? null)) cancel();
+      else commit(next);
+    };
     return (
       <Popover
         open
         onOpenChange={(open, details) => {
           if (open) return;
           if (details?.reason === "escape-key") return cancel();
-          const next = address && !emptyAddress(address) ? address : null;
-          if (JSON.stringify(next) === JSON.stringify(value ?? null)) cancel();
-          else commit(next);
+          finishAddress();
         }}
       >
         <span
@@ -2794,7 +2799,25 @@ function FieldCellEditorBody({
             {address && contact ? <contact.AddressText value={address} /> : ""}
           </span>
         </span>
-        <PopoverContent align="start" className="w-96">
+        <PopoverContent
+          align="start"
+          className="w-96"
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.defaultPrevented) return;
+            // IME composition never commits: the key stays with the input.
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            // Enter with the country list open picks the country; the edit goes on. The list is
+            // portalled, but its keys bubble here through React.
+            const target = event.target as Element;
+            if (
+              target.getAttribute("aria-expanded") === "true" ||
+              target.closest('[role="listbox"], [role="option"]')
+            )
+              return;
+            event.preventDefault();
+            finishAddress();
+          }}
+        >
           {contact ? (
             <contact.AddressFieldInput
               value={address}

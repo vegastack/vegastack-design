@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.165.0 sha256-Tn1NStA9f3ZiMXwtZ0U2bU5tuzDjRciGwzfInih2ECA=
+// @vegastack record-aside@0.174.0 sha256-ZXKJwdy3yPyZN7Xs4Mt8il8H7IPxEWdZGUPBCkjX1rY=
 
 "use client";
 
@@ -39,8 +39,10 @@ import {
 export type RecordAsideCardProps = React.ComponentPropsWithRef<"div">;
 
 /**
- * `RecordAsideCard` — one card of the rail: a small outline `Card` (a border, no fill) whose sections
- * stack with a steady gap.
+ * `RecordAsideCard` — one card of the rail: a small `Card` on the surface step with no border
+ * (BRD-14: tone, not a line; `data-surface` draws its edge in forced colours), whose sections stack
+ * with a steady gap. A record page's side panel is `RecordPanel`; this card is for a rail inside
+ * other content (a peek body, a settings overview).
  *
  * @example
  * <RecordAsideCard><RecordAsideSection title="Details">…</RecordAsideSection></RecordAsideCard>
@@ -53,10 +55,13 @@ export function RecordAsideCard({
   return (
     <Card
       size="sm"
-      variant="outline"
       data-slot="record-aside-card"
+      data-surface=""
       // The small card's inset, restated here: ActionList rows use it to run edge to edge.
-      className={cn("shrink-0 [--card-spacing:--spacing(3)]", className)}
+      className={cn(
+        "shrink-0 bg-surface [--card-spacing:--spacing(3)]",
+        className,
+      )}
       {...props}
     >
       <CardContent className="flex min-w-0 flex-col gap-5">
@@ -78,8 +83,8 @@ export interface RecordAsideSectionProps extends Omit<
   /** The header's trailing control: a `RecordAsideAction`, or a small `Button`. @default undefined */
   action?: React.ReactNode;
   /**
-   * The title folds the section open and shut (a chevron after the count). A collapsible section
-   * whose `count` is 0 shows its header alone — nothing to open — and keeps its `action`.
+   * The title folds the section open and shut (a chevron after the count). Any section whose
+   * `count` is 0 is its header alone, as one quiet line — nothing to open — and keeps its `action`.
    * @default false
    */
   collapsible?: boolean;
@@ -104,7 +109,8 @@ export interface RecordAsideSectionProps extends Omit<
 /**
  * `RecordAsideSection` — a titled block inside a `RecordAsideCard` or a peek body: its title with a
  * muted `count` and an `action` at the end. `collapsible` turns the title into a disclosure that
- * folds the section; a collapsible section with nothing in it (`count` 0) is the header alone.
+ * folds the section; a section with nothing in it (`count` 0) is one quiet line: its muted title
+ * and its action, no "0" and no empty-state line under it (R4).
  *
  * @example
  * <RecordAsideSection title="Action items" count={3} action={<Button size="xs">Create 3 tasks</Button>}>
@@ -138,8 +144,11 @@ export function RecordAsideSection({
 }: RecordAsideSectionProps) {
   const id = React.useId();
   const Heading = headingLevel;
+  // R4: a section with nothing in it (`count` 0) is one quiet line — its title, muted, and its
+  // action — never a heading over an empty line or a "0".
+  const empty = count === 0;
   const counted =
-    count !== undefined ? (
+    count !== undefined && !empty ? (
       <>
         {/* A real space, so the accessible name reads "Tasks 3", not "Tasks3". */}{" "}
         <span className="ms-1 text-muted-foreground tabular-nums">{count}</span>
@@ -217,13 +226,19 @@ export function RecordAsideSection({
       {...props}
     >
       {header(
-        <Heading id={id} className="min-w-0 text-sm font-medium">
+        <Heading
+          id={id}
+          className={cn(
+            "min-w-0 text-sm font-medium",
+            empty && "font-normal text-muted-foreground",
+          )}
+        >
           {title}
           {counted}
         </Heading>,
       )}
       {notice}
-      {collapsible ? null : children}
+      {collapsible || empty ? null : children}
     </section>
   );
 }

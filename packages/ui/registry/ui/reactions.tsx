@@ -1,9 +1,9 @@
-// @vegastack reactions@0.160.0 sha256-IqJfvVyLmBzpbMOm3y3J/JS7QkOkhi5gquA4nMcBdhU=
+// @vegastack reactions@0.174.0 sha256-2iG/9KgiwM9ylBPEnvMqDL3iv5RjtHMKnK8v8lkSXQ8=
 
 "use client";
 
 import * as React from "react";
-import { SmilePlus } from "lucide-react";
+import { SmilePlus, ThumbsDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { EmojiPicker, useEmojiData } from "@/components/ui/emoji-picker";
@@ -13,6 +13,12 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 
+/** The thumbs-down's menu loads the first time it is pressed (reactions-feedback). */
+const LazyFeedbackMenu = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/reactions-feedback").then((m) => ({
+    default: m.FeedbackMenu,
+  })),
+);
 /* ------------------------------------------------------------------------------------------------
  * Reactions — Slack-style emoji reactions: a wrapping row of pills (emoji + count, tinted when the
  * viewer reacted; a click toggles) and a ghost "Add reaction" button that opens `EmojiPicker` with
@@ -166,7 +172,7 @@ function ReactionPill({
             }`}
             onClick={() => void toggle()}
             className={cn(
-              "rounded-chip border-border bg-transparent tabular-nums shadow-none state-layer dark:border-border dark:bg-transparent",
+              "rounded-capsule border-border bg-transparent tabular-nums shadow-none state-layer dark:border-border dark:bg-transparent",
               "data-[reacted]:border-primary/25 data-[reacted]:bg-primary/8 data-[reacted]:hover:bg-primary/12 dark:data-[reacted]:border-primary/30 dark:data-[reacted]:bg-primary/12 dark:data-[reacted]:hover:bg-primary/16",
             )}
           />
@@ -284,5 +290,62 @@ export function Reactions({
         <ReactionAdd onSelect={add} quickReactions={quickReactions} />
       ) : null}
     </div>
+  );
+}
+
+/** One of the four things a thumbs-down can say. */
+export type FeedbackChoice =
+  "not_accurate" | "ignored_instructions" | "too_long" | "other";
+
+/** Props for `FeedbackChoices`. */
+export interface FeedbackChoicesProps {
+  /**
+   * Sends the feedback; Other carries its note. Resolving closes the menu; rejecting keeps it open
+   * with what was typed.
+   */
+  onChoose: (choice: FeedbackChoice, note?: string) => void | Promise<unknown>;
+  /** The note's longest length: the caller passes its column's bound. */
+  noteMaxLength: number;
+  /** The feedback is on its way (`aria-busy`). @default false */
+  pending?: boolean;
+  /** Why it didn't go through, in a line under the choices; the menu stays open. @default null */
+  error?: string | null;
+  /** The thumbs-down's accessible name. @default "Bad response" */
+  label?: string;
+  /** Classes for the thumbs-down button. @default undefined */
+  className?: string;
+}
+
+/**
+ * `FeedbackChoices` — the thumbs-down under a reply and the menu it opens, in this order: Not
+ * accurate, Didn't follow instructions, Too long, Other. Other continues in the same menu with
+ * "What went wrong?", a note and Send (`RespondStep`). While it sends the menu is `aria-busy`; a
+ * failure shows a line and keeps the menu open with what was typed.
+ *
+ * @example
+ * <FeedbackChoices noteMaxLength={2000} onChoose={(choice, note) => sendFeedback(reply.id, choice, note)} />
+ */
+export function FeedbackChoices(props: FeedbackChoicesProps) {
+  const [loaded, setLoaded] = React.useState(false);
+  const button = (onClick?: () => void) => (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      aria-label={props.label ?? "Bad response"}
+      aria-haspopup="menu"
+      aria-expanded={loaded || undefined}
+      data-slot="feedback-trigger"
+      className={props.className}
+      onClick={onClick}
+    >
+      <ThumbsDown aria-hidden="true" strokeWidth={1.5} />
+    </Button>
+  );
+  if (!loaded) return button(() => setLoaded(true));
+  return (
+    <React.Suspense fallback={button()}>
+      <LazyFeedbackMenu {...props} />
+    </React.Suspense>
   );
 }

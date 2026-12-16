@@ -1,4 +1,4 @@
-// @vegastack toggle@0.165.0 sha256-3ZRVus5+Brw8yntFht4/WMPtoUKCSqb7mkUGQTxd+Mw=
+// @vegastack toggle@0.174.0 sha256-J1xkJBSyrYMTUB2az0Odv2hrofX2VTQL0pB/xShvI0M=
 
 "use client";
 
@@ -9,20 +9,19 @@ import { cn } from "@vegastack/design";
 import { Spinner } from "@/components/ui/spinner";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-control text-sm font-medium whitespace-nowrap transition-all state-layer hover:text-foreground aria-invalid:border-destructive disabled:not-data-loading:opacity-50 aria-pressed:bg-state-selected aria-pressed:text-foreground data-[state=on]:bg-state-selected data-[state=on]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-foreground data-[state=on]:**:[svg:not([data-icon-tone])]:text-foreground",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-control text-sm font-medium whitespace-nowrap transition-colors duration-instant ease-standard state-layer hover:text-foreground aria-invalid:border-destructive disabled:not-data-loading:opacity-50 aria-pressed:bg-state-selected aria-pressed:text-foreground data-[state=on]:bg-state-selected data-[state=on]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-foreground data-[state=on]:**:[svg:not([data-icon-tone])]:text-foreground",
   {
     variants: {
       variant: {
         default: "bg-transparent",
         outline:
           "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
-        // A choice whose pressed state is a solid ink fill (a week's day chips). The focus tint
-        // cannot show on that fill (about 1.2:1), so this variant adds a bar in the label's own ink
-        // across the foot of the chip while it has keyboard focus — not a ring (FOC-13) and not a
-        // border (FOC-14). The bar is the label's colour on the chip's fill: 12:1 or more against
-        // the unfocused chip, pressed or not, in both themes.
+        // A choice whose pressed state is a solid primary fill (a week's day chips). The focus tint
+        // cannot show on that fill (about 1.2:1), so a pressed chip with keyboard focus steps to
+        // `primary-focus`, 3:1 or more from the resting fill with the label still at AA — not a
+        // ring (FOC-13) and not a border (FOC-14). An unpressed chip takes the tint like any other.
         solid:
-          "border border-input bg-transparent aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-primary-foreground data-[state=on]:**:[svg:not([data-icon-tone])]:text-primary-foreground focus-visible:after:absolute focus-visible:after:inset-x-2 focus-visible:after:bottom-1 focus-visible:after:h-0.5 focus-visible:after:rounded-capsule focus-visible:after:bg-current",
+          "border border-input bg-transparent aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-primary-foreground data-[state=on]:**:[svg:not([data-icon-tone])]:text-primary-foreground aria-pressed:focus-visible:bg-primary-focus aria-pressed:focus-visible:bg-none data-[state=on]:focus-visible:bg-primary-focus data-[state=on]:focus-visible:bg-none",
         // A page bar's star or bell: pressed takes no fill — the icon says it (a filled gold
         // star, a ringing bell) — and still takes the hover layer, never over the focus tint or while disabled (API-39).
         bare: "bg-transparent aria-pressed:bg-transparent data-[state=on]:bg-transparent aria-pressed:not-focus-visible:not-disabled:hover:layer-hover data-[state=on]:not-focus-visible:not-disabled:hover:layer-hover",

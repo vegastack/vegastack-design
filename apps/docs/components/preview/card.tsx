@@ -31,7 +31,11 @@ export function card(): ReactNode {
             Enter your email below to login to your account
           </CardDescription>
           <CardAction>
-            <Button variant="link">Sign Up</Button>
+            {/* A text action sits on the card's edges, not inside its own padding: its label
+                ends where the fields end and starts on the title's line. */}
+            <Button variant="link" className="-me-2.5 -mt-1.5">
+              Sign Up
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -157,7 +161,8 @@ export function cardSpacing(): ReactNode {
               <CardTitle>{label}</CardTitle>
               <CardDescription>Section gap and part inset.</CardDescription>
             </CardHeader>
-            <CardFooter>
+            {/* The row shares one height (R7): the footer band sits on the card's bottom edge. */}
+            <CardFooter className="mt-auto">
               <p className="text-muted-foreground">Footer</p>
             </CardFooter>
           </Card>
@@ -171,7 +176,10 @@ export function cardSpacing(): ReactNode {
           </CardDescription>
         </CardHeader>
         <CardContent className="-mb-(--card-spacing)">
-          <div className="-mx-(--card-spacing) max-h-40 space-y-4 overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed">
+          <div
+            tabIndex={0}
+            className="relative -mx-(--card-spacing) max-h-40 scroll-fade-y space-y-4 overflow-y-auto border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed"
+          >
             <p>
               These terms govern your use of the workspace, including access to
               shared documents, project files, and collaboration tools.
@@ -228,7 +236,9 @@ export function cardRtl(): ReactNode {
             Enter your email below to login to your account
           </CardDescription>
           <CardAction>
-            <Button variant="link">Sign Up</Button>
+            <Button variant="link" className="-me-2.5 -mt-1.5">
+              Sign Up
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -252,7 +262,9 @@ export function cardRtl(): ReactNode {
             أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك
           </CardDescription>
           <CardAction>
-            <Button variant="link">إنشاء حساب</Button>
+            <Button variant="link" className="-me-2.5 -mt-1.5">
+              إنشاء حساب
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>

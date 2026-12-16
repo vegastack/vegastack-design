@@ -52,7 +52,7 @@ export function colorPickerStates(): ReactNode {
  */
 const TAG_COLORS: ColorOption[] = [
   { name: "info", label: "Info", color: "var(--info)" },
-  { name: "accent", label: "Accent", color: "var(--accent)" },
+  { name: "success", label: "Success", color: "var(--success)" },
   { name: "danger", label: "Danger", color: "var(--destructive)" },
 ];
 

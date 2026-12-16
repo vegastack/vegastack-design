@@ -31,6 +31,13 @@ and its thumb is the global scrollbar's colour (`--scrollbar-thumb`), so an over
 native one look the same. The viewport is `relative`, so what it scrolls stays inside it
 ([Scrolling](/docs/foundations/scrolling)).
 
+It is the one scroll region for web and desktop (L17). It draws scroll shadows by default — the
+content fades out at an edge only while there is more past it, on both ends of either axis, so a
+cut row always reads as "more" and a header above needs no border (`fade="y"` or `"x"` limits them
+to one axis, `"none"` turns them off); `overscroll` is `contain` by default, so a panel, sheet or
+menu that reaches its end never scrolls the page behind; `scrollbars="horizontal"` with `snap="x"`
+makes a sideways strip.
+
 <ComponentPreview name="scrollArea" file="components/preview/scroll-area.tsx" />
 
 ## Anatomy
@@ -128,18 +135,22 @@ vertical area is `ScrollArea` alone, and either horizontal setting adds the `Scr
 
 `ScrollArea` accepts everything the [Base UI Scroll Area](https://base-ui.com/react/components/scroll-area)
 `Root` accepts, plus `className`, `ref` and `render`, and adds props for the scrolling element: `viewportRef`, `viewportClassName`, `viewportRender` and
-`viewportProps`. `aria-label`, `aria-labelledby`
+`viewportProps`, and the scroll behaviour props `fade`, `scrollbars`, `overscroll` and `snap`. `aria-label`, `aria-labelledby`
 and `tabIndex` are forwarded to the viewport rather than the root. `ScrollBar` adds no props: it
 accepts Base UI's `Scrollbar` props, and its `orientation` is `"vertical"` by default and takes
 `"horizontal"` for the other axis.
 
-| Prop                | Component    | Type                                | Default      | Description                                                                                                                                         |
-| ------------------- | ------------ | ----------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `viewportRef`       | `ScrollArea` | `React.Ref<HTMLDivElement>`         | —            | A ref to the scrolling viewport.                                                                                                                    |
-| `viewportClassName` | `ScrollArea` | `string`                            | —            | Classes for the scrolling element (padding, `flex-col`, overscroll).                                                                                |
-| `viewportRender`    | `ScrollArea` | `React.ReactElement`                | a `<div>`    | The element the viewport renders as — a `<nav>` for a navigation column, so the scroller is the landmark itself (it then takes no `role="region"`). |
-| `viewportProps`     | `ScrollArea` | `React.HTMLAttributes<HTMLElement>` | —            | Attributes for the scrolling element (`data-slot`, `aria-*`), spread after the defaults.                                                            |
-| `orientation`       | `ScrollBar`  | `"vertical" \| "horizontal"`        | `"vertical"` | The axis the scrollbar tracks.                                                                                                                      |
+| Prop                | Component    | Type                                   | Default      | Description                                                                                                                                         |
+| ------------------- | ------------ | -------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `viewportRef`       | `ScrollArea` | `React.Ref<HTMLDivElement>`            | —            | A ref to the scrolling viewport.                                                                                                                    |
+| `viewportClassName` | `ScrollArea` | `string`                               | —            | Classes for the scrolling element (padding, `flex-col`, overscroll).                                                                                |
+| `viewportRender`    | `ScrollArea` | `React.ReactElement`                   | a `<div>`    | The element the viewport renders as — a `<nav>` for a navigation column, so the scroller is the landmark itself (it then takes no `role="region"`). |
+| `viewportProps`     | `ScrollArea` | `React.HTMLAttributes<HTMLElement>`    | —            | Attributes for the scrolling element (`data-slot`, `aria-*`), spread after the defaults.                                                            |
+| `fade`              | `ScrollArea` | `"none" \| "x" \| "y" \| "both"`       | `"both"`     | Scroll shadows: fade the content at an edge only while there is more past it (`data-fade` on the root); `"none"` turns them off.                    |
+| `scrollbars`        | `ScrollArea` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | Which overlay bars to draw. A sideways strip takes `horizontal`.                                                                                    |
+| `overscroll`        | `ScrollArea` | `"contain" \| "auto"`                  | `"contain"`  | `contain` stops a scroll that reaches the end from scrolling the page behind; `auto` lets it chain.                                                 |
+| `snap`              | `ScrollArea` | `"x" \| "y"`                           | —            | Proximity snapping on an axis (`data-snap` on the root); give the items `snap-start`.                                                               |
+| `orientation`       | `ScrollBar`  | `"vertical" \| "horizontal"`           | `"vertical"` | The axis the scrollbar tracks.                                                                                                                      |
 
 ## Accessibility
 
@@ -180,6 +191,10 @@ Upstream's file plus `packages/ui/upstream/patches/scroll-area.patch`. Every hun
   naming half is a hunk: `aria-label`, `aria-labelledby` and `tabIndex` go to the viewport instead
   of the non-focusable root, and a named viewport is `role="region"`.
 - **A11Y-22** — `viewportRef` is forwarded to the viewport, for programmatic scrolling.
+- **API-50** — the one scroll region (polish L17): `fade` (scroll shadows from Base UI's
+  `--scroll-area-overflow-*` distances, on by default), `scrollbars`, `overscroll` (`contain` by default) and
+  `snap`; the thumb takes the hover strength while it is dragged or scrolling.
+- **MOT-16** — the overlay bar fades in on `quick` / `enter` and out on `quick-exit` / `exit`.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header the three-copy model
   needs; no decision of its own.

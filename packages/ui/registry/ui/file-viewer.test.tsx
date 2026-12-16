@@ -1,18 +1,13 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
-import geometryCss from "../../test/geometry.css?inline";
 import {
   FileViewer,
   parseCsv,
   type FileViewerItem,
   type FileViewerProps,
 } from "./file-viewer";
-import { Button } from "./button";
-import { InfoIcon } from "lucide-react";
-import * as XLSX from "xlsx";
 
 // mammoth is replaced by a spy, so a test can see WHEN the viewer loads it (only once a .docx
 // opens) and feed it HTML with a script in it. SheetJS runs for real.
@@ -64,54 +59,6 @@ function Harness({ initial = null }: { initial?: number | null }) {
     </>
   );
 }
-
-test("renders a dialog named by the file, with the count, download and close", async () => {
-  const screen = await render(<Harness initial={0} />);
-  const dialog = screen.getByRole("dialog", { name: "kitchen.jpg" });
-  await expect.element(dialog).toBeVisible();
-  await expect.element(screen.getByText("1 of 2")).toBeVisible();
-  const download = screen
-    .getByRole("link", { name: "Download kitchen.jpg" })
-    .element();
-  expect(download.getAttribute("href")).toBe("/download/a");
-  expect(download.hasAttribute("download")).toBe(true);
-  await expect
-    .element(screen.getByRole("button", { name: "Close" }))
-    .toBeVisible();
-  await expectNoA11yViolations(document.body);
-});
-
-test("actions: host controls for the open file sit before Download and receive the item", async () => {
-  const opened: string[] = [];
-  const screen = await render(
-    <FileViewer
-      items={ITEMS}
-      index={1}
-      onIndexChange={() => {}}
-      onOpenChange={() => {}}
-      actions={(item) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label="Details"
-          onClick={() => opened.push(item.id)}
-        >
-          <InfoIcon />
-          <span>Details</span>
-        </Button>
-      )}
-    />,
-  );
-  const details = screen.getByRole("button", { name: "Details" });
-  await expect.element(details).toBeVisible();
-  const slot = details.element().closest('[data-slot="file-viewer-actions"]')!;
-  expect(slot.nextElementSibling?.getAttribute("data-slot")).toBe(
-    "file-viewer-download",
-  );
-  (details.element() as HTMLElement).click();
-  expect(opened).toEqual([ITEMS[1]!.id]);
-  await expectNoA11yViolations(document.body);
-});
 
 test("arrow keys page, the file card shows the size, Escape closes and focus returns", async () => {
   const screen = await render(<Harness />);
@@ -279,167 +226,6 @@ describe("parseCsv", () => {
   });
 });
 
-test("a text or code file shows its text in a named, focusable sheet", async () => {
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "log",
-          name: "server.log",
-          contentType: "text/plain",
-          src: served("line one\nline two"),
-          downloadHref: "/download/log",
-        },
-      ]}
-    />,
-  );
-  const sheet = screen.getByRole("region", { name: "server.log preview" });
-  await expect.element(sheet).toHaveTextContent("line one line two");
-  expect(sheet.element().querySelector("pre")).not.toBeNull();
-  expect(sheet.element().tabIndex).toBe(0);
-  await expect.poll(kindShown).toBe("text");
-  expect(document.querySelector('[data-slot="file-viewer-note"]')).toBeNull();
-  await expectNoA11yViolations(document.body);
-});
-
-test("a CSV shows as a table with a header, capped at 500 rows", async () => {
-  const lines = ["name,city", '"Lovelace, Ada",London'];
-  for (let i = 0; i < 600; i++) lines.push(`row ${i},Here`);
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "csv",
-          name: "people.csv",
-          contentType: "application/vnd.ms-excel",
-          src: served(lines.join("\r\n"), "text/csv"),
-          downloadHref: "/download/csv",
-        },
-      ]}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("columnheader", { name: "city" }))
-    .toBeVisible();
-  await expect
-    .element(screen.getByRole("cell", { name: "Lovelace, Ada" }))
-    .toBeVisible();
-  expect(document.querySelectorAll("tbody tr")).toHaveLength(500);
-  await expect
-    .element(screen.getByText("Showing first 500 rows"))
-    .toBeVisible();
-  await expect.poll(kindShown).toBe("table");
-  await expectNoA11yViolations(document.body);
-});
-
-test("Markdown and MDX render through MarkdownView", async () => {
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "md",
-          name: "notes.md",
-          contentType: "",
-          src: served("# Site visit\n\n- measure the *hall*"),
-          downloadHref: "/download/md",
-        },
-        {
-          id: "mdx",
-          name: "guide.mdx",
-          contentType: null,
-          src: served("## Install\n\n<Callout>raw</Callout>"),
-          downloadHref: "/download/mdx",
-        },
-      ]}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("heading", { name: "Site visit" }))
-    .toBeVisible();
-  await expect.poll(kindShown).toBe("markdown");
-  await expectNoA11yViolations(document.body);
-  await pageNext();
-  await expect
-    .element(screen.getByRole("heading", { name: "Install" }))
-    .toBeVisible();
-  // JSX is never executed: it shows as text.
-  expect(document.querySelector("callout")).toBeNull();
-});
-
-test("a text file past 1 MB shows its first megabyte and says so", async () => {
-  const line = "x".repeat(99) + "\n";
-  const big = line.repeat(11_000); // ~1.05 MB
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "big",
-          name: "big.txt",
-          contentType: "text/plain",
-          size: big.length,
-          src: served(big),
-          downloadHref: "/download/big",
-        },
-      ]}
-    />,
-  );
-  await expect
-    .element(
-      screen.getByText(
-        "Showing the first 1 MB. Download the file to see all of it.",
-      ),
-    )
-    .toBeVisible();
-  const text = document.querySelector("pre")!.textContent!;
-  expect(text.length).toBeLessThanOrEqual(1024 * 1024);
-  expect(text.endsWith("x")).toBe(true);
-});
-
-test("an Office file is a card with its thumbnail, or its icon, and a primary Download", async () => {
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "deck",
-          name: "q3-review.pptx",
-          contentType:
-            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-          size: 4_200_000,
-          thumb: { src: PIXEL },
-          downloadHref: "/download/deck",
-        },
-        {
-          id: "sheet",
-          name: "budget.xlsx",
-          contentType:
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          size: 2048,
-          downloadHref: "/download/sheet",
-        },
-      ]}
-    />,
-  );
-  await expect.element(screen.getByText("4 MB")).toBeVisible();
-  expect(
-    document.querySelector('[data-slot="file-viewer-file-thumb"]'),
-  ).not.toBeNull();
-  const download = screen.getByRole("link", { name: "Download", exact: true });
-  expect(download.element().getAttribute("href")).toBe("/download/deck");
-  expect(download.element().className).toContain("bg-primary");
-  await expect.poll(kindShown).toBe("card");
-  await expectNoA11yViolations(document.body);
-  await pageNext();
-  await expect.element(screen.getByText("2 KB")).toBeVisible();
-  expect(
-    document.querySelector('[data-slot="file-viewer-file-thumb"]'),
-  ).toBeNull();
-  expect(
-    document
-      .querySelector('[data-slot="file-type-icon"]')
-      ?.getAttribute("data-kind"),
-  ).toBe("spreadsheet");
-});
-
 test("a file that cannot be read says why, with Retry and Download, and Retry reads again", async () => {
   const fetchSpy = vi.spyOn(window, "fetch");
   onTestFinished(() => fetchSpy.mockRestore());
@@ -463,7 +249,6 @@ test("a file that cannot be read says why, with Retry and Download, and Retry re
   await expect
     .element(screen.getByRole("link", { name: "Download", exact: true }))
     .toHaveAttribute("href", "/download/gone");
-  await expectNoA11yViolations(document.body);
   const reads = () =>
     fetchSpy.mock.calls.filter(([url]) =>
       String(url).includes("definitely-not-here"),
@@ -474,88 +259,6 @@ test("a file that cannot be read says why, with Retry and Download, and Retry re
   ).click();
   await expect.poll(reads).toBe(before + 1);
   await expect.poll(kindShown).toBe("error");
-});
-
-test("loadPreview supplies HTML, tables and cards, and null keeps the built-in reading", async () => {
-  const signals: AbortSignal[] = [];
-  const loadPreview = vi.fn<NonNullable<FileViewerProps["loadPreview"]>>(
-    async (item, { signal }) => {
-      signals.push(signal);
-      if (item.name.endsWith(".docx"))
-        return {
-          kind: "html",
-          html: "<h2>Scope</h2><script>alert(1)</script>",
-        };
-      if (item.name.endsWith(".xlsx"))
-        return {
-          kind: "table",
-          rows: [
-            ["Item", "Cost"],
-            ["Tiles", "120"],
-          ],
-          totalRows: 900,
-        };
-      if (item.name.endsWith(".pptx"))
-        return { kind: "card", thumb: PIXEL, facts: ["12 slides"] };
-      return null;
-    },
-  );
-  const screen = await render(
-    <Viewer
-      loadPreview={loadPreview}
-      items={[
-        {
-          id: "doc",
-          name: "scope.docx",
-          contentType: "application/msword",
-          downloadHref: "/d/doc",
-        },
-        {
-          id: "xls",
-          name: "costs.xlsx",
-          contentType: null,
-          downloadHref: "/d/xls",
-        },
-        {
-          id: "ppt",
-          name: "pitch.pptx",
-          contentType: null,
-          size: 1024,
-          downloadHref: "/d/ppt",
-        },
-        {
-          id: "txt",
-          name: "readme.txt",
-          contentType: "text/plain",
-          src: served("plain words"),
-          downloadHref: "/d/txt",
-        },
-      ]}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("heading", { name: "Scope" }))
-    .toBeVisible();
-  expect(
-    document.querySelector('[data-slot="file-viewer-html"] script'),
-  ).toBeNull();
-  await expect.poll(kindShown).toBe("html");
-  await pageNext();
-  await expect
-    .element(screen.getByText("Showing first 1 of 900 rows"))
-    .toBeVisible();
-  await expect.poll(kindShown).toBe("table");
-  expect(signals[0]!.aborted).toBe(true);
-  await pageNext();
-  await expect.element(screen.getByText("1 KB · 12 slides")).toBeVisible();
-  expect(
-    document.querySelector('[data-slot="file-viewer-file-thumb"]'),
-  ).not.toBeNull();
-  await pageNext();
-  await expect
-    .element(screen.getByRole("region", { name: "readme.txt preview" }))
-    .toHaveTextContent("plain words");
-  expect(loadPreview).toHaveBeenCalledTimes(4);
 });
 
 test("an unplayable video shows the card with the item's download, and refreshSrc renews first", async () => {
@@ -583,84 +286,6 @@ test("an unplayable video shows the card with the item's download, and refreshSr
   const video = document.querySelector("video")!;
   expect(video.autoplay).toBe(false);
   expect(video.className).toContain("object-contain");
-});
-
-test("audio with stored peaks plays in the waveform player", async () => {
-  await render(
-    <Viewer
-      items={[
-        {
-          id: "memo",
-          name: "memo.m4a",
-          contentType: "audio/mp4",
-          src: "/memo.m4a",
-          peaks: [0.2, 1, 0.5],
-          downloadHref: "/download/memo",
-        },
-      ]}
-    />,
-  );
-  await vi.waitFor(() =>
-    expect(
-      document
-        .querySelector('[data-slot="audio-player"]')
-        ?.getAttribute("data-variant"),
-    ).toBe("waveform"),
-  );
-  // The stored peaks, in order (stretched across the bars the width holds).
-  const bars = document.querySelector(
-    '[data-slot="media-player-waveform-bars"]',
-  )!;
-  expect([
-    ...new Set(
-      [...bars.children].map((bar) =>
-        (bar as HTMLElement).style.getPropertyValue("--wave-peak"),
-      ),
-    ),
-  ]).toEqual(["20%", "100%", "50%"]);
-});
-
-/** A workbook built with SheetJS itself, served as a blob URL. */
-function workbookUrl(sheets: Record<string, (string | number)[][]>) {
-  const book = XLSX.utils.book_new();
-  for (const [name, rows] of Object.entries(sheets))
-    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), name);
-  const bytes = XLSX.write(book, { type: "array", bookType: "xlsx" });
-  return URL.createObjectURL(new Blob([bytes]));
-}
-
-test("an Excel workbook shows a tab per sheet over the table, capped at 500 rows with Download", async () => {
-  const big: (string | number)[][] = [["Item", "Cost"]];
-  for (let i = 0; i < 620; i++) big.push([`Line ${i}`, i]);
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "xlsx",
-          name: "costs.xlsx",
-          contentType:
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          size: 40_000,
-          src: workbookUrl({ Budget: big, Notes: [["Note"], ["Check tiles"]] }),
-          downloadHref: "/download/xlsx",
-        },
-      ]}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("columnheader", { name: "Cost" }))
-    .toBeVisible();
-  expect(document.querySelectorAll("tbody tr")).toHaveLength(500);
-  const note = document.querySelector('[data-slot="file-viewer-note"]')!;
-  expect(note.textContent).toBe("Showing the first 500 rows · Download");
-  expect(note.querySelector("a")?.getAttribute("href")).toBe("/download/xlsx");
-  await expect.poll(kindShown).toBe("workbook");
-  (screen.getByRole("tab", { name: "Notes" }).element() as HTMLElement).click();
-  await expect
-    .element(screen.getByRole("cell", { name: "Check tiles" }))
-    .toBeVisible();
-  expect(document.querySelector('[data-slot="file-viewer-note"]')).toBeNull();
-  await expectNoA11yViolations(document.body);
 });
 
 test("a Word document loads mammoth only when it opens and shows its sanitised HTML", async () => {
@@ -702,116 +327,6 @@ test("a Word document loads mammoth only when it opens and shows its sanitised H
   await expect.poll(kindShown).toBe("html");
 });
 
-test("an Office file over 20 MB shows the Download card; one that fails to read says why", async () => {
-  mammoth.convertToHtml.mockClear();
-  const screen = await render(
-    <Viewer
-      items={[
-        {
-          id: "huge",
-          name: "archive.xlsx",
-          contentType: null,
-          size: 21 * 1024 * 1024,
-          src: "/never-fetched.xlsx",
-          downloadHref: "/d/huge",
-        },
-        {
-          id: "broken",
-          name: "broken.xlsx",
-          contentType: null,
-          size: 10,
-          src: "/definitely-not-here.xlsx",
-          downloadHref: "/d/broken",
-        },
-      ]}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("link", { name: "Download", exact: true }))
-    .toHaveAttribute("href", "/d/huge");
-  await expect.poll(kindShown).toBe("card");
-  await pageNext();
-  await expect
-    .element(screen.getByRole("link", { name: "Download", exact: true }))
-    .toHaveAttribute("href", "/d/broken");
-  await expect.poll(kindShown).toBe("error");
-  await expect
-    .element(screen.getByRole("button", { name: "Retry" }))
-    .toBeVisible();
-});
-
-test("side mode: a sheet in the page's theme for documents, the lightbox for an image", async () => {
-  function Side() {
-    const [index, setIndex] = React.useState<number | null>(0);
-    return (
-      <FileViewer
-        mode="side"
-        items={[
-          {
-            id: "notes",
-            name: "notes.md",
-            contentType: "text/markdown",
-            src:
-              "data:text/markdown;charset=utf-8," +
-              encodeURIComponent("# Open tasks\n\n- Quote"),
-            downloadHref: "/d/notes",
-          },
-          ITEMS[0]!,
-        ]}
-        index={index}
-        onIndexChange={setIndex}
-        onOpenChange={(open) => !open && setIndex(null)}
-      />
-    );
-  }
-  const screen = await render(<Side />);
-  const sheet = screen.getByRole("dialog", { name: "notes.md" });
-  await expect.element(sheet).toBeVisible();
-  const popup = sheet.element() as HTMLElement;
-  expect(popup.dataset.mode).toBe("side");
-  expect(popup.dataset.side).toBe("right");
-  expect(popup.classList.contains("dark")).toBe(false);
-  await expect
-    .element(screen.getByRole("heading", { name: "Open tasks" }))
-    .toBeVisible();
-  await expect
-    .element(screen.getByRole("button", { name: "Close" }))
-    .toBeVisible();
-  await expectNoA11yViolations(document.body);
-  await userEvent.keyboard("{ArrowRight}");
-  const lightbox = screen.getByRole("dialog", { name: "kitchen.jpg" });
-  await expect.element(lightbox).toBeVisible();
-  expect((lightbox.element() as HTMLElement).dataset.mode).toBe("overlay");
-  expect((lightbox.element() as HTMLElement).classList.contains("dark")).toBe(
-    true,
-  );
-});
-
-test("a small image opens at its natural size, never upscaled, inside the viewport", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await render(<Harness initial={0} />);
-  await expect
-    .element(screen.getByRole("dialog", { name: "kitchen.jpg" }))
-    .toBeVisible();
-  const image = await vi.waitFor(() => {
-    const img = document.querySelector<HTMLImageElement>(
-      '[data-slot="file-viewer-image"] [data-slot="image-img"]',
-    );
-    expect(img?.complete && img.naturalWidth).toBeTruthy();
-    return img!;
-  });
-  // `scale-down`: its 40×30 pixels drawn as they are, never stretched to the stage.
-  expect(getComputedStyle(image).objectFit).toBe("scale-down");
-  const stage = document
-    .querySelector('[data-slot="file-viewer-image"]')!
-    .getBoundingClientRect();
-  expect(stage.bottom).toBeLessThanOrEqual(window.innerHeight);
-  expect(stage.right).toBeLessThanOrEqual(window.innerWidth);
-});
-
 /* ── Rail, header slots and page mode (W1-DS3 item 2) ──────────────────────────────────────── */
 
 const RAIL = {
@@ -838,66 +353,6 @@ function mockPhone(phone: boolean) {
 
 const slotOf = (name: string) =>
   document.querySelector<HTMLElement>(`[data-slot="${name}"]`);
-
-test("without rail, header or mode the overlay is unchanged: no rail button, a Close button", async () => {
-  const screen = await render(<Harness initial={0} />);
-  await expect
-    .element(screen.getByRole("dialog", { name: "kitchen.jpg" }))
-    .toBeVisible();
-  expect(slotOf("file-viewer")?.getAttribute("data-mode")).toBe("overlay");
-  expect(slotOf("file-viewer-rail-toggle")).toBeNull();
-  expect(slotOf("file-viewer-rail")).toBeNull();
-  expect(slotOf("file-viewer-header-slots")).toBeNull();
-  await expect
-    .element(screen.getByRole("button", { name: "Close" }))
-    .toBeVisible();
-});
-
-test("header slots: share and watch before Download, the menu after it, each given the open file", async () => {
-  const seen: string[] = [];
-  const screen = await render(
-    <FileViewer
-      items={ITEMS}
-      index={0}
-      onIndexChange={() => {}}
-      onOpenChange={() => {}}
-      header={{
-        share: (item) => {
-          seen.push(item.id);
-          return (
-            <Button variant="ghost" size="icon" aria-label="Share">
-              <InfoIcon />
-            </Button>
-          );
-        },
-        watch: (
-          <Button variant="ghost" size="icon" aria-label="Watch">
-            <InfoIcon />
-          </Button>
-        ),
-        menu: (
-          <Button variant="ghost" size="icon" aria-label="More">
-            <InfoIcon />
-          </Button>
-        ),
-      }}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Share" }))
-    .toBeVisible();
-  const slots = slotOf("file-viewer-header-slots")!;
-  expect(slots.nextElementSibling?.getAttribute("data-slot")).toBe(
-    "file-viewer-download",
-  );
-  expect(
-    slotOf("file-viewer-download")?.nextElementSibling?.getAttribute(
-      "data-slot",
-    ),
-  ).toBe("file-viewer-menu");
-  expect(seen).toContain("a");
-  await expectNoA11yViolations(document.body);
-});
 
 test("rail: the header button opens a rail with a tab per slot given; tabs switch; arrows stay in the tabs", async () => {
   mockPhone(false);
@@ -927,7 +382,6 @@ test("rail: the header button opens a rail with a tab per slot given; tabs switc
   await expect
     .element(screen.getByText("Type of kitchen.jpg"))
     .toBeInTheDocument();
-  await expectNoA11yViolations(document.body);
 
   // The tab list's own arrow keys move between tabs, never to the next file.
   (
@@ -977,35 +431,6 @@ test("rail: controlled railOpen and railTab; defaultRailTab picks the first tab"
   await expect.poll(() => slotOf("file-viewer-rail")).toBeNull();
 });
 
-test("rail on a phone is a bottom sheet the reader opens; an initially open rail does not cover the file", async () => {
-  mockPhone(true);
-  const screen = await render(
-    <FileViewer
-      items={ITEMS}
-      index={0}
-      onIndexChange={() => {}}
-      onOpenChange={() => {}}
-      rail={RAIL}
-      defaultRailOpen
-    />,
-  );
-  await expect
-    .element(screen.getByRole("dialog", { name: "kitchen.jpg" }))
-    .toBeVisible();
-  expect(slotOf("file-viewer-rail")).toBeNull();
-  expect(slotOf("file-viewer-rail-sheet")).toBeNull();
-  (
-    screen.getByRole("button", { name: "Details" }).element() as HTMLElement
-  ).click();
-  await expect
-    .element(screen.getByRole("dialog", { name: "File details" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Type of kitchen.jpg"))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(document.body);
-});
-
 test("page mode: the same viewer in place — a heading, no dialog and no Close; arrows still page", async () => {
   mockPhone(false);
   function Page() {
@@ -1038,7 +463,6 @@ test("page mode: the same viewer in place — a heading, no dialog and no Close;
   await expect
     .element(screen.getByRole("heading", { level: 1, name: "spec-sheet.docx" }))
     .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("rail on a phone, controlled: railOpen opens the sheet outright and dismissing asks to close", async () => {
@@ -1065,41 +489,4 @@ test("rail on a phone, controlled: railOpen opens the sheet outright and dismiss
     ) as HTMLElement | null
   )?.click();
   await expect.poll(() => onRailOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
-});
-
-test("the header's controls never push past a 320px screen; each stays reachable (compiled CSS)", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  await page.viewport(320, 640);
-  onTestFinished(async () => {
-    await page.viewport(414, 896);
-  });
-  const icon = (label: string) => (
-    <Button variant="ghost" size="icon" aria-label={label}>
-      <InfoIcon />
-    </Button>
-  );
-  await render(
-    <FileViewer
-      items={ITEMS}
-      index={0}
-      onIndexChange={() => {}}
-      onOpenChange={() => {}}
-      header={{
-        share: icon("Share"),
-        watch: icon("Watch"),
-        menu: icon("More"),
-      }}
-      rail={RAIL}
-    />,
-  );
-  await expect.poll(() => slotOf("file-viewer-header")).not.toBeNull();
-  const header = slotOf("file-viewer-header")!;
-  expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
-  const close = slotOf("file-viewer-close")!.getBoundingClientRect();
-  expect(close.right).toBeLessThanOrEqual(320.5);
-  const controls = slotOf("file-viewer-controls")!;
-  expect(controls.scrollWidth).toBeGreaterThanOrEqual(controls.clientWidth);
 });

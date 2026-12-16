@@ -10,7 +10,7 @@
     "start": "serve out",
     "lint": "pnpm prepare:content && eslint . && node scripts/deployment-boundaries.test.mjs && node scripts/verify-og-glyphs.mjs && node ../../tooling/design-lint.mjs --token-css app && node ../../tooling/design-lint.mjs components/ui && node ../../tooling/design-lint.mjs components/preview && node ../../tooling/design-lint.mjs --docs-shell && node ../../tooling/content-lint.mjs && tsx scripts/verify-install-codeblock.ts && node ../../tooling/verify-provider-dogfood.mjs && tsx scripts/lint-links.ts && node ../../tooling/changelog-lint.mjs && pnpm verify:mdx-manifest && pnpm verify:base-mirror",
     "selftest": "pnpm prepare:content && node scripts/verify-og-glyphs.mjs --self-test && node ../../tooling/content-lint.mjs --self-test && tsx scripts/verify-install-codeblock.ts --self-test && node ../../tooling/verify-docs-export.mjs --self-test && node ../../tooling/design-lint-emitted-css.mjs --self-test && node ../../tooling/verify-docs-base-mirror.mjs --self-test",
-    "typecheck": "pnpm prepare:content && next typegen && tsc --noEmit",
+    "typecheck": "pnpm prepare:content && next typegen && fumadocs-mdx && tsc --noEmit",
     "registry:serve": "serve public/r -l 4000 --cors",
     "lint:links": "tsx scripts/lint-links.ts",
     "verify:metadata": "node scripts/verify-metadata.mjs",

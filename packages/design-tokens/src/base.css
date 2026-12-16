@@ -48,6 +48,24 @@
   :where(*):hover {
     scrollbar-color: var(--scrollbar-thumb-hover) transparent;
   }
+
+  /* Phase 8 (2026-12-15): a native `type="search"` field's clear button is the browser's own,
+     painted in its accent (Chrome: a brand-blue ×). Draw it as every icon button: lucide's × in
+     `muted-foreground`, the ink on hover. A part with its own clear (SearchInput, AddFilterMenu)
+     still hides the native one with its utility, which outranks this layer. Mirrored in the docs'
+     global.css (verify-docs-base-mirror). */
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+    background-color: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  input[type="search"]::-webkit-search-cancel-button:hover {
+    background-color: var(--foreground);
+  }
   body {
     /* `isolate` (OVL-13) creates a root stacking context so Base UI portaled popups (Dialog,
        Popover, Tooltip, Select, menus, Sheet) reliably stack above page content — required by Base
@@ -86,8 +104,9 @@
      `--state-focus`, a soft info-hue wash (FOC-15, operator 2026-10-31: the one cue that differs by HUE
      from the neutral hover/selected/pressed layers, so focus never reads as "selected"), laid over
      whatever fill the control already has as a background IMAGE,
-     so a primary button, a chip, a row, a tab and a menu item all show it without any component
-     restating it. A border never changes colour on focus or while a control is active (MK
+     so a chip, a row, a tab and a menu item all show it without any component restating it. A
+     solid primary fill is the one exception (MK 2026-12-13): a tint cannot show on it, so the
+     control steps to `bg-primary-focus` (3:1 or more from `primary`) and drops this image. A border never changes colour on focus or while a control is active (MK
      2026-09-26) — with ONE exception, text entry (MK 2026-09-27).
 
      Text entry (FOC-3) — text inputs, textarea, and the bordered field GROUPS that frame one
@@ -155,6 +174,23 @@
   }
 }
 
+/* BRD-14, amended 2026-12-15 — THE SURFACE EDGE AND THE TWO SURFACE LEVELS. A resting surface
+   (`data-surface=""`: a card, panel, list container, section box) separates from its parent by
+   tone, and where the tone alone is too small to read (light's page to surface is ΔL 0.018; the
+   minimum by tone is 0.03, `tooling/contrast-check.mjs`) it draws its own edge: `--surface-edge`,
+   the foreground at a low alpha, 1px INSIDE its box. It is an outline, so it costs no layout, never
+   stacks with a shadow and follows the corner. It is outside `@layer` on purpose: a component's
+   `outline-none` must not be able to take a surface's edge away. Nesting stops at two levels: a
+   surface inside a surface is `data-surface="nested"` on `bg-raised` (one step on), and nothing
+   tonal goes inside that (design-lint `surface-depth`). Panels that carry their own structural
+   border (`docked`: the record panel's `border-s` facing the work, none at the top bar, R1/R2;
+   `overlay`, `sheet`, `side`) do not draw it. */
+[data-surface=""],
+[data-surface="nested"] {
+  outline: 1px solid var(--surface-edge);
+  outline-offset: -1px;
+}
+
 /* FOC-7 — preserve the focus contract when authored colours are replaced by a forced-colours
    palette. */
 @media (forced-colors: active) {
@@ -194,6 +230,15 @@
   [data-field-group] input:focus,
   [data-field-group] textarea:focus {
     outline: none;
+  }
+
+  /* BRD-14 (ours, 2026-12-15) — a resting surface separates by tone, and forced colours flatten
+     every tone to `Canvas`, so a borderless card, panel or section would vanish. Any element that
+     declares itself a tonal surface (`data-surface`, which Card, RecordAside, EmptyHero and the
+     list containers set) gets the system edge back here, once; it replaces `--surface-edge`. */
+  [data-surface] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }
 

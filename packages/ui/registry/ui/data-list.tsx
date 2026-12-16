@@ -1,4 +1,4 @@
-// @vegastack data-list@0.160.0 sha256-N9SB3w1ZXRRFDc0uV0eKDYMEjYrVafEWxc0Y6i0tUS0=
+// @vegastack data-list@0.174.0 sha256-ydJ24KPN5pJ2XRIBGdgDC4Rc44ogGneg0YQadRjq+8M=
 
 "use client";
 
@@ -24,6 +24,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import {
+  columnAlignOf,
   columnCellClass,
   DEFAULT_COLUMN_MIN_WIDTH,
   displayCount,
@@ -290,6 +291,14 @@ export interface DataListColumn<T> extends DataTableColumnLayout {
    * @default undefined
    */
   thumbnail?: (row: T) => DataListThumbnail | null | undefined;
+  /**
+   * The first column's leading icon (a kind's or a place's 16px lucide icon, an avatar), before
+   * the value. It sits on the first line, and every line after it (a `DataListSecondary`, the
+   * values folded in from narrow columns) starts in one text column beside it, never under it.
+   * Put the icon here rather than in `render`, which cannot reach the folded lines.
+   * @default undefined
+   */
+  leading?: (row: T) => React.ReactNode;
   /** Extra className applied to every body cell in this column. */
   className?: string;
   /**
@@ -729,7 +738,7 @@ export interface DataListProps<T> extends Omit<
   /**
    * Keyboard row navigation for a page's main list. J or ↓ moves the row cursor down, K or ↑
    * moves it up, Enter opens the cursor row (its row link, or `onRowClick`), and Escape clears
-   * it. The cursor is the keyboard-focus cue, the hover wash plus the 2px start edge, and it
+   * it. The cursor is the keyboard-focus cue, the soft focus tint with no bar, and it
    * follows the mouse, so the keys carry on from the row under the pointer. The keys fire from
    * anywhere on the page except a text field, an open dialog or menu, or with ⌘/Ctrl/Alt held.
    * ↑/↓ act only from the page body or inside the list, so other widgets keep their arrows. When
@@ -1088,6 +1097,12 @@ export interface RowActionsColumnOptions<T> {
    * @default (label) => `Actions for ${label}`
    */
   actionsLabel?: (label: string) => string;
+  /**
+   * Every row keeps the ⋯ menu, a row with one icon action included (`RowActionsMenu`'s
+   * `alwaysMenu`).
+   * @default false
+   */
+  alwaysMenu?: boolean;
 }
 
 /**
@@ -1103,6 +1118,7 @@ export function rowActionsColumn<T>({
   key = "actions",
   headerLabel = "Actions",
   actionsLabel,
+  alwaysMenu,
 }: RowActionsColumnOptions<T>): DataListColumn<T> {
   return {
     key,
@@ -1116,6 +1132,7 @@ export function rowActionsColumn<T>({
         label={getRowLabel(row)}
         actions={actions(row)}
         actionsLabel={actionsLabel}
+        alwaysMenu={alwaysMenu}
       />
     ),
   };
@@ -1206,25 +1223,23 @@ const DROP_EDGE_ROW_CLASS =
   "[&[data-drop-edge][data-drop-edge]]:[--row-fill-color:transparent] [&[data-drop-edge][data-drop-edge]]:[--row-fill-layer:none] [&[data-drop-edge][data-drop-edge]>td]:before:bg-none [&[data-drop-edge]>td]:before:rounded-none [&[data-drop-edge]>td]:before:z-10 [&[data-drop-edge]>td]:relative [&[data-drop-edge=top]>td]:before:absolute [&[data-drop-edge=top]>td]:before:inset-x-0 [&[data-drop-edge=top]>td]:before:-top-px [&[data-drop-edge=top]>td]:before:bottom-auto [&[data-drop-edge=top]>td]:before:h-0.5 [&[data-drop-edge=top]>td]:before:bg-info [&[data-drop-edge=top]>td]:before:content-[''] [&[data-drop-edge=bottom]>td]:before:absolute [&[data-drop-edge=bottom]>td]:before:inset-x-0 [&[data-drop-edge=bottom]>td]:before:top-auto [&[data-drop-edge=bottom]>td]:before:-bottom-px [&[data-drop-edge=bottom]>td]:before:h-0.5 [&[data-drop-edge=bottom]>td]:before:bg-info [&[data-drop-edge=bottom]>td]:before:content-['']";
 
 /**
- * A row with keyboard focus inside it. `accent`/50 on a small link measured barely above 1:1, so
- * the whole row carries the cue: the hover wash (`muted`/50; a stronger fill drops muted text
- * under AA in light) plus a 2px start-edge bar in `foreground`, painted as an extra layer of the
- * first cell's `row-fill` band — a tint across the row's square band, not a ring or an
- * outline (FOC-13).
+ * A row with keyboard focus inside it: the soft focus tint (`state-focus`) across the row's
+ * `row-fill` band, in place of its hover wash. No ring, outline or start-edge bar (FOC-13; MK
+ * 2026-12-14: rows take the tint alone). The tint is the one cue that differs by hue from the
+ * neutral hover and selected washes, so a focused row still reads apart from a ticked one.
  */
 const FOCUS_ROW_CLASS =
-  "has-[:focus-visible]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))] [&:has(:focus-visible)>:first-child]:before:bg-[image:linear-gradient(var(--foreground),var(--foreground)),var(--row-fill-layer,none)] [&:has(:focus-visible)>:first-child]:before:bg-no-repeat [&:has(:focus-visible)>:first-child]:before:bg-size-[2px_100%,100%_100%] [&:has(:focus-visible)>:first-child]:before:bg-left rtl:[&:has(:focus-visible)>:first-child]:before:bg-right";
+  "has-[:focus-visible]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))]";
 
 /**
  * The keyboard cursor's row (`keyboardNavigation` / `cursorId`): the same cue as keyboard focus,
- * the wash plus the 2px start edge. `data-cursor` is painted on the row imperatively, so a
- * cursor move (one per row the pointer crosses) re-renders nothing. Its value says who moved it:
- * `key` (the keys, or a controlled `cursorId`) draws the edge; `pointer` (the mouse following
- * rows) draws nothing beyond the row's own faint hover wash, so hover never reads as the open
- * row, whose edge this is too (`PEEK_ACTIVE_ROW_CLASS`).
+ * the soft focus tint and no bar. `data-cursor` is painted on the row imperatively, so a cursor
+ * move (one per row the pointer crosses) re-renders nothing. Its value says who moved it: `key`
+ * (the keys, or a controlled `cursorId`) draws the tint; `pointer` (the mouse following rows)
+ * draws nothing beyond the row's own faint hover wash.
  */
 const CURSOR_ROW_CLASS =
-  "data-[cursor=key]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))] [&[data-cursor=key]>:first-child]:before:bg-[image:linear-gradient(var(--foreground),var(--foreground)),var(--row-fill-layer,none)] [&[data-cursor=key]>:first-child]:before:bg-no-repeat [&[data-cursor=key]>:first-child]:before:bg-size-[2px_100%,100%_100%] [&[data-cursor=key]>:first-child]:before:bg-left rtl:[&[data-cursor=key]>:first-child]:before:bg-right";
+  "data-[cursor=key]:[--row-fill-layer:linear-gradient(var(--state-focus),var(--state-focus))]";
 
 /** Lists with `keyboardNavigation` on, in mount order: only the last one answers the keys. */
 const keyboardLists: object[] = [];
@@ -1459,8 +1474,10 @@ function RowLink({
   const props = {
     href,
     "data-slot": "data-list-row-link",
+    // `align-top`: on the baseline, the line's strut adds a descender under the box and the title
+    // sits 1.5px above the row's centre, off its checkbox.
     className:
-      "-mx-1 -my-0.5 inline-flex max-w-full items-center rounded-inline px-1 py-0.5 text-start text-inherit no-underline hover:no-underline focus-visible:no-underline [tr:not([data-selected])_&]:focus-visible:bg-none",
+      "-mx-1 -my-0.5 inline-flex max-w-full items-center rounded-inline px-1 py-0.5 align-top text-start text-inherit no-underline hover:no-underline focus-visible:no-underline [tr:not([data-selected])_&]:focus-visible:bg-none",
     children,
   };
   if (render) {
@@ -2215,9 +2232,8 @@ export function DataList<T>({
           // `row-fill` shapes transition their colour; reduced motion drops the ease (global reset).
           highlighted &&
             "[--row-fill-color:var(--state-selected)] *:before:transition-colors *:before:duration-slow",
-          // Keyboard focus anywhere in the row (FOC-13: a background tint, never a ring): the row
-          // takes the hover wash — the strongest fill muted text keeps AA on — and its first cell
-          // paints a 2px `foreground` edge as a background layer, the part that clears 3:1.
+          // Keyboard focus anywhere in the row (FOC-13: a background tint, never a ring or a
+          // bar): the row takes the soft focus tint in place of its hover wash.
           FOCUS_ROW_CLASS,
           tracksCursor && CURSOR_ROW_CLASS,
           // Drag into: the carried rows dim, and a target washes in the primary tint (in the
@@ -2273,24 +2289,29 @@ export function DataList<T>({
               {raw}
             </TruncatedText>
           );
-          const content = col.thumbnail ? (
-            <span
-              data-slot="data-list-thumbnail-cell"
-              className="flex min-w-0 items-center gap-3"
-            >
-              <Thumbnail
-                size="sm"
-                {...thumbnailProps(col.thumbnail(row))}
-                alt=""
-                fallback={thumbnailFallback}
-                // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
-                className={compactLine ? "size-6" : undefined}
-              />
-              <span className="min-w-0">{value}</span>
-            </span>
-          ) : (
-            value
-          );
+          // The first column's media (a thumbnail or a leading icon) leads the whole cell, so the
+          // folded lines below the value share its text column (micro-craft 2).
+          const leadsCell =
+            colIdx === 0 && (col.thumbnail != null || col.leading != null);
+          const content =
+            col.thumbnail && !leadsCell ? (
+              <span
+                data-slot="data-list-thumbnail-cell"
+                className="flex min-w-0 items-center gap-3"
+              >
+                <Thumbnail
+                  size="sm"
+                  {...thumbnailProps(col.thumbnail(row))}
+                  alt=""
+                  fallback={thumbnailFallback}
+                  // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
+                  className={compactLine ? "size-6" : undefined}
+                />
+                <span className="min-w-0">{value}</span>
+              </span>
+            ) : (
+              value
+            );
           // First cell + activatable + not an interactive column → wrap
           // the content in a real <button>. It lives INSIDE the <td>, so
           // the cell keeps its `role="cell"` and the row its `role="row"`;
@@ -2312,15 +2333,35 @@ export function DataList<T>({
                 type="button"
                 data-slot="data-list-row-action"
                 onClick={(event) => onRowClick?.(row, index, event)}
-                className="-mx-1 -my-0.5 inline-flex max-w-full appearance-none items-center rounded-inline bg-transparent px-1 py-0.5 text-start text-inherit [tr:not([data-selected])_&]:focus-visible:bg-none"
+                className="-mx-1 -my-0.5 inline-flex max-w-full appearance-none items-center rounded-inline bg-transparent px-1 py-0.5 align-top text-start text-inherit [tr:not([data-selected])_&]:focus-visible:bg-none"
               >
                 {content}
               </button>
             ) : (
               content
             );
+          // The folded values, each rendered once. An empty one (nothing, "", or the "—"
+          // placeholder) drops with its dot, so a line never reads "· —" and a stacked block never
+          // holds a lone dash; a row whose values are all empty folds nothing.
+          const mergedValues =
+            colIdx === 0
+              ? mergedColumns
+                  .map((merged) => ({
+                    merged,
+                    node: merged.mergedRender
+                      ? merged.mergedRender(row, index, {
+                          rowId: id,
+                          columnKey: merged.key,
+                          selected: isSelected,
+                          nesting: nestingOf(index),
+                          density,
+                        })
+                      : renderCell(merged, row, index, id, isSelected),
+                  }))
+                  .filter(({ node }) => !isEmptyMergedValue(node))
+              : [];
           const mergedCell =
-            colIdx === 0 && mergedColumns.length > 0 ? (
+            mergedValues.length > 0 ? (
               // Overflow columns stack under the primary value. Each keeps its header as
               // an sr-only prefix: a value lifted out of its column loses the header a
               // screen reader would otherwise announce with it.
@@ -2337,7 +2378,9 @@ export function DataList<T>({
                   // (its contained inline size gives it no width of its own, so it takes a fixed
                   // share): the values start at one x on every row and truncate there, and the
                   // title truncates in the first half.
-                  compactLine ? "shrink-0 basis-1/2" : "mt-1",
+                  compactLine
+                    ? "shrink-0 basis-1/2 @max-xs/compact:basis-full"
+                    : "mt-1",
                   lineLayout === "line"
                     ? // `line`: ONE text line that truncates — never a second or third line,
                       // never an avatar (a picture in a meta line breaks its rhythm). Its
@@ -2350,81 +2393,109 @@ export function DataList<T>({
                     : "flex-col gap-0.5",
                 )}
               >
-                {mergedColumns
-                  .map((merged) => ({
-                    merged,
-                    node: merged.mergedRender
-                      ? merged.mergedRender(row, index, {
-                          rowId: id,
-                          columnKey: merged.key,
-                          selected: isSelected,
-                          nesting: nestingOf(index),
-                          density,
-                        })
-                      : renderCell(merged, row, index, id, isSelected),
-                  }))
-                  // `line` drops an empty value (nothing, "", or the "—" placeholder) with its
-                  // dot, so the line never reads "· —".
-                  .filter(
-                    ({ node }) =>
-                      lineLayout !== "line" || !isEmptyMergedValue(node),
-                  )
-                  .map(({ merged, node }, mergedIdx) => (
-                    // Each value wears its own column's face, whatever the primary cell's
-                    // `nowrap`/mono posture is (`mergedValueClass`); stacked, it wraps.
-                    <span
-                      key={merged.key}
-                      data-sorted={
-                        activeSort?.key === merged.key
-                          ? activeSort.direction
-                          : undefined
-                      }
-                      className={cn(
-                        mergedValueClass(merged),
-                        // `line`: each value is a centred row of its dot and ONE content box,
-                        // so a render that is itself a flex row (a person: avatar and name)
-                        // stays on the line instead of breaking under its dot.
-                        lineLayout === "line" &&
-                          "flex shrink items-center overflow-hidden whitespace-nowrap wrap-normal",
-                        // A figure (an end-aligned, mono or numeric column: a size, a count, an
-                        // id, a date) keeps its whole width on a tight line; the text values
-                        // beside it truncate first ("Produ… · 1w ago · K Manoj… · 25 MB", never
-                        // "25 M…" or "w ag").
-                        lineLayout === "line" &&
-                          (merged.align === "end" ||
-                            merged.mono ||
-                            merged.numeric) &&
-                          "shrink-0",
-                      )}
-                    >
-                      {lineLayout === "line" && mergedIdx > 0 ? (
-                        // `line`: a decorative dot before every value but the first.
-                        <span aria-hidden="true" className="me-1 shrink-0">
-                          ·
-                        </span>
-                      ) : null}
-                      {!merged.mergedRender &&
-                      typeof merged.header === "string" ? (
-                        <span className="sr-only">{merged.header}: </span>
-                      ) : null}
-                      {lineLayout !== "line" ? (
-                        node
-                      ) : React.isValidElement(node) &&
-                        node.type !== React.Fragment ? (
-                        // One element (a chip, a time's 24px target, a person row): centred
-                        // as a flex item rather than sat on a baseline, and ellipsized.
-                        <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap">
-                          {node}
-                        </span>
-                      ) : (
-                        // Text, a fragment or a list: inline in one truncating box, so its
-                        // spaces survive and it ends in an ellipsis.
-                        <span className="min-w-0 truncate">{node}</span>
-                      )}
-                    </span>
-                  ))}
+                {mergedValues.map(({ merged, node }, mergedIdx) => (
+                  // Each value wears its own column's face, whatever the primary cell's
+                  // `nowrap`/mono posture is (`mergedValueClass`); stacked, it wraps.
+                  <span
+                    key={merged.key}
+                    data-sorted={
+                      activeSort?.key === merged.key
+                        ? activeSort.direction
+                        : undefined
+                    }
+                    className={cn(
+                      mergedValueClass(merged),
+                      // `line`: each value is a centred row of its dot and ONE content box,
+                      // so a render that is itself a flex row (a person: avatar and name)
+                      // stays on the line instead of breaking under its dot.
+                      lineLayout === "line" &&
+                        "flex shrink items-center overflow-hidden whitespace-nowrap wrap-normal",
+                      // A chip gives up its width last: the text values beside it take most of
+                      // the squeeze ("Engi… · Acti… · $1,280", never "Ac…"). A status is one short
+                      // word and keeps all of it, like a figure ("En… · ✓ Active · $1,280").
+                      lineLayout === "line" &&
+                        "has-[>span>[data-slot=badge]]:shrink-[0.2] has-[>span>[data-slot=status-chip]]:shrink-0",
+                      // A figure (an end-aligned, mono or numeric column: a size, a count, an
+                      // id, a date) keeps its whole width on a tight line; the text values
+                      // beside it truncate first ("Produ… · 1w ago · K Manoj… · 25 MB", never
+                      // "25 M…" or "w ag").
+                      lineLayout === "line" &&
+                        (columnAlignOf(merged) === "end" ||
+                          merged.mono ||
+                          merged.numeric) &&
+                        "shrink-0",
+                    )}
+                  >
+                    {lineLayout === "line" && mergedIdx > 0 ? (
+                      // `line`: a decorative dot before every value but the first.
+                      <span aria-hidden="true" className="me-1 shrink-0">
+                        ·
+                      </span>
+                    ) : null}
+                    {!merged.mergedRender &&
+                    typeof merged.header === "string" ? (
+                      <span className="sr-only">{merged.header}: </span>
+                    ) : null}
+                    {lineLayout !== "line" ? (
+                      node
+                    ) : React.isValidElement(node) &&
+                      node.type !== React.Fragment ? (
+                      // One element (a chip, a time's 24px target, a person row): centred
+                      // as a flex item rather than sat on a baseline, and ellipsized. A Badge
+                      // is a flex box, which never draws an ellipsis: on this line it is a
+                      // shrinking block (`py-px` keeps its 16px line centred in its 20px box), so
+                      // a tight line reads "Suspen…", never a hard cut. A status takes the meta
+                      // line's size (its small face: 12px words, the 14px glyph), not the cell's.
+                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=status-icon]]:size-3.5">
+                        {node}
+                      </span>
+                    ) : (
+                      // Text, a fragment or a list: inline in one truncating box, so its
+                      // spaces survive and it ends in an ellipsis.
+                      <span className="min-w-0 truncate">{node}</span>
+                    )}
+                  </span>
+                ))}
               </span>
             ) : null;
+          const text =
+            compactLine && mergedCell != null ? (
+              // Compact: one line — the primary value, then its merged values on the same line.
+              <span
+                data-slot="data-list-compact-line"
+                // A cell narrower than 20rem has no half to spare: the merged values take their
+                // own line under the title instead of collapsing to one-glyph slivers beside it.
+                className="@container/compact flex min-w-0 flex-wrap items-center gap-x-2"
+              >
+                <span className="flex min-w-0 flex-1 items-center">
+                  {primaryCell}
+                </span>
+                {mergedCell}
+              </span>
+            ) : (
+              <>
+                {primaryCell}
+                {mergedCell}
+              </>
+            );
+          const media = !leadsCell ? null : col.thumbnail ? (
+            <Thumbnail
+              size="sm"
+              {...thumbnailProps(col.thumbnail(row))}
+              alt=""
+              fallback={thumbnailFallback}
+              // Compact rows are 32px: the thumbnail steps down to 24px to fit their line.
+              className={compactLine ? "size-6" : undefined}
+            />
+          ) : (
+            // A 20px box, the first line's height, so the icon centres on the first line.
+            <span
+              data-slot="data-list-leading"
+              className="flex h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+            >
+              {col.leading!(row)}
+            </span>
+          );
           return (
             <TableCell
               key={col.key}
@@ -2439,22 +2510,22 @@ export function DataList<T>({
                 col.cellClassName?.(row, index),
               )}
             >
-              {compactLine && colIdx === 0 && mergedColumns.length > 0 ? (
-                // Compact: one line — the primary value, then its merged values on the same line.
+              {media ? (
                 <span
-                  data-slot="data-list-compact-line"
-                  className="flex min-w-0 items-center gap-2"
+                  data-slot="data-list-media-cell"
+                  className={cn(
+                    "flex min-w-0 gap-3",
+                    // A thumbnail centres on a one-line row; with folded lines it tops the text.
+                    col.thumbnail && mergedColumns.length === 0
+                      ? "items-center"
+                      : "items-start",
+                  )}
                 >
-                  <span className="flex min-w-0 flex-1 items-center">
-                    {primaryCell}
-                  </span>
-                  {mergedCell}
+                  {media}
+                  <span className="flex min-w-0 flex-1 flex-col">{text}</span>
                 </span>
               ) : (
-                <>
-                  {primaryCell}
-                  {mergedCell}
-                </>
+                text
               )}
             </TableCell>
           );
@@ -2882,6 +2953,12 @@ export function DataList<T>({
     toolbar.props.sort != null;
   const headerSorts =
     !sortLocked && visibleColumns.some((col) => col.sortable) && !toolbarSorts;
+  // Folded down to one column with a header of its own (an end column's sr-only header, a
+  // chevron's, does not count): a header over a single list is desktop furniture on a phone
+  // (micro-craft 7), so it leaves the view and stays for screen readers.
+  const singleColumn =
+    mergedColumns.length + hiddenColumns.length > 0 &&
+    visibleColumns.filter((col) => typeof col.header === "string").length <= 1;
   const table = (
     // DS-68: a list owns its keyboard model — a row link or a row click, not one tab stop per
     // clipped value or timestamp — so truncated text and RelativeTime in the cells are not tab
@@ -2904,6 +2981,19 @@ export function DataList<T>({
             !(selectable && selected.size > 0) &&
               !headerSorts &&
               PHONE_HEADER_CLASS,
+            !(selectable && selected.size > 0) &&
+              !headerSorts &&
+              singleColumn &&
+              "[&>thead:not(:focus-within)]:sr-only",
+            // A row of several lines (a secondary line, folded values) holds every cell on its
+            // first line: a chevron or a count aligns with the title, never centres on the block
+            // (micro-craft 3), and a bare 16px icon steps 2px down to centre on its 20px line.
+            // One-line rows stay centred. The checkbox's cell joins them, its 16px box 2px down
+            // on the same 20px line, level with the title's icon.
+            density !== "compact" &&
+              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5",
+            // Folded to one column it reads as a list: rows part by space, not hairlines (L1).
+            singleColumn && "[&_[data-slot=data-list-row]]:border-b-0",
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
             // A long press selects: no text selection or link callout under the finger.
             selectable &&
@@ -3176,7 +3266,8 @@ export function DataList<T>({
             data-slot="data-list-grid-item"
             data-selected={isSelected ? "" : undefined}
             className={cn(
-              "group/data-list-card relative min-w-0 rounded-card",
+              // Cards in one row share its height, whatever their meta wraps to.
+              "group/data-list-card relative min-w-0 rounded-card *:data-[slot=media-card]:h-full",
               // A selected card keeps the list's selected wash over its own surface.
               isSelected && "*:data-[slot=media-card]:layer-selected",
               // Drag into — the list rows' vocabulary, laid over the card so any `renderCard`
@@ -3244,9 +3335,10 @@ export function DataList<T>({
               // The `MediaCard lg` shape — a 16:9 image and two text lines — so nothing jumps
               // when the cards arrive.
               <div
+                data-surface=""
                 key={i}
                 data-slot="data-list-grid-skeleton-card"
-                className="flex min-w-0 flex-col overflow-hidden rounded-card border border-border"
+                className="flex min-w-0 flex-col overflow-hidden rounded-card bg-card"
               >
                 <Skeleton className="aspect-video w-full rounded-none" />
                 <div className="flex flex-col gap-1 p-3">

@@ -43,10 +43,11 @@
     "design:derived": "node tooling/sync-component-derived.mjs",
     "design:derived:check": "node tooling/sync-component-derived.mjs --check",
     "design:verify": "turbo run build --filter=@vegastack/design-tokens --filter=@vegastack/design --filter=@vegastack/ui && node tooling/verify-package-exports.mjs && node tooling/gen.mjs --check && node tooling/verify-component-contracts.mjs && node tooling/verify-public-api-docs.mjs && node tooling/verify-animated-icons.mjs && node tooling/verify-portal-theme-scope.mjs && node tooling/verify-rsc-safety.mjs && node tooling/verify-design-lint-structural.mjs && node tooling/verify-test-css-layers.mjs && node tooling/verify-token-references.mjs && node tooling/verify-bin-parity.mjs",
-    "selftest": "node tooling/verify-affected-tests.mjs --self-test && node tooling/verify-registry-deps.mjs --self-test && node tooling/verify-all-browser-runner.mjs --self-test && pnpm upstream:selftest && pnpm design:sync:self-test && node tooling/verify-component-contracts.mjs --self-test && node tooling/verify-animated-icons.mjs --self-test && node tooling/verify-test-css-layers.mjs --self-test && node tooling/verify-token-references.mjs --self-test && node tooling/verify-registry-integrity-negative.mjs && pnpm -F @vegastack/docs selftest",
+    "selftest": "node tooling/verify-affected-tests.mjs --self-test && node tooling/verify-registry-deps.mjs --self-test && node tooling/verify-all-browser-runner.mjs --self-test && pnpm upstream:selftest && pnpm design:sync:self-test && node tooling/verify-component-contracts.mjs --self-test && node tooling/verify-animated-icons.mjs --self-test && node tooling/verify-test-css-layers.mjs --self-test && node tooling/verify-token-references.mjs --self-test && node tooling/verify-registry-integrity-negative.mjs && node tooling/a11y-sweep.mjs --self-test && pnpm -F @vegastack/docs selftest",
     "format": "prettier --write .",
     "prepare": "husky",
-    "gen": "node tooling/gen.mjs"
+    "gen": "node tooling/gen.mjs",
+    "a11y:sweep": "node tooling/a11y-sweep.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.5.1",

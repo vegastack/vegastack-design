@@ -217,7 +217,8 @@ export function searchableSelectInline(): ReactNode {
   return (
     <Wrapper className="items-stretch">
       <div className="flex w-full max-w-md min-w-0 items-center justify-between gap-3 rounded-card border px-3 py-2">
-        <span className="min-w-0 truncate text-sm">Release 2026.09</span>
+        {/* The row's own title stays whole; the picker gives way and truncates its value. */}
+        <span className="shrink-0 text-sm">Release 2026.09</span>
         <SearchableSelect<Repo>
           items={REPOS}
           value={value}

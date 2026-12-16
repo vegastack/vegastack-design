@@ -1,4 +1,4 @@
-// @vegastack chat-chip@0.160.0 sha256-lRzf/lo5FKNVbVOVuTBUvQ9Yu4hDWNJE66PkIk23DGU=
+// @vegastack chat-chip@0.174.0 sha256-uXNUOqVB07Aqz79+OlS8Nteq0XSKl7gtIYki7WVgxi8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -30,7 +30,7 @@ export interface ChatChipProps extends Omit<
 }
 
 const CHIP =
-  "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-chip border border-chat-hairline bg-chat-card px-2.5 text-xs text-muted-foreground tabular-nums [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:shrink-0";
+  "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-capsule border border-chat-hairline bg-chat-card px-2.5 text-xs text-muted-foreground tabular-nums [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:shrink-0";
 
 /**
  * A compact pill for background work and counts — "7 background commands done, 3 running ›" — on the
@@ -55,7 +55,12 @@ function ChatChip({
   const interactive = Boolean(onClick || href);
   const content = (
     <>
-      {icon}
+      {icon ? (
+        // The one glyph box (`glyph-box`): its size steps with the text, an icon fills it.
+        <span aria-hidden data-slot="chat-chip-glyph" className="glyph-box">
+          {icon}
+        </span>
+      ) : null}
       <span
         data-slot="chat-chip-label"
         className={cn(

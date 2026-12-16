@@ -111,25 +111,6 @@ StyleDictionary.registerTransform({
   transform: (t) => valueOf(t),
 });
 
-// TYP-21 (amended 2026-12-12): the serif steps, in rem and em. The CSS theme and the Flutter app's
-// `dist/type.dart` both read this table, so web and phone never differ. `openingPhone` is the
-// opening under 640px: a component sets it there with stock sizes, so it has no CSS step.
-export const SERIF_STEPS = {
-  opening: { size: 2.125, line: 2.5, tracking: -0.02, weight: 400 },
-  openingPhone: { size: 1.875, line: 2.25, tracking: -0.02, weight: 400 },
-  quote: { size: 1.375, line: 1.875, tracking: 0, weight: 400 },
-};
-const serifStepCss = () =>
-  ["opening", "quote"].flatMap((name) => {
-    const { size, line, tracking, weight } = SERIF_STEPS[name];
-    return [
-      `  --text-${name}: ${size}rem;`,
-      `  --text-${name}--line-height: ${line}rem;`,
-      `  --text-${name}--letter-spacing: ${tracking}em;`,
-      `  --text-${name}--font-weight: ${weight};`,
-    ];
-  });
-
 // The `@theme inline` bridge, in upstream's own shape.
 //
 // It is deliberately thin. Before the reset this format carried two parallel type ladders, a
@@ -195,17 +176,14 @@ StyleDictionary.registerFormat({
       "  --text-2xl--line-height: 2rem;",
       "  --text-2xl--letter-spacing: -0.04em;",
       '  /* TYP-21 (ours, Regent operator 2026-11-18, UI ground rules T1: "page title 26/600"): the',
-      "     page-title step, between 2xl and 3xl. It is a page's title and nothing else — `PageHeader`'s",
-      "     h1 wears `text-page-title font-semibold`; nothing but a page title takes it. */",
+      "     page-title step, between 2xl and 3xl. It is a page's title and nothing else (`PageHeader`'s",
+      "     and `RecordHeader`'s h1); nothing but a page title takes it. The role carries its weight,",
+      "     600, so every title that wears it is 26/600 without a second utility (polish Phase A: a",
+      "     record title that wore the size alone rendered at 400). */",
       "  --text-page-title: 1.625rem;",
       "  --text-page-title--line-height: 2rem;",
       "  --text-page-title--letter-spacing: -0.04em;",
-      "  /* TYP-21 (amended, Regent operator 2026-12-12): two serif steps beside the page title, each",
-      "     with one use. `text-opening` is Home's opening (34/40; a component sets 30/36 under 640px",
-      "     with stock sizes), `text-quote` the thought for the day on its card (22/30). Geist Serif",
-      "     ships one weight, so both are 400. utilities.css gives both the serif family, so neither",
-      "     can be worn in sans. */",
-      ...serifStepCss(),
+      "  --text-page-title--font-weight: 600;",
       "  --text-3xl: 1.875rem;",
       "  --text-3xl--line-height: 2.375rem;",
       "  --text-3xl--letter-spacing: -0.04em;",
@@ -225,6 +203,7 @@ StyleDictionary.registerFormat({
       "  --font-mono: var(--font-family-mono);",
       "  --font-serif: var(--font-family-serif);",
       "  --font-display: var(--font-family-display);",
+      "  --font-pixel: var(--font-family-pixel);", // TYP-22 (ours, 2026-12-15): Geist Pixel draws the machine
       "  --font-heading: var(--font-family-sans);", // upstream's own alias; components use `font-heading`
       "  /* MOT-2 is shadcn, so nothing pairs a duration with an ease any more. These four eases and",
       "     three durations exist for the MOT-6/MOT-7 utilities in utilities.css, which are ours. */",

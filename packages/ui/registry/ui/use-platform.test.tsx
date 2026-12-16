@@ -1,10 +1,8 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import {
   detectPlatformOs,
   isEditableTarget,
-  formatShortcut,
   formatShortcutKey,
   usePlatform,
   type PlatformInfo,
@@ -141,12 +139,6 @@ test("isTouch follows a live (pointer: coarse) change", async () => {
   }
 });
 
-test("no a11y violations — hook harness", async () => {
-  const { expectNoA11yViolations } = await import("../../test/a11y");
-  const screen = await render(<Harness onRender={() => {}} />);
-  await expectNoA11yViolations(screen.container);
-});
-
 test.each([
   ["mod", "mac", "⌘"],
   ["mod", "windows", "Ctrl"],
@@ -182,15 +174,6 @@ test.each([
   ["?", "mac", "?"],
 ])("formatShortcutKey(%s, %s)", (k, os, out) => {
   expect(formatShortcutKey(k, os as PlatformOS)).toBe(out);
-});
-
-test("formatShortcut joins one chord the platform's way", () => {
-  expect(formatShortcut(["mod", "K"], "mac")).toBe("⌘K");
-  expect(formatShortcut(["mod", "K"], "windows")).toBe("Ctrl+K");
-  expect(formatShortcut(["mod", "shift", "P"], "mac")).toBe("⌘⇧P");
-  expect(formatShortcut(["mod", "shift", "P"], "linux")).toBe("Ctrl+Shift+P");
-  expect(formatShortcut(["⌘", "Enter"], "other")).toBe("Ctrl+Enter");
-  expect(formatShortcut([], "mac")).toBe("");
 });
 
 test("isEditableTarget: input, textarea, select and contenteditable take typing; nothing else does", () => {

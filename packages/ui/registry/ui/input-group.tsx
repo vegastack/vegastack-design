@@ -1,4 +1,4 @@
-// @vegastack input-group@0.160.0 sha256-JWVxPYHKdR3q+jfS48E87HHkEU4i8taQ+rHXDZZzuwI=
+// @vegastack input-group@0.174.0 sha256-8dOGhFPop7Ae2Wl4ZVvOoFruGCzFyGUgkFApKIPs2kw=
 
 "use client";
 
@@ -30,7 +30,7 @@ function InputGroup({
       data-shape={shape === "pill" ? "pill" : undefined}
       role="group"
       className={cn(
-        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-input transition-[color,background-color,border-color] duration-150 ease-out outline-none hover:border-input-hover has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border transition-[color,background-color,border-color] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
         shape === "pill" && "rounded-capsule capsule-scope",
         className,
       )}
@@ -86,7 +86,7 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 text-sm shadow-none",
+  "flex items-center gap-2 text-sm shadow-none aria-invalid:border-transparent dark:aria-invalid:border-transparent",
   {
     variants: {
       size: {
@@ -143,7 +143,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 rounded-none border-0 bg-transparent shadow-none not-[[type=file]]:read-only:bg-transparent disabled:bg-transparent dark:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent dark:disabled:bg-transparent",
         className,
       )}
       {...props}

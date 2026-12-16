@@ -45,7 +45,10 @@ import {
   <ChatComposerActions>
     <ChatComposerActionsStart>
       <ChatComposerAddButton menu={addItems} />
-      <ChatComposerAgent media={<Asterisk />} description="Chief of staff">
+      <ChatComposerAgent
+        media={<AgentFace name="William" size={20} label="" />}
+        description="Chief of staff"
+      >
         William
       </ChatComposerAgent>
       {plan ? (
@@ -69,8 +72,8 @@ The parts only lay the card out, top to bottom: a `ChatComposerNotice` on the to
 that is on (Plan), the model and Send at the end. Leave out what a surface doesn't need: an agent's
 own page has no agent to pick.
 
-The card has one radius, `rounded-overlay` (24px, the grown composer), and one hairline that darkens
-a little while the text has focus. Everything inside is concentric with it: the actions row sits
+The card has one radius, `rounded-overlay` (24px, the grown composer), and one `border` edge
+(its fill, placeholder and controls identify it at rest, FOC-17) that steps up on hover and again while the text has focus. Everything inside is concentric with it: the actions row sits
 6px in with pill and circle 32px controls (the card sets `capsule-scope`, so its buttons take
 `rounded-capsule`), and the attachments sit 10px in with
 `rounded-tile` thumbnails and pill (`rounded-chip`) file chips. The
@@ -88,6 +91,33 @@ conversation, where Enter sends.
 <Anatomy name="chat-composer" />
 
 ## Examples
+
+### One composer, three places
+
+`ChatComposer` is the one composer (API-50): a thread, an agent's page, the desktop's quick ask
+(`variant="chat"`), the point of the screen — Home's ask, a new chat (`hero`: three lines, never at
+rest) — and a task's or record's comments (`comment`: it rests at one line and opens to the same
+card on focus). At rest the card is `bg-surface` inside its `border` edge; while anything in it has
+focus it rises to `bg-raised` with the grain (`surface-grain`) and the agent presence glow
+(`glow-presence`), on `duration-quick`. The same surface is exported as `composerSurfaceVariants`,
+which `CommentComposer` uses too.
+
+<ComponentPreview
+  name="chatComposerVariants"
+  file="components/preview/chat-composer.tsx"
+/>
+
+### Send hand-off
+
+`onSent({ text, rect })` fires once per send, as the box empties, with the card's rect. Render the
+new bubble with `motion-send` (an 8px rise with opacity on `duration-state`, `ease-enter`) so the
+message reads as lifting out of the composer into the thread; under reduced motion it simply
+appears. Never animate bubbles loaded from history.
+
+<ComponentPreview
+  name="chatComposerSendMotion"
+  file="components/preview/chat-composer.tsx"
+/>
 
 ### At rest
 
@@ -224,6 +254,17 @@ placeholder or a notice says why. The agent button turns off with it.
   file="components/preview/chat-composer.tsx"
 />
 
+### A long placeholder
+
+A placeholder that names where the person is and how to hand work to an agent can run long. On a
+narrow card it wraps to two lines, then ends with an ellipsis, inside the text box: it never reaches
+the + and @ row.
+
+<ComponentPreview
+  name="chatComposerLongPlaceholder"
+  file="components/preview/chat-composer.tsx"
+/>
+
 ### Long text
 
 The text grows line by line from `minRows` (2) to `maxRows` (8, in the text's own line height, so a
@@ -234,6 +275,16 @@ moves off the card.
   name="chatComposerLongText"
   file="components/preview/chat-composer.tsx"
 />
+
+### A long paste
+
+With `longPasteOver` and `onLongPaste`, a paste that would take the message past that many
+characters — counting the selected text it replaces as gone — is not typed in: `onLongPaste`
+receives its text, and the host attaches it as a file. Pasted files keep their own path.
+
+```tsx
+<ChatComposer longPasteOver={4000} onLongPaste={(text) => attachAsFile(text)} />
+```
 
 ### Narrow and right to left
 

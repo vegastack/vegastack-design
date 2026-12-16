@@ -1,0 +1,66 @@
+import { render } from "vitest-browser-react";
+import * as React from "react";
+import { userEvent } from "vitest/browser";
+import { expect, test, vi } from "vitest";
+import { SideChat } from "./side-chat";
+
+test("Add to main chat adds an agent reply; an added one reads Added", async () => {
+  const onAddToThread = vi.fn();
+  const onOpenChange = vi.fn();
+  const screen = await render(
+    <div className="relative h-150">
+      <SideChat
+        open
+        onOpenChange={onOpenChange}
+        messages={[
+          { id: "m1", role: "user", text: "Which site?" },
+          { id: "m2", role: "agent", text: "Pune." },
+          { id: "m3", role: "agent", text: "Mumbai.", added: true },
+        ]}
+        onSend={() => {}}
+        onAddToThread={onAddToThread}
+      />
+    </div>,
+  );
+  await screen.getByRole("button", { name: "Add to main chat" }).click();
+  expect(onAddToThread).toHaveBeenCalledWith("m2");
+  await expect
+    .element(screen.getByRole("button", { name: "Added to the main chat" }))
+    .toBeInTheDocument();
+  await screen.getByRole("button", { name: "Close side chat" }).click();
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+function Opener() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="relative h-150">
+      <button type="button" onClick={() => setOpen(true)}>
+        Open side chat
+      </button>
+      <SideChat
+        open={open}
+        onOpenChange={setOpen}
+        messages={[]}
+        onSend={() => {}}
+        onAddToThread={() => {}}
+      />
+    </div>
+  );
+}
+
+test("Escape closes it and focus goes back to what opened it", async () => {
+  const screen = await render(<Opener />);
+  const opener = screen.getByRole("button", { name: "Open side chat" });
+  await opener.click();
+  await expect
+    .element(screen.getByRole("dialog", { name: "Side chat" }))
+    .toBeInTheDocument();
+  // Focus inside the panel (the composer's editor loads lazily here), then Escape.
+  screen.container
+    .querySelector<HTMLElement>('[aria-label="Close side chat"]')!
+    .focus();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.container.querySelector('[data-slot="side-chat"]')).toBeNull();
+  await expect.element(opener).toHaveFocus();
+});

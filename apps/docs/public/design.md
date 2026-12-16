@@ -14,20 +14,20 @@ generated:
       sha256: "6ecea2bf4a2bf6783d1f53da37057218b37d209be9d7aa6d69b569c813fd24d8"
     config:
       path: "tooling/design-md.config.mjs"
-      bytes: 3297
-      sha256: "881f0dd8ef6a0dabda835a7d8d29224084b63dc65941c2ce473d488952aba85d"
+      bytes: 3330
+      sha256: "c46b2b0291b87e18f0a06e1297be7dc8c66b71718a8cbe5e6a3f8d29a4742b34"
     primitives:
       path: "packages/design-tokens/tokens/primitives.tokens.json"
       bytes: 3105
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 65521
-      sha256: "75d5a5d859a15d15097a4cccad1aff3dc1a95c975026c73c4d671ac81307e252"
+      bytes: 74688
+      sha256: "ebabf6daff4fd31ceefa2dcc9677f6a04d0aeaa94cdf1563c01bde4e59c8eb7d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 33045
-      sha256: "88a24c96c2e82419060647e31e43ef5a724208432f48a1adbf2221c339e7f1f4"
+      bytes: 36267
+      sha256: "7cf3c36aee8a8651c7579df959a18eddb0b47a16e3d0b96e60a6ff93049e110d"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -54,9 +54,14 @@ themes:
       type: "color"
       value: "oklch(0.46 0.17 148)"
       description: "The PAGE-READABLE brand ink, LIGHT half — the same role every chromatic family ships as `<family>-text`. `brand` itself is a 3.5:1 MARKER value (a live dot, a sparkline endpoint, a terminal prompt glyph) and fails WCAG 1.4.3 as a label, so any brand-coloured TEXT reads through this token instead. Gated at 4.5:1 by contrast-check over background, card, popover, muted, accent, secondary and sidebar."
-    card:
+    canvas:
       type: "color"
       value: "oklch(1 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the page ground, the first of three tonal steps (canvas, surface, raised). The same value as `background` and the shell page card; read it as `bg-canvas` where a part names the step it sits on."
+    card:
+      type: "color"
+      value: "oklch(0.982 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
     card-foreground:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -70,7 +75,7 @@ themes:
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-3:
       type: "color"
-      value: "oklch(0.398 0.07 227.39)"
+      value: "oklch(0.62 0.13 235)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-4:
       type: "color"
@@ -86,11 +91,11 @@ themes:
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-7:
       type: "color"
-      value: "oklch(0.598 0.127 104.2)"
+      value: "oklch(0.56 0.2 315)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-8:
       type: "color"
-      value: "oklch(0.531 0.182 256)"
+      value: "oklch(0.5 0.19 350)"
       description: "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
     chart-div-1:
       type: "color"
@@ -172,30 +177,10 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: a done or success check. The ink `primary` had before accents; no accent ever changes it."
-    check-in-border:
+    control-boundary:
       type: "color"
-      value: "oklch(0.53 0.21 293 / 0.18)"
-      description: "COL-28: the Check-in card's edge."
-    check-in-foreground:
-      type: "color"
-      value: "oklch(0.252 0.05 292.6)"
-      description: "COL-28: text on the Check-in gradient."
-    check-in-from:
-      type: "color"
-      value: "oklch(0.96 0.022 297.4)"
-      description: "COL-28 (ours): the first stop of the Check-in card's gradient (about #f3efff in light, #231d38 in dark). Read the gradient as `bg-check-in`, never a stop on its own; only the Check-in card on Home uses it."
-    check-in-muted-foreground:
-      type: "color"
-      value: "oklch(0.408 0.094 291.4)"
-      description: "COL-28: secondary text on the Check-in gradient."
-    check-in-to:
-      type: "color"
-      value: "oklch(0.843 0.084 295.2)"
-      description: "COL-28: the gradient's last stop."
-    check-in-via:
-      type: "color"
-      value: "oklch(0.906 0.049 295.6)"
-      description: "COL-28: the gradient's middle stop, at 58%."
+      value: "oklch(0.145 0 0 / 0.46)"
+      description: "FOC-17 (ours, Regent coordinator 2026-12-15, amended the same day; WCAG 1.4.11): the boundary of a control whose edge is its sole cue — the unchecked checkbox and radio (and the checkbox look in searchable-select and questionnaire), the off switch track. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1). Fields rest on `border`: their fill, content and chevron identify them."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -207,15 +192,15 @@ themes:
     corner-capsule:
       type: "dimension"
       value: "9999px"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); also calendar days, colour swatches and the remove button inside a chip. Read it as `rounded-capsule`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes, and 2026-12-15, polish Sales feedback): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
     corner-card:
       type: "dimension"
       value: "1rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): 16px: cards, chat cards, popovers, hover cards, menus, toasts, floating panels and multi-line fields. Read it as `rounded-card`."
     corner-chip:
       type: "dimension"
-      value: "9999px"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): chips, badges and counts are pills. Read it as `rounded-chip`."
+      value: "0.375rem"
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -496,13 +481,17 @@ themes:
     font-family-mono:
       type: "fontFamily"
       value: "'Geist Mono', monospace"
+    font-family-pixel:
+      type: "fontFamily"
+      value: "'Geist Pixel', ui-monospace, monospace"
+      description: "TYP-22 (ours, Regent operator 2026-12-15, polish program L3): Geist Pixel (Square) draws the machine: an agent working or thinking, dot-matrix and ASCII marks in empty and blocked states, streaming placeholders. Never body copy, controls or navigation."
     font-family-sans:
       type: "fontFamily"
       value: "Geist, sans-serif"
     font-family-serif:
       type: "fontFamily"
       value: "'Geist Serif', serif"
-      description: "Serif accent: the Home opening and the thought for the day, never running text."
+      description: "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
     foreground:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -543,15 +532,15 @@ themes:
     input:
       type: "color"
       value: "oklch(0.88 0 0)"
-      description: "FOC-14 (ours, 2026-11-17): a text field's resting border, the first of three even steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page), so focus reads as the next step rather than a jump from a pale field. Was `neutral.200` (1.26:1). Also the unchecked Switch track and ButtonGroup separators."
+      description: "The fill of `bg-input/*` washes (a disabled field, dark mode's field tint) and ButtonGroup separators. A field's resting edge is `border` (FOC-17 amended 2026-12-15), stepping to `input-hover` and `input-focus`."
     input-focus:
       type: "color"
       value: "oklch(0.145 0 0 / 0.46)"
-      description: "FOC-14 (ours, 2026-11-17): text entry's focus border, the top of its three steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
+      description: "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): text entry's focus border, the top of its three steps (rest `border`, hover 2.10:1, focus 3.21–3.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
     input-hover:
       type: "color"
       value: "oklch(0.145 0 0 / 0.31)"
-      description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `input` at rest and `input-focus` (2.10:1 on the page)."
+      description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -625,9 +614,21 @@ themes:
       type: "color"
       value: "oklch(1 0 0)"
       description: "BRD-1 (ours, amended for Regent F32, 2026-11-20): the fill of an anchored popup or floating bar, one step above the surface it opens over. Never read directly: the `surface-popup` utility sets `--popover` to it on the popup, so the popup's own `bg-popover` and everything inside it that paints the popover surface follow, while a Dialog, Sheet or Drawer keeps `popover`. White in light (no change); 0.225 in dark over `popover`/`card` 0.205, because dark elevation is lightness. The lift is held to 0.02 L so every status `-text` stays at AA on its own 30% tint over it (4.53:1 at worst); with the shadow, the lift carries the boundary; the edge stays the hairline."
+    presence:
+      type: "color"
+      value: "oklch(0.56 0.095 276)"
+      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the 6px working dot, the thin ring or pulse on an agent face, the agent alert mark. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+    presence-glow:
+      type: "color"
+      value: "oklch(0.62 0.105 276 / 0.16)"
+      description: "COL-32 (R12/R14): the composer's faint focus glow and a working face's halo — the presence hue at low alpha, with the grain. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.205 0 0)"
+    primary-focus:
+      type: "color"
+      value: "oklch(0.516 0 0)"
+      description: "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: a lighter grey in light, a darker grey in dark. An accent: a deep shade of its own hue."
     primary-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -647,6 +648,10 @@ themes:
       type: "dimension"
       value: "0.625rem"
       description: "shadcn base-nova's radius. `--radius-sm/md/lg/xl/2xl/3xl/4xl` are still DERIVED from it in the @theme bridge exactly as upstream derives them, but components never use that ramp: BRD-12 (ours, operator 2026-11-16) gives every element a role corner (`rounded-control`, `-icon`, `-chip`, `-inline`, `-mark`, `-item`, `-block`, `-card`, `-bubble`, `-overlay`, `-tile`), and design-lint `no-radius-ramp` enforces it."
+    raised:
+      type: "color"
+      value: "oklch(1 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
     readonly:
       type: "color"
       value: "oklch(0.145 0 0 / 0.03)"
@@ -761,10 +766,38 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.205 0 0)"
+    stage-1:
+      type: "color"
+      value: "oklch(0.546 0.245 262.88)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-2:
+      type: "color"
+      value: "oklch(0.65 0.16 55)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-3:
+      type: "color"
+      value: "oklch(0.581 0.118 184.7)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-4:
+      type: "color"
+      value: "oklch(0.55 0.22 314)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-5:
+      type: "color"
+      value: "oklch(0.62 0.125 100)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-6:
+      type: "color"
+      value: "oklch(0.56 0.21 347)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-won:
+      type: "color"
+      value: "oklch(0.52 0.16 142)"
+      description: "Won stage hue (R17, COL-30; coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks): a won stage's dot, track segments and glyph. The success/tag-green family nudged to hue 142, so it sits 43° and ΔE_ok 0.124 or more from teal stage-3 in both themes. Clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes. Check marks keep `check`."
     state-focus:
       type: "color"
-      value: "oklch(0.55 0.19 256 / 0.18)"
-      description: "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue — a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused."
+      value: "oklch(0.55 0.19 256 / 0.13)"
+      description: "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue — a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused. BRD-14 amended (2026-12-15): 13% light, 18% dark (from 18% and 24%), the strongest wash at which every ink (secondary, status, accent and presence text) still holds AA and the control boundary 3:1 on it over every surface tone; it still steps ΔL 0.059 or more from each tone, more than the selected fill, and differs by hue."
     state-hover:
       type: "color"
       value: "oklch(0.145 0 0 / 0.05)"
@@ -780,7 +813,11 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.145 0 0 / 0.06)"
-      description: "COL-24: inner tiles (an icon tile in a row, a count chip) — translucent, so a tile stays one step above its row in every row state and never inverts on hover."
+      description: "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) — translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
+    strength-track:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.22)"
+      description: "R16 (operator 15-12-2026): the empty bars of StrengthBars — the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
     success:
       type: "color"
       value: "oklch(0.53 0.15 150)"
@@ -791,6 +828,14 @@ themes:
     success-text:
       type: "color"
       value: "oklch(0.44 0.121 150)"
+    surface:
+      type: "color"
+      value: "oklch(0.982 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
+    surface-edge:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.06)"
+      description: "BRD-14 (amended 2026-12-15, Regent operator: “when you're going for borderless … the foreground and background colour, it shouldn't just get mixed”): the resting surface's own edge, the foreground at a low alpha (6% light, 4% dark). Light's page-to-surface step (ΔL 0.018) cannot reach the 0.03 a surface needs to read by tone alone without dropping status text under AA, so every `data-surface` part draws this 1px edge inside its box (base.css, an outline, so it costs no layout and never stacks with a shadow). contrast-check gates its line at ΔL 0.025 or more from both the parent and the surface, and lighter than the `border` hairline. Never read it directly: set `data-surface`."
     tag-blue:
       type: "color"
       value: "oklch(0.6 0.16 256)"
@@ -830,13 +875,13 @@ themes:
       value: "oklch(0.51 0.14 150)"
     tag-lime:
       type: "color"
-      value: "oklch(0.6 0.13 117)"
+      value: "oklch(0.63 0.16 128)"
     tag-lime-subtle:
       type: "color"
-      value: "oklch(0.955 0.028 117)"
+      value: "oklch(0.955 0.035 128)"
     tag-lime-text:
       type: "color"
-      value: "oklch(0.51 0.11 117)"
+      value: "oklch(0.51 0.13 128)"
     tag-magenta:
       type: "color"
       value: "oklch(0.6 0.16 323)"
@@ -926,9 +971,14 @@ themes:
       type: "color"
       value: "oklch(0.86 0.21 148)"
       description: "The page-readable brand ink, DARK half. On the dark ground the marker value already measures 12.2:1 as a label, so brand-text and brand carry the SAME value here — the split exists because the light half cannot."
+    canvas:
+      type: "color"
+      value: "oklch(0.145 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the page ground, the first of three tonal steps (canvas, surface, raised). The same value as `background` and the shell page card; read it as `bg-canvas` where a part names the step it sits on."
     card:
       type: "color"
-      value: "oklch(0.205 0 0)"
+      value: "oklch(0.178 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
     card-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -937,10 +987,10 @@ themes:
       value: "oklch(0.623 0.214 259.81)"
     chart-2:
       type: "color"
-      value: "oklch(0.696 0.17 162.48)"
+      value: "oklch(0.74 0.13 185)"
     chart-3:
       type: "color"
-      value: "oklch(0.769 0.188 70.08)"
+      value: "oklch(0.82 0.12 220)"
     chart-4:
       type: "color"
       value: "oklch(0.75 0.183 55.93)"
@@ -949,13 +999,13 @@ themes:
       value: "oklch(0.645 0.246 16.44)"
     chart-6:
       type: "color"
-      value: "oklch(0.69 0.21 25)"
+      value: "oklch(0.58 0.19 27)"
     chart-7:
       type: "color"
-      value: "oklch(0.72 0.15 103.9)"
+      value: "oklch(0.72 0.17 315)"
     chart-8:
       type: "color"
-      value: "oklch(0.72 0.13 256)"
+      value: "oklch(0.66 0.2 350)"
     chart-div-1:
       type: "color"
       value: "oklch(0.622 0.161 255.05)"
@@ -1033,24 +1083,10 @@ themes:
     check:
       type: "color"
       value: "oklch(0.922 0 0)"
-    check-in-border:
+    control-boundary:
       type: "color"
-      value: "oklch(0.7 0.15 293 / 0.26)"
-    check-in-foreground:
-      type: "color"
-      value: "oklch(1 0 0)"
-    check-in-from:
-      type: "color"
-      value: "oklch(0.252 0.05 292.6)"
-    check-in-muted-foreground:
-      type: "color"
-      value: "oklch(0.906 0.049 295.6)"
-    check-in-to:
-      type: "color"
-      value: "oklch(0.376 0.126 290.2)"
-    check-in-via:
-      type: "color"
-      value: "oklch(0.301 0.079 291.1)"
+      value: "oklch(0.985 0 0 / 0.37)"
+      description: "FOC-17: the dark half of the control boundary (sole-cue marks: checkbox, radio, off switch) — at least 3:1 on canvas, surface, raised and muted. The off switch wears it as an outline on a bare track, not a fill, so it stands 5:1 from on's light fill."
     corner-block:
       type: "dimension"
       value: "0.75rem"
@@ -1062,15 +1098,15 @@ themes:
     corner-capsule:
       type: "dimension"
       value: "9999px"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); also calendar days, colour swatches and the remove button inside a chip. Read it as `rounded-capsule`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes, and 2026-12-15, polish Sales feedback): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
     corner-card:
       type: "dimension"
       value: "1rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): 16px: cards, chat cards, popovers, hover cards, menus, toasts, floating panels and multi-line fields. Read it as `rounded-card`."
     corner-chip:
       type: "dimension"
-      value: "9999px"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): chips, badges and counts are pills. Read it as `rounded-chip`."
+      value: "0.375rem"
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -1348,13 +1384,17 @@ themes:
     font-family-mono:
       type: "fontFamily"
       value: "'Geist Mono', monospace"
+    font-family-pixel:
+      type: "fontFamily"
+      value: "'Geist Pixel', ui-monospace, monospace"
+      description: "TYP-22 (ours, Regent operator 2026-12-15, polish program L3): Geist Pixel (Square) draws the machine: an agent working or thinking, dot-matrix and ASCII marks in empty and blocked states, streaming placeholders. Never body copy, controls or navigation."
     font-family-sans:
       type: "fontFamily"
       value: "Geist, sans-serif"
     font-family-serif:
       type: "fontFamily"
       value: "'Geist Serif', serif"
-      description: "Serif accent: the Home opening and the thought for the day, never running text."
+      description: "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
     foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -1392,11 +1432,11 @@ themes:
     input-focus:
       type: "color"
       value: "oklch(0.985 0 0 / 0.37)"
-      description: "FOC-14 (ours, 2026-11-17): the dark half of text entry's focus border — the same three steps as light (rest 1.47:1, hover 2.10:1, focus 3.3:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
+      description: "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): the dark half of text entry's focus border — the same three steps as light (rest `border`, hover 2.10:1, focus 3.16–3.36:1 on the page; at least 3:1 on every neutral surface, FOC-10)."
     input-hover:
       type: "color"
       value: "oklch(0.985 0 0 / 0.25)"
-      description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page)."
+      description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"
@@ -1462,9 +1502,20 @@ themes:
     popover-raised:
       type: "color"
       value: "oklch(0.225 0 0)"
+    presence:
+      type: "color"
+      value: "oklch(0.68 0.09 276)"
+      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+    presence-glow:
+      type: "color"
+      value: "oklch(0.66 0.1 276 / 0.22)"
+      description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.922 0 0)"
+    primary-focus:
+      type: "color"
+      value: "oklch(0.605 0 0)"
     primary-foreground:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1481,6 +1532,10 @@ themes:
       type: "dimension"
       value: "0.625rem"
       description: "shadcn base-nova's radius. `--radius-sm/md/lg/xl/2xl/3xl/4xl` are still DERIVED from it in the @theme bridge exactly as upstream derives them, but components never use that ramp: BRD-12 (ours, operator 2026-11-16) gives every element a role corner (`rounded-control`, `-icon`, `-chip`, `-inline`, `-mark`, `-item`, `-block`, `-card`, `-bubble`, `-overlay`, `-tile`), and design-lint `no-radius-ramp` enforces it."
+    raised:
+      type: "color"
+      value: "oklch(0.205 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
     readonly:
       type: "color"
       value: "oklch(0.985 0 0 / 0.03)"
@@ -1590,9 +1645,30 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.922 0 0)"
+    stage-1:
+      type: "color"
+      value: "oklch(0.623 0.214 259.81)"
+    stage-2:
+      type: "color"
+      value: "oklch(0.75 0.16 55)"
+    stage-3:
+      type: "color"
+      value: "oklch(0.74 0.13 185)"
+    stage-4:
+      type: "color"
+      value: "oklch(0.68 0.2 314)"
+    stage-5:
+      type: "color"
+      value: "oklch(0.88 0.17 100)"
+    stage-6:
+      type: "color"
+      value: "oklch(0.7 0.2 347)"
+    stage-won:
+      type: "color"
+      value: "oklch(0.72 0.19 142)"
     state-focus:
       type: "color"
-      value: "oklch(0.72 0.15 256 / 0.24)"
+      value: "oklch(0.72 0.15 256 / 0.18)"
     state-hover:
       type: "color"
       value: "oklch(0.985 0 0 / 0.04)"
@@ -1605,6 +1681,9 @@ themes:
     state-tile:
       type: "color"
       value: "oklch(0.985 0 0 / 0.07)"
+    strength-track:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.22)"
     success:
       type: "color"
       value: "oklch(0.72 0.17 150)"
@@ -1614,6 +1693,13 @@ themes:
     success-text:
       type: "color"
       value: "oklch(0.748 0.17 150)"
+    surface:
+      type: "color"
+      value: "oklch(0.178 0 0)"
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
+    surface-edge:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.04)"
     tag-blue:
       type: "color"
       value: "oklch(0.72 0.14 256)"
@@ -1652,13 +1738,13 @@ themes:
       value: "oklch(0.75 0.13 150)"
     tag-lime:
       type: "color"
-      value: "oklch(0.72 0.15 117)"
+      value: "oklch(0.78 0.19 128)"
     tag-lime-subtle:
       type: "color"
-      value: "oklch(0.275 0.05 117)"
+      value: "oklch(0.275 0.05 128)"
     tag-lime-text:
       type: "color"
-      value: "oklch(0.75 0.13 117)"
+      value: "oklch(0.8 0.17 128)"
     tag-magenta:
       type: "color"
       value: "oklch(0.72 0.15 323)"
@@ -1731,6 +1817,7 @@ recipes:
     foreground: "{primary-foreground}"
     hover: "{primary-hover}"
     pressed: "{primary-pressed}"
+    focus: "{primary-focus}"
     radius: "{radius}"
     typography: "text-sm/500"
   button-secondary:
@@ -1749,7 +1836,7 @@ recipes:
   input:
     background: "transparent"
     foreground: "{foreground}"
-    border: "{input}"
+    border: "{border}"
     hoverBorder: "{input-hover}"
     focusBorder: "{input-focus}"
     readOnly: "{readonly}, transparent border"
@@ -1791,14 +1878,39 @@ mandatory pressed step on every control, and a marketing layer with its own toke
 mechanism. **None of that exists.** It was not deprecated; it was deleted, with no compatibility
 layer — see `docs/MIGRATING-SHADCN-RESET.md`.
 
+## The genesis — calm, precise, alive
+
+VegaStack is the operating system a business runs its work on, with AI agents as teammates; the
+interface is **calm** (people spend their day in it), **precise** (it holds a company's facts) and
+**alive** (agents work inside it). Three moves carry that (Regent operator, polish program,
+2026-12-15): **depth from tone, edge or border, chosen** (BRD-14, amended by R1) — surfaces separate
+by shade and space first, and a border is chosen wherever it separates best, never left out where
+surfaces would melt; **type with a voice** (TYP-22) — Geist
+Sans does the work (AI text, greetings and empty states included), Geist Serif is for Library
+documents only (R3, 2026-12-15), Geist Mono carries ids and
+code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) — things move only
+when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
+only. Personality is spent in those named places: neutral ink, one muted blue-violet for agent presence (R14),
+generous space, a signature visual per module drawn from the same parts, and cards that show a
+living preview of their content rather than a list of fields.
+
+Two densities, never mixed in one region: **comfortable** (lists, tables, the Inbox: 40px rows,
+14px text, 24px between sections) and **airy** (Home, overviews, empty states, onboarding, a
+settings landing: 48px rows, 16px body at 1.65, 32px sections, 24px card gaps); `ShellPage density`
+or `pageDensityProps` writes `data-density`, and parts read it through `min-h-row`, `gap-section`,
+`gap-card` and `text-body`. **Progressive
+disclosure**: show the next step and reveal the rest on intent — the composer's pickers open on
+click, filters appear as chips once set, row actions on hover and focus (always visible on touch),
+advanced settings behind "More options"; a common task is three clicks from where you are.
+
 ## How to read this document
 
 The **frontmatter is generated** from the live DTCG sources by `pnpm design:sync`, and
 `pnpm design:sync:check` fails the build if it drifts: the resolved token values and the component
 recipes there are machine-true. The **prose below is hand-written doctrine**, and it is the weaker
 authority. When prose and an enforcing script disagree, the script wins and the prose is the bug —
-`tooling/design-lint.mjs`, `tooling/contrast-check.mjs`, `tooling/upstream/*` and the browser lanes
-under `packages/ui/test/` are what actually hold the line.
+`tooling/design-lint.mjs`, `tooling/contrast-check.mjs`, `tooling/upstream/*`, the declared
+invariant tests and the Sonnet preview pass are what actually hold the line.
 
 Three things this document deliberately does **not** contain:
 
@@ -1850,8 +1962,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 272 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 167 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 296 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 191 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -1867,7 +1979,10 @@ the one cue that differs by hue from the neutral hover/selected/pressed layers, 
 the ground — no tint reaches 3:1, and that is recorded rather than hidden), laid as a background image
 over whatever fill the control already has, replacing the hover layer while focused — on every
 focusable element (tab triggers and panels included), so a button, a chip, a row, a menu item, a toggle, a
-checkbox or a link shows where the keyboard is without any component restating it. Text entry is
+checkbox or a link shows where the keyboard is without any component restating it. A solid primary
+fill (a primary Button, a pressed `solid` Toggle, a Badge link) cannot show a tint, so it steps to
+`primary-focus` instead — 3:1 or more against the resting fill, label still AA, still no ring (MK
+2026-12-13). Text entry is
 the exception: it takes NO fill (base.css excludes text inputs and textarea from the tint) and
 shows focus as a subtle darker border instead — below — with `outline-hidden` so forced colours can
 repaint it (FOC-3, FOC-8). The contenteditable document editor (TextEdit's default `document`
@@ -1883,7 +1998,7 @@ Input, Textarea, the Questionnaire answer, the InputOTP active slot, the bordere
 frame a text control (InputGroup and everything built on it: NumberField, ChipInput, Combobox,
 Command, the popup search rows; the combobox chips) and TextEdit's `boxed`
 variant (the comment composer) — shows focus as `border-input-focus` easing in over
-`duration-150 ease-out`, on the element that draws the border (the group, never the control inside
+`duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
 it), and no background change at all. Invalid shows its destructive border in every state, focused
 or not: the focus class carries a `not-…invalid` guard, so focus never replaces it; never a ring.
 `design-lint`'s **`no-focus-border`** rejects a focus-variant border colour in the registry except
@@ -1929,7 +2044,7 @@ press is the one thing a component can no longer forget.
 
 `A11Y-1 · A11Y-2 · A11Y-3 · A11Y-4 · A11Y-5 · A11Y-6 · A11Y-7 · A11Y-8 · A11Y-9 · A11Y-11 ·
 A11Y-12 · A11Y-13 · A11Y-16 · A11Y-17 · A11Y-18 · A11Y-19 · A11Y-20 · A11Y-22 · A11Y-23 · A11Y-24 ·
-FRM-4 · FRM-15`
+A11Y-26 · FRM-4 · FRM-15`
 
 - **A11Y-1** — WCAG 2.2 AA for every gated foreground/background pair in both themes, as a
   fail-closed gate (`tooling/contrast-check.mjs`, with its own `--self-test`).
@@ -1941,6 +2056,9 @@ FRM-4 · FRM-15`
   `pointer-coarse:` `::after` hit area, inset per size from the padding box, so nothing moves
   visually. It never grows into an interactive neighbour — beside a sibling control that side stays
   flush — so a dense row never overlaps; the geometry lane probes every pixel of a 2px-gap row.
+- **A11Y-26** (coordinator ruling, 2026-12-15) — a disabled or booked calendar day carries
+  `aria-disabled`, so it is announced as unavailable and its dimmed digits are an inactive
+  control's, not body text under the contrast floor.
 - **A11Y-3 / A11Y-4** — live regions are polite `status` by default; `alert` only for destructive or
   warning content rendered after mount; page chrome present at load gets no live role at all.
   `useAnnouncer` is the one implementation: one region per component, mounted empty from first paint,
@@ -1950,7 +2068,7 @@ FRM-4 · FRM-15`
 - **A11Y-5** — an `sr-only ", "` separator between sibling name parts laid out with `gap`. Its one
   live call site is a deliberate **non**-application: `ToolCallChip`'s parts are flex children, CSS
   blockifies them, and accname already inserts the spaces — adding a comma would name the control
-  `Search files , 1.2s`. `accessible-name.browser.test.tsx` measures that with the theme loaded.
+  `Search files , 1.2s`.
 - **A11Y-6** — a scroll viewport is a tab stop only while it can actually scroll; a named viewport is
   `role="region"`. Base UI's `ScrollArea.Viewport` implements this itself, so the row is a no-hunk
   with a test. **It is not implemented for tables**: upstream's `Table` wraps itself in a plain
@@ -1975,8 +2093,7 @@ FRM-4 · FRM-15`
   to generate a box for that to mean anything**: `display: contents` generates none, so it
   accepts no `opacity` and the label paints at full strength under the spinner — which is how
   Toggle shipped for a release while a unit assertion on the `opacity-0` CLASS stayed green. Live
-  at Button and Toggle, measured in `test/control-paint.browser.test.tsx` and
-  `test/button-states.browser.test.tsx`.
+  at Button and Toggle.
 - **A11Y-13** — **a soft status surface takes the family's `-text` ink, never the fill as ink.**
   `bg-<family>/10 text-<family>-text`. The row is the rule, not a roster: it reaches a tinted status
   surface whenever the pair **measures** under the AA floor A11Y-1 enforces. Upstream's
@@ -2056,8 +2173,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
-- **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — serif only on the opening and the
-  thought; one highlighted card, the Check-in card, the only wearer of `bg-check-in`; Your work is one
+- **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — no serif since R3 (2026-12-15):
+  the AI-written opening reads in body text (16/24), a thought a step up; the Check-in card is a tile on the normal surface tone with ink text, no gradient and no agent violet (R14, 2026-12-15); Your work is one
   list with one card open, so Your work shows one filled answer button at a time. The frame reads its own width (a container
   query): two columns with a right column that stays over 860px, one column below.
 - **Prose** (TYP-13) — one recipe, `proseClassName` from `@vegastack/design`, expressed as descendant
@@ -2081,10 +2198,57 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   stock (TYP-1): 15px would be a new size, an MK decision. A citation is a numbered pill on the
   text's middle line, never a superscript; adjacent markers group into one pill ("1 +2"), and a
   click opens its card, never the page.
-- **Surfaces** (BRD-1) — cards and floating surfaces draw a real 1px `border border-border`, never
-  upstream's `ring-1 ring-foreground/10` box-shadow outline; the floating sidebar draws
-  `border border-sidebar-border` (MK, 23-09-2026). Avatar's `ring-2 ring-background` is a stacking
-  gap, not an outline, and stays. `design-lint`'s `no-surface-ring` keeps the ring from returning.
+- **Who is speaking** (API-52, operator 16-12-2026: "Clearly distinct") — in a conversation the
+  person's own message is a filled bubble (`MessageBubble`), the agent's reply is plain text with no
+  bubble, and a system note is one small muted centred line (`MessageSystemNote`). `Bubble` has no
+  `secondary` or `tinted` variant.
+- **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
+  `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
+  `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
+  resting surface has **no border**: it is `bg-card` one step off its parent and sets
+  `data-surface`, so base.css draws a `CanvasText` edge under forced colours; rows inside it
+  separate by spacing and the hover fill, not dividers. `Card variant="outline"` is the one
+  bordered, tone-less card. Borders stay on inputs, table row hairlines, floating surfaces (BRD-1's
+  real 1px border under their shadow, never upstream's `ring-1 ring-foreground/10`; the floating
+  sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
+  targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
+  `design-lint`'s `no-surface-ring` keeps the ring from returning.
+- **Tone, edge or border, chosen** (BRD-14 amended by the operator's R1, 2026-12-15: "borders are
+  not banned, they are chosen … never none where the surfaces would melt") — each surface separates
+  by whichever works best on its ground: **tone** where the step is ΔL ≥ 0.03 and the surface is a
+  calm block; **edge** (`data-surface`) where the step is smaller and the surface is one quiet block;
+  **border** where a person must read the boundary at a glance (a grey surface holding controls on a
+  white page, tables, inputs, floating surfaces, a sticky bar under scroll). One means per boundary,
+  never edge plus border; a component's defining line (a tab baseline, a segmented track, an input
+  border) is never removed (R9). Foundation: Elevation › Tone, edge or border.
+- **Surface steps** (BRD-14 amended, 2026-12-15) — every adjacent tone pair is measured in OKLCH
+  lightness by `contrast-check`, both themes, all seven accents: ΔL 0.03 separates by tone alone;
+  below it a resting surface draws `--surface-edge` (6% light, 4% dark, a 1px outline that
+  `data-surface` applies in base.css; light's 0.018 cannot rise without status text losing AA) and a
+  floating one its hairline, each line ΔL ≥ 0.025 from both sides. State fills step ≥ 0.03 over
+  every tone, in order, and every ink holds AA on every tone and fill (the focus wash is 13%/18%
+  for it). Nesting is two levels: `data-surface="nested"` on `bg-raised`, nothing tonal inside
+  (`design-lint` `surface-edge`, `surface-depth`).
+- **Settings and designed cards** (BRD-14, API-50, polish L12) — `SettingsSection` groups
+  `SettingsRow`s in a borderless `SettingsCard` (the tonal card; rows part by space, no dividers),
+  720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·
+  one line · a living preview drawn with real data in the mini parts — `MiniCalendar`, `MiniList`,
+  `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute`, `MiniFaces` — · one action) in a
+  `PreviewCardGrid`, never a list of fields; hover lifts its tone one step.
+- **One record anatomy** (API-51, polish L19–L21) — every record type is a header (title, one
+  line, at most four tabs), an Overview in the reading width that answers the record's one question
+  first — `RecordBrief`, two sentences in Geist Sans body text (R3) with sources, at most two
+  suggested actions and an agent's change with Undo — then `UpNext`, related `PreviewCard`s,
+  `PeopleStrip` ("People at {company}": small cards with face, name, role, last touch and one quiet
+  four-dot meter, R6) and Recent, all in `RecordOverview`; and a side panel of essentials with
+  the rest under `MoreDetails`, empty fields left out, never "—". Each fact is said once per
+  screen; where a board is denser, the fact moves (Foundations › Record anatomy). Amendment 5
+  (Regent operator, 2026-12-15): never a heading over nothing — an empty section is one quiet line
+  and one starter, or folds away (R4, `RecordOverviewSection empty`); function before minimalism —
+  every needed action is one click away, "Contact ▾" and the primary on the title row
+  (`RecordHeader` `actions`), create-linked actions in their section header, and the panel shows the
+  handy facts up front with only rare fields under "More details" (R5); the app frame is fixed, the
+  panel flush to the top bar (R2).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
   what something is before any label: a circle is a person, a rounded square a team or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
@@ -2100,6 +2264,17 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   looking at that agent (MOT-15). On the Pebble each busy state has its own cue: a thought cloud
   (thinking), a turning gear (working), a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
   `AgentStateRing` hands its state to the face instead of ringing it.
+- **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line, every
+  line of text (title, description, meta) starts in one text column beside it, and trailing parts
+  (chevron, count, actions) align to the first line too: `Item`, `DataList` (`leading`), `NavTree`.
+  A list folded to one column drops its column header and row hairlines. A label is never cut short
+  in a nav column; it wraps to a second line. A separator renders only between two present groups
+  (the page bar's divider before ▥ is drawn by `:has()`, never a fixed element). "Share" always
+  opens the Share dialog; a page with only a link uses `PageCopyLinkButton` ("Copy link"). A change
+  is coloured by the metric's `goodDirection` (`deltaTone`), never by its direction alone: no change
+  is neutral. A row of tiles shares one sparkline hue, one `asOf` rule and states any `range` that
+  differs from the filter. An ordered status group fills each pie by place
+  (`statusFillFraction`: `(i + 1) / n`, the last `1 − 1/(2n)`).
 - **Layout** (LAY-9…LAY-16) — container queries first, then viewport breakpoints, then
   `useMediaQuery` last, and a JS branch must declare its `serverFallback`; safe-area insets on
   edge-pinned surfaces, `dvh` over `vh`; truncation is `min-w-0` on the flex child with `truncate`
@@ -2184,7 +2359,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
 
 ### 6. Engineering conventions
 
-`API-15 · API-16 · API-25 · DOC-1 · DOC-2 · DOC-7 · DOC-9`
+`API-15 · API-16 · API-25 · DOC-1 · DOC-2 · DOC-7 · DOC-9 · DOC-13`
 
 Flat exports, React 19 ref-as-prop (never `React.forwardRef`), CVA plus `cn()`, `data-slot` on every
 part, and Base UI's `render` prop never `Omit`ed from a single-polymorphic-root component (API-15).
@@ -2197,7 +2372,10 @@ recipe (API-25). Three synced copies per component with `meta.integrity` and a S
 manifest (DOC-1); hybrid distribution — public npm for the runtime and tokens, a private registry for
 components, model "own it" with no `Vega*` prefix (DOC-2). The engine list is closed, and everything
 upstream itself depends on was pre-approved with it; anything else is a new MK decision (DOC-7).
-TypeScript is pinned (DOC-9, and the reason is in § Toolchain).
+TypeScript is pinned (DOC-9, and the reason is in § Toolchain). Tests hold invariants only (DOC-13):
+a component needs its source, docs page and preview, and the preview is what the Sonnet preview
+pass captures; a browser test exists only for a behaviour invariant its contract record declares in
+`invariants` (async once-per-press, data loss, sanitisation, keyboard and focus contracts).
 
 ## Conventions for components we own
 
@@ -2219,7 +2397,7 @@ line when its file is next touched, never in a drive-by rename.
 | Default copy            | Every rendered string is an overridable `<action>Label` (or `…Message`) prop with a sentence-case default; a `labels` object only past about six strings. Progress text and search placeholders end with the ellipsis character; a one-line state has no full stop.                                                                                                                                                      |
 | Settled value           | `onValueCommitted` — Base UI's word.                                                                                                                                                                                                                                                                                                                                                                                     |
 | Counts in controls      | The visible count plus an `sr-only` suffix inside the control's accessible name; the visual badge is `aria-hidden`. A new prop that supplies the host noun is `countLabel?: (n) => string` (or `badgeLabel` for a fixed string). A `Badge` shows a count only for unread or attention.                                                                                                                                   |
-| Headings                | Page: `font-heading text-page-title font-semibold` (26/600, TYP-21), through `PageHeader`. Section `h2`: `font-heading text-base font-medium` (a plain `h2` with those utilities, or `CardTitle`; the `SettingsSection` title is the same size and weight). Group label: `text-xs font-medium text-muted-foreground` (table section rows, Board lanes).                                                                  |
+| Headings                | Page: `font-heading text-page-title` (26/600, TYP-21), through `PageHeader`. Section `h2`: `font-heading text-base font-medium` (a plain `h2` with those utilities, or `CardTitle`; the `SettingsSection` title is the same size and weight). Group label: `text-xs font-medium text-muted-foreground` (table section rows, Board lanes).                                                                                |
 | Numbers                 | Counts, dates, amounts and quantities are the regular font with `tabular-nums`; `font-mono` is for code and identifiers only (TYP-10).                                                                                                                                                                                                                                                                                   |
 | Announcements           | `useAnnouncer` for events; the engine's own region where it ships one (Base UI's `Combobox.Status`, the toast viewport); a persistent status that is the component's own content may be `role="status"`.                                                                                                                                                                                                                 |
 | Slots                   | `data-slot` on every part, prefixed with the exported component's kebab-case name; a container-query name is the slot name.                                                                                                                                                                                                                                                                                              |
@@ -2253,8 +2431,8 @@ seven `sidebar-*` tokens all carry upstream's values. On top of it:
 | `chart-muted`, `chart-unknown`, `chart-seq-1…7`, `chart-div-1…7`                                         | The comparison period (a dashed grey, never a hue), a value with no basis (never read as zero), and the sequential (heatmaps, cohort grids) and diverging (change maps) scales. Meanings and the calm order live in `chart-tones` (web app workspace-analytics plan §18.2)                                                          | 3:1 on `background`, `card` and `muted` for `chart-muted` and `chart-unknown`; scale steps carry their value in a tooltip and the table view |
 | `tag-<hue>` × 10, each `-subtle`/`-text`                                                                 | The decorative label palette behind `Chip`/`Tag` — categorical identity, never status                                                                                                                                                                                                                                               | `contrast-check.mjs`                                                                                                                         |
 | `brand`, `brand-text`                                                                                    | The phosphor-green marker accent and its page-readable ink. A marker role only — never a functional state colour, and `brand` is not a text ink                                                                                                                                                                                     | `contrast-check.mjs`                                                                                                                         |
-| `media-scrim`, `media-scrim-strong`, `media-foreground`                                                  | Chrome laid over video must not flip with the page theme. Dark scrim, light ink, identically in both themes                                                                                                                                                                                                                         | `media-chrome.browser.test.tsx` on compiled CSS                                                                                              |
-| `glass-ink`, `glass-ink-muted`, `glass-edge`, `glass-dim`                                                | Desktop only (operator 2026-11-14): text and edge for a window on native OS glass, read through `surface-glass`, which is transparent only under `data-native-glass` and opaque `popover` otherwise, under Reduce Transparency and under Increase Contrast. Never a CSS blur in a web page; the retired frosted glass stays retired | `contrast-check.mjs` (fallback + modelled worst-case backdrop), `surface-glass.browser.test.tsx`                                             |
+| `media-scrim`, `media-scrim-strong`, `media-foreground`                                                  | Chrome laid over video must not flip with the page theme. Dark scrim, light ink, identically in both themes                                                                                                                                                                                                                         | the Sonnet preview pass (DOC-13)                                                                                                             |
+| `glass-ink`, `glass-ink-muted`, `glass-edge`, `glass-dim`                                                | Desktop only (operator 2026-11-14): text and edge for a window on native OS glass, read through `surface-glass`, which is transparent only under `data-native-glass` and opaque `popover` otherwise, under Reduce Transparency and under Increase Contrast. Never a CSS blur in a web page; the retired frosted glass stays retired | `contrast-check.mjs` (fallback + modelled worst-case backdrop)                                                                               |
 | `popover-raised`, `popover-border`                                                                       | The fill and edge of an anchored popup or floating bar (read through `surface-popup` and `border-popover-border`), so a popup over a dialog reads as raised in dark: 0.225 L there; white in light. The edge is the `border` hairline in both themes (BRD-1, Regent F32; operator 2026-11-22)                                       | `contrast-check.mjs` § 4a (dark), `verify-theme-parity`                                                                                      |
 | `primary-hover/-pressed/-text`, `link`, `link-hover`, `unread`, `nav-selected*`, `check`, `mark`, `ink*` | The roles an accent theme re-points (or never does: `check`, `mark`, `ink`), so one attribute recolours the product (COL-27)                                                                                                                                                                                                        | `contrast-check.mjs` § 10 (7 × 2), `verify-theme-parity` (Black unchanged)                                                                   |
 | `duration-*`, `motion-ease-*`                                                                            | The values the `motion-*` utilities consume (MOT-6, MOT-7)                                                                                                                                                                                                                                                                          | `verify-token-references`                                                                                                                    |
@@ -2290,15 +2468,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                              | token (light / dark)                                                                                                                                    | how a part gets it                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| hover                              | `--state-hover` (5% / 4% foreground)                                                                                                                    | `state-layer` (a background image over any rest fill)                                        |
-| pressed                            | `--state-pressed` (10% / 9%)                                                                                                                            | `state-layer`, on `:active`                                                                  |
-| selected · current · open          | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                            | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)   | `--state-hover`                                                                                                                                         | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                     | `--state-focus` (info hue, 18% / 24%)                                                                                                                   | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip) | `--state-tile` (6% / 7%)                                                                                                                                | `bg-state-tile` — it composes with the row, so it stays one step above it in every state     |
-| text entry                         | `input` → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                                                                  | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
+| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
+| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
+| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
@@ -2310,21 +2488,32 @@ amended 2026-12-01).
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
 Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
 (`text-check`: a near-black circle-check in light, a near-white one in dark) and never green; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
-always with words; ⚠ (needs you, partial, a cost warning) is `warning-text` as a glyph only.
+always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
+person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
+(COL-25, amended 2026-12-15).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
 and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
-task list, a file preview — and it is `ChatCard`: `bg-chat-card`, `border-chat-hairline`,
-`rounded-card`, `p-4` (`p-3` under 640px), no shadow. Work, memory saves, answered asks and
-errors are flat lines in the column.
+task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
+diagram, a request) — and it is `ThreadBlock` (which replaces `ChatCard`): `bg-chat-card`,
+`border-chat-hairline`, `rounded-card`, `p-4` (`p-3` under 640px), no shadow; the app's icon, the
+title, an outlined kind badge and "Made by" the agent in the header, the actions in a row at the
+right, and once answered one muted settled line with a check or a cross. Work, memory saves,
+answered asks and errors are flat lines in the column.
 
-**Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates).** An agent
-asking a person's OK is one `AskCard` everywhere — a chat, For you, a phone's push preview. It draws
-only the choices the server offered, in its order and with their ids, so a press can never be refused:
-the preferred choice is `secondary`, the others outline (`never` in the destructive ink), and no card,
-row or bundle in agent UI draws a filled primary, which belongs to the page. One exception: an
-opened Inbox item's Respond is filled; it is the page's one primary. A send or delete shows
+**Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
+cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
+`ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the
+server offered, in its order and with its words, so a press can never be refused: Allow once is the
+filled button (Always allow ▾ instead when the server lists it first, or offers no Allow once),
+Always allow ▾ and Save as a draft are outline, and Decline ▾ is a quiet ghost split button whose
+arrow offers Decline with a note and Block in the same widths as Always allow. Answered, it settles
+into a `RequestLine` with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
+a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
+or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
+and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
+one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
 its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
@@ -2401,17 +2590,22 @@ followed thorhgout in all apps and components consistently". Amended 2026-11-18 
 "we have to get it right now, one last time … consistently throughout"): **the shape says what the
 thing is**, never where it sits or how tall it is. The same thirteen role names exist on web
 (`rounded-<role>`, from `--corner-<role>`), in the Flutter app (`AppRadii.<role>`) and in the Mac
-app's native windows.
+app's native windows. Amended 2026-12-15 (Regent operator, polish Sales feedback: "some fields
+are fully rounded like type, generally we use squircles which looks inconsistent in these forms …
+make them really new-age, modern, consistent"): **a tag, badge or value chip inside a form, a
+panel or a row is a 6px rounded rectangle** (`chip`), the same family as the controls beside it;
+the pill is kept for counts, what floats or stands alone, and the filter row.
 
-| Shape                    | For                                   | Examples                                                                                                                                |
-| ------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| pill (`chip`, `capsule`) | tokens and states                     | chips, badges, tags, counts, reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars   |
-| pill (`capsule-scope`)   | the app frame and anything floating   | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media  |
-| `control` 10px           | actions and inputs in page content    | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯ |
-| `segment` 8px            | a control in a control; 24px controls | tab inside its track, Menubar item, button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                            |
-| `item` 10px, inset       | rows in a list without dividers       | menus, select and combobox options, sidebar, nav tree, settings nav                                                                     |
-| square, full width       | rows in a table with hairlines        | Table, DataList, DataGrid — `row-fill` paints a square band, edge to edge and hairline to hairline                                      |
-| concentric               | anything inside anything              | inner = outer − (border + padding); errs one step round, never sharper                                                                  |
+| Shape                  | For                                    | Examples                                                                                                                                                     |
+| ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Customer"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                     |
+| pill (`capsule`)       | counts and standalone tokens           | counts (`default` Badge, rail and citation counts), reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars |
+| pill (`capsule-scope`) | the app frame and anything floating    | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media                       |
+| `control` 10px         | actions and inputs in page content     | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |
+| `segment` 8px          | a control in a control; 24px controls  | tab inside its track, Menubar item, button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                                                 |
+| `item` 10px, inset     | rows in a list without dividers        | menus, select and combobox options, sidebar, nav tree, settings nav                                                                                          |
+| square, full width     | rows in a table with hairlines         | Table, DataList, DataGrid — `row-fill` paints a square band, edge to edge and hairline to hairline                                                           |
+| concentric             | anything inside anything               | inner = outer − (border + padding); errs one step round, never sharper                                                                                       |
 
 | Role      | Value | Role     | Value | Role      | Value |
 | --------- | ----- | -------- | ----- | --------- | ----- |
@@ -2419,7 +2613,7 @@ app's native windows.
 | `segment` | 8px   | `mark`   | 4px   | `bubble`  | 20px  |
 | `icon`    | 10px  | `item`   | 10px  | `overlay` | 24px  |
 | `capsule` | pill  | `block`  | 12px  | `tile`    | 25%   |
-| `chip`    | pill  |          |       |           |       |
+| `chip`    | 6px   |          |       |           |       |
 
 Operator on 10px (2026-11-19): "rectangles are okay, but i think 8px is very sharp … 10px, same as
 rows". Three rules: **one shape per row** (a button added to a row takes the row's shape — the
@@ -2447,7 +2641,7 @@ corners (squircles) are drawn natively on mobile; on the web they wait for stabl
 
 **Enforced by:** design-lint `no-radius-ramp` (a ramp step, bare `rounded`, an arbitrary length or a
 radius variable in registry source) and `floating-capsule` (a `fixed`, `sticky` or shadowed
-`absolute` part can't wear `rounded-control` or `rounded-icon`); `packages/ui/test/geometry.browser.test.tsx`
+`absolute` part can't wear `rounded-control` or `rounded-icon`); the Sonnet preview pass
 (concentric menu, select, dialog, command palette, and the top bar's search: 3px even inset); the
 `row-fill` utility in `packages/design-tokens/src/utilities.css` (the square table band).
 
@@ -2480,14 +2674,34 @@ var(--scrollbar-thumb) transparent }`, stronger (`--scrollbar-thumb-hover`) whil
 
 There is almost no doctrine in this section, and that is the point. These are plain Tailwind
 utilities: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50`,
-`font-semibold`, `text-4xl`, `transition-all duration-100 ease-in-out`. Corners are the exception
-above. Type SIZES are Tailwind's stock scale —
-`text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. Three named steps
-sit on top of it (TYP-21): `text-page-title`, 26/32 at the heading tier's −0.04em, the size of a page's
-title (`PageHeader` wears it) and of nothing else (Regent UI ground rules T1, 2026-11-18); and two
-Geist Serif steps at 400 that carry the serif themselves (2026-12-12): `text-opening`, 34/40 at
-−0.02em, Home's opening, and `text-quote`, 22/30, the thought for the day on its card. Nothing
-else takes them.
+`font-semibold`, `text-4xl`. Corners are the exception above, and **motion is the other**: since
+MOT-16 (2026-12-15) every duration and easing in a component reads a motion token
+(`duration-instant|quick|quick-exit|state|state-exit|layout`, `ease-standard|enter|exit|emphasized|spring`),
+never `duration-<number>`, `ease-[…]`, a literal `cubic-bezier` or `transition-all`; transform and
+opacity only; exits faster than entries. Menus, popovers, tooltips and dialogs enter on `quick`
+(scale .98→1, 4px from the trigger) and leave on `quick-exit`; sheets enter on `layout`/`enter`
+and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a switch knob moves
+on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`
+on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
+`motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
+message lifts with `motion-send`; route changes use React's `<ViewTransition>` with Link
+`transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
+focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
+properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —
+`text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. One named step
+sits on top of it (TYP-21): `text-page-title`, 26/32/600 at the heading tier's −0.04em, the size and weight of a
+page's title (`PageHeader` and `RecordHeader` wear it) and of nothing else (Regent UI ground rules T1, 2026-11-18;
+the role carries its weight since polish Phase A, so no title needs `font-semibold` beside it).
+TYP-22 (2026-12-15) adds the voices: `text-reading-title` (Geist Serif 32/40) for a Library page's
+title in its reading view and a generated report; `prose-reading` (16/1.65 in the 720px measure)
+for long-form reading; and `font-pixel` (Geist Pixel) for agents working and thinking, dot-matrix
+marks and streaming stand-ins. **R3 amends it (Regent operator, 2026-12-15, polish Amendment 5:
+"AI briefs, summaries and AI lines use Geist Sans at body size, normal tone. Serif is only for
+Library documents (titles and reading view) — not for AI text, greetings or empty states"):** the
+brief is `text-sm` body ink, Home's opening `text-base`, a tier-1 empty headline 18/600 sans, and
+`text-hero`, `text-opening` and `text-quote` are retired. Serif and Pixel are never controls,
+navigation, tables, tabs, badges or settings. Layout measures are named too (LAY-27): `max-w-reading` 45rem,
+`w-panel` 20rem, `h-page-bar` 3rem.
 
 **Type metrics are the one exception, and they are global** (TYP-15/16/17/18, MK 2026-09-22).
 Geist's own spec splits a COPY tier from a HEADING tier, and so does this system:
@@ -2521,7 +2735,7 @@ Geist's own spec splits a COPY tier from a HEADING tier, and so does this system
 Deleted with their rules, and with the lint rules that enforced them: `--surface-1/2/3`,
 `--surface-raised`, the alpha ladder and its "alpha twin" doctrine, the opacity ladder, `--size-*`,
 `--icon-*`, `--panel-width-*`, `--layout-*`, `--z-*`, `--shadow-overlay`, `--radius-xs`,
-`--radius-sharp`, `--overlay`, `--font-family-pixel`, `--muted-foreground-faint`, the whole role /
+`--radius-sharp`, `--overlay`, `--muted-foreground-faint`, the whole role /
 display / product / doc type scale, and the `<family>-subtle`/`-hover`/`-active` steps. Seventeen
 design-lint rules went with them — the radius cap, the shadow ban, the weight ladder, the
 `transition-colors` ban, `hover-without-pressed`, the uppercase-mono rule, the off-scale-text rule,
@@ -2654,21 +2868,18 @@ what follows is where each one is **proved**, because an accessibility claim wit
 is a wish.
 
 - **Contrast** — `tooling/contrast-check.mjs` computes every gated pair from OKLCH and fails closed,
-  in both themes, including alpha composites. `contrast.browser.test.tsx` measures the same claims on
-  **compiled** CSS, which is what catches a class that reads correctly and resolves to nothing.
-- **Axe** — one `expectNoA11yViolations(...)` per meaningfully different state (rest, open, disabled,
-  invalid, loading), not one smoke test at rest. **There is no suppression list in the registry
-  suites**: the two engine defects that used to need one are fixed under A11Y-9, each with a test
-  pinning the engine's shape so the fix fails as stale rather than silently rotting.
-- **Geometry** — `packages/ui/test/geometry.browser.test.tsx` is the blocking visual-surface gate:
-  320px reflow, RTL containment, the effective 24px pointer target through a real `elementFromPoint`
-  probe, and the owned focus contract, which rejects the user agent's own ring
-  (`outline-style: auto`) by name. It always runs its compiled-CSS/token sentinel, so no assertion can
-  pass vacuously over an unstyled fixture, and every exclusion is per assertion and still executed in
-  expect-failure mode, so a fixed exclusion turns red instead of rotting.
+  in both themes, including alpha composites.
+- **Automated checks** — accessibility is checked by one sweep over every preview, not per component
+  (`tooling/a11y-sweep.mjs`, serious and critical fail): axe in Chromium on the compiled site, each
+  preview frame in light and dark, at rest and with its dialogs, menus, listboxes and tooltips opened
+  (DOC-13). CI runs it in the docs job; the Sonnet capture pass runs `pnpm a11y:sweep --base <url>`.
+- **Look and layout** — the Sonnet preview pass captures every affected preview in light and dark, at
+  320px and wide, with its states (DOC-13): reflow, containment, the 24px pointer target and the
+  focus tint are judged there, not in per-component render tests.
 - **Keyboard** — every interactive affordance reachable and operable by keyboard alone. Base UI gives
   this for its own interaction model; anything hand-rolled (a roving-tabindex group, a hit-area
-  expansion, a grid navigation layer) carries its own keyboard test.
+  expansion, a grid navigation layer) declares that keyboard contract as an invariant and carries its
+  test (DOC-13).
 - **States** — default, hover, focus, loading, empty, error, success, disabled, wherever applicable.
 
 Two open accessibility gaps are recorded rather than hidden, each pinned by a test that fails the day

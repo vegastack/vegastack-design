@@ -82,7 +82,7 @@ sits over the trigger (`true`, the default) or aligns to the trigger's edge (`fa
 
 ### Scrollable
 
-With more items than fit, the popup scrolls and the scroll arrows appear at its edges.
+With more items than fit, the list scrolls inside the popup and fades at the edges with more past them.
 
 <ComponentPreview
   name="selectScrollable"
@@ -257,3 +257,5 @@ focus-visible:ring-3 focus-visible:ring-ring/50` is removed outright, `outline-n
   foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
+- **OVL-29** — the popup keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).
+- **OVL-32** — the popup draws no scroll-arrow bars: its list scrolls inside it and fades at the edges with more past them, so the border and shadow stay whole and no bar covers a row (operator, 16-12-2026). `SelectScrollUpButton` and `SelectScrollDownButton` are still exported.

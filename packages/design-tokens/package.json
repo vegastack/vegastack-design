@@ -1,6 +1,6 @@
 {
   "name": "@vegastack/design-tokens",
-  "version": "0.40.0",
+  "version": "0.42.0",
   "description": "VegaStack design tokens (DTCG → Tailwind v4 theme + TS)",
   "license": "MIT",
   "repository": {
@@ -40,6 +40,9 @@
     "./corners.json": "./dist/corners.json",
     "./corners.dart": "./dist/corners.dart",
     "./charts.dart": "./dist/charts.dart",
+    "./type.dart": "./dist/type.dart",
+    "./surfaces.dart": "./dist/surfaces.dart",
+    "./motion.dart": "./dist/motion.dart",
     "./package.json": "./package.json"
   },
   "scripts": {

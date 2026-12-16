@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useState, type ReactNode } from "react";
 import {
   Building2,
@@ -15,7 +16,6 @@ import {
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/property-list` (dogfoods the registry) → auto-scanned.
 import {
-  PropertyEmpty,
   PropertySection,
   PropertyLabel,
   PropertyList,
@@ -26,9 +26,23 @@ import { EditableCell } from "@/components/ui/editable-cell";
 import { RecordChip } from "@/components/ui/record-chip";
 import { DateTime } from "@/components/ui/relative-time";
 import { Tag, TagGroup } from "@/components/ui/tag-group";
+import { Badge } from "@/components/ui/badge";
 
 /** A fixed instant, so the preview renders the same on the server and the client. */
 const CREATED = Date.UTC(2026, 8, 22, 9, 30);
+
+/** An editable value with nothing in it yet: its editor's muted prompt, never a "—". */
+function GroupValue() {
+  const [group, setGroup] = useState("");
+  return (
+    <EditableCell
+      label="Group"
+      value={group}
+      emptyText="Add a group"
+      onSave={setGroup}
+    />
+  );
+}
 
 export function propertyList(): ReactNode {
   // The record-facts pane: label track + value column, values are compositions.
@@ -53,7 +67,7 @@ export function propertyList(): ReactNode {
         <PropertyRow>
           <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
           <PropertyValue>
-            <span className="text-sm text-muted-foreground">Set a value…</span>
+            <GroupValue />
           </PropertyValue>
         </PropertyRow>
         <PropertyRow>
@@ -72,9 +86,8 @@ export function propertyList(): ReactNode {
 }
 
 export function propertyListNarrow(): ReactNode {
-  // The pane at its narrowest: a long value truncates inside its own column instead of
-  // widening the list, and an unset property reads as an honest empty value rather than a
-  // blank row.
+  // The pane at its narrowest: a long value wraps inside its own column instead of widening the
+  // list. A property with no value is not drawn at all (L21).
   return (
     <Wrapper>
       <PropertyList aria-label="Record details" className="w-full max-w-64">
@@ -87,12 +100,6 @@ export function propertyListNarrow(): ReactNode {
         <PropertyRow>
           <PropertyLabel icon={<Building2 />}>Name</PropertyLabel>
           <PropertyValue>Example Corporation Holdings</PropertyValue>
-        </PropertyRow>
-        <PropertyRow>
-          <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
-          <PropertyValue>
-            <span className="text-sm text-muted-foreground">Set a value…</span>
-          </PropertyValue>
         </PropertyRow>
       </PropertyList>
     </Wrapper>
@@ -150,12 +157,6 @@ export function propertyListInline(): ReactNode {
               <DateTime date={CREATED} variant="datetime" />
             </PropertyValue>
           </PropertyRow>
-          <PropertyRow>
-            <PropertyLabel icon={<Globe />}>Region</PropertyLabel>
-            <PropertyValue>
-              <PropertyEmpty />
-            </PropertyValue>
-          </PropertyRow>
         </PropertyList>
         <PropertySection title="Linked to">
           <RecordChip
@@ -202,6 +203,158 @@ export function propertyListColumns(): ReactNode {
         {list("stacked")}
         {list("inline")}
         <div className="w-72">{list("inline")}</div>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** A value edited in place, empty until set — any editor type. */
+function PanelText({
+  label,
+  emptyText,
+  required,
+  editor,
+}: {
+  label: string;
+  emptyText: string;
+  required?: boolean;
+  editor?: React.ComponentProps<typeof EditableCell>["editor"];
+}) {
+  const [value, setValue] = useState("");
+  return (
+    <EditableCell
+      label={label}
+      value={value}
+      onSave={setValue}
+      emptyText={emptyText}
+      required={required}
+      editor={editor}
+    />
+  );
+}
+
+/**
+ * `variant="panel"` in a 320px side panel: keys as wide as the longest (wrapping past 128px),
+ * values that wrap — never truncate — with a copy affordance on identifiers, a 6px Type chip,
+ * and one ghost affordance for every empty value.
+ */
+export function propertyListPanel(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-full max-w-80">
+        <PropertyList variant="panel" aria-label="Contact details">
+          <PropertyRow>
+            <PropertyLabel>Email address</PropertyLabel>
+            <PropertyValue copyValue="manoj.kumar@vegastack.com">
+              manoj.kumar@vegastack.com
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Phone number</PropertyLabel>
+            <PropertyValue copyValue="+91 77372 84190">
+              +91 77372 84190{" "}
+              <span className="text-muted-foreground">· Mobile</span>
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Types</PropertyLabel>
+            <PropertyValue>
+              <Badge variant="outline">Customer</Badge>
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Contact owner</PropertyLabel>
+            <PropertyValue>
+              <RecordChip
+                variant="ghost"
+                person={{ name: "Manoj Kumar" }}
+                aria-label="Contact owner: Manoj Kumar"
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Value</PropertyLabel>
+            <PropertyValue>
+              <PanelText
+                label="Value"
+                emptyText="Add value"
+                editor={{ type: "number", min: 0, unit: "INR" }}
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Expected close date</PropertyLabel>
+            <PropertyValue>
+              <PanelText
+                label="Expected close date"
+                emptyText="Add date"
+                editor={{ type: "date", clearable: true }}
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Lost reason</PropertyLabel>
+            <PropertyValue>
+              <PanelText
+                label="Lost reason"
+                emptyText="Add reason"
+                editor={{
+                  type: "select",
+                  options: [
+                    { value: "budget", label: "No budget" },
+                    { value: "timing", label: "Timing" },
+                  ],
+                }}
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Reviewer</PropertyLabel>
+            <PropertyValue>
+              <RecordChip
+                variant="ghost"
+                person={null}
+                placeholder="Add reviewer"
+                aria-label="Add reviewer"
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Contacts</PropertyLabel>
+            <PropertyValue>
+              {/* A bordered chip in a caller's own wrapper: still the one quiet prompt here. */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <RecordChip
+                  icon={<UserRound />}
+                  placeholder="Add contact"
+                  aria-label="Add contact"
+                />
+              </div>
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Specifier</PropertyLabel>
+            <PropertyValue>
+              <PanelText label="Specifier" emptyText="Required" required />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Project</PropertyLabel>
+            <PropertyValue>
+              <RecordChip
+                variant="ghost"
+                placeholder="Add to project"
+                aria-label="Add to project"
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Code</PropertyLabel>
+            <PropertyValue kind="code" copyValue="DEAL-MHF-2026-00418">
+              DEAL-MHF-2026-00418
+            </PropertyValue>
+          </PropertyRow>
+        </PropertyList>
       </div>
     </Wrapper>
   );

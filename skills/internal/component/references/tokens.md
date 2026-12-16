@@ -35,6 +35,7 @@ shadcn's `neutral` base, verbatim except for the two rows the register marks **o
 | `bg-popover` / `text-popover-foreground`                                         | every floating surface                                          |
 | `bg-primary` / `text-primary-foreground`                                         | the solid action fill and every checked control                 |
 | `bg-primary-hover` / `bg-primary-pressed` / `text-primary-text`                  | its hover, its press, and the accent as ink (COL-27)            |
+| `focus-visible:bg-primary-focus focus-visible:bg-none`                           | its keyboard focus: no tint on a solid fill, no ring (FOC-13)   |
 | `text-link` / `hover:text-link-hover`                                            | a link inside text, always underlined                           |
 | `bg-unread`                                                                      | an unread dot or bar                                            |
 | `bg-nav-selected` / `text-nav-selected-foreground` / `-icon`                     | the selected row of navigation only                             |
@@ -121,8 +122,10 @@ AA-gated rather than eyeballed.
 ## Radius
 
 **A corner is a role, and the shape says what the thing is** (BRD-12, round 2 2026-11-19,
-`design.md` § Corners). Decide in order: a token or state (chip, badge, tag, count, reaction, filter
-chip and the filter row's + Filter / Clear, quick-filter toggle, switch) → pill (`rounded-chip`);
+`design.md` § Corners). Decide in order: a tag, badge or value chip in a form, panel or row (a Type,
+"Primary", a status or record chip) → `rounded-chip` (6px, amended 2026-12-15); a count or a
+standalone token (reaction, filter chip and the filter row's + Filter / Clear, quick-filter toggle,
+switch) → pill (`rounded-capsule`);
 the app frame or anything floating (the top bar, floating bars, controls over media) → `rounded-capsule
 capsule-scope`, its buttons circles; an action or input in the page → `rounded-control` (10px), or
 `rounded-segment` (8px) at the 24px compact tier (Button `xs`, `icon-xs`, inline cell editors); a row
@@ -132,7 +135,7 @@ band, edge to edge, hairline to hairline); inside anything → concentric, errin
 The roles: `rounded-control` (10px), `rounded-icon` (10px rounded square: icon-only buttons),
 `rounded-segment` (8px: a control nested in a control, 2px inset — tab triggers, Menubar items,
 buttons inside a field — and every 24px control), `rounded-capsule` (pill: the frame and what
-floats; a floating panel that wraps or holds a form is `rounded-card`), `rounded-chip` (pill),
+floats; a floating panel that wraps or holds a form is `rounded-card`), `rounded-chip` (6px: tags and values in forms, panels, rows),
 `rounded-inline` (6px: tokens in running text), `rounded-mark` (4px: highlights, the checkbox, chart
 swatches), `rounded-item` (10px: list rows, tooltips), `rounded-block` (12px: blocks in content,
 nested cards), `rounded-card` (16px), `rounded-bubble` (20px), `rounded-overlay` (24px),
@@ -182,22 +185,22 @@ at 14px — is real and is kept; its `sm` half-step resolves down onto the ramp.
 `body` and never on `html`: `rem` resolves against the root, so an `html` size would rescale every
 token and override the reader's browser preference.
 
-There are no role utilities but three (TYP-21): `text-page-title` (26/32), the size of a page's title
-(`PageHeader`'s) and of nothing else, and the Geist Serif steps `text-opening` (34/40, Home's
-opening) and `text-quote` (22/30, the thought for the day), which carry the serif themselves. For the rest, write the two or three stock utilities each one stood for:
+There is one role utility (TYP-21): `text-page-title` (26/32/600, its weight included), the size of a page's title
+(`PageHeader`'s and `RecordHeader`'s) and of nothing else. The serif's one step is `text-reading-title`, for Library
+documents only (TYP-22 as amended by R3); `text-opening`, `text-quote` and `text-hero` are retired. For the rest, write the two or three stock utilities each one stood for:
 
-| was               | write                                                                      |
-| ----------------- | -------------------------------------------------------------------------- |
-| `text-h1`         | `font-heading text-page-title font-semibold` (a page title — `PageHeader`) |
-| `text-h2`         | `font-heading text-base font-medium` (a section heading)                   |
-| `text-h3`         | `text-lg font-semibold`                                                    |
-| `text-h4`         | `text-base font-medium`                                                    |
-| `text-label`      | `text-sm font-medium`                                                      |
-| `text-label-sm`   | `text-xs font-medium`                                                      |
-| `text-code`       | `font-mono text-sm`                                                        |
-| `text-code-sm`    | `font-mono text-xs`                                                        |
-| `text-mono-label` | `text-xs font-medium` (a label is sans)                                    |
-| `text-display-*`  | `text-4xl` … `text-7xl`                                                    |
+| was               | write                                                        |
+| ----------------- | ------------------------------------------------------------ |
+| `text-h1`         | `font-heading text-page-title` (a page title — `PageHeader`) |
+| `text-h2`         | `font-heading text-base font-medium` (a section heading)     |
+| `text-h3`         | `text-lg font-semibold`                                      |
+| `text-h4`         | `text-base font-medium`                                      |
+| `text-label`      | `text-sm font-medium`                                        |
+| `text-label-sm`   | `text-xs font-medium`                                        |
+| `text-code`       | `font-mono text-sm`                                          |
+| `text-code-sm`    | `font-mono text-xs`                                          |
+| `text-mono-label` | `text-xs font-medium` (a label is sans)                      |
+| `text-display-*`  | `text-4xl` … `text-7xl`                                      |
 
 `font-semibold`, `font-bold` and `text-4xl`+ are ordinary utilities: TYP-4 and TYP-8 are decided as
 shadcn. `tracking-*` is NOT — TYP-6's "tracking is owned by roles" is gone, but TYP-15 puts tracking

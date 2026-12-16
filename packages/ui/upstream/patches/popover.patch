@@ -1,12 +1,21 @@
 # component: popover
-# decisions: BRD-1, DOC-1, DOC-2, OVL-13, LAY-17, API-36, BRD-12
+# decisions: BRD-1, DOC-1, DOC-2, OVL-13, LAY-17, API-36, BRD-12, MOT-16, OVL-29
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#     `PopoverContent`'s `collisionPadding` prop defaults to it.
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
+#     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
+#     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
 #   BRD-1 (amended for Regent F32, 2026-11-20): the edge is `border-popover-border` and the popup wears
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-36: `PopoverContent` takes `size` (`default` · `md` · `lg` · `fit`) and forwards `anchor` to the
-#     Positioner (an element or a virtual one, read in the window's coordinates); `PopoverBody`
+#     Positioner (an element or a virtual one, read in the window's coordinates), and the Positioner's
+#     `collisionAvoidance`, `collisionBoundary` and `collisionPadding` (a picker in a dialog keeps clear
+#     of the dialog's footer, A-104); `PopoverBody`
 #     scrolls long content; `PopoverAnchor` is an invisible 0×0 trigger; `PopoverDescription`
 #     keeps line breaks and inks a `strong` in the foreground.
 #   OVL-13: `PopoverContent` reads `useInternalThemeScope()` and attaches it to the Positioner
@@ -21,10 +30,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..befbdd3 100644
+index 3e7ac5f..0dfd34d 100644
 --- a/popover.tsx
 +++ b/popover.tsx
-@@ -1,29 +1,49 @@
+@@ -1,29 +1,59 @@
 -"use client"
 +"use client";
  
@@ -33,7 +42,7 @@ index 3e7ac5f..befbdd3 100644
 -import { cn } from "cn"
 +import * as React from "react";
 +import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
  function Popover({ ...props }: PopoverPrimitive.Root.Props) {
@@ -62,13 +71,23 @@ index 3e7ac5f..befbdd3 100644
    sideOffset = 4,
 +  size = "default",
 +  anchor,
++  collisionAvoidance,
++  collisionBoundary,
++  collisionPadding = FLOATING.collisionPadding,
    ...props
  }: PopoverPrimitive.Popup.Props &
    Pick<
      PopoverPrimitive.Positioner.Props,
 -    "align" | "alignOffset" | "side" | "sideOffset"
 -  >) {
-+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
++    | "align"
++    | "alignOffset"
++    | "side"
++    | "sideOffset"
++    | "anchor"
++    | "collisionAvoidance"
++    | "collisionBoundary"
++    | "collisionPadding"
 +  > & {
 +    /**
 +     * The popover's width: `default` 288px, `md` 320px, `lg` 384px (never wider than the window
@@ -82,12 +101,15 @@ index 3e7ac5f..befbdd3 100644
    return (
      <PopoverPrimitive.Portal>
        <PopoverPrimitive.Positioner
-@@ -31,19 +51,66 @@ function PopoverContent({
+@@ -31,19 +61,69 @@ function PopoverContent({
          alignOffset={alignOffset}
          side={side}
          sideOffset={sideOffset}
 -        className="isolate z-50"
 +        anchor={anchor}
++        collisionAvoidance={collisionAvoidance}
++        collisionBoundary={collisionBoundary}
++        collisionPadding={collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
          <PopoverPrimitive.Popup
@@ -96,7 +118,7 @@ index 3e7ac5f..befbdd3 100644
 -            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 -            className
 +            POPOVER_SIZES[size],
-+            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
++            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
            )}
            {...props}
@@ -153,7 +175,7 @@ index 3e7ac5f..befbdd3 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +120,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +133,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -162,7 +184,7 @@ index 3e7ac5f..befbdd3 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +130,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +143,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -171,7 +193,7 @@ index 3e7ac5f..befbdd3 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +140,23 @@ function PopoverDescription({
+@@ -73,17 +153,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"

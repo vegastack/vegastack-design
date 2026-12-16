@@ -66,7 +66,7 @@ function ChatRow({
       <Message align={sent ? "end" : "start"}>
         <MessageContent>
           <Bubble
-            variant={sent ? "default" : "muted"}
+            variant={sent ? "default" : "ghost"}
             align={sent ? "end" : "start"}
           >
             <BubbleContent>{text}</BubbleContent>
@@ -259,7 +259,7 @@ export function messageScrollerComposition(): ReactNode {
                     <Message align={i % 2 === 1 ? "end" : "start"}>
                       <MessageContent>
                         <Bubble
-                          variant={i % 2 === 1 ? "default" : "muted"}
+                          variant={i % 2 === 1 ? "default" : "ghost"}
                           align={i % 2 === 1 ? "end" : "start"}
                         >
                           <BubbleContent>
@@ -326,7 +326,7 @@ function TurnRow({
         <MessageContent>
           <MessageHeader>{sent ? "You" : "Assistant"}</MessageHeader>
           <Bubble
-            variant={sent ? "default" : "muted"}
+            variant={sent ? "default" : "ghost"}
             align={sent ? "end" : "start"}
           >
             <BubbleContent>{turn.text}</BubbleContent>
@@ -549,7 +549,7 @@ export function messageScrollerStreaming(): ReactNode {
                   <MessageScrollerItem messageId="typing">
                     <Message>
                       <MessageContent>
-                        <Bubble variant="muted">
+                        <Bubble variant="ghost">
                           <BubbleContent className="shimmer">
                             Assistant is typing…
                           </BubbleContent>
@@ -605,10 +605,10 @@ export function messageScrollerLastAnchor(): ReactNode {
                         <Bubble
                           variant={
                             i === anchorIndex
-                              ? "tinted"
+                              ? "outline"
                               : i % 2 === 1
                                 ? "default"
-                                : "muted"
+                                : "ghost"
                           }
                           align={i % 2 === 1 ? "end" : "start"}
                         >
@@ -628,7 +628,7 @@ export function messageScrollerLastAnchor(): ReactNode {
           </Frame>
         </MessageScrollerProvider>
         <Caption>
-          Opens at the anchored turn (tinted) rather than the top or bottom,
+          Opens at the anchored turn (outlined) rather than the top or bottom,
           with a peek of the previous message above it.
         </Caption>
       </div>
@@ -868,7 +868,7 @@ function VisibilityOutline({ ids }: { ids: string[] }) {
   const { currentAnchorId } = useMessageScrollerVisibility();
   const { scrollToMessage } = useMessageScroller();
   return (
-    <div className="flex w-28 shrink-0 flex-col gap-1 border-l border-border pl-3">
+    <div className="flex w-16 shrink-0 flex-col gap-1 border-l border-border pl-3 sm:w-28">
       {ids.map((id, i) => (
         <button
           key={id}
@@ -913,7 +913,7 @@ export function messageScrollerVisibility(): ReactNode {
                       <Message align={i % 2 === 1 ? "end" : "start"}>
                         <MessageContent>
                           <Bubble
-                            variant={i % 2 === 1 ? "default" : "muted"}
+                            variant={i % 2 === 1 ? "default" : "ghost"}
                             align={i % 2 === 1 ? "end" : "start"}
                           >
                             <BubbleContent>
@@ -1068,7 +1068,7 @@ export function messageScrollerVirtualized(): ReactNode {
                       >
                         <Message>
                           <MessageContent>
-                            <Bubble variant="muted">
+                            <Bubble variant="ghost">
                               <BubbleContent>{message.text}</BubbleContent>
                             </Bubble>
                           </MessageContent>

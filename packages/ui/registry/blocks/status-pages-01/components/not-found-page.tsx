@@ -1,4 +1,4 @@
-// @vegastack status-pages-01@0.160.0 sha256-ATCNiW5TxNeVa32+5W19UM2ov8M4fAYEB6KQWvRhCSg=
+// @vegastack status-pages-01@0.174.0 sha256-V8YjCfSOe3eypTiPv/bTHpSssEznyS8MndZyd12jLoE=
 
 import { SearchX } from "lucide-react";
 

@@ -35,15 +35,29 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { PhoneInput, type PhoneInputValue } from "@/components/ui/phone-input";
+import { SearchIcon } from "lucide-react";
 
 export function field(): ReactNode {
   return (
     <Wrapper className="items-stretch">
       <FieldSet className="mx-auto w-full max-w-sm">
         <FieldLegend>Profile</FieldLegend>
-        <FieldDescription>
-          This appears on invoices and emails.
-        </FieldDescription>
+        <FieldDescription>How you appear to your team.</FieldDescription>
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="field-name">Full name</FieldLabel>
@@ -80,14 +94,14 @@ export function fieldComposition(): ReactNode {
         <Field>
           <FieldLabel htmlFor="composition-email">Email</FieldLabel>
           <Input id="composition-email" placeholder="name@example.com" />
-          <FieldDescription>Field · FieldLabel · Input.</FieldDescription>
+          <FieldDescription>Receipts go to this address.</FieldDescription>
         </Field>
         <FieldSeparator />
         <Field>
           <FieldLabel htmlFor="composition-note">Note</FieldLabel>
           <Textarea id="composition-note" placeholder="Anything else?" />
           <FieldDescription>
-            FieldGroup · FieldSeparator · Field.
+            Shared with the person who reviews it.
           </FieldDescription>
         </Field>
       </FieldGroup>
@@ -709,6 +723,105 @@ export function fieldStates(): ReactNode {
           <FieldLabel htmlFor="state-disabled">Disabled</FieldLabel>
           <Input id="state-disabled" disabled defaultValue="Disabled" />
           <FieldDescription>The whole block dims.</FieldDescription>
+        </Field>
+      </FieldGroup>
+    </Wrapper>
+  );
+}
+
+const REST_CITIES = ["Mumbai", "Pune", "Bengaluru", "Delhi"] as const;
+
+/**
+ * All fields at rest, side by side: nothing focused or hovered, so every resting edge is the same
+ * `border` (FOC-17) — Input (placeholder and value), Textarea, Select, Combobox, InputGroup with an
+ * addon, the DatePicker trigger and PhoneInput.
+ */
+export function fieldAllAtRest(): ReactNode {
+  const [date, setDate] = React.useState<Date | undefined>(undefined);
+  const [phone, setPhone] = React.useState<PhoneInputValue>({
+    text: "",
+    country: "IN",
+  });
+  return (
+    <Wrapper className="block">
+      <FieldGroup className="mx-auto grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+        <Field>
+          <FieldLabel htmlFor="rest-name">Name</FieldLabel>
+          <Input id="rest-name" placeholder="Acme Corp" />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="rest-website">Website</FieldLabel>
+          <Input id="rest-website" defaultValue="acme.com" />
+        </Field>
+        <Field className="sm:col-span-2">
+          <FieldLabel htmlFor="rest-notes">Notes</FieldLabel>
+          <Textarea id="rest-notes" placeholder="What they buy, who decides" />
+        </Field>
+        <Field>
+          <FieldLabel>Type</FieldLabel>
+          <Select
+            items={[
+              { value: "customer", label: "Customer" },
+              { value: "partner", label: "Partner" },
+            ]}
+            defaultValue="customer"
+          >
+            <SelectTrigger aria-label="Type" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="customer">Customer</SelectItem>
+                <SelectItem value="partner">Partner</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field>
+          <FieldLabel>City</FieldLabel>
+          <Combobox items={REST_CITIES}>
+            <ComboboxInput placeholder="Pick a city" aria-label="City" />
+            <ComboboxContent>
+              <ComboboxEmpty>No cities found.</ComboboxEmpty>
+              <ComboboxList>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
+        <Field>
+          <FieldLabel>Search</FieldLabel>
+          <InputGroup>
+            <InputGroupInput
+              placeholder="Search companies"
+              aria-label="Search"
+            />
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field>
+          <FieldLabel>Renewal</FieldLabel>
+          <DatePicker
+            value={date}
+            onValueChange={setDate}
+            locale="en-US"
+            aria-label="Renewal"
+          />
+        </Field>
+        <Field className="sm:col-span-2">
+          <FieldLabel>Phone</FieldLabel>
+          <PhoneInput
+            value={phone}
+            onChange={setPhone}
+            defaultCountry="IN"
+            aria-label="Phone"
+          />
         </Field>
       </FieldGroup>
     </Wrapper>

@@ -1,4 +1,4 @@
-// @vegastack global-bar@0.160.0 sha256-YmbDti6RIvnuN200MDLKqRS6l6YSJUOd74Y3bTYyn3M=
+// @vegastack global-bar@0.174.0 sha256-9yxrchg0UiwK1hKvwc//M7N5Gi5RmGwJz9BBVzhv+Hw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -253,7 +253,7 @@ export function GlobalBarHelp({
           <span
             data-slot="global-bar-help-dot"
             aria-hidden="true"
-            className="absolute -end-0.5 -top-0.5 size-2 rounded-chip bg-info shadow-[0_0_0_2px_var(--shell-canvas)]"
+            className="absolute -end-0.5 -top-0.5 size-2 rounded-capsule bg-info shadow-[0_0_0_2px_var(--shell-canvas)]"
           />
         ) : null}
       </span>

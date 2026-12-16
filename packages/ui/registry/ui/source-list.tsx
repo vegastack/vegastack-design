@@ -1,4 +1,4 @@
-// @vegastack source-list@0.160.0 sha256-jH+TJ76jUKyurx/9O/yUY7dzMOfaaPQ8Z9XZRwKbJ1Y=
+// @vegastack source-list@0.174.0 sha256-kUrIi0ZXGtmyM5gyl64tY/6X3dZYwUH3dgADt+khYs8=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { ChatGroup } from "@/components/ui/chat-card";
+import { ChatGroup } from "@/components/ui/thread-block-rows";
 import type { MarkdownCitation } from "@/components/ui/markdown-view";
 
 /* ------------------------------------------------------------------------------------------------
@@ -209,14 +209,10 @@ export function SourceList({
           <span className="inline-flex min-w-0 items-center gap-2 align-middle">
             <span
               aria-hidden="true"
-              className="flex shrink-0 items-center -space-x-0.5"
+              className="flex shrink-0 items-center gap-0.5"
             >
               {sources.slice(0, 3).map((source, index) => (
-                <SiteIcon
-                  key={`${source.href}-${index}`}
-                  src={source.icon}
-                  className="bg-background ring-2 ring-background"
-                />
+                <SiteIcon key={`${source.href}-${index}`} src={source.icon} />
               ))}
             </span>
             <span className="min-w-0 truncate">

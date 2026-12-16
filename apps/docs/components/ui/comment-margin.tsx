@@ -1,10 +1,10 @@
-// @vegastack comment-margin@0.160.0 sha256-Po/PZyemOjHsFqVsMnLcr4r+Q8frEwiaR9Agfe1HCTM=
+// @vegastack comment-margin@0.174.0 sha256-rMeJJPoZzDBWuNs935dZ+mm4CkB3g617ffEpNiDQXzA=
 
 "use client";
 
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 /* ------------------------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ export function CommentMargin({
           ref={register(item.id)}
           data-slot="comment-margin-item"
           data-active={item.id === activeId ? "" : undefined}
-          className="absolute inset-x-0 transition-[top] duration-150 ease-out"
+          className="absolute inset-x-0 transition-[top] duration-quick ease-standard"
           style={{ top: tops.get(item.id) ?? item.top }}
         >
           {item.node}
@@ -302,13 +302,14 @@ export function CommentPopover({
           side={side}
           align={align}
           sideOffset={6}
+          collisionPadding={FLOATING.collisionPadding}
           className={cn("isolate z-50", themeScope)}
         >
           <PopoverPrimitive.Popup
             data-slot="comment-popover"
             aria-label={label}
             className={cn(
-              "z-50 w-80 max-w-[calc(100vw-1rem)] origin-(--transform-origin) outline-hidden duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+              "z-50 w-80 max-w-[calc(100vw-1rem)] origin-(--transform-origin) outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
               // `PopoverContent`'s surface: a thread's card in the margin is see-through on purpose.
               "rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
               // One border, one fill, one shadow: the surface is the popup's, not the card's too.

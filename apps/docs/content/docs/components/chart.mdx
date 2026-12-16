@@ -169,8 +169,10 @@ The palette itself is ours, and it is the one place this component departs from 
 greyscale ramp cannot carry multi-series data (MK, 2026-09-18). The names upstream uses —
 `var(--chart-1)` … `var(--chart-5)` — keep working exactly as upstream's own examples spell them.
 
-**A single-series chart is drawn in `var(--chart-single)`**, not in hue 1 of 8: `--chart-1` …
-`--chart-8` encode _which series is this_, a distinction that does not exist when there is only one.
+**A single-series chart of a named metric is drawn in that metric's hue** (R8: `metricTone(key)`
+from **chart-tones**, the same hue its tiles and other charts use); `var(--chart-single)` is for a
+measure with no identity. `--chart-1` … `--chart-8` encode _which metric is this_, stable across the
+app.
 
 ```tsx
 const multiSeries = {
@@ -352,7 +354,7 @@ Upstream's file plus `packages/ui/upstream/patches/chart.patch`. Every hunk:
   one permitted local deviation, and it moves the offset only — width and colour stay in `base.css`.
 - **API-43** — `ChartConfig` takes a typed `tone` (resolved by `ChartStyle` through
   `CHART_TONE_COLORS`); a tooltip row is a grid with a gap, the label truncating and the value
-  right-aligned in `tabular-nums`; `valueFormatter`; the tooltip caps at 20rem; legend items wrap and
+  right-aligned in Geist with `tabular-nums`, never monospace; `valueFormatter`; the tooltip caps at 20rem; legend items wrap and
   truncate.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header the three-copy model

@@ -1,6 +1,12 @@
 # component: slider
-# decisions: A11Y-16, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4
+# decisions: A11Y-16, COL-24, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-30
 # hunks:
+#   LAY-30 (operator 16-12-2026 (Round 3, via coordinator), "Patch it (Recommended)"): a `Slider` that states its own `dir` wraps its root
+#     in Base UI's `DirectionProvider`, because Base UI places an edge-aligned thumb (and maps arrow
+#     keys) from its context, not the DOM; a bare `dir="rtl"` drew the thumb 12px off its fill.
+#   COL-24 (polish #1193): the track fill is `bg-state-tile`, not `bg-muted` — translucent ink,
+#     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
+#     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
 #   FOC-1, FOC-6: the thumb's `ring-ring/50` colour and its three glow triggers (`hover:ring-3`,
 #     `focus-visible:ring-3`, `active:ring-3`) are removed, along with
 #     `focus-visible:outline-hidden`, which would have suppressed the global outline on a control
@@ -18,23 +24,28 @@
 #     and does not authorise naming a control. MK settled it on 2026-09-18 by adding A11Y-16 —
 #     every interactive control carries an accessible name — which is the row cited here. The hunk
 #     never changed; only its citation did.
+#   A11Y-16: the root's `aria-valuetext` travels the same way, through `getAriaValueText`, and is
+#     kept off the root: on the `role="group"` `<div>` it is not an allowed attribute (axe
+#     `aria-allowed-attr`, critical, found by the accessibility sweep on Audio Player's seek bar)
+#     and the readable value never reaches the input a screen reader announces.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/slider.tsx b/slider.tsx
-index f517abd..7eb9529 100644
+index f517abd..67cceab 100644
 --- a/slider.tsx
 +++ b/slider.tsx
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
 -import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 -import { cn } from "cn"
++import { DirectionProvider } from "@base-ui/react/direction-provider";
 +import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 +import { cn } from "@vegastack/design";
  
  function Slider({
    className,
-@@ -9,11 +9,20 @@ function Slider({
+@@ -9,13 +10,26 @@ function Slider({
    max = 100,
    ...props
  }: SliderPrimitive.Root.Props) {
@@ -44,7 +55,11 @@ index f517abd..7eb9529 100644
 +   * file forwards neither, so every slider it ships is a nameless `role="slider"`: axe reports
 +   * `label` (critical) and a screen reader announces "slider" with no subject. `getAriaLabel` is
 +   * the only prop Base UI forwards to that input, so the root's label travels through it.
++   * `aria-valuetext` is the same defect: on the root it lands on the `role="group"` `<div>`, where
++   * the attribute is not allowed (axe `aria-allowed-attr`, critical) and the readable value is
++   * lost, so it travels to each thumb's input through `getAriaValueText`.
 +   */
++  const { "aria-valuetext": valueText, ...rootProps } = props;
 +  const thumbLabel = props["aria-label"];
 +
    const _values = Array.isArray(value)
@@ -54,20 +69,51 @@ index f517abd..7eb9529 100644
 -      : [min, max]
 +      : [min, max];
  
-   return (
+-  return (
++  const slider = (
      <SliderPrimitive.Root
-@@ -40,12 +49,13 @@ function Slider({
+       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+       data-slot="slider"
+@@ -24,12 +38,12 @@ function Slider({
+       min={min}
+       max={max}
+       thumbAlignment="edge"
+-      {...props}
++      {...rootProps}
+     >
+       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
+         <SliderPrimitive.Track
+           data-slot="slider-track"
+-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
++          className="relative grow overflow-hidden rounded-full bg-state-tile select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
+         >
+           <SliderPrimitive.Indicator
+             data-slot="slider-range"
+@@ -40,12 +54,26 @@ function Slider({
            <SliderPrimitive.Thumb
              data-slot="slider-thumb"
              key={index}
 -            className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
 +            getAriaLabel={thumbLabel ? () => thumbLabel : undefined}
++            getAriaValueText={valueText ? () => valueText : undefined}
 +            className="relative block size-3 shrink-0 rounded-full border border-ring bg-white transition-[color,box-shadow] select-none after:absolute after:-inset-2 disabled:opacity-50"
            />
          ))}
        </SliderPrimitive.Control>
      </SliderPrimitive.Root>
 -  )
++  );
++
++  /*
++   * LAY-30 — Base UI positions an edge-aligned thumb from the direction in its own context, not the
++   * DOM's: a `dir="rtl"` slider with no `DirectionProvider` above it laid its thumb out as LTR
++   * (`translate: -50%` from the inline start), one thumb-width (12px) off its fill, and its arrow
++   * keys ran backwards. A slider that states its own `dir` tells Base UI too.
++   */
++  return props.dir === "rtl" || props.dir === "ltr" ? (
++    <DirectionProvider direction={props.dir}>{slider}</DirectionProvider>
++  ) : (
++    slider
 +  );
  }
  

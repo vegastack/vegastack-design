@@ -1,4 +1,4 @@
-// @vegastack chat-plan-card@0.160.0 sha256-S8uICjcLpZlNEfMIIQYM6nNkvDTrHjFvuycEWXvFA3o=
+// @vegastack chat-plan-card@0.174.0 sha256-FGJ3bgukibhcvs8wr9e4n2+9RXLkbyfV6Bdp3YCB6xQ=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatCard } from "@/components/ui/chat-card";
+import { ThreadBlock } from "@/components/ui/thread-block";
 import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
 import {
   Collapsible,
@@ -384,13 +384,13 @@ function PlanCardBody({
           onShow={() => setShown((open) => !open)}
         />
         {shown ? (
-          <ChatCard
+          <ThreadBlock
             className={SETTLE}
             title={data.title}
             meta={`Plan · v${data.version}`}
           >
             <PlanBody data={data} showChanges={false} />
-          </ChatCard>
+          </ThreadBlock>
         ) : null}
       </div>
     );
@@ -428,7 +428,7 @@ function PlanCardBody({
       className={cn("min-w-0", className)}
       {...props}
     >
-      <ChatCard
+      <ThreadBlock
         title={data.title}
         meta={
           readOnly
@@ -457,6 +457,7 @@ function PlanCardBody({
             </Button>
           ) : undefined
         }
+        actionsAlign="start"
         actions={
           readOnly ? undefined : noting ? (
             <div
@@ -577,7 +578,7 @@ function PlanCardBody({
         }
       >
         <PlanBody data={data} showChanges={changes} />
-      </ChatCard>
+      </ThreadBlock>
     </div>
   );
 }

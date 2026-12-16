@@ -2,13 +2,17 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { DOCKED_BAR_FRAME, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-list` (dogfoods the registry) → auto-scanned.
 import {
+  Building2,
+  ChevronRight,
   FileText,
+  Flag,
   Folder,
   FolderInput,
   Lamp,
+  ListChecks,
   Search,
   Trash2,
   TriangleAlert,
@@ -46,6 +50,7 @@ import {
 import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
+import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -73,13 +78,11 @@ interface Person {
   amount: number;
 }
 
-const STATUS: Record<
-  Status,
-  { label: string; color: "success" | "info" | "destructive" }
-> = {
-  active: { label: "Active", color: "success" },
-  invited: { label: "Invited", color: "info" },
-  suspended: { label: "Suspended", color: "destructive" },
+// One hue per status (R17): the glyph carries it, the name stays in ink.
+const STATUS: Record<Status, Pick<StatusOption, "group" | "hue" | "label">> = {
+  active: { group: "active", hue: "green", label: "Active" },
+  invited: { group: "new", hue: "blue", label: "Invited" },
+  suspended: { group: "inactive", hue: "red", label: "Suspended" },
 };
 
 const people: Person[] = [
@@ -141,7 +144,7 @@ const columns: DataListColumn<Person>[] = [
   {
     key: "status",
     header: "Status",
-    render: (p) => <Badge variant="secondary">{STATUS[p.status].label}</Badge>,
+    render: (p) => <StatusChip status={STATUS[p.status]} />,
   },
   {
     key: "amount",
@@ -258,6 +261,98 @@ const subtasks: Subtask[] = [
  * (RS-04): squeezed, the line stays ONE line and ends in an ellipsis — it never wraps over the
  * title.
  */
+interface FieldKind {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  builtIn: number;
+  custom: number;
+  lists: number;
+}
+
+const fieldKinds: FieldKind[] = [
+  {
+    id: "companies",
+    label: "Companies",
+    description: "Businesses you work with",
+    icon: Building2,
+    builtIn: 4,
+    custom: 0,
+    lists: 2,
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    description: "Every task, workspace-wide, across every space and project",
+    icon: ListChecks,
+    builtIn: 10,
+    custom: 3,
+    lists: 5,
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    description: "Jobs with an end",
+    icon: Flag,
+    builtIn: 9,
+    custom: 0,
+    lists: 1,
+  },
+];
+
+/** A settings list on a phone: the kind's icon, its name and line, its counts folded in, a chevron. */
+export function dataListLeading(): ReactNode {
+  const columns: DataListColumn<FieldKind>[] = [
+    {
+      key: "kind",
+      header: "Kind",
+      mobile: "visible",
+      leading: (k) => <k.icon aria-hidden />,
+      render: (k) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium">{k.label}</span>
+          <DataListSecondary className="text-xs text-muted-foreground">
+            {k.description}
+          </DataListSecondary>
+        </span>
+      ),
+    },
+    {
+      key: "fields",
+      header: "Fields",
+      minWidth: 160,
+      mergedRender: (k) => `${k.builtIn} built-in · ${k.custom} custom`,
+      render: (k) => `${k.builtIn} built-in · ${k.custom} custom`,
+    },
+    { key: "lists", header: "Lists", minWidth: 72, mobile: "hidden" },
+    {
+      key: "open",
+      header: <span className="sr-only">Open</span>,
+      align: "end",
+      minWidth: 32,
+      mobile: "visible",
+      render: () => (
+        <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+      ),
+      mergedRender: () => null,
+    },
+  ];
+  return (
+    <Wrapper className="justify-stretch">
+      <div className="w-full max-w-90">
+        <DataList
+          aria-label="Kinds"
+          columns={columns}
+          data={fieldKinds}
+          getRowId={(k) => k.id}
+          getRowHref={(k) => `#${k.id}`}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 export function dataListMetaLine(): ReactNode {
   const metaColumns: DataListColumn<Subtask>[] = [
     {
@@ -338,9 +433,7 @@ export function dataListMonoFirst(): ReactNode {
     {
       key: "status",
       header: "Status",
-      render: (i) => (
-        <Badge variant="secondary">{STATUS[i.status].label}</Badge>
-      ),
+      render: (i) => <StatusChip status={STATUS[i.status]} />,
     },
     {
       key: "amount",
@@ -527,8 +620,10 @@ export function dataListRowActions(): ReactNode {
               {
                 label: "Remove",
                 destructive: true,
-                disabled: p.status === "active",
-                disabledReason: "Active members can't be removed",
+                // The signed-in member (Cole) can't remove themself; every other row's Remove is
+                // live, so the menu the docs open shows the one destructive treatment.
+                disabled: p.id === "3",
+                disabledReason: "You can't remove yourself",
                 onSelect: () => {},
               },
             ],
@@ -721,9 +816,9 @@ export function dataListCustomEmpty(): ReactNode {
         data={[]}
         getRowId={(p) => p.id}
         emptyState={
-          <Empty className="border bg-card">
+          <Empty>
             <EmptyHeader>
-              <EmptyMedia>
+              <EmptyMedia variant="icon">
                 <Search />
               </EmptyMedia>
               <EmptyTitle>No people match your filters</EmptyTitle>
@@ -838,8 +933,9 @@ const COLUMNS: DataListColumn<Family>[] = [
     minWidth: 200,
     thumbnail: (f) => f.image,
     render: (f) => (
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate">{f.name}</span>
+      // The name keeps its width; on a narrow row the pill wraps under it rather than squeezing it.
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="max-w-full truncate">{f.name}</span>
         <MissingPill n={f.missing} />
       </span>
     ),
@@ -1603,7 +1699,7 @@ export function dataListSelectionBar(): ReactNode {
     new Set(["notes", "budget"]),
   );
   return (
-    <Wrapper className="block">
+    <Wrapper className={`block ${DOCKED_BAR_FRAME}`}>
       <DataList<LibraryRow>
         {...libraryCommon}
         data={rows}

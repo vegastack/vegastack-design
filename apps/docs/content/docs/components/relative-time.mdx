@@ -57,6 +57,7 @@ add the absolute time in a hover tooltip ("Sep 25, 2026 · 2:30 PM IST").
 
 | Surface                                  | Use                                                         | Reads                                               |
 | ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| Lists, cards, headers (when it happened) | `<RelativeTime>` (the ladder) / `formatRelativeLadder`      | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
 | Table columns (updated, last activity)   | `formatRelative` / `<RelativeTime format="minimal">`        | now · 2m · 3h · 5d                                  |
 | Table columns (created, due, start date) | `formatDate` / `<DateTime>`                                 | Today · Mon · Sep 25                                |
 | Detail pages, audit rows                 | `formatDateTime` / `<DateTime variant="datetime">`          | Sep 25 · 2:30 PM                                    |
@@ -162,6 +163,22 @@ groups are dropped). Each group has a stable `key` and a `label`.
   file="components/preview/relative-time.tsx"
 />
 
+For a thread list, `groupByDayAndMonth` (from `@/lib/date-time-months`, kept apart so pages that
+only group by day don't load it) gives Today, Yesterday, Earlier this week and Earlier this month,
+then one group per month, newest first. A month in this year reads its name
+("November"); an older one adds the year ("December 2025"). Their keys are `today`, `yesterday`,
+`this-week`, `this-month` and `month:YYYY-MM`.
+
+```ts
+groupByDayAndMonth(threads, (t) => t.updatedAt, { timeZone });
+// [{ key: "today", label: "Today", items }, …, { key: "month:2026-10", label: "October", items }]
+```
+
+<ComponentPreview
+  name="dateTimeGroupsMonths"
+  file="components/preview/relative-time.tsx"
+/>
+
 ### Components
 
 `<RelativeTime>`, `<DateTime>` and `<DueLabel>` follow the shared live clock; explicit
@@ -255,28 +272,39 @@ platform-native `Intl` APIs — no `date-fns` or other date dependency.
 
 ### RelativeTime formats
 
-Past and future instants, in the house compact form: `now` under a minute, then `19m ago`,
-`3h ago`, `2d ago`, `3w ago`, `5mo ago`, `1y ago`; future dates read `in 2d`. No unit carries a
-period — the old Intl short style (`19 min. ago`) is gone.
-
-#### Format variants
-
-`format` picks the form of the `ago` label: `suffix` (the default, `19m ago`), `minimal` for dense
-tables and chips (`19m`), and `long` for sentences (`19 minutes ago`).
-
-<ComponentPreview
-  name="relativeTimeFormatVariants"
-  file="components/preview/relative-time.tsx"
-/>
+By default `RelativeTime` reads the one ladder (API-50), the same on every list, card and header:
+`now` under a minute, `5m` under an hour, `3h` earlier today, `Yesterday`, a weekday (`Mon`) within
+the last six days, `15 Dec` this year and `15 Dec 2025` before it — the day and month in the
+workspace's order from `TimeZoneProvider`. Ahead of now it reads `in 5m`, `in 3h`, `Tomorrow`, a
+weekday, then the date. The hover always holds the full date and time. `formatRelativeLadder` is the
+same ladder as a string.
 
 <ComponentPreview
   name="relativeTimeExamples"
   file="components/preview/relative-time.tsx"
 />
 
+#### The ago form
+
+`mode="ago"` is the duration form for a sentence ("Edited 3h ago"): `now` under a minute, then
+`19m ago`, `3h ago`, `2d ago`, `3w ago`, `5mo ago`, `1y ago`; future dates read `in 2d`. No unit
+carries a period.
+
+#### Format variants
+
+`format` picks the form of the `ago` label (and selects `mode="ago"` on its own): `suffix`
+(`19m ago`), `minimal` for dense tables and chips (`19m`), and `long` for sentences
+(`19 minutes ago`).
+
+<ComponentPreview
+  name="relativeTimeFormatVariants"
+  file="components/preview/relative-time.tsx"
+/>
+
 ### Modes
 
-`mode="ago"` (default) is duration-relative — `"2h ago"`, `"in 3d"`.
+`mode="auto"` (default) is the ladder above. `mode="ago"` is duration-relative — `"2h ago"`,
+`"in 3d"`.
 `mode="day"` is calendar-relative — `"today"`, `"yesterday"`, `"tomorrow"`, and an
 absolute date (`"March 15"`, `"March 15, 2025"`) once a date is further out.
 

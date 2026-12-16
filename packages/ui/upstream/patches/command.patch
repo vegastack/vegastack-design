@@ -1,6 +1,14 @@
 # component: command
-# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26
+# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28
 # hunks:
+#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
+#     `scroll-fade-y`, so no call site adds it.
+#     `[--scroll-fade-b-inset:var(--command-actions-height)]` stops the bottom fade above a sticky
+#     `CommandActions` footer (OVL-20), so the actions stay solid.
+#   OVL-24 (Regent operator 2026-12-15, polish L16): `CommandShortcutsGroup` lists the app's
+#     registered shortcuts (`useShortcutList`) as one searchable group, each row its label and
+#     `ShortcutKeys` chips, so ⌘K shows every shortcut that can fire now; imports `ShortcutKeys`,
+#     `useShortcutList` and `RegisteredShortcut`.
 #   LAY-26: `CommandInput` takes `shape="pill"` (the global bar's box shape, for the palette opened over
 #     it) and `CommandDialog` passes a `style` to its surface, where `CommandSearch` writes the box's place.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -31,6 +39,11 @@
 #     relationship — and `CommandEmpty` puts `role="status"` on the message itself (A11Y-3) so the
 #     empty state is still announced. Upstream's public composition is untouched: `<CommandEmpty>`
 #     still goes inside `<CommandList>`.
+#   A11Y-7: the same rule for the parts cmdk renders inside the list. `CommandSeparator` is made
+#     `role="none"` on the node (a listbox owns options and groups only: axe
+#     `aria-required-children`, critical), and the list's `aria-label` leaves with its role and
+#     comes back with it (a role-less `<div>` cannot be named: `aria-prohibited-attr`). Both found
+#     by the accessibility sweep, on the Command examples and People Picker's loading list.
 #   LAY-10: `CommandDialog` restores `DialogContent`'s centered transform, caps its block size
 #     against `100dvh`, and uses a shrinkable command row above an optional footer. The prior
 #     `top-1/3` override put the selected result below 480px-tall viewports even though the list
@@ -45,6 +58,7 @@
 #     `aria-hidden` text, written AFTER spreading props, so the part corrects the node in a layout
 #     effect (as `CommandList` does): `role="status"`, no `aria-value*`/`aria-label`, and the text
 #     exposed — a polite status whose text is spoken (A11Y-3). Default text "Searching…" (VOI-1; the palette is always a search).
+#     The footer wraps between hints, never inside one, so a narrow palette keeps each hint on a line.
 #     Given a `progress` value the slot stays cmdk's labelled `progressbar`, so the value is
 #     still exposed; switching mode remounts the node.
 #   API-19: `CommandItem` provides `ItemDescriptionContext` (from `item`) and points
@@ -78,7 +92,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..616ce98 100644
+index 5cb64c9..c865bde 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -94,7 +108,7 @@ index 5cb64c9..616ce98 100644
  
  import {
    Dialog,
-@@ -10,42 +10,271 @@ import {
+@@ -10,42 +10,276 @@ import {
    DialogDescription,
    DialogHeader,
    DialogTitle,
@@ -103,13 +117,18 @@ index 5cb64c9..616ce98 100644
 +import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
 +import { SearchIcon, CheckIcon } from "lucide-react";
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
-+import { usePlatform } from "@/components/ui/use-platform";
-+
  import {
 -  InputGroup,
 -  InputGroupAddon,
 -} from "@/components/ui/input-group"
 -import { SearchIcon, CheckIcon } from "lucide-react"
++  ShortcutKeys,
++  useShortcutList,
++  type RegisteredShortcut,
++} from "@/components/ui/shortcuts";
++import { usePlatform } from "@/components/ui/use-platform";
++
++import {
 +  ItemDescriptionContext,
 +  useItemDescriptionId,
 +} from "@/components/ui/item";
@@ -388,7 +407,7 @@ index 5cb64c9..616ce98 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,29 +284,53 @@ function CommandDialog({
+@@ -55,29 +289,53 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -451,7 +470,7 @@ index 5cb64c9..616ce98 100644
            )}
            {...props}
          />
-@@ -86,36 +339,281 @@ function CommandInput({
+@@ -86,36 +344,293 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -511,15 +530,27 @@ index 5cb64c9..616ce98 100644
 +  // this.
 +  // OVL-20: a `CommandActions` footer keeps its options while the search matches nothing, so the
 +  // list stays a listbox for as long as it holds ANY option, not only a filtered result.
++  // The list's `aria-label` goes with the role (a `<div>` with no role cannot be named: axe
++  // `aria-prohibited-attr`, serious) and is parked on `data-label` until the role comes back.
 +  React.useLayoutEffect(() => {
 +    const node = listRef.current;
 +    if (!node) return;
 +    if (
 +      count === 0 &&
 +      !node.querySelector("[data-slot=command-actions] [cmdk-item]")
-+    )
++    ) {
 +      node.removeAttribute("role");
-+    else node.setAttribute("role", "listbox");
++      const label = node.getAttribute("aria-label");
++      if (label !== null) {
++        node.setAttribute("data-label", label);
++        node.removeAttribute("aria-label");
++      }
++    } else {
++      node.setAttribute("role", "listbox");
++      const parked = node.getAttribute("data-label");
++      if (parked !== null && !node.hasAttribute("aria-label"))
++        node.setAttribute("aria-label", parked);
++    }
 +  });
 +
    return (
@@ -530,7 +561,7 @@ index 5cb64c9..616ce98 100644
        className={cn(
 -        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
 -        className
-+        "relative no-scrollbar max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
++        "relative no-scrollbar scroll-fade-y [--scroll-fade-b-inset:var(--command-actions-height)] max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
 +        className,
        )}
        {...props}
@@ -660,7 +691,7 @@ index 5cb64c9..616ce98 100644
 +    <div
 +      data-slot="command-footer"
 +      className={cn(
-+        "-mx-1 -mb-1 mt-1 flex items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground",
++        "-mx-1 -mb-1 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground *:whitespace-nowrap",
 +        className,
 +      )}
 +      {...props}
@@ -740,7 +771,7 @@ index 5cb64c9..616ce98 100644
  }
  
  function CommandGroup({
-@@ -126,12 +624,12 @@ function CommandGroup({
+@@ -126,45 +641,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -756,7 +787,26 @@ index 5cb64c9..616ce98 100644
  }
  
  function CommandSeparator({
-@@ -144,27 +642,49 @@ function CommandSeparator({
+   className,
++  ref,
+   ...props
+ }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
++  const nodeRef = React.useRef<HTMLDivElement | null>(null);
++  const setRef = React.useMemo(
++    () => mergeRefs<HTMLDivElement>(nodeRef, ref),
++    [ref],
++  );
++  // A11Y-7 (a role only where the context licenses it): a listbox owns options and groups only, so
++  // a `separator` inside the list is a critical axe `aria-required-children` violation. cmdk writes
++  // `role="separator"` after spreading props, so the line is made presentational on the node, every
++  // render, as `CommandList` does with its own role.
++  React.useLayoutEffect(() => {
++    nodeRef.current?.setAttribute("role", "none");
++  });
+   return (
+     <CommandPrimitive.Separator
+       data-slot="command-separator"
++      ref={setRef}
        className={cn("-mx-1 h-px bg-border", className)}
        {...props}
      />
@@ -812,7 +862,7 @@ index 5cb64c9..616ce98 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +696,26 @@ function CommandShortcut({
+@@ -176,21 +727,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",
@@ -825,6 +875,49 @@ index 5cb64c9..616ce98 100644
 +  );
  }
  
++/**
++ * OVL-24: the app's registered keyboard shortcuts (`useShortcutList`, from a `ShortcutProvider`)
++ * as one searchable group, each row its label and its keys as `Kbd` chips — so ⌘K lists every
++ * shortcut a person can press. Only the bindings that can fire now are listed; renders nothing when
++ * there are none. `onSelect` runs when a row is chosen (to close the palette, or to run the action).
++ *
++ * @example
++ * <CommandList>
++ *   <CommandGroup heading="Pages">…</CommandGroup>
++ *   <CommandShortcutsGroup onSelect={() => setOpen(false)} />
++ * </CommandList>
++ */
++function CommandShortcutsGroup({
++  heading = "Shortcuts",
++  onSelect,
++  ...props
++}: Omit<React.ComponentProps<typeof CommandPrimitive.Group>, "onSelect"> & {
++  /** Runs with the chosen shortcut. @default undefined */
++  onSelect?: (shortcut: RegisteredShortcut) => void;
++}) {
++  const shortcuts = useShortcutList().filter((shortcut) => shortcut.active);
++  if (shortcuts.length === 0) return null;
++  return (
++    <CommandGroup heading={heading} {...props}>
++      {shortcuts.map((shortcut) => (
++        <CommandItem
++          key={shortcut.id}
++          value={`shortcut ${shortcut.group} ${shortcut.label}`}
++          keywords={[shortcut.group, ...shortcut.keys]}
++          onSelect={() => onSelect?.(shortcut)}
++        >
++          <span className="min-w-0 flex-1 truncate">{shortcut.label}</span>
++          <ShortcutKeys
++            data-slot="command-shortcut"
++            keys={shortcut.keys}
++            className="ms-auto"
++          />
++        </CommandItem>
++      ))}
++    </CommandGroup>
++  );
++}
++
 +export type { CommandHint };
  export {
    Command,
@@ -839,6 +932,7 @@ index 5cb64c9..616ce98 100644
    CommandGroup,
    CommandItem,
    CommandShortcut,
++  CommandShortcutsGroup,
    CommandSeparator,
 -}
 +};

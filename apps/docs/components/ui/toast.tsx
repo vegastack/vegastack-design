@@ -1,11 +1,11 @@
-// @vegastack toast@0.162.0 sha256-ADB98FPv5u2hGKXv3VgWO7ik4Lch7EKuyg3ZCJllFM8=
+// @vegastack toast@0.174.0 sha256-ssndhpxC2fMTL88T38qRO5Wa1Lh35uuqfxwlL9oyzTs=
 
 "use client";
 
 import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Button } from "@/components/ui/button";
@@ -109,7 +109,7 @@ const toastViewportVariants = cva(
 const TOAST_STACK = [
   "absolute end-0 z-[calc(1000-var(--toast-index))] will-change-transform",
   "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-offset-y)+var(--toast-index)*var(--gap)))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
+  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--duration-layout)_var(--motion-ease-enter),opacity_var(--duration-layout)_var(--motion-ease-enter),height_var(--duration-quick)_var(--motion-ease-standard)] data-ending-style:duration-quick-exit data-ending-style:ease-exit",
   "after:absolute after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
   "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
   "data-limited:opacity-0 data-starting-style:[transform:translateY(calc(var(--toast-dir,-1)*-150%))]",
@@ -136,7 +136,8 @@ const toastVariants = cva(
         bottom: [...TOAST_STACK, "bottom-0 origin-bottom after:top-full"].join(
           " ",
         ),
-        none: "",
+        // The anchored root is the arrow's containing block, so its offsets count from the edge.
+        none: "relative",
       },
     },
     defaultVariants: { anchor: "bottom" },
@@ -230,6 +231,7 @@ function ToastPositioner({
     <ToastAnchoredContext.Provider value={true}>
       <ToastPrimitive.Positioner
         data-slot="toast-positioner"
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("z-60", className)}
         {...props}
       />
@@ -237,12 +239,23 @@ function ToastPositioner({
   );
 }
 
-/** OVL-15: the anchored toast's pointer, inheriting the surface it grows from. */
+/**
+ * OVL-15: the anchored toast's pointer, drawn as part of the surface it grows from. Base UI's part
+ * only positions; the shape is ours, Base UI's documented one: a 10×6 window clipping a square
+ * turned 45° in the toast's own fill and hairline, so the edge continues around the tip. The
+ * window's last 1px row lies over the toast's 1px edge, which the fill covers, leaving a 5px tip
+ * past the outer edge. It is drawn for the `bottom` side and rotated per `data-side`; `popover`
+ * is the raised fill, since `surface-popup` on the root has already set it.
+ */
 function ToastArrow({ className, ...props }: ToastPrimitive.Arrow.Props) {
   return (
     <ToastPrimitive.Arrow
       data-slot="toast-arrow"
-      className={cn("text-current", className)}
+      className={cn(
+        "pointer-events-none block h-1.5 w-2.5 overflow-clip data-[side=bottom]:-top-1.5 data-[side=left]:-right-2 data-[side=left]:rotate-90 data-[side=right]:-left-2 data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180",
+        "before:absolute before:bottom-0 before:left-1/2 before:size-[calc(6px*sqrt(2))] before:-translate-x-1/2 before:translate-y-1/2 before:rotate-45 before:border before:border-popover-border before:bg-popover before:content-['']",
+        className,
+      )}
       {...props}
     />
   );
@@ -289,7 +302,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+        "flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-state ease-enter data-behind:opacity-0 data-expanded:opacity-100",
         className,
       )}
       {...props}

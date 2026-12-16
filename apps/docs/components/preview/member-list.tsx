@@ -43,6 +43,13 @@ const MEMBERS: MemberListMember[] = [
   },
   { id: "u2", person: { name: "Sanjay Desai", hue: "green" }, role: "edit" },
   { id: "u3", person: { name: "Priya Shah", hue: "orange" }, role: "view" },
+  {
+    id: "p1",
+    person: { name: "Tower B", kind: "project", hue: "orange" },
+    description: "12 members",
+    role: "view",
+    roleReadOnly: true,
+  },
 ];
 
 const DIRECTORY: PeoplePickerOption[] = [
@@ -136,11 +143,28 @@ export function memberListReadOnly(): ReactNode {
   );
 }
 
+const INVITEES = [
+  "Aarav Mehta",
+  "Bhavna Iyer",
+  "Chetan Rao",
+  "Divya Pillai",
+  "Esha Kapoor",
+  "Farhan Qureshi",
+  "Gauri Nair",
+  "Harsh Vora",
+  "Ishita Sen",
+  "Jai Malhotra",
+  "Kriti Bose",
+  "Lakshmi Menon",
+  "Manav Joshi",
+  "Neha Gupta",
+];
+
 /** More than eight rows scroll inside the list; `menuItems` adds to a row's ⋯ menu. */
 export function memberListScrolling(): ReactNode {
   const many: MemberListMember[] = Array.from({ length: 14 }, (_, i) => ({
     id: `p${i}`,
-    person: { name: `Invitee ${i + 1}` },
+    person: { name: INVITEES[i % INVITEES.length]! },
     description: i % 3 === 0 ? "Invited" : undefined,
     role: "view",
   }));
@@ -156,6 +180,45 @@ export function memberListScrolling(): ReactNode {
             <DropdownMenuItem>Resend invite</DropdownMenuItem>
           ) : null
         }
+      />
+    </Wrapper>
+  );
+}
+
+/**
+ * A space's members, standalone: an agent held to two roles (`roles` per row), a "Lead" tag, and
+ * Leave space on your own row (`onLeave`) for a viewer who doesn't manage it.
+ */
+export function memberListLeave(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <MemberList
+        className="w-full max-w-md"
+        canManage={false}
+        roles={ROLES}
+        onLeave={() => {}}
+        labels={{ leave: "Leave space" }}
+        members={[
+          {
+            id: "u2",
+            person: { name: "Sanjay Desai", hue: "green" },
+            role: "full",
+            tag: "Lead",
+          },
+          {
+            id: "a1",
+            person: { id: "a1", name: "Scout", kind: "agent" },
+            description: "Agent",
+            role: "edit",
+            roles: ROLES.slice(1),
+          },
+          {
+            id: "u1",
+            person: { name: "Manoj Kumar", hue: "blue" },
+            role: "view",
+            you: true,
+          },
+        ]}
       />
     </Wrapper>
   );

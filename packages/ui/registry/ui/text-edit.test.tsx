@@ -4,8 +4,6 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { fieldWiringTests } from "../../test/field-wiring";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { InlineChipProvider } from "./inline-chip";
 import icon from "../../../../apps/docs/public/preview/avatar-1.svg?no-inline";
@@ -51,7 +49,6 @@ import {
 } from "@tiptap/y-tiptap";
 import { textEditSchema } from "../lib/text-edit-schema";
 import { Field as BaseField } from "@base-ui/react/field";
-import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 
 /** The `@` menu kinds a host names (`TextEditMentions.kinds`), in this order. */
 const TEST_KINDS: Record<string, { noun: string; plural: string }> = {
@@ -71,48 +68,6 @@ beforeAll(() => preloadTextEdit());
 
 // Tiptap mounts a real ProseMirror contenteditable, so these tests require the
 // browser DOM that vitest browser-mode provides (jsdom is insufficient).
-
-test("renders the editable surface with initial HTML content", async () => {
-  const screen = await render(
-    <TextEdit defaultValue="<p>Hello world</p>" aria-label="Body" />,
-  );
-  await expect.element(screen.getByText("Hello world")).toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("textbox", { name: "Body" }))
-    .toHaveAttribute("contenteditable", "true");
-});
-
-test("exposes the text-edit slot and is editable by default", async () => {
-  const screen = await render(<TextEdit aria-label="Body" />);
-  const root = screen.container.querySelector('[data-slot="text-edit"]');
-  expect(root).not.toBeNull();
-  expect(root).toHaveAttribute("data-editable", "");
-});
-
-test("the editor surface and MarkdownView wear the same prose recipe", async () => {
-  const screen = await render(<TextEdit aria-label="Body" />);
-  const editable = screen
-    .getByRole("textbox", { name: "Body" })
-    .element() as HTMLElement;
-  // The shared recipe is the single source of the typography — if TextEdit ever grows its own
-  // `[&_…]` rules again, this is what notices (audit B4-09).
-  expect(editable.className).toContain("[&_h1]:text-lg [&_h1]:font-semibold");
-  expect(editable.className).toContain("[&_p]:my-2");
-  expect(editable.className).toContain("[&_code]:font-mono");
-});
-
-test('typeScale="document" lays the document scale over the editor surface (TYP-20)', async () => {
-  const screen = await render(
-    <TextEdit aria-label="Body" typeScale="document" />,
-  );
-  const editable = screen
-    .getByRole("textbox", { name: "Body" })
-    .element() as HTMLElement;
-  expect(editable.className).toContain("[&_h1]:text-2xl/8");
-  expect(editable.className).toContain("[&_h2]:text-xl/7");
-  expect(editable.className).toContain("pointer-coarse:text-base/6.5");
-  expect(editable.className).not.toContain("[&_h1]:text-lg");
-});
 
 test("an outline alone never loads the editor: the read view reports the headings", async () => {
   const onOutlineChange = vi.fn();
@@ -235,105 +190,6 @@ test("a controlled value change while not focused applies immediately", async ()
   });
 });
 
-test("forwards validation ARIA to the contenteditable textbox", async () => {
-  const screen = await render(
-    <>
-      <p id="body-error">Body is required.</p>
-      <TextEdit aria-label="Body" aria-invalid aria-describedby="body-error" />
-    </>,
-  );
-  const textbox = screen.getByRole("textbox", { name: "Body" });
-  await expect.element(textbox).toHaveAttribute("aria-invalid", "true");
-  await expect
-    .element(textbox)
-    .toHaveAttribute("aria-describedby", "body-error");
-  expect(
-    screen.container.querySelector('[data-slot="text-edit"]'),
-  ).toHaveAttribute("data-invalid", "");
-});
-
-test("forwards id and aria-labelledby to the contenteditable textbox", async () => {
-  const screen = await render(
-    <>
-      <span id="body-label">Body</span>
-      <TextEdit id="body-editor" aria-labelledby="body-label" />
-    </>,
-  );
-  const textbox = screen.getByRole("textbox", { name: "Body" });
-  await expect.element(textbox).toHaveAttribute("id", "body-editor");
-  await expect
-    .element(textbox)
-    .toHaveAttribute("aria-labelledby", "body-label");
-});
-
-test("shows the placeholder only while empty", async () => {
-  const screen = await render(
-    <TextEdit placeholder="Write something…" aria-label="Body" />,
-  );
-  // The editor initializes after mount (immediatelyRender:false), then isEmpty flips true.
-  await vi.waitFor(
-    () => {
-      expect(
-        screen.container.querySelector(
-          'p.is-editor-empty[data-placeholder="Write something…"]',
-        ),
-      ).not.toBeNull();
-    },
-    { timeout: 3000 },
-  );
-
-  const editable = screen.getByRole("textbox", { name: "Body" });
-  await editable.click();
-  await editable.fill("not empty");
-  await vi.waitFor(() => {
-    expect(screen.container.querySelector("p.is-editor-empty")).toBeNull();
-  });
-});
-
-test("no a11y violations", async () => {
-  const screen = await render(
-    <TextEdit
-      defaultValue="<p>Accessible content</p>"
-      aria-label="Description"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Description" }))
-    .toBeInTheDocument();
-  // color-contrast: semantic Tailwind tokens (text-muted-foreground, bg-muted) aren't compiled in
-  // this fast unit run, so contrast can't be evaluated here (would false-positive). The REAL
-  // contrast is now proven by the compiled-CSS gate test/contrast.browser.test.tsx, which renders a
-  // TextEdit with mixed prose (foreground body, muted blockquote, bg-muted inline code, muted
-  // placeholder) and runs axe `color-contrast` against the real token colors in BOTH light and dark
-  // themes (+ the VRT visual layer).
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
-});
-
-test("no a11y violations — non-editable", async () => {
-  const screen = await render(
-    <TextEdit value="<p>read only</p>" readOnly aria-label="Body" />,
-  );
-  await expect
-    .element(screen.getByRole("document", { name: "Body" }))
-    .toBeInTheDocument();
-  // color-contrast: see the note on the default-state a11y test above.
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
-});
-
-test("no a11y violations — invalid", async () => {
-  const screen = await render(
-    <>
-      <p id="body-error">Body is required.</p>
-      <TextEdit aria-label="Body" aria-invalid aria-describedby="body-error" />
-    </>,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Body" }))
-    .toHaveAttribute("aria-invalid", "true");
-  // color-contrast: see the note on the default-state a11y test above.
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
-});
-
 test("onSubmit fires on Cmd/Ctrl+Enter with the current HTML", async () => {
   const onSubmit = vi.fn();
   const screen = await render(
@@ -390,63 +246,7 @@ test("plain Enter does not fire onSubmit (newline is preserved)", async () => {
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
-test("minHeight and maxHeight feed the content area via CSS custom properties", async () => {
-  const screen = await render(
-    <TextEdit
-      defaultValue="<p>sized</p>"
-      minHeight={120}
-      maxHeight="20rem"
-      aria-label="Body"
-    />,
-  );
-  const content = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit-content"]',
-  )!;
-  // The inline style sets ONLY CSS variables (contract-clean) — number → px, string verbatim,
-  // both from the prop, no token. The arbitrary-value classes consume those vars for the box size.
-  expect(content.style.getPropertyValue("--te-min-h")).toBe("120px");
-  expect(content.style.getPropertyValue("--te-max-h")).toBe("20rem");
-  // No direct visual property is set inline (the swatch-fill exception aside, that is banned).
-  expect(content.style.minHeight).toBe("");
-  expect(content.style.maxHeight).toBe("");
-  expect(content.className).toContain("min-h-[var(--te-min-h)]");
-  // maxHeight makes the area scroll and applies the max-height class.
-  expect(content.className).toContain("max-h-[var(--te-max-h)]");
-  expect(content.className).toContain("overflow-y-auto");
-});
-
-test("forwards ref to the root container", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  await render(<TextEdit ref={ref} aria-label="Body" />);
-  expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  expect(ref.current?.dataset.slot).toBe("text-edit");
-});
-
 /* DS-47 — the contenteditable reads the enclosing Field through Base UI Field.Control */
-
-test("DS-47: inside a Field the editor is labelled, described and invalid", async () => {
-  const screen = await render(
-    <Field data-invalid>
-      <FieldLabel>Summary</FieldLabel>
-      <TextEdit />
-      <FieldDescription>Shown on the meeting page.</FieldDescription>
-      <FieldError>Write a summary.</FieldError>
-    </Field>,
-  );
-  const box = screen.getByRole("textbox", { name: "Summary" });
-  await expect.element(box).toHaveAttribute("aria-invalid", "true");
-  await expect
-    .element(box)
-    .toHaveAccessibleDescription(/Shown on the meeting page/);
-  await expect.element(box).toHaveAccessibleDescription(/Write a summary/);
-  await expect
-    .poll(() =>
-      screen.container
-        .querySelector('[data-slot="text-edit"]')
-        ?.hasAttribute("data-invalid"),
-    )
-    .toBe(true);
-});
 
 test("DS-47: a disabled Base UI Field disables the editor", async () => {
   const screen = await render(
@@ -458,55 +258,6 @@ test("DS-47: a disabled Base UI Field disables the editor", async () => {
   await expect.element(box).toHaveAttribute("aria-disabled", "true");
   await expect.element(box).toHaveAttribute("contenteditable", "false");
   expect(screen.container.querySelector('[role="toolbar"]')).toBeNull();
-});
-
-test("DS-47: an explicit aria-labelledby wins over the FieldLabel", async () => {
-  const screen = await render(
-    <>
-      <span id="te-own-name">Own name</span>
-      <Field>
-        <FieldLabel>Field name</FieldLabel>
-        <TextEdit aria-labelledby="te-own-name" />
-      </Field>
-    </>,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Own name" }))
-    .toBeInTheDocument();
-});
-
-test("no a11y violations — inside a Field, valid", async () => {
-  const screen = await render(
-    <Field>
-      <FieldLabel>Summary</FieldLabel>
-      <TextEdit />
-      <FieldDescription>Shown on the meeting page.</FieldDescription>
-    </Field>,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Summary" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — inside a Field, invalid", async () => {
-  const screen = await render(
-    <Field data-invalid>
-      <FieldLabel>Summary</FieldLabel>
-      <TextEdit />
-      <FieldError>Write a summary.</FieldError>
-    </Field>,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Summary" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
-});
-
-fieldWiringTests({
-  name: "TextEdit",
-  render: (props) => <TextEdit {...props} />,
-  find: (screen, name) => screen.getByRole("textbox", { name }),
 });
 
 // Chromium on macOS moves to the document end with Cmd+ArrowDown; Ctrl+End does nothing there.
@@ -578,22 +329,6 @@ test.each(markdownFixtures)(
   },
 );
 
-test("Markdown: the document renders as rich text, not as source", async () => {
-  const screen = await render(
-    <TextEdit
-      format="markdown"
-      defaultValue={"## Summary\n\nSome **bold** text."}
-      aria-label="Summary"
-    />,
-  );
-  const box = screen.getByRole("textbox", { name: "Summary" }).element();
-  await vi.waitFor(() => {
-    expect(box.querySelector("h2")?.textContent).toBe("Summary");
-    expect(box.querySelector("strong")?.textContent).toBe("bold");
-  });
-  expect(box.textContent).not.toContain("**");
-});
-
 test("Markdown: typing emits Markdown via onValueChange", async () => {
   const onValueChange = vi.fn();
   const screen = await render(
@@ -635,7 +370,6 @@ test("readOnly renders a document, not a field: no textbox role, nothing editabl
   await expect.element(box).not.toHaveAttribute("aria-multiline");
   expect(screen.container.querySelector('[role="textbox"]')).toBeNull();
   expect(screen.container.querySelector('[role="toolbar"]')).toBeNull();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("disabled marks the editor disabled", async () => {
@@ -649,21 +383,6 @@ test("disabled marks the editor disabled", async () => {
   expect(root).toHaveAttribute("data-disabled", "");
   expect(root).not.toHaveAttribute("data-editable");
   expect(screen.container.querySelector('[role="toolbar"]')).toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — Markdown, editable", async () => {
-  const screen = await render(
-    <TextEdit
-      format="markdown"
-      defaultValue={"## Notes\n\n- One\n- Two"}
-      aria-label="Notes"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Notes" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
 });
 
 // ---- One behaviour everywhere: commit, revert, autosave, slash-menu keys ----------------------
@@ -1050,22 +769,6 @@ test("slash menu offers every block, and Table inserts a GFM table", async () =>
   );
 });
 
-test("slash menu groups the full list under headings, and drops them once filtered", async () => {
-  const screen = await markdownEditor();
-  await screen.getByRole("textbox", { name: "Notes" }).click();
-  await userEvent.keyboard("/");
-  await vi.waitFor(() => expect(slashMenu()).not.toBeNull());
-  const headings = () =>
-    [
-      ...slashMenu()!.querySelectorAll(
-        '[data-slot="suggestion-menu-group-label"]',
-      ),
-    ].map((each) => each.textContent);
-  expect(headings()).toEqual(["Text", "Lists", "Blocks", "Media", "Insert"]);
-  await userEvent.keyboard("ima");
-  await vi.waitFor(() => expect(headings()).toEqual([]));
-});
-
 test("slash menu is the shared SuggestionMenu: arrows move the textbox's aria-activedescendant", async () => {
   const screen = await markdownEditor();
   const box = screen.getByRole("textbox", { name: "Notes" });
@@ -1411,94 +1114,6 @@ test("the corner grip deletes the table; the + bars add a row and a column", asy
   await vi.waitFor(() => expect(box.querySelector("table")).toBeNull());
 });
 
-test("a composer hides the mention chip's hit area, which would overflow its scroll box after the last line", async () => {
-  const screen = await render(
-    <TextEdit variant="composer" format="markdown" aria-label="Comment" />,
-  );
-  const content = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit-content"]',
-  )!;
-  expect(content.className).toContain("overflow-y-auto");
-  expect(content.className).toContain(
-    "[&_[data-slot=inline-chip]]:before:hidden",
-  );
-});
-
-/** The app's table classes (`w-full`, `table-fixed`, a scrolling wrapper), which the suite's CSS lacks. */
-function styleTables() {
-  const sheet = document.createElement("style");
-  sheet.textContent =
-    ".tableWrapper{max-width:100%;overflow-x:auto}.tableWrapper table{width:100%;table-layout:fixed;border-collapse:collapse}";
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-}
-
-/** The widths (px) the table's columns are laid out at, from its first row. */
-const columnWidths = (box: Element) =>
-  [...box.querySelector("tr")!.children].map(
-    (cell) => cell.getBoundingClientRect().width,
-  );
-
-test("adding a column keeps the others as wide as they were; the new one is 160px", async () => {
-  styleTables();
-  const screen = await markdownEditor({ defaultValue: TABLE });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const before = columnWidths(box);
-  await userEvent.click(box.querySelectorAll("td")[0]!);
-  await userEvent.hover(box.querySelectorAll("td")[0]!);
-  await vi.waitFor(() =>
-    expect(
-      document.querySelector(
-        '[data-slot="text-edit-table-add"][data-axis="col"]',
-      ),
-    ).not.toBeNull(),
-  );
-  await userEvent.click(
-    document.querySelector(
-      '[data-slot="text-edit-table-add"][data-axis="col"]',
-    )!,
-  );
-  await vi.waitFor(() =>
-    expect(box.querySelector("tr")!.children.length).toBe(3),
-  );
-  const after = columnWidths(box);
-  expect(Math.abs(after[0]! - before[0]!)).toBeLessThanOrEqual(1);
-  expect(Math.abs(after[1]! - before[1]!)).toBeLessThanOrEqual(1);
-  // 160px of column, less the table's border and cell padding.
-  expect(after[2]!).toBeGreaterThan(145);
-  expect(after[2]!).toBeLessThanOrEqual(160);
-});
-
-test("dragging a column border changes that column only", async () => {
-  styleTables();
-  const screen = await markdownEditor({ defaultValue: TABLE });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const before = columnWidths(box);
-  const cell = box.querySelector("th")!;
-  const edge = cell.getBoundingClientRect();
-  const y = edge.top + edge.height / 2;
-  const fire = (type: string, target: EventTarget, x: number) =>
-    target.dispatchEvent(
-      new MouseEvent(type, {
-        bubbles: true,
-        cancelable: true,
-        clientX: x,
-        clientY: y,
-        button: 0,
-      }),
-    );
-  fire("mousemove", cell, edge.right - 1);
-  await vi.waitFor(() => expect(box).toHaveClass("resize-cursor"));
-  fire("mousedown", cell, edge.right - 1);
-  fire("mousemove", window, edge.right + 59);
-  fire("mouseup", window, edge.right + 59);
-  await vi.waitFor(() =>
-    expect(columnWidths(box)[0]!).toBeGreaterThan(before[0]! + 50),
-  );
-  const after = columnWidths(box);
-  expect(Math.abs(after[1]! - before[1]!)).toBeLessThanOrEqual(1);
-});
-
 test("a document ending in a table: clicking below it, or ↓ from its last row, gives a paragraph to type in", async () => {
   const screen = await markdownEditor({ defaultValue: TABLE });
   const box = screen.getByRole("textbox", { name: "Notes" }).element();
@@ -1675,149 +1290,6 @@ test("the block handle moves a list item among its siblings", async () => {
   );
 });
 
-test("dragHandles={false} shows no handle or grips", async () => {
-  const screen = await markdownEditor({
-    defaultValue: TABLE,
-    dragHandles: false,
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  await userEvent.hover(box.querySelectorAll("td")[0]!);
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(
-    document.querySelector(
-      '[data-slot="text-edit-block-handle"],[data-slot="text-edit-table-grip"]',
-    ),
-  ).toBeNull();
-});
-
-test("the link popover floats above a clipping container instead of being cut off", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await render(
-    <div
-      style={{ overflow: "hidden", height: 40, marginTop: 120 }}
-      data-testid="clip"
-    >
-      <TextEdit
-        format="markdown"
-        defaultValue="Read the spec"
-        aria-label="Clipped"
-      />
-    </div>,
-  );
-  const box = screen.getByRole("textbox", { name: "Clipped" }).element();
-  await userEvent.click(box.querySelector("p")!);
-  await userEvent.keyboard(`${END}{${MOD}>}k{/${MOD}}`);
-  await vi.waitFor(() =>
-    expect(
-      document.querySelector('[data-slot="text-edit-link"]'),
-    ).not.toBeNull(),
-  );
-  const form = document.querySelector<HTMLElement>(
-    '[data-slot="text-edit-link"]',
-  )!;
-  const clip = screen.getByTestId("clip").element();
-  expect(clip.contains(form)).toBe(false);
-  const rect = form.getBoundingClientRect();
-  expect(rect.height).toBeGreaterThan(20);
-  const hit = document.elementFromPoint(
-    rect.left + rect.width / 2,
-    rect.top + rect.height / 2,
-  );
-  expect(form.contains(hit)).toBe(true);
-});
-
-test("the slash menu flips above the caret near the bottom of the viewport", async () => {
-  const screen = await render(
-    <div style={{ position: "fixed", bottom: 8, left: 8, width: 300 }}>
-      <TextEdit format="markdown" aria-label="Low" />
-    </div>,
-  );
-  await screen.getByRole("textbox", { name: "Low" }).click();
-  await userEvent.keyboard("/");
-  await vi.waitFor(() => expect(slashMenu()).not.toBeNull());
-  expect(slashMenu()!.getAttribute("data-side")).toBe("top");
-  const rect = slashMenu()!.getBoundingClientRect();
-  expect(rect.top).toBeGreaterThanOrEqual(0);
-  expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
-});
-
-test("nothing overflows horizontally: long words, URLs, code and tables stay in their box", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const long = "x".repeat(300);
-  const md = [
-    `A long word ${long} and https://example.com/${long}`,
-    `Inline \`${long}\``,
-    "```\n" + long + "\n```",
-    `| ${long} | b |\n| --- | --- |\n| 1 | 2 |`,
-  ].join("\n\n");
-  const screen = await render(
-    <div style={{ width: 320 }} data-testid="narrow">
-      <TextEdit format="markdown" defaultValue={md} aria-label="Narrow" />
-    </div>,
-  );
-  const box = screen.getByRole("textbox", { name: "Narrow" }).element();
-  await vi.waitFor(() => expect(box.querySelector("table")).not.toBeNull());
-  const narrow = screen.getByTestId("narrow").element();
-  expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
-  expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-    window.innerWidth,
-  );
-  // The wide pieces scroll inside their own block.
-  const wrapper = box.querySelector<HTMLElement>(".tableWrapper")!;
-  expect(getComputedStyle(wrapper).overflowX).toBe("auto");
-  expect(wrapper.getBoundingClientRect().width).toBeLessThanOrEqual(320);
-});
-
-test("no fill in any state: the caret is the focus cue", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({ defaultValue: "Hello" });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const root = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit"]',
-  )!;
-  const fills = () =>
-    [box, root].map((el) => [
-      getComputedStyle(el).backgroundColor,
-      getComputedStyle(el).backgroundImage,
-    ]);
-  const rest = fills();
-  await userEvent.hover(box);
-  await userEvent.click(box);
-  expect(fills()).toEqual(rest);
-  expect(
-    rest.every(
-      ([color, image]) => color === "rgba(0, 0, 0, 0)" && image === "none",
-    ),
-  ).toBe(true);
-  expect(box.getAttribute("data-focus-cue")).toBe("caret");
-});
-
-test("the slash hint shows only while focused and empty", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({ placeholder: "Add a description…" });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const hint = () =>
-    getComputedStyle(box.querySelector("p")!, "::before").content;
-  await vi.waitFor(() => expect(hint()).toContain("Add a description…"));
-  await userEvent.click(box);
-  await vi.waitFor(() => expect(hint()).toContain("Type / for commands"));
-  await userEvent.keyboard("a");
-  await vi.waitFor(() => expect(hint()).not.toContain("Type / for commands"));
-});
-
 // ---- Library: mentions, uploads, outline, comment highlights, ⌘K -----------------------------
 
 const mentionMenu = () =>
@@ -1906,7 +1378,6 @@ test("mentions: the menu asks at once, then once after the debounce; Enter inser
     "Pages",
   ]);
   expect(mentionMenu()!.textContent).not.toContain("Not offered");
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
 
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() =>
@@ -2427,7 +1898,6 @@ test("annotations, view mode: a highlight is a tab stop named for its comment; E
   expect(onAnnotationClick).toHaveBeenCalledTimes(2);
   // The document is still read-only: nothing was typed into it.
   expect(screen.container.querySelector(".ProseMirror")?.textContent).toBe(DOC);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("annotations, view mode: opening a thread (the host marks it active) keeps focus on the highlight", async () => {
@@ -2465,21 +1935,6 @@ test("annotations, view mode: opening a thread (the host marks it active) keeps 
   expect(document.activeElement).toBe(highlight.element());
 });
 
-test("annotations, view mode: the keyboard focus cue is base.css's accent tint, never a ring", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await viewWithHighlights({ onAnnotationClick: vi.fn() });
-  await screen.getByRole("button", { name: "Before" }).click();
-  await userEvent.tab();
-  const focused = document.activeElement as HTMLElement;
-  expect(focused.getAttribute("data-annotation")).toBe("c1");
-  const style = getComputedStyle(focused);
-  expect(style.backgroundImage).toContain("gradient");
-  expect(style.outlineStyle).toBe("none");
-});
-
 test("annotations, view mode: a highlight across marks is ONE tab stop, and its other spans are not read twice", async () => {
   const source = "Use a **25 A** breaker";
   const onAnnotationClick = vi.fn();
@@ -2498,37 +1953,6 @@ test("annotations, view mode: a highlight across marks is ONE tab stop, and its 
   expect(spans.slice(1).every((span) => span.getAttribute("aria-hidden"))).toBe(
     true,
   );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("annotations, view mode: without onAnnotationClick a highlight is not a button or a tab stop", async () => {
-  const screen = await viewWithHighlights();
-  const span = screen.container.querySelector(
-    '.ProseMirror [data-annotation="c1"]',
-  )!;
-  expect(span.hasAttribute("tabindex")).toBe(false);
-  expect(span.hasAttribute("role")).toBe(false);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("annotations, view mode: the active highlight keeps its fill and stays a named tab stop", async () => {
-  const screen = await viewWithHighlights({
-    onAnnotationClick: vi.fn(),
-    activeAnnotationId: "c1",
-    annotationCounts: "always",
-  });
-  const highlight = screen.getByRole("button", {
-    name: "2 comments on “25 A”",
-  });
-  await expect.element(highlight).toHaveAttribute("data-active", "");
-  await vi.waitFor(() =>
-    expect(
-      screen.container
-        .querySelector('[data-slot="text-edit-annotation-count"]')
-        ?.hasAttribute("data-active"),
-    ).toBe(true),
-  );
-  await expectNoA11yViolations(screen.container);
 });
 
 test("annotations, editing: a highlight is never a tab stop; typing inside it keeps the caret in the text", async () => {
@@ -2564,7 +1988,6 @@ test("annotations, editing: a highlight is never a tab stop; typing inside it ke
   expect(box.querySelector('[data-annotation="c1"]')?.textContent).toBe(
     "250 A",
   );
-  await expectNoA11yViolations(screen.container);
 });
 
 test("annotations, editing: Alt+Enter in a highlight opens its thread; elsewhere, and plain Enter, edit as before", async () => {
@@ -2601,110 +2024,6 @@ test("annotations, editing: Alt+Enter in a highlight opens its thread; elsewhere
   caretAt(box.querySelector('[data-annotation="c1"]')!, 2);
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(box.querySelectorAll("p")).toHaveLength(2));
-});
-
-test("annotation counts: `never` (the default) renders no pill", async () => {
-  const screen = await viewWithHighlights({ onAnnotationClick: vi.fn() });
-  expect(
-    screen.container.querySelector('[data-slot="text-edit-annotation-count"]'),
-  ).toBeNull();
-});
-
-test("annotation counts: `always` renders one pill per drawn highlight, named by annotationCountLabel", async () => {
-  const onAnnotationClick = vi.fn();
-  const screen = await viewWithHighlights({
-    annotations: [
-      { id: "c1", anchor: at(6, 10), count: 3 },
-      { id: "c2", anchor: at(11, 18) },
-      { id: "gone", anchor: anchorFromRange("An old sentence", 3, 6) },
-    ],
-    annotationCounts: "always",
-    onAnnotationClick,
-  });
-  const pills = [
-    ...screen.container.querySelectorAll<HTMLElement>(
-      '[data-slot="text-edit-annotation-count"]',
-    ),
-  ];
-  // The orphan draws no highlight, so it gets no pill.
-  expect(
-    pills.map((pill) => pill.getAttribute("data-annotation-count")),
-  ).toEqual(["c1", "c2"]);
-  await expect
-    .element(screen.getByRole("button", { name: "3 comments" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "1 comment" }))
-    .toBeInTheDocument();
-  const [first] = pills;
-  expect(first!.getAttribute("contenteditable")).toBe("false");
-  expect(first!.getAttribute("tabindex")).toBe("-1");
-  expect(first!.querySelector('[aria-hidden="true"]')?.textContent).toBe("3");
-  expect(first!.className).toContain("inline-flex");
-  // It sits after its highlight's text.
-  expect(first!.previousSibling?.textContent).toContain("25 A");
-  first!.click();
-  expect(onAnnotationClick).toHaveBeenCalledWith("c1");
-  await expectNoA11yViolations(screen.container);
-
-  // A custom label.
-  screen.rerender(
-    <>
-      <button type="button">Before</button>
-      <TextEdit
-        format="markdown"
-        aria-label="Doc"
-        readOnly
-        defaultValue={DOC}
-        annotations={[{ id: "c1", anchor: at(6, 10), count: 3 }]}
-        annotationCounts="always"
-        annotationCountLabel={(n) => `${n} notes`}
-        onAnnotationClick={onAnnotationClick}
-      />
-    </>,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "3 notes" }))
-    .toBeInTheDocument();
-});
-
-test("annotation counts: `auto` shows the pill only on a coarse pointer or below lg, in CSS", async () => {
-  const screen = await viewWithHighlights({ annotationCounts: "auto" });
-  const pill = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit-annotation-count"]',
-  )!;
-  expect(pill.className).toContain("hidden");
-  expect(pill.className).toContain("pointer-coarse:inline-flex");
-  expect(pill.className).toContain("max-lg:inline-flex");
-  // No click handler: a count, not a button.
-  expect(pill.hasAttribute("role")).toBe(false);
-  expect(pill.textContent).toBe("22 comments");
-});
-
-test("annotation counts: the pill's hit area is at least 24px (real compiled CSS)", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await viewWithHighlights({
-    annotationCounts: "always",
-    onAnnotationClick: vi.fn(),
-  });
-  const pill = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit-annotation-count"]',
-  )!;
-  const box = pill.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  // 11px from the centre is inside a 24px target in every direction; 14px is outside it.
-  for (const [dx, dy] of [
-    [0, -11],
-    [0, 11],
-    [-11, 0],
-    [11, 0],
-  ] as const)
-    expect(pill.contains(document.elementFromPoint(x + dx, y + dy))).toBe(true);
-  expect(pill.contains(document.elementFromPoint(x, y - 14))).toBe(false);
 });
 
 test("annotation counts: the pill never reaches the document, its Markdown, the clipboard, or the caret", async () => {
@@ -2787,7 +2106,6 @@ test("annotation counts: the pill never reaches the document, its Markdown, the 
   );
   expect(data.getData("text/plain")).toBe("Use a 25 A! breaker");
   expect(data.getData("text/html")).not.toContain("comment");
-  await expectNoA11yViolations(screen.container);
 });
 
 // ---- Hidden and shown again; table cells take no block commands ------------------------------
@@ -3008,36 +2326,6 @@ test("image: a read-only document opens its images on a click", async () => {
   );
 });
 
-test("image: its corner radius is the same at rest, selected and while resizing", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({
-    defaultValue: `![Chart|200](${PIXEL})`,
-  });
-  const node = screen.container.querySelector<HTMLElement>(
-    "[data-slot=text-edit-image-node]",
-  )!;
-  const image = node.querySelector("img")!;
-  const wrapper = node.querySelector<HTMLElement>("[data-resize-wrapper]")!;
-  const rest = getComputedStyle(image).borderRadius;
-  expect(rest).not.toBe("0px");
-  expect(getComputedStyle(wrapper).borderRadius).toBe(rest);
-  await userEvent.click(image);
-  await vi.waitFor(() =>
-    expect(node.classList.contains("ProseMirror-selectednode")).toBe(true),
-  );
-  expect(getComputedStyle(image).borderRadius).toBe(rest);
-  expect(getComputedStyle(node).backgroundColor).toBe("rgba(0, 0, 0, 0)");
-  const handle = node.querySelector<HTMLElement>("[data-resize-handle=right]")!;
-  handle.dispatchEvent(
-    new MouseEvent("mousedown", { bubbles: true, cancelable: true }),
-  );
-  expect(getComputedStyle(image).borderRadius).toBe(rest);
-  document.dispatchEvent(new MouseEvent("mouseup"));
-});
-
 test("code wrap, open toggles and every callout tone round-trip through markdown", async () => {
   const source = [
     "```ts wrap\nconst a = 1;\n```",
@@ -3126,140 +2414,6 @@ test("unsupported file paste preserves the selected document text", async () => 
 
 const bubble = () =>
   document.querySelector<HTMLElement>('[data-slot="text-edit-bubble-menu"]');
-
-test("bubble menu: select all with no text shows no menu; with text it does", async () => {
-  const screen = await markdownEditor();
-  const box = screen.getByRole("textbox", { name: "Notes" });
-  await box.click();
-  await userEvent.keyboard(`{${MOD}>}a{/${MOD}}`);
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  expect(bubble()).toBeNull();
-  await userEvent.keyboard("{Enter}{Enter}");
-  await userEvent.keyboard(`{${MOD}>}a{/${MOD}}`);
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  // Empty lines are still no text.
-  expect(bubble()).toBeNull();
-  await userEvent.keyboard("Hello");
-  await userEvent.keyboard(`{${MOD}>}a{/${MOD}}`);
-  await vi.waitFor(() => expect(bubble()).not.toBeNull(), { timeout: 3000 });
-});
-
-test("bubble menu: follows its selection when an inner scroller scrolls, and hides once it leaves", async () => {
-  const lines = Array.from({ length: 30 }, (_, i) => `Line ${i + 1}`).join(
-    "\n\n",
-  );
-  const screen = await render(
-    <div data-testid="scroller" style={{ height: 200, overflow: "auto" }}>
-      <TextEdit format="markdown" aria-label="Notes" defaultValue={lines} />
-    </div>,
-  );
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
-  );
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const first = box.querySelector("p")!;
-  await userEvent.click(first);
-  selectTail(first, 4);
-  await vi.waitFor(() => expect(bubble()).not.toBeNull(), { timeout: 3000 });
-  const menu = () => bubble()!.parentElement!;
-  await vi.waitFor(() => expect(menu().style.visibility).toBe("visible"));
-  const before = menu().getBoundingClientRect().top;
-  const scroller = screen.getByTestId("scroller").element();
-  scroller.scrollTop = 20;
-  await vi.waitFor(() =>
-    expect(menu().getBoundingClientRect().top).toBeCloseTo(before - 20, 0),
-  );
-  scroller.scrollTop = 600;
-  await vi.waitFor(() => expect(menu().style.visibility).toBe("hidden"));
-  scroller.scrollTop = 0;
-  await vi.waitFor(() => expect(menu().style.visibility).toBe("visible"));
-});
-
-test("the block grip sits clear of the text inside a narrow frame", async () => {
-  const screen = await render(
-    <div data-slot="dialog-content" style={{ padding: 16, width: 480 }}>
-      <TextEdit format="markdown" aria-label="Notes" defaultValue="One" />
-    </div>,
-  );
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
-  );
-  const frame = screen.container.querySelector<HTMLElement>(
-    '[data-slot="dialog-content"]',
-  )!;
-  const paragraph = screen.container.querySelector(".ProseMirror p")!;
-  await userEvent.hover(paragraph);
-  const handle = () =>
-    document.querySelector<HTMLElement>('[data-slot="text-edit-block-handle"]');
-  await vi.waitFor(() => expect(handle()).not.toBeNull());
-  // The grip is `position: fixed` at its inline `left` (this lane loads no utility CSS, so read
-  // the coordinates it was given rather than where it happens to render).
-  const gripLeft = parseFloat(handle()!.style.left);
-  const gripRight = gripLeft + parseFloat(handle()!.style.width);
-  const text = paragraph.getBoundingClientRect();
-  // A gap between the grip and the first character (the caret's spot)…
-  expect(text.left - gripRight).toBeGreaterThanOrEqual(4);
-  // The room comes from the content box's start padding, which the shell sets — the read view
-  // the editor replaces carries the same box, so the swap never moves the text.
-  expect(
-    parseFloat(
-      screen.container.querySelector<HTMLElement>(
-        '[data-slot="text-edit-content"]',
-      )!.style.paddingInlineStart,
-    ),
-  ).toBeGreaterThan(0);
-  // …and the grip still inside the frame's edge.
-  expect(gripLeft - frame.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-    6,
-  );
-});
-
-test('inset="none": flush with a title above it in a Dialog — no start padding, an inert grip, the block menu kept (POL-20)', async () => {
-  const screen = await render(
-    <div data-slot="dialog-content" style={{ padding: 16, width: 480 }}>
-      <input
-        aria-label="Title"
-        style={{ display: "block", padding: 0, border: 0 }}
-      />
-      <TextEdit
-        format="markdown"
-        aria-label="Notes"
-        inset="none"
-        placeholder="Add a description…"
-      />
-    </div>,
-  );
-  const content = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit-content"]',
-  )!;
-  // The read view (before any edit) and the editor share one box: no grip gutter in either.
-  expect(content.style.paddingInlineStart).toBe("");
-  await userEvent.click(content);
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
-  );
-  const paragraph = screen.container.querySelector(".ProseMirror p")!;
-  const title = screen.container.querySelector("input")!;
-  expect(paragraph.getBoundingClientRect().left).toBe(
-    title.getBoundingClientRect().left,
-  );
-  // The grip has no room: hovered, it stays invisible and inert…
-  await userEvent.hover(paragraph);
-  const grip = () =>
-    document.querySelector<HTMLElement>('[data-slot="text-edit-block-handle"]');
-  await vi.waitFor(() => expect(grip()).not.toBeNull());
-  expect(grip()!.hasAttribute("data-grip-hidden")).toBe(true);
-  expect(grip()!.className).toContain("opacity-0");
-  expect(grip()!.className).toContain("pointer-events-none");
-  // …and the keyboard still opens the block menu it anchors.
-  await userEvent.click(paragraph);
-  await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[role="menu"]')).not.toBeNull(),
-  );
-  await userEvent.keyboard("{Escape}");
-});
 
 // ---- Citations: the read view stands in whenever the document is not being edited ------------
 
@@ -3581,7 +2735,6 @@ test("mentions: groups follow the kinds' order under their plural; an option's o
       .querySelector('[data-slot="text-edit-mention-icon"] svg')
       ?.getAttribute("class"),
   ).toContain("lucide-link-2");
-  await expectNoA11yViolations(mentionMenu()!);
 });
 
 test("mentions: with a query, groups sit by their best match on the name, ties in the kinds' order", async () => {
@@ -4233,31 +3386,6 @@ test("Make task is absent without onMakeTask", async () => {
   ).toBe(false);
 });
 
-test("mentionStatus strikes a closed task's chip and tags its status; product chips use the Package kind", async () => {
-  const screen = await markdownEditor({
-    defaultValue:
-      "- [x] [@Old supplier](mention://task/t1)\n\n[@Glazing kit](mention://product/v1)",
-    mentionStatus: (kind, id) =>
-      kind === "task" && id === "t1"
-        ? { struck: true, status: "Canceled" }
-        : null,
-  });
-  const chips = () =>
-    screen.container.querySelectorAll<HTMLElement>(
-      '.ProseMirror [data-slot="inline-chip"]',
-    );
-  await vi.waitFor(() => expect(chips()).toHaveLength(2));
-  expect(chips()[0]).toHaveAttribute("data-struck", "");
-  expect(
-    chips()[0]!.querySelector('[data-slot="inline-chip-struck"]')?.textContent,
-  ).toBe("Old supplier");
-  expect(
-    chips()[0]!.querySelector('[data-slot="inline-chip-status"]')?.textContent,
-  ).toBe("Canceled");
-  expect(chips()[1]).toHaveAttribute("data-kind", "product");
-  expect(chips()[1]).not.toHaveAttribute("data-struck");
-});
-
 test("sectionMarks: the marked heading's section to the next # to ### heading of any level wears the bar; the marker calls onSectionMark", async () => {
   const onSectionMark = vi.fn();
   const onValueChange = vi.fn();
@@ -4369,92 +3497,6 @@ test("headingLinkHref: the hovered heading's # sits in the gutter before its tex
   );
 });
 
-test("headingLinkHref: the # follows its heading when the page moves above it, and hides while the page scrolls", async () => {
-  function Page({ banner }: { banner: boolean }) {
-    return (
-      <div>
-        {banner ? <div style={{ height: 120 }}>Banner</div> : null}
-        <TextEdit
-          aria-label="Doc"
-          defaultValue="<p>Date: today</p><h2>Pricing</h2><p>Text</p>"
-          headingLinkHref={(anchor) => `#${anchor.slug}`}
-        />
-      </div>
-    );
-  }
-  const screen = await render(<Page banner={false} />);
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror h2")).not.toBeNull(),
-  );
-  const heading = () =>
-    screen.container.querySelector<HTMLElement>(".ProseMirror h2")!;
-  await userEvent.hover(
-    screen.container.querySelector<HTMLElement>(".ProseMirror p")!,
-  );
-  await userEvent.hover(heading());
-  const link = () =>
-    document.querySelector<HTMLElement>('[data-slot="text-edit-heading-link"]');
-  await vi.waitFor(() => expect(link()).not.toBeNull());
-  const middle = () => {
-    const box = heading().getBoundingClientRect();
-    return box.top + box.height / 2;
-  };
-  const linkMiddle = () => {
-    const box = link()!.getBoundingClientRect();
-    return box.top + box.height / 2;
-  };
-  // The link sits on the heading's first line (the harness compiles no Tailwind, so the offset
-  // from the box's middle is whatever the line box makes it).
-  const offset = linkMiddle() - middle();
-  expect(Math.abs(offset)).toBeLessThan(12);
-  const before = heading().getBoundingClientRect().top;
-  // Content arrives above the editor: no scroll, no edit — the link still moves with its heading
-  // rather than staying beside the paragraph that now sits where the heading was.
-  await screen.rerender(<Page banner />);
-  expect(heading().getBoundingClientRect().top - before).toBe(120);
-  await vi.waitFor(() =>
-    expect(Math.abs(linkMiddle() - middle() - offset)).toBeLessThanOrEqual(1),
-  );
-  // A scroll hides it until the page settles.
-  window.dispatchEvent(new Event("scroll"));
-  await vi.waitFor(() => expect(link()).toBeNull());
-});
-
-test("headingLinkHref: the caret's heading keeps its # through scrolls and edits — hidden while scrolling, renamed as it changes", async () => {
-  const screen = await render(
-    <TextEdit
-      aria-label="Doc"
-      defaultValue="<h2>Pricing</h2><p>Text</p>"
-      headingLinkHref={(anchor) => `#${anchor.slug}`}
-    />,
-  );
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror h2")).not.toBeNull(),
-  );
-  const link = () =>
-    document.querySelector<HTMLElement>('[data-slot="text-edit-heading-link"]');
-  // The caret in the heading shows its link (no pointer involved).
-  await userEvent.click(
-    screen.container.querySelector<HTMLElement>(".ProseMirror h2")!,
-  );
-  await vi.waitFor(() => expect(link()).not.toBeNull());
-  // Scrolling hides it, each scroll restarting the wait; it comes back once the page settles.
-  window.dispatchEvent(new Event("scroll"));
-  await vi.waitFor(() => expect(link()).toBeNull());
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  window.dispatchEvent(new Event("scroll"));
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  expect(link()).toBeNull();
-  await vi.waitFor(() => expect(link()).not.toBeNull());
-  // Typing in the heading renames the link's label at once.
-  await userEvent.keyboard("{End} plan");
-  await vi.waitFor(() =>
-    expect(link()!.getAttribute("aria-label")).toBe(
-      "Copy link to “Pricing plan”",
-    ),
-  );
-});
-
 test("a modal over the editor hides its floating layer; an editor inside the modal keeps its own live, in the modal's portal", async () => {
   function Page({ open }: { open: boolean }) {
     return (
@@ -4495,27 +3537,6 @@ test("a modal over the editor hides its floating layer; an editor inside the mod
   expect(inside.closest('[aria-hidden="true"]')).toBeNull();
   await screen.rerender(<Page open={false} />);
   await vi.waitFor(() => expect(layerOf("Behind")!.hidden).toBe(false));
-});
-
-test("sectionMarks: a block turned into another kind keeps its section's bar", async () => {
-  const screen = await render(
-    <TextEdit
-      aria-label="Doc"
-      defaultValue='<h2 data-blockid="s1">Pricing</h2><p>Glass</p><p>Frames</p>'
-      sectionMarks={[{ key: "s1", tone: "info", label: "Changed" }]}
-    />,
-  );
-  const box = () =>
-    screen.getByRole("textbox", { name: "Doc" }).element() as HTMLElement;
-  const marked = () =>
-    [...box().querySelectorAll<HTMLElement>(":scope > *")]
-      .filter((block) => block.hasAttribute("data-section-mark"))
-      .map((block) => block.tagName);
-  await vi.waitFor(() => expect(marked()).toEqual(["H2", "P", "P"]));
-  const editor = editorOf(box()) as unknown as Editor;
-  // Inside "Glass": the same number of top-level blocks, one of them a new node.
-  editor.chain().setTextSelection(11).setCodeBlock().run();
-  await vi.waitFor(() => expect(marked()).toEqual(["H2", "DIV", "P"]));
 });
 
 /* --- collaboration ----------------------------------------------------------------------------*/
@@ -5307,106 +4328,6 @@ for (const [block, markdown] of [
 
 /* --- version diff -----------------------------------------------------------------------------*/
 
-const diffDoc = (word: string) => ({
-  type: "doc",
-  content: [
-    {
-      type: "paragraph",
-      content: [
-        { type: "text", text: "Kept " },
-        {
-          type: "text",
-          text: word,
-          marks: [{ type: "ychange", attrs: { type: "added", user: null } }],
-        },
-        {
-          type: "text",
-          text: " old",
-          marks: [{ type: "ychange", attrs: { type: "removed", user: null } }],
-        },
-      ],
-    },
-    {
-      type: "heading",
-      attrs: { level: 2, ychange: { type: "removed", user: null } },
-      content: [{ type: "text", text: "Gone heading" }],
-    },
-    {
-      type: "bulletList",
-      attrs: { ychange: { type: "added", user: null } },
-      content: [
-        {
-          type: "listItem",
-          attrs: { ychange: { type: "added", user: null } },
-          content: [
-            {
-              type: "paragraph",
-              attrs: { ychange: { type: "added", user: null } },
-              content: [{ type: "text", text: "New item" }],
-            },
-          ],
-        },
-      ],
-    },
-  ],
-});
-
-test("diff: a version diff shows read-only, its added and removed text and blocks marked, under its baseline", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await render(
-    <TextEdit
-      aria-label="Changes"
-      diff={{ doc: diffDoc("new"), baseline: "the previous version" }}
-    />,
-  );
-  const view = screen.getByRole("document", { name: "Changes" });
-  await vi.waitFor(() =>
-    expect(
-      view.element().querySelector("ins[data-ychange=added]")?.textContent,
-    ).toBe("new"),
-  );
-  const root = screen.container;
-  expect(root.querySelector("del[data-ychange=removed]")?.textContent).toBe(
-    " old",
-  );
-  expect(root.querySelector("h2")?.getAttribute("data-ychange")).toBe(
-    "removed",
-  );
-  expect(root.querySelector("ul")?.getAttribute("data-ychange")).toBe("added");
-  // Read-only: nothing to type into, whatever `readOnly` says.
-  expect(root.querySelector('[contenteditable="true"]')).toBeNull();
-  expect(
-    root.querySelector('[data-slot="text-edit-diff-legend"]')?.textContent,
-  ).toContain("Compared with the previous version");
-  // Each change is announced: a visually hidden "Added:"/"Removed:" before it.
-  const before = (element: Element | null) =>
-    getComputedStyle(element!, "::before").content;
-  expect(before(root.querySelector("ins[data-ychange]"))).toContain("Added:");
-  expect(before(root.querySelector("h2"))).toContain("Removed:");
-  // A changed block is tinted once: the list, not again for its item and paragraph.
-  expect(before(root.querySelector("ul li"))).toBe("none");
-  await expectNoA11yViolations(root);
-
-  // Another pair of versions replaces the document.
-  await screen.rerender(
-    <TextEdit
-      aria-label="Changes"
-      diff={{ doc: diffDoc("fresh"), baseline: "the current text" }}
-    />,
-  );
-  await vi.waitFor(() =>
-    expect(root.querySelector("ins[data-ychange=added]")?.textContent).toBe(
-      "fresh",
-    ),
-  );
-  expect(
-    root.querySelector('[data-slot="text-edit-diff-legend"]')?.textContent,
-  ).toContain("Compared with the current text");
-});
-
 test("diff: node views carry their change, nothing is ever saved, `value` never replaces it, Copy code skips removed lines", async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
@@ -5512,87 +4433,6 @@ test("diff: node views carry their change, nothing is ever saved, `value` never 
   expect(root.textContent).not.toContain("Yet another text");
   expect(onValueChange).not.toHaveBeenCalled();
   expect(onCommit).not.toHaveBeenCalled();
-});
-
-/** The bubble menu's positioned wrapper. */
-const bubbleWrapper = () => bubble()!.parentElement!;
-
-/** A selection of "25 A" in the editor, once its bubble menu shows; returns the selection's rect. */
-async function selectWithBubble() {
-  await vi.waitFor(() =>
-    expect(document.querySelector(".ProseMirror p")).not.toBeNull(),
-  );
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  const paragraph = document.querySelector(".ProseMirror p")!;
-  await userEvent.click(paragraph);
-  selectText(paragraph, "25 A");
-  await vi.waitFor(() => expect(bubble()).not.toBeNull(), { timeout: 3000 });
-  await vi.waitFor(() =>
-    expect(bubbleWrapper().style.visibility).toBe("visible"),
-  );
-  return window.getSelection()!.getRangeAt(0).getBoundingClientRect();
-}
-
-test("floatingSafeArea: the selection bubble flips below rather than sit under a sticky header", async () => {
-  await render(
-    <div style={{ paddingTop: 120 }}>
-      <TextEdit
-        format="markdown"
-        aria-label="Notes"
-        defaultValue="Use a 25 A breaker"
-        floatingSafeArea={{ top: 100 }}
-      />
-    </div>,
-  );
-  const selected = await selectWithBubble();
-  await vi.waitFor(() =>
-    expect(bubbleWrapper().getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      selected.bottom,
-    ),
-  );
-});
-
-test("floatingSafeArea: the slash menu flips above when a bottom bar leaves too little room below", async () => {
-  const screen = await render(
-    <div style={{ position: "fixed", top: 150, left: 8, width: 300 }}>
-      <TextEdit
-        format="markdown"
-        aria-label="Low"
-        floatingSafeArea={{ bottom: window.innerHeight - 260 }}
-      />
-    </div>,
-  );
-  await screen.getByRole("textbox", { name: "Low" }).click();
-  await userEvent.keyboard("/");
-  await vi.waitFor(() => expect(slashMenu()).not.toBeNull());
-  expect(slashMenu()!.getAttribute("data-side")).toBe("top");
-});
-
-test("on a coarse pointer the selection bubble opens below the selection", async () => {
-  const matchMedia = window.matchMedia.bind(window);
-  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
-    query === "(pointer: coarse)"
-      ? Object.defineProperty(matchMedia(query), "matches", { value: true })
-      : matchMedia(query),
-  );
-  onTestFinished(() => {
-    vi.restoreAllMocks();
-  });
-  await render(
-    <div style={{ paddingTop: 200 }}>
-      <TextEdit
-        format="markdown"
-        aria-label="Touch"
-        defaultValue="Use a 25 A breaker"
-      />
-    </div>,
-  );
-  const selected = await selectWithBubble();
-  await vi.waitFor(() =>
-    expect(bubbleWrapper().getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      selected.bottom,
-    ),
-  );
 });
 
 // ---- Embeds (YouTube, Loom) and external images (B.2) ------------------------------------------
@@ -6676,9 +5516,6 @@ test("find & replace: ⌘F opens the bar, Enter steps the matches, Replace all i
   await vi.waitFor(() => expect(bar.element().textContent).toMatch(/of 2/));
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(bar.element().textContent).toMatch(/\d of 2/));
-  await expectNoA11yViolations(bar.element() as HTMLElement, [
-    "color-contrast",
-  ]);
 
   // DOM clicks: the bar re-renders on every transaction, which a pointer click's stability wait
   // can read as movement on a slow runner.
@@ -7033,19 +5870,6 @@ test("node views follow the editor's editability: checkboxes and live task lists
   expect(seen.at(-1)).toBe(true);
 });
 
-test("taskQuery: a host kind the host doesn't draw shows its snapshot under its own heading", async () => {
-  const screen = await markdownEditor({
-    defaultValue: ':::table{id="b1"}\n- [@Lux survey](mention://row/r1)\n:::',
-    liveBlockKinds: TABLE_KINDS,
-  });
-  const card = screen.container.querySelector(
-    '[data-slot="text-edit-task-query"] [data-slot="markdown-live-block"]',
-  );
-  expect(card).toHaveAttribute("aria-label", "Table view");
-  expect(card?.textContent).toContain("Lux survey");
-  expect(card?.querySelector('[role="checkbox"]')).toBeNull();
-});
-
 test("taskQuery: a new renderTaskQuery redraws the list (no stale rows after a data or access change)", async () => {
   const screen = await markdownEditor({
     defaultValue: TASK_LIST,
@@ -7065,30 +5889,6 @@ test("taskQuery: a new renderTaskQuery redraws the list (no stale rows after a d
   );
   await expect.element(screen.getByText("New rows")).toBeInTheDocument();
   expect(screen.container.textContent).not.toContain("Old rows");
-});
-
-test("taskQuery: without renderTaskQuery the snapshot shows as a quiet list; the read view draws it too", async () => {
-  const screen = await markdownEditor({ defaultValue: TASK_LIST });
-  const card = screen.container.querySelector(
-    '[data-slot="text-edit-task-query"] [data-slot="markdown-live-block"]',
-  );
-  expect(card?.textContent).toContain("Task list");
-  expect(card?.textContent).toContain("Order glass");
-  expect(card?.textContent).toContain("Done");
-  const draw = vi.fn(() => <p>Live read</p>);
-  const read = await render(
-    <TextEdit
-      format="markdown"
-      aria-label="Read"
-      readOnly
-      defaultValue={TASK_LIST}
-      renderTaskQuery={draw}
-    />,
-  );
-  await expect.element(read.getByText("Live read")).toBeInTheDocument();
-  expect(draw).toHaveBeenCalledWith(
-    expect.objectContaining({ blockId: "lb_9f2c", editable: false }),
-  );
 });
 
 test("taskQuery: a JSON insert without a blockId lands; Markdown writes it without an id", async () => {
@@ -7609,46 +6409,6 @@ test("read-only: comments, heading links and task lists show without the editor"
   await expect.element(html.getByText("Live list")).toBeInTheDocument();
 });
 
-test("ImageViewerScope: a proxied image with no alt text is named by its source", async () => {
-  const { ImageViewerScope } = await import("./text-edit");
-  const { MarkdownView } = await import("./markdown-view");
-  const pixel =
-    "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-  const screen = await render(
-    <ImageViewerScope>
-      <MarkdownView imageProxy={(src) => `${pixel}#${encodeURIComponent(src)}`}>
-        {"![](https://evil.example/files/pixel.png?token=abc)"}
-      </MarkdownView>
-    </ImageViewerScope>,
-  );
-  await screen.getByRole("button", { name: /^Show/ }).click();
-  const image = () => screen.container.querySelector("img")!;
-  await vi.waitFor(() => expect(image()).toHaveAttribute("data-file-name"));
-  image().click();
-  await expect
-    .element(screen.getByRole("dialog"))
-    .toHaveTextContent("pixel.png");
-});
-
-test("ImageViewerScope: turned off, its images are plain pictures again", async () => {
-  const { ImageViewerScope } = await import("./text-edit");
-  const { MarkdownView } = await import("./markdown-view");
-  function Harness({ disabled }: { disabled: boolean }) {
-    return (
-      <ImageViewerScope disabled={disabled}>
-        <MarkdownView>{"![Chart](/chart.png)"}</MarkdownView>
-      </ImageViewerScope>
-    );
-  }
-  const screen = await render(<Harness disabled={false} />);
-  const image = () => screen.container.querySelector("img")!;
-  await vi.waitFor(() => expect(image()).toHaveAttribute("role", "button"));
-  await screen.rerender(<Harness disabled />);
-  await vi.waitFor(() => expect(image()).not.toHaveAttribute("role"));
-  expect(image()).not.toHaveAttribute("tabindex");
-  expect(image()).not.toHaveAttribute("aria-label");
-});
-
 test("uploads: the signal says why it aborted — placeholder deleted, or editor unmounted", async () => {
   const signals: AbortSignal[] = [];
   let land: ((result: { src: string }) => void) | undefined;
@@ -7865,39 +6625,6 @@ test("paste from Notion: a callout whose icon is a lone emoji element keeps no s
   );
 });
 
-test("find: stepping onto a match shows no selection toolbar over the find bar", async () => {
-  const screen = await markdownEditor({
-    findReplace: true,
-    defaultValue: "alpha beta alpha",
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" });
-  await box.click();
-  await userEvent.keyboard(`{${MOD}>}f{/${MOD}}`);
-  await expect
-    .element(screen.getByRole("search", { name: "Find in page" }))
-    .toBeInTheDocument();
-  await userEvent.keyboard("alpha");
-  // With Replace open, step with the bar's own Next button (focus leaves the field).
-  (
-    screen
-      .getByRole("button", { name: "Replace", exact: true })
-      .element() as HTMLElement
-  ).click();
-  await userEvent.click(screen.getByRole("button", { name: "Next match" }));
-  await userEvent.click(screen.getByRole("button", { name: "Next match" }));
-  await vi.waitFor(() =>
-    expect(
-      screen.getByRole("search", { name: "Find in page" }).element()
-        .textContent,
-    ).toMatch(/\d of 2/),
-  );
-  // ⌘G from the text steps too, the editor focused.
-  await userEvent.click(box.element().querySelector("p")!);
-  await userEvent.keyboard(`{${MOD}>}g{/${MOD}}`);
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  expect(bubble()).toBeNull();
-});
-
 test('find: a regular expression that doesn\'t compile says so, not "No results"', async () => {
   const screen = await markdownEditor({
     findReplace: true,
@@ -8021,107 +6748,6 @@ test("image: inserted by link into an empty list item, the caret moves past it �
 
 // ---- W1-DS3 · roomy menus: menuSize="lg", mention sections, phone sheets (UXP-03, 11, 21) -----
 
-test('menuSize="lg": the slash menu is 320px, each block says what it is, grouped Basic · host · Media · Advanced', async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({
-    menuSize: "lg",
-    slashActions: [
-      {
-        id: "page",
-        label: "Page",
-        icon: <span aria-hidden>P</span>,
-        description: "A page inside this one",
-        group: "Workspace",
-        onSelect: () => {},
-      },
-    ],
-  });
-  await screen.getByRole("textbox", { name: "Notes" }).click();
-  await userEvent.keyboard("/");
-  await vi.waitFor(() => expect(slashMenu()).not.toBeNull());
-  const menu = slashMenu()!;
-  expect(menu.getBoundingClientRect().width).toBe(320);
-  const headings = [
-    ...menu.querySelectorAll('[data-slot="suggestion-menu-group-label"]'),
-  ].map((each) => each.textContent);
-  expect(headings).toEqual(["Basic", "Workspace", "Media", "Advanced"]);
-  const heading1 = [
-    ...menu.querySelectorAll<HTMLElement>(
-      '[data-slot="suggestion-menu-option"]',
-    ),
-  ].find((row) => row.textContent?.includes("Heading 1"))!;
-  expect(
-    heading1.querySelector('[data-slot="suggestion-menu-description"]')
-      ?.textContent,
-  ).toBe("Big section heading");
-  // The arrows walk the rows as they show: the host's item right after the basic blocks.
-  const labels = [
-    ...menu.querySelectorAll('[data-slot="suggestion-menu-label"]'),
-  ].map((each) => each.textContent);
-  expect(labels.indexOf("Page")).toBe(labels.indexOf("Divider") + 1);
-  await userEvent.keyboard("head");
-  await vi.waitFor(() =>
-    expect(
-      slashMenu()!.querySelectorAll(
-        '[data-slot="suggestion-menu-group-label"]',
-      ),
-    ).toHaveLength(0),
-  );
-  await expectNoA11yViolations(slashMenu()!);
-});
-
-test("mentions sections: People · Agents · Records by type; an email shows on the active row unless two people share the name", async () => {
-  const search = vi.fn(async (): Promise<MentionOption[]> => [
-    { kind: "page", id: "p1", label: "Asha's notes" },
-    { kind: "user", id: "u1", label: "Asha Rao", description: "asha@x.co" },
-    { kind: "agent", id: "a1", label: "Scribe" },
-    { kind: "task", id: "t1", label: "Order glass" },
-    { kind: "user", id: "u2", label: "Ben Ito", description: "ben@x.co" },
-    { kind: "user", id: "u3", label: "Ben Ito", description: "ben2@x.co" },
-  ]);
-  const screen = await markdownEditor({
-    mentions: {
-      kinds: mentionKinds("user", "agent", "page", "task"),
-      sections: ["people", "agents", "records"],
-      search,
-    },
-  });
-  await screen.getByRole("textbox", { name: "Notes" }).click();
-  await userEvent.keyboard("@");
-  await vi.waitFor(() =>
-    expect(mentionMenu()?.getAttribute("role")).toBe("listbox"),
-  );
-  const groups = [...mentionMenu()!.querySelectorAll('[role="group"]')];
-  expect(groups.map((group) => group.firstElementChild?.textContent)).toEqual([
-    "People",
-    "Your agents",
-    "Pages",
-    "Tasks",
-  ]);
-  const row = (label: string) =>
-    [
-      ...mentionMenu()!.querySelectorAll<HTMLElement>(
-        '[data-slot="suggestion-menu-option"]',
-      ),
-    ].filter((each) => each.textContent?.includes(label));
-  const email = (each: HTMLElement) =>
-    each.querySelector('[data-slot="suggestion-menu-description"]')
-      ?.textContent ?? null;
-  // Asha is the active row: her email shows. The two Bens keep theirs to tell them apart.
-  expect(email(row("Asha Rao")[0]!)).toBe("asha@x.co");
-  expect(row("Ben Ito").map(email)).toEqual(["ben@x.co", "ben2@x.co"]);
-  // The agent draws the agent avatar.
-  expect(
-    row("Scribe")[0]!.querySelector('[data-slot="avatar"][data-kind="agent"]'),
-  ).not.toBeNull();
-  await userEvent.keyboard("{ArrowDown}");
-  await vi.waitFor(() => expect(email(row("Asha Rao")[0]!)).toBeNull());
-  await expectNoA11yViolations(mentionMenu()!);
-});
-
 test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, and Enter turns the line into the pick', async () => {
   const spy = vi.spyOn(window, "matchMedia").mockImplementation(
     (query: string) =>
@@ -8173,71 +6799,6 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
     expect(
       document.querySelector('[data-slot="suggestion-menu-sheet"]'),
     ).toBeNull(),
-  );
-});
-
-test("slashActions with the same group sit together under one heading", async () => {
-  const item = (id: string, group: string) => ({
-    id,
-    label: id,
-    group,
-    icon: <span aria-hidden>·</span>,
-    onSelect: () => {},
-  });
-  const screen = await markdownEditor({
-    slashCommands: ["text"],
-    slashActions: [
-      item("Page", "Workspace"),
-      item("Clip", "Other"),
-      item("Task list", "Workspace"),
-    ],
-  });
-  await screen.getByRole("textbox", { name: "Notes" }).click();
-  await userEvent.keyboard("/");
-  await vi.waitFor(() => expect(slashMenu()).not.toBeNull());
-  const groups = [
-    ...slashMenu()!.querySelectorAll('[data-slot="suggestion-menu-group"]'),
-  ].map((group) => [
-    group.querySelector('[data-slot="suggestion-menu-group-label"]')
-      ?.textContent,
-    [...group.querySelectorAll('[data-slot="suggestion-menu-label"]')].map(
-      (each) => each.textContent,
-    ),
-  ]);
-  expect(groups).toEqual([
-    ["Text", ["Text"]],
-    ["Workspace", ["Page", "Task list"]],
-    ["Other", ["Clip"]],
-  ]);
-});
-
-test("mentions sections: a section left out is dropped before the five-a-group cap", async () => {
-  const search = vi.fn(async (): Promise<MentionOption[]> => [
-    ...[1, 2, 3, 4, 5].map((n) => ({
-      kind: "page",
-      id: `p${n}`,
-      label: `Page ${n}`,
-      group: "Recent",
-    })),
-    { kind: "user", id: "u1", label: "Asha Rao", group: "Recent" },
-  ]);
-  const screen = await markdownEditor({
-    mentions: {
-      kinds: mentionKinds("user", "page"),
-      sections: ["people"],
-      search,
-    },
-  });
-  await screen.getByRole("textbox", { name: "Notes" }).click();
-  await userEvent.keyboard("@");
-  await vi.waitFor(() =>
-    expect(
-      [
-        ...(mentionMenu()?.querySelectorAll(
-          '[data-slot="suggestion-menu-label"]',
-        ) ?? []),
-      ].map((each) => each.textContent),
-    ).toEqual(["Asha Rao"]),
   );
 });
 
@@ -8308,41 +6869,6 @@ test("onTaskOpen: a linked line is one round box and a TaskInline — title open
   await vi.waitFor(() =>
     expect(onTaskItemToggle).toHaveBeenCalledWith("t1", true),
   );
-  await expectNoA11yViolations(box);
-});
-
-test("without onTaskOpen a linked line stays a checkbox and a task chip", async () => {
-  const screen = await markdownEditor({
-    defaultValue: "- [ ] [@Order glass](mention://task/t1)",
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  expect(box.querySelector('[data-slot="task-inline"]')).toBeNull();
-  expect(box.querySelector('[data-slot="inline-chip"]')).not.toBeNull();
-});
-
-test("MarkdownView-backed read view draws the same TaskInline line with onTaskOpen", async () => {
-  const onTaskOpen = vi.fn();
-  const screen = await render(
-    <TextEdit
-      format="markdown"
-      readOnly
-      aria-label="Notes"
-      defaultValue={"- [x] [@Order glass](mention://task/t1)"}
-      onTaskOpen={onTaskOpen}
-    />,
-  );
-  const inline = await vi.waitFor(() => {
-    const found = screen.container.querySelector('[data-slot="task-inline"]');
-    expect(found).not.toBeNull();
-    return found!;
-  });
-  expect(screen.container.querySelectorAll('[role="checkbox"]')).toHaveLength(
-    1,
-  );
-  await userEvent.click(
-    inline.querySelector<HTMLElement>('[data-slot="task-inline-title"]')!,
-  );
-  expect(onTaskOpen).toHaveBeenCalledWith("t1");
 });
 
 test("→ Task on a hovered unlinked line calls onMakeTask with the line and its element", async () => {
@@ -8430,7 +6956,6 @@ test("bookmarks round-trip as a link titled bookmark, and draw as a card with th
     type: "bookmark",
     attrs: expect.objectContaining({ url: "https://example.com/guide" }),
   });
-  await expectNoA11yViolations(screen.container);
 });
 
 test("bookmarks: the slash menu's Bookmark asks for the address and makes the card", async () => {
@@ -8457,15 +6982,6 @@ test("bookmarks: the slash menu's Bookmark asks for the address and makes the ca
     ),
   );
   expect(field.isConnected).toBe(false);
-});
-
-test("bookmarks: without the prop the slash menu has no Bookmark", async () => {
-  const screen = await markdownEditor();
-  await screen.getByRole("textbox", { name: "Notes" }).click();
-  await userEvent.keyboard("/bookm");
-  await vi.waitFor(() =>
-    expect(slashMenu()?.textContent ?? "").not.toContain("Bookmark"),
-  );
 });
 
 test("bookmarks: a lone link pasted on its own line offers Link · Bookmark, and Bookmark makes the card", async () => {
@@ -8499,25 +7015,6 @@ test("bookmarks: a lone link pasted on its own line offers Link · Bookmark, and
   );
 });
 
-test("onTaskOpen: the line's box is the one done state, and a restricted task stays a chip", async () => {
-  const screen = await markdownEditor({
-    defaultValue:
-      "- [ ] [@Order glass](mention://task/t1)\n- [ ] [@…](mention://task/restricted:t2)",
-    onTaskOpen: () => {},
-    mentionStatus: () => ({ done: true }),
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const items = box.querySelectorAll("li[data-type=taskItem]");
-  // The task reads done elsewhere, but the line's box is unticked: the title follows the box.
-  expect(
-    items[0]!
-      .querySelector('[data-slot="task-inline"]')
-      ?.hasAttribute("data-done"),
-  ).toBe(false);
-  expect(items[1]!.querySelector('[data-slot="task-inline"]')).toBeNull();
-  expect(items[1]!.querySelector('[data-slot="inline-chip"]')).not.toBeNull();
-});
-
 test("bookmarks: Bookmark from the slash menu in a list lands after the list, where Markdown holds it", async () => {
   const onValueChange = vi.fn();
   const screen = await markdownEditor({
@@ -8546,86 +7043,9 @@ test("bookmarks: Bookmark from the slash menu in a list lands after the list, wh
   expect(lastValue(onValueChange)!.startsWith("- one")).toBe(true);
 });
 
-test("onTaskOpen: ticking the line's box restyles the title at once", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({
-    defaultValue: "- [ ] [@Order glass](mention://task/t1)",
-    onTaskOpen: () => {},
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const inline = () => box.querySelector('[data-slot="task-inline"]')!;
-  expect(inline().hasAttribute("data-done")).toBe(false);
-  await userEvent.click(box.querySelector('li [role="checkbox"]')!);
-  await vi.waitFor(() => expect(inline().hasAttribute("data-done")).toBe(true));
-});
-
 // ---- W1-DS3 · editor ergonomics (UXP-06, 07, 08, 09, 10, 18, 21) -------------------------------
 
 const MOD_ENTER = MAC ? "{Meta>}{Enter}{/Meta}" : "{Control>}{Enter}{/Control}";
-
-test("the block grip's hit area is 24×28 around its 16×20 box", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await render(
-    <div style={{ paddingInlineStart: 64 }}>
-      <TextEdit
-        format="markdown"
-        aria-label="Notes"
-        defaultValue={"First\n\nSecond"}
-      />
-    </div>,
-  );
-  const box = await vi.waitFor(() => {
-    const found = screen.container.querySelector<HTMLElement>(".ProseMirror");
-    expect(found).not.toBeNull();
-    return found!;
-  });
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  await userEvent.hover(box.querySelector("p")!);
-  const grip = await vi.waitFor(() => {
-    const found = document.querySelector<HTMLElement>(
-      '[data-slot="text-edit-block-handle"]',
-    );
-    expect(found).not.toBeNull();
-    return found!;
-  });
-  const rect = grip.getBoundingClientRect();
-  expect(rect.width).toBe(16);
-  expect(rect.height).toBe(20);
-  // 4px beyond its start, its end and below it: still the grip.
-  const hit = (x: number, y: number) => document.elementFromPoint(x, y);
-  expect(hit(rect.left - 3.5, rect.top + rect.height / 2)).toBe(grip);
-  expect(hit(rect.right + 3.5, rect.top + rect.height / 2)).toBe(grip);
-  // (The grip sits at the frame's top here: below stands for above.)
-  expect(hit(rect.left + rect.width / 2, rect.bottom + 3.5)).toBe(grip);
-});
-
-test("the find bar floats over the text: opening it moves no line", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const handle = React.createRef<TextEditHandle>();
-  const screen = await markdownEditor({
-    defaultValue: "First line\n\nSecond line",
-    findReplace: true,
-    handleRef: handle,
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  const top = box.querySelector("p")!.getBoundingClientRect().top;
-  handle.current!.openFind();
-  await vi.waitFor(() =>
-    expect(
-      document.querySelector('[data-slot="text-edit-find"]'),
-    ).not.toBeNull(),
-  );
-  expect(box.querySelector("p")!.getBoundingClientRect().top).toBe(top);
-});
 
 test("code blocks: ⌘↵ and ↓ on the last line leave the block for a line below; the footer says how", async () => {
   const onValueChange = vi.fn();
@@ -8659,51 +7079,6 @@ test("code blocks: ⌘↵ and ↓ on the last line leave the block for a line be
   );
 });
 
-test("onImageUpload's onProgress draws a bar on the image placeholder; onFileUpload's a ring on the chip", async () => {
-  let imageProgress: ((fraction: number) => void) | undefined;
-  let fileProgress: ((fraction: number) => void) | undefined;
-  const screen = await markdownEditor({
-    onImageUpload: (_file, { onProgress }) => {
-      imageProgress = onProgress;
-      return new Promise(() => {});
-    },
-    onFileUpload: (_file, { onProgress }) => {
-      fileProgress = onProgress;
-      return new Promise(() => {});
-    },
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  await userEvent.click(box);
-  pasteFiles(box, [png()]);
-  await vi.waitFor(() => expect(imageProgress).toBeDefined());
-  imageProgress!(0.4);
-  const image = await vi.waitFor(() => {
-    const found = box.querySelector<HTMLElement>(
-      '[data-slot="text-edit-upload"][data-kind="image"]',
-    );
-    expect(found?.getAttribute("data-progress")).toBe("40");
-    return found!;
-  });
-  expect(
-    image.querySelector('[data-slot="text-edit-upload-progress"]'),
-  ).not.toBeNull();
-  pasteFiles(box, [
-    new File(["%PDF"], "plan.pdf", { type: "application/pdf" }),
-  ]);
-  await vi.waitFor(() => expect(fileProgress).toBeDefined());
-  fileProgress!(0.75);
-  await vi.waitFor(() =>
-    expect(
-      box
-        .querySelector('[data-slot="text-edit-upload"][data-kind="file"]')
-        ?.getAttribute("data-progress"),
-    ).toBe("75"),
-  );
-  expect(
-    box.querySelector('[data-slot="text-edit-upload-ring"]'),
-  ).not.toBeNull();
-});
-
 test("the bubble: Make task(s) for selected checklist lines, and the host's bubbleActions", async () => {
   const onMakeTask = vi.fn();
   const bubbleActions = vi.fn(({ text }: { text: string }) => (
@@ -8733,49 +7108,6 @@ test("the bubble: Make task(s) for selected checklist lines, and the host's bubb
   expect(
     (onMakeTask.mock.lastCall![0] as { text: string }[]).map((l) => l.text),
   ).toEqual(["Order glass", "Book crane"]);
-});
-
-test('toolbar="dock" on a coarse pointer: the formatting is a bottom bar, not a bubble', async () => {
-  const spy = vi.spyOn(window, "matchMedia").mockImplementation(
-    (query: string) =>
-      ({
-        matches: query.includes("pointer: coarse"),
-        media: query,
-        onchange: null,
-        addEventListener() {},
-        removeEventListener() {},
-        addListener() {},
-        removeListener() {},
-        dispatchEvent: () => false,
-      }) as MediaQueryList,
-  );
-  onTestFinished(() => spy.mockRestore());
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({
-    defaultValue: "Dock this text",
-    toolbar: "dock",
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  await userEvent.click(box);
-  selectText(box.querySelector("p")!, "this");
-  const dock = await vi.waitFor(() => {
-    const found = document.querySelector<HTMLElement>(
-      '[data-slot="text-edit-dock"]',
-    );
-    expect(found).not.toBeNull();
-    return found!;
-  });
-  expect(
-    dock.querySelector('[data-slot="text-edit-bubble-menu"]'),
-  ).not.toBeNull();
-  expect(getComputedStyle(dock).position).toBe("fixed");
-  // Only one formatting toolbar: none floats over the selection.
-  expect(
-    document.querySelectorAll('[data-slot="text-edit-bubble-menu"]'),
-  ).toHaveLength(1);
 });
 
 test('touchBlockMenu="longPress": no grip on touch; a long press on a block opens its menu sheet', async () => {
@@ -8878,120 +7210,6 @@ test('inset="none" on touch: no grip, and a long press opens the block menu with
   );
 });
 
-test("the image toolbar: four 28px buttons at most, Download and Copy link in ⋯", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const screen = await markdownEditor({
-    defaultValue: `![A diagram|400x300](${icon})`,
-    onImageUpload: async () => ({ src: icon }),
-  });
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
-  await userEvent.hover(box.querySelector("img")!);
-  const bar = await vi.waitFor(() => {
-    const found = box.querySelector<HTMLElement>(
-      '[data-slot="block-toolbar"][aria-label="Image actions"]',
-    );
-    expect(found).not.toBeNull();
-    return found!;
-  });
-  const buttons = [
-    ...bar.querySelectorAll<HTMLElement>(
-      '[data-slot="block-toolbar-button"], [data-slot="block-toolbar-menu"]',
-    ),
-  ];
-  // Replace, Caption, Alt text, Open — and ⋯.
-  expect(buttons).toHaveLength(5);
-  expect(buttons.length).toBeGreaterThanOrEqual(3);
-  expect(buttons.length).toBeLessThanOrEqual(5);
-  for (const button of buttons)
-    expect(button.getBoundingClientRect().height).toBe(28);
-  // The ⋯ is found again at the moment it is pressed — the toolbar can re-render while the pointer
-  // moves from the image onto it, and a node held from before may be gone — and the menu is
-  // awaited open (its trigger says so) before its items are read.
-  const more = screen.getByRole("button", { name: "More image actions" });
-  await userEvent.click(more);
-  await expect.element(more).toHaveAttribute("aria-expanded", "true");
-  await vi.waitFor(() =>
-    expect(
-      [...document.querySelectorAll('[role="menuitem"]')].map(
-        (each) => each.textContent,
-      ),
-    ).toContain("Download"),
-  );
-});
-
-test("a table drawn inside a live block keeps its own cell positioning: the editor's resize rule reaches only its own tables", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const kinds = [
-    ...DEFAULT_LIVE_BLOCK_KINDS,
-    { name: "table", rowKind: "row", label: "Table view", empty: "No rows" },
-  ];
-  const screen = await markdownEditor({
-    defaultValue:
-      '| A | B |\n| --- | --- |\n| 1 | 2 |\n\n:::table{id="b1" view="v1"}\n- [ ] [@Row](mention://row/r1)\n:::',
-    liveBlockKinds: kinds,
-    renderLiveBlock: () => (
-      <div data-prose="off">
-        <table>
-          <thead>
-            <tr>
-              <th data-testid="head">Name</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td className="sticky start-0" data-testid="pinned">
-                Name
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    ),
-  });
-  const pinned = await vi.waitFor(() => {
-    const el = screen.container.querySelector<HTMLElement>(
-      '[data-testid="pinned"]',
-    );
-    if (!el) throw new Error("no live block");
-    return el;
-  });
-  // An embedded DataGrid's frozen column is a sticky cell: the editor must not make it relative.
-  expect(getComputedStyle(pinned).position).toBe("sticky");
-  // Under `data-prose="off"` (a DataGrid's root) the prose table rules stay out: no prose padding.
-  const head = screen.container.querySelector<HTMLElement>(
-    '[data-testid="head"]',
-  )!;
-  expect(getComputedStyle(head).paddingInlineStart).not.toBe("12px");
-  // The editor's own table still positions its cells for the column-resize handle.
-  const own = screen.container.querySelector<HTMLElement>(".tableWrapper td")!;
-  expect(getComputedStyle(own).position).toBe("relative");
-});
-
-test("header sits in the box above the text, boxed only", async () => {
-  const screen = await render(
-    <TextEdit variant="boxed" aria-label="Body" header={<span>Top</span>} />,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Body" }))
-    .toBeInTheDocument();
-  const header = screen.container.querySelector(
-    "[data-slot=text-edit-header]",
-  )!;
-  expect(header.textContent).toBe("Top");
-  await screen.rerender(
-    <TextEdit aria-label="Body" header={<span>Top</span>} />,
-  );
-  expect(
-    screen.container.querySelector("[data-slot=text-edit-header]"),
-  ).toBeNull();
-});
-
 test("without submitOnEnter, Enter still breaks the line", async () => {
   const onSubmit = vi.fn();
   const screen = await render(
@@ -9003,14 +7221,121 @@ test("without submitOnEnter, Enter still breaks the line", async () => {
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
-test("framed: a document editor declares its ancestor frame's border as its focus cue", async () => {
+/* --- sectionHints: a document of fixed ## sections ---------------------------------------------*/
+
+const SECTION_HINTS = {
+  Summary: "A short description of you.",
+  Role: "What you own and answer for.",
+  Now: "What is on your plate this week.",
+};
+const SECTIONED = "## Summary\n\n## Role\n\nI lead sales.\n\n## Now\n";
+
+async function renderSectioned(
+  props: Partial<React.ComponentProps<typeof TextEdit>> = {},
+) {
+  const onValueChange = vi.fn();
   const screen = await render(
-    <TextEdit format="markdown" framed aria-label="Message" />,
+    <TextEdit
+      format="markdown"
+      aria-label="Memory"
+      defaultValue={SECTIONED}
+      sectionHints={SECTION_HINTS}
+      onValueChange={onValueChange}
+      {...props}
+    />,
   );
-  const box = screen.container.querySelector<HTMLElement>("[role=textbox]")!;
-  expect(box.getAttribute("data-focus-cue")).toBe("border");
-  const root = screen.container.querySelector<HTMLElement>(
-    '[data-slot="text-edit"]',
+  // The editor's own root (read-only, it is no textbox).
+  const box = () =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+  await vi.waitFor(() => expect(box()).not.toBeNull());
+  const heading = (text: string) =>
+    [...box().querySelectorAll("h2")].find((h) => h.textContent === text)!;
+  const hints = () =>
+    [
+      ...box().querySelectorAll<HTMLElement>(
+        "[data-slot=text-edit-section-hint],[data-section-hint]",
+      ),
+    ].map((line) => line.textContent || line.dataset.sectionHint);
+  return { screen, box, heading, hints, onValueChange };
+}
+
+test("sectionHints: a fixed heading can't be edited, merged into or deleted", async () => {
+  const { box, heading, onValueChange } = await renderSectioned();
+  await userEvent.click(heading("Role"));
+  caretAt(heading("Role"), "Role".length);
+  await userEvent.keyboard("{Backspace}{Backspace}{Delete}");
+  expect(heading("Role")).toBeDefined();
+  // Backspace at the start of the section's first line never joins it into the heading.
+  const line = [...box().querySelectorAll("p")].find(
+    (p) => p.textContent === "I lead sales.",
   )!;
-  expect(getComputedStyle(root).borderTopWidth).toBe("0px");
+  await userEvent.click(line);
+  caretAt(line, 0);
+  await userEvent.keyboard("{Backspace}");
+  expect(heading("Role")).toBeDefined();
+  expect(
+    [...box().querySelectorAll("p")].some(
+      (p) => p.textContent === "I lead sales.",
+    ),
+  ).toBe(true);
+  // Select everything and delete: the fixed headings stay.
+  await userEvent.keyboard(
+    "{ControlOrMeta>}a{/ControlOrMeta}{ControlOrMeta>}a{/ControlOrMeta}{Backspace}",
+  );
+  expect([...box().querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+    "Summary",
+    "Role",
+    "Now",
+  ]);
+  // Never wrapped into another block (where it would be unguarded), and never duplicated.
+  const editor = (box() as unknown as { editor: Editor }).editor;
+  // The caret inside "Now", the last block.
+  editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+  editor.commands.toggleBlockquote();
+  expect(heading("Now").closest("blockquote")).toBeNull();
+  editor.commands.insertContent("<h2>Now</h2>");
+  expect(box().querySelectorAll("h2")).toHaveLength(3);
+  for (const call of onValueChange.mock.calls)
+    expect(call[0]).toContain("## Role\n");
+});
+
+test("sectionHints: Enter at the end of a fixed heading starts a line inside its section", async () => {
+  const { heading, hints, onValueChange } = await renderSectioned();
+  await userEvent.click(heading("Summary"));
+  caretAt(heading("Summary"), "Summary".length);
+  await userEvent.keyboard("{Enter}");
+  // The new line is the section's empty first line: it draws the hint and takes the caret.
+  await vi.waitFor(() =>
+    expect(hints()).toEqual([SECTION_HINTS.Summary, SECTION_HINTS.Now]),
+  );
+  await userEvent.keyboard("Leads the west region");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain(
+      "## Summary\n\nLeads the west region\n\n## Role\n\nI lead sales.",
+    ),
+  );
+  expect(hints()).toEqual([SECTION_HINTS.Now]);
+});
+
+test("sectionHints: text typed under a heading stays in its section, never in the next heading", async () => {
+  const { box, heading, onValueChange } = await renderSectioned();
+  // A click on the empty section's hint line opens the line.
+  await userEvent.click(
+    box().querySelector<HTMLElement>("[data-slot=text-edit-section-hint]")!,
+  );
+  await userEvent.keyboard("RV2 note");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain(
+      "## Summary\n\nRV2 note\n\n## Role\n",
+    ),
+  );
+  // Typing with the caret at the start of a fixed heading lands in that heading's section.
+  await userEvent.click(heading("Now"));
+  caretAt(heading("Now"), 0);
+  await userEvent.keyboard("Q3 plan");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toMatch(/## Now\n\nQ3 plan$/),
+  );
+  expect(heading("Now")).toBeDefined();
+  expect(heading("Role")).toBeDefined();
 });

@@ -1,4 +1,4 @@
-// @vegastack chip@0.160.0 sha256-Dv4oXBR1ggYxBYtvk9z7d5Hu/RTy+YBydb7CrcSm9As=
+// @vegastack chip@0.174.0 sha256-J2aHoHn8klZuum2mnmAY3OszkmPZVQwcGxyEvXpEG7g=
 
 "use client";
 
@@ -76,9 +76,10 @@ const ACTIVE_NEUTRAL = "border-border bg-accent text-foreground";
  * values; `md` (32px) is the standalone control tier — a toolbar's applied filters, which sit in a
  * row of 32px controls and must line up with them.
  *
- * The end padding is asymmetric on purpose: the remove control is a real 24×24 box (WCAG 2.5.8),
- * so the trailing edge only needs the gap left over after it, while the leading edge carries the
- * label's own optical padding.
+ * With a remove control the end padding is asymmetric on purpose: the control is a real 24×24 box
+ * (WCAG 2.5.8), so the trailing edge only needs the gap left over after it, while the leading edge
+ * carries the label's own optical padding. Without one the label sits centred, the same padding on
+ * both sides.
  *
  * The height is a FLOOR (`min-h-*`), not a fixed box. A chip is one line by its own
  * `whitespace-nowrap`, so it measures exactly 28 / 32px — but a squeezed DataList releases the text
@@ -86,8 +87,8 @@ const ACTIVE_NEUTRAL = "border-border bg-accent text-foreground";
  * With a floor the pill grows around the wrapped label instead.
  */
 const SIZE_CLASSES: Record<ChipSize, string> = {
-  sm: "min-h-7 gap-1 ps-2 pe-0.5 text-xs font-medium [&_svg:not([class*='size-'])]:size-3",
-  md: "min-h-8 gap-1 ps-2.5 pe-1 text-sm font-medium [&_svg:not([class*='size-'])]:size-3.5",
+  sm: "min-h-7 gap-1 px-2 text-xs font-medium has-data-[slot=chip-remove]:pe-0.5 [&_svg:not([class*='size-'])]:size-3",
+  md: "min-h-8 gap-1 px-2.5 text-sm font-medium has-data-[slot=chip-remove]:pe-1 [&_svg:not([class*='size-'])]:size-3.5",
 };
 
 /** Props accepted by `Chip`. */
@@ -211,9 +212,10 @@ export type ChipRemoveProps = React.ComponentProps<typeof Button> & {
 };
 
 /**
- * `ChipRemove` — the trailing `×` on a {@link Chip}. A round, ghost, 24×24 `Button size="icon-xs"`: the real
+ * `ChipRemove` — the trailing `×` on a {@link Chip}. A ghost, 24×24 `Button size="icon-xs"` with the chip's own corner: the real
  * border box IS the WCAG 2.5.8 target, so no invisible `::before` expansion is involved and nothing
- * can clip it. The circle (`rounded-capsule`: a button inside a pill is a circle, BRD-12) would cut the box's corners out of hit testing, so
+ * can clip it. Its corner is the chip's (`rounded-chip`, BRD-12 as amended 2026-12-15); inside a capsule chip (the
+ * filter row) the host makes it a circle, which would cut the box's corners out of hit testing, so
  * an `::after` at `inset-0` — inside the border box, where a `<button>` does not clip it — keeps the
  * whole square hittable while the hover stays round. (`Tag`'s old pseudo-element hit area silently failed to expand anything at all —
  * Preflight's `appearance: button` clips generated content to a nested `<button>`'s own border box,
@@ -239,7 +241,7 @@ export function ChipRemove({
       size="icon-xs"
       data-slot={dataSlot ?? "chip-remove"}
       className={cn(
-        "shrink-0 rounded-capsule after:absolute after:inset-0 active:not-aria-[haspopup]:translate-y-0",
+        "shrink-0 rounded-chip after:absolute after:inset-0 active:not-aria-[haspopup]:translate-y-0",
         className,
       )}
       {...props}

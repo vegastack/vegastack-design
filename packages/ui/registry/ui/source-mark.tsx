@@ -1,4 +1,4 @@
-// @vegastack source-mark@0.165.0 sha256-DxU2uFzrFVo4cwOSb32wJC8sIJ9C+b7jxme5iFl8D0w=
+// @vegastack source-mark@0.174.0 sha256-76qX1cpg52pBGFiCJn9hqAjjv/Uy0QZIIu+rFgw/6Ho=
 
 "use client";
 
@@ -226,10 +226,18 @@ export function SourceMark({
       size="icon-xs"
       aria-label={labels.mark}
       data-slot="source-mark"
-      className={cn("-my-1 align-middle text-muted-foreground", className)}
+      className={cn(
+        "-my-1 translate-y-[calc((1ex-1cap)/2)] align-middle text-muted-foreground",
+        className,
+      )}
     />
   );
-  const mark = <Sparkles aria-hidden className="size-3.5" />;
+  // The one glyph box (`glyph-box`), at the text's size, inside the button's 24px target.
+  const mark = (
+    <span aria-hidden data-slot="source-mark-glyph" className="glyph-box">
+      <Sparkles />
+    </span>
+  );
   const body = <SourcePopover {...popover} />;
   if (coarse)
     return (

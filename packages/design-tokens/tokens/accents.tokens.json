@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "The accent themes (COL-27): one person-picked colour, in file order. `black` is the default and carries no values: it IS the semantic contract (`semantic.tokens.json` / `semantic.dark.tokens.json`), so it can never drift from it. Every other accent names five colours per mode; `link`, `unread` and the `nav-selected*` trio are derived in `accents.mjs`. The `hex` is the sRGB target the OKLCH must round to (the build fails otherwise). `primary-hover` and `primary-pressed` are real shades, one lightness step (about 0.04-0.06) each, never an opacity: a translucent fill would drop a coloured label below AA.",
+  "$description": "The accent themes (COL-27): one person-picked colour, in file order. `black` is the default and carries no values: it IS the semantic contract (`semantic.tokens.json` / `semantic.dark.tokens.json`), so it can never drift from it. Every other accent names six colours per mode; `link`, `unread` and the `nav-selected*` trio are derived in `accents.mjs`. The `hex` is the sRGB target the OKLCH must round to (the build fails otherwise). `primary-hover` and `primary-pressed` are real shades, one lightness step (about 0.04-0.06) each, never an opacity: a translucent fill would drop a coloured label below AA. `primary-focus` is the keyboard focus fill (FOC-13): a deep shade 3:1 or more from `primary`, with the label still at AA.",
   "black": {
     "$extensions": {
       "com.vegastack.accent": {
@@ -51,6 +51,15 @@
           "hex": "#004ca8"
         }
       },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2207, 0.0816, 257.96],
+          "alpha": 1,
+          "hex": "#00183f"
+        }
+      },
       "primary-text": {
         "$type": "color",
         "$value": {
@@ -96,6 +105,15 @@
           "components": [0.4907, 0.1811, 257.96],
           "alpha": 1,
           "hex": "#005ac4"
+        }
+      },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.277, 0.098, 258.08],
+          "alpha": 1,
+          "hex": "#022557"
         }
       },
       "primary-text": {
@@ -152,6 +170,15 @@
           "hex": "#602eb9"
         }
       },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2246, 0.0868, 293.23],
+          "alpha": 1,
+          "hex": "#1f0f3f"
+        }
+      },
       "primary-text": {
         "$type": "color",
         "$value": {
@@ -197,6 +224,15 @@
           "components": [0.5046, 0.2105, 293.23],
           "alpha": 1,
           "hex": "#6f3cce"
+        }
+      },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2865, 0.1035, 293.14],
+          "alpha": 1,
+          "hex": "#2e1b58"
         }
       },
       "primary-text": {
@@ -253,6 +289,15 @@
           "hex": "#9b0055"
         }
       },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2211, 0.0811, 357.95],
+          "alpha": 1,
+          "hex": "#35041b"
+        }
+      },
       "primary-text": {
         "$type": "color",
         "$value": {
@@ -298,6 +343,15 @@
           "components": [0.5061, 0.2002, 357.95],
           "alpha": 1,
           "hex": "#b50d65"
+        }
+      },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2879, 0.0981, 358.04],
+          "alpha": 1,
+          "hex": "#4e0d2b"
         }
       },
       "primary-text": {
@@ -354,6 +408,15 @@
           "hex": "#863501"
         }
       },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2157, 0.0614, 44.9],
+          "alpha": 1,
+          "hex": "#2f0e00"
+        }
+      },
       "primary-text": {
         "$type": "color",
         "$value": {
@@ -399,6 +462,15 @@
           "components": [0.4942, 0.1411, 44.9],
           "alpha": 1,
           "hex": "#9f4001"
+        }
+      },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2855, 0.0788, 45.07],
+          "alpha": 1,
+          "hex": "#481a02"
         }
       },
       "primary-text": {
@@ -455,6 +527,15 @@
           "hex": "#005a27"
         }
       },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2034, 0.0555, 150.03],
+          "alpha": 1,
+          "hex": "#001d08"
+        }
+      },
       "primary-text": {
         "$type": "color",
         "$value": {
@@ -500,6 +581,15 @@
           "components": [0.4639, 0.1276, 150.03],
           "alpha": 1,
           "hex": "#006c2f"
+        }
+      },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2668, 0.0685, 150.03],
+          "alpha": 1,
+          "hex": "#042e12"
         }
       },
       "primary-text": {
@@ -556,6 +646,15 @@
           "hex": "#005652"
         }
       },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.2099, 0.0363, 189.62],
+          "alpha": 1,
+          "hex": "#001d1c"
+        }
+      },
       "primary-text": {
         "$type": "color",
         "$value": {
@@ -601,6 +700,15 @@
           "components": [0.4704, 0.0813, 189.62],
           "alpha": 1,
           "hex": "#006965"
+        }
+      },
+      "primary-focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.27, 0.046, 190.04],
+          "alpha": 1,
+          "hex": "#012d2b"
         }
       },
       "primary-text": {

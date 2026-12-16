@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.160.0 sha256-Imk2damVbsKTOdjELjFEkECta5TkEtSWr1pKRucBImU=
+// @vegastack media-player-controls@0.174.0 sha256-Mg0q3VB9eNeaNChBCCeEe/zq6tLXguwfVHjsmLSJYR0=
 
 "use client";
 

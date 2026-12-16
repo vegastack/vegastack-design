@@ -43,6 +43,7 @@ export const designMdConfig = {
       foreground: "{primary-foreground}",
       hover: "{primary-hover}",
       pressed: "{primary-pressed}",
+      focus: "{primary-focus}",
       radius: "{radius}",
       typography: "text-sm/500",
     },
@@ -65,7 +66,7 @@ export const designMdConfig = {
     input: {
       background: "transparent",
       foreground: "{foreground}",
-      border: "{input}",
+      border: "{border}",
       hoverBorder: "{input-hover}",
       focusBorder: "{input-focus}",
       readOnly: "{readonly}, transparent border",

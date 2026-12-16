@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.160.0 sha256-sDQEbZczdN4jXaNgJWDALV+GvkBYv4mUgMhZ0Rpsm6s=
+// @vegastack recent-strip@0.174.0 sha256-IPrcjNT6KK2GMRFNKBAgPSv0zrdji4MitjOarQkjjHY=
 
 "use client";
 
@@ -14,7 +14,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 
 /** One record in a `RecentStrip`. */
@@ -116,7 +116,7 @@ const STRIP_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
  * card's icon tile sits the same 8px from its edge on every side, so the title gets the rest.
  */
 const ITEM_SHAPE =
-  "flex max-w-48 min-w-0 items-center gap-1.5 rounded-chip border border-border bg-transparent px-3 @max-md/recent-strip:h-8 @md/recent-strip:w-56 @md/recent-strip:max-w-none @md/recent-strip:gap-2.5 @md/recent-strip:rounded-card @md/recent-strip:px-2 @md/recent-strip:py-2";
+  "flex max-w-48 min-w-0 items-center gap-1.5 rounded-capsule border border-border bg-transparent px-3 @max-md/recent-strip:h-8 @md/recent-strip:w-56 @md/recent-strip:max-w-none @md/recent-strip:gap-2.5 @md/recent-strip:rounded-card @md/recent-strip:px-2 @md/recent-strip:py-2";
 
 /**
  * `RecentStrip` — one row of the records a person opened last, to jump back in: a horizontal strip
@@ -224,7 +224,7 @@ export function RecentStrip({
                   <span className="truncate">{label}</span>
                   <ChevronDown
                     aria-hidden
-                    className="transition-transform duration-200 in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
+                    className="transition-transform duration-state ease-standard in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
                   />
                 </CollapsibleTrigger>
               ),
@@ -265,7 +265,7 @@ function RecentStripList({
   scrollBackLabel: string;
   scrollForwardLabel: string;
 }) {
-  const nav = useListNav({ count: items.length });
+  const nav = useRovingFocus({ orientation: "both", count: items.length });
   const metaId = React.useId();
   const reducedMotion = usePrefersReducedMotion();
   const listRef = React.useRef<HTMLUListElement | null>(null);
@@ -424,7 +424,7 @@ function RecentStripSkeleton({ count }: { count: number }) {
     <div
       data-slot="recent-strip-skeleton"
       aria-hidden="true"
-      className="flex min-w-0 shrink-0 gap-2 overflow-hidden"
+      className="relative flex min-w-0 shrink-0 scroll-fade-x gap-2 overflow-hidden"
     >
       {Array.from({ length: count }, (_, index) => (
         <div

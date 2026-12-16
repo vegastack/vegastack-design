@@ -72,7 +72,8 @@ area but paints no fill. See [Property List](/docs/components/property-list#inli
 `variant="cell"` fills the table cell, so the field is as wide as the column and the column never
 resizes. Only the text starts an edit: a click beside it goes to the row (a row link keeps
 working). With `onNavigate`, <kbd>Enter</kbd> and <kbd>Tab</kbd> save and hand the host a
-direction to move to the next cell (<kbd>Shift</kbd> goes back).
+direction to move to the next cell (<kbd>Shift</kbd> goes back). An amount takes `align="end"`: the
+value and its caret sit at the cell's end in tabular figures, under a header aligned the same way.
 
 <ComponentPreview
   name="editableCellTable"
@@ -160,8 +161,8 @@ never flash it.
 
 ### Parity
 
-The same value in view and in edit mode, over a 20px baseline grid: the text sits on the same
-line, at the same x, with the same width.
+The same value in view and in edit mode: the text sits on the same line, at the same x, and the
+box keeps its width and height — the readout beside the button shows it.
 
 <ComponentPreview
   name="editableCellParity"
@@ -188,7 +189,9 @@ a plain value where the viewer may not edit.
 
 Real inline editors are per-type: a stage field edits with a popover list, not a text box. The
 `select` editor renders a [`Select`](/docs/components/select) whose popover is the editor; the save
-fires on selection.
+fires on selection. An option's optional `icon` leads it in the list and in the trigger: a deal
+stage passes its `StageDot` in `stageColor(stage, { stages })`'s colour (R17), so the stage reads in
+the same colour as its board lane and chips.
 
 <ComponentPreview
   name="editableCellSelect"

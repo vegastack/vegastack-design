@@ -1,9 +1,9 @@
-// @vegastack person-avatar@0.165.0 sha256-cr2V+JUOSbNhb7yC8mB5eSy798vgHzFLVjVfj/c7egw=
+// @vegastack person-avatar@0.174.0 sha256-jh8ewq0QizBm4EO+YY5psa2M+6WmEwUZyAXXC9WiUKI=
 
 "use client";
 
 import * as React from "react";
-import { UsersRound } from "lucide-react";
+import { Flag, UsersRound } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Avatar, AvatarFallback, type AvatarHue } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,8 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * initials — so a team reads as a group wherever people and teams are listed together.
  * A workspace (`kind: "workspace"`) is a rounded-square tile too: its logo contained whole on a
  * plain tile (a company logo is never cropped into a circle), else its initials on its hue.
+ * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the team's
+ * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
@@ -46,21 +48,17 @@ export const PERSON_AVATAR_STACK_ITEM =
   "not-last:[&_[data-slot=person-avatar-initials]]:-translate-x-0.75 rtl:not-last:[&_[data-slot=person-avatar-initials]]:translate-x-0.75";
 
 /**
- * Initials that fit their circle: the second letter drops out under 18px and the type steps down
- * under 24px, read from the fallback's own width (`@container/initials`), and in a stack, where
- * the next avatar covers the circle's edge.
+ * Initials that fit their circle: always two letters (one rule at every size); the type steps down
+ * under 24px and again under 18px, read from the fallback's own width (`@container/initials`), and
+ * in a stack, where the next avatar covers the circle's edge.
  */
 function PersonInitials({ value }: { value: string }) {
-  const [first = "", ...rest] = Array.from(value);
   return (
     <span
       data-slot="person-avatar-initials"
       className="inline-block in-data-[slot=avatar-group]:text-[83.333%] in-data-[slot=people-picker-avatars]:text-[83.333%] @max-[23.5px]/initials:text-[83.333%] @max-[17.5px]/initials:text-[75%]"
     >
-      {first}
-      {rest.length ? (
-        <span className="@max-[17.5px]/initials:hidden">{rest.join("")}</span>
-      ) : null}
+      {value}
     </span>
   );
 }
@@ -115,8 +113,9 @@ export interface Person {
   badge?: React.ReactNode;
   /**
    * A person, a team of people (a rounded-square tile with the team icon on its hue), a workspace
-   * (a rounded-square tile with its whole logo, else its initials), or an agent working for a member
-   * (its face; named "Claude Code, for Manoj").
+   * (a rounded-square tile with its whole logo, else its initials), a project whose members are
+   * shared with as a group (a rounded-square tile with the project icon on its hue), or an agent
+   * working for a member (its face; named "Claude Code, for Manoj").
    * @default "person"
    */
   kind?: PersonKind;
@@ -152,8 +151,11 @@ export interface PersonAway {
   goTo: readonly (Person & { label: string | null })[];
 }
 
-/** What a `Person` is: a person, a team of people, a workspace, or an agent working for a member. */
-export type PersonKind = "person" | "team" | "workspace" | "agent";
+/**
+ * What a `Person` is: a person, a team of people, a workspace, a project (its members, as a
+ * group), or an agent working for a member.
+ */
+export type PersonKind = "person" | "team" | "workspace" | "project" | "agent";
 
 /**
  * `personAccessibleName` — what a screen reader hears for a person: an agent is "Claude Code, for
@@ -182,8 +184,8 @@ export type PersonAvatarSize = "2xs" | "xs" | "sm" | "default" | "lg" | "xl";
 
 /**
  * Per step: the box (Avatar's own tiers set none), the icon (about 60% of the shape), the
- * initials and the corner indicator. The two row steps show one initial instead of two,
- * which `PersonInitials` sizes to the circle; `xl` lifts the initials to `text-lg`.
+ * initials and the corner indicator. Every step shows the same two initials, which
+ * `PersonInitials` sizes to the circle; `xl` lifts the initials to `text-lg`.
  */
 const STEP: Record<
   PersonAvatarSize,
@@ -191,8 +193,6 @@ const STEP: Record<
     box: string;
     icon: string;
     initials: string;
-    /** Show one initial, not two: two letters crowd a 16 or 20px circle's edge. */
-    oneInitial?: boolean;
     indicator: string;
     /** The rounded square of a team or workspace: the `tile` corner, 25% of its size at every step, so it never reads as a circle. */
     square: string;
@@ -202,7 +202,6 @@ const STEP: Record<
     box: "size-4",
     icon: "size-2.5",
     initials: "",
-    oneInitial: true,
     indicator: "size-1.5",
     square: "rounded-tile after:rounded-tile",
   },
@@ -210,7 +209,6 @@ const STEP: Record<
     box: "size-5",
     icon: "size-3",
     initials: "",
-    oneInitial: true,
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
@@ -350,14 +348,17 @@ export interface PersonAvatarProps extends Omit<
   "children" | "size"
 > {
   /** The person. */
-  person: Pick<Person, "name" | "email" | "image" | "hue" | "kind" | "face">;
+  person: Pick<
+    Person,
+    "name" | "email" | "image" | "hue" | "kind" | "face" | "status"
+  >;
   /**
    * The size step: `2xs` 16px, `xs` 20px, `sm` 24px, `default` 32px, `lg` 40px, `xl` 64px.
    * Initials, icons and faces scale with it — never resize an avatar with a `className`.
    * @default "sm"
    */
   size?: PersonAvatarSize;
-  /** Draw a person, a team, a workspace or an agent; overrides `person.kind`. @default person.kind ?? "person" */
+  /** Draw a person, a team, a workspace, a project or an agent; overrides `person.kind`. @default person.kind ?? "person" */
   kind?: PersonKind;
   /**
    * What an agent's face shows (`FaceState`). Ignored for anyone who is not an agent.
@@ -373,7 +374,9 @@ export interface PersonAvatarProps extends Omit<
   /**
    * A small indicator at the bottom-end corner — a presence dot or a state icon — sized to the
    * step, with a background-coloured gap. Decorative: say what it means in text too. With
-   * `actingFor` shown it moves to the top-end corner.
+   * `actingFor` shown it moves to the top-end corner. People only: an agent's face carries its
+   * own state (`faceState`; working and thinking draw the one presence dot), so an agent never
+   * shows a person's online or viewing mark (R14) and ignores this.
    * @default undefined
    */
   indicator?: React.ReactNode;
@@ -397,7 +400,8 @@ export interface PersonAvatarProps extends Omit<
  * initials.) The initials stay underneath until the photo has loaded, and come back if it fails.
  *
  * A team (`kind="team"`, or `person.kind`) is a rounded-square tile with the `UsersRound` icon on
- * its hue, and no photo or initials. A workspace (`kind="workspace"`) is the same rounded square
+ * its hue, and no photo or initials; a project (`kind="project"`) is the same tile with the `Flag`
+ * icon. A workspace (`kind="workspace"`) is the same rounded square
  * with its logo scaled to fit whole (`object-contain`) on the plain background, else its initials
  * on its hue — for workspace switchers and headers. An agent (`kind="agent"`) is its face
  * (`AgentFace`): the Mini at the row steps up to `default`, the Pebble at `lg` and `xl`, showing
@@ -406,6 +410,7 @@ export interface PersonAvatarProps extends Omit<
  * @example <PersonAvatar person={{ name: "Asha Rao", hue: "blue" }} />
  * @example <PersonAvatar person={{ name: "Asha Rao", hue: "blue" }} size="2xs" />
  * @example <PersonAvatar person={{ name: "Sales", kind: "team", hue: "green" }} />
+ * @example <PersonAvatar person={{ name: "Tower B", kind: "project", hue: "orange" }} />
  * @example <PersonAvatar person={{ name: "Acme Lighting", kind: "workspace", image: logoUrl }} />
  * @example <PersonAvatar person={{ name: "Scout", kind: "agent", face: { v: 1, preset: "squish", palette: "violet" } }} />
  * @example <PersonAvatar person={agent} size="xl" faceState="thinking" motion />
@@ -425,19 +430,18 @@ export function PersonAvatar({
 }: PersonAvatarProps) {
   const resolvedKind = kind ?? person.kind ?? "person";
   const team = resolvedKind === "team";
+  const project = resolvedKind === "project";
   const agent = resolvedKind === "agent";
   const workspace = resolvedKind === "workspace";
   const step = STEP[size];
-  const allInitials = personInitials(person.name, person.email);
-  const initials = step.oneInitial
-    ? Array.from(allInitials).slice(0, 1).join("")
-    : allInitials;
+  // One initials rule at every size (Regent coordinator 15-12-2026): two letters, never one.
+  const initials = personInitials(person.name, person.email);
   const tier =
     size in AVATAR_TIER
       ? AVATAR_TIER[size as keyof typeof AVATAR_TIER]
       : "default";
 
-  const src = team || agent ? undefined : person.image || undefined;
+  const src = team || project || agent ? undefined : person.image || undefined;
   const contextState = React.useContext(FaceStateContext);
 
   const image = useImageStatus(src);
@@ -487,11 +491,12 @@ export function PersonAvatar({
     ...props,
   } as React.ComponentProps<typeof Avatar>;
 
-  if (team) {
+  if (team || project) {
+    const TileIcon = project ? Flag : UsersRound;
     return (
       <Avatar
         {...rootProps}
-        data-kind="team"
+        data-kind={project ? "project" : "team"}
         style={style}
         className={cn(step.square, step.box, className)}
       >
@@ -499,7 +504,7 @@ export function PersonAvatar({
           hue={person.hue ?? undefined}
           className="rounded-[inherit]"
         >
-          <UsersRound aria-hidden className={step.icon} />
+          <TileIcon aria-hidden className={step.icon} />
         </AvatarFallback>
         {indicatorNode}
       </Avatar>
@@ -533,7 +538,6 @@ export function PersonAvatar({
           />
         </React.Suspense>
         {actingForNode}
-        {indicatorNode}
       </span>
     );
   }
@@ -547,7 +551,10 @@ export function PersonAvatar({
     >
       {imageLoaded ? null : (
         <AvatarFallback
-          hue={person.hue ?? undefined}
+          // Someone who left reads muted, like their name: their initials lose their colour.
+          hue={
+            person.status === "inactive" ? undefined : (person.hue ?? undefined)
+          }
           // The fallback is the size container, so the initials fit whatever size the avatar is
           // drawn at, even when a caller still shrinks it with a class.
           className={cn(
@@ -584,8 +591,9 @@ export function PersonAvatar({
 }
 
 /**
- * `PersonAgentLabel` — the small purple "Agent" label, for a surface that names an agent without
- * its face and must say what it is.
+ * `PersonAgentLabel` — the small "Agent" label, for a surface that names an agent without its face
+ * and must say what it is. A neutral chip like `PersonBadge`: presence colour is never text or a
+ * fill (R14).
  *
  * @example <AgentName agent={agent} /> <PersonAgentLabel />
  */
@@ -595,16 +603,17 @@ export function PersonAgentLabel({
   ...props
 }: React.ComponentPropsWithRef<"span">) {
   return (
-    <span
+    <Badge
+      variant="outline"
       data-slot="person-agent-label"
       className={cn(
-        "shrink-0 rounded-inline bg-tag-purple-subtle px-1 text-xs font-medium whitespace-nowrap text-tag-purple-text",
+        "shrink-0 text-xs font-normal text-muted-foreground",
         className,
       )}
       {...props}
     >
       {children}
-    </span>
+    </Badge>
   );
 }
 

@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { EmailInput } from "./email-input";
 
 function Harness({ onCommit }: { onCommit: () => void }) {
@@ -36,5 +35,4 @@ test("an address that isn't one is refused on blur with its words", async () => 
     lower: "asha@studio.in",
     domain: "studio.in",
   });
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });

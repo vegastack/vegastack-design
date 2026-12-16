@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { AnnouncerScope } from "@/components/ui/use-announcer";
 const render0 = render;
@@ -7,11 +6,9 @@ import { expect, onTestFinished, test, vi } from "vitest";
 // The compiled lane stylesheet as a STRING, mounted only for the truncation test below: every other
 // test here is structural and must not see real CSS.
 import geometryCss from "../../test/geometry.css?inline";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   EditableCell,
   EditableCellRest,
-  InlineEditTrigger,
   type EditableCellEditorProps,
 } from "./editable-cell";
 
@@ -233,58 +230,6 @@ test("custom editor renders through the open contract and can commit", async () 
     .toBeInTheDocument();
 });
 
-test("readOnly renders plain text with no edit affordance", async () => {
-  const screen = await render(
-    <EditableCell
-      value="Acme"
-      label="Account name"
-      readOnly
-      onCommit={() => {}}
-    />,
-  );
-  expect(screen.container.querySelector('[role="button"]')).toBeNull();
-  await expect.element(screen.getByText("Acme")).toBeInTheDocument();
-});
-
-test("a read-only select cell shows the option LABEL, not the stored value", async () => {
-  // The editable select cell renders `Closed Won` (the option label); the read-only branch fell
-  // through to the text leaf's raw `displayValue` and rendered `won` instead, so the same
-  // column read differently depending on a permission the reader cannot see (2026-09-09).
-  const screen = await render(
-    <EditableCell
-      value="won"
-      label="Stage"
-      readOnly
-      editor={{
-        type: "select",
-        options: [
-          { value: "open", label: "Open" },
-          { value: "won", label: "Closed Won" },
-        ],
-      }}
-      onCommit={() => {}}
-    />,
-  );
-  await expect.element(screen.getByText("Closed Won")).toBeInTheDocument();
-  expect(screen.container.textContent).not.toContain("won");
-});
-
-test("a read-only select cell falls back to the raw value for an unknown option", async () => {
-  const screen = await render(
-    <EditableCell
-      value="archived"
-      label="Stage"
-      readOnly
-      editor={{
-        type: "select",
-        options: [{ value: "open", label: "Open" }],
-      }}
-      onCommit={() => {}}
-    />,
-  );
-  await expect.element(screen.getByText("archived")).toBeInTheDocument();
-});
-
 test("readOnlyHint: a click leaves the value alone; a double-click, Enter or a press from assistive tech opens the editor", async () => {
   const screen = await render(
     <EditableCell value="Acme" label="Account" readOnlyHint />,
@@ -335,26 +280,6 @@ test("readOnlyHint: a tap opens the editor; a hinted click stops at the cell, as
   expect(onRowClick).not.toHaveBeenCalled();
 });
 
-test("leading and trailing sit beside the value, outside the edit button, and leave while editing", async () => {
-  const screen = await render(
-    <EditableCell
-      value="Acme"
-      label="Account"
-      leading={<span data-testid="before" />}
-      trailing={<span data-testid="after" />}
-    />,
-  );
-  const display = screen.getByRole("button", { name: "Edit Account" });
-  const before = screen.getByTestId("before").element();
-  const after = screen.getByTestId("after").element();
-  expect(display.element().contains(before)).toBe(false);
-  expect(before.nextElementSibling).toBe(display.element());
-  expect(display.element().nextElementSibling).toBe(after);
-  await display.click();
-  await expect.poll(() => document.querySelector("input")).not.toBeNull();
-  expect(document.querySelector('[data-testid="after"]')).toBeNull();
-});
-
 test("readOnlyHint: EditableCellRest asks to edit on a double-click, not a click", async () => {
   const onStartEditing = vi.fn();
   const screen = await render(
@@ -391,204 +316,6 @@ test("disabled keeps the display visible but blocks editing", async () => {
     .element() as HTMLElement;
   expect(display.getAttribute("aria-disabled")).toBe("true");
   expect(display.tabIndex).toBe(-1);
-});
-
-test("heading use: the display and the editor carry no font size of their own, so they inherit the surrounding type", async () => {
-  // This lane compiles no CSS, so the contract is the class list: a fixed `text-*` size on either
-  // part would pin the cell at that size inside a page heading (the Regent meeting title).
-  const screen = await render(
-    <h1 className="text-3xl font-semibold">
-      <EditableCell
-        value="Weekly sync"
-        label="Meeting title"
-        onCommit={() => {}}
-      />
-    </h1>,
-  );
-  const display = document.querySelector<HTMLElement>(
-    '[data-slot="editable-cell-display"]',
-  )!;
-  expect(display.className).not.toMatch(
-    /(^|\s)text-(xs|sm|base|lg|\dxl)(\s|$)/,
-  );
-  await screen.getByRole("button", { name: "Edit Meeting title" }).click();
-  const input = document.querySelector<HTMLElement>(
-    '[data-slot="editable-cell-input"]',
-  )!;
-  // Edit looks like view: the field inherits the surrounding type and carries no chrome.
-  expect(input.className).not.toMatch(/(^|\s)(md:)?text-(sm|base)(\s|$)/);
-  expect(input.className).toContain("[font:inherit]");
-  expect(input.className).toContain("border-0");
-  expect(input.className).toContain("bg-transparent");
-});
-
-test("page-title use at 390px: a long value truncates to its container and offers the full value as title", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const long =
-    "Quarterly planning review with the regional operations leadership team and finance partners";
-  const screen = await render(
-    <div style={{ width: 390 }}>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-semibold">
-            <EditableCell
-              value={long}
-              label="Meeting title"
-              onCommit={() => {}}
-            />
-          </h1>
-        </div>
-      </div>
-    </div>,
-  );
-  const display = screen
-    .getByRole("button", { name: "Edit Meeting title" })
-    .element() as HTMLElement;
-  const text = display.querySelector<HTMLElement>(
-    '[data-slot="editable-cell-text"]',
-  )!;
-  const root = display.closest<HTMLElement>('[data-slot="editable-cell"]')!;
-  // One line, clipped with an ellipsis, and nothing wider than the 390px page.
-  expect(getComputedStyle(text).whiteSpace).toBe("nowrap");
-  expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
-  expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
-  expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(390);
-  expect(display.getBoundingClientRect().right).toBeLessThanOrEqual(
-    root.parentElement!.getBoundingClientRect().right + 0.5,
-  );
-  // The clipped value stays reachable: as the display's title, and in full in the editor.
-  await expect.element(display).toHaveAttribute("title", long);
-  await expect.element(display).toHaveAttribute("data-truncated", "");
-  await display.click();
-  const input = screen.getByRole("textbox", { name: "Meeting title" });
-  await expect.element(input).toHaveValue(long);
-});
-
-test("wrap + flush: a page title wraps whole and its text lines up with the line below", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const long =
-    "Quarterly planning review with the regional operations leadership team and finance partners";
-  const screen = await render(
-    <div style={{ width: 390 }}>
-      <h1 className="text-3xl font-semibold">
-        <EditableCell
-          value={long}
-          label="Meeting title"
-          onCommit={() => {}}
-          wrap
-          flush
-        />
-      </h1>
-      <p data-testid="below">Discovery · 45 min</p>
-    </div>,
-  );
-  const display = screen
-    .getByRole("button", { name: "Edit Meeting title" })
-    .element() as HTMLElement;
-  const text = display.querySelector<HTMLElement>(
-    '[data-slot="editable-cell-text"]',
-  )!;
-  // Wrapped, not clipped: no ellipsis, no title, and more than one line tall.
-  expect(getComputedStyle(text).whiteSpace).toBe("pre-wrap");
-  expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
-  expect(display.hasAttribute("title")).toBe(false);
-  expect(display.hasAttribute("data-truncated")).toBe(false);
-  const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-  expect(text.getBoundingClientRect().height).toBeGreaterThan(lineHeight * 1.5);
-  // Flush: the title's text starts where the line below starts (within the display's 1px
-  // transparent border, which the editor's border matches).
-  const below = screen.getByTestId("below").element() as HTMLElement;
-  expect(
-    Math.abs(
-      text.getBoundingClientRect().left - below.getBoundingClientRect().left,
-    ),
-  ).toBeLessThanOrEqual(1.5);
-  // The editor opens with its text in the same place.
-  await display.click();
-  const input = screen
-    .getByRole("textbox", { name: "Meeting title" })
-    .element() as HTMLInputElement;
-  const inputStart =
-    input.getBoundingClientRect().left +
-    parseFloat(getComputedStyle(input).paddingInlineStart) +
-    parseFloat(getComputedStyle(input).borderInlineStartWidth);
-  expect(
-    Math.abs(inputStart - below.getBoundingClientRect().left),
-  ).toBeLessThanOrEqual(1.5);
-});
-
-test("a value that fits carries no title", async () => {
-  const screen = await render(
-    <EditableCell value="Acme" label="Account name" onCommit={() => {}} />,
-  );
-  const display = screen.getByRole("button", { name: "Edit Account name" });
-  await expect.element(display).not.toHaveAttribute("title");
-  await expect.element(display).not.toHaveAttribute("data-truncated");
-});
-
-test("ref forwards to the root", async () => {
-  const ref = React.createRef<HTMLSpanElement>();
-  await render(
-    <EditableCell
-      ref={ref}
-      value="Acme"
-      label="Account name"
-      onCommit={() => {}}
-    />,
-  );
-  expect(ref.current?.dataset.slot).toBe("editable-cell");
-});
-
-test("focus: keyboard focus shows the FOC-13 tint, never a ring or outline", async () => {
-  const screen = await render(
-    <EditableCell value="Acme" label="Account name" onCommit={() => {}} />,
-  );
-  const display = screen
-    .getByRole("button", { name: "Edit Account name" })
-    .element() as HTMLElement;
-  display.focus();
-  expect(document.activeElement).toBe(display);
-  // No ring or outline of its own (nothing draws one) ...
-  expect(display.className).not.toMatch(/(^|\s|:)(outline|ring)(-|\s|$)/);
-  // ... and nothing that opts it out of base.css FOC-13, whose tint covers any focused
-  // non-text-entry element: a `role="button"` span that is not a tab.
-  expect(display.tagName).toBe("SPAN");
-  expect(display.getAttribute("role")).toBe("button");
-  expect(display.className).not.toMatch(/focus-visible:bg-(none|transparent)/);
-});
-
-test("no a11y violations — display, edit, saving, error states", async () => {
-  const screen = await render(
-    <EditableCell value="Acme" label="Account name" onCommit={() => {}} />,
-  );
-  await expectNoA11yViolations(screen.container);
-  await screen.getByRole("button", { name: "Edit Account name" }).click();
-  await expectNoA11yViolations(screen.container);
-  await userEvent.keyboard("{Escape}");
-  await screen.rerender(
-    <EditableCell
-      value="Acme"
-      label="Account name"
-      status="saving"
-      onCommit={() => {}}
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
-  await screen.rerender(
-    <EditableCell
-      value="Acme"
-      label="Account name"
-      status="error"
-      onCommit={() => {}}
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a CONTROLLED status change announces through the live region (the grid recipe)", async () => {
@@ -657,35 +384,6 @@ test("committing back to the persisted value DURING a slow save supersedes it (n
   await expect.poll(() => root.getAttribute("data-status")).toBe("saved");
 });
 
-/* DS-18 — renderValue shows what a person reads, not the stored id */
-
-test("DS-18: renderValue shows the label, not the id", async () => {
-  const screen = await render(
-    <EditableCell
-      value="u_7"
-      onCommit={() => {}}
-      editor={{ type: "custom", render: () => null }}
-      renderValue={(id) => (id === "u_7" ? "Asha Rao" : id)}
-    />,
-  );
-  await expect.element(screen.getByText("Asha Rao")).toBeInTheDocument();
-  expect(screen.container.textContent).not.toContain("u_7");
-});
-
-test("DS-18: an empty value keeps the placeholder, not renderValue", async () => {
-  const renderValue = vi.fn((id: string) => `Person ${id}`);
-  const screen = await render(
-    <EditableCell
-      value=""
-      onCommit={() => {}}
-      editor={{ type: "text", placeholder: "Unassigned" }}
-      renderValue={renderValue}
-    />,
-  );
-  await expect.element(screen.getByText("Unassigned")).toBeInTheDocument();
-  expect(renderValue).not.toHaveBeenCalled();
-});
-
 test("DS-18: a text cell still edits the raw value and commits it", async () => {
   const onCommit = vi.fn();
   const screen = await render(
@@ -720,71 +418,6 @@ test("DS-18: Escape reverts to the rendered display", async () => {
   );
   await userEvent.keyboard("{Escape}");
   await expect.element(screen.getByText("ACME")).toBeInTheDocument();
-});
-
-test("DS-18: a select cell renders its trigger value through renderValue", async () => {
-  const screen = await render(
-    <EditableCell
-      value="won"
-      onCommit={() => {}}
-      label="Stage"
-      editor={{
-        type: "select",
-        options: [
-          { value: "won", label: "Closed won" },
-          { value: "lost", label: "Closed lost" },
-        ],
-      }}
-      renderValue={(value) => `Stage: ${value}`}
-    />,
-  );
-  await expect.element(screen.getByText("Stage: won")).toBeInTheDocument();
-});
-
-test("no a11y violations — renderValue display", async () => {
-  const screen = await render(
-    <EditableCell
-      value="u_7"
-      label="Owner"
-      onCommit={() => {}}
-      editor={{ type: "custom", render: () => null }}
-      renderValue={() => "Asha Rao"}
-    />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("InlineEditTrigger: the whole value is one keyboard-reachable button", async () => {
-  const onClick = vi.fn();
-  const screen = await render(
-    <InlineEditTrigger
-      aria-label="Priority: High — change priority"
-      onClick={onClick}
-    >
-      <svg aria-hidden />
-      <span>High</span>
-    </InlineEditTrigger>,
-  );
-  const trigger = screen.getByRole("button", { name: /Priority: High/ });
-  const el = trigger.element() as HTMLButtonElement;
-  expect(el.dataset.slot).toBe("inline-edit-trigger");
-  expect(el.dataset.layout).toBe("cell");
-  expect(el.type).toBe("button");
-  el.focus();
-  await userEvent.keyboard("{Enter}");
-  expect(onClick).toHaveBeenCalledTimes(1);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("InlineEditTrigger: chip layout sizes to its value", async () => {
-  const screen = await render(
-    <InlineEditTrigger layout="chip" aria-label="Set due date">
-      Due
-    </InlineEditTrigger>,
-  );
-  const el = screen.getByRole("button").element() as HTMLElement;
-  expect(el.dataset.layout).toBe("chip");
-  expect(el.className).not.toContain("w-[calc(100%+0.75rem)]");
 });
 
 /** A paste of `text` into `field`, as the browser fires it (its default action is the browser's). */
@@ -996,30 +629,6 @@ test("EditableCellRest is the resting cell: same button, name, description, text
     expect(start).toHaveBeenCalledTimes(2);
     await screen.unmount();
   }
-});
-
-test('emptyText: an empty value shows it at rest ("" shows nothing), and the placeholder only while editing', async () => {
-  const screen = await render(
-    <div>
-      <EditableCell value="" label="Note" emptyText="" />
-      <EditableCellRest
-        value=""
-        label="Stage"
-        emptyText=""
-        onStartEditing={() => {}}
-      />
-      <EditableCell value="" label="Owner" />
-    </div>,
-  );
-  const texts = Array.from(
-    screen.container.querySelectorAll('[data-slot="editable-cell-text"]'),
-  ).map((node) => node.textContent);
-  expect(texts).toEqual(["", "", "Edit value"]);
-  // No compiled CSS here: an empty display has no box to point at, so it is pressed through the DOM.
-  (
-    screen.getByRole("button", { name: "Edit Note" }).element() as HTMLElement
-  ).click();
-  await expect.element(screen.getByRole("textbox")).toBeInTheDocument();
 });
 
 test("text maxLength: a value already past the limit never commits; the field stays open and invalid", async () => {

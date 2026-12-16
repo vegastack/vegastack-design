@@ -9,9 +9,42 @@
     "$type": "color",
     "$value": "{color.neutral.950}"
   },
+  "canvas": {
+    "$type": "color",
+    "$value": "{color.white}",
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the page ground, the first of three tonal steps (canvas, surface, raised). The same value as `background` and the shell page card; read it as `bg-canvas` where a part names the step it sits on."
+  },
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.982, 0, 0],
+      "alpha": 1
+    },
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
+  },
+  "surface-edge": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.06
+    },
+    "$description": "BRD-14 (amended 2026-12-15, Regent operator: \u201cwhen you're going for borderless \u2026 the foreground and background colour, it shouldn't just get mixed\u201d): the resting surface's own edge, the foreground at a low alpha (6% light, 4% dark). Light's page-to-surface step (\u0394L 0.018) cannot reach the 0.03 a surface needs to read by tone alone without dropping status text under AA, so every `data-surface` part draws this 1px edge inside its box (base.css, an outline, so it costs no layout and never stacks with a shadow). contrast-check gates its line at \u0394L 0.025 or more from both the parent and the surface, and lighter than the `border` hairline. Never read it directly: set `data-surface`."
+  },
+  "raised": {
+    "$type": "color",
+    "$value": "{color.white}",
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
+  },
   "card": {
     "$type": "color",
-    "$value": "{color.white}"
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.982, 0, 0],
+      "alpha": 1
+    },
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
   },
   "card-foreground": {
     "$type": "color",
@@ -61,6 +94,15 @@
     },
     "$description": "COL-27: the pressed fill of a primary control. Black: `primary` at 70%. An accent: one further darker step."
   },
+  "primary-focus": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.516, 0, 0],
+      "alpha": 1
+    },
+    "$description": "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: a lighter grey in light, a darker grey in dark. An accent: a deep shade of its own hue."
+  },
   "primary-text": {
     "$type": "color",
     "$value": "{primary}",
@@ -79,6 +121,24 @@
       "alpha": 0.88
     },
     "$description": "COL-27: a text link under the pointer. Black: `link` at 88%, as before. An accent: `primary-hover` in light, `primary-text` in dark, so it never falls under AA."
+  },
+  "presence": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.56, 0.095, 276],
+      "alpha": 1
+    },
+    "$description": "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the 6px working dot, the thin ring or pulse on an agent face, the agent alert mark. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+  },
+  "presence-glow": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.62, 0.105, 276],
+      "alpha": 0.16
+    },
+    "$description": "COL-32 (R12/R14): the composer's faint focus glow and a working face's halo \u2014 the presence hue at low alpha, with the grain. Never a fill a person reads text on."
   },
   "unread": {
     "$type": "color",
@@ -159,7 +219,16 @@
       "components": [0.88, 0, 0],
       "alpha": 1
     },
-    "$description": "FOC-14 (ours, 2026-11-17): a text field's resting border, the first of three even steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page), so focus reads as the next step rather than a jump from a pale field. Was `neutral.200` (1.26:1). Also the unchecked Switch track and ButtonGroup separators."
+    "$description": "The fill of `bg-input/*` washes (a disabled field, dark mode's field tint) and ButtonGroup separators. A field's resting edge is `border` (FOC-17 amended 2026-12-15), stepping to `input-hover` and `input-focus`."
+  },
+  "control-boundary": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.46
+    },
+    "$description": "FOC-17 (ours, Regent coordinator 2026-12-15, amended the same day; WCAG 1.4.11): the boundary of a control whose edge is its sole cue \u2014 the unchecked checkbox and radio (and the checkbox look in searchable-select and questionnaire), the off switch track. At least 3:1 on canvas, surface, raised and muted (3.21\u20133.26:1). Fields rest on `border`: their fill, content and chevron identify them."
   },
   "ring": {
     "$type": "color",
@@ -336,7 +405,16 @@
       "components": [0.145, 0, 0],
       "alpha": 0.06
     },
-    "$description": "COL-24: inner tiles (an icon tile in a row, a count chip) \u2014 translucent, so a tile stays one step above its row in every row state and never inverts on hover."
+    "$description": "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) \u2014 translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
+  },
+  "strength-track": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.22
+    },
+    "$description": "R16 (operator 15-12-2026): the empty bars of StrengthBars \u2014 the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
   },
   "chat-card": {
     "$type": "color",
@@ -389,9 +467,9 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.55, 0.19, 256],
-      "alpha": 0.18
+      "alpha": 0.13
     },
-    "$description": "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue \u2014 a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused."
+    "$description": "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue \u2014 a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused. BRD-14 amended (2026-12-15): 13% light, 18% dark (from 18% and 24%), the strongest wash at which every ink (secondary, status, accent and presence text) still holds AA and the control boundary 3:1 on it over every surface tone; it still steps \u0394L 0.059 or more from each tone, more than the selected fill, and differs by hue."
   },
   "input-hover": {
     "$type": "color",
@@ -400,7 +478,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.31
     },
-    "$description": "FOC-16 (ours, operator 2026-10-31): text entry's hover border \u2014 the middle step between `input` at rest and `input-focus` (2.10:1 on the page)."
+    "$description": "FOC-16 (ours, operator 2026-10-31): text entry's hover border \u2014 the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
   },
   "input-focus": {
     "$type": "color",
@@ -409,7 +487,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.46
     },
-    "$description": "FOC-14 (ours, 2026-11-17): text entry's focus border, the top of its three steps (rest 1.44:1, hover 2.10:1, focus 3.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
+    "$description": "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): text entry's focus border, the top of its three steps (rest `border`, hover 2.10:1, focus 3.21\u20133.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
   },
   "readonly": {
     "$type": "color",
@@ -442,7 +520,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.398, 0.07, 227.39],
+      "components": [0.62, 0.13, 235],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -478,7 +556,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.598, 0.127, 104.2],
+      "components": [0.56, 0.2, 315],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -487,10 +565,65 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.531, 0.182, 256],
+      "components": [0.5, 0.19, 350],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
+  },
+  "stage-1": {
+    "$type": "color",
+    "$value": "{chart-1}",
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-2": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.65, 0.16, 55],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-3": {
+    "$type": "color",
+    "$value": "{chart-2}",
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-4": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.55, 0.22, 314],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-5": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.62, 0.125, 100],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-6": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.56, 0.21, 347],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-won": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.52, 0.16, 142],
+      "alpha": 1
+    },
+    "$description": "Won stage hue (R17, COL-30; coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks): a won stage's dot, track segments and glyph. The success/tag-green family nudged to hue 142, so it sits 43\u00b0 and \u0394E_ok 0.124 or more from teal stage-3 in both themes. Clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes. Check marks keep `check`."
   },
   "chart-single": {
     "$type": "color",
@@ -736,7 +869,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.6, 0.13, 117],
+      "components": [0.63, 0.16, 128],
       "alpha": 1
     }
   },
@@ -744,7 +877,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.955, 0.028, 117],
+      "components": [0.955, 0.035, 128],
       "alpha": 1
     }
   },
@@ -752,7 +885,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.51, 0.11, 117],
+      "components": [0.51, 0.13, 128],
       "alpha": 1
     }
   },
@@ -983,60 +1116,6 @@
     },
     "$description": "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the module column inside the card: one notch from the page toward the canvas (light 0.985, the value of `sidebar`; dark oklch(0.165 0 0), about #0E0E0E). The shell sets `--sidebar` to it inside the column. Read it as `bg-shell-column`."
   },
-  "check-in-from": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.96, 0.022, 297.4],
-      "alpha": 1
-    },
-    "$description": "COL-28 (ours): the first stop of the Check-in card's gradient (about #f3efff in light, #231d38 in dark). Read the gradient as `bg-check-in`, never a stop on its own; only the Check-in card on Home uses it."
-  },
-  "check-in-via": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.906, 0.049, 295.6],
-      "alpha": 1
-    },
-    "$description": "COL-28: the gradient's middle stop, at 58%."
-  },
-  "check-in-to": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.843, 0.084, 295.2],
-      "alpha": 1
-    },
-    "$description": "COL-28: the gradient's last stop."
-  },
-  "check-in-foreground": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.252, 0.05, 292.6],
-      "alpha": 1
-    },
-    "$description": "COL-28: text on the Check-in gradient."
-  },
-  "check-in-muted-foreground": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.408, 0.094, 291.4],
-      "alpha": 1
-    },
-    "$description": "COL-28: secondary text on the Check-in gradient."
-  },
-  "check-in-border": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "oklch",
-      "components": [0.53, 0.21, 293],
-      "alpha": 0.18
-    },
-    "$description": "COL-28: the Check-in card's edge."
-  },
   "radius": {
     "$type": "dimension",
     "$value": {
@@ -1056,12 +1135,17 @@
   "font-family-serif": {
     "$type": "fontFamily",
     "$value": ["Geist Serif", "serif"],
-    "$description": "Serif accent: the Home opening and the thought for the day, never running text."
+    "$description": "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
   },
   "font-family-display": {
     "$type": "fontFamily",
     "$value": ["Geist", "sans-serif"],
     "$description": "Display tier face \u2014 the same family as sans today, split as a token so a consumer can retune large type without moving body copy."
+  },
+  "font-family-pixel": {
+    "$type": "fontFamily",
+    "$value": ["Geist Pixel", "ui-monospace", "monospace"],
+    "$description": "TYP-22 (ours, Regent operator 2026-12-15, polish program L3): Geist Pixel (Square) draws the machine: an agent working or thinking, dot-matrix and ASCII marks in empty and blocked states, streaming placeholders. Never body copy, controls or navigation."
   },
   "duration-fast": {
     "$type": "duration",
@@ -1224,15 +1308,15 @@
       "value": 9999,
       "unit": "px"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); also calendar days, colour swatches and the remove button inside a chip. Read it as `rounded-capsule`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes, and 2026-12-15, polish Sales feedback): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
   },
   "corner-chip": {
     "$type": "dimension",
     "$value": {
-      "value": 9999,
-      "unit": "px"
+      "value": 0.375,
+      "unit": "rem"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): chips, badges and counts are pills. Read it as `rounded-chip`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: \u201cgenerally we use squircles\u201d): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of \u201cCustomer\u201d, \u201cPrimary\u201d, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20\u201324px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
   },
   "corner-inline": {
     "$type": "dimension",

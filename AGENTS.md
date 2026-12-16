@@ -32,9 +32,9 @@ Independent reviews use Codex (cross-agent) in this project. Dispatch `codex exe
 2. **Semantic tokens only** in component source; status ink per A11Y-13 (`tooling/contrast-check.mjs`).
 3. **Server-safe by default:** `'use client'` only at the lowest interactive leaf.
 4. **Never hand-edit a generated file:** change its authority and run `pnpm gen` (the pre-commit hook does; CI fails if it would still change the tree). Authorities and outputs: `docs/RUNBOOK.md` § 3a.
-5. **One edit point per change:** source, test, MDX page and changeset travel together; `design.md`, skills and docs move in the same PR as the behaviour they describe.
+5. **One edit point per change:** source, preview, MDX page and changeset travel together; `design.md`, skills and docs move in the same PR as the behaviour they describe.
 
-Build rules, enforced by `design-lint` and the verify scripts, with detail in `docs/decisions.md` § Build rules: no focus rings (FOC-13, FOC-14); corners are roles (BRD-12); stock type sizes, no arbitrary sizes or uppercase (TYP-7, TYP-15); `z-50` overlays (OVL-15); CVA, `cn()`, `data-*` state, ref-as-prop, Base UI `render`; `min-w-0` on truncating flex children, targets ≥24px; WCAG 2.2 AA; JSDoc plus `@example` on our components; only sanctioned dependencies.
+Build rules, enforced by `design-lint` and the verify scripts, with detail in `docs/decisions.md` § Build rules: no focus rings (FOC-13, FOC-14); corners are roles (BRD-12); stock type sizes, no arbitrary sizes or uppercase (TYP-7, TYP-15); `z-50` overlays (OVL-15); motion tokens only, no `transition-all` (MOT-16); CVA, `cn()`, `data-*` state, ref-as-prop, Base UI `render`; `min-w-0` on truncating flex children, targets ≥24px; WCAG 2.2 AA (one `a11y-sweep` over the previews); tests hold invariants only (DOC-13); JSDoc plus `@example` on our components; only sanctioned dependencies.
 
 ## Task router
 

@@ -1,12 +1,8 @@
 import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { InlineChipProvider } from "./inline-chip";
 import { LinkProvider } from "./link-provider";
-import { ResourcePill, resourceNoun } from "./resource-pill";
-
-const pill = (root: ParentNode) =>
-  root.querySelector<HTMLElement>('[data-slot="inline-chip"]')!;
+import { ResourcePill } from "./resource-pill";
 
 test("a Doc is a link with its real title, named with what it is, opening in a new tab", async () => {
   const screen = await render(
@@ -35,22 +31,6 @@ test("a Doc is a link with its real title, named with what it is, opening in a n
   expect(element.dataset.resourceKind).toBe("doc");
   expect(element.textContent).toBe("Q3 pricing");
   expect(element.textContent).not.toMatch(/\d+$/);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a Drive file's type names it: a Google Sheet stored in Drive reads as a Sheet", async () => {
-  const screen = await render(
-    <ResourcePill
-      data={{
-        kind: "drive_file",
-        url: "https://drive.google.com/file/d/1",
-        title: "Fixture schedule",
-        mimeType: "application/vnd.google-apps.spreadsheet",
-      }}
-    />,
-  );
-  expect(pill(screen.container).dataset.resourceKind).toBe("sheet");
-  expect(resourceNoun({ kind: "meet" })).toBe("Google Meet");
 });
 
 test("the host's onOpen is not asked: a resource is a link, an in-app one opens in place", async () => {

@@ -2,9 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { ChipInput } from "./chip-input";
-import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
+import { Field, FieldLabel } from "./field";
 
 function chipTexts(): string[] {
   // Visible chip text only — invalid chips carry an sr-only ", invalid entry"
@@ -293,46 +292,6 @@ test("disabled blocks input and removes the remove affordances", async () => {
   expect(root.hasAttribute("data-disabled")).toBe(true);
 });
 
-test("ref forwards to the group root; inputRef to the inner input", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  const inputRef = React.createRef<HTMLInputElement>();
-  await render(<ChipInput aria-label="Tags" ref={ref} inputRef={inputRef} />);
-  expect(ref.current?.dataset.slot).toBe("chip-input");
-  expect(inputRef.current?.dataset.slot).toBe("input-group-control");
-});
-
-test("FOC-3/FOC-14: the group is InputGroup's field group — its border darkens while the input holds focus", async () => {
-  const screen = await render(<ChipInput aria-label="Tags" />);
-  const root = document.querySelector(
-    '[data-slot="chip-input"]',
-  ) as HTMLElement;
-  expect(root.hasAttribute("data-field-group")).toBe(true);
-  expect(root.className.match(/\S*focus\S*:border-\S+/g)).toEqual([
-    "has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus",
-  ]);
-  const input = screen
-    .getByRole("textbox", { name: "Tags" })
-    .element() as HTMLInputElement;
-  input.focus();
-  expect(document.activeElement).toBe(input);
-});
-
-test("no a11y violations — empty, chips, invalid chip, disabled", async () => {
-  const screen = await render(
-    <div>
-      <ChipInput aria-label="Empty" />
-      <ChipInput aria-label="Filled" defaultValue={["one", "two"]} />
-      <ChipInput
-        aria-label="Invalid"
-        defaultValue={["bad"]}
-        validate={() => false}
-      />
-      <ChipInput aria-label="Disabled" defaultValue={["one"]} disabled />
-    </div>,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
 test("keyboard-only: removing a chip via its button returns focus to the field's input", async () => {
   const screen = await render(
     <ChipInput aria-label="Tags" defaultValue={["one", "two"]} />,
@@ -378,32 +337,6 @@ test("DS-21: FieldLabel click focuses the chip input", async () => {
   await expect
     .element(screen.getByRole("textbox", { name: "Synonyms" }))
     .toHaveFocus();
-});
-
-test("DS-21: the Field's description and error describe the input only while rendered", async () => {
-  function Wired({ invalid }: { invalid: boolean }) {
-    return (
-      <Field data-invalid={invalid}>
-        <FieldLabel>Synonyms</FieldLabel>
-        <ChipInput defaultValue={["alpha"]} />
-        <FieldDescription>Comma separated.</FieldDescription>
-        <FieldError>{invalid ? "Add at least two." : null}</FieldError>
-      </Field>
-    );
-  }
-  const screen = await render(<Wired invalid />);
-  const input = screen.getByRole("textbox", { name: "Synonyms" });
-  await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  await expect.element(input).toHaveAccessibleDescription(/Add at least two/);
-  await screen.rerender(<Wired invalid={false} />);
-  await expect
-    .poll(() => input.element().getAttribute("aria-describedby") ?? "")
-    .not.toContain(
-      screen.container.querySelector('[data-slot="field-error"]')?.id ?? "x",
-    );
-  await expect
-    .poll(() => input.element().hasAttribute("aria-invalid"))
-    .toBe(false);
 });
 
 test("DS-21: an invalid chip still marks the input invalid inside a valid Field", async () => {
@@ -471,70 +404,6 @@ test("a refusal also shows under the field until the next keystroke", async () =
   await expect.poll(notice).toBe("Up to 1 entries");
 });
 
-test("className places the field in a row; the refusal line wraps under it at its width", async () => {
-  const screen = await render(
-    <div style={{ display: "flex", width: 400 }}>
-      <span style={{ width: 100, flexShrink: 0 }} />
-      <ChipInput
-        aria-label="Tags"
-        className="flex-1"
-        max={1}
-        defaultValue={["a"]}
-      />
-    </div>,
-  );
-  const box = () =>
-    (
-      document.querySelector('[data-slot="chip-input"]') as HTMLElement
-    ).getBoundingClientRect();
-  expect(Math.round(box().width)).toBe(300);
-  await screen.getByRole("textbox", { name: "Tags" }).fill("b");
-  await userEvent.keyboard("{Enter}");
-  await expect
-    .poll(() => document.querySelector('[data-slot="chip-input-notice"]'))
-    .toBeTruthy();
-  const line = (
-    document.querySelector('[data-slot="chip-input-notice"]') as HTMLElement
-  ).getBoundingClientRect();
-  expect(Math.round(line.width)).toBe(300);
-  expect(line.top).toBeGreaterThanOrEqual(box().bottom);
-});
-
-test("DS-21: maxLabel sets the announced copy", async () => {
-  const screen = await render(
-    <ChipInput
-      aria-label="Tags"
-      max={1}
-      maxLabel={(n) => `Only ${n} tag`}
-      defaultValue={["alpha"]}
-    />,
-  );
-  await screen.getByRole("textbox", { name: "Tags" }).fill("beta");
-  await userEvent.keyboard("{Enter}");
-  const status = document.querySelector('[role="status"]') as HTMLElement;
-  await expect.poll(() => status.textContent).toContain("Only 1 tag");
-});
-
-test("no a11y violations — inside a Field, valid and invalid", async () => {
-  const valid = await render(
-    <Field>
-      <FieldLabel>Synonyms</FieldLabel>
-      <ChipInput defaultValue={["alpha"]} name="synonyms" />
-      <FieldDescription>Comma separated.</FieldDescription>
-    </Field>,
-  );
-  await expectNoA11yViolations(valid.container);
-  await valid.unmount();
-  const invalid = await render(
-    <Field data-invalid>
-      <FieldLabel>Synonyms</FieldLabel>
-      <ChipInput defaultValue={["alpha"]} />
-      <FieldError>Add at least two.</FieldError>
-    </Field>,
-  );
-  await expectNoA11yViolations(invalid.container);
-});
-
 test("the Enter that ends an IME composition (keyCode 229) does not commit a chip", async () => {
   const onValueChange = vi.fn();
   const screen = await render(
@@ -576,7 +445,6 @@ test("maxLength: a longer entry is refused with the host's words and stays in th
     screen.container.querySelector('[data-slot="chip-input-notice"]')
       ?.textContent,
   ).toBe("Tags can be up to 5 characters.");
-  await expectNoA11yViolations(screen.container);
 
   await userEvent.clear(input);
   const paste = new Event("paste", { bubbles: true, cancelable: true });

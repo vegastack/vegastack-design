@@ -1,4 +1,4 @@
-// @vegastack chart@0.160.0 sha256-e3q8BorbjvtH7s1ke6fmHiqi2fFAXv+LSRyUxproLy8=
+// @vegastack chart@0.174.0 sha256-AHQvmmqrdUQRGIYUvYoBcqXebW4pZ0yQjTnl4Jcrqxk=
 
 "use client";
 
@@ -337,9 +337,11 @@ function ChartTooltipContent({
                         </span>
                       </div>
                       {item.value != null && (
+                        // API-43: the value is Geist with even digits (`tabular-nums`), never
+                        // upstream's `font-mono` — monospace is for code.
                         <span
                           data-slot="chart-tooltip-value"
-                          className="text-end font-mono font-medium whitespace-nowrap text-foreground tabular-nums"
+                          className="text-end font-medium whitespace-nowrap text-foreground tabular-nums"
                         >
                           {valueFormatter
                             ? valueFormatter(item.value, item.name ?? key, item)
@@ -409,7 +411,7 @@ function ChartLegendContent({
                   }}
                 />
               )}
-              <span className="max-w-40 truncate">{itemConfig?.label}</span>
+              <span className="max-w-64 truncate">{itemConfig?.label}</span>
             </div>
           );
         })}

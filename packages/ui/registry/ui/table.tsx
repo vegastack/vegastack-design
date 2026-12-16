@@ -1,4 +1,4 @@
-// @vegastack table@0.160.0 sha256-oiS+NdajKMeTTcsiRd/B/AFWHhbkTQbHlDy/xI44SQA=
+// @vegastack table@0.174.0 sha256-XFf+kbpNIgRMn8TubiqPGPGY0SKksCTrgnF8MuIYezc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -7,7 +7,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className="relative w-full overflow-x-auto scroll-fade-x"
     >
       <table
         data-slot="table"

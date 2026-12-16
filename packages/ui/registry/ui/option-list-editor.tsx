@@ -1,11 +1,11 @@
-// @vegastack option-list-editor@0.160.0 sha256-Z5CmjoZgspT6Wmy2LM1u8lBmL0DapN0sHyxgjriAk/M=
+// @vegastack option-list-editor@0.174.0 sha256-HeL21VmBYpSJedh24dqAlh3hq0wsj+OuQWnuWEKFp9o=
 
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
-import { Badge } from "@/components/ui/badge";
+import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
 import type { ChipHue } from "@/components/ui/chip";
 import { ColorPicker, HUE_COLORS } from "@/components/ui/color-picker";
@@ -35,12 +35,15 @@ Two layouts of the same part:
 - `compact` (the default) — a field panel's list: rows of hue swatch, name field and the usage
   text, with a trash button, or the ⋯ menu when the host handles option actions.
 - `page` — a full settings page: 44px rows of colour dot, name (Rename turns it into a field),
-  semantic-key badge, usage and the ⋯ menu.
+  a hint (the semantic-key word, then the note; never a pill), usage and the ⋯ menu. With `colourAt="end"` the row starts with its
+  `marker` (a status glyph) and the colour button is a small outlined swatch before the usage.
 
 An option is `selectable` (the default), `inactive` (kept on records, not offered) or `retired`
 (history only). Inactive options sit after the selectable ones under "Inactive"; retired ones are
 listed read-only under "Retired" on a page and not at all in compact. `reorderable` moves the
-selectable rows by drag, touch and keyboard (`SortableList`).
+selectable rows by drag, touch and keyboard (`SortableList`). `handle="hover"` takes no handle
+column: the grip hangs in the 16px before the row, showing on hover or focus, so stacked lists
+line up and the host's card keeps equal inline padding.
 
 The row menu is, in order: Rename · Colour · Deactivate (Activate) · Merge into… · See what uses
 it · Delete. Rename and Colour happen in place and reach the host through `onChange`/`onCommit`;
@@ -91,10 +94,17 @@ export interface OptionListOption {
    */
   usage?: React.ReactNode;
   /**
-   * Its semantic key, shown as an outline badge with `semanticKeyLabels[key]`.
+   * Its semantic key (a system role), said once at the start of the row's hint line: the word in
+   * `semanticKeyLabels[key]`, or "System" when the name already says it. Never a pill.
    * @default undefined
    */
   semanticKey?: string;
+  /**
+   * A short muted tag the host words ("Default on create", "Reserved", "Offers Open project"),
+   * shown after the name (after its semantic-key word), before the usage.
+   * @default undefined
+   */
+  note?: React.ReactNode;
   /**
    * A built-in option: it can be renamed and recoloured, never deleted.
    * @default false
@@ -144,6 +154,8 @@ export interface OptionListEditorLabels {
   usage: string;
   /** Menu item. @default "Delete" */
   delete: string;
+  /** The hint for a semantic-key option whose name already says its role. @default "System" */
+  system: string;
 }
 
 const DEFAULT_LABELS: OptionListEditorLabels = {
@@ -163,6 +175,7 @@ const DEFAULT_LABELS: OptionListEditorLabels = {
   merge: "Merge into…",
   usage: "See what uses it",
   delete: "Delete",
+  system: "System",
 };
 
 /** Props accepted by `OptionListEditor`. */
@@ -189,6 +202,16 @@ export interface OptionListEditorProps {
    */
   reorderable?: boolean;
   /**
+   * When the drag handle shows. `auto`: while two or more rows can move; with fewer, or when the
+   * list is not `reorderable`, the rows have no handle column. `hover`: no row has a handle
+   * column; a row that can move hangs its grip in the 16px before its content (the host keeps that
+   * start padding), showing on hover or focus, so lists stacked together line up (a status group
+   * of one beside a group of five); a row that can't (a lone row, a list that is not
+   * `reorderable` or is `disabled`, an inactive or retired row) shows none.
+   * @default "auto"
+   */
+  handle?: "auto" | "hover";
+  /**
    * Handle a row-menu action. Set, compact rows show the ⋯ menu in place of the trash button, and
    * the menu offers Deactivate, Merge into… and See what uses it. Delete goes here too; without
    * this prop Delete removes the option itself.
@@ -206,8 +229,8 @@ export interface OptionListEditorProps {
    */
   minOne?: boolean;
   /**
-   * The words for each semantic key's badge (`in_review` → "In review"). A key with no word shows
-   * no badge.
+   * The words for each semantic key (`in_review` → "In review"), said in the row's hint line. A
+   * key with no word says nothing.
    * @default undefined
    */
   semanticKeyLabels?: Record<string, string>;
@@ -216,6 +239,13 @@ export interface OptionListEditorProps {
    * @default the option's `StageDot`
    */
   marker?: (option: OptionListOption) => React.ReactNode;
+  /**
+   * `page` only: where the colour button sits. `marker`: the row's leading marker is the colour
+   * button. `end`: the leading marker is static and the colour button is an outlined swatch with a
+   * chevron before the usage (deal stages: the glyph says the group, the swatch the stage's hue).
+   * @default "marker"
+   */
+  colourAt?: "marker" | "end";
   /**
    * Show the Add button (and the empty state's action). A host that adds from its own control
    * turns it off.
@@ -286,11 +316,13 @@ export function OptionListEditor({
   onCommit,
   variant = "compact",
   reorderable = false,
+  handle = "auto",
   onOptionAction,
   menuItems = ALL_MENU_ITEMS,
   minOne = false,
   semanticKeyLabels,
   marker,
+  colourAt = "marker",
   addable = true,
   loading = false,
   disabled = false,
@@ -369,7 +401,8 @@ export function OptionListEditor({
     window.setTimeout(() =>
       row
         ?.querySelector<HTMLElement>(
-          'button[data-slot="option-list-editor-marker"]',
+          // The row's colour button: its marker, or with `colourAt="end"` its swatch.
+          'button[data-slot="option-list-editor-marker"], button[data-slot="option-list-editor-swatch"]',
         )
         ?.focus(),
     );
@@ -461,30 +494,74 @@ export function OptionListEditor({
     );
   };
 
-  const usageOf = (option: OptionListOption) =>
+  /** The row's usage; on a page row under 28rem it moves under the name with the note. */
+  const usageOf = (
+    option: OptionListOption,
+    place: "inline" | "below" = "inline",
+  ) =>
     option.usage == null ? null : (
       <span
         data-slot="option-list-editor-usage"
-        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+        className={cn(
+          // A count is never cut: the note beside it truncates instead.
+          "shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+          page &&
+            (place === "inline"
+              ? "hidden @md/option-list-editor:block"
+              : "@md/option-list-editor:hidden"),
+        )}
       >
         {option.usage}
       </span>
     );
 
-  const badgeOf = (option: OptionListOption) => {
+  /**
+   * The row's hint: its semantic-key word (a system role; "System" when the name already says it),
+   * then the host's note. Said once here, never as a pill beside the name (L22, C22).
+   */
+  const hintOf = (option: OptionListOption): React.ReactNode => {
     const word = option.semanticKey
       ? semanticKeyLabels?.[option.semanticKey]
       : undefined;
-    return word ? (
-      <Badge
-        variant="outline"
-        data-slot="option-list-editor-key"
-        className="shrink-0"
-      >
-        {word}
-      </Badge>
-    ) : null;
+    const role =
+      word == null
+        ? undefined
+        : word.trim().toLocaleLowerCase() ===
+            option.label.trim().toLocaleLowerCase()
+          ? labels.system
+          : word;
+    if (role == null) return option.note;
+    if (option.note == null) return role;
+    return (
+      <>
+        {role} · {option.note}
+      </>
+    );
   };
+
+  /**
+   * The row's tag. On a page row it sits before the usage while the editor is 28rem or wider, and
+   * under the name when narrower (a phone), so the name always keeps its room.
+   */
+  const noteOf = (
+    option: OptionListOption,
+    place: "inline" | "below" = "inline",
+  ) =>
+    hintOf(option) == null ? null : (
+      <span
+        data-slot="option-list-editor-note"
+        className={cn(
+          "min-w-0 truncate text-xs whitespace-nowrap text-muted-foreground",
+          place === "inline" && "max-w-2/5 shrink",
+          page &&
+            (place === "inline"
+              ? "hidden @md/option-list-editor:block"
+              : "@md/option-list-editor:hidden"),
+        )}
+      >
+        {hintOf(option)}
+      </span>
+    );
 
   const errorId = (option: OptionListOption) =>
     `${uid}-error-${list.indexOf(option)}`;
@@ -542,6 +619,55 @@ export function OptionListEditor({
         {option.error}
       </p>
     ) : null;
+
+  const colourAtEnd = page && colourAt === "end";
+
+  /** `colourAt="end"`: the row's leading marker, static. */
+  const leadingMarker = (option: OptionListOption) => (
+    <span
+      data-slot="option-list-editor-marker"
+      className="flex size-7 shrink-0 items-center justify-center"
+    >
+      {marker ? marker(option) : <StageDot hue={option.hue ?? "neutral"} />}
+    </span>
+  );
+
+  /** `colourAt="end"`: the outlined swatch before the usage. */
+  const endSwatch = (option: OptionListOption, readOnly: boolean) => {
+    const swatch = <StageDot hue={option.hue ?? "neutral"} />;
+    if (readOnly || disabled)
+      return (
+        <span
+          data-slot="option-list-editor-swatch"
+          className="flex h-6 shrink-0 items-center px-1.5"
+        >
+          {swatch}
+        </span>
+      );
+    return (
+      <ColorPicker
+        colors={HUE_COLORS}
+        value={option.hue ?? ""}
+        open={colourOpen === option.id}
+        onOpenChange={(open) => setColourOpen(open ? option.id : null)}
+        closeOnSelect
+        onValueChange={(hue) => set(option.id, { hue: hue as ChipHue }, true)}
+        trigger={
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            aria-label={labels.hue(nameOf(option))}
+            data-slot="option-list-editor-swatch"
+            className="shrink-0 gap-1 px-1.5"
+          >
+            {swatch}
+            <ChevronDown aria-hidden className="size-3 text-muted-foreground" />
+          </Button>
+        }
+      />
+    );
+  };
 
   const colourControl = (option: OptionListOption, readOnly: boolean) => {
     const name = nameOf(option);
@@ -624,7 +750,7 @@ export function OptionListEditor({
             ) : (
               nameField(option, index)
             )}
-            {badgeOf(option)}
+            {noteOf(option)}
             {usageOf(option)}
           </div>
           {errorOf(option)}
@@ -638,8 +764,8 @@ export function OptionListEditor({
         drafts.has(option.id));
     return (
       <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
-        {colourControl(option, readOnly)}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {editing ? (
             nameField(option, index)
           ) : (
@@ -653,9 +779,17 @@ export function OptionListEditor({
               {option.label}
             </span>
           )}
+          {hintOf(option) != null || option.usage != null ? (
+            // Under 28rem the tag and the usage are the name's second line.
+            <span className="flex min-w-0 gap-1.5 @md/option-list-editor:hidden">
+              {noteOf(option, "below")}
+              {usageOf(option, "below")}
+            </span>
+          ) : null}
           {errorOf(option)}
         </div>
-        {badgeOf(option)}
+        {noteOf(option)}
+        {colourAtEnd ? endSwatch(option, readOnly) : null}
         {usageOf(option)}
       </div>
     );
@@ -666,7 +800,12 @@ export function OptionListEditor({
       key={option.id}
       data-slot="option-list-editor-row"
       data-state={option.state ?? "selectable"}
-      className={cn("flex items-center gap-2", page && "min-h-11 px-1")}
+      className={cn(
+        "flex items-center gap-2",
+        page && "min-h-11 px-1",
+        // `handle="hover"`: the sortable rows' transparent border, kept (their grip hangs outside).
+        handle === "hover" && "border border-transparent",
+      )}
     >
       {rowContent(option, readOnly)}
       {readOnly ? null : rowActions(option)}
@@ -719,12 +858,16 @@ export function OptionListEditor({
   } else {
     body = (
       <>
-        {reorderable && !disabled && selectable.length > 0 ? (
+        {(reorderable || handle === "hover") &&
+        !disabled &&
+        selectable.length > 0 ? (
           <SortableList
             aria-label={labels.list}
             items={selectable}
             flush={!page}
-            handle="auto"
+            handle={handle}
+            // `hover` on a list that does not reorder: the rows keep the handle column, empty.
+            disabled={!reorderable}
             onReorder={({ id, to }) => {
               const ids = selectable.map((o) => o.id).filter((x) => x !== id);
               ids.splice(to.index, 0, id);
@@ -773,15 +916,20 @@ export function OptionListEditor({
       data-variant={variant}
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
-      className={cn("flex flex-col gap-2", inMenu && "w-70", className)}
+      className={cn(
+        "flex flex-col gap-2",
+        // Page rows lay out by the editor's own width (a phone's card, a split pane).
+        page && "@container/option-list-editor",
+        inMenu && "w-70",
+        className,
+      )}
     >
       {body}
       {showFooter ? (
         <Button
           type="button"
-          variant="outline"
-          size="sm"
-          className="self-start"
+          {...addRowButtonProps}
+          className={addRowHangClasses}
           onClick={add}
         >
           <Plus aria-hidden />

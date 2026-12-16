@@ -1,4 +1,4 @@
-// @vegastack contact-menu@0.165.0 sha256-WkOJg28wmtAH++d/revrtKml8vZzWpkrQfAOpE5VNOQ=
+// @vegastack contact-menu@0.174.0 sha256-nReEyTfFVU7SCQX3HO4Q1/d5/5TgdTMy/RDiT43DxUo=
 
 "use client";
 
@@ -119,7 +119,7 @@ function whatsappHref(e164: string): string {
 
 /**
  * `ContactMenu` — the header's "Contact ▾": one number gives Call and WhatsApp, several give a
- * group per number headed "Mobile · 098765 43210"; one address gives Email, several an Email per
+ * group per number headed "Mobile · 98765 43210"; one address gives Email, several an Email per
  * address; then a Copy item per value. Do not contact leaves only Copy; nothing to show, no button.
  *
  * @example
@@ -224,15 +224,23 @@ export function ContactMenu({
         {reach && phones.length === 1 ? phoneItems(phones[0]!) : null}
         {reach && phones.length > 1
           ? phones.map((phone, index) => (
-              <DropdownMenuGroup key={`${phone.e164}-${index}`}>
-                <DropdownMenuLabel>
-                  {phone.label ? `${phone.label} · ` : null}
-                  {format(phone)}
-                </DropdownMenuLabel>
-                {phoneItems(phone)}
-              </DropdownMenuGroup>
+              // A hairline between numbers, so each number's Call and WhatsApp read as its own.
+              <React.Fragment key={`${phone.e164}-${index}`}>
+                {index > 0 ? <DropdownMenuSeparator /> : null}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>
+                    {phone.label ? `${phone.label} · ` : null}
+                    {format(phone)}
+                  </DropdownMenuLabel>
+                  {phoneItems(phone)}
+                </DropdownMenuGroup>
+              </React.Fragment>
             ))
           : null}
+        {/* After labelled numbers, email starts its own group: it is no number's action. */}
+        {reach && phones.length > 1 && emails.length > 0 ? (
+          <DropdownMenuSeparator />
+        ) : null}
         {reach
           ? emails.map((email) => (
               <DropdownMenuItem

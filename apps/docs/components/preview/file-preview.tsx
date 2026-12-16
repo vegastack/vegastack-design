@@ -82,6 +82,13 @@ const FILES = {
 
 type FileKey = keyof typeof FILES;
 
+const scout = {
+  id: null,
+  name: "Scout",
+  face: null,
+  status: "active",
+} as const;
+
 /** Previews that open the side viewer, as a chat would. */
 function Previews({ keys }: { keys: readonly FileKey[] }) {
   const items: FileViewerItem[] = keys.map((key) => {
@@ -103,6 +110,7 @@ function Previews({ keys }: { keys: readonly FileKey[] }) {
         <FilePreview
           key={key}
           {...FILES[key]}
+          madeBy={key === "markdown" ? scout : undefined}
           onOpen={() => setIndex(position)}
           className="w-full"
         />

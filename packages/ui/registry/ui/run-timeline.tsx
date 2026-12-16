@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.165.0 sha256-ZQqb4PP0rB71N/9EJDRRVnftpTOXKXJHN+FEiOl3ilA=
+// @vegastack run-timeline@0.174.0 sha256-W8FJDRaxA3QQ2dxZeOrXAX9030w7W/dERQ11CRSkU/E=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import { formatChatDuration } from "@/components/ui/chat-card";
+import { formatChatDuration } from "@/components/ui/thread-block-rows";
 import { ChatClock } from "@/components/ui/chat-work-log";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { TextSpinner } from "@/components/ui/text-spinner";

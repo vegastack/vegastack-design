@@ -29,7 +29,11 @@ An added option is not committed until it is named.
 Two layouts of the same part. `compact` (the default) is a field panel's list: a hue swatch, a name
 field and the option's usage, with a trash button, or the ⋯ menu when the host passes
 `onOptionAction`. `page` is a settings page's list: 44px rows with a colour dot, the name as text
-(Rename turns it into a field), the semantic-key badge, the usage and the ⋯ menu.
+(Rename turns it into a field), its hint — the semantic key's word (or **System** when the name
+already says it; never a pill), then the option's `note` (a short muted tag such as "Default on
+create"); under the name when the editor is narrower than 28rem, with the usage, so the name keeps
+its room), the usage and the ⋯ menu. With `colourAt="end"` a page row starts with its
+`marker` (a status glyph) and the colour is an outlined swatch with a chevron before the usage.
 
 An option is `selectable`, `inactive` (kept on records, not offered) or `retired` (history only).
 Inactive options sit after the rest under **Inactive**; on a page, retired ones are listed read-only
@@ -57,7 +61,9 @@ Inside a menu, pass `inMenu` so typing in a name stays the field's own.
 
 Drag a row by its handle, long-press it on a touch screen, or press Space on the handle and move it
 with the arrows. Each move emits `onChange` with the new order, then `onCommit`. Inactive options
-follow under their heading.
+follow under their heading. `handle="hover"` takes no handle column: the grip hangs in
+the 16px before the row, showing on hover or focus, and a row that cannot move shows none, so lists
+stacked together line up and their card keeps equal inline padding (`StatusGroupEditor` uses it).
 
 <ComponentPreview
   name="optionListEditorCompact"

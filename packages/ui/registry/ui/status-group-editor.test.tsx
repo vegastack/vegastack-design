@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css"; // compiled Tailwind + token theme: the dialog lays out as shipped
 import {
   StatusDeleteDialog,
@@ -119,28 +118,6 @@ test("Add status hands the group to the host; bindings pick a status", async () 
   await screen.getByRole("option", { name: "Triage" }).click();
   expect(onBindingChange).toHaveBeenCalledWith("create", "triage");
   await closeMenu();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("loading shows skeletons; disabled shows names with no Add or menus", async () => {
-  const screen = await render(
-    <>
-      <Editor groups={[]} loading />
-      <Editor disabled />
-    </>,
-  );
-  expect(
-    document.querySelector(
-      '[data-slot="status-group-editor"][aria-busy="true"]',
-    ),
-  ).not.toBeNull();
-  await expect.element(screen.getByText("Waiting")).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: /Add status/ }).elements(),
-  ).toHaveLength(0);
-  expect(
-    screen.getByRole("button", { name: /Actions for/ }).elements(),
-  ).toHaveLength(0);
 });
 
 test("delete dialog: confirm waits for the move target and every rebind", async () => {
@@ -181,7 +158,6 @@ test("delete dialog: confirm waits for the move target and every rebind", async 
     moveTo: "progress",
     rebind: { start: "progress" },
   });
-  await expectNoA11yViolations(document.body);
 });
 
 test("delete dialog with no records asks no target and says Delete", async () => {

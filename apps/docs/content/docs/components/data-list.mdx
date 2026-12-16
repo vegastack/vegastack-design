@@ -487,7 +487,8 @@ ink; `disabled` keeps it in the menu — still reachable by the arrow keys — a
 a tooltip on the item and its accessible description (never wrapped text in the menu). The menu is
 at least 192px and as wide as its longest item, so labels never wrap; give items a leading muted
 icon (Pencil for Edit, Trash2 for Delete). A row with exactly one action that has an `icon` gets an icon button with a
-tooltip instead of a menu. The column header is _Actions_ for assistive tech only. Put
+tooltip instead of a menu; `alwaysMenu` (on `RowActionsMenu` and `rowActionsColumn`) keeps the ⋯ for it, the
+icon inside the menu, so a column whose rows have one action or several ends every row the same way. The column header is _Actions_ for assistive tech only. Put
 `{ type: "separator" }` between groups — _Copy link · Share ─ Copy summary ─ Delete_ — and leading,
 trailing or doubled separators are dropped, so a conditional group can leave one behind safely. The
 same entries drive the grid card's ⋯ and the board card's ⋯.
@@ -900,8 +901,24 @@ meta line of a fixed height never spills over the title beside it.
 <ComponentPreview
   name="dataListMetaLine"
   file="components/preview/data-list.tsx"
-/> Parts that are
-text grow taller to hold a wrapped label: a `Badge` (and `badgeVariants()` on your own element, and
+/>
+
+### Leading icon and one text column
+
+A row that opens a kind, a place or a setting leads with its icon (`leading` on the first column).
+The icon sits on the title's first line, and every line after it (the description, then the values
+folded in from narrow columns) starts in one text column beside the icon, never under it. Trailing
+controls (a chevron, a count) align to the first line too, so a three-line row reads like a
+one-line row with detail under its title. When a narrow list folds down to one visible column, its
+column header leaves: a phone never shows "Kind" over a single list (the header stays for screen
+readers).
+
+<ComponentPreview
+  name="dataListLeading"
+  file="components/preview/data-list.tsx"
+/>
+
+Parts that are text grow taller to hold a wrapped label: a `Badge` (and `badgeVariants()` on your own element, and
 `ToolCallChip`), a `Chip` or `Tag`, a link-variant `Button` (or `buttonVariants({ variant: "link" })`)
 and `EditableCell`'s value.
 
@@ -1161,7 +1178,7 @@ renders, and `RowAction` is one entry of either.
 - `keyboardNavigation` adds a row cursor for a page's main list: <kbd>J</kbd> / <kbd>↓</kbd> and
   <kbd>K</kbd> / <kbd>↑</kbd> move it, <kbd>Enter</kbd> opens the cursor row
   through its own link or row button, and <kbd>Esc</kbd> clears it. The cursor
-  wears the keyboard-focus cue (the hover wash and the 2px start edge) and
+  wears the keyboard-focus cue (the soft focus tint, with no bar or ring) and
   follows the mouse, so the keys carry on from the row under the pointer. The
   keys stand down in text fields, in an open dialog or menu, and with
   <kbd>⌘</kbd>/<kbd>Ctrl</kbd>/<kbd>Alt</kbd> held; the arrows act only from the

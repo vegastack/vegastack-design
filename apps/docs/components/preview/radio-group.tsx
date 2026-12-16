@@ -189,14 +189,15 @@ export function radioGroupInvalid(): ReactNode {
     <Wrapper>
       <FieldSet className="w-full max-w-xs" data-invalid>
         <FieldLegend variant="label">Delivery window</FieldLegend>
+        {/* Red is for the message and the rings only: the option labels stay ink (C11). */}
         <RadioGroup>
-          <Field orientation="horizontal" data-invalid>
+          <Field orientation="horizontal">
             <RadioGroupItem value="morning" id="invalid-morning" aria-invalid />
             <FieldLabel htmlFor="invalid-morning" className="font-normal">
               Morning
             </FieldLabel>
           </Field>
-          <Field orientation="horizontal" data-invalid>
+          <Field orientation="horizontal">
             <RadioGroupItem
               value="afternoon"
               id="invalid-afternoon"
@@ -269,7 +270,7 @@ export function radioGroupStates(): ReactNode {
           />
           <Label htmlFor="radio-state-invalid">Invalid</Label>
         </div>
-        <div className="flex items-center gap-3">
+        <div data-disabled="true" className="group flex items-center gap-3">
           <RadioGroupItem value="disabled" id="radio-state-disabled" disabled />
           <Label htmlFor="radio-state-disabled">Disabled</Label>
         </div>

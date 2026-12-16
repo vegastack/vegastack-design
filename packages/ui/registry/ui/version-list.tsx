@@ -1,4 +1,4 @@
-// @vegastack version-list@0.165.0 sha256-poxz7ljyhLwMeEl0ZftxdE5MzBMqsjYWdh+Xow0pCPk=
+// @vegastack version-list@0.174.0 sha256-nkUatkZXFoUdRZ8soHGeJfSVoKinLUXYP44ke4RLw9c=
 
 "use client";
 
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 
 /**
  * How a version came to be. `auto` — a checkpoint while people edit; `safety` — the text just
@@ -186,7 +186,8 @@ export function VersionList({
   const timeZone = contextZone ?? (hydrated ? undefined : "UTC");
   const switchId = React.useId();
   const selectedIndex = versions.findIndex((v) => v.id === selectedId);
-  const nav = useListNav({
+  const nav = useRovingFocus({
+    orientation: "both",
     count: versions.length,
     defaultActiveIndex: Math.max(0, selectedIndex),
   });

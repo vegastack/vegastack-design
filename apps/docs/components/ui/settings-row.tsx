@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.160.0 sha256-k/2G7ca9Kqwk2HccoZZ9icvhEKa00AU3U4LU+TVHJgI=
+// @vegastack settings-row@0.174.0 sha256-uRjRVUZAcsQ1L5l43e/llB4zgAkWELGkR53Iu1taOtY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -128,7 +128,7 @@ export function SettingsSection({
           {description != null && (
             <p
               data-slot="settings-section-description"
-              className="text-xs leading-normal text-muted-foreground"
+              className="text-sm text-muted-foreground"
             >
               {description}
             </p>
@@ -194,13 +194,12 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
 /**
  * `SettingsCard` — the container that groups `SettingsRow`s into one surface.
  *
- * **It IS upstream's `Card`**, not a second card recipe: the radius, the `bg-card` ground and the
- * 1px `border border-border` hairline (BRD-1) all come from `card.tsx`, so a settings card and every
- * other card on the page are the same object. This file only removes the two things a
- * flush divided list cannot use — the card's own vertical padding and its inter-section gap
- * (`py-0 gap-0`) — so each `SettingsRow` sits edge to edge and its own `border-b` is the only
- * divider. The last row's border is collapsed, so the list ends on the card edge rather than on a
- * stray rule.
+ * **It IS upstream's `Card`**, not a second card recipe: the radius and the `bg-card` ground come
+ * from `card.tsx`, so a settings card and every other card on the page are the same object. A
+ * resting surface separates by tone, not a line (BRD-14): the card drops its hairline
+ * (`border-0`, `data-surface` gives forced colours its edge back) and its rows carry no dividers —
+ * they separate by their own spacing, with a little room at the card's top and bottom
+ * (`py-1.5 gap-0`).
  *
  * Pure presentational and server-safe — no hooks, no `'use client'` (`Card` has none either).
  *
@@ -214,12 +213,8 @@ export function SettingsCard({ className, ref, ...props }: SettingsCardProps) {
     <Card
       ref={ref}
       data-slot="settings-card"
-      className={cn(
-        "gap-0 py-0",
-        // Collapse the trailing row divider so only inter-row borders show.
-        "[&>[data-slot=settings-row]:last-child]:border-b-0",
-        className,
-      )}
+      data-surface=""
+      className={cn("gap-0 border-0 py-1.5", className)}
       {...props}
     />
   );
@@ -283,8 +278,8 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
 
 /**
  * `SettingsRow` — one setting: a `label` (plus optional `description`) on the
- * left and a control slot (`children`) on the right. Carries a bottom border so
- * stacked rows inside a `SettingsCard` read as a divided list.
+ * left and a control slot (`children`) on the right. No divider (BRD-14): stacked
+ * rows inside a `SettingsCard` separate by their own spacing on the card's tone.
  *
  * The row is its OWN named `@container` (`@container/settings-row`) — its
  * label/control layout stacks or goes horizontal based on the row's own measured
@@ -323,13 +318,16 @@ export function SettingsRow({
     <div
       ref={ref}
       data-slot="settings-row"
-      className={cn(
-        "@container/settings-row border-b border-border px-4 py-3",
-        className,
-      )}
+      className={cn("@container/settings-row px-5 py-3.5", className)}
       {...props}
     >
-      <div className="flex flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4">
+      <div
+        className={cn(
+          "flex flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
+          // A switch is narrow: its row stays side by side at every width, a phone's included.
+          "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+        )}
+      >
         <div
           data-slot="settings-row-label"
           className="flex min-w-0 flex-1 flex-col gap-0.5"
@@ -415,7 +413,7 @@ export interface SettingsMatrixProps extends Omit<
 }
 
 /**
- * `SettingsMatrix` — settings × channels as one bordered surface: the column names ("Push",
+ * `SettingsMatrix` — settings × channels as one tonal surface (BRD-14): the column names ("Push",
  * "Email") once, in a header that sticks to the top of the scrolling page, a switch per row
  * under each, and the row labels on the left — instead of repeating "Push" and "Email" beside
  * every switch. It sits where a `SettingsCard` would, inside a `SettingsSection`.
@@ -450,8 +448,9 @@ export function SettingsMatrix({
     <div
       ref={ref}
       data-slot="settings-matrix"
+      data-surface=""
       className={cn(
-        "@container/settings-matrix rounded-card border border-border bg-card text-sm text-card-foreground",
+        "@container/settings-matrix rounded-card bg-card py-1.5 text-sm text-card-foreground",
         className,
       )}
       style={
@@ -465,7 +464,7 @@ export function SettingsMatrix({
       <div
         data-slot="settings-matrix-header"
         aria-hidden
-        className="sticky top-0 z-10 hidden grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] items-center gap-x-4 rounded-t-card border-b border-border bg-card px-4 py-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
+        className="sticky top-0 z-10 -mt-1.5 hidden grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] items-center gap-x-4 rounded-t-card border-b border-border bg-card px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
       >
         <span className="min-w-0 truncate">{label}</span>
         {columns.map((column, index) => (
@@ -480,7 +479,7 @@ export function SettingsMatrix({
           <div
             key={row.id ?? rowIndex}
             data-slot="settings-matrix-row"
-            className="flex flex-col gap-3 border-b border-border px-4 py-3 last:border-b-0 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] @md/settings-matrix:items-center @md/settings-matrix:gap-x-4"
+            className="flex flex-col gap-3 px-5 py-3.5 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] @md/settings-matrix:items-center @md/settings-matrix:gap-x-4"
           >
             <div
               data-slot="settings-matrix-label"

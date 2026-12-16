@@ -1,5 +1,63 @@
 # @vegastack/design
 
+## 0.42.0
+
+### Minor Changes
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **Record anatomy to the operator's Amendment 5** (R2–R6; TYP-22, TYP-21 and API-51 amended). R3: AI text reads as ordinary text — `RecordBrief` is two sentences in Geist Sans body text (`text-sm`, the normal ink), `HomeOpening` reads at the airy body size (`text-base`), a thought for the day is `text-lg`, and `EmptyHero`'s headline is Geist Sans 18/600. Geist Serif keeps only `text-reading-title`, for Library documents; `text-hero`, `text-opening` and `text-quote` (and the Flutter `serifHero`, `serifOpening`, `serifQuote` steps) are retired, so replace them with the stock sizes above. R4: `RecordOverviewSection` takes `empty`, `emptyLabel` and `emptyStarter` — an empty section is one quiet line and one starter, or folds away, never a heading over nothing; `UpNext` takes `emptyStarter` and reads "Nothing scheduled"; `PeopleStrip` takes `emptyLabel` and `emptyStarter`. R5: `RecordHeader` gains `actions`, up to two everyday actions before the primary ("Contact ▾" through `ContactMenu`), wrapping under the title on a narrow header; `MoreDetails` guidance puts the handy facts (phones, emails, website, address, domains, tier, tax id, custom fields) up front and only rare fields under "More details". R6: `PeopleStrip` is now small people cards in a wrapping grid — face, name, role, `lastTouch` (relative) and the strength meter — on the surface step, titled by the section ("People at ABC Contractors"). `ContactValue`'s Call, WhatsApp, Email and Copy now float over the value's end on a raised chip, so a phone reads whole at rest in a 320px panel. R2: the company record preview now sits its side panel flush to the top bar.
+
+  `PreviewCard` gains `meta` (one fact at the end of the title's line, R7) and `inline` (a compact living line under the title for a card with no cover); related deals are compact cards — title and amount, the stage track, when it closes — never an empty preview frame. `PersonAvatar` draws the same two initials at every size (`personInitials`: first and last word, or a one-word name's first two letters); the 16 and 20px steps no longer drop to one letter. `RelativeTime`'s tooltip box aligns a short label to its end, so times in a trailing column share one right edge. `PeopleStrip`'s grid is one, two (from 488px) or three (from 736px) columns with an odd last card spanning the row in two, and past `max` it shows `max - 1` people and the "+n more" card.
+
+  `UpNext` holds the owner's slot on every row, before the date, so its dates end on the row's edge like every other list's times. A ghost button last in `SectionHeader`'s action or `RecordHeader`'s actions is pulled out by its own inline padding, so its label ends on the content's edge (optical alignment).
+
+### Patch Changes
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Popups keep an 8px gutter from the window, and lists, menus and tables fade softly where they run past, on their own.
+
+  - **Popup gutter** (OVL-29): every positioner (popover, dropdown and context menus, menubar,
+    select, combobox, tooltip, hover card, navigation menu, anchored toast, comment margin, people
+    picker) keeps `FLOATING.collisionPadding`, 8px, from the viewport edge.
+  - **Built-in fades** (LAY-28): `MessageScrollerViewport` fades both ends, and `ComboboxList` and
+    `CommandList` fade where they run past, so call sites no longer add `scroll-fade-y`.
+    `CommandList` stops its bottom fade above a sticky `CommandActions` footer.
+  - **Menus** (OVL-30): dropdown, context-menu and menubar content scroll in an inner area that
+    fades, so a menu taller than the window keeps its border and shadow.
+  - **Select** (OVL-32): the popup drops its scroll-arrow bars; its list scrolls inside and fades
+    where it runs past.
+  - **Tables** (LAY-29): `Table` fades at the edge it overflows, and `DataGrid` fades its trailing
+    edge (summary row included) in place of its edge shade.
+  - **Slider** (LAY-30): a slider with its own `dir="rtl"` places its thumb on its fill and maps its
+    arrow keys for RTL.
+  - **Edge fade** (MOT-17): `scroll-fade*`, `scroll-area-fade-*` and `sticky-fade-e` ramp on an
+    eased curve, 10% of the box between 12px and 32px, and reach full size within 16px of scroll or
+    half the overflow, whichever is less. New `--scroll-fade-b-inset` keeps a sticky footer solid.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Scroll containers fade at exactly the edges where content runs past, on both ends of their axis, and nowhere else (L17), so a cut row always reads as "more".
+
+  - **ScrollArea**: scroll shadows are on by default (`fade="both"`, read from Base UI's overflow
+    distances, so only an edge with content past it fades); `fade="none"` opts out.
+  - **Transcript**, **StatusPicker** and the **TextEdit** code-language list fade at both ends.
+    `MessageScrollerViewport` takes `className="scroll-fade-y"` for a top fade too.
+  - **Board** lanes fade where their cards run past; **QuickActions**, **RecentStrip** (and its
+    loading skeleton) and board lanes reach the full fade within 16px of scroll, so a short overflow
+    never cuts a tile hard.
+  - **Timeline**: bars that scroll under the sticky label column fade at its edge once the timeline
+    leaves its start, with the new `sticky-fade-e` utility.
+  - **cn**: the `scroll-fade-*` and `scroll-area-fade-*` utilities are one merge group, so a later
+    fade replaces an earlier one instead of the stylesheet order deciding.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Polish Phase A release blockers from the in-app gate** (TYP-21 and BRD-14 amended). `text-page-title` now carries its weight, 600 (`--text-page-title--font-weight`), so every page title is 26/600 from the one utility: `RecordHeader`'s title rendered at 400 because the step carried no weight, and `PageHeader` drops its now-redundant `font-semibold`. The docked record panel keeps the surface tone and draws one hairline on its inner side only (`border-s`, facing the work), with nothing at the top bar or the frame's edge (R2). A tone step large enough to read alone fails AA in light: 0.968 fails 27 ink gates and 0.979 fails 9. So, per R1, it carries an edge, and `contrast-check` gates it. Floating below its dock width, the panel is a raised layer: `bg-raised`, its hairline and `shadow-lg`. `BreadcrumbTrail compact` shows the parent's name whole or not at all: when its room is too tight for the name, the link drops to ‹ alone, still named "Back to …", never "Projec…". A phone's top bar draws no divider before ▥. `RecordHeader`'s `description` is what the record is for, never a fact the side panel shows (type, place, status, owner, source, dates); the company and lead previews move "Contractor · Pune" and "Inbound from the website" out of the header. Nothing was removed from the API: `meta` and `chips` were already removed in this release.
+
+- Updated dependencies [[`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3)]:
+  - @vegastack/design-tokens@0.42.0
+
+## 0.41.0
+
+### Patch Changes
+
+- Updated dependencies [[`987325d`](https://github.com/vegastack/vegastack-design/commit/987325d377a9b8acc66c13ff08a8289edc9b080a)]:
+  - @vegastack/design-tokens@0.41.0
+
 ## 0.40.0
 
 ### Patch Changes

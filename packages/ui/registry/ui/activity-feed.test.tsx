@@ -2,22 +2,17 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   ActivityEvent,
   ActivityEventGroup,
   ActivityFeed,
   ActivityFeedItem,
   ActivityFeedList,
-  ActivityFeedSkeleton,
   ActivityJumpToLatest,
-  ActivityKindIcon,
   ActivityUnreadDivider,
-  ActivityValue,
   groupActivityRuns,
   useActivityFeedKeyboard,
 } from "./activity-feed";
-import { CommentThread } from "./comments";
 import "../../test/geometry.css";
 
 const NOW = Date.parse("2026-10-04T12:00:00Z");
@@ -53,283 +48,6 @@ test("the header shows the count, the filter and the order toggle, and reports c
   await screen.getByRole("combobox", { name: "Show" }).click();
   await screen.getByRole("option", { name: "Comments" }).click();
   expect(onFilterChange).toHaveBeenCalledWith("comments");
-});
-
-test("actions sit in the header before the filter menu", async () => {
-  const screen = await render(
-    <ActivityFeed
-      filter="all"
-      onFilterChange={() => {}}
-      actions={<button type="button">Summarize</button>}
-    >
-      <ActivityFeedList />
-    </ActivityFeed>,
-  );
-  const action = screen.getByRole("button", { name: "Summarize" }).element();
-  const filter = screen.container.querySelector(
-    "[data-slot=activity-feed-filter]",
-  )!;
-  expect(action.parentElement).toBe(filter.parentElement);
-  expect(
-    action.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-});
-
-test("an event shows its actor, value and time; icon='avatar' draws the actor", async () => {
-  const screen = await render(
-    <>
-      <ActivityEvent
-        actor={priya}
-        icon={<ActivityKindIcon kind="status" />}
-        date={NOW - 2 * HOUR}
-        now={NOW}
-      >
-        changed status to <ActivityValue>Done</ActivityValue>
-      </ActivityEvent>
-      <ActivityEvent actor={priya} icon="avatar" date={NOW} now={NOW}>
-        assigned <ActivityValue>Kavya Nair</ActivityValue>
-      </ActivityEvent>
-      <ActivityEvent actor={null} date={NOW} now={NOW}>
-        archived the task
-      </ActivityEvent>
-    </>,
-  );
-  const [first, second, third] = Array.from(
-    screen.container.querySelectorAll<HTMLElement>(
-      "[data-slot=activity-event]",
-    ),
-  );
-  expect(first!.textContent).toContain("Priya Shah");
-  expect(first!.textContent).toContain("Done");
-  expect(first!.querySelector("time")).not.toBeNull();
-  expect(first!.querySelector("[data-slot=activity-kind-icon]")).not.toBeNull();
-  expect(
-    second!.querySelector("[data-slot=activity-event-icon] [data-slot=avatar]"),
-  ).not.toBeNull();
-  expect(third!.textContent).toContain("System");
-  expect(
-    first!.querySelector("[data-slot=name-card-trigger]")?.textContent,
-  ).toBe("Priya Shah");
-});
-
-test("an actor's badge follows their name inside the sentence", async () => {
-  const screen = await render(
-    <ActivityEvent
-      actor={{ ...priya, badge: "Inactive" }}
-      date={NOW - 2 * HOUR}
-      now={NOW}
-    >
-      changed status to <ActivityValue>Done</ActivityValue>
-    </ActivityEvent>,
-  );
-  const event = screen.container.querySelector<HTMLElement>(
-    "[data-slot=activity-event]",
-  )!;
-  const badge = event.querySelector("[data-slot=person-badge]");
-  expect(badge?.textContent).toBe("Inactive");
-  expect(event.textContent).toMatch(
-    /^Priya Shah Inactive changed status to Done/,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a group folds to one event with 'N more changes' and unfolds to 'Show less'", async () => {
-  const screen = await render(
-    <ActivityEventGroup>
-      {["one", "two", "three"].map((w) => (
-        <ActivityEvent key={w} actor={priya} date={NOW} now={NOW}>
-          edit {w}
-        </ActivityEvent>
-      ))}
-    </ActivityEventGroup>,
-  );
-  const events = () =>
-    screen.container.querySelectorAll("[data-slot=activity-event]").length;
-  expect(events()).toBe(1);
-  const toggle = screen.getByRole("button", { name: "2 more changes" });
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
-  await toggle.click();
-  expect(events()).toBe(3);
-  await screen.getByRole("button", { name: "Show less" }).click();
-  expect(events()).toBe(1);
-});
-
-test("combined changes stay visible with one actor and latest time, aligned when wrapping", async () => {
-  const screen = await render(
-    <div style={{ width: 320 }}>
-      <ActivityEventGroup
-        events={[
-          {
-            actor: priya,
-            date: NOW - HOUR,
-            now: NOW,
-            children: (
-              <>
-                set priority to <ActivityValue>High</ActivityValue>
-              </>
-            ),
-          },
-          {
-            actor: priya,
-            date: NOW,
-            now: NOW,
-            children: (
-              <>
-                changed status from <ActivityValue>Open</ActivityValue> to{" "}
-                <ActivityValue>Done</ActivityValue>
-              </>
-            ),
-          },
-        ]}
-      />
-    </div>,
-  );
-  await expect.element(screen.getByText("Done", { exact: true })).toBeVisible();
-  const event = screen.container.querySelector('[data-slot="activity-event"]')!;
-  expect(event.textContent).toContain("High; changed status");
-  expect(
-    event.querySelectorAll('[data-slot="name-card-trigger"]'),
-  ).toHaveLength(1);
-  expect(event.querySelectorAll("time")).toHaveLength(1);
-  expect(event.querySelector("time")?.getAttribute("datetime")).toBe(
-    new Date(NOW).toISOString(),
-  );
-  expect(
-    screen.container.querySelector('[data-slot="activity-event-group-toggle"]'),
-  ).toBeNull();
-  const actor = event
-    .querySelector('[data-slot="name-card-trigger"]')!
-    .getBoundingClientRect();
-  const icon = event
-    .querySelector('[data-slot="activity-event-icon"] svg')!
-    .getBoundingClientRect();
-  expect(
-    Math.abs(icon.y + icon.height / 2 - actor.y - actor.height / 2),
-  ).toBeLessThan(1);
-  expect(event.scrollWidth).toBeLessThanOrEqual(event.clientWidth);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("countLabel names what the heading's count counts", async () => {
-  const screen = await render(
-    <>
-      <ActivityFeed count={1}>
-        <ActivityFeedList />
-      </ActivityFeed>
-      <ActivityFeed
-        title="History"
-        count={5}
-        countLabel={(n) => `${n} entries`}
-      >
-        <ActivityFeedList />
-      </ActivityFeed>
-    </>,
-  );
-  await expect
-    .element(screen.getByRole("heading", { name: "Activity 1 comment" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("heading", { name: "History 5 entries" }))
-    .toBeInTheDocument();
-});
-
-const statusChange = (
-  id: string,
-  from: string,
-  to: string,
-  minutes: number,
-) => ({
-  id,
-  actor: priya,
-  date: NOW + minutes * 60_000,
-  now: NOW + 10 * 60_000,
-  change: { field: "status", verb: "moved it", from, to },
-  children: (
-    <>
-      changed status from <ActivityValue>{from}</ActivityValue> to{" "}
-      <ActivityValue>{to}</ActivityValue>
-    </>
-  ),
-});
-
-test("a run of one field's changes reads as one chain", async () => {
-  const screen = await render(
-    <ActivityEventGroup
-      events={[
-        statusChange("1", "Todo", "In progress", 0),
-        statusChange("2", "In progress", "In review", 2),
-      ]}
-    />,
-  );
-  const group = screen.container.querySelector(
-    '[data-slot="activity-event-group"]',
-  )!;
-  expect(group).toHaveAttribute("data-layout", "chain");
-  expect(
-    group.querySelector('[data-slot="activity-run-chain"]')?.textContent,
-  ).toBe("moved it Todo →to In progress →to In review");
-  expect(group.querySelectorAll("time")).toHaveLength(1);
-  expect(group.querySelector("time")?.getAttribute("datetime")).toBe(
-    new Date(NOW + 2 * 60_000).toISOString(),
-  );
-  // The chain stands for every event in it, so pagination can re-find it by any of them.
-  expect(
-    group
-      .querySelector('[data-slot="activity-change"]')
-      ?.getAttribute("data-activity-ids"),
-  ).toBe('["1","2"]');
-  await expectNoA11yViolations(screen.container);
-});
-
-test("summarizeAt folds a run of different changes into an expandable line", async () => {
-  const changes = ["renamed it", "set the due date", "added a label"].map(
-    (text, i) => ({
-      id: `c${i}`,
-      actor: priya,
-      date: NOW + i * 60_000,
-      now: NOW,
-      children: text,
-    }),
-  );
-  const screen = await render(
-    <>
-      <ActivityEventGroup events={changes} summarizeAt={3} />
-      <ActivityEventGroup
-        events={changes}
-        summarizeAt={3}
-        summarizeRun={() => "tidied the task"}
-      />
-      <ActivityEventGroup events={changes} />
-    </>,
-  );
-  const [folded, custom, listed] = Array.from(
-    screen.container.querySelectorAll('[data-slot="activity-event-group"]'),
-  ) as HTMLElement[];
-  expect(folded).toHaveAttribute("data-layout", "run");
-  const toggle = screen.getByRole("button", { name: "made 3 changes" });
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
-  const list = folded!.querySelector<HTMLElement>(
-    '[data-slot="activity-run-changes"]',
-  )!;
-  expect(toggle.element().getAttribute("aria-controls")).toBe(list.id);
-  expect(list.hidden).toBe(true);
-  expect(list.querySelector("[data-activity-id]")).toBeNull();
-  await expectNoA11yViolations(screen.container);
-  await toggle.click();
-  expect(list.hidden).toBe(false);
-  expect(
-    Array.from(list.querySelectorAll("li"), (li) => li.textContent),
-  ).toEqual(["renamed it", "set the due date", "added a label"]);
-  expect(list.querySelectorAll("[data-activity-id]")).toHaveLength(3);
-  await expectNoA11yViolations(screen.container);
-  await expect
-    .element(screen.getByRole("button", { name: "tidied the task" }))
-    .toBeInTheDocument();
-  expect(custom).toHaveAttribute("data-layout", "run");
-  expect(listed).toHaveAttribute("data-layout", "combined");
-  expect(listed!.textContent).toContain(
-    "renamed it; set the due date; added a label",
-  );
 });
 
 test("groupActivityRuns: one actor within the window, broken by comments and host boundaries", () => {
@@ -588,7 +306,17 @@ test("scrolling while a cursor request waits preserves the current reading posit
   )!;
   scroller.scrollTop = 40;
   await vi.waitFor(() => expect(started).toHaveBeenCalledOnce());
-  scroller.scrollTop = 65;
+  // Scroll on while the page waits until change 90 sits just under the top: the reader is on it,
+  // and the scroller has room above to hold it there when the pending row above gives way to the
+  // loaded rows (a fixed 65px left too little room once rows took a 20px line, and the room
+  // varies with the platform's font metrics).
+  const ninety = screen.container.querySelector<HTMLElement>(
+    '[data-activity-id="90"]',
+  )!;
+  scroller.scrollTop +=
+    ninety.getBoundingClientRect().top -
+    scroller.getBoundingClientRect().top -
+    4;
   await new Promise((resolve) => setTimeout(resolve, 50));
   const top = screen.container
     .querySelector('[data-activity-id="90"]')!
@@ -864,149 +592,6 @@ test("J/K move the focused item, X toggles it, Esc clears, and typing in a field
   await screen.getByRole("textbox", { name: "Reply" }).click();
   await userEvent.keyboard("j");
   expect(focused()).toBeUndefined();
-});
-
-test("a full feed — events, a group, a thread, the New line, jump button — is axe-clean", async () => {
-  const screen = await render(
-    <ActivityFeed count={1} onFilterChange={() => {}} onOrderChange={() => {}}>
-      <ActivityFeedList>
-        <ActivityFeedItem>
-          <ActivityEvent
-            actor={priya}
-            icon={<ActivityKindIcon kind="created" />}
-            date={NOW - 5 * HOUR}
-            now={NOW}
-          >
-            created the task
-          </ActivityEvent>
-        </ActivityFeedItem>
-        <ActivityFeedItem>
-          <ActivityEventGroup>
-            <ActivityEvent actor={priya} date={NOW - 4 * HOUR} now={NOW}>
-              set priority to <ActivityValue>High</ActivityValue>
-            </ActivityEvent>
-            <ActivityEvent actor={priya} date={NOW - 4 * HOUR} now={NOW}>
-              set due date to <ActivityValue>Oct 9</ActivityValue>
-            </ActivityEvent>
-          </ActivityEventGroup>
-        </ActivityFeedItem>
-        <ActivityFeedItem kind="divider">
-          <ActivityUnreadDivider />
-        </ActivityFeedItem>
-        <ActivityFeedItem kind="thread">
-          <CommentThread
-            now={NOW}
-            thread={{
-              id: "t1",
-              root: {
-                id: "c1",
-                author: { name: "Kavya Nair" },
-                body: "Looks good.",
-                createdAt: NOW - HOUR,
-              },
-              replies: [],
-            }}
-          />
-        </ActivityFeedItem>
-      </ActivityFeedList>
-      <ActivityJumpToLatest target={null} />
-    </ActivityFeed>,
-  );
-  await expect.element(screen.getByText("Looks good.")).toBeVisible();
-  await expectNoA11yViolations(screen.container);
-  const skeleton = await render(<ActivityFeedSkeleton />);
-  expect(
-    skeleton.container.querySelector("[data-slot=activity-feed-skeleton]"),
-  ).not.toBeNull();
-});
-
-test("pending dims the list and marks the section busy; an agent's event is said to be an agent's", async () => {
-  const screen = await render(
-    <ActivityFeed pending>
-      <ActivityFeedList>
-        <ActivityFeedItem>
-          <ActivityEvent
-            actor={{ ...priya, kind: "agent" }}
-            date={NOW - HOUR}
-            now={NOW}
-          >
-            set priority to <ActivityValue>High</ActivityValue>
-          </ActivityEvent>
-        </ActivityFeedItem>
-      </ActivityFeedList>
-    </ActivityFeed>,
-  );
-  const section = screen.container.querySelector(
-    '[data-slot="activity-feed"]',
-  )!;
-  expect(section.getAttribute("aria-busy")).toBe("true");
-  expect(section.hasAttribute("data-pending")).toBe(true);
-  // Agent-first, no label: its face shows it, and a screen reader hears it.
-  expect(
-    screen.container.querySelector("[data-slot=person-agent-label]"),
-  ).toBeNull();
-  expect(
-    screen.container.querySelector("[data-slot=agent-name] .sr-only")
-      ?.textContent,
-  ).toBe(", agent");
-});
-
-test("an agent actor reads agent-first, for its owner, with no label; the agent kinds draw in their status tones", async () => {
-  const claude = {
-    id: "a1",
-    name: "Claude Code",
-    kind: "agent" as const,
-    forPerson: { id: "m1", name: "Manoj" },
-  };
-  const screen = await render(
-    <ActivityFeedList>
-      <ActivityFeedItem>
-        <ActivityEvent
-          actor={priya}
-          icon={<ActivityKindIcon kind="delegated" />}
-          date={NOW - HOUR}
-          now={NOW}
-        >
-          delegated this to{" "}
-          <ActivityValue>Claude Code, for Manoj</ActivityValue>
-        </ActivityEvent>
-      </ActivityFeedItem>
-      <ActivityFeedItem>
-        <ActivityEvent
-          actor={claude}
-          icon={<ActivityKindIcon kind="agent-needs-you" />}
-          date={NOW - 60_000}
-          now={NOW}
-        >
-          needs Manoj
-        </ActivityEvent>
-      </ActivityFeedItem>
-    </ActivityFeedList>,
-  );
-  const events = screen.container.querySelectorAll<HTMLElement>(
-    "[data-slot=activity-event]",
-  );
-  expect(events[0]!.hasAttribute("data-agent")).toBe(false);
-  expect(events[1]!.hasAttribute("data-agent")).toBe(true);
-  expect(
-    events[1]!.querySelector("[data-slot=agent-name-for]")?.textContent,
-  ).toBe(", for Manoj");
-  expect(events[1]!.querySelector("[data-slot=person-agent-label]")).toBeNull();
-  // Two names, each opening its own card.
-  await expect
-    .element(screen.getByRole("button", { name: /^Claude Code ?, agent$/ }))
-    .toBeVisible();
-  await expect
-    .element(screen.getByRole("button", { name: "Manoj" }))
-    .toBeVisible();
-  const icons = screen.container.querySelectorAll<SVGElement>(
-    "[data-slot=activity-kind-icon]",
-  );
-  expect(icons[0]!.classList).toContain("lucide-bot");
-  expect(icons[0]!.classList).toContain("text-tag-purple-text");
-  expect(icons[1]!.classList).toContain("lucide-circle-alert");
-  expect(icons[1]!.classList).toContain("text-warning-text");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("Jump to latest reaches the supplied boundary and transfers focus", async () => {

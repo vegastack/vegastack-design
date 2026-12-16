@@ -1,6 +1,12 @@
 # component: tooltip
-# decisions: DOC-2, OVL-13, OVL-14, OVL-24, BRD-12, BRD-1
+# decisions: DOC-2, OVL-13, OVL-14, OVL-24, BRD-12, BRD-1, MOT-16, OVL-29
 # hunks:
+#   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
+#     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
+#     upstream sets none, so Base UI's 5px applied.
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
+#     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
+#     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
 #   BRD-1 (amended for Regent F32, 2026-11-20): `TooltipContent` draws its edge in `border-popover-border` and wears
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -22,17 +28,17 @@
 #   OVL-24: the tooltip sits on the Popover surface (`bg-popover`, hairline border, `shadow-md`,
 #     `rounded-lg`, one-liner padding) and draws no arrow.
 diff --git a/tooltip.tsx b/tooltip.tsx
-index d980105..5896dad 100644
+index d980105..0240892 100644
 --- a/tooltip.tsx
 +++ b/tooltip.tsx
-@@ -1,65 +1,98 @@
+@@ -1,65 +1,99 @@
 -"use client"
 +"use client";
  
 -import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 -import { cn } from "cn"
 +import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-+import { cn } from "@vegastack/design";
++import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -110,6 +116,7 @@ index d980105..5896dad 100644
          side={side}
          sideOffset={sideOffset}
 -        className="isolate z-50"
++        collisionPadding={FLOATING.collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
 -        <TooltipPrimitive.Popup
@@ -118,7 +125,7 @@ index d980105..5896dad 100644
            className={cn(
 -            "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pe-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 -            className
-+            "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-item border border-popover-border surface-popup bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md has-data-[slot=kbd]:pe-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-inline data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
++            "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-item border border-popover-border surface-popup bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md has-data-[slot=kbd]:pe-1.5 data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-inline data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-98 data-[state=delayed-open]:duration-quick data-[state=delayed-open]:ease-enter data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
            )}
            {...props}

@@ -1,4 +1,4 @@
-// @vegastack recurrence-picker@0.160.0 sha256-3hdfT6Lw+qyCp5auaHzH+8ofzlSjTjIZwXS+g7hBYF0=
+// @vegastack recurrence-picker@0.174.0 sha256-aXa1ZxrwDQKw2cG1ayKKOjQ8tKym6rHu4maZ2CJI+bM=
 
 "use client";
 
@@ -1236,7 +1236,7 @@ function PreviewRow({
           data-slot="recurrence-picker-preview-outgoing"
           dates={outgoing}
           next={next}
-          className="duration-150 fill-mode-forwards motion-safe:animate-out motion-safe:fade-out-0 motion-reduce:hidden"
+          className="duration-quick-exit ease-exit fill-mode-forwards motion-safe:animate-out motion-safe:fade-out-0 motion-reduce:hidden"
         />
       ) : null}
       {dates.length ? (
@@ -1247,7 +1247,7 @@ function PreviewRow({
           next={next}
           className={
             changed
-              ? "duration-150 motion-safe:animate-in motion-safe:fade-in-0"
+              ? "duration-quick ease-enter motion-safe:animate-in motion-safe:fade-in-0"
               : undefined
           }
         />

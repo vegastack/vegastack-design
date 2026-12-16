@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/relative-time` (dogfoods the registry) → auto-scanned.
 import {
@@ -10,6 +10,18 @@ import {
   RelativeTime,
   TimeZoneProvider,
 } from "@/components/ui/relative-time";
+
+/**
+ * The live examples read the clock, which differs between the server render and hydration (a
+ * mismatched `dateTime` attribute). They render against a fixed instant first, then the real clock
+ * once mounted, so hydration always matches.
+ */
+const DEMO_NOW = Date.UTC(2026, 11, 15, 9, 0, 0);
+function useDemoNow(): number {
+  const [now, setNow] = useState(DEMO_NOW);
+  useEffect(() => setNow(Date.now()), []);
+  return now;
+}
 import {
   formatCalendarDate,
   formatDate,
@@ -23,6 +35,7 @@ import {
   groupByDay,
   type DateFormat,
 } from "@/lib/date-time";
+import { groupByDayAndMonth } from "@/lib/date-time-months";
 
 // A fixed reference instant so the showcase renders stable, predictable strings
 // (no live clock drift in docs/screenshots). `offset()` builds dates around it.
@@ -40,6 +53,7 @@ export function relativeTime(): ReactNode {
         <RelativeTime
           date={offset(-2 * HOUR)}
           now={NOW}
+          mode="ago"
           className="text-foreground"
         />
       </div>
@@ -177,10 +191,11 @@ export function relativeTimeTooltipDelay(): ReactNode {
 // can't be shown with a frozen clock). Seeded 30s in the past so it starts at "now"
 // and climbs through "1 minute ago", "2 minutes ago", … as you watch.
 export function relativeTimeLive(): ReactNode {
+  const now = useDemoNow();
   return (
     <Wrapper className="gap-2 text-sm">
       <span className="text-muted-foreground">Updated</span>
-      <RelativeTime date={Date.now() - 30_000} className="text-foreground" />
+      <RelativeTime date={now - 30_000} className="text-foreground" />
     </Wrapper>
   );
 }
@@ -265,11 +280,13 @@ const O = { now: NOW, timeZone: TZ };
 
 function Rows({ rows }: { rows: ReadonlyArray<readonly [string, string]> }) {
   return (
-    <div className="grid w-full max-w-md grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 text-sm">
+    // On a phone each input sits over its output, so neither column squeezes the other into
+    // one-word lines; from `sm` they share a row.
+    <div className="grid w-full max-w-md grid-cols-1 gap-y-3 text-sm sm:grid-cols-[1fr_auto] sm:gap-x-6 sm:gap-y-1.5">
       {rows.map(([code, out]) => (
-        <div key={code} className="contents">
+        <div key={code} className="flex flex-col sm:contents">
           <code className="text-muted-foreground">{code}</code>
-          <span className="text-right tabular-nums">{out}</span>
+          <span className="tabular-nums sm:text-right">{out}</span>
         </div>
       ))}
     </div>
@@ -382,12 +399,13 @@ export function dateTimeDue(): ReactNode {
     const { label, tone } = formatDueLabel(offset(d * DAY), O);
     return [`${d > 0 ? "+" : ""}${d} days`, `${label} (${tone})`] as const;
   });
+  const now = useDemoNow();
   return (
     <Wrapper className="flex-col items-start gap-4">
       <Rows rows={rows} />
       <div className="flex flex-wrap gap-4 text-sm">
         {[-2, 0, 3].map((d) => (
-          <DueLabel key={d} date={new Date(Date.now() + d * DAY)} />
+          <DueLabel key={d} date={new Date(now + d * DAY)} />
         ))}
       </div>
     </Wrapper>
@@ -417,8 +435,32 @@ export function dateTimeGroups(): ReactNode {
   );
 }
 
+/** `groupByDayAndMonth`: a thread list's groups, then one per month. */
+export function dateTimeGroupsMonths(): ReactNode {
+  const items = [0, -1, -3, -12, -45, -80, -400].map((d) => ({
+    id: d,
+    at: offset(d * DAY),
+  }));
+  return (
+    <Wrapper>
+      <div className="flex w-full max-w-md flex-col gap-3 text-sm">
+        {groupByDayAndMonth(items, (i) => i.at, O).map((g) => (
+          <div key={g.key}>
+            <div className="text-xs font-medium text-muted-foreground">
+              {g.label}
+            </div>
+            {g.items.map((i) => (
+              <div key={i.id}>{formatDateTime(i.at, O)}</div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
 export function dateTimeComponents(): ReactNode {
-  const now = Date.now();
+  const now = useDemoNow();
   return (
     <Wrapper className="flex-wrap gap-6 text-sm">
       <RelativeTime date={new Date(now - 2 * MIN)} format="minimal" />
@@ -483,12 +525,18 @@ export function dateTimeFormatProvider(): ReactNode {
           dateFormat={dateFormat}
           referenceNow={NOW}
         >
-          <div className="flex flex-wrap items-center gap-6">
-            <code className="w-24 text-muted-foreground">{name}</code>
-            <DateTime date={new Date(now - 10 * DAY)} variant="datetime" />
-            <DateTime date={new Date(now)} variant="time" />
-            <DueLabel date={new Date(now + 12 * DAY)} />
-            <RelativeTime date={new Date(now - 2 * HOUR)} />
+          {/* The format name holds its own column; a wrapped value line starts under the values,
+              and stays closer to its own format than to the next one. */}
+          <div className="flex items-baseline gap-x-6">
+            <span className="w-24 shrink-0 text-xs font-medium text-muted-foreground">
+              {name}
+            </span>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
+              <DateTime date={new Date(now - 10 * DAY)} variant="datetime" />
+              <DateTime date={new Date(now)} variant="time" />
+              <DueLabel date={new Date(now + 12 * DAY)} />
+              <RelativeTime date={new Date(now - 2 * HOUR)} />
+            </div>
           </div>
         </TimeZoneProvider>
       ))}

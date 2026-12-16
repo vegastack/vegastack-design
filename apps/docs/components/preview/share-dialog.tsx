@@ -79,6 +79,103 @@ export function shareDialogCanPublish(): ReactNode {
   );
 }
 
+/**
+ * A project's members as one row: the project tile, "12 members", "Can view" as text
+ * (`levelReadOnly`), and Remove still in the row's ⋯ menu.
+ */
+export function shareDialogProject(): ReactNode {
+  const [people, setPeople] = React.useState<ShareEntry[]>([
+    ...PEOPLE,
+    {
+      id: "p1",
+      person: { name: "Tower B", kind: "project", hue: "orange" },
+      reason: "12 members",
+      level: "view",
+      levelReadOnly: true,
+    },
+  ]);
+  return (
+    <Wrapper>
+      <ShareDialog
+        trigger={<Button variant="outline">Share (with a project)</Button>}
+        levels={LEVELS}
+        people={people}
+        search={() => Promise.resolve({ items: [] })}
+        generalAccess={GENERAL}
+        linkUrl="https://app.acme.com/tasks/REG-142"
+        onLevelChange={(id, level) =>
+          setPeople((current) =>
+            current.map((entry) =>
+              entry.id === id ? { ...entry, level } : entry,
+            ),
+          )
+        }
+        onRemove={(id) =>
+          setPeople((current) => current.filter((entry) => entry.id !== id))
+        }
+      />
+    </Wrapper>
+  );
+}
+
+/**
+ * A project's own Share: `scope: "workspace"` — "Workspace access", Everyone in Acme or Only
+ * members — agents beside people and groups (`agents`), an agent held to Can view or Can edit
+ * (`levelsFor`), a "Lead" tag, and Leave project on your own row (`onLeave`). No Publish tab.
+ */
+export function shareDialogWorkspace(): ReactNode {
+  const [mode, setMode] = React.useState<"space" | "invited">("space");
+  const [people, setPeople] = React.useState<ShareEntry[]>([
+    { ...PEOPLE[0]!, readOnly: false, reason: undefined, tag: "Lead" },
+    {
+      id: "a1",
+      person: { id: "a1", name: "Scout", kind: "agent" },
+      reason: "Agent",
+      level: "edit",
+    },
+    {
+      id: "g1",
+      person: { name: "Design", kind: "team", hue: "pink" },
+      reason: "Group · 6 people",
+      level: "view",
+    },
+  ]);
+  return (
+    <Wrapper>
+      <ShareDialog
+        trigger={<Button variant="outline">Share (a project)</Button>}
+        levels={LEVELS}
+        people={people}
+        agents
+        levelsFor={(person) =>
+          person.kind === "agent" ? LEVELS.slice(1) : undefined
+        }
+        search={() => Promise.resolve({ items: [] })}
+        generalAccess={{
+          scope: "workspace",
+          space: { name: "Acme", hue: "purple", access: "open" },
+          mode,
+        }}
+        onGeneralAccessChange={(next) => setMode(next.mode)}
+        publicLinkAvailable={false}
+        linkUrl="https://app.acme.com/projects/J-4"
+        onLevelChange={(id, level) =>
+          setPeople((current) =>
+            current.map((entry) =>
+              entry.id === id ? { ...entry, level } : entry,
+            ),
+          )
+        }
+        onRemove={(id) =>
+          setPeople((current) => current.filter((entry) => entry.id !== id))
+        }
+        onLeave={() => setPeople((current) => current.slice(1))}
+        labels={{ leave: "Leave project" }}
+      />
+    </Wrapper>
+  );
+}
+
 /** `hints`: an `InfoHint` beside the People, Space access and Publish labels. */
 export function shareDialogHints(): ReactNode {
   return (

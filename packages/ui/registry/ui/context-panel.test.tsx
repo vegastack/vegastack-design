@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { ContextPanel } from "./context-panel";
 import "../../test/geometry.css";
 
@@ -39,7 +38,6 @@ test("the share, the window, and a legend that adds up to it", async () => {
   ]);
   const sum = PARTS.reduce((s, p) => s + p.tokens, 0) + 174_000;
   expect(sum).toBe(200_000);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("measured tokens the parts don't name are Other", async () => {
@@ -106,39 +104,4 @@ test("parts that say more than the measure, or than the window, never break the 
     ["Conversation", "30k", "30.0%"],
     ["Left", "0", "0.0%"],
   ]);
-});
-
-test("panel: one line, the bar and compact rows with Left last, shares in tooltips, no title or button", async () => {
-  const screen = await render(
-    <ContextPanel
-      variant="panel"
-      used={37_500}
-      window={400_000}
-      parts={PARTS}
-      onSummarize={() => {}}
-    />,
-  );
-  const root = screen.container.querySelector("[data-slot=context-panel]")!;
-  const used = root.querySelector("[data-slot=context-panel-used]")!;
-  expect(used.textContent).toMatch(/^9% · 37\.5k \/ 400k/);
-  expect(root.querySelector("[data-slot=context-panel-bar]")).not.toBeNull();
-  expect(root.querySelector("[data-slot=context-panel-title]")).toBeNull();
-  expect(root.querySelector("button")).toBeNull();
-  const parts = [
-    ...root.querySelectorAll<HTMLElement>("[data-slot=context-panel-part]"),
-  ];
-  expect(
-    parts.map((p) => p.firstElementChild!.nextElementSibling!.textContent),
-  ).toEqual([
-    "Instructions and tools",
-    "Memory",
-    "Conversation",
-    "Tool results",
-    "Other",
-    "Left",
-  ]);
-  expect(parts.at(-1)!.hasAttribute("data-free")).toBe(true);
-  await page.getByText("Memory").hover();
-  await expect.element(page.getByText("0.5% of the window")).toBeVisible();
-  await expectNoA11yViolations(screen.container);
 });

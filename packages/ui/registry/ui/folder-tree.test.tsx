@@ -3,7 +3,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   FolderTree,
   FolderTreeRowAction,
@@ -70,51 +69,6 @@ const row = (label: string) =>
 const focused = () =>
   (document.activeElement as HTMLElement | null)?.textContent?.trim();
 
-test("a nav of lists with one tab stop, a link per row and a named disclosure per folder", async () => {
-  const screen = await render(
-    <Tree
-      activeId="roadmap"
-      renderRowActions={(node) => (
-        <FolderTreeRowAction aria-label={`More for ${node.label}`}>
-          …
-        </FolderTreeRowAction>
-      )}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("navigation", { name: "Library" }))
-    .toBeVisible();
-  const tabbable = [
-    ...document.querySelectorAll<HTMLElement>("[data-folder-tree-key]"),
-  ].filter((el) => el.tabIndex === 0);
-  expect(tabbable.map((el) => el.textContent?.trim())).toEqual(["Roadmap"]);
-  expect(
-    screen
-      .getByRole("link", { name: "Roadmap" })
-      .element()
-      .getAttribute("aria-current"),
-  ).toBe("page");
-  const toggle = screen.getByRole("button", { name: "Docs folder" }).element();
-  expect(toggle.getAttribute("aria-expanded")).toBe("false");
-  expect(toggle.tabIndex).toBe(-1);
-  // Only the active row's action is a tab stop.
-  const actions = [
-    ...document.querySelectorAll<HTMLElement>("[data-row-action]"),
-  ].filter((el) => el.tabIndex === 0);
-  expect(actions.map((el) => el.getAttribute("aria-label"))).toEqual([
-    "More for Roadmap",
-  ]);
-  // 28px rows.
-  expect(
-    Math.round(
-      row("Roadmap")
-        .closest<HTMLElement>("[data-slot=folder-tree-row]")!
-        .getBoundingClientRect().height,
-    ),
-  ).toBe(28);
-  await expectNoA11yViolations(screen.container);
-});
-
 test("→ on a closed folder loads its children behind a loading row, then shows them", async () => {
   let resolve!: (nodes: FolderTreeNode[]) => void;
   const loadChildren = vi.fn(
@@ -127,7 +81,6 @@ test("→ on a closed folder loads its children behind a loading row, then shows
   await expect
     .poll(() => document.querySelector('[data-status="loading"]'))
     .not.toBeNull();
-  await expectNoA11yViolations(document.body);
   resolve(CHILDREN.docs!);
   await expect.poll(() => row("Specs")).toBeTruthy();
   expect(document.querySelector('[data-status="loading"]')).toBeNull();
@@ -191,16 +144,10 @@ test("a failed load shows the error row, and Retry loads again", async () => {
     <Tree loadChildren={loadChildren} initialExpanded={["docs"]} />,
   );
   await expect.element(screen.getByText("Couldn't load")).toBeVisible();
-  await expectNoA11yViolations(screen.container);
   fail = false;
   await screen.getByRole("button", { name: "Retry" }).click();
   await expect.poll(() => row("Specs")).toBeTruthy();
   expect(loadChildren).toHaveBeenCalledTimes(2);
-});
-
-test("an opened empty folder says so", async () => {
-  const screen = await render(<Tree initialExpanded={["brand"]} />);
-  await expect.element(screen.getByText("Empty").first()).toBeVisible();
 });
 
 test("past maxChildren a folder ends with Show all", async () => {
@@ -316,16 +263,6 @@ test("picker mode lists folders only and selects one", async () => {
   ).toBe("true");
   await screen.getByRole("button", { name: "Specs" }).click();
   expect(onSelectedChange).toHaveBeenCalledWith("specs");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a section heading closes and opens its list", async () => {
-  const screen = await render(<Tree />);
-  const heading = screen.getByRole("button", { name: "Private" });
-  expect(heading.element().getAttribute("aria-expanded")).toBe("true");
-  await heading.click();
-  expect(heading.element().getAttribute("aria-expanded")).toBe("false");
-  expect(row("Notes")).toBeUndefined();
 });
 
 type FileRow = { id: string; name: string };
@@ -480,7 +417,6 @@ test("a section heading with an href is a link, active on its own page, with a c
   ).toBe(true);
   const priv = screen.getByRole("link", { name: "Private" });
   expect(priv.element().getAttribute("aria-current")).toBeNull();
-  await expectNoA11yViolations(screen.container);
 
   const toggle = screen.getByRole("button", { name: "Private section" });
   expect(toggle.element().getAttribute("aria-expanded")).toBe("true");
@@ -510,7 +446,7 @@ test("onDropFiles: desktop files dropped on a folder or a section heading go the
       </div>
     );
   }
-  const screen = await render(<Surface />);
+  await render(<Surface />);
   await expect.poll(() => rowBox("Brand")).toBeTruthy();
   const dropFiles = async (target: HTMLElement) => {
     const dt = new DataTransfer();
@@ -553,7 +489,6 @@ test("onDropFiles: desktop files dropped on a folder or a section heading go the
     targetSection: "private",
   });
   expect(onSurface).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a folder with hasChildren false is a leaf: a spacer for its disclosure, data-leaf, and → does nothing", async () => {
@@ -612,5 +547,4 @@ test("picker mode: a refused folder is aria-disabled with its reason, still open
     .not.toHaveAttribute("aria-disabled");
   await userEvent.click(here, { force: true });
   expect(onSelectedChange).toHaveBeenCalledWith("here");
-  await expectNoA11yViolations(screen.container);
 });

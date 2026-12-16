@@ -11,13 +11,8 @@
     // tooling/verify-registry-deps.mjs requires the extension.
     "allowImportingTsExtensions": true,
     "paths": {
-      // The geometry lane mounts the docs preview fixtures, exactly as vitest.config.ts aliases
-      // them. Kept in step with that alias: a divergence would typecheck one module graph and
-      // execute another.
-      "@/components/preview": ["../../apps/docs/components/preview"],
-      "@/components/preview/*": ["../../apps/docs/components/preview/*"],
-      // The preview fixtures import `cn` as the docs app spells it; the canonical binding is the
-      // registry's own re-export. Same alias vitest.config.ts uses, same reason.
+      // Kept in step with vitest.config.ts's aliases: a divergence would typecheck one module
+      // graph and execute another. `@/lib/cn` is the docs app's spelling of the registry's `cn`.
       "@/lib/cn": ["./registry/lib/utils"],
       "@/components/ui/*": ["./registry/ui/*"],
       "@/components/*": ["./registry/*"],
@@ -28,9 +23,7 @@
   "include": [
     "src",
     "registry",
-    // The browser lanes. Left out until G1-b, which meant the repo's newest and most
-    // load-bearing gate — test/geometry.browser.test.tsx, the only blocking visual-surface
-    // contract — was the one file `pnpm typecheck` never read.
+    // The cross-cutting browser suites and their helpers.
     "test",
     "vitest.config.ts",
     "vitest.setup.ts",

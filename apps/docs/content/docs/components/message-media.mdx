@@ -1,0 +1,114 @@
+---
+title: Message Media
+description: An agent message's images, frame strips, videos and files, drawn where they happened — a grid with a lightbox, stills that play from their moment.
+audience: public
+registry: message-media
+status: stable
+since: 0.174.0
+a11y: named tiles and stills; the lightbox pages by arrow keys
+preview: messageMedia
+---
+
+## Install
+
+<InstallSteps name="message-media" />
+
+## Usage
+
+```tsx
+import { MessageMedia } from "@/components/ui/message-media";
+
+<MessageMedia
+  items={fileParts.map((part) => ({
+    kind: part.mediaType.startsWith("image/")
+      ? "image"
+      : part.mediaType.startsWith("video/")
+        ? "video"
+        : "file",
+    url: part.url,
+    mediaType: part.mediaType,
+    providerMetadata: part.providerMetadata,
+  }))}
+  pending={streamingFileParts}
+  onSeek={(item, at) => openRecording(item, at)}
+/>;
+```
+
+What an agent made or looked at shows in the message at the step it happened, never as "saved
+somewhere, go look". Items are the turn's AI SDK `file` parts with what the chat knows about them:
+images lay out by count (one at its own shape, two side by side, three as one tall and two stacked,
+four as a 2×2, then "+N") and open a lightbox that pages through them; `frames` are the stills a
+clip or recording tool looked at, each with its m:ss, and a still plays the recording from that
+moment; a video plays inline; anything else is the chat's `FilePreview`. Every box keeps its shape
+before its file loads, and `pending` draws a skeleton for each file part still streaming.
+
+<ComponentPreview
+  name="messageMedia"
+  file="components/preview/message-media.tsx"
+/>
+
+## Scope
+
+- Owns: the layout per kind, the lightbox, the frame strip and its moments, the skeleton.
+- Does not own: the files, their URLs or where a recording opens — pass `items`, a frame's `href`
+  or `onSeek`.
+- Compose with: `MessageParts` (in place of the old "Made &lt;file&gt;" rows), `FileViewer` in side mode
+  through `onOpen`.
+
+## Examples
+
+### Image grids
+
+<ComponentPreview
+  name="messageMediaGrid"
+  file="components/preview/message-media.tsx"
+/>
+
+### Frame strip
+
+<ComponentPreview
+  name="messageMediaFrames"
+  file="components/preview/message-media.tsx"
+/>
+
+### Video, file and streaming
+
+<ComponentPreview
+  name="messageMediaKinds"
+  file="components/preview/message-media.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/message-media.tsx"
+  name="MessageMediaProps"
+/>
+
+### MessageMediaItem
+
+<ApiTable
+  path="../../packages/ui/registry/ui/message-media.tsx"
+  name="MessageMediaItem"
+/>
+
+## Accessibility
+
+- Each image is a button named "Open \{name\}"; the "+N" tile names how many more there are.
+- Each still is a button (or a link, with `href`) named "Play from 1:23".
+- The skeleton region is a polite status named "Loading media".
+
+| Key                                 | Action                      |
+| ----------------------------------- | --------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open an image; play a still |
+| <kbd>←</kbd> / <kbd>→</kbd>         | Page in the lightbox        |
+| <kbd>Esc</kbd>                      | Close the lightbox          |
+
+<StatesTested name="message-media" />
+
+## Do / Don't
+
+<DoDont
+  do="Show the frames the agent looked at, with their moments."
+  dont="Say 'Looked at R-12' with nothing to see."
+/>

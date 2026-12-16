@@ -97,7 +97,8 @@ export function hoverCardPositioning(): ReactNode {
           Top, aligned to start
         </HoverCardTrigger>
         <HoverCardContent side="top" align="start">
-          `side` picks the edge, `align` picks where along it the card sits.
+          The side picks the edge, the alignment picks where along it the card
+          sits.
         </HoverCardContent>
       </HoverCard>
     </Wrapper>

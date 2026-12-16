@@ -122,7 +122,8 @@ element elsewhere on the page, or at a point in the window (a caret, a chip just
 `anchor` to `PopoverContent` — an element, or a virtual element with `getBoundingClientRect()`. The
 positioner reads it in the window's own coordinates and keeps the popup in view, so it lands right
 inside a transformed panel (a side peek), where a `fixed` anchor box would be placed against the
-panel instead.
+panel instead. `collisionAvoidance`, `collisionBoundary` and `collisionPadding` pass to the
+positioner, for a popup that must keep clear of something on the page (a dialog's footer).
 
 ```tsx
 <Popover open={open} onOpenChange={setOpen}>
@@ -182,3 +183,4 @@ Upstream's file plus `packages/ui/upstream/patches/popover.patch`. Every hunk:
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header the three-copy model
   needs; no decision of its own.
+- **OVL-29** — the popup keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).

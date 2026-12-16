@@ -1,4 +1,4 @@
-// @vegastack chat-subagents@0.160.0 sha256-p5sZQU6MP11MvQsbRl8kKkUR0PYrpE9PPcnVgJ9Olps=
+// @vegastack chat-subagents@0.174.0 sha256-1uopp2QGLrSfo4NTUdQcuRszaxMs2onpslTR+aAJYJc=
 
 "use client";
 
@@ -7,7 +7,10 @@ import { cn } from "@vegastack/design";
 import { ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup, formatChatDuration } from "@/components/ui/chat-card";
+import {
+  ChatGroup,
+  formatChatDuration,
+} from "@/components/ui/thread-block-rows";
 import { ChatChip } from "@/components/ui/chat-chip";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
@@ -400,7 +403,7 @@ function BackgroundWork({
       <ChatChip
         icon={
           <StatusGlyph
-            status={attention ? "needs-you" : "running"}
+            status={attention ? "failed" : "running"}
             size={14}
             label={null}
           />

@@ -1,0 +1,110 @@
+---
+title: Record anatomy
+description: One anatomy for every record — a header that names it, an Overview that answers its one question, and a side panel of essentials.
+audience: public
+full: true
+---
+
+Every record type — a company, a contact, a deal, a project, a task — is built the same way
+(decision **API-51**, 15-12-2026). The approved boards say which facts, states and actions a record
+has; this anatomy says where they go. Where a board is denser than this allows, the anatomy wins and
+the fact moves: into "More details", a tab, or a hover (L19).
+
+<ComponentPreview
+  name="recordOverviewCompany"
+  file="components/preview/record-overview.tsx"
+/>
+
+## The one question
+
+A page answers its one question before anything else (L20). A record's is **where do we stand, and
+what next?** The answer is the Overview's first block, the [Record Brief](/docs/components/record-brief):
+two sentences in Geist Sans at body size and the normal ink (R3: AI text reads as ordinary text),
+written from the record's activity, with sources and at most two suggested next actions.
+
+## Shell
+
+The app frame is fixed (R2): the side panel runs from the top bar to the page's bottom and out to
+the frame's edge, on its own surface tone, with no border or gap of its own between it and the
+bar. Polish changes what is inside the frame, never the frame.
+
+## Page bar
+
+Where the record lives, then its actions in the bar's fixed order (`PageActions`): **members
+first** — who can see it, a `MembersStack` in `access` mode — on company, contact, lead and deal
+records, then Share, ☆, ⋯ and ▥ last. The crumb's last part may repeat the title; it stays when the
+header scrolls away.
+
+## Header
+
+- The title row: the title and the record's everyday actions. Below it, at most **one line** of what
+  the record is for (a project's brief, an agent's purpose), and only where the record has one.
+  Never a fact: the kind, the place, status, owner, source or dates live once, in the side panel
+  (C22, polish Phase A in-app gate). A company has no line under its title; "Contractor" is its
+  Types row and "Pune" its Address.
+- At most **four tabs** (Overview, Activity, Work, Files), one `ScopeTabs`.
+- No status, owner, chips or counters in the header: facts live in the side panel.
+- **Every needed action is one click away** (R5, "function before minimalism"). The record's
+  everyday actions sit on the title row: one primary ("Log activity") and up to two more before it
+  (`ContactMenu`'s "Contact ▾"); on a phone they wrap under the title. Create-a-linked-thing actions
+  sit in their section's header ("New task" on Up next, "New deal" on Deals, "Add person" on
+  People), and **only there**: "New task" is never the title row's primary as well. Only rarer
+  verbs go in the page bar's ⋯.
+
+## Overview
+
+One column in the reading width (720px), in this order, each block at most once:
+
+1. **Brief** — `RecordBrief`.
+2. **Up next** — the next activity and open work as one short timeline, at most five rows
+   (`UpNext`).
+3. **Related records** — deals, projects — as `PreviewCard`s with a living preview.
+4. **People** — titled by whose people they are ("People at ABC Contractors"): small cards with
+   the face, name, role, last touch and its strength bars (`StrengthBars`, R16), in a grid that wraps
+   (`PeopleStrip`, R6).
+5. **Recent** — three entries and "See all activity".
+
+Sections part by space, never by boxes or lines. **Never an empty heading** (R4): a section with
+nothing in it is one quiet line and one starter ("Nothing scheduled · Plan a follow-up"), or it
+folds away — `RecordOverviewSection empty` with `emptyLabel` and `emptyStarter`.
+
+<ComponentPreview
+  name="recordOverviewEmpty"
+  file="components/preview/record-overview.tsx"
+/>
+
+## Side panel
+
+The handy facts up front, as many as fit cleanly (R5): owner, status, types, tier, phones,
+emails, website, address, domains, tax id and the workspace's own fields, with phones, emails and
+links live (`ContactValue`). **More details** (`MoreDetails`) holds only the rarely used ones
+(industry, size, founded, source). A field with no value is left out everywhere, never drawn as
+"—". On a phone the panel is a sheet behind ▥.
+
+## One way to say each fact
+
+Nothing appears twice on one screen. If the header's line says "Contractor", the panel does not
+list Types; if People shows Priya as the strongest contact, the panel does not repeat a Contacts
+list. "Contact ▾" offers the numbers the panel lists, as actions rather than a second list.
+
+## Before and after
+
+The company page as it shipped, and the same record to this anatomy. Gone: the counter strip, the
+two summary boxes, strength bars with words, flags, the panel's empty fields and its second
+Contacts list.
+
+<ComponentPreview
+  name="recordOverviewBeforeAfter"
+  file="components/preview/record-overview.tsx"
+/>
+
+<DoDont
+  do="Build every record from RecordHeader, RecordOverview and a panel of essentials with MoreDetails."
+  dont="Add a strip, a summary box or a counter row because a board shows one; move the fact instead."
+/>
+
+## Related
+
+- [Record Overview](/docs/components/record-overview) and [Record Brief](/docs/components/record-brief)
+- [Density and quiet colour](/docs/foundations/density-and-quiet-colour)
+- [Page layout](/docs/foundations/page-layout) — the reading width and the side panel.

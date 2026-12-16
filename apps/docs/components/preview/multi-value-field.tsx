@@ -68,7 +68,7 @@ function Phones({ disabled = false }: { disabled?: boolean }) {
         id: "p1",
         primary: true,
         label: "mobile",
-        value: { text: "098220 41234", country: "IN" },
+        value: { text: "98220 41234", country: "IN" },
       },
       {
         id: "p2",
@@ -84,10 +84,12 @@ function Phones({ disabled = false }: { disabled?: boolean }) {
       {...phones.props}
       disabled={disabled}
       labelOptions={LABEL_OPTIONS}
+      itemLabel={(item) => item.value.text || "new phone"}
       addLabel="Add phone"
       className="w-full max-w-lg"
-      renderValue={(item) => (
+      renderValue={(item, end) => (
         <PhoneInput
+          end={end}
           value={item.value}
           onChange={(value) => phones.edit(item.id, value)}
           defaultCountry="IN"
@@ -110,10 +112,12 @@ export function multiValueFieldEmails(): ReactNode {
     <Wrapper className="flex-col items-stretch">
       <MultiValueField
         {...emails.props}
+        itemLabel={(item) => item.value || "new email"}
         addLabel="Add email"
         className="w-full max-w-lg"
-        renderValue={(item) => (
+        renderValue={(item, end) => (
           <EmailInput
+            end={end}
             aria-label="Email"
             value={item.value}
             onChange={(value) => emails.edit(item.id, value)}
@@ -133,10 +137,12 @@ export function multiValueFieldDomains(): ReactNode {
     <Wrapper className="flex-col items-stretch">
       <MultiValueField
         {...domains.props}
+        itemLabel={(item) => item.value || "new domain"}
         addLabel="Add domain"
         className="w-full max-w-lg"
-        renderValue={(item) => (
+        renderValue={(item, end) => (
           <DomainInput
+            end={end}
             aria-label="Domain"
             value={item.value}
             onChange={(value) => domains.edit(item.id, value)}

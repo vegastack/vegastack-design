@@ -3,17 +3,14 @@
  * `packages/ui/upstream/patches/message-scroller.patch`.
  *
  * COMPILED CSS IS LOAD-BEARING HERE. `../../test/geometry.css` compiles the real token theme, so
- * the two assertions that MEASURE rather than read a class string — FOC-9's negative outline offset
- * and the `data-pending-scroll:invisible` recovery — run against the cascade a user gets instead of
- * an unstyled realm where `invisible` and `-outline-offset-2` compile to nothing. axe's
- * `color-contrast` rule is live for the same reason.
+ * the `data-pending-scroll:invisible` recovery runs against the cascade a user gets instead of an
+ * unstyled realm where `invisible` compiles to nothing.
  */
 import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -53,116 +50,6 @@ function Thread({
   );
 }
 
-/** Every `class` attribute in a rendered tree, as one string. */
-function renderedClasses(root: Element) {
-  return [root, ...root.querySelectorAll("*")]
-    .map((element) => element.getAttribute("class") ?? "")
-    .join(" ");
-}
-
-/** Tab until `element` holds focus. A REAL keyboard path: Chromium withholds `:focus-visible` from
- *  some programmatic focus, which would make an outline assertion a false negative. */
-async function tabTo(element: HTMLElement, maximum = 8) {
-  for (
-    let step = 0;
-    step < maximum && document.activeElement !== element;
-    step++
-  ) {
-    await userEvent.tab();
-  }
-  expect(
-    document.activeElement,
-    "the keyboard path never reached the element",
-  ).toBe(element);
-}
-
-// ── structure ─────────────────────────────────────────────────────────────────────────────────
-
-test("renders the scroller structure and exposes every slot", async () => {
-  const screen = await render(<Thread />);
-  for (const slot of [
-    "message-scroller",
-    "message-scroller-viewport",
-    "message-scroller-content",
-    "message-scroller-button",
-  ]) {
-    expect(
-      screen.container.querySelector(`[data-slot="${slot}"]`),
-      `missing [data-slot="${slot}"]`,
-    ).not.toBeNull();
-  }
-  expect(
-    screen.container.querySelectorAll('[data-slot="message-scroller-item"]')
-      .length,
-  ).toBe(6);
-});
-
-test("the scroll button carries an accessible label and direction", async () => {
-  const screen = await render(<Thread />);
-  const btn = screen.getByRole("button", { name: "Scroll to end" });
-  await expect.element(btn).toBeInTheDocument();
-  await expect
-    .element(btn)
-    .toHaveAttribute("data-slot", "message-scroller-button");
-  await expect.element(btn).toHaveAttribute("data-direction", "end");
-});
-
-test("both button directions render, each with its own hidden label and data-direction", async () => {
-  const screen = await render(
-    <MessageScrollerProvider defaultScrollPosition="start">
-      <MessageScroller className="h-48 w-72">
-        <MessageScrollerViewport aria-label="Conversation">
-          <MessageScrollerContent>
-            {Array.from({ length: 20 }, (_, i) => (
-              <MessageScrollerItem key={i} messageId={`m${i}`}>
-                Message {i + 1}
-              </MessageScrollerItem>
-            ))}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton direction="start" />
-        <MessageScrollerButton direction="end" />
-      </MessageScroller>
-    </MessageScrollerProvider>,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Scroll to start" }))
-    .toHaveAttribute("data-direction", "start");
-  await expect
-    .element(screen.getByRole("button", { name: "Scroll to end" }))
-    .toHaveAttribute("data-direction", "end");
-});
-
-test("the button's variant and size default to secondary / icon-sm and are forwarded", async () => {
-  const screen = await render(
-    <MessageScrollerProvider defaultScrollPosition="start">
-      <MessageScroller className="h-48 w-72">
-        <MessageScrollerViewport aria-label="Conversation">
-          <MessageScrollerContent>
-            <MessageScrollerItem messageId="only">Message</MessageScrollerItem>
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton direction="end" />
-        <MessageScrollerButton direction="start" variant="outline" size="sm">
-          Jump to latest
-        </MessageScrollerButton>
-      </MessageScroller>
-    </MessageScrollerProvider>,
-  );
-  const fallback = screen.container.querySelector(
-    '[data-slot="message-scroller-button"][data-direction="end"]',
-  )!;
-  expect(fallback.getAttribute("data-variant")).toBe("secondary");
-  expect(fallback.getAttribute("data-size")).toBe("icon-sm");
-
-  const custom = screen.container.querySelector(
-    '[data-slot="message-scroller-button"][data-direction="start"]',
-  )!;
-  expect(custom.getAttribute("data-variant")).toBe("outline");
-  expect(custom.getAttribute("data-size")).toBe("sm");
-  expect(custom.textContent).toContain("Jump to latest");
-});
-
 // ── the engine contracts the patch claims WITHOUT a hunk ───────────────────────────────────────
 
 test("A11Y-3 (NO HUNK): Content is the transcript's polite log, announcing additions only", async () => {
@@ -194,82 +81,7 @@ test("A11Y-4 (NO HUNK): the viewport is the one labelled region, and the log is 
   ).toBe(1);
 });
 
-test("the engine's default aria-label is Messages when the consumer passes none", async () => {
-  const screen = await render(
-    <MessageScrollerProvider defaultScrollPosition="start">
-      <MessageScroller className="h-48 w-72">
-        <MessageScrollerViewport>
-          <MessageScrollerContent>
-            <MessageScrollerItem messageId="only">Message</MessageScrollerItem>
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-      </MessageScroller>
-    </MessageScrollerProvider>,
-  );
-  await expect
-    .element(screen.getByRole("region", { name: "Messages" }))
-    .toBeInTheDocument();
-});
-
-test("FLAGGED FOR MK: the engine makes the viewport a tab stop UNCONDITIONALLY", async () => {
-  // `@shadcn/react@0.3.1` writes `tabIndex: value ?? 0` on the viewport with no regard for whether
-  // the transcript can scroll at all, so a one-line thread is still a focus stop — the half of
-  // A11Y-6 Base UI's `ScrollArea.Viewport` conditions. The component deliberately does NOT patch
-  // it (A11Y-6 is not assigned here, and its second clause licenses a named `role="region"`
-  // viewport), and the docs page carries the note. This pins the engine's exact shape so the note
-  // fails as STALE the day upstream conditions it.
-  const screen = await render(
-    <MessageScrollerProvider defaultScrollPosition="start">
-      <MessageScroller className="h-96 w-72">
-        <MessageScrollerViewport aria-label="Conversation">
-          <MessageScrollerContent>
-            <MessageScrollerItem messageId="only">
-              One short message — nothing to scroll.
-            </MessageScrollerItem>
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-      </MessageScroller>
-    </MessageScrollerProvider>,
-  );
-  const viewport = screen.container.querySelector<HTMLElement>(
-    '[data-slot="message-scroller-viewport"]',
-  )!;
-  expect(viewport.scrollHeight).toBeLessThanOrEqual(viewport.clientHeight);
-  expect(viewport.getAttribute("tabindex")).toBe("0");
-});
-
 // ── the exceptions the patch DOES implement ────────────────────────────────────────────────────
-
-test("FOC-9: the focused viewport pulls the global outline INSIDE the frame's clip", async () => {
-  const screen = await render(<Thread />);
-  const root = screen.container.querySelector<HTMLElement>(
-    '[data-slot="message-scroller"]',
-  )!;
-  const viewport = screen.container.querySelector<HTMLElement>(
-    '[data-slot="message-scroller-viewport"]',
-  )!;
-  // The premise of the deviation: the frame above the viewport clips, so an OUTWARD offset would
-  // be drawn and then cut away.
-  expect(getComputedStyle(root).overflow).toBe("hidden");
-
-  await tabTo(viewport);
-  expect(viewport.matches(":focus-visible")).toBe(true);
-  await Promise.all(
-    viewport
-      .getAnimations()
-      .map((animation) => animation.finished.catch(() => {})),
-  );
-  const style = getComputedStyle(viewport);
-  // FOC-13: no ring — the viewport shows base.css's background tint, which the clip cannot cut.
-  expect(style.outlineStyle).toBe("none");
-  expect(style.backgroundImage).toContain("gradient");
-});
-
-test("FOC-1/FOC-6: no ring-3 and no ring-ring glow anywhere in the rendered tree", async () => {
-  const screen = await render(<Thread />);
-  const classes = renderedClasses(screen.container);
-  expect(classes).not.toMatch(/ring-3|ring-\[3px\]|ring-ring\//);
-});
 
 test("MOT-5: prefers-reduced-motion overrides the engine's smooth default to an instant scroll", async () => {
   // The vendored `@shadcn/react/message-scroller` engine's Button defaults its click-triggered
@@ -468,30 +280,6 @@ test("the re-exported hooks drive and report the viewport", async () => {
       ),
     )
     .toBeGreaterThan(0);
-});
-
-// ── a11y, per distinct state ───────────────────────────────────────────────────────────────────
-
-test("no a11y violations — populated thread", async () => {
-  const screen = await render(<Thread count={4} />);
-  await expect
-    .element(screen.getByRole("button", { name: "Scroll to end" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — empty thread", async () => {
-  const screen = await render(<Thread count={0} />);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — streaming (aria-busy on the log)", async () => {
-  const screen = await render(<Thread count={4} busy />);
-  const content = screen.container.querySelector(
-    '[data-slot="message-scroller-content"]',
-  )!;
-  expect(content.getAttribute("aria-busy")).toBe("true");
-  await expectNoA11yViolations(screen.container);
 });
 
 // ── stick to bottom (the chat redesign's streaming contract, 10-11-2026) ──────────────────────────

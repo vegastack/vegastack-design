@@ -94,6 +94,21 @@ On the server, and until the page hydrates, the fence shows its source in the sa
 diagram's height reserved; the height a diagram last drew at is remembered per source, so a
 returning reader sees no jump at all.
 
+### In a thread
+
+In a thread a diagram is a block like the thread's drafts and files: `ThreadFenceBlock` (from
+[SVG Block](/docs/components/svg-block)) puts `mermaidBlockView`'s preview in a `ThreadBlock`,
+badged "Diagram", with the host's Add to page and Copy in its footer.
+
+```tsx
+<ThreadFenceBlock
+  view={mermaidBlockView}
+  source={fence}
+  kindLabel="Diagram"
+  actions={actions}
+/>
+```
+
 ### Rendering without the component
 
 `renderMermaid(source, { theme })` resolves to `{ svg }` or `{ error: { line?, message } }` and

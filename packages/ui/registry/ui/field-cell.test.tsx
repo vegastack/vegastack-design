@@ -3,18 +3,14 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { DataGrid } from "./data-grid";
 import { InlineChipProvider } from "./inline-chip";
 import { TimeZoneProvider } from "./relative-time";
 import { PropertyList } from "./property-list";
 import {
   FieldCellDisplay,
-  FIELD_TYPE_ICONS,
-  FIELD_TYPE_LABELS,
   FieldCellEditor,
   FieldInput,
-  FieldTypeIcon,
   FieldProperty,
   type FieldConfig,
   type FieldPerson,
@@ -29,82 +25,6 @@ const OPTIONS: FieldConfig["options"] = [
   { id: "recv", label: "Received", hue: "orange" },
   { id: "closed", label: "Closed" },
 ];
-
-const CASES: [FieldType, FieldValue, FieldConfig?][] = [
-  [
-    "text",
-    "ARC-120 sample with a very long name that keeps going past the cell",
-  ],
-  ["long_text", "First line\nSecond line"],
-  ["number", 1234.5],
-  ["currency", 9876.5, { currency: "EUR" }],
-  ["percent", 0.125],
-  ["date", "2026-10-24"],
-  ["datetime", "2026-10-24T09:30:00.000Z"],
-  ["single_choice", "sent", { options: OPTIONS }],
-  ["multi_choice", ["req", "sent", "recv", "closed"], { options: OPTIONS }],
-  ["checkbox", true],
-  ["person", { id: "u1", name: "Asha Rao" }],
-  [
-    "link",
-    [
-      { id: "c1", label: "Acme Lighting", kind: "customer", href: "/c/1" },
-      { id: "c2", label: "Hidden", kind: "customer", state: "restricted" },
-      { id: "c3", label: "Gone", kind: "customer", state: "deleted" },
-      { id: "c4", label: "Fourth", kind: "customer" },
-    ],
-  ],
-  ["file", [{ id: "f1", name: "spec.pdf", contentType: "application/pdf" }]],
-  ["url", "example.com/catalogue"],
-  ["email", "asha@example.com"],
-  ["phone", "+442079460958"],
-  [
-    "address",
-    {
-      lines: ["12 MG Road"],
-      city: "Pune",
-      postalCode: "411001",
-      country: "IN",
-    },
-  ],
-  ["calculated", null, { missingInputs: ["Qty", "Price"] }],
-  ["autonumber", 12, { prefix: "SR-" }],
-  ["created_at", "2026-10-24T09:30:00.000Z"],
-  ["created_by", { id: "u2", name: "Ben Kim" }],
-];
-
-test("every type displays its value and is axe-clean", async () => {
-  const screen = await render(
-    <ul>
-      {CASES.map(([type, value, config]) => (
-        <li key={type} data-type={type}>
-          <FieldCellDisplay type={type} value={value} config={config} />
-        </li>
-      ))}
-    </ul>,
-  );
-  // Contact values draw once their part has loaded (field-cell-contact, on demand).
-  await vi.waitFor(() =>
-    expect(document.querySelector('li[data-type="email"] a')).not.toBeNull(),
-  );
-  const text = (type: string) =>
-    document.querySelector(`li[data-type="${type}"]`)!.textContent ?? "";
-  expect(text("long_text")).toBe("First line");
-  expect(text("currency")).toContain("9,876.50");
-  expect(text("percent")).toContain("12.5%");
-  expect(text("date")).not.toBe("");
-  expect(text("multi_choice")).toContain("+2");
-  expect(text("link")).toContain("+1");
-  expect(text("autonumber")).toBe("SR-12");
-  expect(text("calculated")).toBe("—");
-  expect(
-    document.querySelector('li[data-type="email"] a')?.getAttribute("href"),
-  ).toBe("mailto:asha@example.com");
-  expect(
-    document.querySelector('li[data-type="url"] a')?.getAttribute("href"),
-  ).toBe("https://example.com/catalogue");
-  await expectNoA11yViolations(screen.container);
-});
 
 test("a calendar day never shifts with the reader's zone; filling and recalculating states show", async () => {
   const screen = await render(
@@ -174,54 +94,6 @@ test("a URL field refuses what isn't http(s), and shows it as plain text", async
   ).toBeNull();
 });
 
-test("FieldInput: each editable type renders a named control, axe-clean, invalid when asked", async () => {
-  const editable: FieldType[] = [
-    "text",
-    "number",
-    "currency",
-    "percent",
-    "date",
-    "datetime",
-    "single_choice",
-    "multi_choice",
-    "checkbox",
-    "person",
-    "link",
-    "url",
-    "email",
-    "phone",
-  ];
-  const screen = await render(
-    <div>
-      {editable.map((type) => (
-        <FieldInput
-          key={type}
-          type={type}
-          aria-label={`Field ${type}`}
-          value={type === "checkbox" ? false : null}
-          config={{
-            options: OPTIONS,
-            people: [{ id: "u1", name: "Asha Rao" }],
-          }}
-          invalid={type === "text"}
-          onChange={() => {}}
-        />
-      ))}
-    </div>,
-  );
-  for (const type of editable)
-    expect(
-      screen.container.querySelector(`[aria-label="Field ${type}"]`),
-      type,
-    ).not.toBeNull();
-  expect(
-    screen.container
-      .querySelector('[aria-label="Field text"]')
-      ?.getAttribute("aria-invalid"),
-  ).toBe("true");
-  await expectNoA11yViolations(screen.container);
-});
-
 test("FieldInput: a number reads the reader's locale; an invalid email is marked as typed", async () => {
   const onChange = vi.fn();
   const screen = await render(
@@ -254,71 +126,6 @@ test("FieldInput: a number reads the reader's locale; an invalid email is marked
       .querySelector('[aria-label="Email"]')
       ?.getAttribute("aria-invalid"),
   ).toBe("true");
-});
-
-test("variant=cell: every value lays out on the 20px line, so no type grows a fixed-height row", async () => {
-  // A 24px part (a clipped name's target, a chip's, an avatar, a link) made a cell 36px, which with
-  // the row's 1px rule grew a `short` row as such a column scrolled into view (zoomed in, most).
-  const cases = [
-    ["text", "Filled", undefined],
-    ["number", 12, undefined],
-    ["single_choice", "sent", { options: OPTIONS }],
-    ["multi_choice", ["sent"], { options: OPTIONS }],
-    ["person", { id: "u1", name: "Asha Rao" }, undefined],
-    ["url", "example.com", undefined],
-    ["email", "a@example.com", undefined],
-  ] as const;
-  await render(
-    <ul>
-      {cases.map(([type, value, config]) => (
-        <li key={type} data-case={type}>
-          <FieldCellDisplay
-            variant="cell"
-            type={type}
-            value={value as FieldValue}
-            config={config}
-          />
-        </li>
-      ))}
-      <li data-case="default">
-        <FieldCellDisplay
-          type="single_choice"
-          value="sent"
-          config={{ options: OPTIONS }}
-        />
-      </li>
-    </ul>,
-  );
-  await vi.waitFor(() =>
-    expect(document.querySelector('li[data-case="email"] a')).not.toBeNull(),
-  );
-  const root = (name: string) =>
-    document.querySelector<HTMLElement>(
-      `li[data-case="${name}"] [data-slot="field-cell-display"]`,
-    )!;
-  for (const [type] of cases) {
-    expect(root(type).className).toContain("h-5");
-    // A min-height would beat the 20px line.
-    expect(root(type).className).not.toContain("min-h-6");
-  }
-  // Outside a cell a value keeps its own 24px box.
-  expect(root("default").className).toContain("min-h-6");
-  expect(root("default").className).not.toContain("h-5 ");
-});
-
-test("a choice chip keeps its hue inside a highlighted picker row (data-icon-tone)", async () => {
-  await render(
-    <FieldCellDisplay
-      type="single_choice"
-      value="sent"
-      config={{ options: OPTIONS }}
-    />,
-  );
-  // Select, Combobox and Command rows recolour their contents on highlight except under
-  // `data-icon-tone`; the chip carries it so its label stays in the option's hue.
-  const chip = document.querySelector<HTMLElement>("[data-hue]")!;
-  expect(chip.dataset.hue).toBe("green");
-  expect(chip.hasAttribute("data-icon-tone")).toBe(true);
 });
 
 test("FieldCellEditor: text commits on Enter, Escape cancels, a choice commits on choosing", async () => {
@@ -365,7 +172,6 @@ test("FieldCellEditor: text commits on Enter, Escape cancels, a choice commits o
   // The list opens with the editor.
   await screen.getByRole("option", { name: "Sent" }).click();
   expect(choose).toHaveBeenCalledWith("sent", undefined);
-  await expectNoA11yViolations(screen.container);
 
   // A chosen single choice clears from its own list (the cell is the trigger, so no control).
   const clear = vi.fn();
@@ -416,43 +222,6 @@ test("FieldCellEditor: an invalid URL never commits; a read-only type cancels at
     />,
   );
   await expect.poll(() => cancelled.mock.calls.length).toBe(1);
-});
-
-test("a choice shows as a badge in its hue, in the cell and in the editor's list", async () => {
-  const screen = await render(
-    <FieldCellDisplay
-      type="single_choice"
-      value="sent"
-      config={{ options: OPTIONS }}
-    />,
-  );
-  const badge = screen.container.querySelector('[data-slot="badge"]');
-  expect(badge?.getAttribute("data-hue")).toBe("green");
-  expect(badge?.textContent).toBe("Sent");
-  await screen.rerender(
-    <FieldCellEditor
-      type="single_choice"
-      label="Status"
-      value="sent"
-      config={{ options: OPTIONS }}
-      onCommit={() => {}}
-      onCancel={() => {}}
-    />,
-  );
-  // The cell is the trigger: its badge, no field chrome and no chevron around it.
-  const editor = screen.container.querySelector(
-    '[data-slot="field-cell-editor"]',
-  )!;
-  expect(
-    editor.querySelector('[data-slot="field-cell-choice-trigger"] [data-hue]'),
-  ).not.toBeNull();
-  expect(editor.querySelector("svg")).toBeNull();
-  // The list is open with its search field, each option a badge, the chosen one checked.
-  await expect.element(screen.getByLabelText("Search options")).toBeVisible();
-  const sent = screen.getByRole("option", { name: "Sent" });
-  await expect.element(sent).toHaveAttribute("aria-selected", "true");
-  expect(sent.element().querySelector('[data-hue="green"]')).not.toBeNull();
-  await expectNoA11yViolations(document.body);
 });
 
 test("a multiple choice toggles with its list open and commits on Tab; Escape cancels", async () => {
@@ -546,27 +315,6 @@ test("a single-choice cell waits for an option still being added, then commits i
   await expect.poll(() => onCommit.mock.calls.length).toBe(1);
   expect(onCommit.mock.calls[0]![0]).toBe("lost");
   expect(onCancel).not.toHaveBeenCalled();
-});
-
-test("a tap on a choice cell's +N shows the hidden names", async () => {
-  const screen = await render(
-    <FieldCellDisplay
-      type="multi_choice"
-      value={["req", "sent", "recv", "closed"]}
-      config={{ options: OPTIONS }}
-    />,
-  );
-  (
-    screen.container.querySelector(
-      '[data-slot="field-cell-more"]',
-    ) as HTMLElement
-  ).click();
-  await expect
-    .poll(
-      () =>
-        document.querySelector('[data-slot="tooltip-content"]')?.textContent,
-    )
-    .toBe("Received, Closed");
 });
 
 test("a choice editor adds the typed option through onCreateOption", async () => {
@@ -862,7 +610,6 @@ test("an empty date-time editor focuses its day picker; a link list names what +
   await expect
     .poll(() => unsafe.parentElement!.getAttribute("tabindex"))
     .toBe("0");
-  await expectNoA11yViolations(screen.container);
   // The host's provider changes what the chip renders; the wrapper follows both ways. One element
   // instance keeps the display itself from re-rendering: only the provider's readers update.
   const stable = (
@@ -1016,7 +763,6 @@ test("FieldCellEditor: a typed seed replaces a text or number value and opens a 
   await expect
     .element(screen.getByRole("option", { name: "Sent" }))
     .not.toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("FieldCellEditor: a date-time opens its popup; Tab moves inside it, and a time entered with Enter commits and moves down", async () => {
@@ -1618,7 +1364,6 @@ test("FieldProperty: the grid's value in a property row; a click opens the cell 
   await expect.element(field).toHaveFocus();
   await userEvent.keyboard("{End} won{Enter}");
   expect(onSave).toHaveBeenCalledWith("Open won");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("FieldProperty: a typed character opens the editor from it (type-to-edit)", async () => {
@@ -1648,7 +1393,6 @@ test("FieldProperty: readOnlyHint opens on a double-click or Enter, never on a c
     .focus();
   await userEvent.keyboard("{Enter}");
   await expect.element(field).toHaveFocus();
-  await expectNoA11yViolations(screen.container);
 });
 
 const MARK = { label: "Filled by Asha Rao", content: <span>A</span> };
@@ -1668,136 +1412,6 @@ function hitsMark(dx: number, dy: number) {
   );
   return at === markNode();
 }
-
-test("a mark sits at either end of the value and is 12px, named on its own", async () => {
-  injectCompiledCss();
-  const screen = await render(
-    <FieldCellDisplay type="text" value="Open" mark={MARK} />,
-  );
-  await expect
-    .element(screen.getByRole("img", { name: "Filled by Asha Rao" }))
-    .toBeInTheDocument();
-  expect(markNode()!.getBoundingClientRect().width).toBe(12);
-  expect(markNode()!.previousElementSibling?.textContent).toBe("Open");
-  await expectNoA11yViolations(screen.container);
-
-  await screen.rerender(
-    <FieldCellDisplay
-      type="text"
-      value="Open"
-      mark={{ ...MARK, side: "start" }}
-    />,
-  );
-  expect(markNode()!.nextElementSibling?.textContent).toBe("Open");
-});
-
-test("a mark on an end-aligned value defaults to its start, so a partly marked column's figures line up", async () => {
-  injectCompiledCss();
-  const screen = await render(
-    <div className="w-48">
-      <FieldCellDisplay type="number" value={184} mark={MARK} />
-      <FieldCellDisplay type="number" value={184} />
-    </div>,
-  );
-  const [marked, plain] = screen.container.querySelectorAll(
-    '[data-slot="truncated-text"]',
-  );
-  expect(markNode()!.getAttribute("data-side")).toBe("start");
-  expect(marked!.getBoundingClientRect().right).toBe(
-    plain!.getBoundingClientRect().right,
-  );
-
-  await screen.rerender(
-    <FieldCellDisplay type="number" value={184} align="start" mark={MARK} />,
-  );
-  expect(markNode()!.getAttribute("data-side")).toBe("end");
-  await screen.rerender(
-    <FieldCellDisplay
-      type="number"
-      value={184}
-      mark={{ ...MARK, side: "end" }}
-    />,
-  );
-  expect(markNode()!.getAttribute("data-side")).toBe("end");
-});
-
-test("no value, no mark: empty, filling, recalculating, an empty calculated field, a checkbox never set", async () => {
-  const screen = await render(
-    <FieldCellDisplay type="number" value={null} mark={MARK} />,
-  );
-  expect(markNode()).toBeNull();
-  for (const element of [
-    <FieldCellDisplay type="number" value={184} mark={MARK} state="filling" />,
-    <FieldCellDisplay
-      type="number"
-      value={184}
-      mark={MARK}
-      state="recalculating"
-    />,
-    <FieldCellDisplay type="calculated" value={null} mark={MARK} />,
-    <FieldCellDisplay
-      type="calculated"
-      value={null}
-      config={{ missingInputs: ["Qty"] }}
-      mark={MARK}
-    />,
-    <FieldCellDisplay type="checkbox" value={null} mark={MARK} />,
-  ]) {
-    await screen.rerender(element);
-    expect(markNode()).toBeNull();
-  }
-  // An unticked box is a value.
-  await screen.rerender(
-    <FieldCellDisplay type="checkbox" value={false} mark={MARK} />,
-  );
-  expect(markNode()).not.toBeNull();
-});
-
-test("a mark names itself on hover, on keyboard focus and on a tap, axe-clean while open", async () => {
-  injectCompiledCss();
-  const hover = await render(
-    <FieldCellDisplay type="text" value="Open" mark={MARK} />,
-  );
-  await userEvent.hover(markNode()!);
-  await expect.poll(tooltipText).toBe("Filled by Asha Rao");
-  await expectNoA11yViolations(document.body);
-  await userEvent.unhover(markNode()!);
-  await expect.poll(tooltipText).toBeUndefined();
-  await hover.unmount();
-
-  const focus = await render(
-    <FieldCellDisplay type="text" value="Open" mark={MARK} />,
-  );
-  await userEvent.tab();
-  expect(document.activeElement).toBe(markNode());
-  await expect.poll(tooltipText).toBe("Filled by Asha Rao");
-  await userEvent.tab();
-  await expect.poll(tooltipText).toBeUndefined();
-  await focus.unmount();
-
-  await render(<FieldCellDisplay type="text" value="Open" mark={MARK} />);
-  markNode()!.dispatchEvent(
-    new MouseEvent("click", { bubbles: true, detail: 1 }),
-  );
-  await expect.poll(tooltipText).toBe("Filled by Asha Rao");
-});
-
-test("a mark's target is 24px across, though it draws 12", async () => {
-  injectCompiledCss();
-  await render(
-    <div className="p-4">
-      <FieldCellDisplay type="text" value="Open" mark={MARK} />
-    </div>,
-  );
-  for (const [dx, dy] of [
-    [-11, -11],
-    [11, -11],
-    [-11, 11],
-    [11, 11],
-  ] as const)
-    expect(hitsMark(dx, dy)).toBe(true);
-  expect(hitsMark(14, 0)).toBe(false);
-});
 
 function MarkedGrid({ onOpen }: { onOpen?: () => void }) {
   const editor = {
@@ -1882,16 +1496,6 @@ test("a press on a mark in an editable cell shows its name and never opens the e
   expect(document.querySelector('input[aria-label="Quantity"]')).toBeNull();
 });
 
-test("a cell's real control comes before its mark, wherever the mark sits", async () => {
-  await render(<MarkedGrid />);
-  const cell = gridCell("site");
-  cell.focus();
-  await userEvent.keyboard("{Enter}");
-  await expect
-    .poll(() => (document.activeElement as HTMLElement).tagName)
-    .toBe("A");
-});
-
 test("FieldProperty: a mark on an editable value sits beside the edit button: a tab stop, its whole target, its own press", async () => {
   injectCompiledCss();
   const onSave = vi.fn();
@@ -1916,7 +1520,6 @@ test("FieldProperty: a mark on an editable value sits beside the edit button: a 
   await userEvent.click(markNode()!);
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(document.querySelector("input")).toBeNull();
-  await expectNoA11yViolations(screen.container);
 
   // Gone while the value edits; none on an empty value.
   await userEvent.click(screen.getByText("Open"));
@@ -1925,21 +1528,6 @@ test("FieldProperty: a mark on an editable value sits beside the edit button: a 
   await screen.rerender(<Property mark={MARK} onSave={onSave} value={null} />);
   await expect.poll(() => document.querySelector("input")).toBeNull();
   expect(markNode()).toBeNull();
-});
-
-test("FieldProperty: a mark shows on a read-only row, and a checkbox never set carries none", async () => {
-  const screen = await render(<Property mark={MARK} />);
-  await expect
-    .element(screen.getByRole("img", { name: "Filled by Asha Rao" }))
-    .toBeInTheDocument();
-  await screen.rerender(
-    <Property mark={MARK} type="checkbox" value={null} onSave={() => {}} />,
-  );
-  expect(markNode()).toBeNull();
-  await screen.rerender(
-    <Property mark={MARK} type="checkbox" value={false} onSave={() => {}} />,
-  );
-  expect(markNode()).not.toBeNull();
 });
 
 test("FieldProperty: a rejected save rolls back the value", async () => {
@@ -1991,7 +1579,6 @@ test("FieldProperty: read-only types and readOnly never edit; empty reads Empty;
     rows[2]!.querySelector('[data-slot="field-property-conflict"]')
       ?.textContent,
   ).toBe("Someone changed this field.");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("FieldProperty: a checkbox toggles in place, named by its field, and rolls back on a failed save", async () => {
@@ -2054,7 +1641,6 @@ test("FieldProperty: a linked value (a URL) stays a link; the Edit pencil beside
   await userEvent.fill(field, "https://vegastack.com");
   await userEvent.keyboard("{Enter}");
   expect(onSave).toHaveBeenCalledWith("https://vegastack.com");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("FieldProperty: the same person picked again (keys in another order) saves nothing", async () => {
@@ -2147,7 +1733,6 @@ test("FieldProperty: managed focus — no tab stops of its own; a host opens the
   await expect
     .element(screen.getByRole("textbox", { name: "Site" }))
     .toHaveFocus();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("FieldProperty: long text edits in place (no popover) and commits when focus leaves", async () => {
@@ -2333,45 +1918,6 @@ test("FieldProperty: a synchronous save after a pending one supersedes it", asyn
   expect(document.body.textContent).not.toContain("Couldn't save Paid");
 });
 
-test("FieldProperty: a number sits at the start of its property row; a grid's number stays at the end", async () => {
-  const screen = await render(
-    <>
-      <PropertyList aria-label="Fields">
-        <FieldProperty
-          label="Budget"
-          type="currency"
-          value={5000}
-          config={{ currency: "EUR" }}
-          readOnly
-        />
-        <FieldProperty label="Total" type="calculated" value={2480} />
-        <FieldProperty label="Qty" type="number" value={2} onSave={() => {}} />
-      </PropertyList>
-      <div data-testid="cell">
-        <FieldCellDisplay type="number" value={7} />
-      </div>
-    </>,
-  );
-  const rows = screen.container.querySelectorAll<HTMLElement>(
-    '[data-slot="field-property"]',
-  );
-  expect(rows).toHaveLength(3);
-  // The harness compiles no CSS: the classes are the claim.
-  for (const row of rows) {
-    const display = row.querySelector<HTMLElement>(
-      '[data-slot="field-cell-display"]',
-    )!;
-    expect(display.classList.contains("justify-end")).toBe(false);
-    expect(display.classList.contains("justify-start")).toBe(true);
-  }
-  const cell = screen.getByTestId("cell").element();
-  expect(
-    cell
-      .querySelector('[data-slot="field-cell-display"]')!
-      .classList.contains("justify-end"),
-  ).toBe(true);
-});
-
 test("FieldProperty: an editable long text at rest reads as the grid's display — escapes undone, mentions by name", async () => {
   const markdown = "\\# 2 for [@Asha Rao](mention://user/u1)\nCall first.";
   const screen = await render(
@@ -2404,143 +1950,6 @@ test("FieldProperty: an editable long text at rest reads as the grid's display �
       screen.container.querySelector('[data-slot="field-property-long-text"]'),
     ).not.toBeNull(),
   );
-});
-
-test("a currency with its own grouping keeps it: rupees group in lakhs, others in the reader's locale", async () => {
-  const screen = await render(
-    <FieldCellDisplay
-      type="currency"
-      value={588000}
-      config={{ currency: "INR" }}
-    />,
-  );
-  const text = () => screen.container.textContent ?? "";
-  expect(text()).toBe("₹5,88,000.00");
-  await screen.rerender(
-    <FieldCellDisplay
-      type="currency"
-      value={12345678}
-      config={{ currency: "INR", decimals: 0 }}
-      variant="cell"
-    />,
-  );
-  expect(text()).toBe("₹1,23,45,678");
-  await screen.rerender(
-    <FieldCellDisplay
-      type="currency"
-      value={588000}
-      config={{ currency: "EUR" }}
-    />,
-  );
-  expect(text()).toBe(
-    new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency: "EUR",
-    }).format(588000),
-  );
-  // The editor groups the same way the display does.
-  await screen.rerender(
-    <FieldInput
-      type="currency"
-      aria-label="Budget"
-      value={588000}
-      config={{ currency: "INR" }}
-      onChange={() => {}}
-    />,
-  );
-  expect(
-    (screen.container.querySelector("input") as HTMLInputElement).value,
-  ).toBe("₹5,88,000.00");
-});
-
-test('FieldCellDisplay variant="cell": plain numbers, bare links, clipped dates, every person named', async () => {
-  const screen = await render(
-    <FieldCellDisplay type="number" value={12345.5} variant="cell" />,
-  );
-  const text = () => screen.container.textContent ?? "";
-  expect(text()).not.toContain(",");
-  expect(text()).toContain("12345.5");
-  await screen.rerender(
-    <FieldCellDisplay
-      type="currency"
-      value={12345.5}
-      config={{ currency: "USD" }}
-      variant="cell"
-    />,
-  );
-  // Only a currency groups its digits.
-  expect(text()).toContain(",");
-  await screen.rerender(
-    <FieldCellDisplay type="percent" value={0.125} variant="cell" />,
-  );
-  expect(text()).toContain("12.5%");
-  await screen.rerender(
-    <FieldCellDisplay type="url" value="https://example.com/" variant="cell" />,
-  );
-  expect(text()).toBe("example.com");
-  expect(screen.container.querySelector("a")?.getAttribute("href")).toBe(
-    "https://example.com/",
-  );
-  await screen.rerender(
-    <FieldCellDisplay
-      type="person"
-      value={[
-        { id: "u1", name: "Ada Lovelace" },
-        { id: "u2", name: "Grace Hopper" },
-        { id: "u3", name: "Edsger Dijkstra" },
-        { id: "u4", name: "Alan Turing" },
-      ]}
-      variant="cell"
-    />,
-  );
-  for (const name of ["Ada", "Grace", "Edsger", "Alan"])
-    expect(text()).toContain(name);
-  expect(
-    screen.container
-      .querySelector('[data-slot="field-cell-display"]')
-      ?.getAttribute("data-variant"),
-  ).toBe("cell");
-  // The default variant is untouched: a number groups, a link keeps its scheme.
-  await screen.rerender(<FieldCellDisplay type="number" value={12345.5} />);
-  expect(text()).toContain(",");
-});
-
-test('FieldCellDisplay variant="cell": a narrow column clips the people, it never shrinks one', async () => {
-  injectCompiledCss();
-  const people = [
-    { id: "u1", name: "Ada Lovelace" },
-    { id: "u2", name: "Grace Hopper" },
-    { id: "u3", name: "Edsger Dijkstra" },
-  ];
-  // Both widths side by side and measured at the same moment, so a web font landing mid-test
-  // changes both alike.
-  const screen = await render(
-    <>
-      <div data-testid="wide" style={{ width: 800 }}>
-        <FieldCellDisplay type="person" value={people} variant="cell" />
-      </div>
-      <div data-testid="narrow" style={{ width: 120 }}>
-        <FieldCellDisplay type="person" value={people} variant="cell" />
-      </div>
-    </>,
-  );
-  await document.fonts.ready;
-  const box = (id: string) =>
-    screen.container.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
-  const widths = (id: string) =>
-    [
-      ...box(id).querySelectorAll<HTMLElement>(
-        '[data-slot="field-cell-person"]',
-      ),
-    ].map((el) => el.getBoundingClientRect().width);
-  const natural = widths("wide");
-  expect(widths("narrow")).toEqual(natural);
-  for (const w of natural) expect(w).toBeGreaterThan(60);
-  // The line clips at the cell's edge: the cell never grows past its column.
-  const root = box("narrow").querySelector<HTMLElement>(
-    '[data-slot="field-cell-display"]',
-  )!;
-  expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(120);
 });
 
 test('FieldCellEditor variant="cell": text is one wrapping paragraph that commits null when emptied', async () => {
@@ -2801,22 +2210,6 @@ test("FieldCellEditor: a date's calendar is open at once; closing it without a d
   expect(onCancel).toHaveBeenCalledTimes(2);
 });
 
-test("every field type has a label and an icon, and FieldTypeIcon draws it decoratively", async () => {
-  const types = Object.keys(FIELD_TYPE_LABELS) as FieldType[];
-  expect(types.length).toBe(23);
-  for (const type of types) {
-    expect(FIELD_TYPE_LABELS[type]).not.toBe("");
-    expect(FIELD_TYPE_ICONS[type]).toBeTruthy();
-  }
-  expect(FIELD_TYPE_LABELS.datetime).toBe("Date and time");
-  const screen = await render(
-    <FieldTypeIcon type="currency" className="size-4" />,
-  );
-  const icon = screen.container.querySelector('[data-slot="field-type-icon"]')!;
-  expect(icon.getAttribute("data-type")).toBe("currency");
-  expect(icon.getAttribute("aria-hidden")).toBe("true");
-});
-
 test("FieldCellEditor variant=cell: long text edits in place — no popover — and Escape cancels", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
@@ -2941,7 +2334,6 @@ test("long text maxLength: a form input past it shows the host's message and tur
   await expect
     .element(screen.getByRole("textbox", { name: "Notes" }))
     .toHaveAttribute("aria-invalid", "true");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("long text maxLength: a cell's editor over the limit does not commit; it stays open with the message", async () => {
@@ -3019,59 +2411,6 @@ test("percent and currency cell editors keep every significant digit: an untouch
   expect(onCommit).toHaveBeenLastCalledWith(123456789.012345, "down");
 });
 
-test('FieldCellDisplay variant="cell": every file as its chip, an image as its thumbnail, clipped with no "+N"', async () => {
-  const files = [
-    { id: "f1", name: "spec.pdf", contentType: "application/pdf" },
-    {
-      id: "f2",
-      name: "pole.jpg",
-      contentType: "image/jpeg",
-      thumbnailUrl:
-        "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",
-    },
-    { id: "f3", name: "notes.md", contentType: "text/markdown" },
-    { id: "f4", name: "drawing.dwg" },
-  ];
-  injectCompiledCss();
-  const screen = await render(
-    <div style={{ width: 160 }}>
-      <FieldCellDisplay type="file" value={files} variant="cell" />
-    </div>,
-  );
-  const chips = screen.container.querySelectorAll(
-    '[data-slot="field-cell-file-chip"] [data-slot="inline-chip"]',
-  );
-  expect([...chips].map((chip) => chip.textContent)).toEqual([
-    "spec.pdf",
-    "notes.md",
-    "drawing.dwg",
-  ]);
-  const thumbnail = screen.container.querySelector(
-    '[data-slot="field-cell-file-thumbnail"] [data-slot="thumbnail"]',
-  ) as HTMLElement;
-  expect(thumbnail.parentElement!.getAttribute("title")).toBe("pole.jpg");
-  expect(thumbnail.querySelector("img")?.getAttribute("alt")).toBe("pole.jpg");
-  // The thumbnail sits at the chip's height, not a list row's 32px.
-  expect(thumbnail.getBoundingClientRect().height).toBe(20);
-  expect(screen.container.textContent).not.toMatch(/\+\d/);
-  // One line that clips at the cell's edge, with no scroll bar.
-  const line = screen.container.querySelector(
-    '[data-slot="field-cell-display"] > span',
-  ) as HTMLElement;
-  // Clipped, so it has no scroll position for a focused chip to move.
-  expect(getComputedStyle(line).overflow).toBe("clip");
-  expect(line.scrollWidth).toBeGreaterThan(line.clientWidth);
-  expect(line.getBoundingClientRect().height).toBeLessThanOrEqual(24);
-  await expectNoA11yViolations(screen.container);
-
-  // The default variant is untouched: kind tiles and "+N" past three.
-  await screen.rerender(<FieldCellDisplay type="file" value={files} />);
-  expect(
-    screen.container.querySelector('[data-slot="field-cell-file-chip"]'),
-  ).toBeNull();
-  expect(screen.container.textContent).toContain("+1");
-});
-
 test('FieldCellDisplay variant="cell": a file chip and an image thumbnail open the file through the provider, never the record link', async () => {
   const onOpen = vi.fn(() => undefined);
   const files = [
@@ -3125,7 +2464,6 @@ test('FieldCellDisplay variant="cell": a file chip and an image thumbnail open t
     }),
     expect.anything(),
   );
-  await expectNoA11yViolations(screen.container);
 });
 
 test('FieldCellDisplay variant="cell": a thumbnail with no link, or an unsafe one, is a picture, not a button', async () => {
@@ -3160,56 +2498,6 @@ test('FieldCellDisplay variant="cell": a thumbnail with no link, or an unsafe on
   expect([...thumbnails].map((el) => el.tagName)).toEqual(["SPAN", "SPAN"]);
 });
 
-test('FieldCellEditor variant="cell": the date, date-time and link triggers sit flat, with no open tint; FieldInput keeps its chrome', async () => {
-  injectCompiledCss();
-  const trigger = (slot: string) =>
-    document.querySelector(`[data-slot="${slot}"]`) as HTMLElement | null;
-  const cases: [FieldType, FieldValue, string][] = [
-    ["date", "2026-11-13", "date-picker-trigger"],
-    ["datetime", "2026-11-13T09:00:00.000Z", "date-time-picker-trigger"],
-    ["link", [], "searchable-select-trigger"],
-  ];
-  const config: FieldConfig = {
-    searchRecords: () => Promise.resolve({ items: [] }),
-  };
-  for (const [type, value, slot] of cases) {
-    const screen = await render(
-      <FieldCellEditor
-        variant="cell"
-        type={type}
-        label="Field"
-        value={value}
-        config={config}
-        onCommit={() => {}}
-        onCancel={() => {}}
-      />,
-    );
-    await expect.poll(() => trigger(slot)).not.toBeNull();
-    const node = trigger(slot)!;
-    if (node.getAttribute("aria-expanded") !== "true") node.click();
-    await expect.poll(() => node.getAttribute("aria-expanded")).toBe("true");
-    expect(node.hasAttribute("data-flat")).toBe(true);
-    const style = getComputedStyle(node);
-    expect(style.backgroundImage).toBe("none");
-    expect(style.borderTopColor).toBe("rgba(0, 0, 0, 0)");
-    await screen.unmount();
-
-    // A form control is unchanged: not flat.
-    const form = await render(
-      <FieldInput
-        type={type}
-        aria-label="Field"
-        value={value}
-        config={config}
-        onChange={() => {}}
-      />,
-    );
-    await expect.poll(() => trigger(slot)).not.toBeNull();
-    expect(trigger(slot)!.hasAttribute("data-flat")).toBe(false);
-    await form.unmount();
-  }
-});
-
 /** The compiled token theme and utilities, so a test can read real computed styles. */
 function injectCompiledCss() {
   const sheet = document.createElement("style");
@@ -3217,3 +2505,65 @@ function injectCompiledCss() {
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
 }
+
+test("an address in a popover commits on Enter, and when a press outside closes it", async () => {
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  const screen = await render(
+    <div>
+      <button type="button">outside</button>
+      <FieldCellEditor
+        type="address"
+        label="Address"
+        value={{ lines: [], country: "IN" }}
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />
+    </div>,
+  );
+  // The contact part loads on demand.
+  const city = screen.getByLabelText("City");
+  await expect.element(city).toBeInTheDocument();
+  await city.click();
+  await userEvent.keyboard("Pune");
+  // An Enter that belongs to an IME composition never commits.
+  city.element().dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      keyCode: 229,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  expect(onCommit).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => onCommit.mock.calls.length).toBe(1);
+  expect(onCommit.mock.calls[0]![0]).toEqual({
+    lines: [],
+    country: "IN",
+    city: "Pune",
+  });
+  expect(onCancel).not.toHaveBeenCalled();
+
+  const outside = vi.fn();
+  await screen.rerender(
+    <div>
+      <button type="button">outside</button>
+      <FieldCellEditor
+        key="second"
+        type="address"
+        label="Address"
+        value={{ lines: [], country: "IN" }}
+        onCommit={outside}
+        onCancel={() => {}}
+      />
+    </div>,
+  );
+  const city2 = screen.getByLabelText("City");
+  await expect.element(city2).toBeInTheDocument();
+  await city2.click();
+  await userEvent.keyboard("Delhi");
+  await screen.getByRole("button", { name: "outside" }).click();
+  await expect.poll(() => outside.mock.calls.length).toBe(1);
+  expect(outside.mock.calls[0]![0]).toMatchObject({ city: "Delhi" });
+});

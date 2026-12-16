@@ -1,4 +1,4 @@
-// @vegastack memory-group@0.160.0 sha256-BL+dzXDhM9v9pPEdBbMhY6cDQSbqRdfBtMEcwr+z9uU=
+// @vegastack memory-group@0.174.0 sha256-rS1iyTRl3ns4xn8Jv3WVZ1VQmY0nZrtp6BpO9BWz9aM=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { Bookmark } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup } from "@/components/ui/chat-card";
+import { ChatGroup } from "@/components/ui/thread-block-rows";
 
 /** What one turn remembered, as the chat contract carries it (the `data-memory` part). */
 export type MemoryGroupData = {

@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.160.0 sha256-rz/Il0h5ikq0h3LH4Q9vCdZ2yDBwnOiWlewvbcHQlhA=
+// @vegastack use-modal-inert@0.174.0 sha256-G6P8/M8+zuAMJgrGdlvxCGKzIx+PzEmXdfu2tRfFk7w=
 
 "use client";
 
@@ -72,7 +72,7 @@ export interface UseModalInertOptions<T extends HTMLElement> {
 
 /**
  * `useModalInert` — mirror Base UI's live `data-base-ui-inert` modal-stack markers to the native
- * `inert` property. Base UI owns WHICH subtrees are outside; this hook only makes that decision
+ * `inert` property, and mark the popup `aria-modal="true"` while it is modal. Base UI owns WHICH subtrees are outside; this hook only makes that decision
  * effective for sequential keyboard focus when a focus guard transiently hands focus to `<body>`.
  * Ownership is reference-counted across Dialog, AlertDialog and Sheet, and each element's prior
  * inert value is restored after its final modal owner releases it. Region-level live surfaces
@@ -101,8 +101,16 @@ export function useModalInert<T extends HTMLElement>({
 
   React.useLayoutEffect(() => {
     if (!popup || !enabled) return;
+    // Base UI traps focus and marks the outside inert but never says the popup is modal: say it, so
+    // assistive tech and the DS's own guards (root shortcuts, peek) see one open modal the same way.
+    const priorModal = popup.getAttribute("aria-modal");
+    popup.setAttribute("aria-modal", "true");
+    const restoreModal = () => {
+      if (priorModal === null) popup.removeAttribute("aria-modal");
+      else popup.setAttribute("aria-modal", priorModal);
+    };
     const portal = popup.closest<HTMLElement>("[data-base-ui-portal]");
-    if (!portal) return;
+    if (!portal) return restoreModal;
 
     const acquired = new Set<HTMLElement>();
     const sync = () => {
@@ -138,6 +146,7 @@ export function useModalInert<T extends HTMLElement>({
     return () => {
       observer.disconnect();
       for (const element of acquired) releaseInert(element);
+      restoreModal();
     };
   }, [enabled, popup]);
 

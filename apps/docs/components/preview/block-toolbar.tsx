@@ -61,7 +61,8 @@ export function blockToolbar(): ReactNode {
 export function blockToolbarAlways(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch">
-      <figure className="group/block relative m-0 rounded-block bg-muted p-3 pt-10 font-mono text-xs">
+      {/* The copy sits beside the first line, not on a row of its own over it (C21). */}
+      <figure className="group/block relative m-0 rounded-block bg-muted p-3 pe-12 font-mono text-xs">
         <BlockToolbar aria-label="Code block actions">
           <BlockToolbarButton label="Copy code">
             <Copy />

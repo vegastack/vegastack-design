@@ -59,7 +59,7 @@ always in this order:
 2. **Sort by** — once the toolbar has folded Sort in: one row with the order's summary that drills
    into the same sort content.
 3. **Rows** — Row height (text-labelled options: "Compact · Comfortable", "Short · Medium · Tall"),
-   Group by (a `GroupByPicker`), and Columns or Fields ("5 of 7 ›", drilling into an eye per column,
+   Group by (a `GroupByPicker`), and Columns or Fields ("5 of 7 ›", drilling into a row per column that shows or hides it,
    reorderable when `onReorder` is set; a long list scrolls inside the menu).
 4. **Show** — one switch per lifecycle state the page supports: Show subtasks, Show closed, Show
    archived, Show disabled, Show empty groups. One rule everywhere: a state hidden by default is
@@ -113,7 +113,9 @@ Group by with a `GroupByPicker`, three row heights, "Show empty groups" and "Res
 - Row height and Layout are groups of toggle buttons labelled by their row; each Show row is a
   `switch` labelled by its text.
 - Drill-in rows are buttons that carry their summary; the drill-in's back button is named "Back".
-- Each column's eye is a toggle button ("Hide Due" / "Show Due") with `aria-pressed`.
+- Each column's row is one button, its label and eye together, named for what a press does
+  ("Hide Due" / "Show Due"): a press anywhere on the row, or <kbd>Enter</kbd> / <kbd>Space</kbd>
+  on it, toggles the column. A locked column is its label alone.
 
 | Key                                 | Action                                    |
 | ----------------------------------- | ----------------------------------------- |

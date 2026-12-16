@@ -77,17 +77,19 @@ export function versionList(): ReactNode {
     ? VERSIONS.filter((v) => v.kind === "named" || v.kind === "approved")
     : VERSIONS;
   return (
-    <Wrapper className="block max-w-80">
-      <VersionList
-        versions={shown}
-        currentId="v8"
-        selectedId={selected}
-        onSelect={setSelected}
-        namedOnly={namedOnly}
-        onNamedOnlyChange={setNamedOnly}
-        loadMore={{ hasMore: !more, onLoadMore: () => setMore(true) }}
-        now={NOW}
-      />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-80">
+        <VersionList
+          versions={shown}
+          currentId="v8"
+          selectedId={selected}
+          onSelect={setSelected}
+          namedOnly={namedOnly}
+          onNamedOnlyChange={setNamedOnly}
+          loadMore={{ hasMore: !more, onLoadMore: () => setMore(true) }}
+          now={NOW}
+        />
+      </div>
     </Wrapper>
   );
 }
@@ -95,9 +97,11 @@ export function versionList(): ReactNode {
 /** Loading and empty. */
 export function versionListStates(): ReactNode {
   return (
-    <Wrapper className="grid max-w-2xl gap-6 md:grid-cols-2">
-      <VersionList versions={[]} loading />
-      <VersionList versions={[]} />
+    <Wrapper className="block">
+      <div className="mx-auto grid w-full max-w-2xl gap-6 md:grid-cols-2">
+        <VersionList versions={[]} loading />
+        <VersionList versions={[]} />
+      </div>
     </Wrapper>
   );
 }
@@ -118,15 +122,17 @@ export function versionListByDay(): ReactNode {
     version.id === "v7" ? { ...version, author: CLAUDE } : version,
   );
   return (
-    <Wrapper className="block max-w-80">
-      <VersionList
-        versions={versions}
-        currentId="v8"
-        selectedId={selected}
-        onSelect={setSelected}
-        groupBy="day"
-        now={NOW}
-      />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-80">
+        <VersionList
+          versions={versions}
+          currentId="v8"
+          selectedId={selected}
+          onSelect={setSelected}
+          groupBy="day"
+          now={NOW}
+        />
+      </div>
     </Wrapper>
   );
 }

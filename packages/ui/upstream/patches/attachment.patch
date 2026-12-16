@@ -1,6 +1,9 @@
 # component: attachment
-# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12
+# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14
 # hunks:
+#   BRD-14 (Regent operator 2026-12-15, polish L1): in `AttachmentGroup layout="cards"` a tile
+#     carries `data-surface`, so forced colours draws the edge the record-card surface now leaves
+#     transparent (tone, not a line).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-36: `AttachmentSkeletons` (placeholder file rows) and tabular figures in
@@ -73,6 +76,9 @@
 #       (each at least 16rem, never more than three) — with a 48px (`w-12`) media box in place of
 #       32px. Same transparent resting fill and border, same whole-row open, same inline progress.
 #       `columns` does not apply to it. Used by the `file-card` component.
+#     - File names keep their kind (polish final read, 15-12-2026): `AttachmentTitle` given a
+#       string name with an extension truncates the name's middle, not its end — the stem
+#       truncates and the extension stays ("portrait-ada….png"); any other title is unchanged.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
@@ -82,10 +88,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/attachment.tsx b/attachment.tsx
-index f8ca4a8..8eb9a91 100644
+index f8ca4a8..3aaa675 100644
 --- a/attachment.tsx
 +++ b/attachment.tsx
-@@ -1,66 +1,287 @@
+@@ -1,66 +1,288 @@
 -import * as React from "react"
 -import { mergeProps } from "@base-ui/react/merge-props"
 -import { useRender } from "@base-ui/react/use-render"
@@ -339,6 +345,7 @@ index f8ca4a8..8eb9a91 100644
      <div
 +      ref={setRef}
        data-slot="attachment"
++      data-surface={cards ? "" : undefined}
        data-state={state}
        data-size={size}
        data-orientation={orientation}
@@ -396,7 +403,7 @@ index f8ca4a8..8eb9a91 100644
  
  function AttachmentMedia({
    className,
-@@ -74,7 +295,7 @@ function AttachmentMedia({
+@@ -74,7 +296,7 @@ function AttachmentMedia({
        className={cn(attachmentMediaVariants({ variant }), className)}
        {...props}
      />
@@ -405,7 +412,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentContent({
-@@ -86,27 +307,33 @@ function AttachmentContent({
+@@ -86,27 +308,46 @@ function AttachmentContent({
        data-slot="attachment-content"
        className={cn(
          "max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1",
@@ -424,27 +431,41 @@ index f8ca4a8..8eb9a91 100644
 +  title,
    ...props
  }: React.ComponentProps<"span">) {
++  // A file name truncates in its middle: the extension stays ("portrait-ada….png").
++  const parts =
++    typeof children === "string"
++      ? /^(.+?)(\.[A-Za-z0-9]{1,8})$/.exec(children)
++      : null;
    return (
      <span
 +      // A long name truncates; the whole of it is still one hover away.
 +      title={title ?? (typeof children === "string" ? children : undefined)}
        data-slot="attachment-title"
        className={cn(
-         "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+-        "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
 -        className
++        "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
++        parts ? "flex" : "block truncate",
 +        className,
        )}
        {...props}
 -    />
 -  )
 +    >
-+      {children}
++      {parts ? (
++        <>
++          <span className="min-w-0 truncate">{parts[1]}</span>
++          <span className="shrink-0">{parts[2]}</span>
++        </>
++      ) : (
++        children
++      )}
 +    </span>
 +  );
  }
  
  function AttachmentDescription({
-@@ -117,29 +344,87 @@ function AttachmentDescription({
+@@ -117,29 +358,87 @@ function AttachmentDescription({
      <span
        data-slot="attachment-description"
        className={cn(
@@ -539,7 +560,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentAction({
-@@ -148,15 +433,20 @@ function AttachmentAction({
+@@ -148,15 +447,20 @@ function AttachmentAction({
    size = "icon-xs",
    ...props
  }: React.ComponentProps<typeof Button>) {
@@ -562,7 +583,7 @@ index f8ca4a8..8eb9a91 100644
  }
  
  function AttachmentTrigger({
-@@ -170,38 +460,143 @@ function AttachmentTrigger({
+@@ -170,38 +474,143 @@ function AttachmentTrigger({
      props: mergeProps<"button">(
        {
          type: render ? type : (type ?? "button"),

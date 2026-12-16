@@ -1,8 +1,9 @@
-// @vegastack block-toolbar@0.160.0 sha256-AlTcB94pYYEWb0WrTyGDeX6BqbvNF/RxnmBE4XIv6VQ=
+// @vegastack block-toolbar@0.174.0 sha256-zOimc6Jvpag+r8WyRQPMLcNhbX9Tlx/i9Pwm9kNtBjA=
 
 "use client";
 
 import * as React from "react";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { Ellipsis } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,17 @@ import {
  * replace, caption, alt text and open, a diagram's expand and actions all use it, so every block
  * with chrome reads the same: same corner, same size, same order of importance.
  * ----------------------------------------------------------------------------------------------*/
+
+// Read at module scope so the namespace stays tree-shakeable (see `tooltip.tsx`).
+const createTooltipHandle = TooltipPrimitive.createHandle;
+
+/**
+ * The toolbar's ONE tooltip, shared by its buttons through a Base UI handle: moving between them
+ * (pointer or Tab) moves that tooltip rather than opening another, and it closes when focus or the
+ * pointer leaves the toolbar, so two names never stack up.
+ */
+const BlockToolbarTooltipContext =
+  React.createContext<TooltipPrimitive.Handle<string> | null>(null);
 
 /**
  * Props for `BlockToolbar`.
@@ -63,8 +75,10 @@ export function BlockToolbar({
   reveal = "always",
   placement = "corner",
   className,
+  children,
   ...props
 }: BlockToolbarProps) {
+  const [tooltip] = React.useState(() => createTooltipHandle<string>());
   return (
     <div
       role="group"
@@ -75,11 +89,22 @@ export function BlockToolbar({
         "z-10 flex items-center gap-0.5 print:hidden",
         placement === "corner" && "absolute end-1.5 top-1.5",
         reveal === "hover" &&
-          "opacity-0 transition-opacity duration-150 group-hover/block:opacity-100 group-focus-within/block:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
+          "opacity-0 transition-opacity duration-quick ease-standard group-hover/block:opacity-100 group-focus-within/block:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
         className,
       )}
       {...props}
-    />
+    >
+      <BlockToolbarTooltipContext.Provider value={tooltip}>
+        {children}
+      </BlockToolbarTooltipContext.Provider>
+      <Tooltip handle={tooltip}>
+        {({ payload }) =>
+          typeof payload === "string" ? (
+            <TooltipContent>{payload}</TooltipContent>
+          ) : null
+        }
+      </Tooltip>
+    </div>
   );
 }
 
@@ -112,25 +137,33 @@ export function BlockToolbarButton({
   onMouseDown,
   ...props
 }: BlockToolbarButtonProps) {
+  const tooltip = React.useContext(BlockToolbarTooltipContext);
+  const trigger = (
+    <TooltipTrigger
+      handle={tooltip ?? undefined}
+      payload={label}
+      render={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label}
+          data-slot="block-toolbar-button"
+          onMouseDown={(event) => {
+            onMouseDown?.(event);
+            if (!event.defaultPrevented) event.preventDefault();
+          }}
+          className={cn("text-muted-foreground", className)}
+          {...props}
+        />
+      }
+    />
+  );
+  // Inside a `BlockToolbar` the toolbar's shared tooltip names it; on its own it carries its own.
+  if (tooltip) return trigger;
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={label}
-            data-slot="block-toolbar-button"
-            onMouseDown={(event) => {
-              onMouseDown?.(event);
-              if (!event.defaultPrevented) event.preventDefault();
-            }}
-            className={cn("text-muted-foreground", className)}
-            {...props}
-          />
-        }
-      />
+      {trigger}
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );

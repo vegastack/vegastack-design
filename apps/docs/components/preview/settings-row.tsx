@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { AtSign, Bell, Mail } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/settings-row` (dogfoods the registry) → auto-scanned.
 import {
@@ -10,6 +11,11 @@ import {
   SettingsSection,
 } from "@/components/ui/settings-row";
 import { Switch } from "@/components/ui/switch";
+import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
+import { MiniChart } from "@/components/ui/mini-chart";
+import { MiniFaces } from "@/components/ui/mini-faces";
+import { MiniList } from "@/components/ui/mini-list";
+import { MiniThread } from "@/components/ui/mini-thread";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +31,7 @@ const THEMES = { system: "System", light: "Light", dark: "Dark" };
 
 export function settingsRow(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <SettingsCard className="mx-auto w-full max-w-md">
         <SettingsRow
           label="Email notifications"
@@ -61,7 +67,7 @@ export function settingsRow(): ReactNode {
 
 export function settingsSection(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <SettingsSection
         title="Notifications"
         description="Choose what you want to hear about."
@@ -88,7 +94,7 @@ export function settingsSection(): ReactNode {
 
 export function settingsSectionSplit(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <div className="flex flex-col gap-8">
         <SettingsSection
           layout="split"
@@ -135,7 +141,7 @@ export function settingsSectionSplit(): ReactNode {
 
 export function settingsRowControlId(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <SettingsCard className="mx-auto w-full max-w-md">
         {/* `controlId` wires the row label to a native input via `<label htmlFor>`. */}
         <SettingsRow
@@ -167,7 +173,7 @@ export function settingsRowControlId(): ReactNode {
 
 export function settingsRowControlTypes(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <SettingsCard className="mx-auto w-full max-w-md">
         {/* Input control */}
         <SettingsRow label="Display name" controlId="settings-display-name">
@@ -201,8 +207,8 @@ export function settingsRowControlTypes(): ReactNode {
         </SettingsRow>
         {/* Label-only row — no children, so no control slot renders. */}
         <SettingsRow
-          label="Danger zone"
-          description="Deleting the workspace is permanent and cannot be undone."
+          label="Data region"
+          description="India (Mumbai). Contact support to move your workspace."
         />
       </SettingsCard>
     </Wrapper>
@@ -213,8 +219,9 @@ const ZONES = { utc: "UTC", ist: "India (IST)", pst: "Pacific (PT)" };
 
 export function settingsRowControlSize(): ReactNode {
   return (
-    <Wrapper className="block">
-      <SettingsCard className="mx-auto w-full max-w-xl">
+    <Wrapper className="block bg-background">
+      {/* Wide enough that lg's 320px clears the half-row cap, so the three measures read as steps. */}
+      <SettingsCard className="mx-auto w-full max-w-3xl">
         {/* No controlSize: a field control takes md (256px). */}
         <SettingsRow label="Name" controlId="settings-size-name">
           <Input id="settings-size-name" defaultValue="Acme Inc." />
@@ -280,7 +287,7 @@ export function settingsMatrix(): ReactNode {
     due: [false, true],
   });
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <SettingsSection
         titleAs="h2"
         title="What you hear about"
@@ -305,6 +312,77 @@ export function settingsMatrix(): ReactNode {
           }))}
         />
       </SettingsSection>
+    </Wrapper>
+  );
+}
+
+export function settingsOverview(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <PreviewCardGrid columns={2} className="mx-auto w-full max-w-reading">
+        <PreviewCard
+          title="Members"
+          description="12 people and 4 agents in Acme Lighting"
+          href="#members"
+          preview={
+            <MiniFaces
+              caption="2 invites waiting"
+              people={[
+                { name: "Scout", kind: "agent" },
+                { name: "Asha Rao", hue: "green" },
+                { name: "Priya Shah", hue: "purple" },
+                { name: "Ledger", kind: "agent" },
+                { name: "Manoj K", hue: "blue" },
+              ]}
+            />
+          }
+        />
+        <PreviewCard
+          title="Notifications"
+          description="What you hear about, and where"
+          href="#notifications"
+          preview={
+            <MiniList
+              items={[
+                {
+                  title: "Assigned to me",
+                  meta: "Push · Email",
+                  icon: <Bell />,
+                },
+                { title: "Mentions", meta: "Push", icon: <AtSign /> },
+                { title: "Weekly summary", meta: "Email", icon: <Mail /> },
+              ]}
+            />
+          }
+        />
+        <PreviewCard
+          title="Agents"
+          description="What agents may do on their own"
+          href="#agents"
+          preview={
+            <MiniThread
+              agent={{ name: "Scout" }}
+              turns={[
+                { from: "step", text: "Asked before sending email" },
+                { from: "agent", text: "May I send the Bay 3 quote to Priya?" },
+              ]}
+            />
+          }
+        />
+        <PreviewCard
+          title="Usage"
+          description="This month's runs and spend"
+          href="#usage"
+          preview={
+            <MiniChart
+              type="bars"
+              data={[18, 24, 21, 30, 27, 36]}
+              headline="$212"
+              caption="of $400"
+            />
+          }
+        />
+      </PreviewCardGrid>
     </Wrapper>
   );
 }

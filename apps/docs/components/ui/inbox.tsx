@@ -1,4 +1,4 @@
-// @vegastack inbox@0.162.0 sha256-KGJs42ZZ/sAbMLd1mlifnQsIGRmm+AuKFkYYVLou6LE=
+// @vegastack inbox@0.174.0 sha256-LsYwCZud/tUE1x1UUyxHz1Ex8TL/7AWPIbByP5rwqwM=
 
 "use client";
 
@@ -1275,7 +1275,9 @@ export function InboxRowTitle({
       aria-current={row.active ? "true" : undefined}
       onClick={row.open}
       className={cn(
-        "static inline h-auto rounded-none border-0 p-0 text-start text-sm font-normal whitespace-normal text-inherit select-text hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0",
+        // The row's menu opens from it (a long press, a right-click): the row shows that, so the
+        // title never takes a ghost button's open fill of its own.
+        "static inline h-auto rounded-none border-0 p-0 text-start text-sm font-normal whitespace-normal text-inherit select-text hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 [&&[aria-expanded=true]]:bg-transparent",
         className,
       )}
     >
@@ -1861,6 +1863,12 @@ export interface InboxRowProps extends Omit<
   kindLine: string;
   /** The item's title: up to three lines, the whole of it on hover. */
   title: string;
+  /**
+   * When it arrived (ISO or epoch ms): "10 min", "Yest." at the line's end, where neither a due
+   * time nor "Returns {time}" takes the place.
+   * @default undefined
+   */
+  at?: string | number | Date | null;
   /** One muted line saying why it is here. @default undefined */
   why?: string | null;
   /** When it is due (ISO); the line ends with "Due tomorrow", "Overdue 2d". @default undefined */
@@ -1979,8 +1987,8 @@ function InboxRowOpen({
 }
 
 /**
- * InboxRow — the calm Inbox row: a 28px tile; a 12px line with `kindLine`, then the due text, the
- * connected app's logo and the unread dot; the 14px medium title (up to three lines); one muted
+ * InboxRow — the calm Inbox row: a 28px tile; a 12px line with `kindLine`, then the due text (or
+ * when it arrived), the connected app's logo and the unread dot; the 14px medium title (up to three lines); one muted
  * `why` line. No button at rest: the row menu shows on hover, focus or a long press, and Unsnooze
  * shows on a snoozed row. In Done the result takes `why`'s place.
  *
@@ -1995,6 +2003,7 @@ export function InboxRow({
   label,
   kindLine,
   title,
+  at,
   why,
   dueAt,
   overdue = false,
@@ -2072,6 +2081,12 @@ export function InboxRow({
                   "whitespace-nowrap",
                   overdue && "text-destructive-text",
                 )}
+              />
+            ) : at != null ? (
+              <RelativeTime
+                date={at}
+                focusable={false}
+                className="whitespace-nowrap"
               />
             ) : null}
             {via ? <ConnectionIcon connectionKey={via} size="sm" /> : null}

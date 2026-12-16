@@ -16,9 +16,9 @@ import {
 // knows the stock radius scale, so without this `cn("rounded-item", "rounded-card")` kept BOTH and
 // the role that sorts later in the stylesheet won regardless of order. Teaching its `radius` theme
 // the role names makes a later role replace an earlier one, like any other conflicting utility.
-// TYP-21 (ours, Regent operator 2026-11-18, amended 2026-12-12): `text-page-title`, `text-opening`
-// and `text-quote` are the three named font-size steps. Untaught, tailwind-merge reads each as a text
-// COLOUR, so `cn("text-page-title", "text-foreground")` dropped the size; taught, they conflict only
+// TYP-21 (ours, Regent operator 2026-11-18): `text-page-title` is the one named font-size step
+// (the serif `text-opening` and `text-quote` retired with R3, 2026-12-15). Untaught, tailwind-merge
+// reads it as a text COLOUR, so `cn("text-page-title", "text-foreground")` dropped the size; taught, it conflicts only
 // with other font sizes, as `text-2xl` does.
 const CORNER_ROLES = [
   "control",
@@ -35,11 +35,27 @@ const CORNER_ROLES = [
   "overlay",
   "tile",
 ] as const;
-const twMerge = extendTailwindMerge({
+// L17 (polish #1193): the edge-fade utilities each own the element's `mask-image` and scroll-driven
+// `animation`, so two never combine — the one that sorts later in the stylesheet won regardless of
+// order, and a call site could not turn a part's `scroll-fade-b` into `scroll-fade-y`. One class
+// group makes the later fade replace the earlier, like any other conflicting utility.
+const SCROLL_FADES = [
+  "scroll-fade",
+  ...["x", "y", "t", "b", "l", "r", "s", "e"].map(
+    (edge) => `scroll-fade-${edge}`,
+  ),
+  "scroll-area-fade-x",
+  "scroll-area-fade-y",
+  "scroll-area-fade-xy",
+];
+const twMerge = extendTailwindMerge<"scroll-fade">({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
-      text: ["page-title", "opening", "quote"],
+      text: ["page-title"],
+    },
+    classGroups: {
+      "scroll-fade": SCROLL_FADES,
     },
   },
 });
@@ -127,6 +143,9 @@ export const TIMINGS = {
  * - `sideOffsetDetached` (8): floating panels that read as detached (popover, hover-card,
  *   tooltip).
  * Submenus deliberately use 0 (flush) and are not part of this contract.
+ * - `collisionPadding` (8): OVL-29, the popup gutter. Every positioner (popover, menus, select,
+ *   combobox, tooltip, hover card, navigation menu, anchored toast, comment margin) keeps this
+ *   far from the viewport edge, so a popup never sits flush against the window.
  */
 export const FLOATING = {
   sideOffsetAttached: 4,

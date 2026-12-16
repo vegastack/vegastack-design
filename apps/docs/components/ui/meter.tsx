@@ -1,4 +1,4 @@
-// @vegastack meter@0.160.0 sha256-0tP7m3FpKGJ1PvhKnzbQzlEkCNA9y1RY5kVG2DGVx6M=
+// @vegastack meter@0.174.0 sha256-dlLoEPQBnV1rP2PxJdS6XGs6Zm1rYHSYLLUxm5vTGLQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

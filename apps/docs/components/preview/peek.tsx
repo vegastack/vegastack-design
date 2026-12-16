@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { ReactNode } from "react";
 import { MoreHorizontal, Star } from "lucide-react";
+import { RecordKey } from "@/components/ui/record-header";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -116,7 +117,8 @@ function TaskListWithPeek({
                 }
               />
               <PeekPath>
-                <span className="truncate">Tasks › Website › #{task.id}</span>
+                <span className="truncate">Tasks › Website</span>
+                <RecordKey>T-{task.id}</RecordKey>
               </PeekPath>
               <PeekActions>
                 <PeekOpen href={`#task-${task.id}`} />
@@ -149,16 +151,22 @@ function TaskListWithPeek({
 
 export function peek(): ReactNode {
   return (
-    <Wrapper className="block overflow-x-auto p-3">
-      <TaskListWithPeek layout="side" initial={1} />
+    <Wrapper className="block p-3">
+      {/* The side layout keeps its desktop width; a phone scrolls it sideways, faded where it runs on. */}
+      <div className="relative overflow-x-auto overscroll-x-contain scroll-fade-x">
+        <TaskListWithPeek layout="side" initial={1} />
+      </div>
     </Wrapper>
   );
 }
 
 export function peekClosed(): ReactNode {
   return (
-    <Wrapper className="block overflow-x-auto p-3">
-      <TaskListWithPeek layout="side" />
+    <Wrapper className="block p-3">
+      {/* The side layout keeps its desktop width; a phone scrolls it sideways, faded where it runs on. */}
+      <div className="relative overflow-x-auto overscroll-x-contain scroll-fade-x">
+        <TaskListWithPeek layout="side" />
+      </div>
     </Wrapper>
   );
 }

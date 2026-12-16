@@ -4,41 +4,51 @@ import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { ListError } from "@/components/ui/list-error";
 
-/** What did not load, and Retry; Retry shows its progress while the list loads again. */
-export function listError(): ReactNode {
+function useRetry() {
   const [retrying, setRetrying] = useState(false);
+  return {
+    retrying,
+    onRetry: () => {
+      setRetrying(true);
+      setTimeout(() => setRetrying(false), 1500);
+    },
+  };
+}
+
+/** Where a list's rows would be: what did not load, and Try again. */
+export function listError(): ReactNode {
+  const retry = useRetry();
   return (
     <Wrapper>
-      <ListError
-        title="Couldn’t load the Inbox."
-        retrying={retrying}
-        onRetry={() => {
-          setRetrying(true);
-          setTimeout(() => setRetrying(false), 1500);
-        }}
-      />
+      <ListError things="the Inbox" {...retry} />
     </Wrapper>
   );
 }
 
-/** With a line under the title, when there is something to add. */
-export function listErrorDescription(): ReactNode {
+/** The three sizes: one line in a section, where the rows would be, the whole view. */
+export function listErrorSizes(): ReactNode {
+  const retry = useRetry();
   return (
-    <Wrapper>
+    <Wrapper className="flex-col items-stretch gap-8">
+      <div className="rounded-card bg-surface p-4">
+        <ListError size="inline" things="members" {...retry} />
+      </div>
+      <ListError size="section" things="tasks" {...retry} />
       <ListError
-        title="Couldn’t load the customers."
+        size="page"
+        things="this project"
         description="Check your connection, then try again."
-        onRetry={() => {}}
+        {...retry}
       />
     </Wrapper>
   );
 }
 
-/** While the list loads again: Retry shows a spinner in place. */
+/** While it loads again: Try again shows a spinner in place. */
 export function listErrorRetrying(): ReactNode {
   return (
     <Wrapper>
-      <ListError title="Couldn’t load the tasks." retrying onRetry={() => {}} />
+      <ListError things="the customers" retrying onRetry={() => {}} />
     </Wrapper>
   );
 }

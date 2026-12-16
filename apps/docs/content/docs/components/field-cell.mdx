@@ -133,11 +133,15 @@ with the same badges in its list.
 
 A picker commits on choosing (chosen with <kbd>Enter</kbd>, it also moves down) — a multiple
 choice when the edit ends, as above; text and numbers commit on <kbd>Enter</kbd> or when focus
-leaves the editor; a date-time commits when its popup closes on a time; long text opens in a popover, with the `@` mention
-menu when `config.mentions` is given (with `mentionHref` and `mentionImage`, as `TextEdit` takes
-them; the row panel's `FieldInput` too); <kbd>Escape</kbd>
-cancels. The editor takes focus as it opens — a picker's list or calendar opens with it, and long
-text's editor takes the caret. In a grid it follows the spreadsheet keys:
+leaves the editor; a date-time commits when its popup closes on a time; an address opens in a popover and commits on
+
+<kbd>Enter</kbd> (unless the country list is open) or when the popover closes;
+long text opens in a popover, with the `@` mention menu when `config.mentions`
+is given (with `mentionHref` and `mentionImage`, as `TextEdit` takes them; the
+row panel's `FieldInput` too); <kbd>Escape</kbd>
+cancels. The editor takes focus as it opens — a picker's list or calendar opens
+with it, and long text's editor takes the caret. In a grid it follows the
+spreadsheet keys:
 
 <kbd>Enter</kbd> commits and moves down (<kbd>Shift</kbd>+<kbd>Enter</kbd> up),
 <kbd>Tab</kbd> right and <kbd>Shift</kbd>+<kbd>Tab</kbd> left — through

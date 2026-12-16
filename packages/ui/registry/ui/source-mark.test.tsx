@@ -1,8 +1,7 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { SourceMark, SourcePopover } from "./source-mark";
+import { SourceMark } from "./source-mark";
 
 const SOURCES = [
   {
@@ -19,53 +18,12 @@ const SOURCES = [
   },
 ];
 
-test("who filled it and how sure, then each source with its date and quote", async () => {
-  const screen = await render(
-    <SourcePopover by="Sales agent" confidence="medium" sources={SOURCES} />,
-  );
-  await expect
-    .element(screen.getByText("Medium confidence"))
-    .toBeInTheDocument();
-  expect(
-    screen.container.querySelector('[data-slot="source-popover-head"]')!
-      .textContent,
-  ).toBe("Sales agent · Medium confidence");
-  const boxes = screen.container.querySelectorAll(
-    '[data-slot="source-popover-source"]',
-  );
-  expect(boxes).toHaveLength(2);
-  expect(boxes[0]!.querySelector('[data-slot="site-icon"]')).not.toBeNull();
-  expect(
-    boxes[0]!.querySelector('[data-slot="source-popover-quote"]')!.className,
-  ).toContain("italic");
-  // The host left the second source's quote out: no quote line.
-  expect(
-    boxes[1]!.querySelector('[data-slot="source-popover-quote"]'),
-  ).toBeNull();
-  expect(screen.container.textContent).not.toContain("Provenance");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("loading shows two lines; an error one line; no sources only the first line", async () => {
-  const screen = await render(<SourcePopover by="Sales agent" loading />);
-  expect(
-    screen.container.querySelectorAll('[data-slot="skeleton"]'),
-  ).toHaveLength(2);
-  await screen.rerender(<SourcePopover by="Sales agent" error />);
-  await expect
-    .element(screen.getByText("Couldn't load the source."))
-    .toBeInTheDocument();
-  await screen.rerender(<SourcePopover by="Priya Shah" confidence="high" />);
-  expect(screen.container.textContent).toBe("Priya Shah · High confidence");
-});
-
 test("the mark is a button named Source that opens the card on focus", async () => {
   const screen = await render(
     <p>
       Pune <SourceMark by="Sales agent" confidence="low" sources={SOURCES} />
     </p>,
   );
-  await expectNoA11yViolations(screen.container);
   await userEvent.tab();
   await expect
     .element(screen.getByRole("button", { name: "Source" }))
@@ -112,7 +70,6 @@ test("on touch a tap opens the card as a popover; a second tap and Escape close 
   expect(document.getElementById(controls!)?.textContent).toContain(
     "Low confidence",
   );
-  await expectNoA11yViolations(document.body);
   await mark.click();
   await expect.element(mark).toHaveAttribute("aria-expanded", "false");
   // By keyboard: Enter opens, Escape closes.

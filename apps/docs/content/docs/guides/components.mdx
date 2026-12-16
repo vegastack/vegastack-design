@@ -10,13 +10,13 @@ when you decide. This page is the full lifecycle.
 
 ## The five item kinds
 
-| Kind                      | Example                                                                                                                                                                                                                             | Behavior                                                                                                                                                                                                                 |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Component (`registry:ui`) | `@vegastack/button`                                                                                                                                                                                                                 | copied to `components/ui/`, update-tracked by content                                                                                                                                                                    |
-| Hook (`registry:hook`)    | `@vegastack/use-media-query`, `@vegastack/use-mobile`, `@vegastack/use-list-nav`, `@vegastack/use-platform`, `@vegastack/use-drag-reorder`, `@vegastack/use-file-drop`, `@vegastack/use-modal-inert`, `@vegastack/use-async-search` | plain `.ts` into `components/ui/`, same tracking                                                                                                                                                                         |
-| Icon item                 | `@vegastack/icon-arrow-right`                                                                                                                                                                                                       | one animated-icon mirror per item — 467 of them; bare names never collide with components                                                                                                                                |
-| Block (`registry:block`)  | `@vegastack/shell-01`                                                                                                                                                                                                               | a multi-file **starter composition** (a page and its components) you own outright — deliberately NOT update-tracked                                                                                                      |
-| Lib (`registry:lib`)      | `@vegastack/drag-item`, `@vegastack/tile-overlay`, `@vegastack/disclosure-trigger`, `@vegastack/page-layout`, `@vegastack/emoji-data`                                                                                               | plain `.ts` into your `lib/` alias — data and class-string recipes with no React in them, pulled in automatically as a dependency of the components that read them, and installed **once** however many of those you add |
+| Kind                      | Example                                                                                                                                                                                                                                 | Behavior                                                                                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Component (`registry:ui`) | `@vegastack/button`                                                                                                                                                                                                                     | copied to `components/ui/`, update-tracked by content                                                                                                                                                                    |
+| Hook (`registry:hook`)    | `@vegastack/use-media-query`, `@vegastack/use-mobile`, `@vegastack/use-roving-focus`, `@vegastack/use-platform`, `@vegastack/use-drag-reorder`, `@vegastack/use-file-drop`, `@vegastack/use-modal-inert`, `@vegastack/use-async-search` | plain `.ts` into `components/ui/`, same tracking                                                                                                                                                                         |
+| Icon item                 | `@vegastack/icon-arrow-right`                                                                                                                                                                                                           | one animated-icon mirror per item — 467 of them; bare names never collide with components                                                                                                                                |
+| Block (`registry:block`)  | `@vegastack/shell-01`                                                                                                                                                                                                                   | a multi-file **starter composition** (a page and its components) you own outright — deliberately NOT update-tracked                                                                                                      |
+| Lib (`registry:lib`)      | `@vegastack/drag-item`, `@vegastack/tile-overlay`, `@vegastack/disclosure-trigger`, `@vegastack/add-row`, `@vegastack/page-layout`, `@vegastack/emoji-data`                                                                             | plain `.ts` into your `lib/` alias — data and class-string recipes with no React in them, pulled in automatically as a dependency of the components that read them, and installed **once** however many of those you add |
 
 ### Shared internals
 
@@ -65,16 +65,22 @@ their own because there is nothing to choose: you get them by adding the compone
 Three libs are worth importing directly, not only as a dependency:
 
 - **`@vegastack/number-format`** — numbers and amounts in a workspace's number style (`intl`
-  1,234,567.89, `indian` 12,34,567.89, `european` 1.234.567,89). `formatAmount` is the one
-  formatter for an amount of the workspace's money; never add an
+  1,234,567.89, `indian` 12,34,567.89, `european` 1.234.567,89). Use `formatAmount` for exact
+  amounts in the workspace’s currency. Never add an
   `Intl.NumberFormat({ style: "currency" })` of your own. A currency code `Intl` refuses reads as
   the number followed by the code. Show an amount with `whitespace-nowrap`, so it never breaks in
-  the middle.
+  the middle. Use `formatShortAmount` for a compact total beside a heading. Keep the full amount
+  wherever a person needs the exact value.
 
   ```ts
-  import { formatAmount } from "@/lib/number-format";
+  import { formatAmount, formatShortAmount } from "@/lib/number-format";
 
   formatAmount(120000, { currency: "INR", style: "indian", language: null }); // "₹1,20,000.00"
+  formatShortAmount(3800000, {
+    currency: "INR",
+    style: "indian",
+    language: null,
+  }); // "₹38L"
   ```
 
 - **`@vegastack/site`** — `normalizeSite`, `siteOfUrl` and `siteIconPath`: a site is a bare host

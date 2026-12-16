@@ -240,6 +240,22 @@ way in, and leads with the aside, in full. Paste a table or an image here to see
   file="components/preview/text-edit.tsx"
 />
 
+#### Fixed sections
+
+`sectionHints` makes a document of fixed `##` sections, as Your memory is: each key is a
+level-2 heading's text and its value the hint that section shows while it is empty. Those
+headings are read-only — typing, Backspace, Delete, a paste, a move or a block-menu delete never
+changes, merges into or removes one. An empty section shows its hint as a muted line under its
+heading; a click on it, <kbd>Enter</kbd> in the heading, or text typed in the heading starts a
+line inside that section, never in the next heading. Once that line exists and is still empty,
+the hint stays in it as a placeholder. Headings it does not name, and every other block, edit as
+usual; a read-only document shows no hints. Without it nothing changes.
+
+<ComponentPreview
+  name="textEditSections"
+  file="components/preview/text-edit.tsx"
+/>
+
 ### Every element
 
 Headings, marks, links, the three lists (nested), quotes, fenced code with a language selector,
@@ -525,7 +541,7 @@ the same `typeScale`.
 
 ### Editing patterns
 
-An empty editor with a faint placeholder ("Add a description…"; focused, it reads "Type / for commands"), a `readOnly`
+An empty editor with a muted placeholder ("Add a description…"; focused, it reads "Type / for commands"), a `readOnly`
 editor for rendering stored content — a document (`role="document"`), not a field — and a `disabled`
 one (dimmed, `aria-disabled`).
 
@@ -1235,6 +1251,10 @@ the composer's own card.
 - An upload placeholder is a `role="status"` named “Uploading” and the file’s name; a failed one is
   a `group` named “Couldn't upload” and the file’s name, its Retry and Remove buttons named for
   the file.
+- With `sectionHints`, an empty section's hint is text in the document (a screen reader reads it
+  after its heading) but never part of the value. A fixed heading takes the caret but no edit;
+  <kbd>Enter</kbd> or typing there moves into the section, so the keyboard
+  reaches every section without the pointer.
 - A callout is a `role="note"` named by its tone; while editable its icon is a menu button,
   “Callout type: Note”, that picks the tone.
 - Comment highlights are decorations with a dashed underline. With `onAnnotationClick`, a read-only

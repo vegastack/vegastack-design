@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
+import { ACTIVITY_TYPE_ICONS } from "@/components/ui/activity-type-chips";
 import {
   ConnectionsList,
   InteractionCounts,
   InteractionSummary,
   InteractionSummarySkeleton,
   InteractionTiles,
-  StrengthMeter,
   type Connection,
 } from "@/components/ui/interaction-summary";
 
@@ -21,31 +21,38 @@ const CONNECTIONS: Connection[] = [
     person: { name: "Priya Shah", hue: "blue" },
     count: 14,
     lastAt: daysAgo(2),
-    strength: 5,
+    strength: "Very strong",
   },
   {
     id: "m",
     person: { name: "Manoj K", hue: "green" },
     count: 6,
     lastAt: daysAgo(9),
-    strength: 3,
+    strength: "Medium",
   },
   {
     id: "a",
     person: { name: "Asha Rao", hue: "purple" },
     count: 1,
     lastAt: daysAgo(60),
-    strength: 1,
+    strength: "Very weak",
   },
 ];
 
+const icon = (key: keyof typeof ACTIVITY_TYPE_ICONS) => {
+  const Icon = ACTIVITY_TYPE_ICONS[key];
+  return <Icon />;
+};
+
+// The seeded types by their icons; "Demo" is a workspace's own type, so it reads by its name.
 const BY_TYPE = [
-  { id: "c", name: "Call", count: 9 },
-  { id: "w", name: "WhatsApp", count: 6 },
-  { id: "e", name: "Email", count: 4 },
-  { id: "m", name: "Meeting", count: 2 },
-  { id: "s", name: "Site visit", count: 0 },
-  { id: "n", name: "Note", count: 3 },
+  { id: "c", name: "Call", count: 9, icon: icon("call") },
+  { id: "w", name: "WhatsApp", count: 6, icon: icon("whatsapp") },
+  { id: "e", name: "Email", count: 4, icon: icon("email") },
+  { id: "m", name: "Meeting", count: 2, icon: icon("meeting") },
+  { id: "s", name: "Site visit", count: 0, icon: icon("site_visit") },
+  { id: "n", name: "Note", count: 3, icon: icon("note") },
+  { id: "d", name: "Demo", count: 1 },
 ];
 
 /** A company's summary: the tiles, the 90-day counts and Connections. */
@@ -85,17 +92,6 @@ export function interactionSummaryEmpty(): ReactNode {
         />
         <ConnectionsList connections={[]} />
       </div>
-    </Wrapper>
-  );
-}
-
-/** The five strength bands, Very weak to Very strong; hover one for its word. */
-export function interactionSummaryStrength(): ReactNode {
-  return (
-    <Wrapper>
-      {([1, 2, 3, 4, 5] as const).map((level) => (
-        <StrengthMeter key={level} level={level} />
-      ))}
     </Wrapper>
   );
 }

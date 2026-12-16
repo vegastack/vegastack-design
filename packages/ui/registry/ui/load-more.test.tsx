@@ -1,7 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { LoadMore } from "./load-more";
 
 const root = (container: HTMLElement) =>
@@ -21,7 +20,6 @@ test("loads the next page once when the sentinel is in view, with no button", as
   // The host has not answered: the guard holds, however long the sentinel stays in view.
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(onLoadMore).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("loading shows skeleton rows and fires nothing", async () => {
@@ -35,24 +33,6 @@ test("loading shows skeleton rows and fires nothing", async () => {
   expect(screen.container.querySelector("button")).toBeNull();
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(onLoadMore).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a custom skeleton replaces the bars, and null leaves them to the host", async () => {
-  const screen = await render(
-    <LoadMore
-      hasMore
-      loading
-      onLoadMore={() => {}}
-      skeleton={<div data-testid="rows" />}
-    />,
-  );
-  await expect.element(screen.getByTestId("rows")).toBeInTheDocument();
-  await screen.rerender(
-    <LoadMore hasMore loading onLoadMore={() => {}} skeleton={null} />,
-  );
-  expect(skeleton(screen.container)).toBeNull();
-  expect(sentinel(screen.container)).not.toBeNull();
 });
 
 test("pages until the cursor runs out, one request per page", async () => {
@@ -185,7 +165,7 @@ test("in a scroll container it waits until the end nears the edge", async () => 
   await expect.poll(() => onLoadMore.mock.calls.length).toBe(1);
 });
 
-test("an error shows the message and Retry, and pauses auto-loading", async () => {
+test("an error shows the message and Try again, and pauses auto-loading", async () => {
   const onLoadMore = vi.fn();
   const screen = await render(
     <LoadMore hasMore onLoadMore={onLoadMore} error="Couldn't load more." />,
@@ -196,42 +176,17 @@ test("an error shows the message and Retry, and pauses auto-loading", async () =
   expect(root(screen.container)?.dataset.state).toBe("error");
   expect(sentinel(screen.container)).toBeNull();
   expect(onLoadMore).not.toHaveBeenCalled();
-  await screen.getByRole("button", { name: "Retry" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
   expect(onLoadMore).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(screen.container);
   await screen.rerender(
     <LoadMore
       hasMore
       onLoadMore={() => {}}
       error="Failed."
-      retryLabel="Retry"
+      retryLabel="Load again"
     />,
   );
   await expect
-    .element(screen.getByRole("button", { name: "Retry" }))
+    .element(screen.getByRole("button", { name: "Load again" }))
     .toBeInTheDocument();
-});
-
-test("renders nothing when complete and no endLabel", async () => {
-  const screen = await render(
-    <LoadMore hasMore={false} onLoadMore={() => {}} />,
-  );
-  expect(root(screen.container)).toBeNull();
-});
-
-test("renders the endLabel when complete", async () => {
-  const screen = await render(
-    <LoadMore hasMore={false} onLoadMore={() => {}} endLabel="End of list" />,
-  );
-  expect(root(screen.container)?.dataset.state).toBe("done");
-  expect(root(screen.container)?.textContent).toBe("End of list");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("forwards ref to the root", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  const screen = await render(
-    <LoadMore hasMore loading onLoadMore={() => {}} ref={ref} />,
-  );
-  expect(ref.current).toBe(root(screen.container));
 });

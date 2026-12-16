@@ -1,4 +1,4 @@
-// @vegastack radio-group@0.160.0 sha256-oZkb1LKUDodI7r/ACbW3fj24H3YrXsEjBsOYwHHqbUM=
+// @vegastack radio-group@0.174.0 sha256-0zLLZmV35EZItffKXJH4+LP/srgI+86xMgT5NzcOf+g=
 
 "use client";
 
@@ -44,7 +44,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         : {})}
       data-slot="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-control-boundary after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
         className,
       )}
       {...props}

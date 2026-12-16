@@ -45,8 +45,8 @@ glyph and colour as `mark` and `hue` (the same fields as a `Person`; `mark` wins
 
 ### A revised plan
 
-From v2 on, the agent's revision note leads the steps. A new or changed step carries a dot (and
-"New" or "Changed" for screen readers); a removed step stays in place, struck through.
+From v2 on, the agent's revision note leads the steps. A new or changed step says so after
+its words, "New" or "Changed" in the muted ink; a removed step stays in place, struck through.
 
 <ComponentPreview
   name="planCardRevised"
@@ -93,7 +93,7 @@ touches wraps under it, and the answers stack with Accept on top, full width.
 - The card is a region named by the plan's title, and every answer is described by it, so two plans
   in one chat never share a name.
 - Steps are an ordered list. Each step's number, its change ("New: ", "Changed: ") and its effect are
-  read in words; the dots and icons are decorative.
+  read in words; the icons are decorative.
 - Each step's comment button is named "Comment on step 3"; it opens the change note with that step's
   own note focused. Cancel returns focus to Request changes.
 - The settled line is announced through one polite live region when it changes on screen, never on

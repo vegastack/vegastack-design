@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.160.0 sha256-cDryexgDOFbVqn41Zs4PZpwZZgEMfMuWtIi8PQomfiQ=
+// @vegastack inline-chip@0.174.0 sha256-QbshngvjccjTcFYFHxV3W17s7S3RO0L0PRUM3NnrTWk=
 
 "use client";
 
@@ -26,10 +26,11 @@ import {
  * kind the host names (`InlineChipResolver.kinds`), in an editor, a rendered Markdown body or a
  * comment. It is an inline-BLOCK that never wraps, never inline-flex: an inline-flex box whose
  * first item is an icon takes its baseline from the icon's bottom edge, which lifts the label above
- * the text beside it. Here the label is ordinary text on the line's own baseline, the icon is a 1em
- * glyph nudged down by the usual `-0.125em`, and the tint is the box's own background — so the
- * chip reads at the size, baseline and line height of whatever it sits in (a paragraph, a
- * heading, a list item). The chip is one unit (web app POL-25): its icon and label never part
+ * the text beside it. Here the label is ordinary text on the line's own baseline, the glyph sits in
+ * the one `inline-glyph` box every kind shares (its size steps with the text, centred on the
+ * label's cap height, 4px to the label), and the tint is the box's own background — so the chip
+ * reads at the size, baseline and line height of whatever it sits in (a paragraph, a heading, a
+ * list item, a table cell). The chip is one unit (web app POL-25): its icon and label never part
  * across a line break, and a chip wider than its line is cut with an ellipsis at `max-w-full`.
  * The cut is `overflow: clip`, not `hidden`: a `hidden` inline-block takes its baseline from its
  * bottom edge and drops off the line, while `clip` keeps the text's own baseline.
@@ -242,29 +243,36 @@ const toneOf = (kind: InlineChipKind) =>
 const CHIP =
   "relative inline-block max-w-full overflow-x-clip text-ellipsis -my-px whitespace-nowrap rounded-inline px-1 py-px font-medium no-underline transition-colors before:absolute before:inset-x-0 before:-inset-y-px before:content-[''] data-restricted:bg-muted data-restricted:[--inline-chip-ink:var(--muted-foreground)] data-interactive:cursor-pointer data-interactive:hover:underline data-interactive:hover:decoration-(--inline-chip-ink)/40 data-interactive:hover:underline-offset-2";
 
-/** The leading glyph: 1em, a hair below the baseline's centre like any inline icon, muted. */
-const ICON =
-  "me-1 inline-block size-[1em] shrink-0 align-[-0.125em] opacity-70";
+/**
+ * The glyph box (`glyph-box inline-glyph`, design-tokens): one square for every kind, centred on the label's
+ * cap height, 4px to the label. What it holds is sized by the box, never by itself: an outline icon
+ * fills it, a solid mark (avatar, face, tile, favicon) fills 87.5%, a dot 37.5%.
+ */
+const GLYPH = "glyph-box inline-glyph";
+
+/** An outline icon in the box: the box's size, muted. */
+const ICON = "opacity-70";
 
 /**
- * The leading avatar, sized and set like the icon so it reads with the text at any size: `1.1em`,
- * centred where the icon is (`-0.175em` puts its middle on the icon's), inside the chip's own
- * ground at every font size. An `inline-block` with hidden overflow, so its baseline is its bottom
- * edge whatever is inside (an inline-flex avatar takes its initials' baseline and drops by half
- * its height). Its initials scale with it (`55%` of the chip's size, never the avatar's
- * fixed `text-xs`: no ramp step can follow a chip from a comment to a heading, the same reason the
- * icon is `1em`), and its photo is pinned to the circle: a prose root's descendant `img` rule (block,
- * margin, border, radius — the rules for a picture in the text) would otherwise move the photo
- * out of the chip, so the `[data-slot]` selectors here out-specify it.
+ * An avatar in the box (the box sizes it; its initials are half the box at weight 600). It keeps
+ * the avatar's own hairline edge, so initials without a hue still read as a circle on the chip's
+ * tint. Its photo
+ * is pinned to the circle: a prose root's descendant `img` rule (block, margin, border, radius —
+ * the rules for a picture in the text) would otherwise move the photo out of the chip, so the
+ * `[data-slot]` selectors here out-specify it.
  */
 const AVATAR =
-  "me-1 inline-block size-[1.1em] shrink-0 overflow-hidden align-[-0.175em] whitespace-nowrap select-none after:hidden data-[size=sm]:size-[1.1em] [&_[data-slot=avatar-fallback]]:text-[55%] [&_[data-slot=avatar-fallback]]:leading-none [&_[data-slot=avatar-fallback]]:font-medium [&_[data-slot=avatar-image]]:m-0 [&_[data-slot=avatar-image]]:max-w-none [&_[data-slot=avatar-image]]:rounded-full [&_[data-slot=avatar-image]]:border-0";
+  "overflow-hidden whitespace-nowrap select-none [&_[data-slot=avatar-image]]:m-0 [&_[data-slot=avatar-image]]:max-w-none [&_[data-slot=avatar-image]]:rounded-full [&_[data-slot=avatar-image]]:border-0";
 
 /**
- * A caller's avatar (`avatar`): the person avatar's box at a row step, its glyph scaled with the
- * chip's text like the icon (a mark image keeps the row step's size, about two thirds of the box).
+ * A caller's avatar (`avatar`): a tile's icon keeps its share of the tile (60%), as at every row
+ * step. An agent's face draws at its own pixel size, so it is told the box's solid size.
  */
-const FACE = cn(AVATAR, "data-[size=xs]:size-[1.1em] [&_svg]:size-[60%]");
+const FACE = cn(AVATAR, "[&_[data-slot=avatar-fallback]_svg]:size-[60%]");
+const FACE_SIZE: React.CSSProperties = {
+  width: "var(--inline-glyph-solid)",
+  height: "var(--inline-glyph-solid)",
+};
 
 /**
  * The rule a prose root needs so a chip that is an `<a>` keeps its own ink and no underline: the
@@ -283,6 +291,11 @@ export interface InlineChipProps extends Omit<
   kind: InlineChipKind;
   /** The name shown. */
   label: string;
+  /**
+   * The record's key before the label (a task's `#889`), in mono, muted, 4px to the label.
+   * @default undefined
+   */
+  recordKey?: string;
   /**
    * The target's id: the provider's `href`, `person` and `preview` are asked by it. An id starting
    * with `restricted:` is a target the reader may not open — a muted chip, never a link.
@@ -399,6 +412,7 @@ function safeUrl(value: string): string {
 export function InlineChip({
   kind,
   label,
+  recordKey,
   targetId = "",
   href: hrefProp,
   onOpen: onOpenProp,
@@ -535,18 +549,19 @@ export function InlineChip({
   // A person chip leads with their avatar — the photo, else their initials on their colour — as
   // a comment's avatar does; other chips with a photo show it too.
   // A done target's check wins over a caller's avatar: the check is its state.
-  const lead =
+  const glyph =
     face && !done ? (
       <PersonAvatar
         person={{
           ...face,
           image: face.image ? safeUrl(face.image) || null : face.image,
         }}
-        // A row step, so a mark brings its small glyph (or its fallback) at the chip's size.
+        // A row step, so a mark brings its small glyph (or its fallback); the box sizes it.
         size="xs"
         aria-hidden
         data-slot="inline-chip-avatar"
         className={FACE}
+        style={FACE_SIZE}
       />
     ) : photo || person ? (
       <PersonAvatar
@@ -576,9 +591,10 @@ export function InlineChip({
         className={cn(ICON, "text-current")}
       />
     ) : React.isValidElement<{ className?: string }>(kindIcon) ? (
+      // The host's glyph keeps its own slot (a `StageDot` is sized as a dot, a `StatusIcon` as a
+      // ring); an outline icon is muted.
       React.cloneElement(kindIcon, {
         "aria-hidden": true,
-        "data-slot": "inline-chip-icon",
         className: cn(ICON, kindIcon.props.className),
       } as React.HTMLAttributes<HTMLElement>)
     ) : (
@@ -586,6 +602,17 @@ export function InlineChip({
         {kindIcon}
       </span>
     );
+
+  // One box for every kind. A done check names itself; every other glyph is decoration.
+  const lead = (
+    <span
+      aria-hidden={done && !face ? undefined : true}
+      data-slot="inline-chip-glyph"
+      className={GLYPH}
+    >
+      {glyph}
+    </span>
+  );
 
   const shared = {
     "data-slot": "inline-chip",
@@ -600,10 +627,15 @@ export function InlineChip({
     ...props,
   };
   // The chip never wraps, so the lead and the label always share a line. A struck label's line
-  // never crosses the lead: text decoration skips an inline-block.
+  // never crosses the lead: text decoration skips an inline-grid.
   const words = (
     <>
       {lead}
+      {recordKey ? (
+        <span data-slot="inline-chip-key" className="inline-glyph-key">
+          {recordKey}
+        </span>
+      ) : null}
       {label}
     </>
   );

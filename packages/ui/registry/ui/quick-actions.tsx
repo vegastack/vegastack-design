@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.161.0 sha256-OcCkNVca/emBCJLqVMEJMlsmxJgo2A7Q14QatVZlxpA=
+// @vegastack quick-actions@0.174.0 sha256-yXxd5417bFpHwfpw4c/Pf9Z6yWAfkgJKUmb7WydZgCQ=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { useIsMobile } from "@/components/ui/use-mobile";
 import type { DragReorderMove } from "@/components/ui/use-drag-reorder";
 
@@ -40,7 +40,7 @@ Closing without Done drops the draft.
 --- */
 
 const CARD =
-  "relative flex h-23 shrink-0 snap-start flex-col rounded-tile text-foreground no-underline transition-colors state-layer hover:no-underline focus-visible:no-underline data-disabled:opacity-50 aria-disabled:opacity-50";
+  "relative flex min-h-23 shrink-0 snap-start flex-col rounded-tile text-foreground no-underline transition-colors state-layer hover:no-underline focus-visible:no-underline data-disabled:opacity-50 aria-disabled:opacity-50";
 
 /** Props accepted by `QuickActionCard`. */
 export interface QuickActionCardProps {
@@ -79,7 +79,7 @@ export interface QuickActionCardProps {
 }
 
 /**
- * `QuickActionCard` — one quick action: a 104×92 muted tile with its icon top-left and its label
+ * `QuickActionCard` — one quick action: a 104px muted tile, 92px tall or as tall as its row, with its icon top-left and its label
  * (and an optional second line) at the bottom. A button with `onSelect`, a link with `href`.
  *
  * @example
@@ -108,7 +108,9 @@ export function QuickActionCard({
       <span className="mt-auto flex min-w-0 flex-col text-start">
         <span
           data-slot="quick-action-card-label"
-          className="truncate text-sm font-medium"
+          // Two lines before it truncates: a row's tiles stretch to the tallest, so "Log site visit"
+          // reads whole and every tile in the row keeps one height.
+          className="line-clamp-2 text-sm font-medium wrap-break-word"
         >
           {label}
         </span>
@@ -128,7 +130,7 @@ export function QuickActionCard({
     title: sublabel ? `${label} · ${sublabel}` : label,
     tabIndex,
     onFocus,
-    className: cn(CARD, "w-26 bg-muted p-3", className),
+    className: cn(CARD, "w-26 gap-2 bg-state-tile p-3", className),
   };
   if (href && !disabled)
     return (
@@ -223,7 +225,7 @@ export function QuickActionRow({
 }: QuickActionRowProps) {
   const labels = { ...ROW_LABELS, ...labelsProp };
   const shown = loading ? [] : actions;
-  const nav = useListNav({ count: shown.length + 1 });
+  const nav = useRovingFocus({ orientation: "both", count: shown.length + 1 });
   return (
     <div
       role="group"

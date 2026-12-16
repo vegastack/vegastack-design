@@ -1,4 +1,4 @@
-// @vegastack board@0.160.0 sha256-GZdrBlOWoDqhCumqPnCfBQec28bNJoh30eEbxa9bZsc=
+// @vegastack board@0.174.0 sha256-TfyjPBjJmwSzgZ1v+0QLHyapri+O5Fw4Q0eMB41+sHs=
 
 "use client";
 
@@ -565,7 +565,25 @@ const CARD_MENU_CLASS =
 
 /** The card chrome, shared by a resting card and the lifted one. */
 const cardClasses =
-  "group/board-card relative flex min-w-0 flex-col rounded-block border border-border bg-card p-3 shadow-xs text-start text-sm text-card-foreground transition-colors select-none [-webkit-touch-callout:none]";
+  "group/board-card relative flex min-w-0 flex-col rounded-block bg-card p-3 shadow-xs text-start text-sm text-card-foreground transition-colors select-none [-webkit-touch-callout:none]";
+
+/**
+ * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
+ * `--motion-ease-*`), so a scripted slide moves on the same cadence as the CSS ones and reads
+ * 0ms wherever base.css zeroes the durations.
+ */
+function motionToken(
+  node: HTMLElement,
+  duration: string,
+  easing: string,
+): KeyframeAnimationOptions {
+  const style = getComputedStyle(node);
+  const ms = parseFloat(style.getPropertyValue(duration)) || 0;
+  return {
+    duration: ms,
+    easing: style.getPropertyValue(easing).trim() || "ease",
+  };
+}
 
 /**
  * `Board` — kanban lanes: full-height lanes whose cards scroll inside them, sticky lane headers
@@ -1125,6 +1143,7 @@ export function Board<T>({
     isEmptyLane(column);
   const laneColumns = columns.filter((column) => !isAutoHidden(column));
   const autoHiddenColumns = columns.filter(isAutoHidden);
+  const hiddenCount = (hiddenColumns?.length ?? 0) + autoHiddenColumns.length;
   const visibleColumns = laneColumns.filter((column) => !isCollapsed(column));
   const firstCardId = visibleColumns.flatMap(
     (column) => display[column.id] ?? [],
@@ -1175,7 +1194,7 @@ export function Board<T>({
             { transform: `translateY(${before.top - top}px)` },
             { transform: "translateY(0)" },
           ],
-          { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+          motionToken(node, "--duration-state", "--motion-ease-standard"),
         );
     }
     lastTops.current = next;
@@ -1418,17 +1437,11 @@ export function Board<T>({
         : `max(20rem, calc(${fillHeight}px - ${fillOffset}))`
       : resolvedHeight;
 
-  const [fades, setFades] = React.useState({ start: false, end: false });
   const [activeLane, setActiveLane] = React.useState(0);
   const onScrollerScroll = React.useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     const scrolled = Math.abs(scroller.scrollLeft);
-    const max = scroller.scrollWidth - scroller.clientWidth;
-    const next = { start: scrolled > 1, end: scrolled < max - 1 };
-    setFades((prev) =>
-      prev.start === next.start && prev.end === next.end ? prev : next,
-    );
     if (scroller.clientWidth > 0)
       setActiveLane(Math.round(scrolled / (scroller.clientWidth + 12)));
   }, []);
@@ -1500,6 +1513,7 @@ export function Board<T>({
         data-drag-pending={pendingIds.has(id) ? "" : undefined}
         data-move-locked={movable ? undefined : ""}
         data-peek-active={activeItemId === id ? "" : undefined}
+        data-surface=""
         // The card's first band leaves room for the ⋯ menu (`BoardCard` reads it).
         data-board-card-menu={hasMenu ? "" : undefined}
         {...(canDrag ? pointerDrag.getSourceProps(id) : {})}
@@ -1667,6 +1681,15 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-expand-icon"
                 />
+                {column.icon != null ? (
+                  <span
+                    aria-hidden="true"
+                    data-slot="board-column-icon"
+                    className="flex shrink-0 items-center [&>svg]:size-4"
+                  >
+                    {column.icon}
+                  </span>
+                ) : null}
                 {countPending ? null : (
                   <span
                     aria-hidden="true"
@@ -1793,8 +1816,9 @@ export function Board<T>({
         data-no-value={column.noValue ? "" : undefined}
         data-compact={compact ? "" : undefined}
         className={cn(
-          // A subtle top-down fade marks the lane; drop-over swaps it for a solid accent wash.
-          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-muted/50 to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
+          // A top-down fade marks the lane (a translucent tile step, which reads on a light page where
+          // `muted`/50 did not); drop-over swaps it for a solid accent wash.
+          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
           "max-md:basis-full max-md:snap-start max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",
@@ -1891,7 +1915,9 @@ export function Board<T>({
             // few px of card overflow made the lane pan sideways and swallowed horizontal wheel and
             // touch pans. Hidden is not user-scrollable, so those pans chain to the board
             // scroller; overscroll containment is vertical only for the same reason.
-            "relative flex min-h-0 min-w-0 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
+            // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
+            // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >
@@ -1982,8 +2008,9 @@ export function Board<T>({
             >
               {[0, 1, 2].map((key) => (
                 <div
+                  data-surface=""
                   key={key}
-                  className="flex flex-col gap-2 rounded-block border border-border bg-card p-3"
+                  className="flex flex-col gap-2 rounded-block bg-card p-3"
                 >
                   {/* The card's bands at their heights: the eyebrow over the status and
                       title, a chip, then the footnote with the assignee at its end. */}
@@ -2042,7 +2069,7 @@ export function Board<T>({
       {isMobile && !boardLoading && laneColumns.length > 1 ? (
         <div
           data-slot="board-lane-tabs"
-          className="relative flex shrink-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain scroll-fade-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {laneColumns.map((column, index) => (
             <Button
@@ -2054,6 +2081,16 @@ export function Board<T>({
               onClick={() => showLane(index)}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
+              {/* The lane's icon rides on its tab (a deal stage's dot, R17), so the strip that
+                  replaces the header keeps what the header showed. */}
+              {column.icon != null ? (
+                <span
+                  data-slot="board-lane-tab-icon"
+                  className="flex shrink-0 items-center [&>svg]:size-4"
+                >
+                  {column.icon}
+                </span>
+              ) : null}
               {laneLabel(column)}
               <span
                 aria-hidden="true"
@@ -2064,6 +2101,40 @@ export function Board<T>({
               <span className="sr-only">, {countLabel(laneCount(column))}</span>
             </Button>
           ))}
+          {/* The hidden lanes sit after the last lane; on a phone the strip names them too, so
+              they're one tap away rather than a swipe nobody knows to make. */}
+          {hiddenCount > 0 ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="board-lane-tab-hidden"
+              aria-current={
+                activeLane >= laneColumns.length ? "true" : undefined
+              }
+              data-active={activeLane >= laneColumns.length ? "" : undefined}
+              onClick={() =>
+                scrollerRef.current
+                  ?.querySelector<HTMLElement>(
+                    "[data-slot=board-hidden-columns]",
+                  )
+                  ?.scrollIntoView({
+                    behavior: reducedMotion ? "auto" : "smooth",
+                    block: "nearest",
+                    inline: "start",
+                  })
+              }
+              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
+            >
+              {hiddenColumnsLabel}
+              <span
+                aria-hidden="true"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {hiddenCount}
+              </span>
+              <span className="sr-only">, {hiddenCount}</span>
+            </Button>
+          ) : null}
         </div>
       ) : null}
       <div className="relative flex min-h-0 min-w-0 flex-1">
@@ -2077,7 +2148,9 @@ export function Board<T>({
             // touch-pan-x + touch-pan-y: a horizontal swipe that starts on a lane or card pans
             // the board; vertical stays with the lane body.
             "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "max-md:snap-x max-md:snap-mandatory",
+            // Side-by-side lanes fade at an edge only while lanes run past it (the shared scroll
+            // fade, a mask, so it matches any surface); a phone shows one whole lane, its strip is the cue.
+            "max-md:snap-x max-md:snap-mandatory md:scroll-fade-x",
             fill ? "h-full items-stretch" : "items-start",
           )}
         >
@@ -2088,7 +2161,7 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-skeleton-lane"
                   className={cn(
-                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-muted/50 to-transparent px-3 pt-3 pb-2",
+                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent px-3 pt-3 pb-2",
                     "max-md:basis-full max-md:snap-start",
                     fill ? "h-full" : "h-48 self-start",
                   )}
@@ -2098,6 +2171,16 @@ export function Board<T>({
                     <Skeleton
                       className={cn("h-3.5", index % 2 ? "w-16" : "w-24")}
                     />
+                  </div>
+                  {/* Card placeholders under the header, so a loading lane reads as a lane of
+                      cards, not an empty one (C21); lanes differ in length like real ones. */}
+                  <div className="mt-3 flex flex-col gap-2">
+                    {Array.from({ length: index % 2 ? 1 : 2 }, (_, card) => (
+                      <Skeleton
+                        key={card}
+                        className="h-16 w-full rounded-card"
+                      />
+                    ))}
                   </div>
                 </div>
               ))
@@ -2188,20 +2271,6 @@ export function Board<T>({
             </div>
           ) : null}
         </div>
-        {/* The overflow cue: a fade over the clipped lanes and, at the very edge, a soft scroll
-            shadow, so a board wider than its box reads as one that scrolls. */}
-        <div
-          aria-hidden="true"
-          data-slot="board-fade-start"
-          data-visible={fades.start ? "" : undefined}
-          className="pointer-events-none absolute inset-y-0 start-0 w-8 bg-linear-to-r from-background to-transparent opacity-0 transition-opacity after:absolute after:inset-y-0 after:start-0 after:w-2 after:bg-linear-to-r after:from-foreground/5 after:to-transparent after:content-[''] data-visible:opacity-100 rtl:bg-linear-to-l rtl:after:bg-linear-to-l"
-        />
-        <div
-          aria-hidden="true"
-          data-slot="board-fade-end"
-          data-visible={fades.end ? "" : undefined}
-          className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-linear-to-l from-background to-transparent opacity-0 transition-opacity after:absolute after:inset-y-0 after:end-0 after:w-2 after:bg-linear-to-l after:from-foreground/5 after:to-transparent after:content-[''] data-visible:opacity-100 rtl:bg-linear-to-r rtl:after:bg-linear-to-r"
-        />
       </div>
       <Announcer />
       {/* The lifted card: fixed to the viewport from inside the board (no portal), so it keeps
@@ -2224,13 +2293,14 @@ export function Board<T>({
           }
           className={cn(
             "pointer-events-none fixed start-0 top-0 z-50 w-(--drag-w) translate-x-(--drag-x) translate-y-(--drag-y) cursor-grabbing",
-            "data-settling:transition-[translate] data-settling:duration-200 data-settling:ease-out",
+            "data-settling:transition-[translate] data-settling:duration-state data-settling:ease-spring",
           )}
         >
           <div
+            data-surface=""
             className={cn(
               cardClasses,
-              "shadow-lg transition-transform duration-200 ease-out",
+              "shadow-lg transition-transform duration-instant ease-standard",
               settling ? "rotate-0" : "motion-safe:rotate-2",
             )}
           >

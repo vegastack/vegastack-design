@@ -41,6 +41,12 @@ import {
 
 <ComponentPreview name="dialog" file="components/preview/dialog.tsx" />
 
+Most dialogs are a [Responsive Dialog](/docs/components/responsive-dialog), which is this dialog
+from 640px up and a bottom sheet on a phone. A create or edit form is its `FormDialog`: `lg` wide,
+two columns from 640px, optional groups folded behind "+ Add …", one row per repeating value and
+a sticky footer with the primary on the right
+([Form dialog](/docs/components/responsive-dialog#form-dialog)).
+
 ## Anatomy
 
 <Anatomy name="dialog" />
@@ -80,8 +86,10 @@ that control — here a footer button — while keeping the close behaviour.
 ### No Close Button
 
 `showCloseButton={false}` on `DialogContent` removes the corner close control. `DialogFooter` has
-its own `showCloseButton`, off by default, which appends a secondary **Close** button to the footer —
-so a dialog without the corner control still offers a visible way out.
+its own `showCloseButton`, off by default, which puts a secondary **Close** button first in the
+footer — so a dialog without the corner control still offers a visible way out. Every footer reads
+Cancel (or Close) first and the action last; stacked on a phone,
+Cancel sits above and the action last, at the bottom.
 
 <ComponentPreview
   name="dialogNoCloseButton"
@@ -258,6 +266,9 @@ Upstream's file plus `packages/ui/upstream/patches/dialog.patch`. Every hunk:
 - **OVL-18** — `DialogFooter` drops upstream's `-mx-4 -mb-4 rounded-b-xl border-t bg-muted/50 p-4`
   band: it is as plain as the header, right-aligned from `sm` and stacked below it. Its opt-in close
   is `variant="secondary"`. MK, 2026-09-25.
+- **OVL-31** — `DialogFooter`'s close renders before its children, and stacked below `sm` the
+  footer keeps source order (upstream reverses it), so Cancel sits above and the action last.
+  Regent operator, 16-12-2026.
 - **API-21** — `DialogBody` scrolls between the header and the footer; a popup holding one
   becomes a flex column capped at `max-h-[calc(100%-2rem)]`, and a dialog without one is
   untouched. `closeLabel` renames the corner close control and the footer's opt-in close.

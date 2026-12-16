@@ -1,9 +1,10 @@
-// @vegastack file-card@0.160.0 sha256-+w9HiqWHCFqVzCUqJDyt4ja8ClJrNs62iywSOFTiTKY=
+// @vegastack file-card@0.174.0 sha256-TQN5VhDJaYcdZBJtWMoUxm/Xry/xu1DlgRZiQ5T156s=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { MoreHorizontal, RefreshCwIcon, XIcon } from "lucide-react";
 
+import type { Agent } from "@/components/ui/person-hover-card";
 import {
   Attachment,
   AttachmentAction,
@@ -34,6 +35,9 @@ import {
 } from "@/components/ui/tooltip";
 import { FileTypeIcon } from "@/lib/file-kind";
 
+/** An error says what to do next, so its line wraps instead of ending in an ellipsis. */
+const ERROR_WRAPS = "group-data-[state=error]/attachment:whitespace-normal";
+
 /** A file's small preview image: structurally the same as a `FileViewerItem`'s `thumb`. */
 export type FileCardThumb = {
   /** The thumbnail URL. */
@@ -43,6 +47,16 @@ export type FileCardThumb = {
   /** A tiny blurred preview (data URL), shown until the thumbnail has loaded. */
   blur?: string | null;
 };
+
+/**
+ * "Made by"'s name loads its hover-card wrapper after the card renders: the plain name shows until
+ * then, so a file card carries nothing for it up front.
+ */
+const LazyAgentName = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/agent-name-lazy").then((m) => ({
+    default: m.LazyAgentName,
+  })),
+);
 
 /** Props of {@link FileCard}. */
 export interface FileCardProps {
@@ -132,7 +146,7 @@ export interface FileCardProps {
   /**
    * `card` — a bordered tile for a grid or list of files; `row` — a side panel's file row: 44px,
    * borderless, a 20px type icon or thumbnail, the name, one muted meta line (`descriptions`
-   * joined with " · "), an optional `source` icon just before the name, and its actions only on
+   * joined with " · "), an optional `source` icon just after the name, and its actions only on
    * hover or focus (always on touch), taking no room until then. A row renders its own `<li>`: put rows in a `RecordPanelList`, so they share the
    * other rows' left edge.
    * @default "card"
@@ -140,10 +154,16 @@ export interface FileCardProps {
   variant?: "card" | "row";
   /**
    * `row`: where the file came from — a comment, the Library — as a 14px icon on the name's line,
-   * just before the name, named by its tooltip.
+   * just after the name, named by its tooltip.
    * @default undefined
    */
   source?: FileCardSource | null;
+  /**
+   * The agent that made the file: "Made by <name>" after the description lines. The name opens the
+   * agent's card (loaded on first hover or focus) unless the whole card is a link.
+   * @default undefined
+   */
+  madeBy?: Agent | null;
 }
 
 /** Where a `FileCard` row's file came from: an icon, named by its tooltip ("From a comment"). */
@@ -167,8 +187,8 @@ export interface FileCardLabels {
 }
 
 /**
- * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines and a ⋯
- * menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
+ * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines ("Made by
+ * <agent>" last when an agent made it) and a ⋯ menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
  * the whole card is a link (a download, or a page elsewhere). Put cards in an `AttachmentGroup`
  * (`layout="cards"` for a responsive grid) with `role="list"`; each card is a `listitem`.
  *
@@ -215,11 +235,26 @@ export function FileCard({
   labels,
   variant = "card",
   source,
+  madeBy,
 }: FileCardProps) {
   const src = thumb?.src ?? preview;
   const link = href !== undefined && file === undefined;
   const row = variant === "row";
-  const lines = descriptions?.filter((line) => line != null) ?? [];
+  // A clickable card is the action, so its name opens no card of its own; otherwise the name is
+  // text up front and its card's module loads on the first hover or focus.
+  const made = madeBy ? (
+    <span data-slot="file-card-made-by">
+      Made by{" "}
+      {file !== undefined || link ? (
+        madeBy.name
+      ) : (
+        <React.Suspense fallback={madeBy.name}>
+          <LazyAgentName agent={madeBy} />
+        </React.Suspense>
+      )}
+    </span>
+  ) : null;
+  const lines = [...(descriptions ?? []), made].filter((line) => line != null);
   const card = (
     <Attachment
       role={row ? undefined : "listitem"}
@@ -258,6 +293,9 @@ export function FileCard({
               }
               loading="eager"
               alt=""
+              // The media box clips to its own corner role (a 20px row tile is 25%, not a
+              // reading image's 12px, which turned a row's thumb into a circle).
+              rounded="none"
             />
           ) : (
             <FileTypeIcon contentType={contentType} name={name} />
@@ -265,9 +303,11 @@ export function FileCard({
       </AttachmentMedia>
       <AttachmentContent>
         {row && source ? (
-          // The source rides the name's line, a 14px mark just before the name: no column of its
-          // own, and never at the row's centre, where the row's open button must own the pointer.
+          // The source rides the name's line, a 14px mark just after the name, so every row's name
+          // starts at one x: no column of its own, and never at the row's centre, where the row's
+          // open button must own the pointer.
           <span className="flex min-w-0 items-center gap-1">
+            <AttachmentTitle className="font-normal">{name}</AttachmentTitle>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -285,7 +325,6 @@ export function FileCard({
               </TooltipTrigger>
               <TooltipContent>{source.label}</TooltipContent>
             </Tooltip>
-            <AttachmentTitle className="font-normal">{name}</AttachmentTitle>
           </span>
         ) : (
           <AttachmentTitle className={row ? "font-normal" : undefined}>
@@ -294,7 +333,7 @@ export function FileCard({
         )}
         {row ? (
           lines.length > 0 ? (
-            <AttachmentDescription className="mt-0">
+            <AttachmentDescription className={cn("mt-0", ERROR_WRAPS)}>
               {lines.map((line, i) => (
                 <React.Fragment key={i}>
                   {i > 0 ? " · " : null}
@@ -304,12 +343,12 @@ export function FileCard({
             </AttachmentDescription>
           ) : null
         ) : (
-          descriptions?.map((line, i) =>
-            line == null ? null : (
-              // Every line reads in tabular figures (AttachmentDescription's own, API-36).
-              <AttachmentDescription key={i}>{line}</AttachmentDescription>
-            ),
-          )
+          lines.map((line, i) => (
+            // Every line reads in tabular figures (AttachmentDescription's own, API-36).
+            <AttachmentDescription key={i} className={ERROR_WRAPS}>
+              {line}
+            </AttachmentDescription>
+          ))
         )}
       </AttachmentContent>
       {link ? (
@@ -338,12 +377,10 @@ export function FileCard({
             row
               ? cn(
                   // A row's actions show on hover or focus, while their menu is open, and always
-                  // on touch.
+                  // on touch. Opacity only: the ⋯ keeps its box at rest, so every row's trigger
+                  // is the same reachable, measurable 24px target and the name never reflows
+                  // under the pointer as the row is entered.
                   "opacity-0 transition-opacity duration-state group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100",
-                  // And take no room until then, so the name runs to the row's end at rest —
-                  // where the row has a tab stop before them (its open button, its source), whose
-                  // focus brings them in. A row with neither keeps their room: Tab reaches them.
-                  "pointer-fine:group-has-[[data-slot=attachment-trigger],[data-slot=file-card-source]]/attachment:not-group-hover/attachment:not-group-focus-within/attachment:not-has-aria-expanded:hidden",
                 )
               : undefined
           }
@@ -398,7 +435,7 @@ export interface UploadCardProps {
   size?: React.ComponentProps<typeof Attachment>["size"];
   /** Upload progress, 0–100; `null` while preparing (fingerprint, ticket). */
   progress: number | null;
-  /** The failure reason; shows the error state with Retry. `null` for none. */
+  /** The failure reason; shows the error state (with Try again, given `onRetry`). `null` for none. */
   error: string | null;
   /**
    * The bytes are up and the upload is being completed: the bar becomes "Finishing upload" and
@@ -413,8 +450,8 @@ export interface UploadCardProps {
   cancellable?: boolean;
   /** Cancel the upload. */
   onCancel: () => void;
-  /** Retry after an error. */
-  onRetry: () => void;
+  /** Try the upload again after an error. Without it, the error shows no Try again. @default undefined */
+  onRetry?: () => void;
   /**
    * Override the built-in text and names (for another language or wording).
    * @default undefined
@@ -430,7 +467,7 @@ export interface UploadCardLabels {
   uploading?: (name: string) => string;
   /** The progress bar while preparing. Default: "Preparing {name}". */
   preparing?: (name: string) => string;
-  /** The Retry button. Default: "Retry {name}". */
+  /** The Try again button. Default: "Try again: {name}". */
   retry?: (name: string) => string;
   /** The Cancel button. Default: "Cancel {name}". */
   cancel?: (name: string) => string;
@@ -438,7 +475,7 @@ export interface UploadCardLabels {
 
 /**
  * `UploadCard` — a file uploading into a list: its progress (or "preparing"), or its error with
- * Retry, and Cancel. Lays out like a `FileCard`, so a list can swap one for the other.
+ * Try again (given `onRetry`), and Cancel. Lays out like a `FileCard`, so a list can swap one for the other.
  *
  * @example
  * <UploadCard
@@ -472,7 +509,7 @@ export function UploadCard({
     <Attachment state={state} role="listitem" size={size}>
       <AttachmentMedia variant={preview && !error ? "image" : "icon"}>
         {preview && !error ? (
-          <Image src={preview} loading="eager" alt="" />
+          <Image src={preview} loading="eager" alt="" rounded="none" />
         ) : (
           <FileTypeIcon
             contentType={type}
@@ -484,7 +521,9 @@ export function UploadCard({
       <AttachmentContent>
         <AttachmentTitle>{name}</AttachmentTitle>
         {error ? (
-          <AttachmentDescription>{error}</AttachmentDescription>
+          <AttachmentDescription className={ERROR_WRAPS}>
+            {error}
+          </AttachmentDescription>
         ) : finishing ? (
           <AttachmentDescription>
             {labels?.finishing ?? "Finishing upload"}
@@ -500,11 +539,11 @@ export function UploadCard({
           />
         )}
       </AttachmentContent>
-      {/* Retry and Cancel are two 24px targets: a gap keeps each one's centred square its own. */}
+      {/* Try again and Cancel are two 24px targets: a gap keeps each one's centred square its own. */}
       <AttachmentActions className="gap-1">
-        {error ? (
+        {error && onRetry ? (
           <AttachmentAction
-            aria-label={labels?.retry?.(name) ?? `Retry ${name}`}
+            aria-label={labels?.retry?.(name) ?? `Try again: ${name}`}
             onClick={onRetry}
           >
             <RefreshCwIcon />

@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.165.0 sha256-Kn5QCF71ozJz/j1ckpP6KXRUTNeT3mEWkKHOsmbMDYA=
+// @vegastack agent-panel@0.174.0 sha256-DB/eb6nBrz4jlIxmVu3flRJrl/SoVYs2kfgUKeuMFQc=
 
 "use client";
 
@@ -7,7 +7,7 @@ import {
   ArrowUp,
   Bot,
   ChevronRight,
-  CircleAlert,
+  Hand,
   CircleCheck,
   Clock,
   Ellipsis,
@@ -76,7 +76,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  *   ("Delegate to an agent…") and its muted reason when the viewer can't delegate.
  * - `AgentChip` — the same, as a pill in a peek's pill row or a phone's facts row.
  * - `AgentStateBadge` — the state as an icon and a word; `AgentStateRing` — the avatar ring for
- *   lists and boards (amber: needs you); `mostUrgentAgentState` — the one state of several.
+ *   lists and boards (the ink ring: needs you); `mostUrgentAgentState` — the one state of several.
  * An agent's name and its card are `AgentName` and `AgentCard` (`person-hover-card`).
  *
  * Presentational: the host owns the delegation and passes its state, data and callbacks. Which
@@ -158,12 +158,12 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 
 /**
  * Each state's ink: queued muted, working the text colour (the bolt carries the motion), needs
- * you the amber glyph, done the check ink (COL-25: never green).
+ * you the ✋ in the body ink, done the check ink (COL-25: never green).
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
   working: "text-foreground",
-  "needs-you": "text-warning-text",
+  "needs-you": "text-foreground",
   done: "text-check",
 };
 
@@ -172,7 +172,7 @@ type NeedKind =
   "question" | "approval" | "failed" | "blocked" | "paused" | "stopped";
 
 /**
- * The state's glyph, always beside its word: a clock (queued), the bolt loader (working), "!"
+ * The state's glyph, always beside its word: a clock (queued), the bolt loader (working), ✋
  * (needs you) or ✓ (done).
  */
 function AgentStateIcon({
@@ -197,9 +197,7 @@ function AgentStateIcon({
         />
       );
     case "needs-you":
-      return (
-        <CircleAlert aria-hidden data-slot="agent-state-icon" className={cls} />
-      );
+      return <Hand aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "done":
       return (
         <CircleCheck aria-hidden data-slot="agent-state-icon" className={cls} />
@@ -252,7 +250,7 @@ export interface AgentStateBadgeProps extends Omit<
 
 /**
  * `AgentStateBadge` — an agent's state as its icon and word in the state's ink: ◷ Queued,
- * the bolt loader and Working, ! Needs you (amber glyph), ✓ Done (the check ink). In a narrow row
+ * the bolt loader and Working, ✋ Needs you (the body ink), ✓ Done (the check ink). In a narrow row
  * the word gives way before the name beside it: it truncates, then drops out, leaving the icon
  * whole. `iconOnly` shows only the icon, with the word in a tooltip.
  *
@@ -290,7 +288,13 @@ export function AgentStateBadge({
       {iconOnly ? (
         <span className="sr-only">{word}</span>
       ) : (
-        <span className="max-w-max min-w-[4ch] grow basis-[4ch] truncate">
+        <span
+          className={cn(
+            "max-w-max min-w-[4ch] grow basis-[4ch] truncate",
+            // Needs you carries its emphasis in weight, not colour (COL-25).
+            state === "needs-you" && "font-medium",
+          )}
+        >
           {word}
         </span>
       )}
@@ -307,7 +311,7 @@ export function AgentStateBadge({
 
 /** Props for `AgentStateRing`. */
 export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span"> {
-  /** The state: an amber ring while it needs you, none otherwise. */
+  /** The state: an ink ring while it needs you, none otherwise. */
   state: AgentState;
   /**
    * Say the state to screen readers after the avatar ("Needs you"). Turn it off when the state's
@@ -318,7 +322,7 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
   /** Replace any state word (`AgentStateLabels`). @default undefined */
   stateLabels?: Partial<AgentStateLabels>;
   /**
-   * Badge the "!" of Needs you on the avatar's corner, so the state
+   * Badge the ✋ of Needs you on the avatar's corner, so the state
    * isn't told by colour alone where its word can't sit beside it — a grid's narrow name cell.
    * Leave it off where an `AgentStateBadge` stands next to the avatar.
    * @default false
@@ -329,7 +333,7 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
 /**
  * `AgentStateRing` — wraps an avatar in a list, a board card or a grid row header with its
  * agent's state. An agent's face shows the state itself (`faceStateOfAgentState`: its cue,
- * or its badge at the row steps), so no ring is drawn round a face; anyone else gets an amber
+ * or its badge at the row steps), so no ring is drawn round a face; anyone else gets an ink
  * ring while it needs you, and none in the other states. The colour is never
  * the only cue: the state is said to screen readers, and the host shows its word where there is
  * room, or badges the state's icon (`glyph`) on an avatar that isn't a face.
@@ -359,9 +363,9 @@ export function AgentStateRing({
       className={cn(
         "inline-flex shrink-0 rounded-full",
         badged && "relative",
-        needsYou && "ring-2 ring-warning",
+        needsYou && "outline-2 outline-foreground",
         // An agent's face shows its own state, so it takes no ring and no corner glyph.
-        "has-data-[kind=agent]:ring-0 has-data-[kind=agent]:[&>[data-slot=agent-state-ring-glyph]]:hidden",
+        "has-data-[kind=agent]:outline-0 has-data-[kind=agent]:[&>[data-slot=agent-state-ring-glyph]]:hidden",
         className,
       )}
       {...props}
@@ -1248,7 +1252,7 @@ function StateBlock({ p }: { p: ResolvedProps }) {
       className={cn(
         "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1 text-sm",
         // A question or an approval sits on the chat card surface (COL-25): it is what the card
-        // is for now. The ⚠ glyph carries the amber; the surface never does.
+        // is for now. The ✋ glyph and the words carry it; the surface never does.
         (question || kind === "approval") &&
           "rounded-card border border-chat-hairline bg-chat-card p-2",
       )}
@@ -1331,7 +1335,9 @@ function PanelIdentity({
 }) {
   const Name = heading ? "h2" : "span";
   const { agent, labels } = p;
-  const facts = [agent.for ? labels.forOwner(agent.for) : null, agent.provider]
+  // A provider that is the agent's own name ("Claude Code" by Claude Code) would repeat the title.
+  const provider = agent.provider !== agent.name ? agent.provider : null;
+  const facts = [agent.for ? labels.forOwner(agent.for) : null, provider]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -1721,6 +1727,8 @@ function RunTime({
       date={at}
       variant={sameDay ? "time" : "date"}
       focusable={false}
+      // Its 24px tooltip box overhangs the 16px line instead of opening it (and being clipped).
+      className="-my-1"
       options={nowMs !== undefined ? { now: nowMs } : undefined}
     />
   );
@@ -1743,7 +1751,7 @@ function RunFacts({
   children: React.ReactNode;
 }) {
   return (
-    <span className="flex h-5 min-w-0 grow basis-0 flex-wrap items-baseline gap-x-1 overflow-hidden text-muted-foreground">
+    <span className="flex h-4 min-w-0 grow basis-0 flex-wrap items-baseline gap-x-1 overflow-hidden text-muted-foreground">
       {/* The lead, the count and what changed hold the first line: what changed is cut short
           (never the count); the time, with its dot, drops out whole before it is. */}
       <span className="flex max-w-full min-w-0 items-baseline gap-x-1">
@@ -1800,9 +1808,9 @@ function RunRow({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   return (
     <li
       data-slot="agent-panel-run"
-      className="flex min-w-0 items-center justify-between gap-x-2 text-sm"
+      className="flex min-w-0 items-center justify-between gap-x-2 text-xs"
     >
-      {/* One line, the buttons always whole: the count never truncates; the time, with its dot,
+      {/* One line in the 12px of its View and Undo, the buttons always whole: the count never truncates; the time, with its dot,
           drops out whole (it wraps onto the clipped second line) before anything is cut. */}
       <RunFacts count={labels.run(run.changeCount)} summary={run.summary}>
         <RunTime at={run.at} nowMs={p.nowMs} />
@@ -1852,7 +1860,7 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   return (
     <div
       data-slot="agent-panel-runs-line"
-      className="flex min-w-0 items-center justify-between gap-x-2 text-sm"
+      className="flex min-w-0 items-center justify-between gap-x-2 text-xs"
     >
       <RunFacts
         lead={labels.history}
@@ -1864,7 +1872,7 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
           now={p.nowMs}
           focusable={false}
           aria-live="off"
-          className="tabular-nums"
+          className="-my-1 tabular-nums"
         />
       </RunFacts>
       <span className="-me-2 flex shrink-0 items-center">
@@ -1968,26 +1976,31 @@ function SectionSummary({ p }: { p: ResolvedProps }) {
     state === "working" || needKind(p) === "question"
       ? (stateSentence(p)?.text ?? null)
       : null;
+  // A row on the label's baseline: the state word and its facts ("· 4 min") stay whole, and only
+  // the detail is cut short at a phone's width (C16). The state's text is the row's baseline, so
+  // its glyph centres on it and the word sits on the "Agent" beside it (C31).
   return (
     <span
       data-slot="agent-panel-summary"
-      className="min-w-0 flex-1 truncate text-start font-normal text-muted-foreground"
+      className="flex min-w-0 flex-1 items-baseline text-start font-normal whitespace-nowrap text-muted-foreground"
     >
       <span
         className={cn(
-          "inline-flex items-center gap-1 align-[-0.125em] font-medium",
+          "inline-flex shrink-0 items-center gap-1 font-medium",
           STATE_TEXT[state],
         )}
       >
         <AgentStateIcon state={state} />
-        {stateTitle(p)}
+        <span className="self-baseline">{stateTitle(p)}</span>
       </span>
-      <StateFacts p={p} />
+      <span className="shrink-0 whitespace-pre">
+        <StateFacts p={p} />
+      </span>
       {detail ? (
-        <>
+        <span className="min-w-0 truncate whitespace-pre">
           <Dot />
           {detail}
-        </>
+        </span>
       ) : null}
     </span>
   );
@@ -2164,11 +2177,12 @@ export function AgentPanel({
         render={
           <div
             data-slot="agent-panel"
+            data-surface=""
             data-variant="section"
             data-state={state}
             data-attention={attention ? "" : undefined}
             className={cn(
-              "flex min-w-0 flex-col rounded-card border border-border",
+              "flex min-w-0 flex-col rounded-card bg-card",
               className,
             )}
             {...props}

@@ -16,6 +16,7 @@ export const ACCENT_KEYS = [
   "primary-foreground",
   "primary-hover",
   "primary-pressed",
+  "primary-focus",
   "primary-text",
   "link",
   "link-hover",
@@ -25,7 +26,7 @@ export const ACCENT_KEYS = [
   "nav-selected-icon",
 ];
 /** What an accent authors per mode; the rest is derived below. */
-export const AUTHORED_KEYS = ACCENT_KEYS.slice(0, 5);
+export const AUTHORED_KEYS = ACCENT_KEYS.slice(0, 6);
 /** The nav tint: the fill at this alpha. */
 const NAV_ALPHA = { light: 0.1, dark: 0.2 };
 

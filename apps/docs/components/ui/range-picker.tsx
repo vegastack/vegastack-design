@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.160.0 sha256-b8XqmmImXPl5BEEAPH7e9zbUwHPcQwkVuyU5GwLC84I=
+// @vegastack range-picker@0.174.0 sha256-vN7oVm0T0ViO3oodKZ8WDbqDpDJvZpBaPZXdNFfZ3xc=
 
 "use client";
 
@@ -94,7 +94,7 @@ export function compareLabel(
 
 /** A filter-row pill (28px, 12px medium text), as `ListFacet` draws its chips. */
 const CHIP =
-  "h-7 gap-1 rounded-chip border-border px-2.5 text-xs font-medium state-layer aria-expanded:bg-state-selected";
+  "h-7 gap-1 rounded-capsule border-border px-2.5 text-xs font-medium state-layer aria-expanded:bg-state-selected";
 
 /**
  * The analytics range: presets, Custom range, comparison and the time zone.

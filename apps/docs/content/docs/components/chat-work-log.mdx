@@ -38,8 +38,14 @@ it is still Thinking or paused), the current step in words and a
 timer in tabular figures with its width reserved. After 45 seconds with no event it adds what the
 turn waits on, with Stop and Keep waiting. `WorkSummary` replaces it in place, the same 28px. Rows
 in `WorkLog` read as a muted verb, the subject in the body ink and muted meta and duration; thinking
-shows as 13px muted notes clamped to two lines. No row has an icon or a spinner; "Running" is a
-word. `MessageParts` composes all of this; reach for these parts directly in a Subagent's steps.
+shows as 13px muted notes clamped to two lines. The live words are set in Geist Pixel, the
+machine's voice. `MessageParts` composes all of this; reach for these parts directly in a
+Subagent's steps.
+
+The log is **unindented**: rows start on the message's own text column, with no rail and no inset.
+Each step's 16px glyph — the connected app's logo (`toolIcon`), else its state (◐ running, ✓ done,
+✋ needs you) — hangs in the 24px gutter before the column, so keep that gutter free in the host. A
+step that settles while on screen plays `motion-check` once; history is still.
 
 <ComponentPreview
   name="chatWorkLog"
@@ -51,6 +57,28 @@ word. `MessageParts` composes all of this; reach for these parts directly in a S
 <Anatomy name="chat-work-log" />
 
 ## Examples
+
+### Result per step
+
+`renderResult` puts what a step produced under its row, on the same column: `MessageMedia` for
+images, video and frames, a `RecordCard` for a record it made, a few source chips. Return `null`
+for none.
+
+<ComponentPreview
+  name="chatWorkLogResult"
+  file="components/preview/chat-work-log.tsx"
+/>
+
+### One quick step
+
+Pass `parts` (and `workedMs`) to `WorkSummary`: when the turn's only work was one step that
+settled in under 3 seconds (`isTrivialWork`), that step's own row — and its result — stands in for
+the summary line. "Worked for 1s · 1 step" never stands over a single search.
+
+<ComponentPreview
+  name="chatWorkLogSingleStep"
+  file="components/preview/chat-work-log.tsx"
+/>
 
 ### Settled
 
@@ -127,5 +155,10 @@ The amber ⚠ glyph only, plain words, one action; a muted ◌ for a turn waitin
 
 <DoDont
   do="Say states in words: Running, Waiting on you, Couldn't call Slack search."
-  dont="Put a spinner, a coloured icon or a red ✕ on a row."
+  dont="Put a spinner, a coloured fill or a red ✕ on a row."
+/>
+
+<DoDont
+  do="Let the rows sit on the message's text column, the glyphs in the gutter."
+  dont="Indent the steps behind a rail or a left padding: it reads as nesting."
 />

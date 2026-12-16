@@ -9,6 +9,7 @@ import {
   ListChecks,
   MoreHorizontal,
   Plus,
+  Settings2,
   Star,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -94,5 +95,68 @@ export function navTreeTouch(): ReactNode {
     <Wrapper className="items-start">
       <HomeColumn size="touch" />
     </Wrapper>
+  );
+}
+
+/**
+ * Settings' canonical labels at the column's default width (each fits on its one line), and at
+ * the narrowest a person can drag it (the longest wraps to a second line, never cut).
+ */
+export function navTreeSettings(): ReactNode {
+  return (
+    <Wrapper className="items-start">
+      <SettingsColumn width="w-(--shell-column-width)" name="Settings" />
+      <SettingsColumn
+        width="w-(--shell-column-width-min)"
+        name="Settings, narrowest"
+      />
+    </Wrapper>
+  );
+}
+
+function SettingsColumn({ width, name }: { width: string; name: string }) {
+  const account = [
+    "Profile",
+    "Notifications",
+    "My connections",
+    "Agent permissions",
+    "Your activity",
+  ];
+  const workspace = [
+    "General",
+    "Calendar and availability",
+    "Members",
+    "Workspace memory",
+  ];
+  return (
+    <nav
+      aria-label={name}
+      className={`${width} rounded-card border border-border bg-sidebar px-2 py-2 text-sidebar-foreground`}
+    >
+      <NavTree>
+        <NavTreeSection label="Account">
+          {account.map((label) => (
+            <NavTreeItem
+              key={label}
+              label={label}
+              icon={<Settings2 />}
+              href={`#${label}`}
+            />
+          ))}
+        </NavTreeSection>
+        <NavTreeSection label="Workspace">
+          {workspace.map((label) => (
+            <NavTreeItem
+              key={label}
+              label={label}
+              icon={<Settings2 />}
+              href={`#${label}`}
+              active={label === "Calendar and availability"}
+              count={label === "Members" ? 12 : undefined}
+            />
+          ))}
+        </NavTreeSection>
+      </NavTree>
+    </nav>
   );
 }

@@ -24,8 +24,9 @@ import { MultiValueField } from "@/components/ui/multi-value-field";
     { value: "mobile", label: "Mobile" },
     { value: "work", label: "Work" },
   ]}
-  renderValue={(item) => (
+  renderValue={(item, end) => (
     <PhoneInput
+      end={end}
       value={item.value}
       onChange={(v) => edit(item.id, v)}
       defaultCountry="IN"
@@ -39,8 +40,17 @@ import { MultiValueField } from "@/components/ui/multi-value-field";
 />;
 ```
 
-The primary value is drawn first with "Primary". Make primary and Remove sit in each row's ⋯ menu;
-"Add phone" adds a row. With no values one empty row is there, ready for typing (`onAdd` is called),
+Each value is **one row**: the input, with the kind (Mobile, Work…) and the primary state inside
+its end, then ⋯ (R11). The kind is a compact select inside the field, like the phone field's
+country; the primary row reads "Mobile · Primary" in the same control, and with no kinds a quiet
+"Primary" sits there instead. Pass the `end` that `renderValue` hands you to the input's `end` prop
+(`PhoneInput`, `EmailInput` and `DomainInput` take it). The kind stays inside the field at every
+width: in a narrow field its trigger tightens, "Primary" becomes a star, and a long value ends in an
+ellipsis instead of a hard cut.
+Primary is a state, not a control: the
+primary is drawn first, a single value is primary implicitly and shows none, and every other row has
+Make primary in its ⋯. Make primary and Remove sit in each row's ⋯ menu; "Add phone" adds a row.
+With no values one empty row is there, ready for typing (`onAdd` is called),
 so there is no separate empty state. The values, their checks and their order are the host's.
 
 <ComponentPreview
@@ -88,6 +98,7 @@ Read only: no menu, no label change and no Add.
 | Arrow keys       | Move through the menu's items |
 
 - Each row's menu is named "More actions", and each label select "Label".
+- Pass `itemLabel` so each row's menu names the value it acts on ("More actions for abc.in").
 
 <StatesTested name="multi-value-field" />
 

@@ -1,4 +1,4 @@
-// @vegastack activity-type-chips@0.161.0 sha256-jK9o6HD0r71jRl6ALmkOqX3wqKmoo31Fi/MFqt7rUP8=
+// @vegastack activity-type-chips@0.174.0 sha256-LkQFxHhwG0MwuVPnQ3iV/plL8hG5CgIC5VVFsB/g7u4=
 
 "use client";
 
@@ -113,7 +113,7 @@ export function ActivityTypeChips({
         className={cn("flex", ROW, className)}
       >
         {Array.from({ length: 6 }, (_, index) => (
-          <Skeleton key={index} className="h-8 w-20 shrink-0 rounded-chip" />
+          <Skeleton key={index} className="h-8 w-20 shrink-0 rounded-capsule" />
         ))}
       </div>
     );
@@ -136,7 +136,7 @@ export function ActivityTypeChips({
           key={type.id}
           value={type.id}
           data-slot="activity-type-chip"
-          className="h-8 rounded-chip bg-muted px-3 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-primary-foreground"
+          className="h-8 rounded-capsule bg-muted px-3 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-primary-foreground"
         >
           <span aria-hidden="true" className="flex">
             {type.icon}

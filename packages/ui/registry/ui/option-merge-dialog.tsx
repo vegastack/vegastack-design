@@ -1,4 +1,4 @@
-// @vegastack option-merge-dialog@0.160.0 sha256-cEXl/haASIPK9sK/365xIYyCcrZ1wrVabjG0ajofJRI=
+// @vegastack option-merge-dialog@0.174.0 sha256-mwlowPLxv2PuK/E7XGwZKhZ/xX38uYKwJZ3HoSmGckQ=
 
 "use client";
 

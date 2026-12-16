@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "add-row",
+  "title": "Add Row",
+  "description": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/lib/add-row.ts",
+      "content": "// @vegastack add-row@0.174.0 sha256-wKCqT84KqnifyNqsTnqEMaLUh0JD92yIL14ebGto1Pk=\n\n/**\n * add-row — the ONE recipe for an add-row action: the quiet \"+ Add {thing}\" that ends a list or a\n * form's repeating group (MultiValueField's \"Add domain\", FormDialogOptional's \"Add address\",\n * OptionListEditor's and MilestoneList's footers, DataGrid's new row, StatusGroupEditor's \"Add\n * status\"). A ghost `Button` at `sm`, in ink (never muted, so every add reads alike), with a\n * leading `Plus` (`aria-hidden`), spread as `<Button {...addRowButtonProps}>`.\n *\n * Under a column of fields or rows it also takes `addRowHangClasses`: it hangs by its own start\n * padding, so its + lines up with the fields' edge, and by its block padding, so a form's one\n * section gap is the visible space around it; it keeps its own width. A trailing add (a\n * group header's action, a table footer) leaves the hang off. Every class is a literal so a\n * consumer's Tailwind scanner sees it.\n */\n\n/** The add-row Button's props: ghost, small, ink. */\nexport const addRowButtonProps = {\n  variant: \"ghost\",\n  size: \"sm\",\n  \"data-add-row\": \"\",\n} as const;\n\n/**\n * Under a column of fields or rows: hang by the start padding, so the + sits on the column edge,\n * and by its block padding (`-my-1.5`: the 28px box keeps its target, the line takes 16px of\n * layout), so the stack's one gap is the space above and below its words — no doubled gap after\n * an \"Add …\" in a form.\n */\nexport const addRowHangClasses = \"-my-1.5 -ms-2.5 self-start\";\n",
+      "type": "registry:lib",
+      "target": "@lib/add-row.ts"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A \"+ Add {thing}\" action that ends a list or a repeating group of fields — spread addRowButtonProps on the Button and, under a column, add addRowHangClasses.",
+    "whenNotToUse": "A page or toolbar primary (\"New {thing}\") — that is a default Button; an empty state's action — that follows Empty.",
+    "version": "0.174.0",
+    "integrity": "sha256-wKCqT84KqnifyNqsTnqEMaLUh0JD92yIL14ebGto1Pk="
+  },
+  "categories": [
+    "data"
+  ],
+  "type": "registry:lib"
+}

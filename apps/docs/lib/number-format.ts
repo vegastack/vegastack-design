@@ -1,4 +1,4 @@
-// @vegastack number-format@0.159.0 sha256-RfUq4lZLpnxxEqpt5AdlHsrESjdvvALDFPPgkadcfEg=
+// @vegastack number-format@0.172.0 sha256-dKJvyH+4aqz2Qo1yyjUh1b7MiYPrHqZ+MQ9MtM12NLE=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -105,5 +105,30 @@ export function formatAmount(
     return formatNumber(amount, { style: resolved, language, currency });
   } catch {
     return `${plain()} ${currency}`;
+  }
+}
+
+/**
+ * An amount in short form for a total beside a heading ("₹38L", "$1.2M"): the workspace's currency
+ * and number style, compact notation. Never for a value someone reads exactly (`formatAmount`).
+ */
+export function formatShortAmount(
+  value: number | string,
+  { currency, style, language }: FormatAmountOptions,
+): string {
+  const amount = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(amount)) return String(value);
+  const resolved = style ?? numberStyleOfLanguage(language);
+  try {
+    const parts = new Intl.NumberFormat(LOCALE_OF[resolved], {
+      notation: "compact",
+      maximumFractionDigits: 1,
+      ...(currency ? { style: "currency", currency } : {}),
+    }).formatToParts(amount);
+    return parts.some((part) => part.type === "compact")
+      ? parts.map((part) => part.value).join("")
+      : formatAmount(amount, { currency, style, language });
+  } catch {
+    return formatAmount(amount, { currency, style, language });
   }
 }
