@@ -18207,6 +18207,7 @@
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
+        "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
@@ -18224,7 +18225,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.177.1",
-        "integrity": "sha256-V/GL6r9JJI0A+LXhCIKBmfVeQpRvSWxRQ7EeRnVrdnA="
+        "integrity": "sha256-s5A3ukU64XBsBLOCc7QeQNxHnz9PTAqhSdUf6pnrn4c="
       }
     },
     {
