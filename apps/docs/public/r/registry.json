@@ -17245,7 +17245,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.176.0",
-        "integrity": "sha256-cxX4XL0XdjBIbG3qpnLJKr+U7oR3rQBfYzFIE3GEOQY="
+        "integrity": "sha256-Ap630Z1lix3MCjUmqiamRVStGP1YvTLGPXaCjtLbvRM="
       }
     },
     {
