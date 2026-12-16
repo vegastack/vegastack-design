@@ -21254,7 +21254,7 @@
         "whenToUse": "A list of who covers for a person: delegates in Settings, on a profile.",
         "whenNotToUse": "Members of a place (MemberList), or handing a record to an agent (DelegatePopover).",
         "version": "0.166.1",
-        "integrity": "sha256-1IHXdr7IAdeQu2SFF7ajas2BBSfvYh+sBXfDDawy47Y="
+        "integrity": "sha256-+8genaep73jbtUpq20DsggcEEUiBJdHJD9DsIrJ6PT4="
       }
     },
     {
