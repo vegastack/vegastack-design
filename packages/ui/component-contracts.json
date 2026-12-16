@@ -76019,9 +76019,14 @@
         "rationale": "No DOM of its own; consumers own layout."
       },
       "npmDependencies": [],
+      "invariants": [
+        "A stage resolves to the same colour by id, by name or by index: won is stage-won, lost muted, a configured hue itself, else the stage hues by place",
+        "The six open stage hues stay pairwise distinct and clear the 3:1 non-text floor in both themes"
+      ],
+      "testFiles": ["packages/ui/registry/lib/stage-color.test.ts"],
       "coverage": {
         "source": "required",
-        "test": "required",
+        "test": "invariants",
         "docs": "shared-guide-only",
         "navigation": "exempt",
         "preview": "exempt",
