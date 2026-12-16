@@ -261,10 +261,7 @@ const SURFACE_TONES = [
 //   floating surfaces draw, null nothing (the pair must separate by tone alone).
 const SURFACE_PAIRS = [
   ["canvas", "surface", "surface-edge"], // a resting card, panel or section on the page
-  // The docked record panel (BRD-14 amended, R1/R2): the surface step plus the `border` hairline on its
-  // inner side only, flush to the top bar. A tone step large enough to stand alone (ΔL 0.03, light
-  // 0.968) fails 27 AA ink gates, and even 0.979 fails 9, so the step carries an edge.
-  ["canvas", "surface", "border"],
+  // The docked record panel is not a pair: it keeps the page's ground (COL-26, 16-12-2026).
   ["surface", "raised", "surface-edge"], // a nested surface (level 2) inside a card
   ["shell-column", "surface", "surface-edge"], // a card in the module column
   ["canvas", "raised", "border"], // a dialog, sheet or drawer over the page (+ scrim, shadow)

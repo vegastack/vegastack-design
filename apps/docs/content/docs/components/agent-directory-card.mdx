@@ -26,7 +26,7 @@ import { AgentDirectoryCard } from "@/components/ui/agent-directory-card";
   job="Checks expense claims against the travel policy and flags what needs a receipt."
   examples={["Check this week's claims", "Which claims lack a receipt?"]}
   onExample={startChat}
-  place="Workspace · Finance team"
+  place="Workspace · Finance group"
   verified={{ by: "Asha", at: "12 Nov", version: 4 }}
   chat={{ href: chatHref }}
   people={<MembersStack people={maintainers} label="Maintainers" />}
@@ -34,7 +34,7 @@ import { AgentDirectoryCard } from "@/components/ui/agent-directory-card";
 />;
 ```
 
-The card reads as one family with the app's other directories (Browse spaces, Settings › Teams):
+The card reads as one family with the app's other directories (Browse spaces, Settings › Groups):
 the agent's avatar as the tile, its name as the card's one link, the place it lives as the muted
 line, its job in up to two lines, then the people and the action. Chat is the card's main action,
 a secondary button; the examples, the verified mark and the ⋯ sit above the link, so nothing

@@ -162,7 +162,7 @@ export function propertyListInline(): ReactNode {
           <RecordChip
             icon={<Building2 />}
             value="Northwind"
-            href="#customer"
+            href="#company"
             linkLabel="Open Northwind"
           />
         </PropertySection>

@@ -1,6 +1,6 @@
 ---
 title: Identity Mark Picker
-description: Choose a space's, project's or team's mark — an icon from our set and a tag hue, with a live preview. Never emoji.
+description: Choose a space's, project's or group's mark — an icon from our set and a tag hue, with a live preview. Never emoji.
 audience: public
 registry: identity-mark-picker
 status: stable
@@ -72,10 +72,10 @@ else the kind's default, on a hue picked from the name, with a `confidence` from
   file="components/preview/identity-mark-picker.tsx"
 />
 
-### Projects and teams
+### Projects and groups
 
 `kind` sets what the mark shows with nothing chosen: layers for a space, a flag for a project,
-people for a team. A project or team gains the same picker when it gains a mark.
+people for a group. A project or group gains the same picker when it gains a mark.
 
 <ComponentPreview
   name="identityMarkPickerProject"
@@ -122,6 +122,6 @@ with a single tab stop, arrows moving and selecting. The preview is decorative; 
 ## Do / Don't
 
 <DoDont
-  do="Use it for every space, project and team mark, with the item's name for the preview."
+  do="Use it for every space, project and group mark, with the item's name for the preview."
   dont="Offer emoji, first letters or a free colour as an identity, or build a second icon grid."
 />

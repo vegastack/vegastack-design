@@ -1,4 +1,4 @@
-// @vegastack identity-mark-picker@0.174.0 sha256-IjKgpPm92aqoxVZQ2KXYES6cK+bW75WrOE5k8CeNSGY=
+// @vegastack identity-mark-picker@0.174.0 sha256-qgMSerXenim1hvHoyjqELwGIP8hhpJtko8mBuk8M9NY=
 
 "use client";
 import * as React from "react";
@@ -53,7 +53,7 @@ export interface IdentityMarkSuggestion {
 export interface IdentityMarkPickerProps {
   /**
    * What the mark identifies: picks the default icon a mark shows with nothing chosen (space:
-   * layers, project: flag, team: people). @default "space"
+   * layers, project: flag, group: people). @default "space"
    */
   kind?: IdentityMarkKind;
   /** The item's name, beside the live preview. @default undefined */
@@ -104,7 +104,7 @@ export interface IdentityMarkPickerProps {
 const PREVIEW_SIZES = ["sm", "2xs"] as const;
 
 /**
- * `IdentityMarkPicker` — choose a space's, project's or team's mark (L33): an icon from the
+ * `IdentityMarkPicker` — choose a space's, project's or group's mark (L33): an icon from the
  * identity catalogue, searched by name and keywords, and a hue from the tag hues, with a live
  * preview of the resulting `IdentityMark` at the sizes it shows at. Never emoji: a stored emoji
  * shows as its mapped icon, and the next pick replaces it.

@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.174.0 sha256-fIn63ZkX1Q50pWF+bqs+wVg6HfjNNIk9sR2Kw6Fm1bk=
+// @vegastack members-stack@0.175.0 sha256-64Em0KTR7d0MeSufAD7h4IBNTJsbH3IBmIPsuMKtgL8=
 
 "use client";
 
@@ -38,7 +38,7 @@ import {
  * - The combinations (M3), derived from the props unless `audience` names one: the whole space or
  *   workspace can open it (`everyone`) → its tile and "Everyone in <name>", whoever the members
  *   are; only the viewer → a lock and "Only you"; you and one other → both faces; 2–3 → all faces;
- *   4+ → three faces and "+N"; a team (`audience="team"`) → its tile and "<name> · <count>";
+ *   4+ → three faces and "+N"; a group (`audience="team"`) → its tile and "<name> · <count>";
  *   nobody → nothing.
  * - Hover names them (up to ten, then "and N more"); a click opens the one members popover, which
  *   lists everyone and ends in the host's `footer` (Manage access, Manage members).
@@ -115,7 +115,7 @@ export interface MembersStackProps {
    * @default derived
    */
   audience?: MembersStackAudience;
-  /** The space, workspace or team for `everyone` and `team`, drawn as its tile. @default undefined */
+  /** The space, workspace or group for `everyone` and `team`, drawn as its tile. @default undefined */
   group?: Person;
   /**
    * The space or workspace whose every member can open it (an Open project, a workspace-wide

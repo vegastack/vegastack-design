@@ -60,8 +60,8 @@ export function searchInputSettled(): ReactNode {
         onValueCommitted={(query) =>
           setSent((previous) => [query, ...previous].slice(0, 3))
         }
-        aria-label="Search customers"
-        placeholder="Search customers…"
+        aria-label="Search companies"
+        placeholder="Search companies…"
       />
       <p className="text-sm text-muted-foreground">
         Requests sent:{" "}

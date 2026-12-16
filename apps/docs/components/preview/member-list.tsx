@@ -37,7 +37,7 @@ const MEMBERS: MemberListMember[] = [
   },
   {
     id: "t1",
-    person: { name: "Product team", kind: "team", hue: "cyan" },
+    person: { name: "Product group", kind: "team", hue: "cyan" },
     description: "2 people",
     role: "full",
   },
@@ -81,8 +81,8 @@ export function memberList(): ReactNode {
                 value={chosen}
                 onValueChange={setChosen}
                 search={search}
-                placeholder="Add people or teams…"
-                aria-label="Add people or teams"
+                placeholder="Add people or groups…"
+                aria-label="Add people or groups"
               />
             }
             roles={ROLES}
@@ -133,7 +133,7 @@ export function memberListReadOnly(): ReactNode {
       />
       <MemberList
         className="mx-auto w-full max-w-lg"
-        labels={{ list: "Team members" }}
+        labels={{ list: "Group members" }}
         members={[
           { id: "u2", person: { name: "Sanjay Desai" }, role: "Lead" },
           { id: "u3", person: { name: "Priya Shah" }, role: "Member" },

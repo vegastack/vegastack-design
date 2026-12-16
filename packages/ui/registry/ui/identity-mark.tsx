@@ -1,4 +1,4 @@
-// @vegastack identity-mark@0.174.0 sha256-QX5SVRfRTMpjFsBa7RTevHdx4wdxxCFEaZJRwCkeqfo=
+// @vegastack identity-mark@0.174.0 sha256-yOJQsOPkhxEyWA5EU2oJTZOimMGbg6e4I85BTt1U/8M=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";
@@ -11,17 +11,17 @@ import {
 } from "@/components/ui/person-avatar";
 
 /* ------------------------------------------------------------------------------------------------
- * IdentityMark — how a space, a project or a team is identified (L33): an icon from VegaStack's
+ * IdentityMark — how a space, a project or a group is identified (L33): an icon from VegaStack's
  * set on a tonal tile in the item's hue, at the avatar steps. It is the one mark: `PersonAvatar`
- * draws a team or project tile with the same `IdentityTile`, and `SpaceChip`, `SpacePicker` and
+ * draws a group or project tile with the same `IdentityTile`, and `SpaceChip`, `SpacePicker` and
  * the share dialog draw a space with this. Emoji are not identity marks: a stored emoji (from
  * before the switch) renders as its nearest icon from `emojiToIcon`, never as the emoji, and
  * `markFromLegacyEmoji` is the same mapping for moving stored data. Agents keep their faces
  * (`PersonAvatar kind="agent"`) and connections their brand logos (`BrandLogo`, `ConnectionIcon`).
  * ----------------------------------------------------------------------------------------------*/
 
-/** What a mark identifies: a space, a project or a team. */
-export type IdentityMarkKind = "space" | "project" | "team";
+/** What a mark identifies: a space, a project or a group. */
+export type IdentityMarkKind = "space" | "project" | "group";
 
 /** A mark's icon and hue: what a stored emoji becomes. */
 export interface IdentityMarkValue {
@@ -325,7 +325,7 @@ function strip(emoji: string): string {
 export const IDENTITY_DEFAULT_ICON: Record<IdentityMarkKind, IconName> = {
   space: "layers",
   project: "flag",
-  team: "users-round",
+  group: "users-round",
 };
 
 const HUES: readonly AvatarHue[] = [
@@ -515,7 +515,7 @@ function hueOf(text: string): AvatarHue {
  * gets the same mark.
  *
  * @example
- * suggestMark("Finance team", "space"); // { icon: "wallet", hue: <stable pick>, confidence: 1 }
+ * suggestMark("Finance group", "space"); // { icon: "wallet", hue: <stable pick>, confidence: 1 }
  * suggestMark("Tower B", "project"); // { icon: "flag", hue: <stable pick>, confidence: 0 }
  */
 export function suggestMark(
@@ -564,7 +564,7 @@ export interface IdentityMarkProps extends Omit<
   React.ComponentProps<typeof IdentityTile>,
   "icon" | "step" | "hue"
 > {
-  /** What the mark identifies; picks the default icon (space: layers, project: flag, team: people). */
+  /** What the mark identifies; picks the default icon (space: layers, project: flag, group: people). */
   kind: IdentityMarkKind;
   /** The chosen icon; an emoji renders as its nearest icon; none is the kind's default. @default null */
   icon?: IconValue | null;
@@ -582,7 +582,7 @@ export interface IdentityMarkProps extends Omit<
 }
 
 /**
- * `IdentityMark` — a space's, project's or team's mark: its icon on a tonal tile in its hue.
+ * `IdentityMark` — a space's, project's or group's mark: its icon on a tonal tile in its hue.
  *
  * @example <IdentityMark kind="space" icon={{ kind: "icon", name: "rocket" }} hue="purple" />
  * @example <IdentityMark kind="project" hue="orange" size="default" />

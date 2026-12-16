@@ -23,7 +23,7 @@ generated:
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
       bytes: 76095
-      sha256: "9d33d6dfc3ecf615b51b2506ffaa1cb0bc3ceba603552f03f12ba02e004c33c7"
+      sha256: "fe50f6f2dd3b16035f8b5ee36ca1d98eca1d37a18abf56a4685d00ff6063cf2d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 36734
@@ -200,7 +200,7 @@ themes:
     corner-chip:
       type: "dimension"
       value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -232,7 +232,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.577 0.245 27.325)"
@@ -1118,7 +1118,7 @@ themes:
     corner-chip:
       type: "dimension"
       value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -1150,7 +1150,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.704 0.191 22.216)"
@@ -2232,7 +2232,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   bubble, and a system note is one small muted centred line (`MessageSystemNote`). `Bubble` has no
   `secondary` or `tinted` variant.
 - **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
-  `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
+  `canvas` (the page), `surface` (a resting card, panel, list container or section box;
   `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
   resting surface has **no border**: it is `bg-card` one step off its parent and sets
   `data-surface`, so base.css draws a `CanvasText` edge under forced colours; rows inside it
@@ -2242,6 +2242,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
   targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
   `design-lint`'s `no-surface-ring` keeps the ring from returning.
+  The record side panel is not a surface step (COL-26, reaffirmed 16-12-2026): it keeps the page's
+  ground, a hairline on its inner side and hairlines between its sections.
 - **Tone, edge or border, chosen** (BRD-14 amended by the operator's R1, 2026-12-15: "borders are
   not banned, they are chosen … never none where the surfaces would melt") — each surface separates
   by whichever works best on its ground: **tone** where the step is ΔL ≥ 0.03 and the surface is a
@@ -2279,7 +2281,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   handy facts up front with only rare fields under "More details" (R5); the app frame is fixed, the
   panel flush to the top bar (R2).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
-  what something is before any label: a circle is a person, a rounded square a team or workspace,
+  what something is before any label: a circle is a person, a rounded square a group or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
   three, in six size steps (`2xs` 16px to `xl` 64px) whose initials, icons (about 60% of the
   shape) and faces scale with the step, so an avatar is never resized with a `className`. An
@@ -2552,13 +2554,12 @@ its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
-`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and teams read as
+`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and groups read as
 one family: one link, tags on the name line, the people, and one secondary action. What waits on
 one person is an Inbox row, laid out for the 26rem Inbox panel first, with an `AskCard` inline
 where the person answers in place. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
-log does (`RunTimeline`), with one live bolt for the run, never one per row; a delegate is a
-`DelegateRow` in a member row's anatomy, and cover is said once, as a `CoverageBanner`.
+log does (`RunTimeline`), with one live bolt for the run, never one per row.
 
 **The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
 a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a
@@ -2630,7 +2631,7 @@ the pill is kept for counts, what floats or stands alone, and the filter row.
 
 | Shape                  | For                                    | Examples                                                                                                                                                     |
 | ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Customer"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                     |
+| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Company"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                      |
 | pill (`capsule`)       | counts and standalone tokens           | counts (`default` Badge, rail and citation counts), reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars |
 | pill (`capsule-scope`) | the app frame and anything floating    | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media                       |
 | `control` 10px         | actions and inputs in page content     | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |
@@ -2827,7 +2828,7 @@ once a consumer attaches a ref — including the tap driver, so a ref-controlled
 a **live subscription**, not a one-shot read, so turning the preference on settles every icon already
 on screen.
 
-**Identity marks** (L33, operator 15-12-2026: "Map to icons"). Spaces, projects and teams are
+**Identity marks** (L33, operator 15-12-2026: "Map to icons"). Spaces, projects and groups are
 identified by an icon from the identity catalogue on a tonal tile in their hue — `IdentityMark`,
 drawn on `PersonAvatar`'s `IdentityTile`, at the avatar steps. Agents are their faces, connections
 their brand logos. Emoji are never identity: a stored emoji draws as its nearest icon

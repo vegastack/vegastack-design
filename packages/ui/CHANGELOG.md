@@ -1,5 +1,34 @@
 # @vegastack/ui
 
+## 0.175.0
+
+### Minor Changes
+
+- [#1196](https://github.com/vegastack/vegastack-design/pull/1196) [`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **`PersonCard` shows a check-in streak** with the new `streak` prop: a [`StreakCount`](/docs/components/streak-count) row under the person's groups ("Check-in streak · 25 working days"); `null` or no `streak` draws nothing.
+
+- [#1196](https://github.com/vegastack/vegastack-design/pull/1196) [`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **Delegation, Away and old Inbox parts the web app stopped using are removed, with no aliases** (catch-up DS-9). Registry items: `delegate-popover`, `delegate-row` and `coverage-banner`. Exports: `AgentSlot`, `AgentChip`, the `delegateAgain` label and `onDelegateAgain` from `agent-panel`; `InboxItem`, `InboxItemProps`, `InboxItemEvent`, `InboxItemAction`, `InboxActor`, `InboxEmphasis`, `InboxError` and `InboxMarkAllRead` from `inbox` (use `InboxRow`, `InboxUpdateGroup`, `ListError` and an `InboxHeaderAction`). Renamed: `ActivityKind` `delegated` → `contributor-added` and `undelegated` → `contributor-removed`; `tool-permission-list` exports its own `ToolClass` and no longer depends on `ask-card`. The `notifications-01` block is rebuilt on `InboxRow`, `InboxUpdateGroup` and `ListError`, and `list-page-01`'s files are `company-list.tsx` and `sample-companies.ts` with Mine | My reports. Examples, docs and token descriptions say company, project and group instead of customer, initiative and team (a sample email in the kept chat parts excepted). A consumer that still holds a copy of a removed item deletes it before `ds:pull`.
+
+### Patch Changes
+
+- Updated dependencies [[`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25)]:
+  - @vegastack/design-tokens@0.42.1
+
+## 0.174.1
+
+### Patch Changes
+
+- [#1198](https://github.com/vegastack/vegastack-design/pull/1198) [`29b4fbd`](https://github.com/vegastack/vegastack-design/commit/29b4fbde37fe0232a0a682786cbab43c1b9da729) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 The record side panel is back to how it looked before 0.174.0 (Regent operator, 16-12-2026).
+
+  - [Record Layout](/docs/components/record-layout): the panel sits on the page's own ground again
+    (not the surface step), its sections parted by hairlines; floating, it keeps that ground with
+    `shadow-xl` (COL-26).
+  - [Property List](/docs/components/property-list): `inline` and `panel` rows keep each key beside
+    its value at every width. 0.174.0 stacked values under their keys below 288px, so every row of
+    the 320px side panel stacked. The rows keep 0.174.0's shared key column, wrapping and muted
+    "Add …" prompt.
+  - The side panel's key and value sit 16px apart (from 12px), so a muted key never runs into a
+    muted "Add …" prompt.
+
 ## 0.174.0
 
 ### Minor Changes

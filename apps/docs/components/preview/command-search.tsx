@@ -31,7 +31,7 @@ const SCOPES: CommandSearchScope[] = [
   { value: "files", label: "Files" },
   { value: "tasks", label: "Tasks" },
   { value: "meetings", label: "Meetings" },
-  { value: "customers", label: "Customers" },
+  { value: "companies", label: "Companies" },
   { value: "projects", label: "Projects" },
   { value: "products", label: "Products" },
 ];

@@ -161,15 +161,15 @@ test("keeps the items on error and reload fetches again", async () => {
       : { items: ["b"], nextCursor: null };
   });
   const { out, element } = mount(load, {
-    errorMessage: () => "Couldn't load customers.",
+    errorMessage: () => "Couldn't load companies.",
   });
   await render(element);
   await expect.poll(() => out.current.items).toEqual(["a"]);
   fail = true;
   React.act(() => out.current.loadMore.onLoadMore());
-  await expect.poll(() => out.current.error).toBe("Couldn't load customers.");
+  await expect.poll(() => out.current.error).toBe("Couldn't load companies.");
   expect(out.current.items).toEqual(["a"]);
-  expect(out.current.loadMore.error).toBe("Couldn't load customers.");
+  expect(out.current.loadMore.error).toBe("Couldn't load companies.");
   // Retrying a failed next page asks for the same cursor again.
   fail = false;
   React.act(() => out.current.loadMore.onLoadMore());

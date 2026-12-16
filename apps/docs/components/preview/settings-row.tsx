@@ -156,7 +156,7 @@ export function settingsRowControlId(): ReactNode {
             still reads like every other label. */}
         <SettingsRow
           label="Support email"
-          description="Where customer replies are sent."
+          description="Where company replies are sent."
           controlId="settings-support-email"
           labelProps={{ id: "settings-support-email-label" }}
         >

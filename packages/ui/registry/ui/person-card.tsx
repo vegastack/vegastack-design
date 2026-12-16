@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.174.0 sha256-qK/Wy+ETyMs9UvXF5Q/cD/7o2bYrfJ2J8mjChbaqYl0=
+// @vegastack person-hover-card@0.175.0 sha256-avAzhyMhr8co1k6zAxFTfgNAJOwYrzM6U976Lcgi9As=
 
 "use client";
 
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AppLink } from "@/components/ui/link-provider";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { StreakCount } from "@/components/ui/streak-count";
 import { toast } from "@/components/ui/toast";
 import { TruncatedText } from "@/components/ui/truncated-text";
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
@@ -84,6 +85,12 @@ export interface PersonCardProps extends React.ComponentPropsWithRef<"div"> {
    * @default "card"
    */
   layout?: "card" | "row";
+  /**
+   * The person's check-in streak in working days, shown under their groups as a `StreakCount`
+   * row ("Check-in streak · 25 working days"); `null` or unset draws nothing. Card layout only.
+   * @default undefined
+   */
+  streak?: number | null;
   /** Replace any of the strings (`PersonCardLabels`). @default undefined */
   labels?: Partial<PersonCardLabels>;
 }
@@ -92,13 +99,15 @@ export interface PersonCardProps extends React.ComponentPropsWithRef<"div"> {
  * `PersonCard` — a person's card: their avatar, full name and email (a click copies it, "Email
  * copied"), their groups as plain text ("Sales · Design") and, while they are away, "Away until
  * Fri 12 Dec" and "Go to" with each Delegate and what they cover ("Anil · Quotes"), one per line.
- * Someone who left reads "Inactive" under the name, with no groups. There is no Message action.
+ * With `streak`, their check-in streak follows the groups. Someone who left reads "Inactive" under
+ * the name, with no groups and no streak. There is no Message action.
  *
  * @example <PersonCard person={{ name: "Asha Rao", email: "asha@acme.com", groups: [{ id: "g1", name: "Sales" }] }} />
  */
 export function PersonCard({
   person,
   layout = "card",
+  streak,
   labels: labelsProp,
   className,
   ...props
@@ -180,6 +189,9 @@ export function PersonCard({
         >
           {groups}
         </p>
+      ) : null}
+      {card && !inactive && streak != null ? (
+        <StreakCount variant="row" count={streak} />
       ) : null}
       {card && !inactive && person.away ? (
         <PersonCardAway away={person.away} labels={labels} />

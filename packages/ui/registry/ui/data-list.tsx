@@ -1,4 +1,4 @@
-// @vegastack data-list@0.174.0 sha256-II+uuXiT2qypTX995wcYOLIhrFk+124yn05mNO3NwlE=
+// @vegastack data-list@0.175.0 sha256-oUiWRXtflrqXE+cd9pfiXbuoTz1vy0gTvzNPbwerMow=
 
 "use client";
 
@@ -964,7 +964,7 @@ export interface DataListEmpty {
    */
   description?: React.ReactNode;
   /**
-   * An action under the text, e.g. a "New customer" button.
+   * An action under the text, e.g. a "New company" button.
    * @default undefined
    */
   action?: React.ReactNode;
@@ -975,7 +975,7 @@ export interface DataListEmpty {
  * `Empty` with an icon (Inbox), a title ("Nothing here") and an optional line and action.
  *
  * @example
- * <DataListEmptyState title="No customers yet" action={<Button>New customer</Button>} />
+ * <DataListEmptyState title="No companies yet" action={<Button>New company</Button>} />
  */
 export function DataListEmptyState({
   icon,

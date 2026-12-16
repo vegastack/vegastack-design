@@ -215,7 +215,7 @@ const AGENTS: PeoplePickerOption[] = [
     name: "Nightly digest",
     kind: "agent",
     forPerson: MANOJ,
-    disabledReason: "Read only — can't be delegated",
+    disabledReason: "Read only — can't be added",
   },
 ];
 

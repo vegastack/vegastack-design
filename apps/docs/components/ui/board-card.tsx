@@ -1,4 +1,4 @@
-// @vegastack board-card@0.174.0 sha256-wOiUEHJcuopb9TIwLbgmWQf2g8ii9dQAno4CTVUNjNA=
+// @vegastack board-card@0.175.0 sha256-mhSykNeBtIek6lbqz0/rdEhAv+T+bwmnbXYgsJhICtU=
 
 "use client";
 
@@ -269,7 +269,7 @@ function dueVariant(due: DateInput, options?: DateTimeOptions) {
  * <BoardCard
  *   surface={false}
  *   title={task.title}
- *   context={`${task.project} · ${task.customer}`}
+ *   context={`${task.project} · ${task.company}`}
  *   done={task.done}
  *   onDoneChange={(done) => api.setDone(task.id, done)}
  *   due={task.dueAt}

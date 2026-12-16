@@ -29,7 +29,7 @@ function LinkProviderDemo() {
             or <AppLink href="https://example.org">another site</AppLink>.
           </p>
           <MarkdownView untrusted showLinkDomains>
-            {`An agent's answer: [the quote](${ORIGIN}/customers/3) and [a datasheet](https://example.org/spec).`}
+            {`An agent's answer: [the quote](${ORIGIN}/companies/3) and [a datasheet](https://example.org/spec).`}
           </MarkdownView>
         </div>
       </LinkProvider>

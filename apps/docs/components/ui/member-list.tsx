@@ -1,4 +1,4 @@
-// @vegastack member-list@0.174.0 sha256-xhr3p00xTRzkym6w30E6W/sWM7cn2qX9i77hkA2sL4E=
+// @vegastack member-list@0.175.0 sha256-Lt3z+3q4g5bv/3U4KSl1httaL+LRwnW3YcWvjXem/9A=
 
 "use client";
 
@@ -37,11 +37,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /** One row of a `MemberList`. */
 export interface MemberListMember {
-  /** A stable id — the person's or the team's. */
+  /** A stable id — the person's or the group's. */
   id: string;
-  /** The person, team (`kind: "team"`), project (`kind: "project"`) or agent. */
+  /** The person, group (`kind: "team"`), project (`kind: "project"`) or agent. */
   person: Person;
-  /** The muted sub line under the name — "2 people" for a team, "Creator", "via Sales team". @default undefined */
+  /** The muted sub line under the name — "2 people" for a group, "Creator", "via Sales group". @default undefined */
   description?: React.ReactNode;
   /** Their role — one of the list's `roles`, or plain text when the list has none. @default undefined */
   role?: string;
@@ -142,7 +142,7 @@ export interface MemberListProps extends Omit<
 const ROW_HEIGHT_SPACING = 10;
 
 /**
- * `MemberList` — who is in a team, a space or an item's share list, with a role and Remove per
+ * `MemberList` — who is in a group, a space or an item's share list, with a role and Remove per
  * row. 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯
  * menu); a long list scrolls inside itself after `maxRows`. Built-in rows are `locked`: the role
  * shows with a lock and a reason, and there is no ⋯. The ⋯ column keeps its width on every row,
@@ -153,7 +153,7 @@ const ROW_HEIGHT_SPACING = 10;
  *   add={<MemberListAdd picker={<PeoplePicker … />} roles={ROLES} role={role} onRoleChange={setRole} onAdd={add} />}
  *   members={[
  *     { id: "u1", person: { name: "Manoj Kumar" }, role: "full", you: true },
- *     { id: "t1", person: { name: "Product team", kind: "team" }, description: "2 people", role: "edit" },
+ *     { id: "t1", person: { name: "Product group", kind: "team" }, description: "2 people", role: "edit" },
  *   ]}
  *   roles={ROLES}
  *   onRoleChange={setRole}

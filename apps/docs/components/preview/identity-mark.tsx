@@ -94,7 +94,7 @@ export function identityMarkKinds(): ReactNode {
     <Wrapper>
       <IdentityMark kind="space" size="lg" label="A space" />
       <IdentityMark kind="project" size="lg" hue="blue" label="A project" />
-      <IdentityMark kind="team" size="lg" hue="green" label="A team" />
+      <IdentityMark kind="group" size="lg" hue="green" label="A group" />
       <IdentityMark kind="space" access="personal" size="lg" label="My space" />
     </Wrapper>
   );

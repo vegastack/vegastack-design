@@ -1,4 +1,4 @@
-// @vegastack command-search-01@0.174.0 sha256-5e4dKNbaVCVvBkqlIpu6WX0T5qW31VcHS0g/RyhMTTI=
+// @vegastack command-search-01@0.175.0 sha256-8BDrZbI052CTRWPDJlgTWmGJ9d+cyq1NYGW1TjXv6x0=
 
 /**
  * A stand-in for the host's search API: an in-memory index, a short delay, and the abort signal
@@ -60,10 +60,10 @@ export const INDEX: SearchResult[] = [
   },
   {
     id: "c1",
-    type: "customer",
+    type: "company",
     title: "Skyline Hotels",
-    description: "Customer · Austin · 6 projects",
-    href: "/customers/c1",
+    description: "Company · Austin · 6 projects",
+    href: "/companies/c1",
   },
   {
     id: "pr5",
@@ -94,7 +94,7 @@ const SCOPE_TYPES: Record<string, SearchResult["type"] | undefined> = {
   products: "product",
   families: "family",
   accessories: "accessory",
-  customers: "customer",
+  companies: "company",
   projects: "project",
   attributes: "attribute",
   pages: "page",

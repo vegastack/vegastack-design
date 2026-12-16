@@ -388,7 +388,7 @@ export function dataListMetaLine(): ReactNode {
 interface Invoice {
   id: string;
   ref: string;
-  customer: string;
+  company: string;
   email: string;
   status: Status;
   amount: number;
@@ -398,7 +398,7 @@ const invoices: Invoice[] = [
   {
     id: "1",
     ref: "INV-2026-00481",
-    customer: "Northwind Traders",
+    company: "Northwind Traders",
     email: "accounts.payable@northwind-traders.example",
     status: "active",
     amount: 12_480,
@@ -406,7 +406,7 @@ const invoices: Invoice[] = [
   {
     id: "2",
     ref: "INV-2026-00482",
-    customer: "Contoso Pharmaceuticals",
+    company: "Contoso Pharmaceuticals",
     email: "billing@contoso-pharmaceuticals.example",
     status: "invited",
     amount: 940,
@@ -414,7 +414,7 @@ const invoices: Invoice[] = [
   {
     id: "3",
     ref: "INV-2026-00483",
-    customer: "Fabrikam",
+    company: "Fabrikam",
     email: "finance@fabrikam.example",
     status: "suspended",
     amount: 2_150,
@@ -428,7 +428,7 @@ export function dataListMonoFirst(): ReactNode {
   // breaks inside the cell instead of scrolling the table sideways.
   const invoiceColumns: DataListColumn<Invoice>[] = [
     { key: "ref", header: "Invoice", mono: true, minWidth: 150 },
-    { key: "customer", header: "Customer" },
+    { key: "company", header: "Company" },
     { key: "email", header: "Billing email" },
     {
       key: "status",
@@ -1350,7 +1350,7 @@ interface WorkItem {
   id: string;
   title: string;
   project: string;
-  customer: string;
+  company: string;
   status: "todo" | "doing" | "review" | "done";
   due: number;
   priority?: "urgent" | "high" | "medium" | "low";
@@ -1364,7 +1364,7 @@ const WORK: WorkItem[] = [
     id: "w1",
     title: "Send the revised lighting schedule",
     project: "Harbour Tower",
-    customer: "Acme Build",
+    company: "Acme Build",
     status: "todo",
     due: -1,
     priority: "urgent",
@@ -1375,7 +1375,7 @@ const WORK: WorkItem[] = [
     id: "w2",
     title: "Confirm the fixture count for level 3",
     project: "Harbour Tower",
-    customer: "Acme Build",
+    company: "Acme Build",
     status: "todo",
     due: 0,
     priority: "high",
@@ -1385,7 +1385,7 @@ const WORK: WorkItem[] = [
     id: "w3",
     title: "Draft the lobby pendant quote",
     project: "Riverside",
-    customer: "Northwind",
+    company: "Northwind",
     status: "doing",
     due: 3,
     owner: "Alex Lee",
@@ -1394,7 +1394,7 @@ const WORK: WorkItem[] = [
     id: "w4",
     title: "Share the photometric report",
     project: "Riverside",
-    customer: "Northwind",
+    company: "Northwind",
     status: "done",
     due: -3,
     owner: "Alex Lee",
@@ -1430,7 +1430,7 @@ export function dataListBoardCards(): ReactNode {
         sectionCountLabel={(n) => `${n} ${n === 1 ? "task" : "tasks"}`}
         boardCard={(t) => ({
           title: t.title,
-          context: `${t.project} · ${t.customer}`,
+          context: `${t.project} · ${t.company}`,
           done: done.has(t.id),
           onDoneChange: (next) =>
             setDone((prev) => {

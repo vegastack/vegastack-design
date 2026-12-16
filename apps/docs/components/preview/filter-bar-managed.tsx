@@ -343,8 +343,8 @@ const TABLE_VOCABULARY: FilterField<unknown>[] = [
     operators: [{ value: "is", label: "is" }],
   },
   {
-    key: "customer",
-    label: "Customer",
+    key: "company",
+    label: "Company",
     type: "link",
     search: async (query) => ({
       items: ["Acme Lighting", "Globex", "Initech", "Umbrella"]

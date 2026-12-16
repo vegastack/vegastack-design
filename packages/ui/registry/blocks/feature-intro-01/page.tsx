@@ -1,4 +1,4 @@
-// @vegastack feature-intro-01@0.173.2 sha256-KKJInPWtDkLjBKqZ1GMhtjw3WDYXueQNT3qXHOe5uN8=
+// @vegastack feature-intro-01@0.173.2 sha256-zKTibhf6UWnLFjR8vpGhxF4eDGxl1/wPLwtXcmNTwy8=
 
 import { Library, Quote, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export default function Page() {
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <FeatureIntro
         title="Introducing Library"
-        subtitle="Everything your team knows, in one place your agents can read."
+        subtitle="Everything your company knows, in one place your agents can read."
         preview={<LibraryPreview />}
         features={[
           {
@@ -41,7 +41,8 @@ export default function Page() {
             icon: <Users />,
             hue: "orange",
             title: "Shared when you're ready",
-            description: "Keep a page private, or share it with your team.",
+            description:
+              "Keep a page private, or share it with people and groups.",
           },
         ]}
         action={

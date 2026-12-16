@@ -2743,7 +2743,7 @@ test("mentions: with a query, groups sit by their best match on the name, ties i
     { kind: "task", id: "t1", label: "Fix the lamp", description: "Arc lamp" },
     { kind: "task", id: "t2", label: "Order arc lamps" },
     { kind: "page", id: "p1", label: "Search notes" },
-    { kind: "customer", id: "c1", label: "Arcadia Architects" },
+    { kind: "company", id: "c1", label: "Arcadia Architects" },
   ]);
   const screen = await markdownEditor({
     mentions: {
@@ -2751,7 +2751,7 @@ test("mentions: with a query, groups sit by their best match on the name, ties i
         { id: "user", noun: "Person", plural: "People", order: 0 },
         { id: "task", noun: "Task", plural: "Tasks", order: 1 },
         { id: "page", noun: "Page", plural: "Pages", order: 2 },
-        { id: "customer", noun: "Customer", plural: "Customers", order: 3 },
+        { id: "company", noun: "Company", plural: "Companies", order: 3 },
       ],
       search,
     },
@@ -2767,9 +2767,9 @@ test("mentions: with a query, groups sit by their best match on the name, ties i
     [...(mentionMenu()?.querySelectorAll('[role="group"]') ?? [])].map(
       (group) => group.firstElementChild?.textContent,
     );
-  // Customers (a name's start) before Tasks (a word's start), before Pages (inside a word).
+  // Companies (a name's start) before Tasks (a word's start), before Pages (inside a word).
   await vi.waitFor(() =>
-    expect(headings()).toEqual(["Customers", "Tasks", "Pages"]),
+    expect(headings()).toEqual(["Companies", "Tasks", "Pages"]),
   );
   // A group keeps its options in the order they arrive.
   const tasks = mentionMenu()!.querySelectorAll('[role="group"]')[1]!;
@@ -2787,7 +2787,7 @@ test("mentions: while the next query's answer is on its way, the rows kept are g
     query === "A"
       ? Promise.resolve([
           { kind: "task", id: "t1", label: "Approve Arc invoice" },
-          { kind: "customer", id: "c1", label: "Arcadia Architects" },
+          { kind: "company", id: "c1", label: "Arcadia Architects" },
         ])
       : new Promise(() => {}),
   );
@@ -2795,7 +2795,7 @@ test("mentions: while the next query's answer is on its way, the rows kept are g
     mentions: {
       kinds: [
         { id: "task", noun: "Task", plural: "Tasks", order: 1 },
-        { id: "customer", noun: "Customer", plural: "Customers", order: 2 },
+        { id: "company", noun: "Company", plural: "Companies", order: 2 },
       ],
       search,
     },
@@ -2807,10 +2807,10 @@ test("mentions: while the next query's answer is on its way, the rows kept are g
     );
   await userEvent.keyboard("@A");
   // Both names start with "A": the kinds' order.
-  await vi.waitFor(() => expect(headings()).toEqual(["Tasks", "Customers"]));
+  await vi.waitFor(() => expect(headings()).toEqual(["Tasks", "Companies"]));
   await userEvent.keyboard("rc");
   // A name's start ("Arcadia…") before a word's start ("…Arc invoice"), before "arc" answers.
-  await vi.waitFor(() => expect(headings()).toEqual(["Customers", "Tasks"]));
+  await vi.waitFor(() => expect(headings()).toEqual(["Companies", "Tasks"]));
 });
 
 test("mentions: a remembered empty answer for a phrase past a space closes the menu again, pasted or typed", async () => {
@@ -5109,12 +5109,12 @@ test("paste from Notion: its to-do list is a checklist and its callout a callout
   await box.click();
   pasteData(box.element(), {
     "text/html":
-      '<ul class="to-do-list"><li><div class="checkbox checkbox-on"></div> <span class="to-do-children-checked">Ship it</span></li><li><div class="checkbox checkbox-off"></div> <span class="to-do-children-unchecked">Tell the team</span></li></ul><figure class="callout"><div style="font-size:1.5em"><span class="icon">💡</span></div><div style="width:100%">Remember the deadline</div></figure>',
-    "text/plain": "Ship it\nTell the team\nRemember the deadline",
+      '<ul class="to-do-list"><li><div class="checkbox checkbox-on"></div> <span class="to-do-children-checked">Ship it</span></li><li><div class="checkbox checkbox-off"></div> <span class="to-do-children-unchecked">Tell the group</span></li></ul><figure class="callout"><div style="font-size:1.5em"><span class="icon">💡</span></div><div style="width:100%">Remember the deadline</div></figure>',
+    "text/plain": "Ship it\nTell the group\nRemember the deadline",
   });
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toBe(
-      "- [x] Ship it\n- [ ] Tell the team\n\n> [!TIP]\n> Remember the deadline",
+      "- [x] Ship it\n- [ ] Tell the group\n\n> [!TIP]\n> Remember the deadline",
     ),
   );
 });

@@ -1,4 +1,4 @@
-// @vegastack comments@0.174.0 sha256-g0wC5jARmwWLQ61Uld0g6T5j4R6kcQZdMHOIS5EwkVk=
+// @vegastack comments@0.175.0 sha256-68wOh/r3iQMrdxRMiob+Et++/m65h1qZGXSSAIuQN6g=
 
 "use client";
 
@@ -1513,7 +1513,7 @@ export interface CommentComposerProps {
    * press elsewhere, focus moving on, Escape, or a comment sent. For a page's own comments under
    * its text, where an open card would weigh more than the text. The line is the same card, one
    * line tall, so a page's comments and a task's read as one composer — use it on every record's
-   * comments (a page's, a task's, a customer's); leave it off where the composer is the point (a
+   * comments (a page's, a task's, a company's); leave it off where the composer is the point (a
    * new thread in a comment margin). `autoFocus` or a restored draft starts it open. @default false
    */
   compact?: boolean;

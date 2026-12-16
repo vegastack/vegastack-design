@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.174.0 sha256-vvmOLgYIrHpVaIzXWLpSKEhp/XVuvrwdhBm5vmRV6rk=
+// @vegastack record-overview@0.175.0 sha256-nMZf0Ue+NfC5foMM59wvMiX0PD4M6Y6N+ONh10e1D68=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/strength-bars";
 
 /* ------------------------------------------------------------------------------------------------
- * PeopleStrip — a record's people as a team (L21, R6, API-51): small cards in a grid that wraps,
+ * PeopleStrip — a record's people as a group (L21, R6, API-51): small cards in a grid that wraps,
  * each with the face, the name, one muted role line, when you last touched base (`RelativeTime`)
  * and the relationship's strength as `StrengthBars` (R16): four signal bars in the ink. Never bars
  * plus a printed word, never a traffic-light colour (L22): the band's words are for a screen reader

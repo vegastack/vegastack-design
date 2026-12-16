@@ -38,7 +38,7 @@ const COMMENTS: CommentData[] = [
   {
     id: "c1",
     author: PRIYA,
-    body: "Customer asked for the **revised quote** by Friday.",
+    body: "The client asked for the **revised quote** by Friday.",
     createdAt: NOW - 26 * 3_600_000,
   },
   {
@@ -562,7 +562,7 @@ export function commentsDrafts(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
       <CommentComposer
-        defaultValue="Draft: the customer wants **delivery in October**"
+        defaultValue="Draft: the company wants **delivery in October**"
         onSubmit={() => wait(600)}
       />
       <div className="grid gap-4 md:grid-cols-2">
@@ -721,7 +721,7 @@ export function commentsAgent(): ReactNode {
             {
               id: "ag2",
               author: CLAUDE,
-              body: "The **revised quote** went out yesterday (12 units, October delivery). The customer hasn't replied yet.",
+              body: "The **revised quote** went out yesterday (12 units, October delivery). The company hasn't replied yet.",
               createdAt: NOW - 38 * 60_000,
             },
             {
@@ -732,7 +732,7 @@ export function commentsAgent(): ReactNode {
                 { id: "chase", label: "Chase today" },
                 { id: "wait", label: "Wait until Friday" },
               ],
-              body: "Should I chase the customer today, or wait until Friday?",
+              body: "Should I chase the company today, or wait until Friday?",
               createdAt: NOW - 37 * 60_000,
             },
           ],

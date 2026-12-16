@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.133.0 sha256-FRjG4kHfydkkBW7R4/aKPTGK2+LChUzbUEOnWVtdcus=
+// @vegastack text-edit-grammar@0.175.0 sha256-AvWw/GC+4Gl7ImuS8FAa1J1mYP+/hRVMMGtv+dBTCE8=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -22,7 +22,7 @@
 
 /**
  * The mention kinds the design system knows itself: a person and a member's agent. Every other
- * kind (a page, a task, a customer, …) is the host's: any id matching `MENTION_KIND_PATTERN`
+ * kind (a page, a task, a company, …) is the host's: any id matching `MENTION_KIND_PATTERN`
  * reads and writes, and the host names and draws it (`TextEditMentions.kinds`,
  * `InlineChipResolver.kinds`).
  */

@@ -71,6 +71,10 @@ button for sentences such as a comment's author or an activity's actor ("Asha Ra
 the email (muted; a click copies it) and the person's `groups` joined with " · ". `layout="row"`
 is a compact list row: a 24px avatar, the name and the email.
 
+Pass `streak` (working days) and the card shows the person's check-in streak under their groups as a
+[`StreakCount`](/docs/components/streak-count) row ("Check-in streak · 25 working days"); `null`,
+or no `streak`, shows nothing. An inactive person's card has no streak.
+
 <ComponentPreview
   name="personHoverCardCard"
   file="components/preview/person-hover-card.tsx"
@@ -112,7 +116,7 @@ changes the box.
 
 `size` is one of six steps: `2xs` 16px and `xs` 20px for rows, chips and meta lines; `sm` 24px (the
 default), `default` 32px and `lg` 40px, which are Avatar's own tiers; and `xl` 64px for a profile or
-an agent's header. The initials, the team icon (about 60% of the shape) and an agent's
+an agent's header. The initials, the group icon (about 60% of the shape) and an agent's
 face all scale with the step, so never resize an avatar with a `className`. That override is what
 left a 16px glyph filling a 16px circle. Every step shows the same two initials (one rule,
 `personInitials`); on the 16 and 20px row steps they step down in size to fit the circle. `data-size` names the step that is drawn.
@@ -128,7 +132,7 @@ An agent (`kind: "agent"`) is its face, drawn by [`AgentFace`](/docs/components/
 18 preset characters in one of 9 palettes, set by `person.face` (`{ v: 1, preset, palette }`). An
 agent with no stored face gets one picked from its name, so it is never blank. Agents are no longer
 hexagons (operator, 27-11-2026): the face itself says "agent", so circles stay people and rounded
-squares stay teams and workspaces. From 40px (`lg`, `xl`) the face is the Pebble; at the smaller
+squares stay groups and workspaces. From 40px (`lg`, `xl`) the face is the Pebble; at the smaller
 steps it is the Mini, the same character in its own silhouette with bolder eyes. `faceState` sets what
 it is doing (or an enclosing `AgentStateRing` does), and `motion` lets it move where the person is
 looking at that agent. In a stack its Mini draws a 2px halo round its own silhouette, the colour of
@@ -182,10 +186,10 @@ rows, `iconOnly` keeps only the state's icon, with the word in a tooltip and for
   file="components/preview/person-hover-card.tsx"
 />
 
-### Teams
+### Groups
 
-A person with `kind: "team"` is a team: `PersonAvatar` draws it as a rounded-square tile with the
-team icon on its hue — never initials or a photo — and `MembersStack` and its list show teams
+A person with `kind: "team"` is a group: `PersonAvatar` draws it as a rounded-square tile with the
+group icon on its hue — never initials or a photo — and `MembersStack` and its list show groups
 beside people the same way. Use the muted line (`email`) for something like
 "8 members".
 
@@ -193,7 +197,7 @@ A workspace (`kind: "workspace"`) is a rounded-square tile too: its logo is show
 (`object-contain` on the plain background), so a wide company logo is never cropped into a circle,
 and without a logo its initials sit on its hue. Use it for workspace switchers and headers.
 
-A project (`kind: "project"`) is the team's rounded-square tile with the project icon (`Flag`) on
+A project (`kind: "project"`) is the group's rounded-square tile with the project icon (`Flag`) on
 its hue, for an item shared with a project's members ("Tower B", "12 members"). Its accessible
 name is just the project's name, and its name opens no person card.
 

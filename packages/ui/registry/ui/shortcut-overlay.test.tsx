@@ -210,7 +210,7 @@ const GROUPS: ShortcutGroup[] = [
     label: "Task page",
     active: true,
     items: [
-      { keys: ["D"], label: "Delegate" },
+      { keys: ["D"], label: "Add" },
       { keys: ["⇧", "S"], label: "Watch" },
       { keys: ["X"], label: "Hidden", when: false },
     ],

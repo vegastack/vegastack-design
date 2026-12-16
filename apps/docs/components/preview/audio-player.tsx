@@ -169,8 +169,8 @@ export function audioPlayerLazySource(): ReactNode {
       <div className="w-full max-w-3xl">
         <AudioPlayer
           src={resolveSignedUrl}
-          label="Customer call recording"
-          title="Customer call"
+          label="Client call recording"
+          title="Client call"
           description="The URL is fetched when you press play."
         />
       </div>

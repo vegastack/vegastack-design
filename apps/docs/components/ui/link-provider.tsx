@@ -1,4 +1,4 @@
-// @vegastack link-provider@0.61.0 sha256-Rkk56q0Num2J6nTIUWGpvNM2CZfa8N1rGmR9j1jNB4I=
+// @vegastack link-provider@0.175.0 sha256-fy+UbUcRpBqFD1Ey5n3yz3wPE0ffnTzeh0BewklDDkA=
 
 "use client";
 
@@ -223,7 +223,7 @@ export interface AppLinkProps extends React.ComponentProps<"a"> {
   href?: string;
   /**
    * Opens an in-app link on a plain click instead of the provider's `navigate` (a surface with its
-   * own router hand-off). @default undefined
+   * own router). @default undefined
    */
   onNavigate?: (
     href: string,

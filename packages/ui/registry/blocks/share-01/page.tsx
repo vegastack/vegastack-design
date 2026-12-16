@@ -1,9 +1,9 @@
-// @vegastack share-01@0.174.0 sha256-Fu6wOOFJkMFSmHXgCHm73iYOlxGKecVtBa5epodTrNs=
+// @vegastack share-01@0.175.0 sha256-hh4VNM0GUbn/S4YpPrSksxk8JDqrHjIteL7A5IJgA2Q=
 
 import { ShareDemo } from "./components/share-demo";
 
 /**
- * `share-01` — the Share dialog for one item, with Share and Publish tabs: invite people and teams
+ * `share-01` — the Share dialog for one item, with Share and Publish tabs: invite people and groups
  * with one access level for the batch, the people who have access and why, the item's space access,
  * and — only through the Publish switch — a view-only public link. A Dialog on wide screens and a
  * bottom sheet on phones.

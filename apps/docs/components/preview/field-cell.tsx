@@ -64,11 +64,11 @@ const ROWS: {
   { type: "person", label: "Owner", value: { id: "u1", name: "Asha Rao" } },
   {
     type: "link",
-    label: "Customer",
+    label: "Company",
     value: [
-      { id: "c1", label: "Acme Lighting", kind: "customer", href: "#" },
-      { id: "c2", label: "Hidden", kind: "customer", state: "restricted" },
-      { id: "c3", label: "Northwind", kind: "customer", state: "deleted" },
+      { id: "c1", label: "Acme Lighting", kind: "company", href: "#" },
+      { id: "c2", label: "Hidden", kind: "company", state: "restricted" },
+      { id: "c3", label: "Northwind", kind: "company", state: "deleted" },
     ],
   },
   {

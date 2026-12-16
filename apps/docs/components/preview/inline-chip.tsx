@@ -39,7 +39,7 @@ const HOST_KINDS: InlineChipResolver["kinds"] = {
   page: { icon: <FileText />, noun: "Page" },
   task: { icon: <ListTodo />, noun: "Task" },
   meeting: { icon: <CalendarDays />, noun: "Meeting" },
-  customer: { icon: <Building2 />, noun: "Customer" },
+  company: { icon: <Building2 />, noun: "Company" },
   project: { icon: <FolderKanban />, noun: "Project" },
   product: { icon: <Package />, noun: "Product" },
 };
@@ -87,7 +87,7 @@ export function inlineChip(): ReactNode {
           />
           , and booked{" "}
           <InlineChip kind="meeting" targetId="m1" label="Kick-off with Acme" />{" "}
-          for <InlineChip kind="customer" targetId="c1" label="Acme Corp" />{" "}
+          for <InlineChip kind="company" targetId="c1" label="Acme Corp" />{" "}
           under{" "}
           <InlineChip kind="project" targetId="pr1" label="Website relaunch" />.
         </p>
@@ -119,7 +119,7 @@ export function inlineChipContexts(): ReactNode {
           <InlineChip
             kind="page"
             targetId="p2"
-            label="Customer onboarding handbook, second edition"
+            label="Company onboarding handbook, second edition"
           />{" "}
           and the text carries on.
         </p>

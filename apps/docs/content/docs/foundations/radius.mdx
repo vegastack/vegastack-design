@@ -15,7 +15,7 @@ looks close (BRD-12).
 
 Ask in this order; the first yes decides.
 
-1. **Is it a tag or a value in a form, a panel or a row?** A badge, a tag, a Type ("Customer"),
+1. **Is it a tag or a value in a form, a panel or a row?** A badge, a tag, a Type ("Company"),
    "Primary", a status or record chip → **chip**, a 6px rounded rectangle (`rounded-chip`), the
    same family as the controls beside it. **Is it a count or a standalone token?** A count, a
    reaction, a filter chip, a quick-filter toggle, a switch, an avatar → **pill**
@@ -34,7 +34,7 @@ Ask in this order; the first yes decides.
 
 | Shape                   | For                                                           | Examples                                                                                                                                        |
 | ----------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chip, 6px (`chip`)      | tags and values in forms, panels and rows                     | badges, tags, a Type ("Customer"), "Primary", status and record chips, combobox chips, a chip's remove ×                                        |
+| Chip, 6px (`chip`)      | tags and values in forms, panels and rows                     | badges, tags, a Type ("Company"), "Primary", status and record chips, combobox chips, a chip's remove ×                                         |
 | Pill (`capsule`)        | counts and standalone tokens                                  | counts, reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars                                |
 | Pill (`capsule-scope`)  | the app's frame and anything floating                         | the top bar (search field, its Ask button, Help, History), floating action bars and toolbars and their circle buttons, controls over media      |
 | Rounded rectangle, 10px | actions and inputs in the page content                        | buttons in toolbars, the page bar, Settings rows and dialog footers; inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯ |
@@ -113,7 +113,7 @@ registry source) and `floating-capsule` (a `fixed`, `sticky` or shadowed `absolu
 | card    | 16px        | `rounded-card`    | Card, chat cards, popovers, hover cards, menus, toasts, floating panels, multi-line fields (Textarea, multi-line InputGroup)                                                                                                                                                                           |
 | bubble  | 20px        | `rounded-bubble`  | User and chat bubbles, the command palette                                                                                                                                                                                                                                                             |
 | overlay | 24px        | `rounded-overlay` | Dialogs, alert dialogs, drawers, sheets (top corners), the grown multi-line composer, floating desktop windows                                                                                                                                                                                         |
-| tile    | 25% of size | `rounded-tile`    | Square media tiles: icon tiles, thumbnails, logos, team and workspace avatars                                                                                                                                                                                                                          |
+| tile    | 25% of size | `rounded-tile`    | Square media tiles: icon tiles, thumbnails, logos, group and workspace avatars                                                                                                                                                                                                                         |
 
 Directional forms work the same way: `rounded-t-overlay` for a sheet's top corners,
 `rounded-s-item` / `rounded-e-item` for the ends of a row, `rounded-e-control` for the last segment

@@ -1,5 +1,11 @@
 # @vegastack/design-tokens
 
+## 0.42.1
+
+### Patch Changes
+
+- [#1196](https://github.com/vegastack/vegastack-design/pull/1196) [`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **Delegation, Away and old Inbox parts the web app stopped using are removed, with no aliases** (catch-up DS-9). Registry items: `delegate-popover`, `delegate-row` and `coverage-banner`. Exports: `AgentSlot`, `AgentChip`, the `delegateAgain` label and `onDelegateAgain` from `agent-panel`; `InboxItem`, `InboxItemProps`, `InboxItemEvent`, `InboxItemAction`, `InboxActor`, `InboxEmphasis`, `InboxError` and `InboxMarkAllRead` from `inbox` (use `InboxRow`, `InboxUpdateGroup`, `ListError` and an `InboxHeaderAction`). Renamed: `ActivityKind` `delegated` → `contributor-added` and `undelegated` → `contributor-removed`; `tool-permission-list` exports its own `ToolClass` and no longer depends on `ask-card`. The `notifications-01` block is rebuilt on `InboxRow`, `InboxUpdateGroup` and `ListError`, and `list-page-01`'s files are `company-list.tsx` and `sample-companies.ts` with Mine | My reports. Examples, docs and token descriptions say company, project and group instead of customer, initiative and team (a sample email in the kept chat parts excepted). A consumer that still holds a copy of a removed item deletes it before `ds:pull`.
+
 ## 0.42.0
 
 ### Minor Changes

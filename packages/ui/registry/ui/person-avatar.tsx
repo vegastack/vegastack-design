@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-jPwlv9dgRwHXhuS2zIcJ+S+VGbSYFXNiPnZtt/mGCas=
+// @vegastack person-avatar@0.175.0 sha256-fNApKUiC4Wbqt9LawXJkwQRQbzq3l8i8UdcOdGYQerI=
 
 "use client";
 
@@ -16,11 +16,11 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * (PersonHoverCard, RecordChip, BoardCard, Inbox, Comments, RecordAside, SearchableSelect's person
  * rows, AvatarPicker) composes it, so a person reads the same everywhere. Initials follow the one
  * rule in `personInitials`, exported here for anything else that shows a person's initials.
- * A team (`kind: "team"`) is drawn as a rounded-square tile with the team icon on its hue — never
- * initials — so a team reads as a group wherever people and teams are listed together.
+ * A group (`kind: "team"`) is drawn as a rounded-square tile with the group icon on its hue — never
+ * initials — so a group reads as a group wherever people and groups are listed together.
  * A workspace (`kind: "workspace"`) is a rounded-square tile too: its logo contained whole on a
  * plain tile (a company logo is never cropped into a circle), else its initials on its hue.
- * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the team's
+ * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the group's
  * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
  * Both tiles are `IdentityTile`, exported here: the one icon-on-hue tile (L33), which
  * `IdentityMark` also draws for a space's or project's own mark.
@@ -114,7 +114,7 @@ export interface Person {
   /** A status after the name in a card or picker row, such as "Guest" — a string is a small muted outline badge. @default undefined */
   badge?: React.ReactNode;
   /**
-   * A person, a team of people (a rounded-square tile with the team icon on its hue), a workspace
+   * A person, a group of people (a rounded-square tile with the group icon on its hue), a workspace
    * (a rounded-square tile with its whole logo, else its initials), a project whose members are
    * shared with as a group (a rounded-square tile with the project icon on its hue), or an agent
    * working for a member (its face; named "Claude Code, for Manoj").
@@ -154,7 +154,7 @@ export interface PersonAway {
 }
 
 /**
- * What a `Person` is: a person, a team of people, a workspace, a project (its members, as a
+ * What a `Person` is: a person, a group of people, a workspace, a project (its members, as a
  * group), or an agent working for a member.
  */
 export type PersonKind = "person" | "team" | "workspace" | "project" | "agent";
@@ -196,7 +196,7 @@ const STEP: Record<
     icon: string;
     initials: string;
     indicator: string;
-    /** The rounded square of a team or workspace: the `tile` corner, 25% of its size at every step, so it never reads as a circle. */
+    /** The rounded square of a group or workspace: the `tile` corner, 25% of its size at every step, so it never reads as a circle. */
     square: string;
   }
 > = {
@@ -360,7 +360,7 @@ export interface PersonAvatarProps extends Omit<
    * @default "sm"
    */
   size?: PersonAvatarSize;
-  /** Draw a person, a team, a workspace, a project or an agent; overrides `person.kind`. @default person.kind ?? "person" */
+  /** Draw a person, a group, a workspace, a project or an agent; overrides `person.kind`. @default person.kind ?? "person" */
   kind?: PersonKind;
   /**
    * What an agent's face shows (`FaceState`). Ignored for anyone who is not an agent.
@@ -401,7 +401,7 @@ export interface PersonAvatarProps extends Omit<
  * `<img>` only after a JS loader reports it loaded, which is what made every photo start as
  * initials.) The initials stay underneath until the photo has loaded, and come back if it fails.
  *
- * A team (`kind="team"`, or `person.kind`) is a rounded-square tile with the `UsersRound` icon on
+ * A group (`kind="team"`, or `person.kind`) is a rounded-square tile with the `UsersRound` icon on
  * its hue, and no photo or initials; a project (`kind="project"`) is the same tile with the `Flag`
  * icon. A workspace (`kind="workspace"`) is the same rounded square
  * with its logo scaled to fit whole (`object-contain`) on the plain background, else its initials
@@ -431,7 +431,7 @@ export function PersonAvatar({
   ...props
 }: PersonAvatarProps) {
   const resolvedKind = kind ?? person.kind ?? "person";
-  const team = resolvedKind === "team";
+  const group = resolvedKind === "team";
   const project = resolvedKind === "project";
   const agent = resolvedKind === "agent";
   const workspace = resolvedKind === "workspace";
@@ -443,7 +443,7 @@ export function PersonAvatar({
       ? AVATAR_TIER[size as keyof typeof AVATAR_TIER]
       : "default";
 
-  const src = team || project || agent ? undefined : person.image || undefined;
+  const src = group || project || agent ? undefined : person.image || undefined;
   const contextState = React.useContext(FaceStateContext);
 
   const image = useImageStatus(src);
@@ -493,7 +493,7 @@ export function PersonAvatar({
     ...props,
   } as React.ComponentProps<typeof Avatar>;
 
-  if (team || project) {
+  if (group || project) {
     const TileIcon = project ? Flag : UsersRound;
     return (
       <IdentityTile

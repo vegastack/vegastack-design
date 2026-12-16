@@ -204,12 +204,12 @@ test("RecordChip: its ↗ link follows the provider by default", async () => {
   const navigate = vi.fn();
   const screen = await render(
     <LinkProvider navigate={navigate} origin={ORIGIN}>
-      <RecordChip value="Acme" href="/customers/1" linkLabel="Open Acme" />
+      <RecordChip value="Acme" href="/companies/1" linkLabel="Open Acme" />
     </LinkProvider>,
   );
   const link = screen.getByRole("link", { name: "Open Acme" }).element();
   expect(click(link).defaultPrevented).toBe(true);
-  expect(navigate).toHaveBeenCalledWith("/customers/1");
+  expect(navigate).toHaveBeenCalledWith("/companies/1");
 });
 
 test("TextEdit, read-only: a plain click on an in-app link opens it in place, not in a new tab", async () => {

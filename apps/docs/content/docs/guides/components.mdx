@@ -108,19 +108,19 @@ loadMore, reload }`. Typing updates `query` at once and sends the request after
   holds the first load (until a popup opens, say); `deps` reset the results when a scope changes.
 
 ```tsx
-const customers = useAsyncSearch((query, { cursor, signal }) =>
+const companies = useAsyncSearch((query, { cursor, signal }) =>
   searchCustomers({ query, cursor, signal }),
 );
 
 <DataList
   columns={columns}
-  data={customers.items}
-  loadMore={customers.loadMore}
+  data={companies.items}
+  loadMore={companies.loadMore}
   toolbar={
     <SearchInput
-      aria-label="Search customers"
-      value={customers.query}
-      onValueChange={customers.onSearchChange}
+      aria-label="Search companies"
+      value={companies.query}
+      onValueChange={companies.onSearchChange}
     />
   }
 />;

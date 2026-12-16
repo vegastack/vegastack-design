@@ -132,7 +132,7 @@ export function pageHeaderLongTitle(): ReactNode {
           title row shrinks naturally against the page's own width. */}
       <div className="mx-auto w-full max-w-sm">
         <PageHeader
-          title="Q3 Platform Reliability & Performance Engineering Initiative Retrospective"
+          title="Q3 Platform Reliability & Performance Engineering Project Retrospective"
           description="An overlong tenant or workspace title truncates instead of overflowing, and reveals in full on hover or focus (tap on touch)."
           actions={<Button>Export</Button>}
         />
@@ -169,7 +169,7 @@ export function pageHeaderWrappingTitle(): ReactNode {
     <Wrapper className="block">
       <div className="mx-auto w-full max-w-sm">
         <PageHeader
-          title="Q3 Platform Reliability & Performance Engineering Initiative Retrospective"
+          title="Q3 Platform Reliability & Performance Engineering Project Retrospective"
           titleLines="none"
           actions={<Button>Export</Button>}
         />
