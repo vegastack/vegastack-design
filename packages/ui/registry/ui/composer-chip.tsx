@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.176.0 sha256-mdJ3nvC0Ajgi1KS15/l7U5vD7SIAi6YnIsjNRQw46cs=
+// @vegastack composer-chip@0.176.0 sha256-iAfLRl9svw8AcLRREON8WUZqbGtWCW3QzkfqmzaChRY=
 
 "use client";
 
@@ -40,7 +40,8 @@ export interface ComposerChipProps extends Omit<
   /**
    * The chip's words: "Plan", "Haiku 5.5". With `pasted`, they replace "Pasted · 289 lines". The
    * chip never shows the pasted text itself; a host preview of it goes through `MarkdownView` or
-   * `useShownText` (Text Edit › Restricted mentions, rule (f)).
+   * `useShownText` (Text Edit › Restricted mentions, rule (f)). Required for every look but
+   * `pasted`. @default undefined
    */
   children?: React.ReactNode;
   /** Leads the words. @default undefined */
@@ -105,59 +106,73 @@ export function ComposerChip({
   ...props
 }: ComposerChipProps) {
   if (pasted) {
+    // C31: the one glyph box, sized by the 12px words.
+    const pastedWords = (
+      <>
+        <span
+          aria-hidden
+          data-slot="composer-chip-glyph"
+          className="glyph-box text-muted-foreground"
+        >
+          {icon ?? <ClipboardPaste />}
+        </span>
+        <span className="min-w-0 truncate">
+          {children ?? (
+            <>
+              <span className="text-foreground">Pasted</span>
+              <span className="text-muted-foreground tabular-nums">
+                {" · "}
+                {pastedSize(pasted)}
+              </span>
+            </>
+          )}
+        </span>
+      </>
+    );
     return (
       <span
         data-slot="composer-chip"
         data-kind="pasted"
+        data-readonly={readOnly ? "" : undefined}
         className={cn(
           "inline-flex h-8 max-w-64 min-w-0 shrink-0 items-center rounded-capsule border border-chat-hairline bg-chat-card text-xs",
+          // Read-only: the same words with no control (no preview, no ×).
+          readOnly && "gap-1.5 ps-2.5 pe-3",
           className,
         )}
       >
-        <Button
-          ref={ref}
-          variant="ghost"
-          size="xs"
-          data-slot="composer-chip-preview"
-          className={cn(
-            "h-full min-w-0 justify-start gap-1.5 rounded-capsule border-0 ps-2.5 text-xs font-normal",
-            onRemove ? "pe-1" : "pe-3",
-          )}
-          {...props}
-        >
-          {/* C31: the one glyph box, sized by the 12px words. */}
-          <span
-            aria-hidden
-            data-slot="composer-chip-glyph"
-            className="glyph-box text-muted-foreground"
-          >
-            {icon ?? <ClipboardPaste />}
-          </span>
-          <span className="min-w-0 truncate">
-            {children ?? (
-              <>
-                <span className="text-foreground">Pasted</span>
-                <span className="text-muted-foreground tabular-nums">
-                  {" · "}
-                  {pastedSize(pasted)}
-                </span>
-              </>
-            )}
-          </span>
-        </Button>
-        {onRemove ? (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={removeLabel}
-            data-slot="composer-chip-remove"
-            disabled={props.disabled}
-            onClick={onRemove}
-            className="me-1 size-6 rounded-capsule text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3"
-          >
-            <X aria-hidden />
-          </Button>
-        ) : null}
+        {readOnly ? (
+          pastedWords
+        ) : (
+          <>
+            <Button
+              ref={ref}
+              variant="ghost"
+              size="xs"
+              data-slot="composer-chip-preview"
+              className={cn(
+                "h-full min-w-0 justify-start gap-1.5 rounded-capsule border-0 ps-2.5 text-xs font-normal",
+                onRemove ? "pe-1" : "pe-3",
+              )}
+              {...props}
+            >
+              {pastedWords}
+            </Button>
+            {onRemove ? (
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={removeLabel}
+                data-slot="composer-chip-remove"
+                disabled={props.disabled}
+                onClick={onRemove}
+                className="me-1 size-6 rounded-capsule text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3"
+              >
+                <X aria-hidden />
+              </Button>
+            ) : null}
+          </>
+        )}
       </span>
     );
   }

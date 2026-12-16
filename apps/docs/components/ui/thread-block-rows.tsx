@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.176.0 sha256-5TKBdgDAu0iCZmTuqrgw0uU00pPEcst8K1fyrC16Jyg=
+// @vegastack thread-block@0.176.0 sha256-HgT94MZT1E8/ryVFGa8EszUIp/9ZxIyLvIJ2IWI78Jc=
 
 "use client";
 
@@ -328,7 +328,11 @@ export interface ThreadChoice {
 
 /** A plain approval the line can answer: Deny, then Approve, with its details in place. */
 export interface ThreadApproval {
-  /** What will happen and to whom: shown in place under the ask when Show details opens. */
+  /**
+   * What will happen and to whom: shown in place under the ask when Show details opens. Host
+   * content: text an agent wrote goes in through `MarkdownView` or `useShownText`, never raw
+   * (Text Edit › Restricted mentions, rule (f)).
+   */
   details: React.ReactNode;
   /** Approves. */
   onApprove: () => void;
@@ -466,8 +470,13 @@ export const THREAD_LABELS: ThreadLabels = {
   },
 };
 
+/** The labels a host passes: any fixed word, and any state's spoken word on its own. */
+export type ThreadLabelOverrides = Partial<Omit<ThreadLabels, "spoken">> & {
+  spoken?: Partial<ThreadLabels["spoken"]>;
+};
+
 /** The labels a host passed, over the defaults (`spoken` merged per state). */
-export function threadLabels(labels?: Partial<ThreadLabels>): ThreadLabels {
+export function threadLabels(labels?: ThreadLabelOverrides): ThreadLabels {
   if (!labels) return THREAD_LABELS;
   return {
     ...THREAD_LABELS,
@@ -610,7 +619,7 @@ export interface ThreadStateLineProps extends Omit<
   /** An answer or a retry is on its way: the buttons hold. @default false */
   pending?: boolean;
   /** The line's fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
-  labels?: Partial<ThreadLabels>;
+  labels?: ThreadLabelOverrides;
 }
 
 /**
@@ -639,9 +648,17 @@ function ThreadStateLine({
   ...props
 }: ThreadStateLineProps) {
   const labels = threadLabels(labelsProp);
-  const [detailsOpen, setDetailsOpen] = React.useState(
-    state.kind === "needs-you" && !!state.approval?.defaultOpen,
-  );
+  const approval = state.kind === "needs-you" ? state.approval : undefined;
+  // The details' open state belongs to one approval, keyed by its ask: a new approval on the same
+  // line starts from its own `defaultOpen`, never the last one's toggle.
+  const approvalKey = approval ? state.words : null;
+  const [details, setDetails] = React.useState({
+    key: approvalKey,
+    open: !!approval?.defaultOpen,
+  });
+  if (details.key !== approvalKey)
+    setDetails({ key: approvalKey, open: !!approval?.defaultOpen });
+  const detailsOpen = details.open;
   const detailsId = React.useId();
   const words = threadStateWords(state, labels);
   if (words == null) return null;
@@ -685,7 +702,6 @@ function ThreadStateLine({
 
   const choices =
     state.kind === "needs-you" ? state.choices?.slice(0, MAX_CHOICES) : null;
-  const approval = state.kind === "needs-you" ? state.approval : undefined;
   const actions: React.ReactNode[] = [];
   if (approval) {
     actions.push(
@@ -773,8 +789,11 @@ function ThreadStateLine({
           data-slot="thread-state-details-toggle"
           aria-expanded={detailsOpen}
           aria-controls={detailsOpen ? detailsId : undefined}
-          onClick={() => setDetailsOpen((open) => !open)}
-          className="group/details -my-0.5 flex w-fit cursor-pointer items-center gap-1 py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline"
+          onClick={() =>
+            setDetails((current) => ({ ...current, open: !current.open }))
+          }
+          // 24px tall (16px words + 4px each side) on a 16px line: the target, not the layout, grows.
+          className="group/details -my-1 flex w-fit cursor-pointer items-center gap-1 py-1 text-xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline"
         >
           {detailsOpen ? labels.hideDetails : labels.showDetails}
           <ChevronRight
@@ -836,15 +855,15 @@ export interface ThreadLineProps extends Omit<
    * agent wrote has its mentions resolved first (Text Edit › Restricted mentions, rule (f)).
    */
   title: React.ReactNode;
-  /** Its time, already formatted: "4m" elapsed, "waiting 12m", "8:51", "Resolved 9 Dec". */
+  /** Its time, already formatted: "4m" elapsed, "waiting 12m", "8:51", "Resolved 9 Dec". @default undefined */
   time?: React.ReactNode;
   /** Where it stands. */
   state: ThreadState;
   /** The agent working it: its face is the working mark. @default undefined */
   agent?: ThreadAgent;
   /**
-   * Another agent's thread: its name after the title ("· Sales"); the face is that agent's.
-   * @default undefined
+   * Another agent's thread: its name after the title ("· Sales"); the face is that agent's. Plain
+   * text the host prepares (rule (f)). @default undefined
    */
   agentLabel?: string;
   /**
@@ -855,7 +874,8 @@ export interface ThreadLineProps extends Omit<
   summary?: string;
   /**
    * What a message forwarded from the conversation did, above the line: "Sent. It'll use this
-   * from its next step." @default undefined
+   * from its next step." The app's own words, not the forwarded message: a preview of that text
+   * goes through `useShownText` (rule (f)). @default undefined
    */
   forward?: React.ReactNode;
   /** What it produced (file and record chips), under a done thread's summary. @default undefined */
@@ -877,7 +897,7 @@ export interface ThreadLineProps extends Omit<
   /** The colour of the surface beneath, for the face's dot gap. @default "var(--surface)" */
   surface?: string;
   /** The line's fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
-  labels?: Partial<ThreadLabels>;
+  labels?: ThreadLabelOverrides;
 }
 
 /**
@@ -929,26 +949,35 @@ function ThreadLine({
     strong ? "font-medium text-foreground" : "text-foreground",
     resolved && "text-muted-foreground",
   );
+  // The mark is decorative: the title says the state for a screen reader, as ThreadRow's does.
+  const spoken = <span className="sr-only">, {labels.spoken[kind]}</span>;
   const titleNode = href ? (
     <AppLink
       href={href}
       data-slot="thread-line-title"
-      className={cn(titleClass, "no-underline hover:underline")}
+      // A 24px target on the 20px line: the padding grows the target, not the layout.
+      className={cn(titleClass, "-my-0.5 py-0.5 no-underline hover:underline")}
     >
       {title}
+      {spoken}
     </AppLink>
   ) : onOpen ? (
     <button
       type="button"
       data-slot="thread-line-title"
       onClick={onOpen}
-      className={cn(titleClass, "cursor-pointer text-start hover:underline")}
+      className={cn(
+        titleClass,
+        "-my-0.5 cursor-pointer py-0.5 text-start hover:underline",
+      )}
     >
       {title}
+      {spoken}
     </button>
   ) : (
     <span data-slot="thread-line-title" className={titleClass}>
       {title}
+      {spoken}
     </span>
   );
 

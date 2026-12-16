@@ -1,4 +1,4 @@
-// @vegastack home@0.176.0 sha256-I7UQDgF6cXdoBhKgCN9TU0s6H6tG4EhA84oVfQdPH2M=
+// @vegastack home@0.176.0 sha256-B1agl6o0A9SEKHr2Y4Kker6RwTHRjV3iiQ9eHjBK0pQ=
 
 "use client";
 
@@ -587,6 +587,13 @@ function StarterCard({ starter }: { starter: ConversationStarter }) {
       </span>
     </>
   );
+  // Neither a callback nor a link: the card reads as content, never as a button that does nothing.
+  if (!starter.onSelect && !starter.href)
+    return (
+      <div data-slot="conversation-starter" className={STARTER}>
+        {content}
+      </div>
+    );
   if (!starter.onSelect && starter.href)
     return (
       <AppLink

@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.176.0 sha256-NVKZpu+ZOwBirs/Ch04UktFUZjZCSggpnMREVoQIo6g=
+// @vegastack thread-row@0.176.0 sha256-6/sUsDABoW0d0zzzKxom1ZmD2QQaVps7CRtSffU6LO0=
 
 "use client";
 
@@ -46,7 +46,7 @@ import {
   ThreadStateLine,
   threadLabels,
   type ThreadAgent,
-  type ThreadLabels,
+  type ThreadLabelOverrides,
   type ThreadState,
 } from "@/components/ui/thread-block-rows";
 import {
@@ -215,7 +215,7 @@ export interface ThreadRowProps extends Omit<
   /** An answer, a stop or a retry is on its way: the state line's buttons hold. @default false */
   pending?: boolean;
   /** The state line's and hover actions' fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
-  labels?: Partial<ThreadLabels>;
+  labels?: ThreadLabelOverrides;
 }
 
 /** One hover action beside ⋯: an icon button named by its tooltip. */
