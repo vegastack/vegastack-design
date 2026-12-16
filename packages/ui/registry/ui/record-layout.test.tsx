@@ -108,11 +108,23 @@ test("▥ hides and shows the docked panel, reporting each choice, and ⌘. does
   );
   await screen.getByRole("button", { name: "Hide details" }).click();
   expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
+  // A person's open plays the motion. `data-motion` clears on the panel's transitionend, which can
+  // land before the click's round trip resolves, so record each value it takes instead of reading
+  // it once afterwards.
+  const motions: (string | null)[] = [];
+  const watch = new MutationObserver((records) => {
+    for (const r of records)
+      motions.push((r.target as Element).getAttribute("data-motion"));
+  });
+  watch.observe(slot("record-panel")!, {
+    attributes: true,
+    attributeFilter: ["data-motion"],
+  });
   await screen.getByRole("button", { name: "Show details" }).click();
+  watch.disconnect();
   const panel = slot("record-panel")!;
   expect(getComputedStyle(panel).display).toBe("flex");
-  // A person's open plays the motion.
-  expect(panel.getAttribute("data-motion")).toBe("enter");
+  expect(motions).toContain("enter");
   await userEvent.keyboard("{Control>}.{/Control}");
   expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
   expect(changes).toEqual([false, true, false]);
