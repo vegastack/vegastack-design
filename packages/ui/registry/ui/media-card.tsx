@@ -1,11 +1,11 @@
-// @vegastack media-card@0.166.1 sha256-mfQqgUByiMQainkqxuLbI7OgNDHhryGHCWdU2ozJSKI=
+// @vegastack media-card@0.166.1 sha256-M+SS5GTSUoyKjserDadErYvvcionK6i2uF77SX8CE3g=
 
 "use client";
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@vegastack/design";
-import { Thumbnail } from "@/components/ui/thumbnail";
+import { Thumbnail, type ThumbnailHue } from "@/components/ui/thumbnail";
 
 /** Props accepted by `MediaCard`. */
 export interface MediaCardProps extends Omit<
@@ -67,10 +67,16 @@ export interface MediaCardProps extends Omit<
    */
   imageBadge?: React.ReactNode;
   /**
-   * What shows when there is no image — the app's brand mark.
+   * What shows when there is no image — the app's brand mark, or the record type's icon.
    * @default <ImageIcon />
    */
   fallback?: React.ReactNode;
+  /**
+   * The tag hue of the record's type (a file's `FILE_KIND_HUE`). Until `image` loads, and when it
+   * has none, the image area is a flat fill in this hue with `fallback` in its ink (COL-33).
+   * @default undefined
+   */
+  hue?: ThumbnailHue;
   /**
    * Make the whole card a link. The title is the link, stretched over the card.
    * @default undefined
@@ -167,6 +173,7 @@ export function MediaCard({
   imageSizes,
   imageBadge,
   fallback,
+  hue,
   href,
   linkRender,
   size = "default",
@@ -215,6 +222,7 @@ export function MediaCard({
       placeholder={imagePlaceholder}
       alt=""
       fallback={fallback}
+      hue={hue}
       className={cn(
         lg && "aspect-video h-auto w-full rounded-none [&_svg]:size-8",
         // The fallback glyph centres in the space above the image badge, so a short tile never

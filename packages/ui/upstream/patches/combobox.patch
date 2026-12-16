@@ -1,6 +1,10 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, FOC-18
 # hunks:
+#   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+#     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
+#     shadow beside its `input-focus` border, and its transition carries `box-shadow`; at rest
+#     it is the border alone.
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
@@ -118,7 +122,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..fdefe2d 100644
+index 39e776a..e3ef48e 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,22 +1,29 @@
@@ -520,7 +524,7 @@ index 39e776a..fdefe2d 100644
        className={cn(
 -        "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
 -        className
-+        "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
++        "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-[input:focus]:not-has-aria-invalid:field-shadow has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
 +        // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
 +        // field, so it never wraps alone onto a row of its own.
 +        showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",

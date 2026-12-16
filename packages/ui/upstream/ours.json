@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 172,
+    "total": 174,
     "fromExtras": 40
   },
   "items": {
@@ -1722,6 +1722,18 @@
       "family": "overlay",
       "source": "Operator-approved icon picker implementation plan, 6 October 2026; identity marks, L33 (operator, 15-12-2026: \"Map to icons\")",
       "rationale": "Upstream ships no identity picker. Icon + hue for a space, project or team mark, on the shared picker-panel grid with a live IdentityMark preview; no emoji; no patch."
+    },
+    "template-card": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
+      "rationale": "Upstream ships no starter card. A borderless card with a toned scene stage and the width-only lift (MOT-20); no patch."
+    },
+    "hero-panel": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
+      "rationale": "Upstream ships no hero. A start page's headline, prompt slot and real artifacts rising from the edge; no patch."
     }
   }
 }

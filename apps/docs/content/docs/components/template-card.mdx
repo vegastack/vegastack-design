@@ -1,0 +1,99 @@
+---
+title: Template Card
+description: A starter to begin from — a small scene built from real UI parts on a toned stage, the name and one line — borderless, with the width-only hover lift.
+audience: public
+registry: template-card
+status: stable
+since: 0.173.2
+a11y: the title is the one link; the scene is decorative
+preview: templateCard
+---
+
+## Install
+
+<InstallSteps name="template-card" />
+
+## Usage
+
+```tsx
+import { TemplateCard, TemplateSheet } from "@/components/ui/template-card";
+
+<TemplateCard
+  title="Meeting notes"
+  description="Decisions, owners and follow-ups from every call"
+  href="/templates/meeting-notes"
+  scene={
+    <TemplateSheet className="absolute inset-x-4 top-5 -rotate-2 p-3">
+      <Chip hue="blue" size="sm">
+        Going with layout B
+      </Chip>
+    </TemplateSheet>
+  }
+/>;
+```
+
+A template card shows **what you will get**, drawn small from real parts — an email draft, a
+meeting note under a sticky note, a week with its free slots, deals on their stage tracks. Every
+card in a row has the same stage: one height and one tone (`stage-tone` with grain), so the
+scenes compare at a glance. Build each scene on `TemplateSheet`s, the raised paper with one soft
+shadow, stacked or tilted for depth.
+
+The card is borderless at rest. On hover, or keyboard focus on its link, its fill arrives
+widened 6px each side on the inline axis only (`hover-lift-fill`, MOT-20): its height, its
+content and its neighbours never move. Use it on Home, a Make page and a module's new-item
+flow. The four scenes in the preview ship with the [`make-01`](/docs/blocks/make-01) block.
+
+<ComponentPreview
+  name="templateCard"
+  file="components/preview/template-card.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="template-card" />
+
+## Examples
+
+### One card
+
+A scene is a few `TemplateSheet`s with real parts on them, positioned and tilted by you. This one
+is a single raised list; point at the card to see its fill arrive, widened on the inline axis.
+
+<ComponentPreview
+  name="templateCardSingle"
+  file="components/preview/template-card.tsx"
+/>
+
+## API Reference
+
+### TemplateCard
+
+<ApiTable
+  path="../../packages/ui/registry/ui/template-card.tsx"
+  name="TemplateCardProps"
+/>
+
+### TemplateSheet
+
+`TemplateSheet` takes a `div`'s props; position and tilt it with your own classes.
+
+## Accessibility
+
+- The title is the card's one link, stretched over the card: one target, one name.
+- The stage and its scene are `aria-hidden`: the title and the line say what the template is.
+- Keyboard focus on the link lifts the card the same way hover does, and takes the focus tint.
+- The card is an `<article>` with a heading title (`titleAs`, `h3` by default).
+
+| Key              | Action                  |
+| ---------------- | ----------------------- |
+| <kbd>Tab</kbd>   | Move to the card's link |
+| <kbd>Enter</kbd> | Open the template       |
+
+<StatesTested name="template-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Draw each scene from the real parts the template produces, on the same stage as its neighbours."
+  dont="Put a screenshot, a stock illustration or a different stage height in one card of the row."
+/>

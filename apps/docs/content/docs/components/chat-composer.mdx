@@ -167,6 +167,18 @@ the model and Send at the end.
   file="components/preview/chat-composer.tsx"
 />
 
+### Typed placeholder
+
+`typePlaceholder` names a surface (`"home"`). The first time that surface is seen in a browser
+session, the placeholder types itself out letter by letter and then holds still; it never types
+again there and never loops. Under reduced motion it is whole from the first paint. Use it for the
+prompt on a start page, never a thread's reply box.
+
+<ComponentPreview
+  name="chatComposerTypedPlaceholder"
+  file="components/preview/chat-composer.tsx"
+/>
+
 ### Send, Stop and the states between
 
 `state` drives `ChatComposerSubmit`, a circle (`capsule-scope`) the size of +. `idle` with text

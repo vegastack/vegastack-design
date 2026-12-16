@@ -310,6 +310,8 @@
     "questionnaire",
     "icon-glyph",
     "identity-mark",
-    "identity-mark-picker"
+    "identity-mark-picker",
+    "template-card",
+    "hero-panel"
   ]
 }

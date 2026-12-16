@@ -1892,7 +1892,12 @@ code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) 
 when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
 only. Personality is spent in those named places: neutral ink, one muted blue-violet for agent presence (R14),
 generous space, a signature visual per module drawn from the same parts, and cards that show a
-living preview of their content rather than a list of fields.
+living preview of their content rather than a list of fields. An overview or template card lifts
+on hover by widening its surface on the inline axis only, never its height (MOT-20, `hover-lift`);
+starters, heroes, feature intros and the download page show real slices of the product on a toned
+stage (`stage-tone`), never device frames or clip-art (API-53 to API-56). A thumbnail that has not loaded waits
+in its type's colour, a flat tag-hue fill with the type's icon, never a grey box (COL-33, Regent
+operator 2026-12-16: `Thumbnail` and `MediaCard` `hue`, `FILE_KIND_HUE`).
 
 Two densities, never mixed in one region: **comfortable** (lists, tables, the Inbox: 40px rows,
 14px text, 24px between sections) and **airy** (Home, overviews, empty states, onboarding, a
@@ -1962,8 +1967,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 296 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 191 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 304 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 199 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -1999,7 +2004,10 @@ frame a text control (InputGroup and everything built on it: NumberField, ChipIn
 Command, the popup search rows; the combobox chips) and TextEdit's `boxed`
 variant (the comment composer) — shows focus as `border-input-focus` easing in over
 `duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
-it), and no background change at all. Invalid shows its destructive border in every state, focused
+it), and no background change at all. **While it holds the caret it also lifts one soft shadow step
+(FOC-18, Regent operator 2026-12-16: "Only while typing"):** the `field-shadow` drop shadow, below
+the field and beside the focus border, never instead of it and never a ring; at rest a field is its
+border alone. Invalid shows its destructive border in every state, focused
 or not: the focus class carries a `not-…invalid` guard, so focus never replaces it; never a ring.
 `design-lint`'s **`no-focus-border`** rejects a focus-variant border colour in the registry except
 the one text-entry shape (`…:border-input-focus`) in the named text-entry files, and the geometry
@@ -2468,15 +2476,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                                                                  | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
-| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
-| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
-| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                                                                  | token (light / dark)                                                                                                                                                                                                                                                | how a part gets it                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                                                                | `state-layer` (a background image over any rest fill)                                        |
+| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                                                        | `state-layer`, on `:active`                                                                  |
+| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                                                        | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                                                     | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                                                               | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                                                            | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
+| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border plus the `field-shadow` step on focus (FOC-18; no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
@@ -2684,7 +2692,9 @@ and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
-message lifts with `motion-send`; route changes use React's `<ViewTransition>` with Link
+message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
+surface's first view, then hold it still and never loop (MOT-18, `ChatComposerInput typePlaceholder`);
+route changes use React's `<ViewTransition>` with Link
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
 properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —

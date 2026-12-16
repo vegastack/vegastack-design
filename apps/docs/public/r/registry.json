@@ -1769,7 +1769,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-Si/OxD4Fm+VGX/AN7wZ2VpwBt1SETmtnwDFLOqtSKVE="
+        "integrity": "sha256-jqdiFuTZu9giqUIeM9UlQ57kmOLJVUrKYKdDLY2Pp84="
       }
     },
     {
@@ -2140,7 +2140,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-gdbzPcvFy6FVRAZAFN7hvALa7AbmRWk5kt04ZfSYGLU="
+        "integrity": "sha256-oLwCEhoeKJFWHMqeFJ35aHCsCm7oYL5sic+luhP6Wls="
       }
     },
     {
@@ -2264,7 +2264,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-mfQqgUByiMQainkqxuLbI7OgNDHhryGHCWdU2ozJSKI="
+        "integrity": "sha256-M+SS5GTSUoyKjserDadErYvvcionK6i2uF77SX8CE3g="
       }
     },
     {
@@ -2292,7 +2292,7 @@
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.166.1",
-        "integrity": "sha256-43dvHadMXvSNN7UGdgyezSvAryegTOc3b4OQ2BO/xuI="
+        "integrity": "sha256-UqyzBn3inROqEgDBpW9Z5a1LTIMfEii64Y4f6FcrYNQ="
       }
     },
     {
@@ -3288,7 +3288,7 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.166.1",
-        "integrity": "sha256-b/WQhBym0z+uMYJyLCztP3nocbfP9RCOwOpQU9AfubE="
+        "integrity": "sha256-DKnEhALuiQ2DtG4B25mRpxU7rpXw24op3zDsGFhycso="
       }
     },
     {
@@ -17283,7 +17283,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.166.1",
-        "integrity": "sha256-9nQTzpizpgXcITznjHNDL39hReSja3bbUc44J0T87c8="
+        "integrity": "sha256-T4pTXJqC1rqA3wcLjs4kTnjVbHw8hSW+L6kDlWFcoSI="
       }
     },
     {
@@ -17315,7 +17315,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-EqQexTZjY5F1M3rUpDz3zrM3c559lj4jUz9h6fd+nmo="
+        "integrity": "sha256-cJTiArUjiFgoajIoRZUxSsbJvcDsIq3YGbEFd6xm86o="
       }
     },
     {
@@ -17886,7 +17886,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-bYqvZQYrmMnsfjuFfmvAkwf5rnvukKxUnkB0jqK9nPI="
+        "integrity": "sha256-RHjGl9wm2lYDTQNhrC/Pmtz5G5PZhIohyRG8ms7tzHk="
       }
     },
     {
@@ -18382,7 +18382,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.166.1",
-        "integrity": "sha256-5i4nrivyx1Ofds4ts5iW7FSjv0tIAixBh7wGuwVAKQE="
+        "integrity": "sha256-HMBifawDSZRTrDE4nZj/dW77/Jv/LOFPP29Y040O8BI="
       }
     },
     {
@@ -19540,7 +19540,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-jo4eAPFw++PNMJCPkL6KY7Gjp7EVMZ8a5FxXgwdJhYU="
+        "integrity": "sha256-JOrg0XHh3fZ5gJWz96Mf1jmIBRtZbLLsZY1h14tqO6Q="
       }
     },
     {
@@ -20706,7 +20706,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.166.1",
-        "integrity": "sha256-tc4SC5CXzD8HEgkLvEVQgRUTQfv5jVY/4thKUo7jrTY="
+        "integrity": "sha256-Hy09UssZJj1MgM+EZlCbYRd4xaSzzw9MXtyblpl7X0w="
       }
     },
     {
@@ -20794,7 +20794,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns="
+        "integrity": "sha256-2bOSPiqOFYHC06SF4/uqANtFfwrnXtqEiCCSF9URSvY="
       }
     },
     {
@@ -20822,7 +20822,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.166.1",
-        "integrity": "sha256-rnH5pC7esJY2b/mruV0Wsb+yKy2TO4tcY5rwYz1X71k="
+        "integrity": "sha256-VzSsJ0dTDnBid1JsDvz/r4dVKqGt0SW8/V/Qewhh0Pc="
       }
     },
     {
@@ -22592,7 +22592,8 @@
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -22605,7 +22606,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-N5KkFGSBTj6hfGek3uX+ubQSD6Xihy/jLXRtWSchDHw="
+        "integrity": "sha256-dJ+QvHwEppgkdMgXn6J9rj9BCLDn4GAzz51A2xs/m18="
       }
     },
     {
@@ -27842,6 +27843,205 @@
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.174.0",
         "integrity": "sha256-IjKgpPm92aqoxVZQ2KXYES6cK+bW75WrOE5k8CeNSGY="
+      }
+    },
+    {
+      "name": "template-card",
+      "type": "registry:ui",
+      "title": "Template Card",
+      "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/template-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/template-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Start from a template: a row of starters on Home, Make, or a module's new-item flow.",
+        "whenNotToUse": "A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).",
+        "version": "0.173.2",
+        "integrity": "sha256-4tQUkG9cFUxGkxYMn4U06vaW8moZtJjlEEa9CmNupFQ="
+      }
+    },
+    {
+      "name": "hero-panel",
+      "type": "registry:ui",
+      "title": "Hero Panel",
+      "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain) or ink (a faint brand light from below), never violet. HeroArtifact is the card one artifact is drawn on.",
+      "categories": [
+        "marketing",
+        "layout"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/hero-panel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-panel.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home.",
+        "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
+        "version": "0.173.2",
+        "integrity": "sha256-FvYY8dCgdBYl+xjmjDrtF3gobzuvcSrs7S3rni04KCc="
+      }
+    },
+    {
+      "name": "make-01",
+      "type": "registry:block",
+      "title": "Make 01",
+      "description": "A Make start page: the hero with a pill prompt and five real artifacts (a quote, a deal, tasks, a Library page, a chart) over \"Start from a template\", four template cards whose scenes are drawn from real parts.",
+      "categories": [
+        "start",
+        "templates"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/badge",
+        "@vegastack/chip",
+        "@vegastack/hero-panel",
+        "@vegastack/input-group",
+        "@vegastack/preview-card",
+        "@vegastack/template-card",
+        "@vegastack/file-kind"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/make-01/components/make-artifacts.tsx",
+          "type": "registry:component",
+          "target": "app/make-01/components/make-artifacts.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/make-01/components/make-prompt.tsx",
+          "type": "registry:component",
+          "target": "app/make-01/components/make-prompt.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/make-01/components/template-scenes.tsx",
+          "type": "registry:component",
+          "target": "app/make-01/components/template-scenes.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/make-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/make-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A start page where people make something new from a prompt or a template.",
+        "whenNotToUse": "A record page or a list (list-page-01).",
+        "version": "0.173.2",
+        "integrity": "sha256-WFe+FAIuZXPBnbUT1mIJ1UROhGWi7k7e9a4hhxPkma0="
+      }
+    },
+    {
+      "name": "feature-intro-01",
+      "type": "registry:block",
+      "title": "Feature Intro 01",
+      "description": "A feature's first visit: one centred block with the title, a real Library page on a toned stage, a band of three features with identity marks, one primary pill and a quiet privacy line.",
+      "categories": [
+        "onboarding",
+        "marketing"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/badge",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/thumbnail"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
+          "type": "registry:component",
+          "target": "app/feature-intro-01/components/feature-intro.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
+          "type": "registry:component",
+          "target": "app/feature-intro-01/components/library-preview.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/feature-intro-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/feature-intro-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "version": "0.173.2",
+        "integrity": "sha256-KKJInPWtDkLjBKqZ1GMhtjw3WDYXueQNT3qXHOe5uN8="
+      }
+    },
+    {
+      "name": "get-app-01",
+      "type": "registry:block",
+      "title": "Get App 01",
+      "description": "The download page: web, Mac and phone as three equal cards, each a real slice of the product on a toned stage with one line through all three, and icon buttons; the button for the current device is primary.",
+      "categories": [
+        "download",
+        "marketing"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/kbd",
+        "@vegastack/qr-code",
+        "@vegastack/use-platform",
+        "@vegastack/vegastack-mark"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
+          "type": "registry:component",
+          "target": "app/get-app-01/components/get-app.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
+          "type": "registry:component",
+          "target": "app/get-app-01/components/app-fragments.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/get-app-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/get-app-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
+        "whenNotToUse": "A store listing or release notes.",
+        "version": "0.173.2",
+        "integrity": "sha256-jlle4PPO5ugR3aZAK/edNCs9eD+hOTu833CPDHIhCXM="
       }
     }
   ]

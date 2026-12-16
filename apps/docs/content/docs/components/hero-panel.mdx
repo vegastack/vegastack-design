@@ -1,0 +1,85 @@
+---
+title: Hero Panel
+description: The top of a start page — a headline, the prompt, and real artifacts at one scale rising from the bottom edge — neutral or ink, never violet.
+audience: public
+registry: hero-panel
+status: stable
+since: 0.173.2
+a11y: one heading; the artifacts are decorative
+preview: heroPanel
+---
+
+## Install
+
+<InstallSteps name="hero-panel" />
+
+## Usage
+
+```tsx
+import { HeroPanel, HeroArtifact } from "@/components/ui/hero-panel";
+
+<HeroPanel
+  title="Make something that works for you"
+  artifacts={[quote, deal, tasks, page, chart]}
+>
+  <InputGroup shape="pill">…</InputGroup>
+</HeroPanel>;
+```
+
+The hero shows **the real things you can make**: up to five `HeroArtifact`s — a quote, a deal
+with its stage track, a task list, a Library page, a chart — drawn from real parts at one scale
+and one depth, overlapping a little with the middle one on top, all cropped by the panel's
+bottom edge. On a narrow panel the outer two step out. The prompt goes in `children`: a pill
+`InputGroup` with a type chip, or a `ChatComposer`.
+
+One hero per page, at the top of a start page (Make) or a module's first-run home; never on a
+record page. The five artifacts in the preview ship with the [`make-01`](/docs/blocks/make-01)
+block.
+
+<ComponentPreview name="heroPanel" file="components/preview/hero-panel.tsx" />
+
+## Anatomy
+
+<Anatomy name="hero-panel" />
+
+## Examples
+
+### Ink
+
+`variant="ink"` is the ink panel with a clean, faint brand light rising from the bottom edge
+(`stage-glow`); in dark it falls back to the surface tone. Use the neutral panel by default and
+ink for one signature place.
+
+<ComponentPreview
+  name="heroPanelInk"
+  file="components/preview/hero-panel.tsx"
+/>
+
+## API Reference
+
+### HeroPanel
+
+<ApiTable
+  path="../../packages/ui/registry/ui/hero-panel.tsx"
+  name="HeroPanelProps"
+/>
+
+### HeroArtifact
+
+`HeroArtifact` takes a `div`'s props: a 192px `raised` card with one shadow. Put one real part
+inside.
+
+## Accessibility
+
+- The headline is the page's heading (`titleAs`, `h1` by default; `h2` under a page title).
+- The artifacts are `aria-hidden` and take no pointer events: they show, they do nothing.
+- The prompt keeps its own label; the hero adds nothing to it.
+
+<StatesTested name="hero-panel" />
+
+## Do / Don't
+
+<DoDont
+  do="Show real artifacts from your product, all through HeroArtifact so they share one scale."
+  dont="Use clip-art shapes, mixed sizes, a violet panel or more than one hero on a page."
+/>
