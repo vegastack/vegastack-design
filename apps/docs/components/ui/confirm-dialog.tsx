@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.176.0 sha256-FJykrfmEwHWlZB51G31szuVWAg4A5Q2/iPe7QsvXaJw=
+// @vegastack confirm-dialog@0.176.0 sha256-eT8GXDwSPCiupbujeB10tdBWm9Uln1fNhoSGATYM7F4=
 
 "use client";
 
@@ -168,6 +168,13 @@ export function ConfirmDialog({
     opening.current += 1;
     running.current = false;
   }, [open]);
+  // Unmounted while a confirm runs: its result belongs to nothing on screen any more.
+  React.useLayoutEffect(
+    () => () => {
+      opening.current += 1;
+    },
+    [],
+  );
   const popupRef = useModalInert<HTMLDivElement>();
 
   const setOpen = (next: boolean) => {
