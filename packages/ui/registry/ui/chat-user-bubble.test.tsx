@@ -210,6 +210,22 @@ test("every part that shows a person's or an agent's Markdown as plain text show
               },
             },
           },
+          {
+            // A cyclic input isn't shown at all: its own `toJSON` never prints the stored text.
+            type: "dynamic-tool",
+            toolName: "slack_send",
+            toolCallId: "c4",
+            state: "output-available",
+            input: (() => {
+              const loop: Record<string, unknown> = {
+                toJSON() {
+                  return { raw: text, loop };
+                },
+              };
+              loop.loop = loop;
+              return loop;
+            })(),
+          },
         ]}
       />
       <ul>

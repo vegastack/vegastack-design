@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-8Vpk4hBr+051Dho5U3YME/WeAsqAnd2QqQydQp9YHY8=
+// @vegastack chat-work-log@0.174.0 sha256-4NUVSbDN2mm8BZliGIgfn7ati9+/RHZLQq3PVcyVyjk=
 
 "use client";
 
@@ -691,10 +691,12 @@ function shownInput(
 ): unknown {
   if (typeof value === "string") return markdownAsShown(value, resolver);
   if (value == null || typeof value !== "object") return value;
-  // A cycle stays one for `JSON.stringify` to refuse, as before. `seen` holds only the objects
-  // being walked now (the ancestors): the same object reached twice side by side is no cycle, and
-  // each copy is shown redacted.
-  if (seen.has(value)) return value;
+  // A cycle can't be printed: refused here, so nothing of the original (nor its own `toJSON`)
+  // ever reaches `JSON.stringify`. `seen` holds only the objects being walked now (the
+  // ancestors): the same object reached twice side by side is no cycle, and each copy is shown
+  // redacted.
+  if (seen.has(value))
+    throw new TypeError("A cyclic tool input can't be shown");
   seen.add(value);
   try {
     // A value with its own JSON form (a Date, an array or object that defines `toJSON`) shows as
@@ -707,11 +709,12 @@ function shownInput(
     }
     if (Array.isArray(value))
       return value.map((item) => shownInput(item, resolver, seen));
+    // Functions print nothing in JSON, and a copied `toJSON` could print the original again: the
+    // shown copy holds data only.
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        shownInput(item, resolver, seen),
-      ]),
+      Object.entries(value)
+        .filter(([, item]) => typeof item !== "function")
+        .map(([key, item]) => [key, shownInput(item, resolver, seen)]),
     );
   } finally {
     seen.delete(value);
